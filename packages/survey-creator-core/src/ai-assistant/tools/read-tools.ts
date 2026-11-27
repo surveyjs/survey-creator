@@ -1,0 +1,125 @@
+import { Base, ItemValue, Question, Serializer } from "survey-core";
+import { SurveyCreatorModel } from "../../creator-base";
+import { buildExpressionContext } from "../../expression-assistant/expression-context";
+import { AIAddress, AIListedQuestion } from "../protocol/types";
+import { getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
+import { buildOutline } from "./context-builder";
+
+const expressionProperties = ["visibleIf", "enableIf", "requiredIf", "defaultValueExpression", "setValueIf", "setValueExpression",
+  "resetValueIf", "expression", "choicesVisibleIf", "choicesEnableIf", "isRequired", "valueName", "inputType", "valueTrue", "valueFalse", "cellType"];
+
+const lower = (s: any): string => String(s === undefined || s === null ? "" : s).toLowerCase();
+
+function pageName(obj: any): string {
+  for (let el = obj, i = 0; !!el && i < 100; i++) {
+    if (el.isPage) return el.name;
+    el = el.parent || el.parentQuestion || el.colOwner;
+  }
+  return undefined;
+}
+function items(list: Array<ItemValue>, max: number): Array<{ value: any, text: string }> {
+  return (list || []).slice(0, max).map(i => ({ value: i.value, text: i.text }));
+}
+
+export function readElement(obj: any): any {
+  const properties: { [name: string]: any } = {};
+  expressionProperties.forEach(name => {
+    if (!Serializer.findProperty(obj.getType(), name)) return;
+    const v = obj[name];
+    if (v === undefined || v === null || v === "" || v === false && name !== "isRequired") return;
+    properties[name] = v;
+  });
+  if (Array.isArray(obj.choices) && obj.choices.length > 0) properties.choices = items(obj.choices, 50);
+  if (Array.isArray(obj.rows) && obj.rows.length > 0 && obj.rows[0] instanceof ItemValue) properties.rows = items(obj.rows, 50);
+  if (Array.isArray(obj.columns) && obj.columns.length > 0) {
+    properties.columns = obj.columns.slice(0, 50).map((c: any) => c instanceof ItemValue ? { value: c.value, text: c.text } : { name: c.name, cellType: c.cellType, title: c.title });
+  }
+  if (Array.isArray(obj.validators) && obj.validators.length > 0) {
+    properties.validators = obj.validators.map((v: any, i: number) => ({ index: i, type: v.getType(), expression: v.expression, text: v.text }));
+  }
+  return {
+    address: toAddress(obj), type: obj.getType(), name: obj.name,
+    title: typeof obj.title === "string" ? obj.title : undefined, page: pageName(obj), properties: properties,
+  };
+}
+
+function matchesQuery(q: any, query: string): number {
+  const w = lower(query).trim();
+  if (!w) return 0;
+  let score = 0;
+  const name = lower(q.name);
+  if (name === w) score = Math.max(score, 100);
+  else if (name.indexOf(w) > -1) score = Math.max(score, 70);
+  const loc = q.locTitle;
+  const titles: Array<string> = [];
+  if (!!loc) {
+    titles.push(lower(q.title));
+    const values = typeof loc.getJson === "function" ? loc.getJson() : undefined;
+    if (!!values && typeof values === "object") Object.keys(values).forEach(k => titles.push(lower(values[k])));
+  }
+  if (titles.some(t => t.indexOf(w) > -1)) score = Math.max(score, 60);
+  const words = w.split(/\s+/).filter(x => x.length > 2);
+  if (words.length > 1 && words.every(word => name.indexOf(word) > -1 || titles.some(t => t.indexOf(word) > -1))) score = Math.max(score, 50);
+  if (Array.isArray(q.choices) && q.choices.some((c: ItemValue) => lower(c.text).indexOf(w) > -1 || lower(c.value).indexOf(w) > -1)) score = Math.max(score, 30);
+  return score;
+}
+
+export function searchElements(creator: SurveyCreatorModel, query: string, limit: number = 10): Array<any> {
+  const survey = creator.survey;
+  const all: Array<any> = [].concat(getAllQuestionsDeep(survey), survey.getAllPanels(false, true));
+  return all.map(el => ({ el: el, score: matchesQuery(el, query) })).filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score).slice(0, Math.min(limit || 10, 20))
+    .map(x => ({ address: toAddress(x.el), type: x.el.getType(), name: x.el.name, title: x.el.title !== x.el.name ? x.el.title : undefined, page: pageName(x.el), score: x.score }));
+}
+
+export function listQuestions(creator: SurveyCreatorModel, site: { obj: Base, propertyName: string }, filter: any, limit: number = 50): { ok: true, data: Array<AIListedQuestion> } | { ok: false, message: string } {
+  filter = filter || {};
+  const survey = creator.survey;
+  if (!!filter.page && !survey.getPageByName(filter.page) && !survey.pages.some(p => lower(p.name) === lower(filter.page))) {
+    return { ok: false, message: "No page " + filter.page };
+  }
+  const { context } = buildExpressionContext(creator, [<any>site], "", undefined, undefined);
+  const byName: { [name: string]: Question } = {};
+  getAllQuestionsDeep(survey).forEach(q => { byName[lower(q.name)] = q; });
+  if (!!filter.container && !byName[lower(filter.container)]) return { ok: false, message: "No container " + filter.container };
+  const res = context.variables.filter(v => {
+    if (!!filter.page && lower(v.page) !== lower(filter.page)) return false;
+    if (Array.isArray(filter.type) && filter.type.length > 0 && filter.type.map(lower).indexOf(lower(v.type)) < 0) return false;
+    if (Array.isArray(filter.valueType) && filter.valueType.length > 0 && filter.valueType.map(lower).indexOf(lower(v.valueType)) < 0) return false;
+    if (filter.hasChoices === true && !(Array.isArray(v.choices) && v.choices.length > 0)) return false;
+    if (!!filter.container && lower(v.name).indexOf(lower(filter.container) + ".") !== 0 && lower(v.name).indexOf(lower(filter.container) + "[") !== 0) return false;
+    return true;
+  }).slice(0, Math.min(limit || 50, 100)).map(v => {
+    const q = byName[lower(v.name)];
+    return Object.assign({}, v, { address: !!q ? toAddress(q) : <AIAddress>{ kind: "element", name: v.name } });
+  });
+  return { ok: true, data: res };
+}
+
+export function getPropertySchema(type: string, property: string): any {
+  const prop = Serializer.findProperty(type, property);
+  if (!prop) return undefined;
+  const res: any = {
+    type: type, property: prop.name, valueType: prop.type, isCondition: prop.type === "condition", isExpression: prop.type === "expression",
+    isLocalizable: !!prop.isLocalizable,
+  };
+  const choices = prop.getChoices ? prop.getChoices(null) : undefined;
+  if (Array.isArray(choices) && choices.length > 0) res.choices = choices.slice(0, 50).map((c: any) => typeof c === "object" && c !== null && "value" in c ? c.value : c);
+  if (prop.defaultValue !== undefined) res.default = prop.defaultValue;
+  return res;
+}
+
+export function getExpressionContextFor(creator: SurveyCreatorModel, address: AIAddress, property: string): any {
+  const r = resolveAddress(creator.survey, address);
+  if (!r.ok) return r;
+  const { context } = buildExpressionContext(creator, [{ obj: r.obj, propertyName: property }], (<any>r.obj)[property] || "", undefined, undefined);
+  return {
+    ok: true,
+    data: { scopes: context.scopes, functions: context.functions.map(f => f.name), variables: { total: context.variables.length, returned: 0 }, container: context.target.container },
+  };
+}
+
+export function getOutline(creator: SurveyCreatorModel, budget: number, page?: string): any {
+  if (!!page && !creator.survey.pages.some(p => lower(p.name) === lower(page))) return undefined;
+  return buildOutline(creator, budget, page);
+}

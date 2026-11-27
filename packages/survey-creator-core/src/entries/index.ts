@@ -106,6 +106,20 @@ export type {
 } from "survey-core";
 export { ExpressionAssistant, showExpressionAssistant } from "../expression-assistant/expression-assistant";
 export type { IExpressionAssistantOptions, IExpressionAssistantInput, ExpressionAssistantStatus } from "../expression-assistant/expression-assistant";
+// Creator AI protocol (PROTO): wire types, tool schemas, transport, tool layer and the AI chat window
+export type * from "../ai-assistant/protocol/types";
+export { aiProtocolVersion, getAIBundleVersion, getAIBundleLimits, getToolSchemas, getToolSchema, validateBySchema } from "../ai-assistant/protocol/tools";
+export { parseSSE, parseSSEFrame } from "../ai-assistant/transport/sse-parser";
+export { AIStepClient } from "../ai-assistant/transport/step-client";
+export { AIAgentLoop, AIConversation, createAIId } from "../ai-assistant/transport/agent-loop";
+export type { IAIToolExecutor, IAIAgentLoopOptions, AIRequestOutcome } from "../ai-assistant/transport/agent-loop";
+export { resolveAddress, toAddress, hashExpression } from "../ai-assistant/tools/addressing";
+export { buildAIExpressionContext, buildOutline, estimateTokens } from "../ai-assistant/tools/context-builder";
+export { deriveRestrictions, narrowRestrictions, checkWrite } from "../ai-assistant/tools/restrictions";
+export { validateExpressionWrite } from "../ai-assistant/tools/validation";
+export { createAIToolExecutor, AIProposalStore, acceptProposal, highlightAIElement } from "../ai-assistant/tools/executor";
+export { AIChatModel, AIProtocolEngine, openAIChat, getAIChatSession, buildAIChatExamples } from "../ai-assistant/chat/ai-chat-model";
+export type { IAIChatTarget, IAIChatMessage, IAIChatOption, IAIChatProposal, IAIChatEngine, AIChatState } from "../ai-assistant/chat/ai-chat-model";
 export * from "../questionconverter";
 export * from "../svgbundle";
 export * from "../textWorker";

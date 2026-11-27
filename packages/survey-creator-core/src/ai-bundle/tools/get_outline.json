@@ -1,0 +1,32 @@
+{
+  "name": "get_outline",
+  "description": "Returns the survey outline (pages, elements, nested elements, matrix columns) within a size budget in tokens. Use when context.truncated.variables is true.",
+  "side": "client",
+  "kind": "read",
+  "modes": [
+    "propose",
+    "apply"
+  ],
+  "contextTypes": [
+    "expression"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "budget"
+    ],
+    "properties": {
+      "budget": {
+        "type": "integer",
+        "minimum": 500,
+        "maximum": 4000
+      },
+      "page": {
+        "type": "string",
+        "maxLength": 200
+      }
+    }
+  },
+  "caps": {}
+}

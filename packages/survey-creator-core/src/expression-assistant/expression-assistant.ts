@@ -12,6 +12,7 @@ import {
   checkExpression, getExpressionLintOptions, IExpressionCheckFinding, IExpressionCheckPending, IExpressionCheckResult, IExpressionSite,
 } from "./expression-check";
 import { buildExpressionContext, buildExpressionSystemPrompt } from "./expression-context";
+import { openAIChat } from "../ai-assistant/chat/ai-chat-model";
 
 import "./expression-assistant.scss";
 
@@ -72,7 +73,16 @@ export function getExpressionAssistantCreator(obj: any): SurveyCreatorModel {
 }
 
 export function isExpressionAssistantAvailable(creator: SurveyCreatorModel): boolean {
-  return !!creator && !!creator.onAIExpressionRequest && !creator.onAIExpressionRequest.isEmpty;
+  if (!creator || creator.aiEnabled === false) return false;
+  return isAIChatAvailable(creator) || !!creator.onAIExpressionRequest && !creator.onAIExpressionRequest.isEmpty;
+}
+// The shipped dialog's path: the application handles onAIExpressionRequest.
+export function isExpressionAssistantEventAvailable(creator: SurveyCreatorModel): boolean {
+  return !!creator && creator.aiEnabled !== false && !!creator.onAIExpressionRequest && !creator.onAIExpressionRequest.isEmpty;
+}
+// The AI chat window of the Creator AI protocol (PROTO): on when the creator has an AI server.
+export function isAIChatAvailable(creator: SurveyCreatorModel): boolean {
+  return !!creator && creator.aiEnabled !== false && !!creator.aiServiceUrl;
 }
 
 const iconName = "icon-ai-24x24";
@@ -509,6 +519,7 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
   aiFeature?: IExpressionAssistantFeature): IAction {
   const creator = getExpressionAssistantCreator(obj);
   if (!isExpressionAssistantAvailable(creator)) return undefined;
+  if (!!aiFeature && !isExpressionAssistantEventAvailable(creator)) return undefined;
   const propertyName = (<any>question).property?.name;
   if (!propertyName) return undefined;
   return {
@@ -520,6 +531,19 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
     showTitle: false,
     enabled: !question.isReadOnly,
     action: () => {
+      // with an AI server the chat window opens; a target with its own AI part (a Filter Control preset)
+      // keeps the shipped dialog
+      if (isAIChatAvailable(creator) && !aiFeature) {
+        openAIChat(creator, {
+          obj: obj,
+          propertyName: propertyName,
+          getDisplayText: getDisplayText,
+          writeValue: (expression: string) => { question.value = expression; },
+          focusEditor: () => { if (typeof (<any>question).focus === "function") (<any>question).focus(); },
+        });
+        return;
+      }
+      if (!creator.onAIExpressionRequest || creator.onAIExpressionRequest.isEmpty) return;
       showExpressionAssistant({
         creator: creator,
         getInput: () => ({ sites: [{ obj: obj, propertyName: propertyName }] }),

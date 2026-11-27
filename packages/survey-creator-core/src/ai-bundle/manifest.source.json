@@ -1,0 +1,37 @@
+{
+  "protocol": ["1.0"],
+  "contexts": {
+    "expression": {
+      "root": "contexts/expression/root.md",
+      "always": ["shared/safety.md"],
+      "loadable": {
+        "expression-syntax": "contexts/expression/expression-syntax.md",
+        "functions": "contexts/expression/functions.md",
+        "scopes": "contexts/expression/scopes.md",
+        "clarify": "contexts/expression/clarify.md",
+        "explain": "contexts/expression/explain.md",
+        "refusal": "contexts/expression/refusal.md"
+      },
+      "tools": [
+        "get_outline", "get_element", "search_elements", "list_questions", "get_property_schema", "get_expression_context",
+        "set_property", "select_element", "ask_user", "reply", "load_instructions"
+      ]
+    }
+  },
+  "limits": {
+    "maxSteps": 8,
+    "maxLoadsPerStep": 3,
+    "caps": {
+      "userText": 2000,
+      "messages": 60,
+      "toolResultBytes": 16384,
+      "requestBytes": 262144,
+      "replyText": 1200,
+      "askQuestion": 300,
+      "askOptions": 6,
+      "askOptionLabel": 120,
+      "setPropertyValue": 4000,
+      "toolCallsPerStep": 4
+    }
+  }
+}

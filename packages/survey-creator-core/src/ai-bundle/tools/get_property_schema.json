@@ -1,0 +1,32 @@
+{
+  "name": "get_property_schema",
+  "description": "Returns the serialization metadata of a property of an element type: value type, whether it is a condition or an expression, choices, default.",
+  "side": "client",
+  "kind": "read",
+  "modes": [
+    "propose",
+    "apply"
+  ],
+  "contextTypes": [
+    "expression"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "type",
+      "property"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "property": {
+        "type": "string",
+        "maxLength": 100
+      }
+    }
+  },
+  "caps": {}
+}

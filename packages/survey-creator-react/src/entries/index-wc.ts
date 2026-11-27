@@ -70,6 +70,7 @@ export * from "../components/ComponentContainer";
 export * from "../components/VariablesViewer";
 export * from "../components/IconItem";
 export * from "../Switcher";
+export * from "../ai-chat/AIChat";
 export * from "../CollabRow";
 export * from "../FloatingPanel";
 

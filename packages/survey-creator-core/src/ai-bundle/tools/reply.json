@@ -1,0 +1,39 @@
+{
+  "name": "reply",
+  "description": "Shows text to the author: an explanation, short info, a refusal or a failure note. Plain text, Creator UI locale.",
+  "side": "client",
+  "kind": "conversation",
+  "modes": [
+    "propose",
+    "apply"
+  ],
+  "contextTypes": [
+    "expression"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "text",
+      "kind"
+    ],
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 1200
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "explanation",
+          "info",
+          "refusal",
+          "failure"
+        ]
+      }
+    }
+  },
+  "caps": {
+    "text": 1200
+  }
+}

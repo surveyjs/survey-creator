@@ -1,0 +1,29 @@
+{
+  "name": "load_instructions",
+  "description": "Loads an instruction file by name. Its content is returned as the tool result.",
+  "side": "server",
+  "kind": "instructions",
+  "modes": [
+    "propose",
+    "apply"
+  ],
+  "contextTypes": [
+    "expression"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "enum": [
+          "__FILLED_BY_GENERATOR__"
+        ]
+      }
+    }
+  },
+  "caps": {}
+}

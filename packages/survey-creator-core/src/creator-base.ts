@@ -489,6 +489,13 @@ export class SurveyCreatorModel extends Base
   // How many times an AI feature sends back an answer its check reports errors for, before it shows
   // the answer with the errors.
   public aiFixAttempts: number = 1;
+  // The AI server of the Creator AI protocol (PROTO, promts/ai-assistant-proto/PROTOCOL.md). When set, the
+  // AI button of an expression property opens the AI chat window that talks to this server.
+  public aiServiceUrl: string = "";
+  // A global switch for every AI entry point.
+  public aiEnabled: boolean = true;
+  // The token budget of the context the AI chat window sends (PROTOCOL.md sec. 3.3).
+  public aiContextTokens: number = 6000;
   @property({ defaultValue: "" }) _currentAddQuestionType: string;
   /**
    * Specifies whether the "Add Question" button remembers the type of the most recently added question and uses it for subsequent questions.
@@ -1256,6 +1263,15 @@ export class SurveyCreatorModel extends Base
   // ```
   public onAIExpressionRequest: EventBase<SurveyCreatorModel, ExpressionAIRequestEvent | FilterAIRequestEvent> =
     this.addCreatorEvent<SurveyCreatorModel, ExpressionAIRequestEvent | FilterAIRequestEvent>();
+  // AI chat window (PROTO): fired before every step is sent to aiServiceUrl. options: { request, headers, cancel }.
+  // Add auth headers, redact or extend options.request, or set options.cancel = true.
+  public onAIRequestSending: EventBase<SurveyCreatorModel, any> = this.addCreatorEvent<SurveyCreatorModel, any>();
+  // AI chat window (PROTO): narrows what the AI may do. options: { restrictions, context, element, propertyName }.
+  // A handler may remove writable properties and operations, set readOnly and a note; widening is ignored.
+  public onAIRequestRestrictions: EventBase<SurveyCreatorModel, any> = this.addCreatorEvent<SurveyCreatorModel, any>();
+  // AI chat window (PROTO): fired when the window opens. options: { contextType, target: { element, propertyName },
+  // examples, placeholder, allow }. Change the examples and placeholder; allow = false keeps the window closed.
+  public onAIChatOpening: EventBase<SurveyCreatorModel, any> = this.addCreatorEvent<SurveyCreatorModel, any>();
 
   /**
    * An event that is raised before a string translation is changed. Use this event to override a new translation value.
