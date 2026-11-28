@@ -35,6 +35,7 @@ import { QuestionConverter } from "./questionconverter";
 import { SurveyTextWorker } from "./textWorker";
 import { QuestionToolbox, QuestionToolboxItem } from "./toolbox";
 import { AIChatPanelModel } from "./ai-assistant/chat/ai-chat-panel";
+import { addAIElementAction, addAIPropertyTitleAction, createAILogicNewAction, createAILogicRowAction } from "./ai-assistant/chat/ai-entry-points";
 import { assign, getOS } from "./utils/utils";
 import { getNextItemValue, getNextItemText } from "./utils/creator-utils";
 import { PropertyGridModel } from "./property-grid";
@@ -5148,7 +5149,19 @@ export class SurveyCreatorModel extends Base
     return action;
   }
 
+  // PROTO: the AI buttons of the strong contexts; the property grid and the logic tab call these through the creator
+  public addAIPropertyTitleAction(obj: Base, question: Question, actions: Array<IAction>): void {
+    addAIPropertyTitleAction(this, obj, question, actions);
+  }
+  public createAILogicRowAction(getItem: () => any): IAction {
+    return createAILogicRowAction(this, getItem);
+  }
+  public createAILogicNewAction(): Action {
+    return createAILogicNewAction(this);
+  }
   public onElementMenuItemsChanged(element: any, items: Action[]) {
+    // PROTO: the element's AI button (a conversation about the whole question, panel or page)
+    addAIElementAction(this, element, items);
     this.onElementGetActions.fire(this, {
       obj: element,
       element: element,

@@ -620,6 +620,9 @@ export class PropertyJSONGenerator {
       q.property = prop;
       q.obj = this.obj;
       q.creatorOptions = this.options;
+      // PROTO: a link editor (default / correct answer) never shows its title, so its AI action is set up here
+      const aiOptions: any = this.options;
+      if (q.getType() === "linkvalue" && !!aiOptions && typeof aiOptions.addAIPropertyTitleAction === "function") aiOptions.addAIPropertyTitleAction(this.obj, q, []);
       const eventVisibility = this.getVisibilityOnEvent(prop);
       q.readOnly = q.readOnly || this.isPropertyReadOnly(prop);
       q.visible = q.visible && eventVisibility;
@@ -1166,6 +1169,10 @@ export class PropertyGridModel {
     this.survey.onGetQuestionTitleActions.add((sender, options) => {
       this.titleActionsCreator.onGetQuestionTitleActions(options);
       this.onGetQuestionTitleActions(options, this.options);
+      // PROTO: the AI button of the property kinds (choices, columns, validators, mask, texts, default value)
+      // (through the creator: the property grid does not import the AI module)
+      const aiOptions: any = this.options;
+      if (!!aiOptions && typeof aiOptions.addAIPropertyTitleAction === "function") aiOptions.addAIPropertyTitleAction(this.obj, options.question, options.actions);
       const q = options.question;
       this.options.onPropertyEditorUpdateTitleActionsCallback(this.obj, q.property, q, options.actions);
       options.actions.forEach(action => {

@@ -7,7 +7,8 @@
     "apply"
   ],
   "contextTypes": [
-    "survey"
+    "survey",
+    "element"
   ],
   "inputSchema": {
     "type": "object",

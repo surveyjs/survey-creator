@@ -7,8 +7,9 @@ import { AIChatModel, IAIChatEngine, IAIChatTarget } from "./ai-chat-model";
 export const aiChatPanelTabs = ["designer", "logic", "translation", "preview"];
 
 // The docked AI panel: the one AI chat of the creator. It holds one conversation at a time - about the whole survey
-// (the toolbar's AI button, contextType "survey") or about one property (the AI button of an expression editor,
-// contextType "expression"; every click starts a new conversation). It stays open across tabs. Framework independent.
+// (the toolbar's AI button, contextType "survey"), about one element (the element's AI button, "element"), or about
+// one property (the AI button of a property editor: "expression" for conditions, "property" for the other kinds;
+// every click starts a new conversation). It stays open across tabs. Framework independent.
 export class AIChatPanelModel extends Base {
   @property({ defaultValue: false }) visible: boolean;
   @property() chat: AIChatModel;
@@ -60,6 +61,23 @@ export class AIChatPanelModel extends Base {
     this.visible = true;
     return chat;
   }
+  // the AI button of another property editor (choices, validators, a text...) or a Logic tab item: a new
+  // conversation about that property, checked by its kind
+  public openProperty(target: IAIChatTarget, engine?: IAIChatEngine): AIChatModel {
+    const chat = new AIChatModel(this.creator, target, engine || (!!this.engineFactory ? this.engineFactory() : undefined), "property");
+    if (!this.setChat(chat)) return undefined;
+    this.visible = true;
+    return chat;
+  }
+  // the AI button of a question, panel or page (or "Apply beyond this property"): a conversation about the whole
+  // element; text is sent at once
+  public openElement(element: Base, text?: string, engine?: IAIChatEngine): AIChatModel {
+    const chat = new AIChatModel(this.creator, { obj: element, propertyName: undefined }, engine || (!!this.engineFactory ? this.engineFactory() : undefined), "element");
+    if (!this.setChat(chat)) return undefined;
+    this.visible = true;
+    if (!!text) chat.send(text);
+    return chat;
+  }
   // a running request goes on while the panel is closed: its changes land in the survey and stay listed
   public close(): void {
     this.visible = false;
@@ -76,7 +94,7 @@ export class AIChatPanelModel extends Base {
     const creator = this.creator;
     const target = chat.isSurveyContext ? { element: creator.survey, propertyName: undefined } :
       { element: chat.target.obj, propertyName: chat.target.propertyName };
-    const opening = { contextType: chat.contextType, target: target, examples: chat.examples.slice(), placeholder: chat.placeholder, allow: true };
+    const opening = { contextType: chat.contextType, propertyKind: chat.isPropertyContext ? chat.target.kind : undefined, target: target, examples: chat.examples.slice(), placeholder: chat.placeholder, allow: true };
     if (!creator.onAIChatOpening.isEmpty) {
       creator.onAIChatOpening.fire(creator, opening);
       if (!opening.allow) {
@@ -90,6 +108,7 @@ export class AIChatPanelModel extends Base {
     if (!!old && old !== chat && !old.isDisposed) old.dispose();
     chat.onClose = () => this.close();
     if (chat.isSurveyContext) {
+      chat.onFocusElement = (element: Base) => { this.openElement(element); };
       const update = () => chat.updateSurveyContext();
       creator.onSelectedElementChanged.add(update);
       creator.onActiveTabChanged.add(update);
@@ -104,6 +123,7 @@ export class AIChatPanelModel extends Base {
       creator.onActiveTabChanged.add(onTab);
       chat.addDisposeCallback(() => creator.onActiveTabChanged.remove(onTab));
       chat.onLeaveContext = () => this.startSurveyConversation();
+      if (!chat.isElementContext) chat.onApplyBeyond = (element: Base, text: string) => { this.openElement(element, text); };
     }
     this.chat = chat;
     return true;

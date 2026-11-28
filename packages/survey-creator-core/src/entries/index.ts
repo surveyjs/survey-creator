@@ -125,7 +125,17 @@ export {
   AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions, addElements, updateElements, removeElements, moveElement, getAIAllowedElementTypes,
 } from "../ai-assistant/tools/survey-tools";
 export type { IAIChange, IAISurveyWriteOptions } from "../ai-assistant/tools/survey-tools";
-export { createAISurveyToolExecutor, executeAIReadTool } from "../ai-assistant/tools/executor";
+export { createAISurveyToolExecutor, executeAIReadTool, createAIPropertyToolExecutor } from "../ai-assistant/tools/executor";
+// PROTO: the strong contexts "property" (property kinds) and "element"
+export { aiPropertyKinds, getAIPropertyKind, findAIPropertyKind, getAIPropertyValueKey } from "../ai-assistant/kinds/property-kinds";
+export type { IAIPropertyKindHandler, IAIPropertyTarget, IAIKindCheck } from "../ai-assistant/kinds/property-kinds";
+export {
+  buildAIPropertyContext, derivePropertyRestrictions, buildAIElementContext, deriveElementRestrictions, AIPropertyProposalStore, executeProposeValue,
+} from "../ai-assistant/tools/property-tools";
+export { isInAIElementScope, isElementInsideScope } from "../ai-assistant/tools/scope";
+export { addAIPropertyTitleAction, addAIElementAction, openAILogicItem } from "../ai-assistant/chat/ai-entry-points";
+export { revealAIProperties, revealAILogicItem, revealAIChanges, highlightAIProperties, flashAINodes, aiFlashCss } from "../ai-assistant/chat/ai-reveal";
+export { buildAIPropertyExamples, buildAIElementExamples } from "../ai-assistant/chat/ai-chat-model";
 export * from "../questionconverter";
 export * from "../svgbundle";
 export * from "../textWorker";

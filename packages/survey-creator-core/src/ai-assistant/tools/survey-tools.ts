@@ -9,6 +9,7 @@ import { getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
 import { buildOutline, estimateTokens } from "./context-builder";
 import { isPropertyShownForAI, isPropertyWritableForAI, narrowRestrictions } from "./restrictions";
 import { validateExpressionWrite } from "./validation";
+import { isElementInsideScope, isInAIElementScope } from "./scope";
 
 // The survey-wide assistant (contextType "survey", apply mode): the context, the restrictions and the write tools.
 // Writes go into the survey at once; the chat model groups one request's writes into one undo transaction.
@@ -219,6 +220,14 @@ export interface IAISurveyWriteOptions {
   restrictions: AIRestrictions;
   changes: AIChangeLog;
   lintOptions: ISurveyLintOptions;
+  // the element context: writes only to this element and what it contains
+  scopeElement?: any;
+}
+const outOfScope = (): AIToolResult => fail("RESTRICTED", "This change is not allowed: outside the element this conversation is about.");
+function inScope(options: IAISurveyWriteOptions, obj: any, strictlyInside: boolean = false): boolean {
+  const scope = options.scopeElement;
+  if (!scope) return true;
+  return strictlyInside ? isElementInsideScope(scope, obj) : isInAIElementScope(scope, obj);
 }
 
 export function addElements(creator: SurveyCreatorModel, args: any, options: IAISurveyWriteOptions): AIToolResult {
@@ -226,6 +235,7 @@ export function addElements(creator: SurveyCreatorModel, args: any, options: IAI
   const survey = creator.survey;
   const parent = resolveContainer(survey, args.parent);
   if (parent.ok === false) return parent.result;
+  if (!inScope(options, parent.container)) return outOfScope();
   const allowed: Array<string> = (<any>options.restrictions).allowedElementTypes || [];
   const added: Array<any> = [];
   const failed: Array<any> = [];
@@ -325,6 +335,7 @@ export function updateElements(creator: SurveyCreatorModel, args: any, options: 
     const at = JSON.stringify(change.address);
     if (!r.ok) { problems.push({ at: at, message: "Nothing found at this address.", findings: r.candidates }); return; }
     const obj: any = r.obj;
+    if (!inScope(options, obj)) { restricted++; problems.push({ at: at, message: "RESTRICTED: outside the element this conversation is about." }); return; }
     const props: any = change.properties || {};
     const done: Array<string> = [];
     Object.keys(props).forEach(name => {
@@ -425,6 +436,7 @@ export function removeElements(creator: SurveyCreatorModel, args: any, options: 
     if (!r.ok) { problems.push({ at: at, message: "Nothing found at this address.", findings: r.candidates }); return; }
     const el: any = r.obj;
     if (!isSurveyElement(el)) { problems.push({ at: at, message: "Only questions, panels and pages can be removed; use update_elements for lists." }); return; }
+    if (!inScope(options, el, true)) { restricted++; problems.push({ at: at, message: "RESTRICTED: outside the element this conversation is about." }); return; }
     if (creator.getElementAllowOperations(el).allowDelete === false) { restricted++; problems.push({ at: at, message: "RESTRICTED: this element cannot be removed here." }); return; }
     const kind = getAIElementKind(el);
     const name = el.name;
@@ -446,9 +458,11 @@ export function moveElement(creator: SurveyCreatorModel, args: any, options: IAI
   if (!r.ok) return fail(r.error, "Nothing found at this address.", { candidates: r.candidates });
   const el: any = r.obj;
   if (!isSurveyElement(el)) return fail("INVALID_ARGS", "Only questions, panels and pages can be moved.");
+  if (!inScope(options, el, true)) return outOfScope();
   if (creator.getElementAllowOperations(el).allowDragging === false && !el.isPage) return fail("RESTRICTED", "This change is not allowed: this element cannot be moved here.");
   const parent = resolveContainer(survey, args.parent);
   if (parent.ok === false) return parent.result;
+  if (!inScope(options, parent.container)) return outOfScope();
   if (parent.isSurvey !== !!el.isPage) return fail("INVALID_ARGS", el.isPage ? "A page moves within the survey: use parent {kind: \"survey\"}." : "A question or panel moves into a page, panel or dynamic panel.");
   if (!parent.isSurvey && (parent.container === el || (el.isPanel && typeof el.containsElement === "function" && el.containsElement(parent.container)))) {
     return fail("INVALID_ARGS", "An element cannot be moved into itself.");

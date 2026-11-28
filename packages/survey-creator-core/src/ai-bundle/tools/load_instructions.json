@@ -9,7 +9,9 @@
   ],
   "contextTypes": [
     "expression",
-    "survey"
+    "survey",
+    "property",
+    "element"
   ],
   "inputSchema": {
     "type": "object",

@@ -4,7 +4,11 @@ import type { IExpressionContext, IExpressionVariable } from "survey-core";
 // Shared by the browser (transport, tools, chat window) and the AI server.
 
 export type ProtocolVersion = "1.0";
-export type AIContextType = "expression" | "survey";
+// strong: "expression" (one condition/expression), "property" (one property of another kind, see AIPropertyKind),
+// "element" (one question, panel or page as a whole); weak: "survey" (the whole survey, the selection is a hint)
+export type AIContextType = "expression" | "property" | "element" | "survey";
+// The property kinds of the "property" context: each has its own instructions, check, preview and write.
+export type AIPropertyKind = "itemvalues" | "columns" | "validators" | "mask" | "text" | "value" | "logicItem";
 export type AIMode = "propose" | "apply";
 
 export interface AIStepRequest {
@@ -25,7 +29,7 @@ export type AIMessage = AIUserMessage | AIAssistantMessage | AIToolResultMessage
 export interface AIUserMessage {
   role: "user";
   text: string;
-  context?: AIExpressionContext | AISurveyContext;
+  context?: AIExpressionContext | AISurveyContext | AIPropertyContext | AIElementContext;
   restrictions?: AIRestrictions;
   answerTo?: { toolCallId: string, optionId?: string };
 }
@@ -128,11 +132,69 @@ export interface AISurveyContext {
   budget: { contextTokens: number, used: number };
 }
 
+// The property context (strong): one property of one object that is not an expression. currentValue is JSON.
+export interface AIPropertyContext {
+  kind: "property";
+  propertyKind: AIPropertyKind;
+  creatorTab: AICreatorTab | string;
+  target: {
+    address: AIAddress,
+    type: string,
+    name: string,
+    title?: string,
+    propertyName: string,
+    propertyType: string,
+    currentValue: any,
+    // text: the locale the author edits; translations go into other locales of the same string
+    locale?: string,
+  };
+  // the owner element's JSON (cut), so the model sees what the property belongs to
+  element?: any;
+  // the kind's own facts (allowed validator types, mask types, the question's choices, logic action types...)
+  kindInfo?: any;
+  // questions the value may refer to ({name} in texts, names in logic), cut to the budget
+  variables?: Array<{ name: string, type: string, title?: string, choices?: Array<any> }>;
+  locales: { creator: string, survey: string, editing: string, used: Array<string> };
+  outline?: AIOutline;
+  budget: { contextTokens: number, used: number };
+}
+
+// The element context (strong, many properties): one question, panel or page with what it contains.
+export interface AIElementContext {
+  kind: "element";
+  creatorTab: AICreatorTab | string;
+  element: { address: AIAddress, type: string, name: string, title?: string, json: any };
+  survey: { outline?: AIOutline, title?: string, pageCount: number, questionCount: number };
+  variables?: Array<{ name: string, type: string, title?: string, choices?: Array<any> }>;
+  questionTypes: Array<string>;
+  locales: { creator: string, survey: string, editing: string, used: Array<string> };
+  budget: { contextTokens: number, used: number };
+}
+
+// A row of the proposal card: one changed part of the value (an item, a column, a locale...). The renderer draws
+// rows of every kind the same way.
+export interface AIPreviewRow {
+  label: string;
+  before?: string;
+  after?: string;
+  status: "added" | "removed" | "changed" | "same";
+}
+// A test value run through a validator or mask by the client (propose_value's tests).
+export interface AISampleResult {
+  input: string;
+  expected: "valid" | "invalid";
+  actual: "valid" | "invalid";
+  // the mask: the formatted input; the validators: the error text respondents see
+  output?: string;
+  message?: string;
+  ok: boolean;
+}
+
 // sec. 6 restrictions
 export type AIOperation = "setProperty" | "addElement" | "removeElement" | "moveElement" | "select";
 export interface AIRestrictions {
   mode: AIMode;
-  scope: { kind: "property", address: AIAddress, property: string } | { kind: "survey" };
+  scope: { kind: "property", address: AIAddress, property: string } | { kind: "element", address: AIAddress } | { kind: "survey" };
   writableProperties: Array<string>;
   allowedOperations: Array<AIOperation>;
   readOnly: boolean;
@@ -148,7 +210,7 @@ export interface AIValidationFinding {
 }
 export interface AIValidationResult {
   ok: boolean;
-  stage: "syntax" | "serializer" | "lint";
+  stage: "syntax" | "serializer" | "lint" | "kind";
   findings: Array<AIValidationFinding>;
   attempt: number;
   attemptsLeft: number;
@@ -175,6 +237,8 @@ export interface AIBundleContext {
   always: Array<string>;
   loadable: { [name: string]: string };
   tools: Array<string>;
+  // files the server adds to the system prompt by a field of the request's context (property: one per propertyKind)
+  variants?: { key: string, files: { [value: string]: string } };
   // overrides of the manifest limits for this context
   limits?: { maxSteps?: number, maxLoadsPerStep?: number, caps?: { [name: string]: number } };
 }

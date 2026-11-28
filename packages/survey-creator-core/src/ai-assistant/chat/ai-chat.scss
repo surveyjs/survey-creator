@@ -127,6 +127,13 @@
   opacity: 0.7;
 }
 
+.svc-ai-chat__applied {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sjs2-color-fg-basic-secondary, #757575);
+}
+
 .svc-ai-chat__row {
   display: grid;
   grid-template-columns: 84px 1fr;
@@ -249,9 +256,33 @@
   transition: outline-color 0.2s;
 }
 
+// What an AI write changed (ai-reveal.ts): a property-grid editor, a logic item, a designer element flash once
+.svc-ai-flash {
+  border-radius: 4px;
+  animation: svc-ai-flash 2.6s ease-out;
+}
+
+@keyframes svc-ai-flash {
+  0%,
+  45% {
+    background-color: rgba(25, 179, 148, 0.14);
+    box-shadow: 0 0 0 2px var(--sjs2-color-bg-brand-primary, #19b394);
+  }
+
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .svc-ai-chat__spinner {
     animation: none;
+  }
+
+  .svc-ai-flash {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--sjs2-color-bg-brand-primary, #19b394);
   }
 
   .svc-ai-highlight {
@@ -406,4 +437,72 @@
   &:focus-visible {
     background: var(--sjs2-color-bg-basic-primary, #fff);
   }
+}
+
+// PROTO: the property context's proposal - the changed parts of the value, and the test answers
+.svc-ai-chat__diff-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  td {
+    padding: 3px 4px;
+    vertical-align: top;
+    border-top: 1px solid var(--sjs2-color-border-basic-secondary, #e5e5e5);
+  }
+}
+
+.svc-ai-chat__diff-label {
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.svc-ai-chat__diff-status {
+  margin-left: 4px;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--sjs2-color-fg-basic-secondary, #6b6b6b);
+}
+
+.svc-ai-chat__diff-before {
+  color: var(--sjs2-color-fg-basic-secondary, #6b6b6b);
+  text-decoration: line-through;
+}
+
+.svc-ai-chat__diff-row--added .svc-ai-chat__diff-after {
+  color: var(--sjs2-color-fg-brand-primary, #19b394);
+}
+
+.svc-ai-chat__diff-row--removed .svc-ai-chat__diff-label {
+  color: var(--sjs2-color-bg-alert-primary, #e50a3e);
+}
+
+.svc-ai-chat__diff-row--changed .svc-ai-chat__diff-after {
+  font-weight: 600;
+}
+
+.svc-ai-chat__samples {
+  margin-top: 6px;
+
+  ul {
+    margin: 2px 0 0;
+    padding-left: 16px;
+  }
+}
+
+.svc-ai-chat__sample--fail {
+  color: var(--sjs2-color-bg-alert-primary, #e50a3e);
+}
+
+.svc-ai-chat__sample-output {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+}
+
+.svc-ai-chat__sample-message {
+  color: var(--sjs2-color-fg-basic-secondary, #6b6b6b);
+  font-size: 12px;
 }

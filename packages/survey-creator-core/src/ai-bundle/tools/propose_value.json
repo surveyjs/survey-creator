@@ -1,0 +1,55 @@
+{
+  "name": "propose_value",
+  "description": "Proposes the new value of the target property (context.target). The value is JSON in the shape the instructions of context.propertyKind describe. The client checks it and shows it to the author, who accepts or rejects it; nothing changes before that. The result contains validation (and test results for validators and masks): when validation.ok is false, fix the findings and call propose_value again.",
+  "side": "client",
+  "kind": "write",
+  "modes": [
+    "propose"
+  ],
+  "contextTypes": [
+    "property"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "value"
+    ],
+    "properties": {
+      "value": {
+        "description": "The whole new value of the target property (not a patch), as JSON."
+      },
+      "tests": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "validators and mask only: answers the client runs through the new value. valid ones must pass, invalid ones must fail.",
+        "properties": {
+          "valid": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "invalid": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "summary": {
+        "type": "string",
+        "maxLength": 300,
+        "description": "One sentence for the author: what changes, in the Creator UI locale."
+      }
+    }
+  },
+  "caps": {
+    "value": 20000
+  }
+}

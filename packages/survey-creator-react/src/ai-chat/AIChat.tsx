@@ -57,6 +57,9 @@ export class AIChatComponent extends SurveyElementBase<IAIChatProps, any> {
               onClick={() => m.leaveContext()}>
               <SvgIcon iconName={"icon-close_16x16"} size={"auto"}></SvgIcon>
             </button> : null}
+          {m.isSurveyContext && !!m.focusElement ?
+            <button type="button" className="svc-ai-chat__button svc-ai-chat__button--link svc-ai-chat__chip-focus" disabled={m.isBusy}
+              onClick={() => m.focusOnElement()}>{m.focusElementText}</button> : null}
         </div>
         {m.currentValue ? <div className="svc-ai-chat__current">{m.getText("contextCurrent")} <span className="svc-ai-chat__code">{m.currentValue}</span></div> : null}
         <div className="svc-ai-chat__messages" ref={this.listRef}>
@@ -98,7 +101,8 @@ export class AIChatComponent extends SurveyElementBase<IAIChatProps, any> {
         {msg.text}
         {msg.showApplyBeyond ?
           <div className="svc-ai-chat__actions">
-            <button type="button" className="svc-ai-chat__button svc-ai-chat__button--link" disabled title={m.getText("comingSoon")}>{m.getText("applyBeyond")}</button>
+            <button type="button" className="svc-ai-chat__button svc-ai-chat__button--link" title={msg.applyBeyondText} disabled={m.isBusy}
+              onClick={() => m.applyBeyond()}>{m.getText("applyBeyond")}</button>
           </div> : null}
       </div>
     );
@@ -127,10 +131,13 @@ export class AIChatComponent extends SurveyElementBase<IAIChatProps, any> {
     const p = msg.proposal;
     const isOpen = !p.closed && !p.stale && (m.state === "proposal");
     return (
-      <div key={msg.id} className={"svc-ai-chat__card" + (p.closed ? " svc-ai-chat__card--closed" : "")}>
-        {p.current ? <div className="svc-ai-chat__row"><span className="svc-ai-chat__label">{m.getText("currentExpression")}</span><span className="svc-ai-chat__code">{p.current}</span></div> : null}
-        <div className="svc-ai-chat__row"><span className="svc-ai-chat__label">{m.getText("newExpression")}</span><span className="svc-ai-chat__code">{p.value}</span></div>
-        {p.displayText ? <div className="svc-ai-chat__row"><span className="svc-ai-chat__label">{m.getText("readsAs")}</span><span>{p.displayText}</span></div> : null}
+      <div key={msg.id} className={"svc-ai-chat__card" + (p.closed ? " svc-ai-chat__card--closed" : "")}
+        onMouseEnter={() => m.highlightTarget(true)} onMouseLeave={() => m.highlightTarget(false)}>
+        {Array.isArray(p.rows) ? this.renderRows(p) : <>
+          {p.current ? <div className="svc-ai-chat__row"><span className="svc-ai-chat__label">{m.getText("currentExpression")}</span><span className="svc-ai-chat__code">{p.current}</span></div> : null}
+          <div className="svc-ai-chat__row"><span className="svc-ai-chat__label">{m.getText("newExpression")}</span><span className="svc-ai-chat__code">{p.value}</span></div>
+          {p.displayText ? <div className="svc-ai-chat__row"><span className="svc-ai-chat__label">{m.getText("readsAs")}</span><span>{p.displayText}</span></div> : null}
+        </>}
         {p.note ? <div className="svc-ai-chat__note">{p.note}</div> : null}
         {p.fixedAutomatically && !p.blocked ? <div className="svc-ai-chat__note">{m.getText("fixedAutomatically")}</div> : null}
         {p.findings.length > 0 ?
@@ -142,15 +149,60 @@ export class AIChatComponent extends SurveyElementBase<IAIChatProps, any> {
               </li>
             )}
           </ul> : null}
-        {p.blocked && !p.closed ? <div className="svc-ai-chat__note" role="alert">{m.getText("blockedAfterRetries")}</div> : null}
+        {p.blocked && !p.closed ? <div className="svc-ai-chat__note" role="alert">{m.getText(Array.isArray(p.rows) ? "blockedValue" : "blockedAfterRetries")}</div> : null}
         {p.stale ? <div className="svc-ai-chat__note" role="alert">{m.getText("stale")}</div> : null}
+        {p.applied && Array.isArray(p.rows) ?
+          <div className="svc-ai-chat__applied">
+            <span>{m.getText("applied")}</span>
+            <button type="button" className="svc-ai-chat__button svc-ai-chat__button--link" onClick={() => m.revealApplied()}>{m.getText("showChange")}</button>
+          </div> : null}
         {!p.closed ?
           <div className="svc-ai-chat__actions">
             {p.stale ? <button type="button" className="svc-ai-chat__button svc-ai-chat__button--primary" onClick={() => m.reviewAgain()}>{m.getText("reviewAgain")}</button> : null}
-            {p.blocked && !p.stale ? <button type="button" className="svc-ai-chat__button" onClick={() => m.editInEditor()}>{m.getText("editInEditor")}</button> : null}
+            {p.blocked && !p.stale && !Array.isArray(p.rows) ? <button type="button" className="svc-ai-chat__button" onClick={() => m.editInEditor()}>{m.getText("editInEditor")}</button> : null}
             {p.blocked && !p.stale ? <button type="button" className="svc-ai-chat__button" onClick={() => m.tryAgain()}>{m.getText("tryAgain")}</button> : null}
             <button type="button" className="svc-ai-chat__button" onClick={() => m.reject()}>{m.getText("reject")}</button>
             {!p.stale ? <button type="button" ref={this.acceptRef} className="svc-ai-chat__button svc-ai-chat__button--primary" disabled={p.blocked} onClick={() => m.accept()}>{m.getText("accept")}</button> : null}
+          </div> : null}
+      </div>
+    );
+  }
+  // the property context's proposal: the changed parts of the value (unchanged ones folded), then the test answers
+  private renderRows(p: any): React.JSX.Element {
+    const m = this.model;
+    const rows: Array<any> = p.rows || [];
+    const changed = rows.filter(r => r.status !== "same");
+    const same = rows.length - changed.length;
+    const status = (s: string) => s === "added" ? m.getText("statusAdded") : s === "removed" ? m.getText("statusRemoved") : "";
+    return (
+      <div className="svc-ai-chat__diff">
+        <div className="svc-ai-chat__label">{m.getText("proposalTitle")}</div>
+        <table className="svc-ai-chat__diff-table">
+          <tbody>
+            {changed.map((r, i) =>
+              <tr key={i} className={"svc-ai-chat__diff-row svc-ai-chat__diff-row--" + r.status}>
+                <td className="svc-ai-chat__diff-label">{r.label}{status(r.status) ? <span className="svc-ai-chat__diff-status">{status(r.status)}</span> : null}</td>
+                <td className="svc-ai-chat__diff-before">{r.before}</td>
+                <td className="svc-ai-chat__diff-after">{r.after}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {same > 0 ? <div className="svc-ai-chat__hint">{m.getText("proposalUnchanged").replace("{0}", String(same))}</div> : null}
+        {Array.isArray(p.samples) && p.samples.length > 0 ?
+          <div className="svc-ai-chat__samples">
+            <div className="svc-ai-chat__label">{m.getText("proposalTests")}</div>
+            <ul>
+              {p.samples.map((t: any, i: number) =>
+                <li key={i} className={"svc-ai-chat__sample svc-ai-chat__sample--" + (t.ok ? "ok" : "fail")}>
+                  <span className="svc-ai-chat__code">{t.input}</span>
+                  {t.output && t.output !== t.input ? <span className="svc-ai-chat__sample-output">{" " + String.fromCharCode(8594) + " " + t.output}</span> : null}
+                  <span className="svc-ai-chat__sample-result">{" " + (t.actual === "valid" ? m.getText("testPassed") : m.getText("testFailed")) +
+                    (t.ok ? "" : " (" + (t.expected === "valid" ? m.getText("testExpectedValid") : m.getText("testExpectedInvalid")) + ")")}</span>
+                  {t.message ? <span className="svc-ai-chat__sample-message">{": \"" + t.message + "\""}</span> : null}
+                </li>
+              )}
+            </ul>
           </div> : null}
       </div>
     );

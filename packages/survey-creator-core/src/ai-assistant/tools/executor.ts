@@ -10,6 +10,8 @@ import { checkWrite } from "./restrictions";
 import { validateExpressionWrite } from "./validation";
 import { getExpressionContextFor, getOutline, getPropertySchema, listQuestions, readElement, searchElements } from "./read-tools";
 import { addElements, AIChangeLog, moveElement, removeElements, updateElements } from "./survey-tools";
+import { AIPropertyProposalStore, executeProposeValue } from "./property-tools";
+import { IAIPropertyTarget } from "../kinds/property-kinds";
 
 export interface IAIProposal {
   address: AIAddress;
@@ -171,6 +173,8 @@ export interface IAISurveyToolExecutorOptions {
   lintOptions: ISurveyLintOptions;
   // called after every write that changed the survey (the chat refreshes the active tab)
   onChanged?: () => void;
+  // the element context: writes only inside this element
+  scopeElement?: any;
 }
 const surveyWriteTools = ["add_elements", "update_elements", "remove_elements", "move_element"];
 
@@ -201,4 +205,20 @@ export function acceptProposal(proposal: IAIProposal, writeValue: (v: string) =>
   if ((getCurrent() || "") !== (snapshot || "")) return "stale";
   writeValue(proposal.value);
   return "applied";
+}
+
+export interface IAIPropertyToolExecutorOptions {
+  target: IAIPropertyTarget;
+  restrictions: AIRestrictions;
+  store: AIPropertyProposalStore;
+}
+// The property context's executor (propose mode): propose_value is checked by the kind and staged.
+export function createAIPropertyToolExecutor(creator: SurveyCreatorModel, options: IAIPropertyToolExecutorOptions): IAIToolExecutor {
+  return wrapExecutor((name: string) => name === "propose_value", async (call: AIToolCall): Promise<AIToolResult> => {
+    const invalid = checkArgs(call);
+    if (!!invalid) return invalid;
+    if (call.name === "propose_value") return executeProposeValue(creator, options.target, options.restrictions, options.store, call);
+    const res = executeAIReadTool(creator, call, options.restrictions);
+    return res !== undefined ? res : err("INVALID_ARGS", "The tool " + call.name + " is not executed by the client.");
+  });
 }

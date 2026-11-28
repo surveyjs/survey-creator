@@ -71,7 +71,9 @@ export async function buildBundle() {
     tools.push(tool);
   }
   for (const ctx of Object.values(source.contexts)) {
-    for (const file of [ctx.root, ...ctx.always, ...Object.values(ctx.loadable)]) {
+    // variants: files the server adds by a field of the context (the property context: one file per propertyKind)
+    const variants = ctx.variants ? Object.values(ctx.variants.files) : [];
+    for (const file of [ctx.root, ...ctx.always, ...Object.values(ctx.loadable), ...variants]) {
       if (files[file] === undefined) throw new Error("ai-bundle: missing file " + file);
     }
   }
