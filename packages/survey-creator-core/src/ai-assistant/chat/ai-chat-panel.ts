@@ -1,16 +1,18 @@
 import { Action, Base, ComputedUpdater, property } from "survey-core";
 import { SurveyCreatorModel } from "../../creator-base";
 import { getLocString } from "../../editorLocalization";
-import { AIChatModel, IAIChatEngine } from "./ai-chat-model";
+import { AIChatModel, IAIChatEngine, IAIChatTarget } from "./ai-chat-model";
 
-// The tabs the survey assistant works in: they show the survey itself (JSON and theme have their own editors).
+// The tabs the AI panel works in: they show the survey itself (JSON and theme have their own editors).
 export const aiChatPanelTabs = ["designer", "logic", "translation", "preview"];
 
-// The docked AI panel of the toolbar (the survey assistant, contextType "survey"). It stays open across tabs,
-// so the author sees the changes in the designer while chatting. Framework independent.
+// The docked AI panel: the one AI chat of the creator. It holds one conversation at a time - about the whole survey
+// (the toolbar's AI button, contextType "survey") or about one property (the AI button of an expression editor,
+// contextType "expression"; every click starts a new conversation). It stays open across tabs. Framework independent.
 export class AIChatPanelModel extends Base {
   @property({ defaultValue: false }) visible: boolean;
   @property() chat: AIChatModel;
+  // the engine of new survey conversations (unit tests pass a fake transport)
   public engineFactory: () => IAIChatEngine;
   public toolbarAction: Action;
   constructor(public readonly creator: SurveyCreatorModel) {
@@ -31,16 +33,63 @@ export class AIChatPanelModel extends Base {
     const creator = this.creator;
     return creator.aiEnabled !== false && !!creator.aiServiceUrl && aiChatPanelTabs.indexOf(creator.activeTab) > -1;
   }
-  public get isShown(): boolean { return this.visible && this.isAvailable; }
+  public get isShown(): boolean { return this.visible && this.isAvailable && !!this.chat; }
   public get title(): string { return getLocString("aiex.chatTitle"); }
   public get closeText(): string { return getLocString("aiex.panelClose"); }
-  public get newConversationText(): string { return getLocString("aiex.newConversation"); }
 
+  // the toolbar: shows the current conversation, or starts one about the survey
   public open(): AIChatModel {
     if (!this.isAvailable) return undefined;
-    const creator = this.creator;
     if (!this.chat || this.chat.isDisposed) {
-      const chat = new AIChatModel(creator, undefined, !!this.engineFactory ? this.engineFactory() : undefined, "survey");
+      if (!this.setChat(this.createSurveyChat())) return undefined;
+    }
+    if (this.chat.isSurveyContext)this.chat.updateSurveyContext();
+    this.visible = true;
+    return this.chat;
+  }
+  // a new conversation about the whole survey (the chip's close button of a property conversation)
+  public startSurveyConversation(): AIChatModel {
+    if (!this.setChat(this.createSurveyChat())) return undefined;
+    this.visible = true;
+    return this.chat;
+  }
+  // the AI button of an expression editor: always a new conversation about that property
+  public openExpression(target: IAIChatTarget, engine?: IAIChatEngine): AIChatModel {
+    const chat = new AIChatModel(this.creator, target, engine, "expression");
+    if (!this.setChat(chat)) return undefined;
+    this.visible = true;
+    return chat;
+  }
+  // a running request goes on while the panel is closed: its changes land in the survey and stay listed
+  public close(): void {
+    this.visible = false;
+  }
+  public toggle(): void {
+    if (this.visible)this.close(); else this.open();
+  }
+
+  private createSurveyChat(): AIChatModel {
+    return new AIChatModel(this.creator, undefined, !!this.engineFactory ? this.engineFactory() : undefined, "survey");
+  }
+  // onAIChatOpening may adjust the examples and the placeholder, or keep the chat from opening
+  private setChat(chat: AIChatModel): boolean {
+    const creator = this.creator;
+    const target = chat.isSurveyContext ? { element: creator.survey, propertyName: undefined } :
+      { element: chat.target.obj, propertyName: chat.target.propertyName };
+    const opening = { contextType: chat.contextType, target: target, examples: chat.examples.slice(), placeholder: chat.placeholder, allow: true };
+    if (!creator.onAIChatOpening.isEmpty) {
+      creator.onAIChatOpening.fire(creator, opening);
+      if (!opening.allow) {
+        chat.dispose();
+        return false;
+      }
+      chat.examples = (opening.examples || []).slice(0, 6);
+      chat.placeholder = opening.placeholder || chat.placeholder;
+    }
+    const old = this.chat;
+    if (!!old && old !== chat && !old.isDisposed) old.dispose();
+    chat.onClose = () => this.close();
+    if (chat.isSurveyContext) {
       const update = () => chat.updateSurveyContext();
       creator.onSelectedElementChanged.add(update);
       creator.onActiveTabChanged.add(update);
@@ -48,27 +97,16 @@ export class AIChatPanelModel extends Base {
         creator.onSelectedElementChanged.remove(update);
         creator.onActiveTabChanged.remove(update);
       });
-      chat.onClose = () => this.close();
-      this.chat = chat;
+      chat.updateSurveyContext();
+    } else {
+      // a tab switch stops a running request about a property; the conversation stays (UX.md sec. 5 rule 6)
+      const onTab = () => chat.stop();
+      creator.onActiveTabChanged.add(onTab);
+      chat.addDisposeCallback(() => creator.onActiveTabChanged.remove(onTab));
+      chat.onLeaveContext = () => this.startSurveyConversation();
     }
-    const opening = { contextType: "survey", target: { element: creator.survey, propertyName: undefined },
-      examples: this.chat.examples.slice(), placeholder: this.chat.placeholder, allow: true };
-    if (!creator.onAIChatOpening.isEmpty) {
-      creator.onAIChatOpening.fire(creator, opening);
-      if (!opening.allow) return undefined;
-      this.chat.examples = (opening.examples || []).slice(0, 6);
-      this.chat.placeholder = opening.placeholder || this.chat.placeholder;
-    }
-    this.chat.updateSurveyContext();
-    this.visible = true;
-    return this.chat;
-  }
-  // a running request goes on: its changes land in the survey and are listed when the panel opens again
-  public close(): void {
-    this.visible = false;
-  }
-  public toggle(): void {
-    if (this.visible)this.close(); else this.open();
+    this.chat = chat;
+    return true;
   }
   public dispose(): void {
     if (!!this.chat)this.chat.dispose();

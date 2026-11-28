@@ -1,32 +1,4 @@
-// The AI chat window (ai-chat-model.ts) in the modal dialog host. The dialog's own footer is unused:
-// the window renders its buttons per message.
-.svc-creator-popup.sv-popup--modal-popup.svc-ai-chat-popup {
-  // the popup renderer may write an inline width: max-width keeps long findings from stretching it
-  & > .sv-popup__container {
-    width: min(calc(var(--sjs2-base-unit-size, 8px) * 60), calc(100vw - 32px));
-    max-width: min(calc(var(--sjs2-base-unit-size, 8px) * 60), calc(100vw - 32px));
-  }
-
-  // a fixed size on the body: the container carries an inline width: auto and would shrink to the content
-  & > .sv-popup__container > .sv-popup__body-content {
-    box-sizing: border-box;
-    width: min(calc(var(--sjs2-base-unit-size, 8px) * 60), calc(100vw - 32px));
-    height: min(calc(var(--sjs2-base-unit-size, 8px) * 80), calc(100vh - 64px));
-  }
-
-  .sv-popup__body-footer {
-    display: none;
-  }
-
-  .sv-popup__content,
-  .sv-popup__scrolling-content {
-    flex-grow: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-}
-
+// The AI chat (ai-chat-model.ts), rendered inside the docked AI panel (ai-chat-panel.ts).
 .svc-ai-chat {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -42,6 +14,11 @@
 }
 
 .svc-ai-chat__chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  box-sizing: border-box;
   align-self: flex-start;
   padding: 4px 12px;
   border-radius: 16px;
@@ -403,4 +380,30 @@
 
 .svc-ai-chat__changes-more {
   align-self: flex-start;
+}
+
+.svc-ai-chat__chip-close {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-right: -6px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: var(--sjs2-color-fg-brand-primary, #19b394);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--sjs2-color-bg-basic-primary, #fff);
+  }
 }

@@ -199,17 +199,39 @@ describe("AI chat window (UX.md sec. 2)", () => {
 });
 
 describe("AI chat window: lifetime and entry point (UX.md sec. 5, sec. 8)", () => {
-  test("reopening the same property continues the conversation; another property starts a new one", async () => {
+  test("the property's AI button opens the AI panel with a new conversation each time; the chip goes back to the survey", async () => {
     const { creator, q, model } = setup([turn([tc("reply", { text: "hi", kind: "info" })])]);
+    const panel = creator.aiChatPanel;
+    expect(panel.visible).toBe(true);
+    expect(panel.chat).toBe(model);
+    expect(panel.isShown).toBe(true);
+    expect(model.contextType).toBe("expression");
+    expect(model.canLeaveContext).toBe(true);
     model.send("x");
     await flush();
-    const target = { obj: q, propertyName: "visibleIf", writeValue: () => {} };
-    expect(openAIChat(creator, target)).toBe(model);
-    expect(model.messages).toHaveLength(2);
-    const other = openAIChat(creator, { obj: q, propertyName: "enableIf", writeValue: () => {} });
-    expect(other).not.toBe(model);
+    const again = openAIChat(creator, { obj: q, propertyName: "visibleIf", writeValue: () => {} });
+    expect(again).not.toBe(model);
+    expect(again.messages).toHaveLength(0);
     expect(model.isDisposed).toBe(true);
-    expect(getAIChatSession(creator)).toBe(other);
+    expect(getAIChatSession(creator)).toBe(again);
+    // the toolbar button shows the current conversation; closing and reopening keeps it
+    panel.toggle();
+    expect(panel.visible).toBe(false);
+    panel.toggle();
+    expect(panel.chat).toBe(again);
+    again.leaveContext();
+    expect(again.isDisposed).toBe(true);
+    expect(panel.chat.contextType).toBe("survey");
+    expect(panel.chat.canLeaveContext).toBe(false);
+    expect(panel.visible).toBe(true);
+  });
+  test("Accept keeps the panel open with the applied card", async () => {
+    const { creator, model } = setup([turn([setQ("{age} >= 18")])]);
+    model.send("adults");
+    await flush();
+    expect(model.accept()).toBe(true);
+    expect(creator.aiChatPanel.visible).toBe(true);
+    expect(model.latestProposal.proposal.closed).toBe(true);
   });
   test("the title action appears with aiServiceUrl, is hidden with aiEnabled: false, and opens the chat", () => {
     const actionOf = (creator: CreatorTester) => {

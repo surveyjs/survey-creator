@@ -404,6 +404,7 @@ export var enStrings = {
     // the survey assistant of the toolbar (docked panel)
     panelTooltip: "AI Assistant: build and change the survey",
     panelClose: "Close",
+    leaveContext: "Ask about the whole survey instead",
     surveyPlaceholder: "Describe what to add, change or explain in the survey",
     surveyPlaceholderExplainOnly: "Ask how the survey works",
     surveyChip: "Survey \"{0}\"",

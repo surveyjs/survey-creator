@@ -50,7 +50,14 @@ export class AIChatComponent extends SurveyElementBase<IAIChatProps, any> {
     const m = this.model;
     return (
       <div className="svc-ai-chat" onKeyDown={this.onKeyDownWindow}>
-        <div className="svc-ai-chat__chip" title={m.chipText}>{m.chipText}</div>
+        <div className="svc-ai-chat__chip" title={m.chipText}>
+          <span className="svc-ai-chat__chip-text">{m.chipText}</span>
+          {m.canLeaveContext ?
+            <button type="button" className="svc-ai-chat__chip-close" title={m.getText("leaveContext")} aria-label={m.getText("leaveContext")}
+              onClick={() => m.leaveContext()}>
+              <SvgIcon iconName={"icon-close_16x16"} size={"auto"}></SvgIcon>
+            </button> : null}
+        </div>
         {m.currentValue ? <div className="svc-ai-chat__current">{m.getText("contextCurrent")} <span className="svc-ai-chat__code">{m.currentValue}</span></div> : null}
         <div className="svc-ai-chat__messages" ref={this.listRef}>
           {!m.hasMessages ? this.renderExamples() : null}
@@ -247,7 +254,7 @@ export class AIChatPanelComponent extends SurveyElementBase<{ model: AIChatPanel
           </button>
         </div>
         <div className="svc-ai-chat-panel__body">
-          <AIChatComponent model={p.chat} />
+          <AIChatComponent key={p.chat.chatId} model={p.chat} />
         </div>
       </div>
     );

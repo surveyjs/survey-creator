@@ -1,4 +1,4 @@
-import { Base, IDialogOptions, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property, settings as surveySettings } from "survey-core";
+import { Base, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property } from "survey-core";
 import { SurveyCreatorModel } from "../../creator-base";
 import { editorLocalization, getLocString } from "../../editorLocalization";
 import { getExpressionLintOptions, IExpressionCheckResult } from "../../expression-assistant/expression-check";
@@ -457,8 +457,8 @@ export class AIChatModel extends Base {
     if (res !== "applied") return false;
     this.updateMessage(msg, { proposal: Object.assign({}, msg.proposal, { closed: true }) });
     this.state = "applied";
+    // the panel stays open with the applied card; the next message starts a new protocol conversation
     this.endConversation();
-    this.close();
     if (!!this.target.focusEditor)this.target.focusEditor();
     return true;
   }
@@ -489,7 +489,7 @@ export class AIChatModel extends Base {
     if (!msg) return;
     this.target.writeValue(msg.proposal.value);
     this.updateMessage(msg, { proposal: Object.assign({}, msg.proposal, { closed: true }) });
-    this.close();
+    this.state = "idle";
     if (!!this.target.focusEditor)this.target.focusEditor();
   }
   public tryAgain(): void {
@@ -515,6 +515,14 @@ export class AIChatModel extends Base {
   public close(): void {
     if (!!this.onClose)this.onClose();
   }
+  // the panel sets it for a property conversation: the chip's close button goes back to the whole survey
+  public onLeaveContext: () => void;
+  public get canLeaveContext(): boolean { return !!this.onLeaveContext; }
+  public leaveContext(): void {
+    if (!!this.onLeaveContext)this.onLeaveContext();
+  }
+  private static nextChatId = 1;
+  public readonly chatId: number = AIChatModel.nextChatId++;
   // Enter sends, Shift+Enter is a newline, Esc stops a running request (a second Esc closes), Up recalls
   public onInputKeyDown(event: { key: string, shiftKey?: boolean, preventDefault: () => void, stopPropagation?: () => void }): void {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -656,67 +664,14 @@ function getKindText(kind: string): string {
   return !!keys[kind] ? getLocString("aiex." + keys[kind]) : kind;
 }
 
-// One conversation per creator; reopening the same element + property continues it (UX.md sec. 5).
-const sessions: Array<{ creator: SurveyCreatorModel, model: AIChatModel }> = [];
-const conversationTimeout = 30 * 60 * 1000;
-
+// The AI panel holds one conversation at a time (ai-chat-panel.ts).
 export function getAIChatSession(creator: SurveyCreatorModel): AIChatModel {
-  const s = sessions.filter(x => x.creator === creator)[0];
-  return !!s ? s.model : undefined;
+  const panel: any = creator.aiChatPanel;
+  return !!panel ? panel.chat : undefined;
 }
 
+// The AI button of an expression editor: the docked AI panel starts a new conversation about this property.
 export function openAIChat(creator: SurveyCreatorModel, target: IAIChatTarget, engine?: IAIChatEngine): AIChatModel {
-  let model = getAIChatSession(creator);
-  const key = getAIChatKey(target.obj, target.propertyName);
-  const expired = !!model && (model.ended || model.isDisposed || Date.now() - model.lastActivity > conversationTimeout);
-  if (!!model && (model.key !== key || expired)) {
-    model.dispose();
-    sessions.splice(sessions.indexOf(sessions.filter(x => x.model === model)[0]), 1);
-    model = undefined;
-  }
-  if (!model) {
-    const created = new AIChatModel(creator, target, engine);
-    model = created;
-    sessions.push({ creator: creator, model: created });
-    // a tab switch stops a running request and closes the window; the conversation stays (UX.md sec. 5 rule 6)
-    const onTab = () => { created.stop(); created.close(); };
-    creator.onActiveTabChanged.add(onTab);
-    created.addDisposeCallback(() => creator.onActiveTabChanged.remove(onTab));
-  } else {
-    // the entry point's callbacks belong to the editor that opened the window now
-    Object.assign(model.target, target);
-  }
-  const opening = { contextType: "expression", target: { element: target.obj, propertyName: target.propertyName },
-    examples: model.examples.slice(), placeholder: model.placeholder, allow: true };
-  if (!creator.onAIChatOpening.isEmpty) {
-    creator.onAIChatOpening.fire(creator, opening);
-    if (!opening.allow) return undefined;
-    model.examples = (opening.examples || []).slice(0, 6);
-    model.placeholder = opening.placeholder || model.placeholder;
-  }
-  showAIChatPopup(creator, model);
-  return model;
-}
-
-function showAIChatPopup(creator: SurveyCreatorModel, model: AIChatModel): void {
-  if (!surveySettings.showDialog) return;
-  const popup: any = surveySettings.showDialog(<IDialogOptions>{
-    componentName: "svc-ai-chat",
-    data: { model: model },
-    onApply: (): boolean => false,
-    onCancel: (): void => { model.stop(); },
-    onHide: (): void => { model.onClose = undefined; model.stop(); },
-    cssClass: "svc-ai-chat-popup svc-creator-popup",
-    title: model.title,
-    displayMode: creator.isMobileView ? "overlay" : "popup",
-    isFocusedContent: true,
-    showCloseButton: true,
-  }, creator.rootElement);
-  if (!!popup && !!popup.footerToolbar) {
-    popup.footerToolbar.actions.forEach((a: any) => { a.visible = false; });
-  }
-  model.onClose = () => {
-    const m = !!popup ? popup.model : undefined;
-    if (!!m) m.isVisible = false;
-  };
+  const panel: any = creator.aiChatPanel;
+  return !!panel ? panel.openExpression(target, engine) : undefined;
 }
