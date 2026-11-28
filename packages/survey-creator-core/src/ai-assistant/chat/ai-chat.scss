@@ -281,3 +281,126 @@
     transition: none;
   }
 }
+
+// The docked survey assistant (ai-chat-panel.ts): a column next to the designer and the property grid.
+.svc-ai-chat-panel {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: calc(var(--sjs2-base-unit-size, 8px) * 48);
+  max-width: 50vw;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--sjs2-color-border-basic-secondary, #d4d4d4);
+  background: var(--sjs2-color-bg-basic-primary, #fff);
+}
+
+.svc-ai-chat-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--sjs2-color-border-basic-secondary, #d4d4d4);
+  font-family: var(--sjs2-typography-font-family-default, "Open Sans", sans-serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--sjs2-color-fg-basic-primary, #1c1b20);
+
+  .svc-ai-chat-panel__icon {
+    width: 24px;
+    height: 24px;
+    fill: var(--sjs2-color-fg-brand-primary, #19b394);
+  }
+}
+
+.svc-ai-chat-panel__title {
+  flex: 1 1 auto;
+}
+
+.svc-ai-chat-panel__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--sjs2-color-fg-basic-secondary, #6b6b6b);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--sjs2-color-bg-basic-secondary, #f3f3f3);
+  }
+}
+
+.svc-ai-chat-panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.svc-ai-chat__changes-text {
+  font-weight: 600;
+}
+
+.svc-ai-chat__change-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.svc-ai-chat__change {
+  padding: 2px 6px 2px 20px;
+  border-radius: 4px;
+  position: relative;
+  cursor: pointer;
+
+  &::before {
+    position: absolute;
+    left: 6px;
+    font-weight: 700;
+  }
+
+  &:hover {
+    background: var(--sjs2-color-bg-basic-secondary, #f3f3f3);
+  }
+}
+
+.svc-ai-chat__change--add::before {
+  content: "+";
+  color: var(--sjs2-color-fg-brand-primary, #19b394);
+}
+
+.svc-ai-chat__change--update::before,
+.svc-ai-chat__change--move::before {
+  content: "~";
+  color: var(--sjs2-color-fg-note-primary, #437fd9);
+}
+
+.svc-ai-chat__change--remove {
+  cursor: default;
+
+  &::before {
+    content: "-";
+    color: var(--sjs2-color-fg-semantic-red, #e60a3e);
+  }
+}
+
+.svc-ai-chat__changes-more {
+  align-self: flex-start;
+}

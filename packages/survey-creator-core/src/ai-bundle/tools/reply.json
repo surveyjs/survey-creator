@@ -8,7 +8,8 @@
     "apply"
   ],
   "contextTypes": [
-    "expression"
+    "expression",
+    "survey"
   ],
   "inputSchema": {
     "type": "object",
@@ -20,7 +21,7 @@
     "properties": {
       "text": {
         "type": "string",
-        "maxLength": 1200
+        "maxLength": 3000
       },
       "kind": {
         "type": "string",
@@ -34,6 +35,6 @@
     }
   },
   "caps": {
-    "text": 1200
+    "text": 3000
   }
 }

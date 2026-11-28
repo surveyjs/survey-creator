@@ -4,7 +4,7 @@ import type { IExpressionContext, IExpressionVariable } from "survey-core";
 // Shared by the browser (transport, tools, chat window) and the AI server.
 
 export type ProtocolVersion = "1.0";
-export type AIContextType = "expression";
+export type AIContextType = "expression" | "survey";
 export type AIMode = "propose" | "apply";
 
 export interface AIStepRequest {
@@ -25,7 +25,7 @@ export type AIMessage = AIUserMessage | AIAssistantMessage | AIToolResultMessage
 export interface AIUserMessage {
   role: "user";
   text: string;
-  context?: AIExpressionContext;
+  context?: AIExpressionContext | AISurveyContext;
   restrictions?: AIRestrictions;
   answerTo?: { toolCallId: string, optionId?: string };
 }
@@ -117,8 +117,19 @@ export interface AIExpressionContext extends IExpressionContext {
   budget: { contextTokens: number, used: number };
 }
 
+// The survey context (weak context): the whole survey, for the survey-wide assistant of the toolbar.
+export interface AISurveyContext {
+  kind: "survey";
+  creatorTab: AICreatorTab | string;
+  selection?: { address: AIAddress, type: string, name: string, title?: string };
+  survey: { json?: any, outline?: AIOutline, truncated: boolean, title?: string, pageCount: number, questionCount: number };
+  questionTypes: Array<string>;
+  locales: { creator: string, survey: string, editing: string, used: Array<string> };
+  budget: { contextTokens: number, used: number };
+}
+
 // sec. 6 restrictions
-export type AIOperation = "setProperty" | "addElement" | "removeElement" | "select";
+export type AIOperation = "setProperty" | "addElement" | "removeElement" | "moveElement" | "select";
 export interface AIRestrictions {
   mode: AIMode;
   scope: { kind: "property", address: AIAddress, property: string } | { kind: "survey" };
@@ -158,11 +169,14 @@ export interface AIToolSchema {
 }
 
 // sec. 8.2 manifest (the part the browser carries)
+export interface AIBundleLimits { maxSteps: number, maxLoadsPerStep: number, caps: { [name: string]: number } }
 export interface AIBundleContext {
   root: string;
   always: Array<string>;
   loadable: { [name: string]: string };
   tools: Array<string>;
+  // overrides of the manifest limits for this context
+  limits?: { maxSteps?: number, maxLoadsPerStep?: number, caps?: { [name: string]: number } };
 }
 export interface AIBundleManifest {
   bundleVersion: string;
@@ -170,7 +184,7 @@ export interface AIBundleManifest {
   creatorRange: string;
   guideVersion: string;
   contexts: { [contextType: string]: AIBundleContext };
-  limits: { maxSteps: number, maxLoadsPerStep: number, caps: { [name: string]: number } };
+  limits: AIBundleLimits;
   hashes: { [path: string]: string };
 }
 

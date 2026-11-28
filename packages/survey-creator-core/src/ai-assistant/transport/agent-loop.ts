@@ -1,6 +1,6 @@
 import {
-  AIAssistantMessage, AIErrorBody, AIExpressionContext, AIMessage, AIMode, AIRestrictions, AIStepRequest, AIStreamEvent,
-  AIToolCall, AIToolResult, AIUserMessage, AIValidationResult,
+  AIAssistantMessage, AIContextType, AIErrorBody, AIExpressionContext, AIMessage, AIMode, AIRestrictions, AIStepRequest, AIStreamEvent,
+  AISurveyContext, AIToolCall, AIToolResult, AIUserMessage, AIValidationResult,
 } from "../protocol/types";
 import { aiProtocolVersion, getAIBundleLimits } from "../protocol/tools";
 import { AIStepClient, isAbortError } from "./step-client";
@@ -20,6 +20,7 @@ export interface IAIAgentLoopOptions {
   versions: { creator: string, bundle: string };
   onStatus: (s: { phase: string, tool?: string }) => void;
   mode?: AIMode;
+  contextType?: AIContextType;
 }
 
 export type AIRequestOutcome =
@@ -59,7 +60,7 @@ export class AIAgentLoop {
     if (!!this.controller)this.controller.abort();
   }
   public async run(input: {
-    conversation: AIConversation, userText: string, context?: AIExpressionContext, restrictions?: AIRestrictions,
+    conversation: AIConversation, userText: string, context?: AIExpressionContext | AISurveyContext, restrictions?: AIRestrictions,
     answerTo?: AIUserMessage["answerTo"], locale: AIStepRequest["locale"],
   }): Promise<AIRequestOutcome> {
     const conversation = input.conversation;
@@ -72,7 +73,9 @@ export class AIAgentLoop {
     if (!!input.answerTo) userMessage.answerTo = input.answerTo;
     conversation.messages.push(userMessage);
     const requestId = createAIId();
-    const maxSteps = getAIBundleLimits().maxSteps;
+    const contextType: AIContextType = this.options.contextType || "expression";
+    const mode: AIMode = this.options.mode || "propose";
+    const maxSteps = getAIBundleLimits(contextType).maxSteps;
     let attempt = 0;
     const rollback = (): AIRequestOutcome => {
       conversation.messages.splice(startLength);
@@ -85,8 +88,8 @@ export class AIAgentLoop {
           protocol: <any>aiProtocolVersion,
           creatorVersion: this.options.versions.creator,
           bundleVersion: this.options.versions.bundle,
-          contextType: "expression",
-          mode: this.options.mode || "propose",
+          contextType: contextType,
+          mode: mode,
           requestId: requestId,
           conversationId: conversation.conversationId,
           step: step,
@@ -114,11 +117,12 @@ export class AIAgentLoop {
         if (!!collected.askUser) return { kind: "ask_user", call: collected.askUser };
 
         let lastWrite: { value: string, validation: AIValidationResult } = undefined;
+        let failedWrites = 0;
         for (const call of collected.toolCalls) {
           if (controller.signal.aborted) return rollback();
           const isWrite = this.options.executor.isWrite(call.name);
           if (isWrite) attempt++;
-          this.options.onStatus({ phase: isWrite ? "validating" : call.name === "select_element" ? "navigating" : "reading_survey", tool: call.name });
+          this.options.onStatus({ phase: isWrite ? (mode === "apply" ? "applying" : "validating") : call.name === "select_element" ? "navigating" : "reading_survey", tool: call.name });
           let result: AIToolResult;
           try {
             result = await this.options.executor.execute(call, { requestId: requestId, attempt: attempt, signal: controller.signal });
@@ -126,13 +130,30 @@ export class AIAgentLoop {
             if (controller.signal.aborted) return rollback();
             result = { ok: false, error: "INVALID_VALUE", message: (e && e.message) || String(e) };
           }
-          if (isWrite && result.ok && !!result.data && !!result.data.validation) {
+          if (isWrite && !result.ok) failedWrites++;
+          if (mode !== "apply" && isWrite && result.ok && !!result.data && !!result.data.validation) {
             const validation: AIValidationResult = result.data.validation;
             validation.attempt = attempt;
             validation.attemptsLeft = Math.max(0, this.options.getFixAttempts() + 1 - attempt);
             lastWrite = { value: call.args.value, validation: validation };
           }
           conversation.messages.push({ role: "tool", toolCallId: call.id, name: call.name, result: result });
+        }
+        if (mode === "apply") {
+          // apply mode: the writes are in the survey; a reply composed before a failed write is not shown, the
+          // model gets the results and replies again
+          if (failedWrites > 0 && !!collected.reply && step < maxSteps - 1) {
+            conversation.messages.push({ role: "tool", toolCallId: collected.reply.id, name: "reply",
+              result: { ok: false, error: "CANCELLED", message: "Not shown to the author: a change failed. Fix it, then reply again." } });
+            this.options.onStatus({ phase: "retrying" });
+            continue;
+          }
+          if (!!collected.reply) return { kind: "reply", call: collected.reply };
+          if (collected.toolCalls.length === 0) {
+            conversation.messages.splice(startLength);
+            return { kind: "error", error: { code: "INTERNAL", message: "The step produced nothing to act on." } };
+          }
+          continue;
         }
         if (!!lastWrite) {
           if (lastWrite.validation.ok) return { kind: "proposal", value: lastWrite.value, validation: lastWrite.validation, reply: collected.reply };

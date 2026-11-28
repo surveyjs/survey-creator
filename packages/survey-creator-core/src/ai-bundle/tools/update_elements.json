@@ -1,0 +1,159 @@
+{
+  "name": "update_elements",
+  "description": "Sets properties of existing elements (questions, panels, pages, the survey, columns, calculated values). null resets a property. Arrays such as choices, columns, validators, triggers and calculatedValues replace the whole list. With locale, string properties and the texts of choices/rows/columns ({value,text} items) are set for that language only.",
+  "side": "client",
+  "kind": "write",
+  "modes": [
+    "apply"
+  ],
+  "contextTypes": [
+    "survey"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "changes"
+    ],
+    "properties": {
+      "changes": {
+        "type": "array",
+        "maxItems": 40,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "address",
+            "properties"
+          ],
+          "properties": {
+            "address": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "description": "Where an object is. kind=element: {name}. templateElement: {container,name}. column: {matrix,name}. calculatedValue: {name}. page: {name}. choice: {question,value,list?}. validator: {owner,index,type}. trigger: {index,type,expressionHash}.",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "survey",
+                    "page",
+                    "element",
+                    "templateElement",
+                    "column",
+                    "calculatedValue",
+                    "choice",
+                    "validator",
+                    "trigger",
+                    "logicItem",
+                    "translation"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "container": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "matrix": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "question": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "list": {
+                  "type": "string",
+                  "enum": [
+                    "choices",
+                    "rows",
+                    "columns"
+                  ]
+                },
+                "owner": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "survey",
+                        "page",
+                        "element",
+                        "templateElement",
+                        "column",
+                        "calculatedValue"
+                      ]
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "container": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "matrix": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "type": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "expressionHash": {
+                  "type": "string",
+                  "maxLength": 8
+                },
+                "id": {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                "locale": {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                "path": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              }
+            },
+            "properties": {
+              "type": "object",
+              "description": "Property name to new value, for example {\"isRequired\":true,\"visibleIf\":\"{age} >= 18\"}."
+            }
+          }
+        }
+      },
+      "locale": {
+        "type": "string",
+        "maxLength": 20
+      }
+    }
+  },
+  "caps": {
+    "changes": 40
+  }
+}

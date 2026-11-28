@@ -42,7 +42,9 @@ export function narrowRestrictions(base: AIRestrictions, proposed: AIRestriction
   const res: AIRestrictions = JSON.parse(JSON.stringify(base));
   if (!proposed) return res;
   if (Array.isArray(proposed.writableProperties)) {
-    res.writableProperties = base.writableProperties.filter(p => proposed.writableProperties.indexOf(p) > -1);
+    // "*" (the survey assistant: every shown, writable property) narrows to the handler's list
+    res.writableProperties = base.writableProperties.indexOf("*") > -1 ? proposed.writableProperties.filter(p => typeof p === "string") :
+      base.writableProperties.filter(p => proposed.writableProperties.indexOf(p) > -1);
   }
   if (Array.isArray(proposed.allowedOperations)) {
     res.allowedOperations = base.allowedOperations.filter(op => proposed.allowedOperations.indexOf(op) > -1);

@@ -1,0 +1,479 @@
+import {
+  Base, ItemValue, JsonObject, MatrixDropdownColumn, PageModel, Question, Serializer, SurveyElement, SurveyModel,
+} from "survey-core";
+import { ISurveyLintOptions } from "survey-core/linter";
+import { SurveyCreatorModel } from "../../creator-base";
+import { editorLocalization } from "../../editorLocalization";
+import { AIAddress, AIOperation, AIRestrictions, AISurveyContext, AIToolResult } from "../protocol/types";
+import { getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
+import { buildOutline, estimateTokens } from "./context-builder";
+import { isPropertyShownForAI, isPropertyWritableForAI, narrowRestrictions } from "./restrictions";
+import { validateExpressionWrite } from "./validation";
+
+// The survey-wide assistant (contextType "survey", apply mode): the context, the restrictions and the write tools.
+// Writes go into the survey at once; the chat model groups one request's writes into one undo transaction.
+
+export interface IAIChange {
+  op: "add" | "update" | "remove" | "move";
+  kind: string;
+  name: string;
+  address: AIAddress;
+  properties?: Array<string>;
+  parent?: string;
+  locale?: string;
+}
+
+export class AIChangeLog {
+  public changes: Array<IAIChange> = [];
+  public add(change: IAIChange): void { this.changes.push(change); }
+  public clear(): void { this.changes = []; }
+  public get isEmpty(): boolean { return this.changes.length === 0; }
+}
+
+const lower = (s: any): string => String(s === undefined || s === null ? "" : s).toLowerCase();
+
+export function getAIElementKind(obj: any): string {
+  if (!obj) return "";
+  if (obj instanceof SurveyModel || obj.isSurvey) return "survey";
+  if (obj instanceof PageModel || obj.isPage) return "page";
+  if (obj instanceof MatrixDropdownColumn) return "column";
+  if (obj.isPanel) return "panel";
+  if (obj instanceof Question) return "question";
+  const type: string = obj.getType ? obj.getType() : "";
+  if (type === "calculatedvalue") return "calculatedValue";
+  return type;
+}
+
+// The element types the author can add: the toolbox items, plus pages unless the page editing is restricted.
+export function getAIAllowedElementTypes(creator: SurveyCreatorModel): Array<string> {
+  const res: Array<string> = [];
+  const add = (t: string) => { if (!!t && res.indexOf(t) < 0) res.push(t); };
+  const toolbox: any = creator.toolbox;
+  (!!toolbox ? toolbox.items : []).forEach((item: any) => {
+    if (item.visible === false) return;
+    add(!!item.json && !!item.json.type ? item.json.type : item.name);
+  });
+  if (creator.pageEditMode !== "single") add("page");
+  return res;
+}
+
+export interface IAISurveyContextOptions {
+  contextTokens?: number;
+}
+
+// The survey context: the full JSON when it fits the budget, the outline otherwise.
+export function buildAISurveyContext(creator: SurveyCreatorModel, options: IAISurveyContextOptions = {}): AISurveyContext {
+  const survey = creator.survey;
+  const budget = options.contextTokens > 0 ? options.contextTokens : 12000;
+  const json = survey.toJSON();
+  const context: AISurveyContext = {
+    kind: "survey",
+    creatorTab: creator.activeTab || "designer",
+    survey: { truncated: false, pageCount: survey.pages.length, questionCount: getAllQuestionsDeep(survey).length },
+    questionTypes: getAIAllowedElementTypes(creator),
+    locales: {
+      creator: editorLocalization.currentLocale || "en",
+      survey: (<any>json).locale || "",
+      editing: survey.locale || "",
+      used: survey.getUsedLocales().slice(0, 20),
+    },
+    budget: { contextTokens: budget, used: 0 },
+  };
+  if (typeof survey.title === "string" && !!survey.title) context.survey.title = survey.title;
+  const sel: any = creator.selectedElement;
+  if (!!sel && !(sel instanceof SurveyModel) && !!sel.getType) {
+    context.selection = { address: toAddress(sel), type: sel.getType(), name: sel.name || "" };
+    if (typeof sel.title === "string" && sel.title !== sel.name) context.selection.title = sel.title;
+  }
+  const left = budget - estimateTokens(context) - 50;
+  if (estimateTokens(json) <= left) {
+    context.survey.json = json;
+  } else {
+    context.survey.truncated = true;
+    context.survey.outline = buildOutline(creator, Math.max(500, left));
+  }
+  context.budget.used = estimateTokens(context);
+  return context;
+}
+
+export function deriveSurveyRestrictions(creator: SurveyCreatorModel, context?: AISurveyContext): AIRestrictions {
+  const readOnly = !!creator.readOnly;
+  const base: AIRestrictions = {
+    mode: "apply",
+    scope: { kind: "survey" },
+    writableProperties: readOnly ? [] : ["*"],
+    allowedOperations: readOnly ? ["select"] : ["setProperty", "addElement", "removeElement", "moveElement", "select"],
+    readOnly: readOnly,
+  };
+  (<any>base).allowedElementTypes = !!context ? context.questionTypes.slice() : getAIAllowedElementTypes(creator);
+  const event: any = (<any>creator).onAIRequestRestrictions;
+  if (!event || event.isEmpty) return base;
+  const proposed: AIRestrictions = JSON.parse(JSON.stringify(base));
+  event.fire(creator, { restrictions: proposed, context: context, element: creator.survey, propertyName: undefined, contextType: "survey" });
+  const res: any = narrowRestrictions(base, proposed);
+  const types: Array<string> = (<any>proposed).allowedElementTypes;
+  res.allowedElementTypes = Array.isArray(types) ? (<any>base).allowedElementTypes.filter((t: string) => types.indexOf(t) > -1) : (<any>base).allowedElementTypes;
+  return res;
+}
+
+function canDo(restrictions: AIRestrictions, op: AIOperation): boolean {
+  return !restrictions.readOnly && restrictions.allowedOperations.indexOf(op) > -1;
+}
+function canWriteProperty(creator: SurveyCreatorModel, restrictions: AIRestrictions, obj: Base, property: string): boolean {
+  if (!canDo(restrictions, "setProperty")) return false;
+  const list = restrictions.writableProperties.map(lower);
+  if (list.indexOf("*") < 0 && list.indexOf(lower(property)) < 0) return false;
+  return isPropertyShownForAI(creator, obj, property) && isPropertyWritableForAI(creator, obj, property);
+}
+
+interface IAIProblem { at?: string, property?: string, message: string, findings?: Array<any> }
+
+// Every condition and expression of an element and of what it contains (nested elements, dynamic panel template,
+// matrix columns, validators, choices), checked by the shipped validation at its place in the survey.
+function collectExpressionSites(obj: any, res: Array<{ obj: Base, property: string, at: string }> = [], at: string = ""): Array<{ obj: Base, property: string, at: string }> {
+  if (!obj || !obj.getType) return res;
+  const here = at || obj.name || obj.getType();
+  Serializer.getPropertiesByObj(obj).forEach(prop => {
+    if (prop.type !== "condition" && prop.type !== "expression") return;
+    if (!prop.isVisible("", obj)) return;
+    const v = obj[prop.name];
+    if (typeof v === "string" && !!v.trim()) res.push({ obj: obj, property: prop.name, at: here });
+  });
+  const children: Array<any> = [];
+  if (Array.isArray(obj.elements)) children.push(...obj.elements);
+  if (!!obj.template && Array.isArray(obj.template.elements)) children.push(...obj.template.elements);
+  children.forEach(ch => collectExpressionSites(ch, res, ch.name));
+  if (Array.isArray(obj.columns) && obj.columns.length > 0 && obj.columns[0] instanceof MatrixDropdownColumn) {
+    obj.columns.forEach((c: any) => collectExpressionSites(c, res, here + "." + c.name));
+  }
+  if (Array.isArray(obj.validators)) obj.validators.forEach((v: any, i: number) => collectExpressionSites(v, res, here + ".validators[" + i + "]"));
+  ["choices", "rows"].forEach(list => {
+    if (Array.isArray(obj[list])) obj[list].forEach((item: any) => { if (item instanceof ItemValue) collectExpressionSites(item, res, here + "." + list + "[" + item.value + "]"); });
+  });
+  if (Array.isArray(obj.calculatedValues)) obj.calculatedValues.forEach((c: any) => collectExpressionSites(c, res, "calculatedValues." + c.name));
+  if (Array.isArray(obj.triggers)) obj.triggers.forEach((t: any, i: number) => collectExpressionSites(t, res, "triggers[" + i + "]"));
+  return res;
+}
+
+function lintSites(creator: SurveyCreatorModel, sites: Array<{ obj: Base, property: string, at: string }>, lintOptions: ISurveyLintOptions): Array<IAIProblem> {
+  const problems: Array<IAIProblem> = [];
+  sites.forEach(s => {
+    const out = validateExpressionWrite(creator, s.obj, s.property, (<any>s.obj)[s.property], lintOptions);
+    if (out.result.ok) return;
+    const findings = out.result.findings.filter(f => f.severity === "error");
+    problems.push({ at: s.at, property: s.property, message: "The " + s.property + " expression is not valid: " + (<any>s.obj)[s.property],
+      findings: (findings.length > 0 ? findings : out.result.findings).slice(0, 4) });
+  });
+  return problems;
+}
+
+function jsonErrors(json: any, obj: Base): Array<string> {
+  const jsonObj = new JsonObject();
+  jsonObj.toObject(json, obj);
+  return (jsonObj.errors || []).slice(0, 6).map((e: any) => e.message || e.description || String(e));
+}
+
+function editDistance(a: string, b: string): number {
+  const row: Array<number> = [];
+  for (let j = 0; j <= b.length; j++) row.push(j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cur = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+  }
+  return row[b.length];
+}
+// close property names for a misspelled one ("requried" -> isRequired): edit distance, with and without an "is" prefix
+function similarProperties(type: string, name: string): Array<string> {
+  const w = lower(name);
+  const score = (n: string): number => {
+    const l = lower(n);
+    if (l.indexOf(w) > -1 || w.indexOf(l) > -1) return 0;
+    return Math.min(editDistance(w, l), l.indexOf("is") === 0 ? editDistance(w, l.substring(2)) : 100);
+  };
+  return Serializer.getPropertiesByObj(Serializer.createClass(type) || {}).map(p => ({ n: p.name, s: score(p.name) }))
+    .filter(x => x.s <= Math.max(2, Math.floor(w.length / 3))).sort((a, b) => a.s - b.s).slice(0, 5).map(x => x.n);
+}
+
+function resolveContainer(survey: SurveyModel, address: AIAddress): { ok: true, container: any, isSurvey: boolean, name: string } | { ok: false, result: AIToolResult } {
+  const r: any = resolveAddress(survey, address);
+  if (!r.ok) return { ok: false, result: { ok: false, error: r.error, message: "Nothing found at the parent address.", details: { candidates: r.candidates } } };
+  const obj: any = r.obj;
+  if (obj instanceof SurveyModel) return { ok: true, container: obj, isSurvey: true, name: "survey" };
+  if (obj.isPage || obj.isPanel) return { ok: true, container: obj, isSurvey: false, name: obj.name };
+  if (obj.getType() === "paneldynamic") return { ok: true, container: obj.template, isSurvey: false, name: obj.name };
+  return { ok: false, result: { ok: false, error: "INVALID_ARGS", message: "The parent must be the survey, a page, a panel or a dynamic panel; " + obj.name + " is a " + obj.getType() + "." } };
+}
+
+function fail(error: any, message: string, details?: any): AIToolResult {
+  const res: any = { ok: false, error: error, message: message };
+  if (details !== undefined) res.details = details;
+  return res;
+}
+
+export interface IAISurveyWriteOptions {
+  restrictions: AIRestrictions;
+  changes: AIChangeLog;
+  lintOptions: ISurveyLintOptions;
+}
+
+export function addElements(creator: SurveyCreatorModel, args: any, options: IAISurveyWriteOptions): AIToolResult {
+  if (!canDo(options.restrictions, "addElement")) return fail("RESTRICTED", "This change is not allowed: not allowed by the application.");
+  const survey = creator.survey;
+  const parent = resolveContainer(survey, args.parent);
+  if (parent.ok === false) return parent.result;
+  const allowed: Array<string> = (<any>options.restrictions).allowedElementTypes || [];
+  const added: Array<any> = [];
+  const failed: Array<any> = [];
+  let index: number = typeof args.index === "number" ? args.index : -1;
+  const existing: Array<string> = getAllQuestionsDeep(survey).map(q => lower(q.name)).concat(survey.getAllPanels(false, true).map((p: any) => lower(p.name)));
+  (args.elements || []).forEach((json: any, i: number) => {
+    const type = !!json && typeof json.type === "string" ? lower(json.type) : "";
+    const problem = (message: string, extra?: any) => failed.push(Object.assign({ index: i, name: !!json ? json.name : undefined, message: message }, extra || {}));
+    if (!type) return problem("Every element needs a type.");
+    if (parent.isSurvey !== (type === "page")) return problem(parent.isSurvey ? "Only pages can be added to the survey; add questions to a page." : "A page can only be added to the survey.");
+    if (!Serializer.findClass(type)) return problem("Unknown element type " + json.type + ".");
+    if (allowed.length > 0 && allowed.indexOf(type) < 0) return problem("The type " + json.type + " is not available here. Available: " + allowed.join(", ") + ".", { error: "RESTRICTED" });
+    const loadErrors = jsonErrors(json, Serializer.createClass(type));
+    if (loadErrors.length > 0) return problem("The JSON has errors: " + loadErrors.join(" "));
+    const el: any = creator.createNewElement(Object.assign({}, json, { type: type }));
+    if (!el) return problem("The element could not be created.");
+    const taken = getNestedNames(el).filter(n => existing.indexOf(lower(n)) > -1);
+    if (taken.length > 0) return problem("These names are already used in the survey: " + taken.join(", ") + ". Choose other names.");
+    if (parent.isSurvey) {
+      survey.addPage(el, index > -1 ? Math.min(index, survey.pages.length) : survey.pages.length);
+    } else {
+      parent.container.addElement(el, index > -1 ? Math.min(index, parent.container.elements.length) : -1);
+    }
+    const problems = lintSites(creator, collectExpressionSites(el), options.lintOptions);
+    if (problems.length > 0) {
+      if (parent.isSurvey) survey.removePage(el); else parent.container.removeElement(el);
+      return problem("Not added: its logic has errors.", { problems: problems });
+    }
+    if (index > -1) index++;
+    getNestedNames(el).forEach(n => existing.push(lower(n)));
+    existing.push(lower(el.name));
+    const entry: any = { name: el.name, type: el.getType(), address: toAddress(el) };
+    if (!!json.name && lower(json.name) !== lower(el.name)) entry.note = "The name " + json.name + " was taken; the element is named " + el.name + ".";
+    added.push(entry);
+    options.changes.add({ op: "add", kind: getAIElementKind(el), name: el.name, address: toAddress(el), parent: parent.name });
+  });
+  if (failed.length > 0) {
+    const restricted = failed.length > 0 && failed.every(f => f.error === "RESTRICTED");
+    return fail(restricted ? "RESTRICTED" : "INVALID_VALUE", added.length > 0 ? "Some elements were not added; the others are in the survey." : "No element was added.", { added: added, failed: failed });
+  }
+  return { ok: true, data: { added: added } };
+}
+
+// Array properties of serializable objects (columns, validators, triggers, calculatedValues, pages...): the JSON is
+// loaded into a temporary owner of the same type and the created objects are assigned, so the survey sees one change.
+function isObjectArrayProperty(obj: any, prop: any): boolean {
+  if (!Array.isArray(obj[prop.name])) return false;
+  const className: string = prop.className || prop.baseClassName || "";
+  return !!className && lower(className) !== "itemvalue" && !(obj[prop.name][0] instanceof ItemValue) &&
+    !Serializer.isDescendantOf(className, "itemvalue");
+}
+function setPropertyValue(obj: any, prop: any, value: any): Array<string> {
+  if (value === null) {
+    if (typeof obj.resetPropertyValue === "function") obj.resetPropertyValue(prop.name); else obj[prop.name] = undefined;
+    return [];
+  }
+  if (Array.isArray(value) && isObjectArrayProperty(obj, prop)) {
+    const temp: any = obj instanceof SurveyModel ? new SurveyModel() : Serializer.createClass(obj.getType());
+    const errors = jsonErrors({ [prop.name]: value }, temp);
+    if (errors.length > 0) return errors;
+    const created = temp[prop.name].slice();
+    temp[prop.name].splice(0, temp[prop.name].length);
+    obj[prop.name] = created;
+    return [];
+  }
+  obj[prop.name] = value;
+  return [];
+}
+function setLocalizedValue(obj: any, prop: any, value: any, locale: string): string {
+  if (Array.isArray(obj[prop.name]) && (obj[prop.name].length === 0 || obj[prop.name][0] instanceof ItemValue)) {
+    if (!Array.isArray(value)) return "With a locale, " + prop.name + " takes a list of {value, text}.";
+    const missing: Array<any> = [];
+    value.forEach((v: any) => {
+      const item: ItemValue = obj[prop.name].filter((it: ItemValue) => lower(it.value) === lower(!!v && typeof v === "object" ? v.value : v))[0];
+      if (!item || !v || typeof v.text !== "string") { missing.push(!!v && typeof v === "object" ? v.value : v); return; }
+      item.locText.setLocaleText(locale, v.text);
+    });
+    return missing.length > 0 ? "No item with the value " + missing.join(", ") + " in " + prop.name + "." : "";
+  }
+  if (!prop.isLocalizable) return "The property " + prop.name + " is not a text; it has no translations.";
+  if (typeof value !== "string") return "A translation must be a string.";
+  const loc = typeof obj.getLocalizableString === "function" ? obj.getLocalizableString(prop.name) : undefined;
+  if (!loc) return "The property " + prop.name + " has no translations here.";
+  loc.setLocaleText(locale, value);
+  return "";
+}
+
+export function updateElements(creator: SurveyCreatorModel, args: any, options: IAISurveyWriteOptions): AIToolResult {
+  if (!canDo(options.restrictions, "setProperty")) return fail("RESTRICTED", "This change is not allowed: not allowed by the application.");
+  const survey = creator.survey;
+  const locale: string = typeof args.locale === "string" && !!args.locale ? args.locale : "";
+  const applied: Array<any> = [];
+  const problems: Array<IAIProblem> = [];
+  let restricted = 0;
+  (args.changes || []).forEach((change: any) => {
+    const r: any = resolveAddress(survey, change.address);
+    const at = JSON.stringify(change.address);
+    if (!r.ok) { problems.push({ at: at, message: "Nothing found at this address.", findings: r.candidates }); return; }
+    const obj: any = r.obj;
+    const props: any = change.properties || {};
+    const done: Array<string> = [];
+    Object.keys(props).forEach(name => {
+      const value = props[name];
+      if (name === "type" && obj instanceof Question) {
+        if (value === obj.getType()) return;
+        problems.push({ at: at, property: name, message: "The type cannot be changed with update_elements; remove the question and add a new one." });
+        return;
+      }
+      if (["elements", "pages", "templateElements", "questions"].indexOf(name) > -1) {
+        problems.push({ at: at, property: name, message: "Child elements are not changed with update_elements; use add_elements, remove_elements and move_element." });
+        return;
+      }
+      const prop: any = Serializer.findProperty(obj.getType(), name);
+      if (!prop) {
+        const similar = similarProperties(obj.getType(), name);
+        problems.push({ at: at, property: name, message: obj.getType() + " has no property " + name + "." + (similar.length > 0 ? " Similar: " + similar.join(", ") + "." : "") });
+        return;
+      }
+      if (!canWriteProperty(creator, options.restrictions, obj, prop.name)) {
+        restricted++;
+        problems.push({ at: at, property: name, message: "RESTRICTED: this property cannot be changed here." });
+        return;
+      }
+      if (!!locale) {
+        const error = setLocalizedValue(obj, prop, value, locale);
+        if (!!error) problems.push({ at: at, property: name, message: error }); else done.push(prop.name);
+        return;
+      }
+      if (prop.type === "condition" || prop.type === "expression") {
+        if (value !== null && typeof value !== "string") { problems.push({ at: at, property: name, message: "An expression must be a string." }); return; }
+        if (typeof value === "string" && !!value.trim()) {
+          const out = validateExpressionWrite(creator, obj, prop.name, value, options.lintOptions);
+          if (!out.result.ok) {
+            problems.push({ at: at, property: name, message: "The expression is not valid; nothing was written.", findings: out.result.findings.slice(0, 4) });
+            return;
+          }
+        }
+      }
+      const isObjectArray = Array.isArray(value) && isObjectArrayProperty(obj, prop);
+      const previous = isObjectArray ? obj[prop.name].map((o: any) => Object.assign({ type: o.getType() }, o.toJSON())) : undefined;
+      const errors = setPropertyValue(obj, prop, value);
+      if (errors.length > 0) { problems.push({ at: at, property: name, message: "The value has errors: " + errors.join(" ") }); return; }
+      if (isObjectArray) {
+        // conditions inside the new objects are checked where they now are; a list with errors is put back
+        const sites: Array<any> = [];
+        obj[prop.name].forEach((o: any, i: number) => collectExpressionSites(o, sites, prop.name + "[" + i + "]"));
+        const lint = lintSites(creator, sites, options.lintOptions);
+        if (lint.length > 0) {
+          setPropertyValue(obj, prop, previous);
+          problems.push({ at: at, property: name, message: "Not changed: the new " + name + " have logic errors.", findings: <any>lint });
+          return;
+        }
+      }
+      done.push(prop.name);
+    });
+    if (done.length > 0) {
+      applied.push({ address: toAddress(obj), properties: done });
+      options.changes.add({ op: "update", kind: getAIElementKind(obj), name: getChangeName(obj), address: toAddress(obj), properties: done, locale: locale || undefined });
+    }
+  });
+  if (problems.length > 0) {
+    return fail(restricted === problems.length ? "RESTRICTED" : "INVALID_VALUE",
+      applied.length > 0 ? "Some properties were not changed; the others are in the survey." : "Nothing was changed.", { applied: applied, problems: problems });
+  }
+  return { ok: true, data: { applied: applied } };
+}
+
+// the names of the questions and panels inside a new element (the element's own name is checked by createNewElement)
+function getNestedNames(el: any): Array<string> {
+  const res: Array<string> = [];
+  const walk = (list: Array<any>) => (list || []).forEach(e => { res.push(e.name); walk(e.elements); if (!!e.template) walk(e.template.elements); });
+  walk(el.elements);
+  if (!!el.template) walk(el.template.elements);
+  return res;
+}
+
+function getChangeName(obj: any): string {
+  if (obj instanceof SurveyModel) return obj.title || "survey";
+  return obj.name || "";
+}
+
+function isInSurvey(survey: SurveyModel, el: any): boolean {
+  if (!el || el.isDisposed) return false;
+  if (el.isPage) return survey.pages.indexOf(el) > -1;
+  return getAllQuestionsDeep(survey).indexOf(el) > -1 || survey.getAllPanels(false, true).indexOf(el) > -1;
+}
+
+export function removeElements(creator: SurveyCreatorModel, args: any, options: IAISurveyWriteOptions): AIToolResult {
+  if (!canDo(options.restrictions, "removeElement")) return fail("RESTRICTED", "This change is not allowed: not allowed by the application.");
+  const survey = creator.survey;
+  const removed: Array<any> = [];
+  const problems: Array<IAIProblem> = [];
+  let restricted = 0;
+  (args.addresses || []).forEach((address: AIAddress) => {
+    const r: any = resolveAddress(survey, address);
+    const at = JSON.stringify(address);
+    if (!r.ok) { problems.push({ at: at, message: "Nothing found at this address.", findings: r.candidates }); return; }
+    const el: any = r.obj;
+    if (!isSurveyElement(el)) { problems.push({ at: at, message: "Only questions, panels and pages can be removed; use update_elements for lists." }); return; }
+    if (creator.getElementAllowOperations(el).allowDelete === false) { restricted++; problems.push({ at: at, message: "RESTRICTED: this element cannot be removed here." }); return; }
+    const kind = getAIElementKind(el);
+    const name = el.name;
+    creator.deleteElement(el);
+    if (isInSurvey(survey, el)) { restricted++; problems.push({ at: at, message: "RESTRICTED: the application kept this element." }); return; }
+    removed.push({ name: name, kind: kind });
+    options.changes.add({ op: "remove", kind: kind, name: name, address: address });
+  });
+  if (problems.length > 0) {
+    return fail(restricted === problems.length ? "RESTRICTED" : "INVALID_VALUE", removed.length > 0 ? "Some elements were not removed." : "Nothing was removed.", { removed: removed, problems: problems });
+  }
+  return { ok: true, data: { removed: removed } };
+}
+
+export function moveElement(creator: SurveyCreatorModel, args: any, options: IAISurveyWriteOptions): AIToolResult {
+  if (!canDo(options.restrictions, "moveElement")) return fail("RESTRICTED", "This change is not allowed: not allowed by the application.");
+  const survey = creator.survey;
+  const r: any = resolveAddress(survey, args.address);
+  if (!r.ok) return fail(r.error, "Nothing found at this address.", { candidates: r.candidates });
+  const el: any = r.obj;
+  if (!isSurveyElement(el)) return fail("INVALID_ARGS", "Only questions, panels and pages can be moved.");
+  if (creator.getElementAllowOperations(el).allowDragging === false && !el.isPage) return fail("RESTRICTED", "This change is not allowed: this element cannot be moved here.");
+  const parent = resolveContainer(survey, args.parent);
+  if (parent.ok === false) return parent.result;
+  if (parent.isSurvey !== !!el.isPage) return fail("INVALID_ARGS", el.isPage ? "A page moves within the survey: use parent {kind: \"survey\"}." : "A question or panel moves into a page, panel or dynamic panel.");
+  if (!parent.isSurvey && (parent.container === el || (el.isPanel && typeof el.containsElement === "function" && el.containsElement(parent.container)))) {
+    return fail("INVALID_ARGS", "An element cannot be moved into itself.");
+  }
+  if (parent.isSurvey) {
+    const pages = survey.pages;
+    const from = pages.indexOf(el);
+    const to = typeof args.index === "number" ? Math.min(args.index, pages.length - 1) : pages.length - 1;
+    if (from !== to) { pages.splice(from, 1); pages.splice(to, 0, el); }
+  } else {
+    survey.startMovingQuestion();
+    try {
+      const oldParent: any = el.parent;
+      let to = typeof args.index === "number" ? args.index : -1;
+      if (oldParent === parent.container && to > oldParent.elements.indexOf(el)) to--;
+      if (!!oldParent) oldParent.removeElement(el);
+      parent.container.addElement(el, to > -1 ? Math.min(to, parent.container.elements.length) : -1);
+    } finally {
+      survey.stopMovingQuestion();
+    }
+  }
+  options.changes.add({ op: "move", kind: getAIElementKind(el), name: el.name, address: toAddress(el), parent: parent.name });
+  return { ok: true, data: { moved: toAddress(el), parent: parent.name, index: parent.isSurvey ? survey.pages.indexOf(el) : parent.container.elements.indexOf(el) } };
+}
+
+function isSurveyElement(obj: any): boolean {
+  return obj instanceof SurveyElement;
+}

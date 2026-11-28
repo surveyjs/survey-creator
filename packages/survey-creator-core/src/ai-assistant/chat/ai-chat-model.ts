@@ -2,7 +2,7 @@ import { Base, IDialogOptions, ItemValue, MatrixDropdownColumn, PageModel, Quest
 import { SurveyCreatorModel } from "../../creator-base";
 import { editorLocalization, getLocString } from "../../editorLocalization";
 import { getExpressionLintOptions, IExpressionCheckResult } from "../../expression-assistant/expression-check";
-import { AIAddress, AIErrorBody, AIStepRequest, AIToolCall, AIUserMessage, AIValidationResult } from "../protocol/types";
+import { AIAddress, AIContextType, AIErrorBody, AIStepRequest, AIToolCall, AIUserMessage, AIValidationResult } from "../protocol/types";
 import { getAIBundleVersion } from "../protocol/tools";
 import { AIAgentLoop, AIConversation, AIRequestOutcome, IAIToolExecutor } from "../transport/agent-loop";
 import { AIStepClient } from "../transport/step-client";
@@ -11,6 +11,8 @@ import { buildAIExpressionContext } from "../tools/context-builder";
 import { AIProposalStore, acceptProposal, createAIToolExecutor, highlightAIElement, IAIProposal } from "../tools/executor";
 import { deriveRestrictions } from "../tools/restrictions";
 import { validateExpressionWrite } from "../tools/validation";
+import { AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions, IAIChange } from "../tools/survey-tools";
+import { createAISurveyToolExecutor } from "../tools/executor";
 
 import "./ai-chat.scss";
 
@@ -39,9 +41,19 @@ export interface IAIChatProposal {
   closed: boolean;
   note?: string;
 }
+// The changes of one survey assistant request (apply mode): already in the survey, one undo step.
+export interface IAIChatChangeItem { op: IAIChange["op"], text: string, address: AIAddress }
+export interface IAIChatChanges {
+  items: Array<IAIChatChangeItem>;
+  transaction: any;
+  undone: boolean;
+  kept: boolean;
+  stale: boolean;
+}
 export interface IAIChatMessage {
   id: number;
-  kind: "user" | "reply" | "ask" | "proposal" | "error" | "note";
+  kind: "user" | "reply" | "ask" | "proposal" | "changes" | "error" | "note";
+  changes?: IAIChatChanges;
   text?: string;
   replyKind?: string;
   callId?: string;
@@ -57,6 +69,8 @@ export interface IAIChatEngine {
   run(input: { conversation: AIConversation, userText: string, answerTo?: AIUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome>;
   cancel(): void;
   readonly store: AIProposalStore;
+  // the survey assistant's writes of the last request
+  readonly changes?: AIChangeLog;
 }
 
 function format(name: string, ...args: Array<any>): string {
@@ -73,22 +87,17 @@ function getCreatorVersion(): string {
 // The protocol engine: the agent loop (transport) and the tool executor over the creator.
 export class AIProtocolEngine implements IAIChatEngine {
   public store = new AIProposalStore();
+  public changes = new AIChangeLog();
   private loop: AIAgentLoop;
   constructor(private creator: SurveyCreatorModel, private client?: AIStepClient, private executorFactory?: (model: AIChatModel) => IAIToolExecutor) {}
-  public async run(input: { conversation: AIConversation, userText: string, answerTo?: AIUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
+  private createLoop(model: AIChatModel, executor: IAIToolExecutor, contextType: AIContextType): AIAgentLoop {
     const creator = this.creator;
-    const model = input.model;
-    const site = { obj: model.target.obj, propertyName: model.target.propertyName };
-    const lintOptions = getExpressionLintOptions(creator);
-    const context = buildAIExpressionContext(creator, site, { contextTokens: creator.aiContextTokens, lintOptions: lintOptions });
-    const restrictions = deriveRestrictions(creator, site, context);
-    this.store.clear();
-    const executor = !!this.executorFactory ? this.executorFactory(model) :
-      createAIToolExecutor(creator, { site: site, restrictions: restrictions, store: this.store, lintOptions: lintOptions });
-    this.loop = new AIAgentLoop({
+    return new AIAgentLoop({
       serviceUrl: creator.aiServiceUrl,
       client: this.client,
       executor: executor,
+      contextType: contextType,
+      mode: contextType === "survey" ? "apply" : "propose",
       getFixAttempts: () => creator.aiFixAttempts,
       versions: { creator: getCreatorVersion(), bundle: getAIBundleVersion() },
       onStatus: s => model.setStatus(s.phase),
@@ -99,6 +108,42 @@ export class AIProtocolEngine implements IAIChatEngine {
         return options.cancel ? undefined : options.headers;
       },
     });
+  }
+  // The survey assistant: apply mode, the request's writes form one undo transaction.
+  private async runSurvey(input: { conversation: AIConversation, userText: string, answerTo?: AIUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
+    const creator = this.creator;
+    const model = input.model;
+    const lintOptions = getExpressionLintOptions(creator);
+    const context = buildAISurveyContext(creator, { contextTokens: creator.aiContextTokens * 2 });
+    const restrictions = deriveSurveyRestrictions(creator, context);
+    this.store.clear();
+    this.changes = new AIChangeLog();
+    const executor = !!this.executorFactory ? this.executorFactory(model) :
+      createAISurveyToolExecutor(creator, { restrictions: restrictions, changes: this.changes, lintOptions: lintOptions });
+    this.loop = this.createLoop(model, executor, "survey");
+    creator.startUndoRedoTransaction("AI assistant");
+    try {
+      return await this.loop.run({
+        conversation: input.conversation, userText: input.userText, answerTo: input.answerTo,
+        context: context, restrictions: restrictions,
+        locale: { ui: editorLocalization.currentLocale || "en", editing: creator.survey.locale || "" },
+      });
+    } finally {
+      creator.stopUndoRedoTransaction();
+    }
+  }
+  public async run(input: { conversation: AIConversation, userText: string, answerTo?: AIUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
+    if (input.model.contextType === "survey") return this.runSurvey(input);
+    const creator = this.creator;
+    const model = input.model;
+    const site = { obj: model.target.obj, propertyName: model.target.propertyName };
+    const lintOptions = getExpressionLintOptions(creator);
+    const context = buildAIExpressionContext(creator, site, { contextTokens: creator.aiContextTokens, lintOptions: lintOptions });
+    const restrictions = deriveRestrictions(creator, site, context);
+    this.store.clear();
+    const executor = !!this.executorFactory ? this.executorFactory(model) :
+      createAIToolExecutor(creator, { site: site, restrictions: restrictions, store: this.store, lintOptions: lintOptions });
+    this.loop = this.createLoop(model, executor, "expression");
     return this.loop.run({
       conversation: input.conversation, userText: input.userText, answerTo: input.answerTo,
       context: context, restrictions: restrictions,
@@ -113,6 +158,7 @@ export class AIProtocolEngine implements IAIChatEngine {
 const statusKeys: { [phase: string]: string } = {
   thinking: "aiex.statusThinking", loading_instructions: "aiex.statusLoadingInstructions", validating_output: "aiex.statusThinking",
   reading_survey: "aiex.statusReading", validating: "aiex.statusValidating", retrying: "aiex.statusRetrying", navigating: "aiex.statusNavigating",
+  applying: "aiex.statusApplying",
 };
 
 // The AI chat window of UX.md (strong context, propose mode). Framework independent: renderers only render it.
@@ -124,6 +170,7 @@ export class AIChatModel extends Base {
   @property({ defaultValue: [] }) examples: Array<string>;
   @property({ defaultValue: "" }) placeholder: string;
   @property({ defaultValue: 0 }) rateLimitSeconds: number;
+  @property({ defaultValue: "" }) surveyChipText: string;
   public conversation = new AIConversation();
   public lastActivity = Date.now();
   public onClose: () => void;
@@ -134,26 +181,47 @@ export class AIChatModel extends Base {
   private engineValue: IAIChatEngine;
   private rateTimer: any;
 
-  constructor(public readonly creator: SurveyCreatorModel, public readonly target: IAIChatTarget, engine?: IAIChatEngine) {
+  // contextType "expression": one property (target); "survey": the whole survey (the toolbar's assistant, no target)
+  constructor(public readonly creator: SurveyCreatorModel, public readonly target: IAIChatTarget, engine?: IAIChatEngine,
+    public readonly contextType: AIContextType = "expression") {
     super();
     this.engineValue = engine || new AIProtocolEngine(creator);
-    this.placeholder = getLocString(this.isExplainOnly ? "aiex.inputPlaceholderExplainOnly" : "aiex.inputPlaceholder");
-    this.examples = buildAIChatExamples(creator, target.obj, target.propertyName, this.currentValue);
+    if (this.isSurveyContext) {
+      this.placeholder = getLocString(this.isExplainOnly ? "aiex.surveyPlaceholderExplainOnly" : "aiex.surveyPlaceholder");
+      this.updateSurveyContext();
+    } else {
+      this.placeholder = getLocString(this.isExplainOnly ? "aiex.inputPlaceholderExplainOnly" : "aiex.inputPlaceholder");
+      this.examples = buildAIChatExamples(creator, target.obj, target.propertyName, this.currentValue);
+    }
   }
   public getType(): string { return "aichatmodel"; }
+  public get isSurveyContext(): boolean { return this.contextType === "survey"; }
   public get engine(): IAIChatEngine { return this.engineValue; }
-  public get key(): string { return getAIChatKey(this.target.obj, this.target.propertyName); }
+  public get key(): string { return this.isSurveyContext ? "survey" : getAIChatKey(this.target.obj, this.target.propertyName); }
   public get currentValue(): string {
+    if (this.isSurveyContext) return "";
     const v = (<any>this.target.obj)[this.target.propertyName];
     return typeof v === "string" ? v : "";
   }
   public get isExplainOnly(): boolean {
+    if (this.isSurveyContext) return !!this.creator.readOnly;
     const site = { obj: this.target.obj, propertyName: this.target.propertyName };
     return deriveRestrictions(this.creator, site).readOnly;
+  }
+  // the chip and the examples follow the selection and the tab (the survey assistant stays open across tabs)
+  public updateSurveyContext(): void {
+    if (!this.isSurveyContext || this.isDisposed) return;
+    const sel: any = this.creator.selectedElement;
+    const survey = this.creator.survey;
+    let text = format("aiex.surveyChip", survey.title || survey.name || getLocString("aiex.elementSurvey"));
+    if (!!sel && !(sel instanceof SurveyModel)) text += " " + String.fromCharCode(183) + " " + format("aiex.surveyChipSelected", getElementKindText(sel), getElementName(sel));
+    this.surveyChipText = text;
+    if (!this.hasMessages)this.examples = buildAISurveyExamples(this.creator);
   }
   public get isBusy(): boolean { return this.state === "sending" || this.state === "streaming"; }
   public get canSend(): boolean { return !this.isBusy && !!(this.inputText || "").trim() && this.rateLimitSeconds <= 0; }
   public get chipText(): string {
+    if (this.isSurveyContext) return this.surveyChipText;
     return format("aiex.contextChip", getElementKindText(this.target.obj), getElementName(this.target.obj),
       editorLocalization.getPropertyName(this.target.propertyName) || this.target.propertyName);
   }
@@ -230,7 +298,63 @@ export class AIChatModel extends Base {
     }
     if (this.isDisposed) return;
     this.lastActivity = Date.now();
+    if (this.isSurveyContext)this.addChangesCard(outcome);
     this.handleOutcome(outcome);
+  }
+  // apply mode: the request's changes are in the survey; the card lists them and offers Undo (one undo step)
+  private addChangesCard(outcome: AIRequestOutcome): void {
+    const log = this.engine.changes;
+    if (!log || log.isEmpty) return;
+    const mgr: any = this.creator.undoRedoManager;
+    const changes: IAIChatChanges = {
+      items: describeAIChanges(log.changes), transaction: !!mgr ? mgr.peekTransaction(true) : undefined, undone: false, kept: false, stale: false,
+    };
+    const reply: any = outcome.kind === "reply" ? outcome.call.args || {} : undefined;
+    this.closeOpenChanges();
+    this.addMessage({ kind: "changes", changes: changes, text: !!reply ? String(reply.text || "") : undefined });
+    this.refreshActiveTab();
+    this.updateSurveyContext();
+    if (outcome.kind === "reply") (<any>outcome).shownInChanges = true;
+  }
+  private closeOpenChanges(): void {
+    this.messages = this.messages.map(m => m.kind === "changes" && !m.changes.undone && !m.changes.kept && !m.changes.stale ?
+      Object.assign({}, m, { changes: Object.assign({}, m.changes, { kept: true }) }) : m);
+  }
+  // the logic, translation and preview tabs build their own view of the survey: rebuild it after a change
+  public refreshActiveTab(): void {
+    const tab = this.creator.activeTab;
+    if (!tab || tab === "designer") return;
+    const plugin: any = this.creator.getPlugin(tab);
+    if (!!plugin && typeof plugin.update === "function") {
+      try { plugin.update(); } catch{ /* a tab that cannot rebuild keeps its view */ }
+    }
+  }
+  public undoChanges(msg: IAIChatMessage): boolean {
+    if (!msg || !msg.changes || msg.changes.undone || msg.changes.kept || this.isBusy) return false;
+    const mgr: any = this.creator.undoRedoManager;
+    if (!mgr || !msg.changes.transaction || mgr.peekTransaction(true) !== msg.changes.transaction) {
+      this.updateMessage(msg, { changes: Object.assign({}, msg.changes, { stale: true }) });
+      return false;
+    }
+    this.creator.undo();
+    this.updateMessage(msg, { changes: Object.assign({}, msg.changes, { undone: true }) });
+    this.refreshActiveTab();
+    this.updateSurveyContext();
+    return true;
+  }
+  public keepChanges(msg: IAIChatMessage): void {
+    if (!msg || !msg.changes || msg.changes.undone) return;
+    this.updateMessage(msg, { changes: Object.assign({}, msg.changes, { kept: true }) });
+  }
+  public selectChange(item: IAIChatChangeItem): void {
+    if (!item || item.op === "remove") return;
+    const r = resolveAddress(this.creator.survey, item.address);
+    if (r.ok && this.creator.activeTab === "designer")this.creator.selectElement(r.obj);
+  }
+  public highlightChange(item: IAIChatChangeItem, on: boolean): void {
+    if (!item || item.op === "remove") return;
+    const r = resolveAddress(this.creator.survey, item.address);
+    if (r.ok) highlightAIElement(this.creator, r.obj, on, on);
   }
   private handleOutcome(outcome: AIRequestOutcome): void {
     this.statusText = "";
@@ -244,7 +368,8 @@ export class AIChatModel extends Base {
       }
       case "reply": {
         const args: any = outcome.call.args || {};
-        this.addMessage({ kind: "reply", text: String(args.text || ""), replyKind: args.kind, showApplyBeyond: args.kind === "info" });
+        if ((<any>outcome).shownInChanges) { this.state = "idle"; return; }
+        this.addMessage({ kind: "reply", text: String(args.text || ""), replyKind: args.kind, showApplyBeyond: args.kind === "info" && !this.isSurveyContext });
         this.state = "idle";
         return;
       }
@@ -376,6 +501,7 @@ export class AIChatModel extends Base {
     this.stop();
     this.conversation = new AIConversation();
     this.messages = [];
+    if (this.isSurveyContext)this.examples = buildAISurveyExamples(this.creator);
     this.pendingAsk = undefined;
     this.lastRequest = undefined;
     this.state = "idle";
@@ -474,6 +600,60 @@ export function buildAIChatExamples(creator: SurveyCreatorModel, obj: Base, prop
     res.push(text);
   });
   return res.slice(0, 4);
+}
+
+// The survey assistant's examples: by tab, filled with names from the survey.
+export function buildAISurveyExamples(creator: SurveyCreatorModel): Array<string> {
+  const survey = creator.survey;
+  const questions: Array<any> = survey.getAllQuestions(false, false);
+  const sel: any = creator.selectedElement;
+  const q1: any = sel instanceof Question ? sel : questions[0];
+  const withChoices: any = questions.filter(q => Array.isArray(q.choices) && q.choices.length > 0 && q !== q1)[0];
+  const page: any = survey.pages[0];
+  const tab = creator.activeTab;
+  const keys: Array<string> = tab === "logic" ? ["exSurveyLogic1", "exSurveyLogic2", "exSurveyLogic3"] :
+    tab === "translation" ? ["exSurveyTranslation1", "exSurveyTranslation2"] :
+      tab === "preview" ? ["exSurveyPreview1", "exSurveyLogic1"] :
+        questions.length === 0 ? ["exSurveyEmpty1", "exSurveyEmpty2"] : ["exSurveyDesigner1", "exSurveyDesigner2", "exSurveyDesigner3", "exSurveyDesigner4"];
+  const res: Array<string> = [];
+  keys.forEach(key => {
+    let text = getLocString("aiex." + key);
+    if (text.indexOf("{q1}") > -1) { if (!q1) return; text = text.replace(/\{q1\}/g, q1.name); }
+    if (text.indexOf("{q2}") > -1) { if (!withChoices) return; text = text.replace(/\{q2\}/g, withChoices.name).replace(/\{c1\}/g, withChoices.choices[0].text); }
+    if (text.indexOf("{p1}") > -1) { if (!page) return; text = text.replace(/\{p1\}/g, page.title || page.name); }
+    res.push(text);
+  });
+  return res.slice(0, 4);
+}
+
+export function describeAIChanges(changes: Array<IAIChange>): Array<IAIChatChangeItem> {
+  const res: Array<IAIChatChangeItem & { key: string, props: Array<string>, locale?: string, kind: string, name: string, parent?: string }> = [];
+  changes.forEach(c => {
+    const key = c.op + "#" + c.kind + "#" + c.name + "#" + (c.locale || "");
+    const same = c.op === "update" ? res.filter(r => r.key === key)[0] : undefined;
+    if (!!same) {
+      (c.properties || []).forEach(p => { if (same.props.indexOf(p) < 0) same.props.push(p); });
+      return;
+    }
+    res.push({ key: key, op: c.op, text: "", address: c.address, props: (c.properties || []).slice(), locale: c.locale, kind: c.kind, name: c.name, parent: c.parent });
+  });
+  return res.map(r => {
+    const kind = getKindText(r.kind);
+    let text: string;
+    if (r.op === "add") text = format("aiex.changeAdded", kind, r.name);
+    else if (r.op === "remove") text = format("aiex.changeRemoved", kind, r.name);
+    else if (r.op === "move") text = format("aiex.changeMoved", kind, r.name, r.parent || "");
+    else {
+      const props = r.props.map(p => editorLocalization.getPropertyName(p) || p).join(", ");
+      text = format(!!r.locale ? "aiex.changeTranslated" : "aiex.changeUpdated", kind, r.name, props, r.locale || "");
+    }
+    return { op: r.op, text: text, address: r.address };
+  });
+}
+function getKindText(kind: string): string {
+  const keys: { [kind: string]: string } = { survey: "elementSurvey", page: "elementPage", panel: "elementPanel", question: "elementQuestion",
+    column: "elementColumn", calculatedValue: "elementCalculatedValue" };
+  return !!keys[kind] ? getLocString("aiex." + keys[kind]) : kind;
 }
 
 // One conversation per creator; reopening the same element + property continues it (UX.md sec. 5).

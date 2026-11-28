@@ -48,7 +48,9 @@ describe("AI instruction bundle (PROTOCOL sec. 8)", () => {
       "list_questions", "load_instructions", "reply", "search_elements", "select_element", "set_property"]);
     expect(tools.filter(t => t.side === "server").map(t => t.name)).toEqual(["load_instructions"]);
     const load = tools.filter(t => t.name === "load_instructions")[0];
-    expect(load.inputSchema.properties.name.enum).toEqual(Object.keys(aiBundleData.contexts.expression.loadable));
+    // the enum lists every context's names (the server accepts only the names of the request's context)
+    const names: Array<string> = load.inputSchema.properties.name.enum;
+    Object.keys(aiBundleData.contexts).forEach(c => Object.keys(aiBundleData.contexts[c].loadable).forEach(n => expect(names).toContain(n)));
     const check = (schema: any) => {
       if (schema.type === "object") {
         expect(schema.additionalProperties).toBe(false);

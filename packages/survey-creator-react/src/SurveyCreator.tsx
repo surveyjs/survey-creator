@@ -115,6 +115,7 @@ export class SurveyCreatorComponent extends SurveyElementBase<
               </div>
             </div>
             {this.renderSidebar()}
+            {this.renderAIChatPanel()}
           </div>
           {licenseBanner}
           <NotifierComponent notifier={creator.notifier}></NotifierComponent>
@@ -185,6 +186,12 @@ export class SurveyCreatorComponent extends SurveyElementBase<
         {component}
       </div>
     );
+  }
+  // the docked AI survey assistant (the toolbar's AI button); its component renders nothing while it is closed
+  renderAIChatPanel() {
+    const panel = this.creator.aiChatPanel;
+    if (!panel || !ReactElementFactory.Instance.isElementRegistered("svc-ai-chat-panel")) return null;
+    return ReactElementFactory.Instance.createElement("svc-ai-chat-panel", { model: panel });
   }
   renderSidebar() {
     if (!!this.creator.isSidebarVisible) {

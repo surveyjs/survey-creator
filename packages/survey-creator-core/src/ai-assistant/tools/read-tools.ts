@@ -1,4 +1,4 @@
-import { Base, ItemValue, Question, Serializer } from "survey-core";
+import { Base, ItemValue, Question, Serializer, SurveyModel } from "survey-core";
 import { SurveyCreatorModel } from "../../creator-base";
 import { buildExpressionContext } from "../../expression-assistant/expression-context";
 import { AIAddress, AIListedQuestion } from "../protocol/types";
@@ -37,10 +37,13 @@ export function readElement(obj: any): any {
   if (Array.isArray(obj.validators) && obj.validators.length > 0) {
     properties.validators = obj.validators.map((v: any, i: number) => ({ index: i, type: v.getType(), expression: v.expression, text: v.text }));
   }
-  return {
+  const res: any = {
     address: toAddress(obj), type: obj.getType(), name: obj.name,
     title: typeof obj.title === "string" ? obj.title : undefined, page: pageName(obj), properties: properties,
   };
+  // the element's own JSON (the survey assistant edits it); a large one is cut by the tool result cap
+  if (typeof obj.toJSON === "function" && !(obj instanceof SurveyModel)) res.json = obj.toJSON();
+  return res;
 }
 
 function matchesQuery(q: any, query: string): number {

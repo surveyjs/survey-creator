@@ -1,0 +1,151 @@
+{
+  "name": "add_elements",
+  "description": "Adds new elements (SurveyJS JSON objects with type and name) to a page, panel or dynamic panel template, at index (default: the end). With parent {kind:\"survey\"} the elements are pages: {type:\"page\",name,title,elements}. The result lists the added names (a taken name gets a new one) or the problems to fix.",
+  "side": "client",
+  "kind": "write",
+  "modes": [
+    "apply"
+  ],
+  "contextTypes": [
+    "survey"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "parent",
+      "elements"
+    ],
+    "properties": {
+      "parent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "description": "The parent: {kind:\"page\",name}, a panel or dynamic panel {kind:\"element\",name} (its template), or {kind:\"survey\"} to add pages.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "survey",
+              "page",
+              "element",
+              "templateElement",
+              "column",
+              "calculatedValue",
+              "choice",
+              "validator",
+              "trigger",
+              "logicItem",
+              "translation"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "matrix": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "value": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "list": {
+            "type": "string",
+            "enum": [
+              "choices",
+              "rows",
+              "columns"
+            ]
+          },
+          "owner": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "survey",
+                  "page",
+                  "element",
+                  "templateElement",
+                  "column",
+                  "calculatedValue"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "container": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "matrix": {
+                "type": "string",
+                "maxLength": 200
+              }
+            }
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "expressionHash": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "index": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000
+      },
+      "elements": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "description": "SurveyJS element JSON, for example {\"type\":\"text\",\"name\":\"email\",\"title\":\"Your e-mail\",\"inputType\":\"email\",\"isRequired\":true}."
+        }
+      }
+    }
+  },
+  "caps": {
+    "elements": 20
+  }
+}

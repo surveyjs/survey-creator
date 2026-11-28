@@ -1,0 +1,262 @@
+import { CreatorTester } from "../creator-tester";
+import { AIChatModel, AIProtocolEngine } from "../../src/ai-assistant/chat/ai-chat-model";
+import { AIChatPanelModel } from "../../src/ai-assistant/chat/ai-chat-panel";
+import { AIStepClient } from "../../src/ai-assistant/transport/step-client";
+import { AIStepRequest } from "../../src/ai-assistant/protocol/types";
+import { getAIBundleLimits, getToolSchemas } from "../../src/ai-assistant/protocol/tools";
+import { createAISurveyToolExecutor } from "../../src/ai-assistant/tools/executor";
+import { AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions } from "../../src/ai-assistant/tools/survey-tools";
+import { getExpressionLintOptions } from "../../src/expression-assistant/expression-check";
+
+export * from "../../src/components/link-value";
+
+const json = {
+  title: "Household",
+  pages: [
+    {
+      name: "about", title: "About you",
+      elements: [
+        { type: "text", name: "age", inputType: "number", title: "Your age" },
+        { type: "dropdown", name: "country", choices: [{ value: "us", text: "United States" }, { value: "de", text: "Germany" }] },
+        { type: "comment", name: "comments", visibleIf: "{age} >= 18" },
+      ],
+    },
+    {
+      name: "family", elements: [
+        { type: "paneldynamic", name: "kids", templateElements: [{ type: "text", name: "kidAge", inputType: "number" }] },
+      ],
+    },
+  ],
+};
+let callId = 0;
+const tc = (name: string, args: any) => ({ id: "c" + (++callId), name, args });
+
+function createTools(options: any = {}) {
+  const creator = new CreatorTester(Object.assign({ aiServiceUrl: "http://ai.test/ai" }, options));
+  creator.JSON = json;
+  const changes = new AIChangeLog();
+  const context = buildAISurveyContext(creator);
+  const restrictions = deriveSurveyRestrictions(creator, context);
+  const executor = createAISurveyToolExecutor(creator, { restrictions, changes, lintOptions: getExpressionLintOptions(creator) });
+  const run = (name: string, args: any) => executor.execute(tc(name, args), <any>{});
+  return { creator, changes, context, restrictions, executor, run };
+}
+
+const enc = new TextEncoder();
+function sse(events: Array<any>): any {
+  const text = events.map(e => { const { type, ...rest } = e; return "event: " + type + "\ndata: " + JSON.stringify(rest) + "\n\n"; }).join("");
+  return { ok: true, status: 200, body: new ReadableStream({ start(c) { c.enqueue(enc.encode(text)); c.close(); } }) };
+}
+function turn(calls: Array<any>): Array<any> {
+  const events: Array<any> = [];
+  calls.forEach(c => events.push({ type: c.name === "ask_user" ? "ask_user" : c.name === "reply" ? "reply" : "tool_call", call: c }));
+  events.push({ type: "assistant", message: { role: "assistant", toolCalls: calls, sig: "s" } }, { type: "done", stepsLeft: 3 });
+  return events;
+}
+async function flush() {
+  for (let i = 0; i < 30; i++) await new Promise(r => setTimeout(r, 0));
+}
+function setupChat(steps: Array<any>) {
+  const creator = new CreatorTester({ aiServiceUrl: "http://ai.test/ai" });
+  creator.JSON = json;
+  const requests: Array<AIStepRequest> = [];
+  const fetchFunc = async (url: string, init: any) => {
+    requests.push(JSON.parse(init.body));
+    return sse(steps[requests.length - 1] || []);
+  };
+  const panel: AIChatPanelModel = creator.aiChatPanel;
+  panel.engineFactory = () => new AIProtocolEngine(creator, new AIStepClient("http://ai.test/ai", fetchFunc));
+  const model: AIChatModel = panel.open();
+  return { creator, panel, model, requests };
+}
+
+describe("AI survey assistant (contextType survey, apply mode)", () => {
+  test("bundle: the survey context offers the write tools in apply mode and its own limits", () => {
+    const names = getToolSchemas("survey", "apply").map(t => t.name).sort();
+    expect(names).toEqual(["add_elements", "ask_user", "get_element", "get_expression_context", "get_outline", "get_property_schema",
+      "load_instructions", "move_element", "remove_elements", "reply", "search_elements", "select_element", "update_elements"]);
+    expect(getToolSchemas("expression", "propose").map(t => t.name).indexOf("add_elements")).toBe(-1);
+    expect(getAIBundleLimits("survey").maxSteps).toBe(12);
+    expect(getAIBundleLimits("survey").caps.toolCallsPerStep).toBe(12);
+    expect(getAIBundleLimits("expression").maxSteps).toBe(8);
+  });
+  test("context: full JSON, selection, toolbox types, locales; outline when the JSON does not fit", () => {
+    const { creator, context } = createTools();
+    expect(context.kind).toBe("survey");
+    expect(context.survey.json.pages.length).toBe(2);
+    expect(context.survey.truncated).toBe(false);
+    expect(context.questionTypes.indexOf("text")).toBeGreaterThan(-1);
+    expect(context.questionTypes.indexOf("page")).toBeGreaterThan(-1);
+    creator.selectElement(creator.survey.getQuestionByName("age"));
+    const ctx2 = buildAISurveyContext(creator, { contextTokens: 300 });
+    expect(ctx2.selection.name).toBe("age");
+    expect(ctx2.survey.truncated).toBe(true);
+    expect(ctx2.survey.json).toBeUndefined();
+    expect(ctx2.survey.outline.pages.length).toBeGreaterThan(0);
+  });
+  test("add_elements: adds to a page at an index, renames a taken name, checks types, JSON and logic", async () => {
+    const { creator, changes, run } = createTools();
+    let r: any = await run("add_elements", { parent: { kind: "page", name: "about" }, index: 1, elements: [
+      { type: "text", name: "email", inputType: "email", title: "E-mail" },
+      { type: "text", name: "age", title: "Second age" },
+    ] });
+    expect(r.ok).toBe(true);
+    const page = creator.survey.getPageByName("about");
+    expect(page.elements.map(e => e.name)).toEqual(["age", "email", "question1", "country", "comments"].map((n, i) => i === 2 ? r.data.added[1].name : n));
+    expect(r.data.added[1].note).toContain("was taken");
+    expect(changes.changes.length).toBe(2);
+
+    r = await run("add_elements", { parent: { kind: "page", name: "about" }, elements: [{ type: "text", name: "x1", requried: true }] });
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r.details.failed)).toContain("requried");
+    r = await run("add_elements", { parent: { kind: "page", name: "about" }, elements: [{ type: "nosuchtype", name: "x2" }] });
+    expect(r.ok).toBe(false);
+    r = await run("add_elements", { parent: { kind: "page", name: "about" }, elements: [{ type: "text", name: "x3", visibleIf: "{agee} > 1" }] });
+    expect(r.ok).toBe(false);
+    expect(r.details.failed[0].problems.length).toBe(1);
+    expect(creator.survey.getQuestionByName("x3")).toBeFalsy();
+    r = await run("add_elements", { parent: { kind: "survey" }, elements: [{ type: "page", name: "contact", title: "Contact", elements: [{ type: "text", name: "phone" }] }] });
+    expect(r.ok).toBe(true);
+    expect(creator.survey.pages.map(p => p.name)).toEqual(["about", "family", "contact"]);
+    r = await run("add_elements", { parent: { kind: "element", name: "kids" }, elements: [{ type: "text", name: "kidName", visibleIf: "{panel.kidAge} > 3" }] });
+    expect(r.ok).toBe(true);
+    expect((<any>creator.survey.getQuestionByName("kids")).template.elements.map((e: any) => e.name)).toEqual(["kidAge", "kidName"]);
+  });
+  test("add_elements: a type that is not in the toolbox is restricted", async () => {
+    const { creator, run } = createTools({ questionTypes: ["text", "comment"] });
+    const r: any = await run("add_elements", { parent: { kind: "page", name: "about" }, elements: [{ type: "rating", name: "r1" }] });
+    expect(r.ok).toBe(false);
+    expect(r.error).toBe("RESTRICTED");
+    expect(creator.survey.getQuestionByName("r1")).toBeFalsy();
+  });
+  test("update_elements: properties, expressions validated before writing, arrays of objects, locale texts", async () => {
+    const { creator, run } = createTools();
+    let r: any = await run("update_elements", { changes: [
+      { address: { kind: "element", name: "age" }, properties: { isRequired: true, title: "Age in years" } },
+      { address: { kind: "element", name: "comments" }, properties: { visibleIf: "{country} = 'de'" } },
+    ] });
+    expect(r.ok).toBe(true);
+    const age: any = creator.survey.getQuestionByName("age");
+    expect(age.isRequired).toBe(true);
+    expect(age.title).toBe("Age in years");
+    expect(creator.survey.getQuestionByName("comments").visibleIf).toBe("{country} = 'de'");
+
+    r = await run("update_elements", { changes: [{ address: { kind: "element", name: "comments" }, properties: { visibleIf: "{countryy} = 'de'", requried: true } }] });
+    expect(r.ok).toBe(false);
+    expect(r.details.problems.length).toBe(2);
+    expect(JSON.stringify(r.details.problems)).toContain("isRequired");
+    expect(creator.survey.getQuestionByName("comments").visibleIf).toBe("{country} = 'de'");
+
+    r = await run("update_elements", { changes: [{ address: { kind: "survey" }, properties: {
+      triggers: [{ type: "complete", expression: "{age} < 16" }], calculatedValues: [{ name: "adult", expression: "{age} >= 18" }],
+    } }] });
+    expect(r.ok).toBe(true);
+    expect(creator.survey.triggers.length).toBe(1);
+    expect(creator.survey.triggers[0].getType()).toBe("completetrigger");
+    expect(creator.survey.calculatedValues[0].name).toBe("adult");
+    r = await run("update_elements", { changes: [{ address: { kind: "survey" }, properties: { triggers: [{ type: "complete", expression: "{nosuch} < 16" }] } }] });
+    expect(r.ok).toBe(false);
+    expect(creator.survey.triggers[0].expression).toBe("{age} < 16");
+
+    r = await run("update_elements", { locale: "de", changes: [
+      { address: { kind: "element", name: "age" }, properties: { title: "Alter" } },
+      { address: { kind: "element", name: "country" }, properties: { choices: [{ value: "de", text: "Deutschland" }] } },
+    ] });
+    expect(r.ok).toBe(true);
+    expect(age.locTitle.getLocaleText("de")).toBe("Alter");
+    expect(age.title).toBe("Age in years");
+    expect((<any>creator.survey.getQuestionByName("country")).choices[1].locText.getLocaleText("de")).toBe("Deutschland");
+  });
+  test("remove_elements and move_element; onElementAllowOperations is respected", async () => {
+    const { creator, run } = createTools();
+    creator.onElementAllowOperations.add((_, options) => { if (options.obj.name === "age") options.allowDelete = false; });
+    let r: any = await run("remove_elements", { addresses: [{ kind: "element", name: "country" }, { kind: "element", name: "age" }] });
+    expect(r.ok).toBe(false);
+    expect(r.details.removed.map((x: any) => x.name)).toEqual(["country"]);
+    expect(creator.survey.getQuestionByName("country")).toBeFalsy();
+    expect(creator.survey.getQuestionByName("age")).toBeTruthy();
+    r = await run("move_element", { address: { kind: "element", name: "comments" }, parent: { kind: "page", name: "family" }, index: 0 });
+    expect(r.ok).toBe(true);
+    expect(creator.survey.getPageByName("family").elements.map(e => e.name)).toEqual(["comments", "kids"]);
+    r = await run("move_element", { address: { kind: "page", name: "family" }, parent: { kind: "survey" }, index: 0 });
+    expect(r.ok).toBe(true);
+    expect(creator.survey.pages[0].name).toBe("family");
+  });
+  test("restrictions: read-only creator and a handler that narrows the writable properties", async () => {
+    const ro = createTools({ readOnly: true });
+    expect(ro.restrictions.readOnly).toBe(true);
+    let r: any = await ro.run("update_elements", { changes: [{ address: { kind: "element", name: "age" }, properties: { title: "x" } }] });
+    expect(r.error).toBe("RESTRICTED");
+
+    const creator = new CreatorTester({ aiServiceUrl: "http://ai.test/ai" });
+    creator.JSON = json;
+    creator.onAIRequestRestrictions.add((_, options) => { options.restrictions.writableProperties = ["title"]; });
+    const restrictions = deriveSurveyRestrictions(creator);
+    expect(restrictions.writableProperties).toEqual(["title"]);
+    const executor = createAISurveyToolExecutor(creator, { restrictions, changes: new AIChangeLog(), lintOptions: getExpressionLintOptions(creator) });
+    r = await executor.execute(tc("update_elements", { changes: [{ address: { kind: "element", name: "age" }, properties: { title: "x", isRequired: true } }] }), <any>{});
+    expect(r.ok).toBe(false);
+    expect(creator.survey.getQuestionByName("age").title).toBe("x");
+    expect(creator.survey.getQuestionByName("age").isRequired).toBe(false);
+  });
+
+  test("toolbar action and panel: visible in designer/logic/translation/preview with aiServiceUrl, toggles the panel", () => {
+    const creator = new CreatorTester({ aiServiceUrl: "http://ai.test/ai", showLogicTab: true, showTranslationTab: true });
+    const panel = creator.aiChatPanel;
+    const action = creator.toolbar.getActionById("svc-ai-assistant");
+    expect(action).toBeTruthy();
+    expect(action.visible).toBe(true);
+    action.action();
+    expect(panel.visible).toBe(true);
+    expect(panel.chat.contextType).toBe("survey");
+    expect(panel.chat.examples.length).toBeGreaterThan(0);
+    expect(action.active).toBe(true);
+    creator.makeNewViewActive("logic");
+    expect(panel.isShown).toBe(true);
+    creator.makeNewViewActive("json");
+    expect(action.visible).toBe(false);
+    expect(panel.isShown).toBe(false);
+    creator.makeNewViewActive("designer");
+    action.action();
+    expect(panel.visible).toBe(false);
+    const noAI = new CreatorTester();
+    expect(noAI.toolbar.getActionById("svc-ai-assistant").visible).toBe(false);
+  });
+  test("chat: one request = one undo step; the changes card lists the changes and Undo reverts them", async () => {
+    const add = tc("add_elements", { parent: { kind: "page", name: "about" }, elements: [{ type: "text", name: "email", inputType: "email" }] });
+    const upd = tc("update_elements", { changes: [{ address: { kind: "element", name: "age" }, properties: { isRequired: true } }] });
+    const { creator, model, requests } = setupChat([turn([add, upd, tc("reply", { kind: "info", text: "Added an e-mail question." })])]);
+    model.send("add an email question and make age required");
+    await flush();
+    expect(requests[0].contextType).toBe("survey");
+    expect(requests[0].mode).toBe("apply");
+    expect((<any>requests[0].messages[0]).context.kind).toBe("survey");
+    expect(creator.survey.getQuestionByName("email")).toBeTruthy();
+    const card = model.messages[model.messages.length - 1];
+    expect(card.kind).toBe("changes");
+    expect(card.text).toBe("Added an e-mail question.");
+    expect(card.changes.items.map(i => i.op)).toEqual(["add", "update"]);
+    expect(card.changes.items[0].text).toContain("email");
+    expect(model.state).toBe("idle");
+    expect(model.undoChanges(card)).toBe(true);
+    expect(creator.survey.getQuestionByName("email")).toBeFalsy();
+    expect(creator.survey.getQuestionByName("age").isRequired).toBe(false);
+    expect(model.messages[model.messages.length - 1].changes.undone).toBe(true);
+  });
+  test("chat: a failed write drops the same-step reply, the model fixes it in the next step; later edits make Undo stale", async () => {
+    const bad = tc("update_elements", { changes: [{ address: { kind: "element", name: "comments" }, properties: { visibleIf: "{agee} > 20" } }] });
+    const good = tc("update_elements", { changes: [{ address: { kind: "element", name: "comments" }, properties: { visibleIf: "{age} > 20" } }] });
+    const { creator, model, requests } = setupChat([turn([bad, tc("reply", { kind: "info", text: "too early" })]), turn([good, tc("reply", { kind: "info", text: "Done." })])]);
+    model.send("show comments for people over 20");
+    await flush();
+    expect(requests.length).toBe(2);
+    const toolMessages = requests[1].messages.filter(m => m.role === "tool");
+    expect(toolMessages.map((m: any) => m.result.ok)).toEqual([false, false]);
+    const card = model.messages[model.messages.length - 1];
+    expect(card.text).toBe("Done.");
+    expect(creator.survey.getQuestionByName("comments").visibleIf).toBe("{age} > 20");
+    creator.survey.getQuestionByName("age").title = "Changed by the author";
+    expect(model.undoChanges(card)).toBe(false);
+    expect(model.messages[model.messages.length - 1].changes.stale).toBe(true);
+  });
+});

@@ -34,6 +34,7 @@ import { IsTouch } from "survey-core";
 import { QuestionConverter } from "./questionconverter";
 import { SurveyTextWorker } from "./textWorker";
 import { QuestionToolbox, QuestionToolboxItem } from "./toolbox";
+import { AIChatPanelModel } from "./ai-assistant/chat/ai-chat-panel";
 import { assign, getOS } from "./utils/utils";
 import { getNextItemValue, getNextItemText } from "./utils/creator-utils";
 import { PropertyGridModel } from "./property-grid";
@@ -496,6 +497,8 @@ export class SurveyCreatorModel extends Base
   public aiEnabled: boolean = true;
   // The token budget of the context the AI chat window sends (PROTOCOL.md sec. 3.3).
   public aiContextTokens: number = 6000;
+  // The docked survey assistant of the toolbar's AI button (PROTO): shown when aiServiceUrl is set.
+  public aiChatPanel: AIChatPanelModel;
   @property({ defaultValue: "" }) _currentAddQuestionType: string;
   /**
    * Specifies whether the "Add Question" button remembers the type of the most recently added question and uses it for subsequent questions.
@@ -2075,6 +2078,8 @@ export class SurveyCreatorModel extends Base
     this.syncSaveButtons = this.options.saveSurveyAndTheme !== undefined ? this.options.saveSurveyAndTheme : this.options.syncSaveButtons;
     this.isTouch = IsTouch;
     this.currentOS = getOS();
+    this.aiChatPanel = new AIChatPanelModel(this);
+    this.toolbar.actions.push(this.aiChatPanel.toolbarAction);
     const expandAction = this.sidebar.getExpandAction();
     !!expandAction && this.toolbar.actions.push(expandAction);
   }
@@ -5404,6 +5409,8 @@ export class SurveyCreatorModel extends Base
   public dispose(): void {
     this.isCreatorDisposed = true;
     this.unsubscribeFromReducedMotion();
+    this.aiChatPanel?.dispose();
+    this.aiChatPanel = undefined;
     this.variablePresetsModelValue?.dispose();
     this.variablePresetsModelValue = undefined;
     this.tabs = [];

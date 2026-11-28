@@ -62,7 +62,10 @@ export async function buildBundle() {
   for (const rel of Object.keys(files).filter(f => f.startsWith("tools/")).sort()) {
     const tool = JSON.parse(files[rel]);
     if (tool.name === "load_instructions") {
-      tool.inputSchema.properties.name.enum = Object.keys(source.contexts.expression.loadable);
+      // every context's names; the server accepts only the names of the request's context
+      const names = [];
+      Object.values(source.contexts).forEach(ctx => Object.keys(ctx.loadable).forEach(n => { if (!names.includes(n)) names.push(n); }));
+      tool.inputSchema.properties.name.enum = names;
       files[rel] = JSON.stringify(tool, null, 2) + "\n";
     }
     tools.push(tool);

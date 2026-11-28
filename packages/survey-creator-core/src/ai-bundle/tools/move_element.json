@@ -1,0 +1,254 @@
+{
+  "name": "move_element",
+  "description": "Moves an element to another position: into parent (page, panel or dynamic panel) at index (default: the end).",
+  "side": "client",
+  "kind": "write",
+  "modes": [
+    "apply"
+  ],
+  "contextTypes": [
+    "survey"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "address",
+      "parent"
+    ],
+    "properties": {
+      "address": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "description": "Where an object is. kind=element: {name}. templateElement: {container,name}. column: {matrix,name}. calculatedValue: {name}. page: {name}. choice: {question,value,list?}. validator: {owner,index,type}. trigger: {index,type,expressionHash}.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "survey",
+              "page",
+              "element",
+              "templateElement",
+              "column",
+              "calculatedValue",
+              "choice",
+              "validator",
+              "trigger",
+              "logicItem",
+              "translation"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "matrix": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "value": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "list": {
+            "type": "string",
+            "enum": [
+              "choices",
+              "rows",
+              "columns"
+            ]
+          },
+          "owner": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "survey",
+                  "page",
+                  "element",
+                  "templateElement",
+                  "column",
+                  "calculatedValue"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "container": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "matrix": {
+                "type": "string",
+                "maxLength": 200
+              }
+            }
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "expressionHash": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "parent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "description": "The parent: {kind:\"page\",name}, a panel or dynamic panel {kind:\"element\",name} (its template), or {kind:\"survey\"} to add pages.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "survey",
+              "page",
+              "element",
+              "templateElement",
+              "column",
+              "calculatedValue",
+              "choice",
+              "validator",
+              "trigger",
+              "logicItem",
+              "translation"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "matrix": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "value": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "list": {
+            "type": "string",
+            "enum": [
+              "choices",
+              "rows",
+              "columns"
+            ]
+          },
+          "owner": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "survey",
+                  "page",
+                  "element",
+                  "templateElement",
+                  "column",
+                  "calculatedValue"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "container": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "matrix": {
+                "type": "string",
+                "maxLength": 200
+              }
+            }
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "expressionHash": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "index": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000
+      }
+    }
+  },
+  "caps": {}
+}

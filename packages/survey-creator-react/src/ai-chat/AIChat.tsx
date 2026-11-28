@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Base } from "survey-core";
-import { AIChatModel, IAIChatMessage, IAIChatOption } from "survey-creator-core";
+import { AIChatModel, AIChatPanelModel, IAIChatMessage, IAIChatOption } from "survey-creator-core";
+import { SvgIcon } from "survey-react-ui";
 import { ReactElementFactory, SurveyElementBase } from "survey-react-ui";
 
 interface IAIChatProps {
@@ -78,6 +79,7 @@ export class AIChatComponent extends SurveyElementBase<IAIChatProps, any> {
       case "reply": return this.renderReply(msg);
       case "ask": return this.renderAsk(msg);
       case "proposal": return this.renderProposal(msg);
+      case "changes": return this.renderChanges(msg);
       case "error": return this.renderError(msg);
       default: return <div key={msg.id} className="svc-ai-chat__note">{msg.text}</div>;
     }
@@ -146,6 +148,39 @@ export class AIChatComponent extends SurveyElementBase<IAIChatProps, any> {
       </div>
     );
   }
+  private expandedChanges: { [id: number]: boolean } = {};
+  private renderChanges(msg: IAIChatMessage): React.JSX.Element {
+    const m = this.model;
+    const c = msg.changes;
+    // a long list (a translation) shows its first items and a toggle
+    const max = 6;
+    const expanded = !!this.expandedChanges[msg.id];
+    const items = expanded || c.items.length <= max + 1 ? c.items : c.items.slice(0, max);
+    const isOpen = !c.undone && !c.kept && !c.stale;
+    return (
+      <div key={msg.id} className={"svc-ai-chat__card svc-ai-chat__changes" + (c.undone ? " svc-ai-chat__card--closed" : "")}>
+        {msg.text ? <div className="svc-ai-chat__changes-text">{msg.text}</div> : null}
+        <div className="svc-ai-chat__label">{m.getText("changesTitle")}</div>
+        <ul className="svc-ai-chat__change-list">
+          {items.map((item, i) =>
+            <li key={i} className={"svc-ai-chat__change svc-ai-chat__change--" + item.op}
+              onMouseEnter={() => m.highlightChange(item, true)} onMouseLeave={() => m.highlightChange(item, false)}
+              onClick={() => m.selectChange(item)}>{item.text}</li>
+          )}
+        </ul>
+        {items.length < c.items.length ?
+          <button type="button" className="svc-ai-chat__button svc-ai-chat__button--link svc-ai-chat__changes-more"
+            onClick={() => { this.expandedChanges[msg.id] = true; this.forceUpdate(); }}>{m.getText("changesMore").replace("{0}", String(c.items.length - items.length))}</button> : null}
+        {c.undone ? <div className="svc-ai-chat__note">{m.getText("changesUndone")}</div> : null}
+        {c.stale ? <div className="svc-ai-chat__note" role="alert">{m.getText("changesStale")}</div> : null}
+        {isOpen ?
+          <div className="svc-ai-chat__actions">
+            <button type="button" className="svc-ai-chat__button" disabled={m.isBusy} onClick={() => m.undoChanges(msg)}>{m.getText("undo")}</button>
+            <button type="button" className="svc-ai-chat__button svc-ai-chat__button--primary" onClick={() => m.keepChanges(msg)}>{m.getText("keep")}</button>
+          </div> : null}
+      </div>
+    );
+  }
   private renderError(msg: IAIChatMessage): React.JSX.Element {
     const m = this.model;
     const isLast = m.messages[m.messages.length - 1] === msg;
@@ -189,4 +224,36 @@ export class AIChatComponent extends SurveyElementBase<IAIChatProps, any> {
 
 ReactElementFactory.Instance.registerElement("svc-ai-chat", (props: any) => {
   return React.createElement(AIChatComponent, props);
+});
+
+// The docked survey assistant (AIChatPanelModel): header + the chat window, next to the designer.
+export class AIChatPanelComponent extends SurveyElementBase<{ model: AIChatPanelModel }, any> {
+  get panel(): AIChatPanelModel {
+    return this.props.model;
+  }
+  protected getStateElement(): Base {
+    return this.panel;
+  }
+  protected renderElement(): React.JSX.Element {
+    const p = this.panel;
+    if (!p.isShown || !p.chat) return null;
+    return (
+      <div className="svc-ai-chat-panel" role="complementary" aria-label={p.title}>
+        <div className="svc-ai-chat-panel__header">
+          <SvgIcon iconName={"icon-ai-24x24"} size={"auto"} className="svc-ai-chat-panel__icon"></SvgIcon>
+          <span className="svc-ai-chat-panel__title">{p.title}</span>
+          <button type="button" className="svc-ai-chat-panel__close" title={p.closeText} aria-label={p.closeText} onClick={() => p.close()}>
+            <SvgIcon iconName={"icon-close_16x16"} size={"auto"}></SvgIcon>
+          </button>
+        </div>
+        <div className="svc-ai-chat-panel__body">
+          <AIChatComponent model={p.chat} />
+        </div>
+      </div>
+    );
+  }
+}
+
+ReactElementFactory.Instance.registerElement("svc-ai-chat-panel", (props: any) => {
+  return React.createElement(AIChatPanelComponent, props);
 });

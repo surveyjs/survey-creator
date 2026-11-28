@@ -1,13 +1,22 @@
 import { aiBundleData } from "./bundle.generated";
-import { AIContextType, AIMode, AIToolSchema } from "./types";
+import { AIBundleLimits, AIContextType, AIMode, AIToolSchema } from "./types";
 
 export const aiProtocolVersion = "1.0";
 
 export function getAIBundleVersion(): string {
   return aiBundleData.bundleVersion;
 }
-export function getAIBundleLimits(): { maxSteps: number, maxLoadsPerStep: number, caps: { [name: string]: number } } {
-  return aiBundleData.limits;
+// The manifest limits with the context's overrides (the survey context allows more steps and calls per step).
+export function getAIBundleLimits(contextType?: AIContextType): AIBundleLimits {
+  const base: AIBundleLimits = aiBundleData.limits;
+  const ctx = !!contextType ? aiBundleData.contexts[contextType] : undefined;
+  const own = !!ctx ? ctx.limits : undefined;
+  if (!own) return base;
+  return {
+    maxSteps: own.maxSteps || base.maxSteps,
+    maxLoadsPerStep: own.maxLoadsPerStep || base.maxLoadsPerStep,
+    caps: Object.assign({}, base.caps, own.caps || {}),
+  };
 }
 
 export function getToolSchemas(contextType: AIContextType, mode: AIMode): Array<AIToolSchema> {

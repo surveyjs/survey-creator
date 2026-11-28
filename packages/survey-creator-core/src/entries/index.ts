@@ -118,8 +118,14 @@ export { buildAIExpressionContext, buildOutline, estimateTokens } from "../ai-as
 export { deriveRestrictions, narrowRestrictions, checkWrite } from "../ai-assistant/tools/restrictions";
 export { validateExpressionWrite } from "../ai-assistant/tools/validation";
 export { createAIToolExecutor, AIProposalStore, acceptProposal, highlightAIElement } from "../ai-assistant/tools/executor";
-export { AIChatModel, AIProtocolEngine, openAIChat, getAIChatSession, buildAIChatExamples } from "../ai-assistant/chat/ai-chat-model";
-export type { IAIChatTarget, IAIChatMessage, IAIChatOption, IAIChatProposal, IAIChatEngine, AIChatState } from "../ai-assistant/chat/ai-chat-model";
+export { AIChatModel, AIProtocolEngine, openAIChat, getAIChatSession, buildAIChatExamples, buildAISurveyExamples, describeAIChanges } from "../ai-assistant/chat/ai-chat-model";
+export type { IAIChatTarget, IAIChatMessage, IAIChatOption, IAIChatProposal, IAIChatEngine, AIChatState, IAIChatChanges, IAIChatChangeItem } from "../ai-assistant/chat/ai-chat-model";
+export { AIChatPanelModel, openAISurveyChat, aiChatPanelTabs } from "../ai-assistant/chat/ai-chat-panel";
+export {
+  AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions, addElements, updateElements, removeElements, moveElement, getAIAllowedElementTypes,
+} from "../ai-assistant/tools/survey-tools";
+export type { IAIChange, IAISurveyWriteOptions } from "../ai-assistant/tools/survey-tools";
+export { createAISurveyToolExecutor, executeAIReadTool } from "../ai-assistant/tools/executor";
 export * from "../questionconverter";
 export * from "../svgbundle";
 export * from "../textWorker";
