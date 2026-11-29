@@ -110,10 +110,11 @@ export class AIContextRegistry {
     return this.definitions.slice().sort((a, b) => (b.priority || 0) - (a.priority || 0) || this.orders.get(a) - this.orders.get(b));
   }
   // the first definition that fits the target: its entry point, its tabs, its fits()
-  public find(target: IAIContextTarget): IAIContextDefinition {
+  public find(target: IAIContextTarget, filter?: (def: IAIContextDefinition) => boolean): IAIContextDefinition {
     const all = this.getAll();
     for (let i = 0; i < all.length; i++) {
       const def = all[i];
+      if (!!filter && !filter(def)) continue;
       if ((def.entryPoints || []).indexOf(target.entryPoint) < 0) continue;
       if (Array.isArray(def.tabs) && def.tabs.indexOf(target.tab) < 0) continue;
       try {

@@ -38,7 +38,9 @@ export class AIChatPanelModel extends Base {
   public getType(): string { return "aichatpanelmodel"; }
   public get isAvailable(): boolean {
     const plugin: any = getAIPlugin(this.creator);
-    return !!plugin && plugin.enabled !== false && !!plugin.serviceUrl && plugin.isTabAllowed(this.creator.activeTab);
+    if (!plugin || plugin.enabled === false || !plugin.serviceUrl) return false;
+    // a tab the options allow, or one where the toolbar button shows (onContextButtonShowing may show it)
+    return plugin.isTabAllowed(this.creator.activeTab) || plugin.isContextButtonVisible(plugin.createTarget("toolbar"));
   }
   public get isShown(): boolean { return this.visible && this.isAvailable && !!this.chat; }
   public get title(): string { return getAIString("aiex.chatTitle"); }
@@ -56,6 +58,8 @@ export class AIChatPanelModel extends Base {
   }
   // a new conversation about the whole survey (the chip's close button of a property conversation)
   public startSurveyConversation(): AIChatModel {
+    // "New conversation" and leaving a context: only where the survey assistant's button may show
+    if (!this.canOpen(this.targetOf("toolbar"))) return undefined;
     if (!this.setChat(this.createSurveyChat())) return undefined;
     this.visible = true;
     return this.chat;
@@ -80,6 +84,8 @@ export class AIChatPanelModel extends Base {
   // the AI button of a question, panel or page (or "Apply beyond this property"): a conversation about the whole
   // element; text is sent at once
   public openElement(element: Base, text?: string, engine?: IAIChatEngine, context?: IAIContextDefinition, contextTarget?: IAIContextTarget): AIChatModel {
+    // also from inside a chat (focus an element, "Apply beyond this property"): only where its button may show
+    if (!context && !this.canOpen(contextTarget || this.targetOf("element", element))) return undefined;
     const chat = new AIChatModel(this.creator, { obj: element, propertyName: undefined }, engine || (!!this.engineFactory ? this.engineFactory() : undefined), "element");
     this.setContext(chat, context, contextTarget || this.targetOf("element", element));
     if (!this.setChat(chat)) return undefined;
@@ -99,6 +105,10 @@ export class AIChatPanelModel extends Base {
     const chat = new AIChatModel(this.creator, undefined, !!this.engineFactory ? this.engineFactory() : undefined, "survey");
     this.setContext(chat, undefined, this.targetOf("toolbar"));
     return chat;
+  }
+  private canOpen(target: IAIContextTarget): boolean {
+    const plugin: any = getAIPlugin(this.creator);
+    return !!plugin && !!target && plugin.isContextButtonVisible(target);
   }
   private targetOf(entryPoint: AIEntryPoint, element?: Base, propertyName?: string, logicItem?: any): IAIContextTarget {
     const plugin: any = getAIPlugin(this.creator);

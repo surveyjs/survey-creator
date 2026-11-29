@@ -14,7 +14,7 @@ import { deriveRestrictions } from "../tools/restrictions";
 import { validateExpressionWrite } from "../tools/validation";
 import { AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions, IAIChange } from "../tools/survey-tools";
 import { createAISurveyToolExecutor, createAIPropertyToolExecutor } from "../tools/executor";
-import { getAIPropertyKind, getAIPropertyValueKey, IAIPropertyTarget } from "../kinds/property-kinds";
+import { getAIPropertyKind, getAIPropertyValueKey, IAIPropertyKindHandler, IAIPropertyTarget } from "../kinds/property-kinds";
 import { AIPropertyProposalStore, buildAIElementContext, buildAIPropertyContext, deriveElementRestrictions, derivePropertyRestrictions, getAIOwnerElement } from "../tools/property-tools";
 import { getAILogicOpenExpression, highlightAIProperties, revealAIChanges, revealAILogicItem, revealAIProperties } from "./ai-reveal";
 
@@ -289,7 +289,13 @@ export class AIChatModel extends Base {
   public get isApplyMode(): boolean { return this.isSurveyContext || this.isElementContext; }
   public get propertyTarget(): IAIPropertyTarget {
     if (!this.isPropertyContext) return undefined;
-    return { obj: this.target.obj, propertyName: this.target.propertyName, kind: this.target.kind, logicItem: this.target.logicItem };
+    return { obj: this.target.obj, propertyName: this.target.propertyName, kind: this.target.kind, logicItem: this.target.logicItem,
+      context: this.contextDefinition };
+  }
+  // the kind handler of this conversation: its own definition's members first
+  public getPropertyKindHandler(): IAIPropertyKindHandler {
+    const target = this.propertyTarget;
+    return !!target ? getAIPropertyKind(target.kind, this.creator, target.context) : undefined;
   }
   public get engine(): IAIChatEngine { return this.engineValue; }
   public get key(): string { return this.isSurveyContext ? "survey" : getAIChatKey(this.target.obj, this.target.propertyName || this.contextType); }
@@ -611,7 +617,7 @@ export class AIChatModel extends Base {
       this.state = "stale";
       return false;
     }
-    const kind = getAIPropertyKind(target.kind, this.creator);
+    const kind = getAIPropertyKind(target.kind, this.creator, target.context);
     this.creator.startUndoRedoTransaction("AI: " + target.propertyName);
     try {
       kind.write(this.creator, target, msg.proposal.value);
@@ -799,15 +805,17 @@ export function fillAISuggestions(creator: SurveyCreatorModel, list: Array<strin
 }
 // The registry's context narrows what the AI may do (its operations) and adds its instructions to the context.
 export function applyAIContextDefinition(restrictions: AIRestrictions, context: any, model: AIChatModel): AIRestrictions {
-  const def = !!model ? model.contextDefinition : undefined;
+  if (!model) return restrictions;
+  // onChatOpening's narrowing applies with or without a definition
+  const extra: Array<string> = (<any>model).allowedOperationsOverride;
+  if (Array.isArray(extra)) restrictions.allowedOperations = restrictions.allowedOperations.filter(op => extra.indexOf(op) > -1);
+  const def = model.contextDefinition;
   if (!def) return restrictions;
   const target = model.getContextTarget();
   if (typeof def.operations === "function") {
     const ops = def.operations(target);
     if (Array.isArray(ops)) restrictions.allowedOperations = restrictions.allowedOperations.filter(op => ops.indexOf(op) > -1);
   }
-  const extra: Array<string> = (<any>model).allowedOperationsOverride;
-  if (Array.isArray(extra)) restrictions.allowedOperations = restrictions.allowedOperations.filter(op => extra.indexOf(op) > -1);
   const instructions = getAIContextText(def.instructions, target, aiMaxInstructionsLength);
   if (!!instructions && !!context) context.instructions = instructions;
   return restrictions;
@@ -853,10 +861,20 @@ function fillExample(creator: SurveyCreatorModel, text: string, obj?: any): stri
   const q2: any = questions.filter(q => q !== obj && q !== q1 && Array.isArray(q.choices) && q.choices.length > 0)[0];
   if (text.indexOf("{q1}") > -1) { if (!q1) return undefined; text = text.replace(/\{q1\}/g, q1.name); }
   if (text.indexOf("{q2}") > -1) { if (!q2) return undefined; text = text.replace(/\{q2\}/g, q2.name).replace(/\{c1\}/g, q2.choices[0].text); }
+  if (text.indexOf("{c1}") > -1) {
+    const withChoices: any = questions.filter(q => q !== obj && Array.isArray(q.choices) && q.choices.length > 0)[0];
+    if (!withChoices) return undefined;
+    text = text.replace(/\{c1\}/g, withChoices.choices[0].text);
+  }
+  if (text.indexOf("{p1}") > -1) {
+    const page: any = creator.survey.pages[0];
+    if (!page) return undefined;
+    text = text.replace(/\{p1\}/g, page.title || page.name);
+  }
   return text;
 }
 export function buildAIPropertyExamples(creator: SurveyCreatorModel, target: IAIPropertyTarget): Array<string> {
-  const kind = getAIPropertyKind(target.kind, creator);
+  const kind = getAIPropertyKind(target.kind, creator, target.context);
   if (!kind) return [];
   return kind.examples(creator, target).map(k => fillExample(creator, getAIString(k), target.obj)).filter(t => !!t).slice(0, 4);
 }

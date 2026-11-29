@@ -55,7 +55,7 @@ export function getAIPropertyTargetAddress(target: IAIPropertyTarget): AIAddress
 }
 
 export function buildAIPropertyContext(creator: SurveyCreatorModel, target: IAIPropertyTarget, contextTokens: number): AIPropertyContext {
-  const kind = getAIPropertyKind(target.kind, creator);
+  const kind = getAIPropertyKind(target.kind, creator, target.context);
   const obj: any = target.obj;
   const prop = Serializer.findProperty(obj.getType(), target.propertyName);
   const owner = getAIOwnerElement(obj);
@@ -129,7 +129,7 @@ export function executeProposeValue(creator: SurveyCreatorModel, target: IAIProp
     return { ok: false, error: "RESTRICTED", message: "This change is not allowed: not allowed by the application." };
   }
   const args: any = call.args || {};
-  const kind = getAIPropertyKind(target.kind, creator);
+  const kind = getAIPropertyKind(target.kind, creator, target.context);
   const check = kind.check(creator, target, args.value, args.tests || undefined);
   const validation: AIValidationResult = { ok: check.ok, stage: "kind", findings: check.findings, attempt: 0, attemptsLeft: 0 };
   store.stage({ value: check.value, check: check, validation: validation, summary: typeof args.summary === "string" ? args.summary : undefined });

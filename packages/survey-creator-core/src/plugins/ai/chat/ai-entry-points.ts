@@ -60,7 +60,11 @@ export function addAIPropertyTitleAction(creator: SurveyCreatorModel, obj: Base,
   };
   actions.push(action);
   // a link editor (default / correct answer) has no title: its renderer shows the action next to the link
-  if (entryPoint === "linkEditor") (<any>question).extraActions = [new Action(action)];
+  if (entryPoint === "linkEditor") {
+    // appended: other plugins may add their own actions to the link editor
+    const others = ((<any>question).extraActions || []).filter((a: any) => a.id !== action.id);
+    (<any>question).extraActions = others.concat([new Action(action)]);
+  }
 }
 
 // Opens the panel with the context that fits the target now (the button may be older than a registry change).

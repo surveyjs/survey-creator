@@ -86,6 +86,7 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
   public onContextButtonShowing: EventBase<CreatorAIPlugin, IAIContextButtonShowingEvent> =
     this.addEvent<CreatorAIPlugin, IAIContextButtonShowingEvent>(() => this.refresh());
   private pluginOptions: ICreatorAIPluginOptions = {};
+  private provider: any;
   private unsubscribers: Array<() => void> = [];
   private isPluginDisposed = false;
 
@@ -95,6 +96,9 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     getBuiltInAIContexts().forEach(def => this.contexts.register(def, true));
     this.contexts.onChanged = () => this.refresh();
     this.updateOptions(options);
+    // one AI plugin per creator: a second one replaces the first
+    const previous: any = creator.getPlugin(aiPluginName, false);
+    if (!!previous && previous !== this && typeof previous.dispose === "function") previous.dispose();
     // registered first: the panel's computed visibility reads the plugin through creator.getPlugin("ai")
     creator.addPlugin(aiPluginName, this);
     this.panel = new AIChatPanelModel(creator);
@@ -114,7 +118,7 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
         options.actions.push(createAILogicNewAction(creator));
       }
     });
-    creator.expressionAssistantProvider = {
+    this.provider = creator.expressionAssistantProvider = {
       isAvailable: (target?: { obj: Base, propertyName: string }) => {
         if (!target) return this.enabled !== false && !!this.serviceUrl;
         return this.isContextButtonVisible(this.createTarget("propertyTitle", target.obj, target.propertyName));
@@ -151,10 +155,17 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     if (!!logicItem) target.logicItem = logicItem;
     return target;
   }
-  // the first registered definition that fits the target (entry point, the definition's tabs, fits)
+  // the first registered definition that fits the target (entry point, the definition's tabs, fits) among the
+  // ones the contexts option allows; else the first of all (onContextButtonShowing may still show its button)
   public findContext(target: IAIContextTarget): IAIContextDefinition {
     if (this.isPluginDisposed || !target) return undefined;
-    return this.contexts.find(target);
+    return this.contexts.find(target, def => this.isContextAllowed(def)) || this.contexts.find(target);
+  }
+  private isContextAllowed(def: IAIContextDefinition): boolean {
+    const contexts = this.pluginOptions.contexts;
+    if (contexts === false) return false;
+    if (!Array.isArray(contexts)) return true;
+    return contexts.indexOf(def.name) > -1 || contexts.indexOf(def.contextType) > -1;
   }
   // The visibility pipeline of every entry point: enabled -> serviceUrl -> contexts -> tabs -> elements ->
   // properties -> the registry (entry points, tabs, fits) -> onContextButtonShowing.
@@ -175,9 +186,7 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
   }
   private passesOptions(target: IAIContextTarget, def: IAIContextDefinition): boolean {
     const opt = this.pluginOptions;
-    if (Array.isArray(opt.contexts)) {
-      if (opt.contexts.indexOf(def.name) < 0 && opt.contexts.indexOf(def.contextType) < 0) return false;
-    } else if (opt.contexts === false) return false;
+    if (!this.isContextAllowed(def)) return false;
     if (!this.isTabAllowed(target.tab)) return false;
     if (elementEntryPoints.indexOf(target.entryPoint) > -1 && !!target.element && opt.elements !== undefined) {
       if (!this.isElementAllowed(target.element)) return false;
@@ -218,6 +227,7 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     this.unsubscribers.push(() => {
       const i = this.creator.toolbar.actions.indexOf(action);
       if (i > -1)this.creator.toolbar.actions.splice(i, 1);
+      action.dispose();
     });
   }
   public dispose(): void {
@@ -231,7 +241,8 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
       if (panels[i].model === this.panel) panels.splice(i, 1);
     }
     const isRegistered = creator.getPlugin(aiPluginName, false) === <any>this;
-    if (isRegistered) creator.expressionAssistantProvider = undefined;
+    // creator.removePlugin unregisters before it calls dispose: compare the provider itself
+    if (creator.expressionAssistantProvider === this.provider) creator.expressionAssistantProvider = undefined;
     // buttons built before dispose (an open property grid, adorners) hide at once
     this.refresh();
     if (isRegistered) creator.removePlugin(aiPluginName);

@@ -18,6 +18,8 @@ export interface IAIPropertyTarget {
   kind: AIPropertyKind;
   // logicItem: the Logic tab item (undefined: a new item)
   logicItem?: SurveyLogicItem;
+  // the registry's definition of the conversation (its kind members win over another definition of the same kind)
+  context?: any;
 }
 
 export interface IAIKindCheck {
@@ -687,10 +689,11 @@ export const aiPropertyKinds: Array<IAIPropertyKindHandler> = [validatorsKind, m
 
 // The handler of a kind: the plugin's registered property context of that kind (a developer may replace members
 // or add a kind of their own), else the built-in handler.
-export function getAIPropertyKind(kind: AIPropertyKind | string, creator?: SurveyCreatorModel): IAIPropertyKindHandler {
+export function getAIPropertyKind(kind: AIPropertyKind | string, creator?: SurveyCreatorModel, context?: any): IAIPropertyKindHandler {
   const builtIn = aiPropertyKinds.filter(k => k.kind === kind)[0];
   const plugin: any = getAIPlugin(creator);
-  const def: any = !!plugin && !!plugin.contexts ? plugin.contexts.findByPropertyKind(kind) : undefined;
+  const def: any = !!context && context.propertyKind === kind ? context :
+    !!plugin && !!plugin.contexts ? plugin.contexts.findByPropertyKind(kind) : undefined;
   if (!def) return builtIn;
   return {
     kind: <any>kind,
@@ -722,6 +725,6 @@ export function findAIPropertyKind(obj: Base, propertyName: string): IAIProperty
   return aiPropertyKinds.filter(k => k.fits(obj, prop))[0];
 }
 export function getAIPropertyValueKey(creator: SurveyCreatorModel, target: IAIPropertyTarget): string {
-  const k = getAIPropertyKind(target.kind, creator);
+  const k = getAIPropertyKind(target.kind, creator, target.context);
   return JSON.stringify(!!k ? k.getValue(creator, target) : null);
 }

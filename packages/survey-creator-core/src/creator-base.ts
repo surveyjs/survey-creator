@@ -758,7 +758,8 @@ export class SurveyCreatorModel extends Base
   public removePlugin(name: string): void {
     name = this.fixPluginName(name);
     const plugin = this.plugins[name];
-    if (!plugin) return;
+    // a tab's plugin stays: getPlugin would create it again from its tab
+    if (!plugin || !!this.pluginMenuHash[name]) return;
     delete this.plugins[name];
     if (!!this.pluginLicenseTexts && this.pluginLicenseTexts[name] !== undefined) {
       const licenseTexts = { ...this.pluginLicenseTexts };

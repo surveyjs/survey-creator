@@ -1,5 +1,5 @@
 import {
-  Action, AIRequestIssue, AIRequestResult, AIRequestSession, Base, ExpressionAIFeature, ExpressionAIRequestEvent, FilterAIRequestEvent,
+  Action, AIRequestIssue, AIRequestResult, ComputedUpdater, AIRequestSession, Base, ExpressionAIFeature, ExpressionAIRequestEvent, FilterAIRequestEvent,
   IAction, IAIFeature, IDialogOptions, IExpressionAIIssue as ICoreExpressionAIIssue, IExpressionResponse, PanelModel, Question, Serializer,
   SurveyModel, buildExpressionInstruction, property, settings as surveySettings,
 } from "survey-core";
@@ -524,7 +524,7 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
   // a provider that does not answer this property leaves it to the dialog (or to no button)
   const byProvider = !aiFeature && isExpressionAssistantProviderAvailable(creator, obj, propertyName);
   if (!byProvider && !isExpressionAssistantEventAvailable(creator)) return undefined;
-  return {
+  const res: IAction = {
     id: "property-grid-expression-assistant",
     iconName: iconName,
     iconSize: "auto",
@@ -534,8 +534,8 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
     enabled: !question.isReadOnly,
     action: () => {
       // a provider (a plugin) answers instead of the dialog; a target with its own AI part (a Filter Control
-      // preset) keeps the shipped dialog
-      if (byProvider) {
+      // preset) keeps the shipped dialog. Checked again on click: the provider may have changed or gone.
+      if (!aiFeature && isExpressionAssistantProviderAvailable(creator, obj, propertyName)) {
         creator.expressionAssistantProvider.open({
           obj: obj,
           propertyName: propertyName,
@@ -558,4 +558,11 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
       });
     }
   };
+  // a provider's button follows the provider (its options may change while the property grid is open); the
+  // dialog's button stays as on master (no visible updater)
+  if (byProvider) {
+    res.visible = <any>new ComputedUpdater<boolean>(() =>
+      isExpressionAssistantProviderAvailable(creator, obj, propertyName) || isExpressionAssistantEventAvailable(creator));
+  }
+  return res;
 }
