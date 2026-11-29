@@ -313,7 +313,11 @@ export class AIChatModel extends Base {
     let text = format("aiex.surveyChip", survey.title || survey.name || getAIString("aiex.elementSurvey"));
     if (!!sel && !(sel instanceof SurveyModel)) text += " " + String.fromCharCode(183) + " " + format("aiex.surveyChipSelected", getElementKindText(sel), getElementName(sel));
     this.surveyChipText = text;
-    if (!this.hasMessages)this.examples = buildAISurveyExamples(this.creator);
+    if (!this.hasMessages) {
+      const def = this.contextDefinition;
+      this.examples = !!def && typeof def.suggestions === "function" ?
+        fillAISuggestions(this.creator, def.suggestions(this.getContextTarget()), undefined) : buildAISurveyExamples(this.creator);
+    }
   }
   public get isBusy(): boolean { return this.state === "sending" || this.state === "streaming"; }
   public get canSend(): boolean { return !this.isBusy && !!(this.inputText || "").trim() && this.rateLimitSeconds <= 0; }

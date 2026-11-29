@@ -156,6 +156,22 @@ export const aiEnglishStrings: { [key: string]: string } = {
   exElementPanel: "Add an e-mail question to this panel",
   exElementPanel2: "Make every question here required",
   exElementExplain: "What does this element do?",
+  exElementRating1: "Change the scale to 1-10 with labels at both ends",
+  exElementRating2: "Use stars instead of numbers",
+  exElementChoices1: "Sort the choices alphabetically and add \"Other\"",
+  exElementChoices2: "Show the choices in two columns",
+  exElementMatrix1: "Add a \"Neutral\" column between the others",
+  exElementMatrix2: "Make every row required",
+  exElementMatrixDropdown1: "Add a total row for the numeric columns",
+  exElementMatrixDropdown2: "Add a \"Price\" column with a currency format",
+  exElementPanelDynamic1: "Show the entries as tabs, at most 5",
+  exElementPanelDynamic2: "Add a \"Date of birth\" question to every entry",
+  exElementText1: "Accept only an e-mail address",
+  exElementText2: "Make it a number between 1 and 100",
+  exElementSlider1: "Set the range to 0-1000 in steps of 50",
+  exElementSlider2: "Make it a range slider",
+  exElementPage1: "Add three questions about contact details to this page",
+  exElementPage2: "Show this page only if {q1} is answered",
 };
 
 const aiLocales: { [locale: string]: { [key: string]: string } } = { en: aiEnglishStrings };

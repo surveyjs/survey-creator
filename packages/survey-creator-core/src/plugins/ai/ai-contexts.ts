@@ -1,8 +1,9 @@
-import { Base, JsonObjectProperty, Question, Serializer } from "survey-core";
+import { Base, JsonObjectProperty, Serializer } from "survey-core";
 import type { SurveyCreatorModel, SurveyLogicItem } from "survey-creator-core";
 import { AIContextType, AIOperation } from "./protocol/types";
 import { aiPropertyKinds, IAIKindCheck, IAIPropertyKindHandler, IAIPropertyTarget } from "./kinds/property-kinds";
 import { isAIElementTarget } from "./tools/scope";
+import { buildAIChatExamples, buildAISurveyExamples } from "./chat/ai-chat-model";
 
 // The places a button of the AI plugin lives in.
 export type AIEntryPoint = "toolbar" | "element" | "propertyTitle" | "linkEditor" | "logicRow" | "logicNew";
@@ -38,6 +39,33 @@ export interface IAIContextDefinition {
   check?(creator: SurveyCreatorModel, target: IAIPropertyTarget, value: any, tests?: { valid?: Array<string>, invalid?: Array<string> }): IAIKindCheck;
   write?(creator: SurveyCreatorModel, target: IAIPropertyTarget, value: any): void;
   needsVariables?: boolean;
+}
+
+// the properties the built-in property:text context fits (widen with ai.contexts.modify("property:text", { fits }))
+export const aiTextProperties = ["title", "description", "html", "completedHtml", "completedBeforeHtml", "loadingHtml",
+  "placeholder", "requiredErrorText", "navigationTitle", "navigationDescription"];
+
+// The element context's suggestions by type (keys of the AI strings): the closest known type wins.
+const elementSuggestionKeys: Array<{ type: string, keys: Array<string> }> = [
+  { type: "rating", keys: ["exElementRating1", "exElementRating2"] },
+  { type: "slider", keys: ["exElementSlider1", "exElementSlider2"] },
+  { type: "matrixdropdownbase", keys: ["exElementMatrixDropdown1", "exElementMatrixDropdown2"] },
+  { type: "matrix", keys: ["exElementMatrix1", "exElementMatrix2"] },
+  { type: "paneldynamic", keys: ["exElementPanelDynamic1", "exElementPanelDynamic2"] },
+  { type: "selectbase", keys: ["exElementChoices1", "exElementChoices2"] },
+  { type: "text", keys: ["exElementText1", "exElementText2"] },
+];
+export function getAIElementSuggestions(element: any): Array<string> {
+  if (!element) return [];
+  let keys: Array<string>;
+  if (element.isPage) keys = ["exElementPage1", "exElementPage2"];
+  else if (element.isPanel) keys = ["exElementPanel", "exElementPanel2"];
+  else {
+    const type = element.getType();
+    const found = elementSuggestionKeys.filter(e => e.type === type || Serializer.isDescendantOf(type, e.type))[0];
+    keys = !!found ? found.keys : ["exElementQuestion", "exElementQuestion2"];
+  }
+  return keys.concat(["exElementExplain"]).map(k => "aiex." + k);
 }
 
 // custom definitions come before the built-ins unless they say otherwise
@@ -164,6 +192,8 @@ export function getBuiltInAIContexts(): Array<IAIContextDefinition> {
     contextType: "survey",
     entryPoints: ["toolbar"],
     fits: () => true,
+    // by tab, filled with names from the survey (and the selected question)
+    suggestions: (target: IAIContextTarget) => buildAISurveyExamples(target.creator),
     operations: (target: IAIContextTarget) => target.tab === "designer" ? designerOperations.slice() :
       target.tab === "logic" || target.tab === "translation" ? ["setProperty", "select"] : ["select"],
   });
@@ -172,9 +202,12 @@ export function getBuiltInAIContexts(): Array<IAIContextDefinition> {
     contextType: "element",
     entryPoints: ["element"],
     fits: (target: IAIContextTarget) => !!target.element && isAIElementTarget(target.element),
+    suggestions: (target: IAIContextTarget) => getAIElementSuggestions(target.element),
+    // page and panel: everything; a dynamic panel adds to its template; another question: its own properties
     operations: (target: IAIContextTarget) => {
       const el: any = target.element;
-      return !!el && (el.isPage || el.isPanel) && !(el instanceof Question) ? designerOperations.slice() : ["setProperty", "select"];
+      if (!el) return ["select"];
+      return el.isPage || el.isPanel || el.getType() === "paneldynamic" ? designerOperations.slice() : ["setProperty", "select"];
     },
   });
   res.push({
@@ -182,12 +215,22 @@ export function getBuiltInAIContexts(): Array<IAIContextDefinition> {
     contextType: "expression",
     entryPoints: ["propertyTitle"],
     fits: (target: IAIContextTarget) => isExpressionProperty(propertyOf(target)),
+    suggestions: (target: IAIContextTarget) => {
+      const v = !!target.element ? (<any>target.element)[target.propertyName] : undefined;
+      return buildAIChatExamples(target.creator, target.element, target.propertyName, typeof v === "string" ? v : "");
+    },
     operations: () => ["setProperty", "select"],
   });
   aiPropertyKinds.forEach(kind => {
     if (kind.kind === "logicItem") return;
     const entryPoints: Array<AIEntryPoint> = kind.kind === "value" ? ["propertyTitle", "linkEditor"] : ["propertyTitle"];
-    res.push(kindDefinition(kind, entryPoints));
+    const def = kindDefinition(kind, entryPoints);
+    // texts: a short whitelist (an AI button on every localizable property was noise, report #4)
+    if (kind.kind === "text") {
+      const fits = def.fits;
+      def.fits = (target: IAIContextTarget) => aiTextProperties.indexOf(target.propertyName) > -1 && fits(target);
+    }
+    res.push(def);
   });
   const logicKind = aiPropertyKinds.filter(k => k.kind === "logicItem")[0];
   if (!!logicKind) res.push(kindDefinition(logicKind, ["logicRow", "logicNew"], () => true));
