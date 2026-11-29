@@ -15,7 +15,7 @@ export interface IAIAgentLoopOptions {
   client?: AIStepClient;
   executor: IAIToolExecutor;
   getFixAttempts: () => number;
-  // returns the headers of a step; undefined cancels the step (onAIRequestSending's options.cancel)
+  // returns the headers of a step; undefined cancels the step (the plugin's onRequestSending: options.cancel)
   getHeaders?: (request: AIStepRequest) => Promise<{ [name: string]: string }> | { [name: string]: string };
   versions: { creator: string, bundle: string };
   onStatus: (s: { phase: string, tool?: string }) => void;

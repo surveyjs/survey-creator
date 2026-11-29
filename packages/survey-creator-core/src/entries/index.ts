@@ -106,36 +106,6 @@ export type {
 } from "survey-core";
 export { ExpressionAssistant, showExpressionAssistant } from "../expression-assistant/expression-assistant";
 export type { IExpressionAssistantOptions, IExpressionAssistantInput, ExpressionAssistantStatus } from "../expression-assistant/expression-assistant";
-// Creator AI protocol (PROTO): wire types, tool schemas, transport, tool layer and the AI chat window
-export type * from "../plugins/ai/protocol/types";
-export { aiProtocolVersion, getAIBundleVersion, getAIBundleLimits, getToolSchemas, getToolSchema, validateBySchema } from "../plugins/ai/protocol/tools";
-export { parseSSE, parseSSEFrame } from "../plugins/ai/transport/sse-parser";
-export { AIStepClient } from "../plugins/ai/transport/step-client";
-export { AIAgentLoop, AIConversation, createAIId } from "../plugins/ai/transport/agent-loop";
-export type { IAIToolExecutor, IAIAgentLoopOptions, AIRequestOutcome } from "../plugins/ai/transport/agent-loop";
-export { resolveAddress, toAddress, hashExpression } from "../plugins/ai/tools/addressing";
-export { buildAIExpressionContext, buildOutline, estimateTokens } from "../plugins/ai/tools/context-builder";
-export { deriveRestrictions, narrowRestrictions, checkWrite } from "../plugins/ai/tools/restrictions";
-export { validateExpressionWrite } from "../plugins/ai/tools/validation";
-export { createAIToolExecutor, AIProposalStore, acceptProposal, highlightAIElement } from "../plugins/ai/tools/executor";
-export { AIChatModel, AIProtocolEngine, openAIChat, getAIChatSession, buildAIChatExamples, buildAISurveyExamples, describeAIChanges } from "../plugins/ai/chat/ai-chat-model";
-export type { IAIChatTarget, IAIChatMessage, IAIChatOption, IAIChatProposal, IAIChatEngine, AIChatState, IAIChatChanges, IAIChatChangeItem } from "../plugins/ai/chat/ai-chat-model";
-export { AIChatPanelModel, openAISurveyChat, aiChatPanelTabs } from "../plugins/ai/chat/ai-chat-panel";
-export {
-  AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions, addElements, updateElements, removeElements, moveElement, getAIAllowedElementTypes,
-} from "../plugins/ai/tools/survey-tools";
-export type { IAIChange, IAISurveyWriteOptions } from "../plugins/ai/tools/survey-tools";
-export { createAISurveyToolExecutor, executeAIReadTool, createAIPropertyToolExecutor } from "../plugins/ai/tools/executor";
-// PROTO: the strong contexts "property" (property kinds) and "element"
-export { aiPropertyKinds, getAIPropertyKind, findAIPropertyKind, getAIPropertyValueKey } from "../plugins/ai/kinds/property-kinds";
-export type { IAIPropertyKindHandler, IAIPropertyTarget, IAIKindCheck } from "../plugins/ai/kinds/property-kinds";
-export {
-  buildAIPropertyContext, derivePropertyRestrictions, buildAIElementContext, deriveElementRestrictions, AIPropertyProposalStore, executeProposeValue,
-} from "../plugins/ai/tools/property-tools";
-export { isInAIElementScope, isElementInsideScope } from "../plugins/ai/tools/scope";
-export { addAIPropertyTitleAction, addAIElementAction, openAILogicItem } from "../plugins/ai/chat/ai-entry-points";
-export { revealAIProperties, revealAILogicItem, revealAIChanges, highlightAIProperties, flashAINodes, aiFlashCss } from "../plugins/ai/chat/ai-reveal";
-export { buildAIPropertyExamples, buildAIElementExamples } from "../plugins/ai/chat/ai-chat-model";
 export * from "../questionconverter";
 export * from "../svgbundle";
 export * from "../textWorker";

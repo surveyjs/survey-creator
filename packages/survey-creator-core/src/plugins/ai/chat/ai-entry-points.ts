@@ -1,5 +1,6 @@
 import { Action, Base, IAction, Question } from "survey-core";
 import { SurveyCreatorModel } from "../../../creator-base";
+import { getAIPlugin } from "../ai-plugin-host";
 import { getLocString } from "../../../editorLocalization";
 import { findAIPropertyKind } from "../kinds/property-kinds";
 import { isAIElementTarget } from "../tools/scope";
@@ -11,10 +12,11 @@ import { AIChatPanelModel } from "./ai-chat-panel";
 const aiIcon = "icon-ai-24x24";
 
 export function isAIPanelAvailable(creator: SurveyCreatorModel): boolean {
-  return !!creator && creator.aiEnabled !== false && !!creator.aiServiceUrl && !!(<any>creator).aiChatPanel;
+  const plugin = getAIPlugin(creator);
+  return !!plugin && plugin.enabled !== false && !!plugin.serviceUrl && !!plugin.panel;
 }
 function panelOf(creator: SurveyCreatorModel): AIChatPanelModel {
-  return (<any>creator).aiChatPanel;
+  return getAIPlugin(creator).panel;
 }
 
 // The property grid: a property of a non-expression kind (choices, columns, validators, mask, text, value) gets
@@ -39,7 +41,7 @@ export function addAIPropertyTitleAction(creator: SurveyCreatorModel, obj: Base,
   };
   actions.push(action);
   // a link editor (default / correct answer) has no title: its renderer shows the action next to the link
-  if (question.getType() === "linkvalue") (<any>question).aiAction = action;
+  if (question.getType() === "linkvalue") (<any>question).extraActions = [action];
 }
 
 // The designer: every question, panel and page gets an AI action in its adorner bar (the whole element).

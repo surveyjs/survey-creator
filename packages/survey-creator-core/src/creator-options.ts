@@ -612,12 +612,6 @@ export interface ICreatorOptions {
   expressionsValidateSemantics?: boolean;
   // how many times an AI feature sends back an answer with errors (default: 1)
   aiFixAttempts?: number;
-  // the AI server of the Creator AI protocol (PROTO); enables the AI chat window
-  aiServiceUrl?: string;
-  // a global switch for every AI entry point (default: true)
-  aiEnabled?: boolean;
-  // the token budget of the AI chat window's context (default: 6000)
-  aiContextTokens?: number;
   /**
    * Specifies whether to display language names in English rather than in their native form.
    *

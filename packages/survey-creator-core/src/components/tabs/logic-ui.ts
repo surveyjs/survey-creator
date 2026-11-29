@@ -1,7 +1,7 @@
 import {
   SurveyModel, Action, Question, MatrixDropdownRowModelBase, MatrixDynamicRowModel,
   PanelModel, QuestionMatrixDynamicModel, property, HashTable, LocalizableString, IDialogOptions,
-  ActionContainer, QuestionMatrixDropdownRenderedTable, QuestionMatrixDropdownRenderedRow
+  ActionContainer, IAction, QuestionMatrixDropdownRenderedTable, QuestionMatrixDropdownRenderedRow
 } from "survey-core";
 import { settings as libSettings } from "survey-core";
 import { ConditionEditor } from "../../property-grid/condition-survey";
@@ -67,11 +67,13 @@ export class SurveyLogicUI extends SurveyLogic {
     this.itemsSurvey.onGetMatrixRowActions.add((sender, options) => {
       updateMatrixLogicExpandAction(<QuestionMatrixDynamicModel>options.question, options.actions, options.row);
       updateMatrixLogicRemoveAction(<QuestionMatrixDynamicModel>options.question, options.actions, <MatrixDynamicRowModel>options.row);
-      // PROTO: the item's AI button (a property conversation of the logicItem kind)
+      // extra row actions of a plugin (creator.onLogicGetActions)
       const row = options.row;
-      const ai: any = this.options;
-      const aiAction = !!ai && typeof ai.createAILogicRowAction === "function" ? ai.createAILogicRowAction(() => this.visibleItems[(<any>options.question).visibleRows.indexOf(row)]) : undefined;
-      if (!!aiAction) options.actions.splice(0, 0, aiAction);
+      if (!!this.options && typeof this.options.onLogicGetActionsCallback === "function") {
+        const extra: Array<IAction> = [];
+        this.options.onLogicGetActionsCallback("row", extra, () => this.visibleItems[(<any>options.question).visibleRows.indexOf(row)]);
+        if (extra.length > 0) options.actions.splice(0, 0, ...extra);
+      }
     });
     // The rendered table is built by its first read (usually the renderer's): every table built is
     // marked here, so the tab never has to build one itself to mark it.
@@ -544,9 +546,10 @@ export class SurveyLogicUI extends SurveyLogic {
     });
   }
   protected createContentActions(): Array<Action> {
-    const ai: any = this.options;
-    const aiNew = !!ai && typeof ai.createAILogicNewAction === "function" ? ai.createAILogicNewAction() : undefined;
-    return !!aiNew ? [this.addNewButton, aiNew] : [this.addNewButton];
+    const actions: Array<Action> = [this.addNewButton];
+    // extra content actions of a plugin (creator.onLogicGetActions)
+    if (!!this.options && typeof this.options.onLogicGetActionsCallback === "function")this.options.onLogicGetActionsCallback("content", actions);
+    return actions;
   }
   protected createContentActionsContainer(): ActionContainer<Action> {
     const container = new ActionContainer();

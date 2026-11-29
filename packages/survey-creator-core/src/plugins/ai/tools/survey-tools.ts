@@ -3,6 +3,7 @@ import {
 } from "survey-core";
 import { ISurveyLintOptions } from "survey-core/linter";
 import { SurveyCreatorModel } from "../../../creator-base";
+import { fireAIPluginEvent, hasAIPluginEvent } from "../ai-plugin-host";
 import { editorLocalization } from "../../../editorLocalization";
 import { AIAddress, AIOperation, AIRestrictions, AISurveyContext, AIToolResult } from "../protocol/types";
 import { getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
@@ -107,10 +108,9 @@ export function deriveSurveyRestrictions(creator: SurveyCreatorModel, context?: 
     readOnly: readOnly,
   };
   (<any>base).allowedElementTypes = !!context ? context.questionTypes.slice() : getAIAllowedElementTypes(creator);
-  const event: any = (<any>creator).onAIRequestRestrictions;
-  if (!event || event.isEmpty) return base;
+  if (!hasAIPluginEvent(creator, "onRequestRestrictions")) return base;
   const proposed: AIRestrictions = JSON.parse(JSON.stringify(base));
-  event.fire(creator, { restrictions: proposed, context: context, element: creator.survey, propertyName: undefined, contextType: "survey" });
+  fireAIPluginEvent(creator, "onRequestRestrictions", { restrictions: proposed, context: context, element: creator.survey, propertyName: undefined, contextType: "survey" });
   const res: any = narrowRestrictions(base, proposed);
   const types: Array<string> = (<any>proposed).allowedElementTypes;
   res.allowedElementTypes = Array.isArray(types) ? (<any>base).allowedElementTypes.filter((t: string) => types.indexOf(t) > -1) : (<any>base).allowedElementTypes;

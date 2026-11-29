@@ -1,4 +1,5 @@
 import { CreatorTester } from "../creator-tester";
+import { aiOf, createAICreator } from "./ai-test-helper";
 import { AIChatModel, AIProtocolEngine } from "../../src/plugins/ai/chat/ai-chat-model";
 import { AIChatPanelModel } from "../../src/plugins/ai/chat/ai-chat-panel";
 import { AIStepClient } from "../../src/plugins/ai/transport/step-client";
@@ -51,14 +52,14 @@ async function flush() {
   for (let i = 0; i < 40; i++) await new Promise(r => setTimeout(r, 0));
 }
 function setup(steps: Array<any>) {
-  const creator = new CreatorTester({ aiServiceUrl: "http://ai.test/ai" });
+  const creator = createAICreator({ aiServiceUrl: "http://ai.test/ai" });
   creator.JSON = json;
   const requests: Array<AIStepRequest> = [];
   const fetchFunc = async (url: string, init: any) => {
     requests.push(JSON.parse(init.body));
     return sse(steps[requests.length - 1] || []);
   };
-  const panel: AIChatPanelModel = creator.aiChatPanel;
+  const panel: AIChatPanelModel = aiOf(creator).panel;
   panel.engineFactory = () => new AIProtocolEngine(creator, new AIStepClient("http://ai.test/ai", fetchFunc));
   return { creator, panel, requests };
 }
@@ -74,7 +75,7 @@ describe("AI strong contexts (PROTO)", () => {
     expect(element.indexOf("propose_value")).toBe(-1);
   });
   test("kinds by property: choices, columns, validators, mask, texts, default value; conditions are not a kind", () => {
-    const creator = new CreatorTester();
+    const creator = createAICreator();
     creator.JSON = json;
     const q = (n: string) => creator.survey.getQuestionByName(n);
     expect(findAIPropertyKind(q("country"), "choices").kind).toBe("itemvalues");
@@ -86,7 +87,7 @@ describe("AI strong contexts (PROTO)", () => {
     expect(findAIPropertyKind(q("comments"), "visibleIf")).toBeUndefined();
   });
   test("itemvalues: duplicates block; a removed value used in a condition is a warning; rows by value", () => {
-    const creator = new CreatorTester();
+    const creator = createAICreator();
     creator.JSON = json;
     const target = { obj: creator.survey.getQuestionByName("country"), propertyName: "choices", kind: <any>"itemvalues" };
     const kind = getAIPropertyKind("itemvalues");
@@ -97,7 +98,7 @@ describe("AI strong contexts (PROTO)", () => {
     expect(res.findings.some(f => f.code === "kind:removed-value-used" && f.message.indexOf("comments.visibleIf") > -1)).toBe(true);
   });
   test("validators: the model's test answers run on a copy of the question; a failing test blocks", () => {
-    const creator = new CreatorTester();
+    const creator = createAICreator();
     creator.JSON = json;
     const target = { obj: creator.survey.getQuestionByName("postcode"), propertyName: "validators", kind: <any>"validators" };
     const kind = getAIPropertyKind("validators");
@@ -111,7 +112,7 @@ describe("AI strong contexts (PROTO)", () => {
     expect(kind.check(creator, target, [{ type: "regexvalidator", regex: "([" }]).ok).toBe(false);
   });
   test("text: a locale map; unknown {placeholder} blocks; translations keep placeholders; write sets each locale", () => {
-    const creator = new CreatorTester();
+    const creator = createAICreator();
     creator.JSON = json;
     const q: any = creator.survey.getQuestionByName("comments");
     const target = { obj: q, propertyName: "title", kind: <any>"text" };
@@ -124,7 +125,7 @@ describe("AI strong contexts (PROTO)", () => {
     expect(q.locTitle.getLocaleText("")).toBe("Anything else about {country}?");
   });
   test("value: a choice question keeps only choice values", () => {
-    const creator = new CreatorTester();
+    const creator = createAICreator();
     creator.JSON = json;
     const target = { obj: creator.survey.getQuestionByName("country"), propertyName: "defaultValue", kind: <any>"value" };
     const kind = getAIPropertyKind("value");
@@ -132,7 +133,7 @@ describe("AI strong contexts (PROTO)", () => {
     expect(kind.check(creator, target, "de").ok).toBe(true);
   });
   test("logicItem: writes the condition into the element actions and a trigger; old actions are cleared", () => {
-    const creator = new CreatorTester();
+    const creator = createAICreator();
     creator.JSON = json;
     const logic = new SurveyLogic(creator.survey, creator);
     const item = logic.items.filter(i => i.expression === "{country} = 'de'")[0];
@@ -241,18 +242,18 @@ describe("AI strong contexts (PROTO)", () => {
     expect(card.kind).toBe("changes");
   });
   test("entry points: the element action is added with an AI server", () => {
-    const creator = new CreatorTester({ aiServiceUrl: "http://ai.test/ai" });
+    const creator = createAICreator({ aiServiceUrl: "http://ai.test/ai" });
     creator.JSON = json;
     const actions: Array<any> = [];
     addAIElementAction(creator, creator.survey.getQuestionByName("age"), actions);
     expect(actions.map(a => a.id)).toEqual(["svc-ai-element"]);
-    const noAI = new CreatorTester();
+    const noAI = createAICreator();
     const none: Array<any> = [];
     addAIElementAction(noAI, creator.survey.getQuestionByName("age"), none);
     expect(none.length).toBe(0);
   });
   test("property context: target, kindInfo, owner element JSON, variables for texts", () => {
-    const creator = new CreatorTester();
+    const creator = createAICreator();
     creator.JSON = json;
     const ctx = buildAIPropertyContext(creator, { obj: creator.survey.getQuestionByName("comments"), propertyName: "title", kind: "text" }, 6000);
     expect(ctx.kind).toBe("property");

@@ -1,5 +1,5 @@
 import {
-  Base, SurveyModel, ListModel, Question, PanelModel, PageModel, PopupModel, property, IElement, Serializer,
+  Base, SurveyModel, ListModel, Question, PanelModel, PageModel, PopupModel, property, propertyArray, IElement, Serializer,
   JsonObjectProperty, ActionContainer, AdaptiveActionContainer, IAction, Action, IPanel, SurveyElement, ItemValue,
   QuestionSelectBase, QuestionRowModel, LocalizableString, ILocalizableString, ILocalizableOwner, PopupBaseViewModel,
   EventBase, hasLicense, slk, glc, getEmbeddedLicense, settings as SurveySettings, Event, Helpers as SurveyHelpers, MatrixDropdownColumn, JsonObject,
@@ -26,7 +26,7 @@ import {
   getIdSelector
 } from "survey-core";
 import type { ISurveyOptions } from "survey-core";
-import { ICreatorPlugin, ISurveyCreatorOptions, settings, ICollectionItemAllowOperations, ITabOptions } from "./creator-settings";
+import { ICreatorPlugin, ISurveyCreatorOptions, settings, ICollectionItemAllowOperations, ITabOptions, IExpressionAssistantProvider, ICreatorLayoutPanel } from "./creator-settings";
 import { editorLocalization, setupLocale, applyCreatorUiLocaleToPopup } from "./editorLocalization";
 import { SurveyJSON5 } from "./json5";
 import { DragDropChoices } from "survey-core";
@@ -34,8 +34,6 @@ import { IsTouch } from "survey-core";
 import { QuestionConverter } from "./questionconverter";
 import { SurveyTextWorker } from "./textWorker";
 import { QuestionToolbox, QuestionToolboxItem } from "./toolbox";
-import { AIChatPanelModel } from "./plugins/ai/chat/ai-chat-panel";
-import { addAIElementAction, addAIPropertyTitleAction, createAILogicNewAction, createAILogicRowAction } from "./plugins/ai/chat/ai-entry-points";
 import { assign, getOS } from "./utils/utils";
 import { getNextItemValue, getNextItemText } from "./utils/creator-utils";
 import { PropertyGridModel } from "./property-grid";
@@ -491,15 +489,12 @@ export class SurveyCreatorModel extends Base
   // How many times an AI feature sends back an answer its check reports errors for, before it shows
   // the answer with the errors.
   public aiFixAttempts: number = 1;
-  // The AI server of the Creator AI protocol (PROTO, promts/ai-assistant-proto/PROTOCOL.md). When set, the
-  // AI button of an expression property opens the AI chat window that talks to this server.
-  public aiServiceUrl: string = "";
-  // A global switch for every AI entry point.
-  public aiEnabled: boolean = true;
-  // The token budget of the context the AI chat window sends (PROTOCOL.md sec. 3.3).
-  public aiContextTokens: number = 6000;
-  // The docked survey assistant of the toolbar's AI button (PROTO): shown when aiServiceUrl is set.
-  public aiChatPanel: AIChatPanelModel;
+  // A feature that answers the AI button of an expression editor instead of the released dialog (a plugin sets
+  // it, e.g. the AI assistant plugin); without one the dialog of onAIExpressionRequest works as before.
+  public expressionAssistantProvider: IExpressionAssistantProvider;
+  // Panels a plugin docks next to the side bar ({ id, component, model }); the renderers draw each by its
+  // component name, and the component decides when it shows.
+  @propertyArray() layoutPanels: Array<ICreatorLayoutPanel>;
   @property({ defaultValue: "" }) _currentAddQuestionType: string;
   /**
    * Specifies whether the "Add Question" button remembers the type of the most recently added question and uses it for subsequent questions.
@@ -757,6 +752,20 @@ export class SurveyCreatorModel extends Base
       this.updateFooterToolbar();
     }
     return this.plugins[name] as P;
+  }
+
+  // Unregisters a plugin and disposes it (a tab plugin keeps its tab: this is for background plugins).
+  public removePlugin(name: string): void {
+    name = this.fixPluginName(name);
+    const plugin = this.plugins[name];
+    if (!plugin) return;
+    delete this.plugins[name];
+    if (!!this.pluginLicenseTexts && this.pluginLicenseTexts[name] !== undefined) {
+      const licenseTexts = { ...this.pluginLicenseTexts };
+      delete licenseTexts[name];
+      this.pluginLicenseTexts = licenseTexts;
+    }
+    if (typeof plugin.dispose === "function") plugin.dispose();
   }
 
   private fixPluginName(pluginName: string) {
@@ -1267,15 +1276,13 @@ export class SurveyCreatorModel extends Base
   // ```
   public onAIExpressionRequest: EventBase<SurveyCreatorModel, ExpressionAIRequestEvent | FilterAIRequestEvent> =
     this.addCreatorEvent<SurveyCreatorModel, ExpressionAIRequestEvent | FilterAIRequestEvent>();
-  // AI chat window (PROTO): fired before every step is sent to aiServiceUrl. options: { request, headers, cancel }.
-  // Add auth headers, redact or extend options.request, or set options.cancel = true.
-  public onAIRequestSending: EventBase<SurveyCreatorModel, any> = this.addCreatorEvent<SurveyCreatorModel, any>();
-  // AI chat window (PROTO): narrows what the AI may do. options: { restrictions, context, element, propertyName }.
-  // A handler may remove writable properties and operations, set readOnly and a note; widening is ignored.
-  public onAIRequestRestrictions: EventBase<SurveyCreatorModel, any> = this.addCreatorEvent<SurveyCreatorModel, any>();
-  // AI chat window (PROTO): fired when the window opens. options: { contextType, target: { element, propertyName },
-  // examples, placeholder, allow }. Change the examples and placeholder; allow = false keeps the window closed.
-  public onAIChatOpening: EventBase<SurveyCreatorModel, any> = this.addCreatorEvent<SurveyCreatorModel, any>();
+  // Internal: the Logic tab asks for extra actions of an item row (kind "row", getItem returns the row's item)
+  // and of its content bar (kind "content"). A plugin adds its actions to options.actions.
+  public onLogicGetActions: EventBase<SurveyCreatorModel, { kind: "row" | "content", actions: Array<IAction>, getItem?: () => any }> =
+    new EventBase<SurveyCreatorModel, { kind: "row" | "content", actions: Array<IAction>, getItem?: () => any }>();
+  onLogicGetActionsCallback(kind: "row" | "content", actions: Array<IAction>, getItem?: () => any): void {
+    this.onLogicGetActions.fire(this, { kind: kind, actions: actions, getItem: getItem });
+  }
 
   /**
    * An event that is raised before a string translation is changed. Use this event to override a new translation value.
@@ -2079,8 +2086,6 @@ export class SurveyCreatorModel extends Base
     this.syncSaveButtons = this.options.saveSurveyAndTheme !== undefined ? this.options.saveSurveyAndTheme : this.options.syncSaveButtons;
     this.isTouch = IsTouch;
     this.currentOS = getOS();
-    this.aiChatPanel = new AIChatPanelModel(this);
-    this.toolbar.actions.push(this.aiChatPanel.toolbarAction);
     const expandAction = this.sidebar.getExpandAction();
     !!expandAction && this.toolbar.actions.push(expandAction);
   }
@@ -5149,19 +5154,7 @@ export class SurveyCreatorModel extends Base
     return action;
   }
 
-  // PROTO: the AI buttons of the strong contexts; the property grid and the logic tab call these through the creator
-  public addAIPropertyTitleAction(obj: Base, question: Question, actions: Array<IAction>): void {
-    addAIPropertyTitleAction(this, obj, question, actions);
-  }
-  public createAILogicRowAction(getItem: () => any): IAction {
-    return createAILogicRowAction(this, getItem);
-  }
-  public createAILogicNewAction(): Action {
-    return createAILogicNewAction(this);
-  }
   public onElementMenuItemsChanged(element: any, items: Action[]) {
-    // PROTO: the element's AI button (a conversation about the whole question, panel or page)
-    addAIElementAction(this, element, items);
     this.onElementGetActions.fire(this, {
       obj: element,
       element: element,
@@ -5422,8 +5415,6 @@ export class SurveyCreatorModel extends Base
   public dispose(): void {
     this.isCreatorDisposed = true;
     this.unsubscribeFromReducedMotion();
-    this.aiChatPanel?.dispose();
-    this.aiChatPanel = undefined;
     this.variablePresetsModelValue?.dispose();
     this.variablePresetsModelValue = undefined;
     this.tabs = [];

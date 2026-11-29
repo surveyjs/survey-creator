@@ -1,4 +1,5 @@
 import { CreatorTester } from "../creator-tester";
+import { aiOf, createAICreator } from "./ai-test-helper";
 import { AIChatModel, AIProtocolEngine } from "../../src/plugins/ai/chat/ai-chat-model";
 import { AIChatPanelModel } from "../../src/plugins/ai/chat/ai-chat-panel";
 import { AIStepClient } from "../../src/plugins/ai/transport/step-client";
@@ -32,7 +33,7 @@ let callId = 0;
 const tc = (name: string, args: any) => ({ id: "c" + (++callId), name, args });
 
 function createTools(options: any = {}) {
-  const creator = new CreatorTester(Object.assign({ aiServiceUrl: "http://ai.test/ai" }, options));
+  const creator = createAICreator(Object.assign({ aiServiceUrl: "http://ai.test/ai" }, options));
   creator.JSON = json;
   const changes = new AIChangeLog();
   const context = buildAISurveyContext(creator);
@@ -57,14 +58,14 @@ async function flush() {
   for (let i = 0; i < 30; i++) await new Promise(r => setTimeout(r, 0));
 }
 function setupChat(steps: Array<any>) {
-  const creator = new CreatorTester({ aiServiceUrl: "http://ai.test/ai" });
+  const creator = createAICreator({ aiServiceUrl: "http://ai.test/ai" });
   creator.JSON = json;
   const requests: Array<AIStepRequest> = [];
   const fetchFunc = async (url: string, init: any) => {
     requests.push(JSON.parse(init.body));
     return sse(steps[requests.length - 1] || []);
   };
-  const panel: AIChatPanelModel = creator.aiChatPanel;
+  const panel: AIChatPanelModel = aiOf(creator).panel;
   panel.engineFactory = () => new AIProtocolEngine(creator, new AIStepClient("http://ai.test/ai", fetchFunc));
   const model: AIChatModel = panel.open();
   return { creator, panel, model, requests };
@@ -188,9 +189,9 @@ describe("AI survey assistant (contextType survey, apply mode)", () => {
     let r: any = await ro.run("update_elements", { changes: [{ address: { kind: "element", name: "age" }, properties: { title: "x" } }] });
     expect(r.error).toBe("RESTRICTED");
 
-    const creator = new CreatorTester({ aiServiceUrl: "http://ai.test/ai" });
+    const creator = createAICreator({ aiServiceUrl: "http://ai.test/ai" });
     creator.JSON = json;
-    creator.onAIRequestRestrictions.add((_, options) => { options.restrictions.writableProperties = ["title"]; });
+    aiOf(creator).onRequestRestrictions.add((_, options) => { options.restrictions.writableProperties = ["title"]; });
     const restrictions = deriveSurveyRestrictions(creator);
     expect(restrictions.writableProperties).toEqual(["title"]);
     const executor = createAISurveyToolExecutor(creator, { restrictions, changes: new AIChangeLog(), lintOptions: getExpressionLintOptions(creator) });
@@ -201,8 +202,8 @@ describe("AI survey assistant (contextType survey, apply mode)", () => {
   });
 
   test("toolbar action and panel: visible in designer/logic/translation/preview with aiServiceUrl, toggles the panel", () => {
-    const creator = new CreatorTester({ aiServiceUrl: "http://ai.test/ai", showLogicTab: true, showTranslationTab: true });
-    const panel = creator.aiChatPanel;
+    const creator = createAICreator({ aiServiceUrl: "http://ai.test/ai", showLogicTab: true, showTranslationTab: true });
+    const panel = aiOf(creator).panel;
     const action = creator.toolbar.getActionById("svc-ai-assistant");
     expect(action).toBeTruthy();
     expect(action.visible).toBe(true);
@@ -219,8 +220,8 @@ describe("AI survey assistant (contextType survey, apply mode)", () => {
     creator.makeNewViewActive("designer");
     action.action();
     expect(panel.visible).toBe(false);
-    const noAI = new CreatorTester();
-    expect(noAI.toolbar.getActionById("svc-ai-assistant").visible).toBe(false);
+    const noAI = createAICreator();
+    expect(noAI.toolbar.getActionById("svc-ai-assistant")).toBeFalsy();
   });
   test("chat: one request = one undo step; the changes card lists the changes and Undo reverts them", async () => {
     const add = tc("add_elements", { parent: { kind: "page", name: "about" }, elements: [{ type: "text", name: "email", inputType: "email" }] });

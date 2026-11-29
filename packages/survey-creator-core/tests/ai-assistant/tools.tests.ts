@@ -1,4 +1,5 @@
 import { CreatorTester } from "../creator-tester";
+import { aiOf, createAICreator } from "./ai-test-helper";
 import { getExpressionLintOptions } from "../../src/expression-assistant/expression-check";
 import { buildAIExpressionContext, estimateTokens } from "../../src/plugins/ai/tools/context-builder";
 import { hashExpression, resolveAddress, toAddress } from "../../src/plugins/ai/tools/addressing";
@@ -9,7 +10,7 @@ import { acceptProposal, AIProposalStore, createAIToolExecutor } from "../../src
 export * from "../../src/property-grid/condition-survey";
 
 function createCreator(json: any, options?: any): CreatorTester {
-  const creator = new CreatorTester(options);
+  const creator = createAICreator(Object.assign({ aiServiceUrl: "" }, options));
   creator.JSON = json;
   return creator;
 }
@@ -105,7 +106,7 @@ describe("AI tool layer: restrictions (PROTOCOL sec. 6)", () => {
     expect(res.message).not.toContain("onPropertyGetReadOnly");
 
     const hooked = setup(basic);
-    hooked.creator.onAIRequestRestrictions.add((_, o) => {
+    aiOf(hooked.creator).onRequestRestrictions.add((_, o) => {
       o.restrictions.writableProperties.push("enableIf");
       o.restrictions.allowedOperations.push("addElement");
       o.restrictions.note = "Only visibility may be changed.";

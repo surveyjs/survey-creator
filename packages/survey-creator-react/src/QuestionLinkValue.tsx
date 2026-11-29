@@ -24,14 +24,13 @@ export class SurveyQuestionLinkValue extends SurveyQuestionElementBase {
       return null;
     }
   }
-  // PROTO: a link editor has no title, so the AI action of its property (default / correct answer) sits next to it
-  protected renderAI(): React.JSX.Element {
-    const ai: any = (this.question as any).aiAction;
-    if (!ai) return null;
-    return (
-      <ActionButton classes={"svc-link__button svc-question-link__ai-button"} click={() => ai.action()}
-        text={ai.title} title={ai.title} disabled={this.questionBase.isReadOnly}></ActionButton>
-    );
+  // a link editor has no title: actions a plugin adds to its property (extraActions) sit next to the link
+  protected renderExtraActions(): Array<React.JSX.Element> {
+    const actions: Array<any> = this.question.extraActions || [];
+    return actions.map(action => (
+      <ActionButton key={action.id} classes={"svc-link__button svc-question-link__extra-button"} click={() => action.action()}
+        text={action.title} title={action.title} disabled={this.questionBase.isReadOnly}></ActionButton>
+    ));
   }
   protected renderElement(): React.JSX.Element {
     return (
@@ -46,7 +45,7 @@ export class SurveyQuestionLinkValue extends SurveyQuestionElementBase {
           iconName={this.question.iconName}
         ></ActionButton>
         {this.renderClear()}
-        {this.renderAI()}
+        {this.renderExtraActions()}
       </>
     );
   }

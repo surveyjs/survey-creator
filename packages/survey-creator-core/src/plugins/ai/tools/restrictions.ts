@@ -1,5 +1,6 @@
 import { Base, Serializer } from "survey-core";
 import { SurveyCreatorModel } from "../../../creator-base";
+import { fireAIPluginEvent, hasAIPluginEvent } from "../ai-plugin-host";
 import { IExpressionSite } from "../../../expression-assistant/expression-check";
 import { AIExpressionContext, AIOperation, AIRestrictions } from "../protocol/types";
 import { toAddress } from "./addressing";
@@ -21,7 +22,7 @@ export function isPropertyWritableForAI(creator: SurveyCreatorModel, obj: Base, 
   return creator.isCanModifyProperty(obj, propertyName) !== false;
 }
 
-// PROTOCOL sec. 6.2: derived at request start; the onAIRequestRestrictions handler may only narrow.
+// PROTOCOL sec. 6.2: derived at request start; the plugin's onRequestRestrictions handler may only narrow.
 export function deriveRestrictions(creator: SurveyCreatorModel, site: IExpressionSite, context?: AIExpressionContext): AIRestrictions {
   const readOnly = !isPropertyWritableForAI(creator, site.obj, site.propertyName) || !isPropertyShownForAI(creator, site.obj, site.propertyName);
   const base: AIRestrictions = {
@@ -31,10 +32,9 @@ export function deriveRestrictions(creator: SurveyCreatorModel, site: IExpressio
     allowedOperations: readOnly ? ["select"] : ["setProperty", "select"],
     readOnly: readOnly,
   };
-  const event: any = (<any>creator).onAIRequestRestrictions;
-  if (!event || event.isEmpty) return base;
+  if (!hasAIPluginEvent(creator, "onRequestRestrictions")) return base;
   const proposed: AIRestrictions = JSON.parse(JSON.stringify(base));
-  event.fire(creator, { restrictions: proposed, context: context, element: site.obj, propertyName: site.propertyName });
+  fireAIPluginEvent(creator, "onRequestRestrictions", { restrictions: proposed, context: context, element: site.obj, propertyName: site.propertyName });
   return narrowRestrictions(base, proposed);
 }
 

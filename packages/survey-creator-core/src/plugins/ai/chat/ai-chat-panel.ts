@@ -1,5 +1,6 @@
 import { Action, Base, ComputedUpdater, property } from "survey-core";
 import { SurveyCreatorModel } from "../../../creator-base";
+import { fireAIPluginEvent, getAIPlugin } from "../ai-plugin-host";
 import { getLocString } from "../../../editorLocalization";
 import { AIChatModel, IAIChatEngine, IAIChatTarget } from "./ai-chat-model";
 
@@ -31,8 +32,8 @@ export class AIChatPanelModel extends Base {
   }
   public getType(): string { return "aichatpanelmodel"; }
   public get isAvailable(): boolean {
-    const creator = this.creator;
-    return creator.aiEnabled !== false && !!creator.aiServiceUrl && aiChatPanelTabs.indexOf(creator.activeTab) > -1;
+    const plugin = getAIPlugin(this.creator);
+    return !!plugin && plugin.enabled !== false && !!plugin.serviceUrl && aiChatPanelTabs.indexOf(this.creator.activeTab) > -1;
   }
   public get isShown(): boolean { return this.visible && this.isAvailable && !!this.chat; }
   public get title(): string { return getLocString("aiex.chatTitle"); }
@@ -89,14 +90,13 @@ export class AIChatPanelModel extends Base {
   private createSurveyChat(): AIChatModel {
     return new AIChatModel(this.creator, undefined, !!this.engineFactory ? this.engineFactory() : undefined, "survey");
   }
-  // onAIChatOpening may adjust the examples and the placeholder, or keep the chat from opening
+  // the plugin's onChatOpening may adjust the examples and the placeholder, or keep the chat from opening
   private setChat(chat: AIChatModel): boolean {
     const creator = this.creator;
     const target = chat.isSurveyContext ? { element: creator.survey, propertyName: undefined } :
       { element: chat.target.obj, propertyName: chat.target.propertyName };
     const opening = { contextType: chat.contextType, propertyKind: chat.isPropertyContext ? chat.target.kind : undefined, target: target, examples: chat.examples.slice(), placeholder: chat.placeholder, allow: true };
-    if (!creator.onAIChatOpening.isEmpty) {
-      creator.onAIChatOpening.fire(creator, opening);
+    if (fireAIPluginEvent(creator, "onChatOpening", opening)) {
       if (!opening.allow) {
         chat.dispose();
         return false;
@@ -136,6 +136,6 @@ export class AIChatPanelModel extends Base {
 }
 
 export function openAISurveyChat(creator: SurveyCreatorModel): AIChatModel {
-  const panel: AIChatPanelModel = (<any>creator).aiChatPanel;
+  const panel: AIChatPanelModel = getAIPlugin(creator)?.panel;
   return !!panel ? panel.open() : undefined;
 }

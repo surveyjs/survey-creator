@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Base } from "survey-core";
-import { AIChatModel, AIChatPanelModel, IAIChatMessage, IAIChatOption } from "survey-creator-core";
+import type { AIChatModel, AIChatPanelModel, IAIChatMessage, IAIChatOption } from "survey-creator-core/ai";
 import { SvgIcon } from "survey-react-ui";
 import { ReactElementFactory, SurveyElementBase } from "survey-react-ui";
 

@@ -12,7 +12,6 @@ import {
   checkExpression, getExpressionLintOptions, IExpressionCheckFinding, IExpressionCheckPending, IExpressionCheckResult, IExpressionSite,
 } from "./expression-check";
 import { buildExpressionContext, buildExpressionSystemPrompt } from "./expression-context";
-import { openAIChat } from "../plugins/ai/chat/ai-chat-model";
 
 import "./expression-assistant.scss";
 
@@ -73,16 +72,16 @@ export function getExpressionAssistantCreator(obj: any): SurveyCreatorModel {
 }
 
 export function isExpressionAssistantAvailable(creator: SurveyCreatorModel): boolean {
-  if (!creator || creator.aiEnabled === false) return false;
-  return isAIChatAvailable(creator) || !!creator.onAIExpressionRequest && !creator.onAIExpressionRequest.isEmpty;
+  return isExpressionAssistantProviderAvailable(creator) || isExpressionAssistantEventAvailable(creator);
 }
 // The shipped dialog's path: the application handles onAIExpressionRequest.
 export function isExpressionAssistantEventAvailable(creator: SurveyCreatorModel): boolean {
-  return !!creator && creator.aiEnabled !== false && !!creator.onAIExpressionRequest && !creator.onAIExpressionRequest.isEmpty;
+  return !!creator && !!creator.onAIExpressionRequest && !creator.onAIExpressionRequest.isEmpty;
 }
-// The AI chat window of the Creator AI protocol (PROTO): on when the creator has an AI server.
-export function isAIChatAvailable(creator: SurveyCreatorModel): boolean {
-  return !!creator && creator.aiEnabled !== false && !!creator.aiServiceUrl;
+// A feature that answers the AI button instead of the dialog (creator.expressionAssistantProvider, set by a plugin)
+export function isExpressionAssistantProviderAvailable(creator: SurveyCreatorModel): boolean {
+  const provider = !!creator ? creator.expressionAssistantProvider : undefined;
+  return !!provider && provider.isAvailable();
 }
 
 const iconName = "icon-ai-24x24";
@@ -531,10 +530,10 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
     showTitle: false,
     enabled: !question.isReadOnly,
     action: () => {
-      // with an AI server the chat window opens; a target with its own AI part (a Filter Control preset)
-      // keeps the shipped dialog
-      if (isAIChatAvailable(creator) && !aiFeature) {
-        openAIChat(creator, {
+      // a provider (a plugin) answers instead of the dialog; a target with its own AI part (a Filter Control
+      // preset) keeps the shipped dialog
+      if (isExpressionAssistantProviderAvailable(creator) && !aiFeature) {
+        creator.expressionAssistantProvider.open({
           obj: obj,
           propertyName: propertyName,
           getDisplayText: getDisplayText,

@@ -1,5 +1,6 @@
 import { Base, Serializer, SurveyElement, SurveyModel } from "survey-core";
 import { SurveyCreatorModel } from "../../../creator-base";
+import { fireAIPluginEvent, hasAIPluginEvent } from "../ai-plugin-host";
 import { editorLocalization } from "../../../editorLocalization";
 import { AIAddress, AIElementContext, AIPropertyContext, AIRestrictions, AIToolCall, AIToolResult, AIValidationResult } from "../protocol/types";
 import { getAIPropertyKind, IAIKindCheck, IAIPropertyTarget } from "../kinds/property-kinds";
@@ -102,10 +103,9 @@ export function derivePropertyRestrictions(creator: SurveyCreatorModel, target: 
     allowedOperations: readOnly ? ["select"] : ["setProperty", "select"],
     readOnly: readOnly,
   };
-  const event: any = (<any>creator).onAIRequestRestrictions;
-  if (!event || event.isEmpty) return base;
+  if (!hasAIPluginEvent(creator, "onRequestRestrictions")) return base;
   const proposed: AIRestrictions = JSON.parse(JSON.stringify(base));
-  event.fire(creator, { restrictions: proposed, context: context, element: target.obj, propertyName: target.propertyName, contextType: "property", propertyKind: target.kind });
+  fireAIPluginEvent(creator, "onRequestRestrictions", { restrictions: proposed, context: context, element: target.obj, propertyName: target.propertyName, contextType: "property", propertyKind: target.kind });
   return narrowRestrictions(base, proposed);
 }
 
@@ -175,10 +175,9 @@ export function deriveElementRestrictions(creator: SurveyCreatorModel, element: 
     readOnly: readOnly,
   };
   (<any>base).allowedElementTypes = !!context ? context.questionTypes.slice() : getAIAllowedElementTypes(creator);
-  const event: any = (<any>creator).onAIRequestRestrictions;
-  if (!event || event.isEmpty) return base;
+  if (!hasAIPluginEvent(creator, "onRequestRestrictions")) return base;
   const proposed: AIRestrictions = JSON.parse(JSON.stringify(base));
-  event.fire(creator, { restrictions: proposed, context: context, element: element, propertyName: undefined, contextType: "element" });
+  fireAIPluginEvent(creator, "onRequestRestrictions", { restrictions: proposed, context: context, element: element, propertyName: undefined, contextType: "element" });
   const res: any = narrowRestrictions(base, proposed);
   res.allowedElementTypes = (<any>base).allowedElementTypes;
   return res;

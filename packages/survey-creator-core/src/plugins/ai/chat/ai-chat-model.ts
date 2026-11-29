@@ -1,5 +1,6 @@
 import { Base, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property } from "survey-core";
 import { SurveyCreatorModel } from "../../../creator-base";
+import { fireAIPluginEvent, getAIContextTokens, getAIPlugin } from "../ai-plugin-host";
 import { editorLocalization, getLocString } from "../../../editorLocalization";
 import { getExpressionLintOptions, IExpressionCheckResult } from "../../../expression-assistant/expression-check";
 import { AIAddress, AIContextType, AIErrorBody, AIPreviewRow, AIPropertyKind, AISampleResult, AIStepRequest, AIToolCall, AIUserMessage, AIValidationResult } from "../protocol/types";
@@ -110,7 +111,7 @@ export class AIProtocolEngine implements IAIChatEngine {
   private createLoop(model: AIChatModel, executor: IAIToolExecutor, contextType: AIContextType): AIAgentLoop {
     const creator = this.creator;
     return new AIAgentLoop({
-      serviceUrl: creator.aiServiceUrl,
+      serviceUrl: getAIPlugin(creator)?.serviceUrl,
       client: this.client,
       executor: executor,
       contextType: contextType,
@@ -119,9 +120,8 @@ export class AIProtocolEngine implements IAIChatEngine {
       versions: { creator: getCreatorVersion(), bundle: getAIBundleVersion() },
       onStatus: s => model.setStatus(s.phase),
       getHeaders: (request: AIStepRequest) => {
-        if (creator.onAIRequestSending.isEmpty) return {};
         const options = { request: request, headers: <{ [name: string]: string }>{}, cancel: false };
-        creator.onAIRequestSending.fire(creator, options);
+        if (!fireAIPluginEvent(creator, "onRequestSending", options)) return {};
         return options.cancel ? undefined : options.headers;
       },
     });
@@ -131,7 +131,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     const creator = this.creator;
     const model = input.model;
     const lintOptions = getExpressionLintOptions(creator);
-    const context = buildAISurveyContext(creator, { contextTokens: creator.aiContextTokens * 2 });
+    const context = buildAISurveyContext(creator, { contextTokens: getAIContextTokens(creator) * 2 });
     const restrictions = deriveSurveyRestrictions(creator, context);
     this.store.clear();
     this.changes = new AIChangeLog();
@@ -154,7 +154,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     const creator = this.creator;
     const model = input.model;
     const element: any = model.target.obj;
-    const context = buildAIElementContext(creator, element, creator.aiContextTokens * 2);
+    const context = buildAIElementContext(creator, element, getAIContextTokens(creator) * 2);
     const restrictions = deriveElementRestrictions(creator, element, context);
     this.changes = new AIChangeLog();
     const executor = !!this.executorFactory ? this.executorFactory(model) :
@@ -176,7 +176,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     const creator = this.creator;
     const model = input.model;
     const target = model.propertyTarget;
-    const context = buildAIPropertyContext(creator, target, creator.aiContextTokens);
+    const context = buildAIPropertyContext(creator, target, getAIContextTokens(creator));
     const restrictions = derivePropertyRestrictions(creator, target, context);
     this.propertyStore.clear();
     const executor = !!this.executorFactory ? this.executorFactory(model) :
@@ -196,7 +196,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     const model = input.model;
     const site = { obj: model.target.obj, propertyName: model.target.propertyName };
     const lintOptions = getExpressionLintOptions(creator);
-    const context = buildAIExpressionContext(creator, site, { contextTokens: creator.aiContextTokens, lintOptions: lintOptions });
+    const context = buildAIExpressionContext(creator, site, { contextTokens: getAIContextTokens(creator), lintOptions: lintOptions });
     const restrictions = deriveRestrictions(creator, site, context);
     this.store.clear();
     const executor = !!this.executorFactory ? this.executorFactory(model) :
@@ -874,12 +874,12 @@ function getKindText(kind: string): string {
 
 // The AI panel holds one conversation at a time (ai-chat-panel.ts).
 export function getAIChatSession(creator: SurveyCreatorModel): AIChatModel {
-  const panel: any = creator.aiChatPanel;
+  const panel: any = getAIPlugin(creator)?.panel;
   return !!panel ? panel.chat : undefined;
 }
 
 // The AI button of an expression editor: the docked AI panel starts a new conversation about this property.
 export function openAIChat(creator: SurveyCreatorModel, target: IAIChatTarget, engine?: IAIChatEngine): AIChatModel {
-  const panel: any = creator.aiChatPanel;
+  const panel: any = getAIPlugin(creator)?.panel;
   return !!panel ? panel.openExpression(target, engine) : undefined;
 }

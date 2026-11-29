@@ -1,4 +1,5 @@
 import { CreatorTester } from "../creator-tester";
+import { aiOf, createAICreator } from "./ai-test-helper";
 import { PropertyGridModelTester } from "../property-grid/property-grid.base";
 import { AIChatModel, AIProtocolEngine, getAIChatSession, openAIChat } from "../../src/plugins/ai/chat/ai-chat-model";
 import { AIStepClient } from "../../src/plugins/ai/transport/step-client";
@@ -32,7 +33,7 @@ function turn(calls: Array<any>): Array<any> {
 }
 
 function setup(steps: Array<any>, options: any = {}) {
-  const creator = new CreatorTester(Object.assign({ aiServiceUrl: "http://ai.test/ai" }, options));
+  const creator = createAICreator(Object.assign({ aiServiceUrl: "http://ai.test/ai" }, options));
   creator.JSON = json;
   const requests: Array<{ body: AIStepRequest, headers: any }> = [];
   let blocker: { resolve: () => void } = undefined;
@@ -186,12 +187,12 @@ describe("AI chat window (UX.md sec. 2)", () => {
   });
   test("onAIRequestSending headers reach the transport; cancel = true sends nothing", async () => {
     const a = setup([turn([setQ("{age} > 1")])]);
-    a.creator.onAIRequestSending.add((_, o) => { o.headers["Authorization"] = "Bearer abc"; });
+    aiOf(a.creator).onRequestSending.add((_, o) => { o.headers["Authorization"] = "Bearer abc"; });
     a.model.send("x");
     await flush();
     expect(a.requests[0].headers.Authorization).toBe("Bearer abc");
     const b = setup([turn([setQ("{age} > 1")])]);
-    b.creator.onAIRequestSending.add((_, o) => { o.cancel = true; });
+    aiOf(b.creator).onRequestSending.add((_, o) => { o.cancel = true; });
     b.model.send("x");
     await flush();
     expect(b.requests).toHaveLength(0);
@@ -201,7 +202,7 @@ describe("AI chat window (UX.md sec. 2)", () => {
 describe("AI chat window: lifetime and entry point (UX.md sec. 5, sec. 8)", () => {
   test("the property's AI button opens the AI panel with a new conversation each time; the chip goes back to the survey", async () => {
     const { creator, q, model } = setup([turn([tc("reply", { text: "hi", kind: "info" })])]);
-    const panel = creator.aiChatPanel;
+    const panel = aiOf(creator).panel;
     expect(panel.visible).toBe(true);
     expect(panel.chat).toBe(model);
     expect(panel.isShown).toBe(true);
@@ -227,9 +228,9 @@ describe("AI chat window: lifetime and entry point (UX.md sec. 5, sec. 8)", () =
   });
   test("New conversation resets everything: the strong context goes back to the survey, the suggestions are the survey's", async () => {
     const { creator, model } = setup([turn([tc("reply", { text: "hi", kind: "info" })])]);
-    const panel = creator.aiChatPanel;
+    const panel = aiOf(creator).panel;
     const openings: Array<string> = [];
-    creator.onAIChatOpening.add((_, o) => { openings.push(o.contextType); });
+    aiOf(creator).onChatOpening.add((_, o) => { openings.push(o.contextType); });
     model.send("x");
     await flush();
     model.newConversation();
@@ -252,7 +253,7 @@ describe("AI chat window: lifetime and entry point (UX.md sec. 5, sec. 8)", () =
     model.send("adults");
     await flush();
     expect(model.accept()).toBe(true);
-    expect(creator.aiChatPanel.visible).toBe(true);
+    expect(aiOf(creator).panel.visible).toBe(true);
     expect(model.latestProposal.proposal.closed).toBe(true);
   });
   test("the title action appears with aiServiceUrl, is hidden with aiEnabled: false, and opens the chat", () => {
@@ -260,13 +261,13 @@ describe("AI chat window: lifetime and entry point (UX.md sec. 5, sec. 8)", () =
       const grid = new PropertyGridModelTester(creator.survey.getQuestionByName("q"), creator);
       return grid.survey.getQuestionByName("visibleIf").getTitleActions().filter((a: any) => a.id === "property-grid-expression-assistant")[0];
     };
-    const off = new CreatorTester({ aiServiceUrl: "http://x", aiEnabled: false });
+    const off = createAICreator({ aiServiceUrl: "http://x", aiEnabled: false });
     off.JSON = json;
     expect(actionOf(off)).toBeUndefined();
-    const none = new CreatorTester();
+    const none = createAICreator();
     none.JSON = json;
     expect(actionOf(none)).toBeUndefined();
-    const on = new CreatorTester({ aiServiceUrl: "http://x" });
+    const on = createAICreator({ aiServiceUrl: "http://x" });
     on.JSON = json;
     const action = actionOf(on);
     expect(action).toBeDefined();
