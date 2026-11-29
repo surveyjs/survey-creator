@@ -225,6 +225,28 @@ describe("AI chat window: lifetime and entry point (UX.md sec. 5, sec. 8)", () =
     expect(panel.chat.canLeaveContext).toBe(false);
     expect(panel.visible).toBe(true);
   });
+  test("New conversation resets everything: the strong context goes back to the survey, the suggestions are the survey's", async () => {
+    const { creator, model } = setup([turn([tc("reply", { text: "hi", kind: "info" })])]);
+    const panel = creator.aiChatPanel;
+    const openings: Array<string> = [];
+    creator.onAIChatOpening.add((_, o) => { openings.push(o.contextType); });
+    model.send("x");
+    await flush();
+    model.newConversation();
+    expect(model.isDisposed).toBe(true);
+    const survey = panel.chat;
+    expect(survey.contextType).toBe("survey");
+    expect(survey.messages).toHaveLength(0);
+    expect(survey.canLeaveContext).toBe(false);
+    expect(survey.examples.length).toBeGreaterThan(0);
+    expect(survey.examples.join("|")).not.toContain("householdIncome");
+    expect(panel.visible).toBe(true);
+    // a survey conversation starts over as a new one: the application adjusts its suggestions again
+    survey.newConversation();
+    expect(survey.isDisposed).toBe(true);
+    expect(panel.chat.contextType).toBe("survey");
+    expect(openings).toEqual(["survey", "survey"]);
+  });
   test("Accept keeps the panel open with the applied card", async () => {
     const { creator, model } = setup([turn([setQ("{age} >= 18")])]);
     model.send("adults");

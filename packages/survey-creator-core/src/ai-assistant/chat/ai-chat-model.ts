@@ -664,8 +664,14 @@ export class AIChatModel extends Base {
     this.addMessage({ kind: "user", text: this.lastRequest.text });
     this.runRequest(this.lastRequest.text, this.lastRequest.answerTo);
   }
+  // in the AI panel: the panel starts over with a new survey conversation (the strong context and its suggestions go)
+  public onNewConversation: () => void;
   public newConversation(): void {
     this.stop();
+    if (!!this.onNewConversation) {
+      this.onNewConversation();
+      return;
+    }
     this.conversation = new AIConversation();
     this.messages = [];
     if (this.isSurveyContext)this.examples = buildAISurveyExamples(this.creator);

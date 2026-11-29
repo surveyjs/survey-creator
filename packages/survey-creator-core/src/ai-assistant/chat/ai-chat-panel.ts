@@ -107,6 +107,7 @@ export class AIChatPanelModel extends Base {
     const old = this.chat;
     if (!!old && old !== chat && !old.isDisposed) old.dispose();
     chat.onClose = () => this.close();
+    chat.onNewConversation = () => this.startSurveyConversation();
     if (chat.isSurveyContext) {
       chat.onFocusElement = (element: Base) => { this.openElement(element); };
       const update = () => chat.updateSurveyContext();
