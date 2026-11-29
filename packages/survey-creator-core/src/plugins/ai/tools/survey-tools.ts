@@ -2,8 +2,8 @@ import {
   Base, ItemValue, JsonObject, MatrixDropdownColumn, PageModel, Question, Serializer, SurveyElement, SurveyModel,
 } from "survey-core";
 import { ISurveyLintOptions } from "survey-core/linter";
-import { SurveyCreatorModel } from "../../creator-base";
-import { editorLocalization } from "../../editorLocalization";
+import { SurveyCreatorModel } from "../../../creator-base";
+import { editorLocalization } from "../../../editorLocalization";
 import { AIAddress, AIOperation, AIRestrictions, AISurveyContext, AIToolResult } from "../protocol/types";
 import { getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
 import { buildOutline, estimateTokens } from "./context-builder";

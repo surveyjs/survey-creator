@@ -1,8 +1,8 @@
 import * as fs from "fs";
 import * as path from "path";
 import { ConditionsParser } from "survey-core";
-import { aiBundleData } from "../../src/ai-assistant/protocol/bundle.generated";
-import { getToolSchemas, validateBySchema } from "../../src/ai-assistant/protocol/tools";
+import { aiBundleData } from "../../src/plugins/ai/protocol/bundle.generated";
+import { getToolSchemas, validateBySchema } from "../../src/plugins/ai/protocol/tools";
 
 const pkgRoot = path.resolve(__dirname, "../..");
 
@@ -11,10 +11,10 @@ async function loadGenerator(): Promise<any> {
 }
 
 describe("AI instruction bundle (PROTOCOL sec. 8)", () => {
-  test("bundle.generated.ts is in sync with src/ai-bundle (run npm run build:ai-bundle after editing it)", async () => {
+  test("bundle.generated.ts is in sync with src/plugins/ai/bundle (run npm run build:ai-bundle after editing it)", async () => {
     const gen = await loadGenerator();
     const { manifest, tools } = await gen.buildBundle();
-    const current = fs.readFileSync(path.join(pkgRoot, "src/ai-assistant/protocol/bundle.generated.ts"), "utf8").replace(/\r\n/g, "\n");
+    const current = fs.readFileSync(path.join(pkgRoot, "src/plugins/ai/protocol/bundle.generated.ts"), "utf8").replace(/\r\n/g, "\n");
     expect(current).toBe(gen.renderGeneratedTs(manifest, tools));
     expect(aiBundleData.bundleVersion).toBe(manifest.bundleVersion);
   });
@@ -69,9 +69,9 @@ describe("AI instruction bundle (PROTOCOL sec. 8)", () => {
     expect(validateBySchema(setProperty, { address: { kind: "element" }, property: "p", value: "", extra: 1 }).join()).toContain("extra: not allowed");
   });
   test("instructions: safety has the data-delimiter rule; root.md names only loadable files", () => {
-    const safety = fs.readFileSync(path.join(pkgRoot, "src/ai-bundle/shared/safety.md"), "utf8");
+    const safety = fs.readFileSync(path.join(pkgRoot, "src/plugins/ai/bundle/shared/safety.md"), "utf8");
     expect(safety).toContain("<survey_data>");
-    const root = fs.readFileSync(path.join(pkgRoot, "src/ai-bundle/contexts/expression/root.md"), "utf8");
+    const root = fs.readFileSync(path.join(pkgRoot, "src/plugins/ai/bundle/contexts/expression/root.md"), "utf8");
     const section = root.substring(root.indexOf("`load_instructions`"));
     const names = (section.match(/`([a-z-]+)`/g) || []).map(s => s.replace(/`/g, "")).filter(n => n !== "load_instructions");
     expect(names.sort()).toEqual(Object.keys(aiBundleData.contexts.expression.loadable).sort());

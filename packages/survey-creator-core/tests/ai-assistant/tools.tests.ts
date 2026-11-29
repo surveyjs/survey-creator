@@ -1,10 +1,10 @@
 import { CreatorTester } from "../creator-tester";
 import { getExpressionLintOptions } from "../../src/expression-assistant/expression-check";
-import { buildAIExpressionContext, estimateTokens } from "../../src/ai-assistant/tools/context-builder";
-import { hashExpression, resolveAddress, toAddress } from "../../src/ai-assistant/tools/addressing";
-import { deriveRestrictions } from "../../src/ai-assistant/tools/restrictions";
-import { validateExpressionWrite } from "../../src/ai-assistant/tools/validation";
-import { acceptProposal, AIProposalStore, createAIToolExecutor } from "../../src/ai-assistant/tools/executor";
+import { buildAIExpressionContext, estimateTokens } from "../../src/plugins/ai/tools/context-builder";
+import { hashExpression, resolveAddress, toAddress } from "../../src/plugins/ai/tools/addressing";
+import { deriveRestrictions } from "../../src/plugins/ai/tools/restrictions";
+import { validateExpressionWrite } from "../../src/plugins/ai/tools/validation";
+import { acceptProposal, AIProposalStore, createAIToolExecutor } from "../../src/plugins/ai/tools/executor";
 
 export * from "../../src/property-grid/condition-survey";
 

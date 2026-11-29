@@ -1,6 +1,6 @@
 import { Action, Base, ComputedUpdater, property } from "survey-core";
-import { SurveyCreatorModel } from "../../creator-base";
-import { getLocString } from "../../editorLocalization";
+import { SurveyCreatorModel } from "../../../creator-base";
+import { getLocString } from "../../../editorLocalization";
 import { AIChatModel, IAIChatEngine, IAIChatTarget } from "./ai-chat-model";
 
 // The tabs the AI panel works in: they show the survey itself (JSON and theme have their own editors).

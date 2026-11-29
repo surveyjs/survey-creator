@@ -1,15 +1,15 @@
 import { CreatorTester } from "../creator-tester";
-import { AIChatModel, AIProtocolEngine } from "../../src/ai-assistant/chat/ai-chat-model";
-import { AIChatPanelModel } from "../../src/ai-assistant/chat/ai-chat-panel";
-import { AIStepClient } from "../../src/ai-assistant/transport/step-client";
-import { AIStepRequest } from "../../src/ai-assistant/protocol/types";
-import { getToolSchemas } from "../../src/ai-assistant/protocol/tools";
-import { findAIPropertyKind, getAIPropertyKind } from "../../src/ai-assistant/kinds/property-kinds";
-import { buildAIPropertyContext } from "../../src/ai-assistant/tools/property-tools";
+import { AIChatModel, AIProtocolEngine } from "../../src/plugins/ai/chat/ai-chat-model";
+import { AIChatPanelModel } from "../../src/plugins/ai/chat/ai-chat-panel";
+import { AIStepClient } from "../../src/plugins/ai/transport/step-client";
+import { AIStepRequest } from "../../src/plugins/ai/protocol/types";
+import { getToolSchemas } from "../../src/plugins/ai/protocol/tools";
+import { findAIPropertyKind, getAIPropertyKind } from "../../src/plugins/ai/kinds/property-kinds";
+import { buildAIPropertyContext } from "../../src/plugins/ai/tools/property-tools";
 import { SurveyLogic } from "../../src/components/tabs/logic";
-import { addAIElementAction } from "../../src/ai-assistant/chat/ai-entry-points";
-import { getAILogicOpenExpression } from "../../src/ai-assistant/chat/ai-reveal";
-import { describeAIChanges } from "../../src/ai-assistant/chat/ai-chat-model";
+import { addAIElementAction } from "../../src/plugins/ai/chat/ai-entry-points";
+import { getAILogicOpenExpression } from "../../src/plugins/ai/chat/ai-reveal";
+import { describeAIChanges } from "../../src/plugins/ai/chat/ai-chat-model";
 
 export * from "../../src/components/link-value";
 export * from "../../src/property-grid/matrices";

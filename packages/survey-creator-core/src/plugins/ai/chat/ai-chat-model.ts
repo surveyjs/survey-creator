@@ -1,7 +1,7 @@
 import { Base, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property } from "survey-core";
-import { SurveyCreatorModel } from "../../creator-base";
-import { editorLocalization, getLocString } from "../../editorLocalization";
-import { getExpressionLintOptions, IExpressionCheckResult } from "../../expression-assistant/expression-check";
+import { SurveyCreatorModel } from "../../../creator-base";
+import { editorLocalization, getLocString } from "../../../editorLocalization";
+import { getExpressionLintOptions, IExpressionCheckResult } from "../../../expression-assistant/expression-check";
 import { AIAddress, AIContextType, AIErrorBody, AIPreviewRow, AIPropertyKind, AISampleResult, AIStepRequest, AIToolCall, AIUserMessage, AIValidationResult } from "../protocol/types";
 import { getAIBundleVersion } from "../protocol/tools";
 import { AIAgentLoop, AIConversation, AIRequestOutcome, IAIToolExecutor } from "../transport/agent-loop";
@@ -15,7 +15,7 @@ import { AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions, IAIChange 
 import { createAISurveyToolExecutor, createAIPropertyToolExecutor } from "../tools/executor";
 import { getAIPropertyKind, getAIPropertyValueKey, IAIPropertyTarget } from "../kinds/property-kinds";
 import { AIPropertyProposalStore, buildAIElementContext, buildAIPropertyContext, deriveElementRestrictions, derivePropertyRestrictions, getAIOwnerElement } from "../tools/property-tools";
-import { SurveyLogicItem } from "../../components/tabs/logic-items";
+import { SurveyLogicItem } from "../../../components/tabs/logic-items";
 import { getAILogicOpenExpression, highlightAIProperties, revealAIChanges, revealAILogicItem, revealAIProperties } from "./ai-reveal";
 
 import "./ai-chat.scss";

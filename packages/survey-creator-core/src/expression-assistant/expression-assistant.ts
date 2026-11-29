@@ -12,7 +12,7 @@ import {
   checkExpression, getExpressionLintOptions, IExpressionCheckFinding, IExpressionCheckPending, IExpressionCheckResult, IExpressionSite,
 } from "./expression-check";
 import { buildExpressionContext, buildExpressionSystemPrompt } from "./expression-context";
-import { openAIChat } from "../ai-assistant/chat/ai-chat-model";
+import { openAIChat } from "../plugins/ai/chat/ai-chat-model";
 
 import "./expression-assistant.scss";
 

@@ -1,7 +1,7 @@
 import { Base, ConditionsParser, Serializer } from "survey-core";
 import { ISurveyLintOptions } from "survey-core/linter";
-import { SurveyCreatorModel } from "../../creator-base";
-import { checkExpression, IExpressionCheckFinding, IExpressionCheckResult } from "../../expression-assistant/expression-check";
+import { SurveyCreatorModel } from "../../../creator-base";
+import { checkExpression, IExpressionCheckFinding, IExpressionCheckResult } from "../../../expression-assistant/expression-check";
 import { AIValidationFinding, AIValidationResult } from "../protocol/types";
 
 export interface IAIValidationOutput {

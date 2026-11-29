@@ -1,9 +1,9 @@
 import { Action, Base, IAction, Question } from "survey-core";
-import { SurveyCreatorModel } from "../../creator-base";
-import { getLocString } from "../../editorLocalization";
+import { SurveyCreatorModel } from "../../../creator-base";
+import { getLocString } from "../../../editorLocalization";
 import { findAIPropertyKind } from "../kinds/property-kinds";
 import { isAIElementTarget } from "../tools/scope";
-import { SurveyLogicItem } from "../../components/tabs/logic-items";
+import { SurveyLogicItem } from "../../../components/tabs/logic-items";
 import { AIChatPanelModel } from "./ai-chat-panel";
 
 // PROTO: the AI buttons of the strong contexts. Every entry point only builds a target and opens the AI panel.

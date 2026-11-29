@@ -84,7 +84,7 @@ const buildPlatformJson = {
     "./*.css": "./*.css",
     "./images/*": "./images/*",
     // the AI instruction bundle the AI server loads (PROTOCOL.md section 8.3 mode a)
-    "./ai-bundle/*": "./ai-bundle/*",
+    "./ai/bundle/*": "./ai/bundle/*",
     "./survey-creator-core.i18n": {
       "import": "./fesm/survey-creator-core.i18n.mjs",
       "require": "./survey-creator-core.i18n.js"

@@ -1,6 +1,6 @@
 import { Base, Serializer } from "survey-core";
-import { SurveyCreatorModel } from "../../creator-base";
-import { IExpressionSite } from "../../expression-assistant/expression-check";
+import { SurveyCreatorModel } from "../../../creator-base";
+import { IExpressionSite } from "../../../expression-assistant/expression-check";
 import { AIExpressionContext, AIOperation, AIRestrictions } from "../protocol/types";
 import { toAddress } from "./addressing";
 

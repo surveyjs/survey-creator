@@ -1,6 +1,6 @@
 import { Base, Serializer, SurveyElement, SurveyModel } from "survey-core";
-import { SurveyCreatorModel } from "../../creator-base";
-import { editorLocalization } from "../../editorLocalization";
+import { SurveyCreatorModel } from "../../../creator-base";
+import { editorLocalization } from "../../../editorLocalization";
 import { AIAddress, AIElementContext, AIPropertyContext, AIRestrictions, AIToolCall, AIToolResult, AIValidationResult } from "../protocol/types";
 import { getAIPropertyKind, IAIKindCheck, IAIPropertyTarget } from "../kinds/property-kinds";
 import { getAllQuestionsDeep, toAddress } from "./addressing";

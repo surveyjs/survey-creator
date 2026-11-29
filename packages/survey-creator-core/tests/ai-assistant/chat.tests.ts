@@ -1,8 +1,8 @@
 import { CreatorTester } from "../creator-tester";
 import { PropertyGridModelTester } from "../property-grid/property-grid.base";
-import { AIChatModel, AIProtocolEngine, getAIChatSession, openAIChat } from "../../src/ai-assistant/chat/ai-chat-model";
-import { AIStepClient } from "../../src/ai-assistant/transport/step-client";
-import { AIStepRequest } from "../../src/ai-assistant/protocol/types";
+import { AIChatModel, AIProtocolEngine, getAIChatSession, openAIChat } from "../../src/plugins/ai/chat/ai-chat-model";
+import { AIStepClient } from "../../src/plugins/ai/transport/step-client";
+import { AIStepRequest } from "../../src/plugins/ai/protocol/types";
 
 export * from "../../src/components/link-value";
 

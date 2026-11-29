@@ -1,9 +1,9 @@
 import { IExpressionVariable, PageModel, Serializer } from "survey-core";
 import { ISurveyLintOptions } from "survey-core/linter";
-import { SurveyCreatorModel } from "../../creator-base";
-import { IExpressionSite } from "../../expression-assistant/expression-check";
-import { buildExpressionContext } from "../../expression-assistant/expression-context";
-import { ConditionEditor } from "../../property-grid/condition-survey";
+import { SurveyCreatorModel } from "../../../creator-base";
+import { IExpressionSite } from "../../../expression-assistant/expression-check";
+import { buildExpressionContext } from "../../../expression-assistant/expression-context";
+import { ConditionEditor } from "../../../property-grid/condition-survey";
 import { AIExpressionContext, AIOutline, AIOutlineElement } from "../protocol/types";
 import { toAddress } from "./addressing";
 

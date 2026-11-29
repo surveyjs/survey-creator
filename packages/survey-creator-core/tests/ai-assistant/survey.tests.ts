@@ -1,11 +1,11 @@
 import { CreatorTester } from "../creator-tester";
-import { AIChatModel, AIProtocolEngine } from "../../src/ai-assistant/chat/ai-chat-model";
-import { AIChatPanelModel } from "../../src/ai-assistant/chat/ai-chat-panel";
-import { AIStepClient } from "../../src/ai-assistant/transport/step-client";
-import { AIStepRequest } from "../../src/ai-assistant/protocol/types";
-import { getAIBundleLimits, getToolSchemas } from "../../src/ai-assistant/protocol/tools";
-import { createAISurveyToolExecutor } from "../../src/ai-assistant/tools/executor";
-import { AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions } from "../../src/ai-assistant/tools/survey-tools";
+import { AIChatModel, AIProtocolEngine } from "../../src/plugins/ai/chat/ai-chat-model";
+import { AIChatPanelModel } from "../../src/plugins/ai/chat/ai-chat-panel";
+import { AIStepClient } from "../../src/plugins/ai/transport/step-client";
+import { AIStepRequest } from "../../src/plugins/ai/protocol/types";
+import { getAIBundleLimits, getToolSchemas } from "../../src/plugins/ai/protocol/tools";
+import { createAISurveyToolExecutor } from "../../src/plugins/ai/tools/executor";
+import { AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions } from "../../src/plugins/ai/tools/survey-tools";
 import { getExpressionLintOptions } from "../../src/expression-assistant/expression-check";
 
 export * from "../../src/components/link-value";
