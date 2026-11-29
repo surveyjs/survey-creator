@@ -2,13 +2,10 @@ import {
   Base, Helpers, ItemValue, JsonObject, JsonObjectProperty, MatrixDropdownColumn, Question, Serializer, SurveyModel,
   surveyLocalization,
 } from "survey-core";
-import { SurveyCreatorModel } from "../../../creator-base";
+import { SurveyCreatorModel, getExpressionLintOptions, SurveyLogicItem, SurveyLogicType, SurveyLogicTypes } from "survey-creator-core";
 import { AIPreviewRow, AIPropertyKind, AISampleResult, AIValidationFinding } from "../protocol/types";
 import { getAllQuestionsDeep } from "../tools/addressing";
 import { parseExpressionError, validateExpressionWrite } from "../tools/validation";
-import { getExpressionLintOptions } from "../../../expression-assistant/expression-check";
-import { SurveyLogicItem } from "../../../components/tabs/logic-items";
-import { SurveyLogicType, SurveyLogicTypes } from "../../../components/tabs/logic-types";
 
 // PROTO: the property kinds of the "property" context. A kind knows its value shape (JSON), the facts the model
 // needs (kindInfo), the client check (a proposal is blocked until it passes), the preview rows of the proposal card

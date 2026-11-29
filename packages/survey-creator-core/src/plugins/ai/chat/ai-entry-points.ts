@@ -1,10 +1,9 @@
 import { Action, Base, IAction, Question } from "survey-core";
-import { SurveyCreatorModel } from "../../../creator-base";
+import { SurveyCreatorModel, SurveyLogicItem } from "survey-creator-core";
+import { getAIString } from "../ai-strings";
 import { getAIPlugin } from "../ai-plugin-host";
-import { getLocString } from "../../../editorLocalization";
 import { findAIPropertyKind } from "../kinds/property-kinds";
 import { isAIElementTarget } from "../tools/scope";
-import { SurveyLogicItem } from "../../../components/tabs/logic-items";
 import { AIChatPanelModel } from "./ai-chat-panel";
 
 // PROTO: the AI buttons of the strong contexts. Every entry point only builds a target and opens the AI panel.
@@ -33,7 +32,7 @@ export function addAIPropertyTitleAction(creator: SurveyCreatorModel, obj: Base,
     id: "property-grid-ai-property",
     iconName: aiIcon,
     iconSize: "auto",
-    title: getLocString("aiex.propertyActionTitle"),
+    title: getAIString("aiex.propertyActionTitle"),
     showTitle: false,
     enabled: !question.isReadOnly,
     // the property grid follows the object after Accept (no rebuild: the categories keep their state)
@@ -45,14 +44,14 @@ export function addAIPropertyTitleAction(creator: SurveyCreatorModel, obj: Base,
 }
 
 // The designer: every question, panel and page gets an AI action in its adorner bar (the whole element).
-export function addAIElementAction(creator: SurveyCreatorModel, element: any, actions: Array<Action>): void {
+export function addAIElementAction(creator: SurveyCreatorModel, element: any, actions: Array<IAction>): void {
   if (!isAIPanelAvailable(creator) || !element || !isAIElementTarget(element)) return;
   if (actions.some(a => a.id === "svc-ai-element")) return;
   actions.push(new Action({
     id: "svc-ai-element",
     iconName: aiIcon,
     iconSize: "auto",
-    title: getLocString("aiex.elementActionTitle"),
+    title: getAIString("aiex.elementActionTitle"),
     showTitle: false,
     visibleIndex: 5,
     // the adorner bar is narrow next to the property grid and the AI panel: keep the AI button out of the "..." menu
@@ -78,7 +77,7 @@ export function createAILogicRowAction(creator: SurveyCreatorModel, getItem: () 
     showTitle: false,
     location: "end",
     visibleIndex: 4,
-    tooltip: getLocString("aiex.logicItemActionTitle"),
+    tooltip: getAIString("aiex.logicItemActionTitle"),
     innerCss: "sl-table__action-button",
     action: () => openAILogicItem(creator, getItem()),
   });
@@ -86,8 +85,8 @@ export function createAILogicRowAction(creator: SurveyCreatorModel, getItem: () 
 export function createAILogicNewAction(creator: SurveyCreatorModel): Action {
   return new Action({
     id: "svd-logic-ai-new",
-    title: getLocString("aiex.logicItemNew") + " (AI)",
-    tooltip: getLocString("aiex.logicItemActionTitle"),
+    title: getAIString("aiex.logicItemNew") + " (AI)",
+    tooltip: getAIString("aiex.logicItemActionTitle"),
     component: "sv-action-bar-item",
     visible: isAIPanelAvailable(creator),
     action: () => openAILogicItem(creator, undefined),

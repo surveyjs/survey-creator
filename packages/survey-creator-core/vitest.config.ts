@@ -75,6 +75,13 @@ const collaborationSuiteAliases = [
   { find: /^survey-creator-core$/, replacement: resolve(root, "src/entries/index.ts") },
 ];
 
+// tests-ai -> src/entries/index.ts (like collaboration: the AI plugin imports the creator by package name)
+const aiSuiteAliases = [
+  ...sharedAliases,
+  { find: /^survey-creator-core\/ai$/, replacement: resolve(root, "src/entries/ai.ts") },
+  { find: /^survey-creator-core$/, replacement: resolve(root, "src/entries/index.ts") },
+];
+
 // Vite 8 transpiles TS via Oxc (Rolldown). Its OxcOptions omits `tsconfig`, so
 // Oxc does NOT auto-detect `experimentalDecorators` from tsconfig.json and
 // defaults to TC39 (standard) decorators. Under the SSR transform it then keeps
@@ -157,6 +164,22 @@ export default defineConfig({
           ...sharedPool,
           name: "collaboration",
           include: ["tests-collaboration/**/*.{test,tests,spec}.{ts,tsx}"],
+          environment: "jsdom",
+          globals: true,
+          testTimeout: 30000,
+          hookTimeout: 30000,
+          dangerouslyIgnoreUnhandledErrors: true,
+          setupFiles: ["./tests/jsdom-inline-style.ts", "./tests/vitest-jest-globals-shim.ts", "jest-canvas-mock", "./tests/vitest.setup.ts"],
+        },
+      },
+      {
+        plugins: [stubAssets],
+        oxc: oxcLegacyDecorators,
+        resolve: { alias: aiSuiteAliases },
+        test: {
+          ...sharedPool,
+          name: "ai",
+          include: ["tests-ai/**/*.{test,tests,spec}.{ts,tsx}"],
           environment: "jsdom",
           globals: true,
           testTimeout: 30000,

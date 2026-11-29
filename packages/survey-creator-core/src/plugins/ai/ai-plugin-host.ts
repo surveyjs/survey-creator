@@ -1,5 +1,5 @@
 import { EventBase } from "survey-core";
-import { SurveyCreatorModel } from "../../creator-base";
+import { SurveyCreatorModel } from "survey-creator-core";
 
 // What the AI code reads from the registered plugin (creator.getPlugin("ai")). A separate module, so the chat,
 // the tools and the plugin class do not import each other.

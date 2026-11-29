@@ -1,5 +1,5 @@
-import { CreatorTester } from "../creator-tester";
-import { CreatorAIPlugin, getCreatorAIPlugin } from "../../src/plugins/ai/ai-plugin";
+import { CreatorTester } from "../tests/creator-tester";
+import { CreatorAIPlugin, getCreatorAIPlugin } from "../src/plugins/ai/ai-plugin";
 
 // PROTO 2 tests built the creator with aiServiceUrl / aiEnabled / aiContextTokens: these now go to the plugin.
 export function createAICreator(options: any = {}): CreatorTester {

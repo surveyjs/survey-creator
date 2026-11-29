@@ -1,22 +1,22 @@
-import { CreatorTester } from "../creator-tester";
+import { CreatorTester } from "../tests/creator-tester";
 import { aiOf, createAICreator } from "./ai-test-helper";
-import { AIChatModel, AIProtocolEngine } from "../../src/plugins/ai/chat/ai-chat-model";
-import { AIChatPanelModel } from "../../src/plugins/ai/chat/ai-chat-panel";
-import { AIStepClient } from "../../src/plugins/ai/transport/step-client";
-import { AIStepRequest } from "../../src/plugins/ai/protocol/types";
-import { getToolSchemas } from "../../src/plugins/ai/protocol/tools";
-import { findAIPropertyKind, getAIPropertyKind } from "../../src/plugins/ai/kinds/property-kinds";
-import { buildAIPropertyContext } from "../../src/plugins/ai/tools/property-tools";
-import { SurveyLogic } from "../../src/components/tabs/logic";
-import { addAIElementAction } from "../../src/plugins/ai/chat/ai-entry-points";
-import { getAILogicOpenExpression } from "../../src/plugins/ai/chat/ai-reveal";
-import { describeAIChanges } from "../../src/plugins/ai/chat/ai-chat-model";
+import { AIChatModel, AIProtocolEngine } from "../src/plugins/ai/chat/ai-chat-model";
+import { AIChatPanelModel } from "../src/plugins/ai/chat/ai-chat-panel";
+import { AIStepClient } from "../src/plugins/ai/transport/step-client";
+import { AIStepRequest } from "../src/plugins/ai/protocol/types";
+import { getToolSchemas } from "../src/plugins/ai/protocol/tools";
+import { findAIPropertyKind, getAIPropertyKind } from "../src/plugins/ai/kinds/property-kinds";
+import { buildAIPropertyContext } from "../src/plugins/ai/tools/property-tools";
+import { SurveyLogic } from "../src/components/tabs/logic";
+import { addAIElementAction } from "../src/plugins/ai/chat/ai-entry-points";
+import { getAILogicOpenExpression } from "../src/plugins/ai/chat/ai-reveal";
+import { describeAIChanges } from "../src/plugins/ai/chat/ai-chat-model";
 
-export * from "../../src/components/link-value";
-export * from "../../src/property-grid/matrices";
-export * from "../../src/property-grid/maskSettings";
-export * from "../../src/components/embedded-survey";
-export * from "../../src/property-grid/condition";
+export * from "../src/components/link-value";
+export * from "../src/property-grid/matrices";
+export * from "../src/property-grid/maskSettings";
+export * from "../src/components/embedded-survey";
+export * from "../src/property-grid/condition";
 
 // PROTO: the strong contexts "property" (property kinds, propose mode) and "element" (apply mode, scoped writes)
 

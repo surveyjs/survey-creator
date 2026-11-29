@@ -1,11 +1,11 @@
-import { CreatorTester } from "../creator-tester";
+import { CreatorTester } from "../tests/creator-tester";
 import { aiOf, createAICreator } from "./ai-test-helper";
-import { PropertyGridModelTester } from "../property-grid/property-grid.base";
-import { AIChatModel, AIProtocolEngine, getAIChatSession, openAIChat } from "../../src/plugins/ai/chat/ai-chat-model";
-import { AIStepClient } from "../../src/plugins/ai/transport/step-client";
-import { AIStepRequest } from "../../src/plugins/ai/protocol/types";
+import { PropertyGridModelTester } from "../tests/property-grid/property-grid.base";
+import { AIChatModel, AIProtocolEngine, getAIChatSession, openAIChat } from "../src/plugins/ai/chat/ai-chat-model";
+import { AIStepClient } from "../src/plugins/ai/transport/step-client";
+import { AIStepRequest } from "../src/plugins/ai/protocol/types";
 
-export * from "../../src/components/link-value";
+export * from "../src/components/link-value";
 
 const json = {
   elements: [

@@ -1,14 +1,14 @@
 import { ActionContainer, settings as surveySettings } from "survey-core";
-import { CreatorTester } from "../creator-tester";
-import { PropertyGridModelTester } from "../property-grid/property-grid.base";
-import { QuestionAdornerViewModel } from "../../src/components/question";
-import { SurveyLogicUI } from "../../src/components/tabs/logic-ui";
-import { CreatorAIPlugin } from "../../src/plugins/ai/ai-plugin";
-import { getAIChatSession } from "../../src/plugins/ai/chat/ai-chat-model";
+import { CreatorTester } from "../tests/creator-tester";
+import { PropertyGridModelTester } from "../tests/property-grid/property-grid.base";
+import { QuestionAdornerViewModel } from "../src/components/question";
+import { SurveyLogicUI } from "../src/components/tabs/logic-ui";
+import { CreatorAIPlugin } from "../src/plugins/ai/ai-plugin";
+import { getAIChatSession } from "../src/plugins/ai/chat/ai-chat-model";
 
-export * from "../../src/property-grid/condition-survey";
-export * from "../../src/components/link-value";
-export * from "../../src/property-grid/values";
+export * from "../src/property-grid/condition-survey";
+export * from "../src/components/link-value";
+export * from "../src/property-grid/values";
 
 const json = {
   pages: [{

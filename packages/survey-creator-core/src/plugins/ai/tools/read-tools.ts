@@ -1,6 +1,5 @@
 import { Base, ItemValue, Question, Serializer, SurveyModel } from "survey-core";
-import { SurveyCreatorModel } from "../../../creator-base";
-import { buildExpressionContext } from "../../../expression-assistant/expression-context";
+import { SurveyCreatorModel, buildExpressionContext } from "survey-creator-core";
 import { AIAddress, AIListedQuestion } from "../protocol/types";
 import { getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
 import { buildOutline } from "./context-builder";

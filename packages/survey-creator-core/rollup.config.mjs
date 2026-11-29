@@ -130,6 +130,11 @@ const buildPlatformJson = {
       "import": "./fesm/collaboration.mjs",
       "require": "./collaboration.js"
     },
+    "./ai": {
+      "types": "./ai/index.d.ts",
+      "import": "./fesm/ai.mjs",
+      "require": "./ai.js"
+    },
     "./ui-preset-editor": {
       "types": "./ui-preset-editor/index.d.ts",
       "import": "./fesm/ui-preset-editor.mjs",

@@ -1,15 +1,15 @@
-import { CreatorTester } from "../creator-tester";
+import { CreatorTester } from "../tests/creator-tester";
 import { aiOf, createAICreator } from "./ai-test-helper";
-import { AIChatModel, AIProtocolEngine } from "../../src/plugins/ai/chat/ai-chat-model";
-import { AIChatPanelModel } from "../../src/plugins/ai/chat/ai-chat-panel";
-import { AIStepClient } from "../../src/plugins/ai/transport/step-client";
-import { AIStepRequest } from "../../src/plugins/ai/protocol/types";
-import { getAIBundleLimits, getToolSchemas } from "../../src/plugins/ai/protocol/tools";
-import { createAISurveyToolExecutor } from "../../src/plugins/ai/tools/executor";
-import { AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions } from "../../src/plugins/ai/tools/survey-tools";
-import { getExpressionLintOptions } from "../../src/expression-assistant/expression-check";
+import { AIChatModel, AIProtocolEngine } from "../src/plugins/ai/chat/ai-chat-model";
+import { AIChatPanelModel } from "../src/plugins/ai/chat/ai-chat-panel";
+import { AIStepClient } from "../src/plugins/ai/transport/step-client";
+import { AIStepRequest } from "../src/plugins/ai/protocol/types";
+import { getAIBundleLimits, getToolSchemas } from "../src/plugins/ai/protocol/tools";
+import { createAISurveyToolExecutor } from "../src/plugins/ai/tools/executor";
+import { AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions } from "../src/plugins/ai/tools/survey-tools";
+import { getExpressionLintOptions } from "../src/expression-assistant/expression-check";
 
-export * from "../../src/components/link-value";
+export * from "../src/components/link-value";
 
 const json = {
   title: "Household",

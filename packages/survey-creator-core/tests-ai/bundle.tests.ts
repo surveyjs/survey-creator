@@ -1,10 +1,10 @@
 import * as fs from "fs";
 import * as path from "path";
 import { ConditionsParser } from "survey-core";
-import { aiBundleData } from "../../src/plugins/ai/protocol/bundle.generated";
-import { getToolSchemas, validateBySchema } from "../../src/plugins/ai/protocol/tools";
+import { aiBundleData } from "../src/plugins/ai/protocol/bundle.generated";
+import { getToolSchemas, validateBySchema } from "../src/plugins/ai/protocol/tools";
 
-const pkgRoot = path.resolve(__dirname, "../..");
+const pkgRoot = path.resolve(__dirname, "..");
 
 async function loadGenerator(): Promise<any> {
   return await import(/* @vite-ignore */ "file:///" + path.join(pkgRoot, "scripts/ai-bundle/build-bundle.mjs").replace(/\\/g, "/"));

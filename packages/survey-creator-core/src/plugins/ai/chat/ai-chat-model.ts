@@ -1,8 +1,7 @@
 import { Base, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property } from "survey-core";
-import { SurveyCreatorModel } from "../../../creator-base";
+import { SurveyCreatorModel, editorLocalization, getExpressionLintOptions, IExpressionCheckResult, SurveyLogicItem } from "survey-creator-core";
+import { getAIString } from "../ai-strings";
 import { fireAIPluginEvent, getAIContextTokens, getAIPlugin } from "../ai-plugin-host";
-import { editorLocalization, getLocString } from "../../../editorLocalization";
-import { getExpressionLintOptions, IExpressionCheckResult } from "../../../expression-assistant/expression-check";
 import { AIAddress, AIContextType, AIErrorBody, AIPreviewRow, AIPropertyKind, AISampleResult, AIStepRequest, AIToolCall, AIUserMessage, AIValidationResult } from "../protocol/types";
 import { getAIBundleVersion } from "../protocol/tools";
 import { AIAgentLoop, AIConversation, AIRequestOutcome, IAIToolExecutor } from "../transport/agent-loop";
@@ -16,7 +15,6 @@ import { AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions, IAIChange 
 import { createAISurveyToolExecutor, createAIPropertyToolExecutor } from "../tools/executor";
 import { getAIPropertyKind, getAIPropertyValueKey, IAIPropertyTarget } from "../kinds/property-kinds";
 import { AIPropertyProposalStore, buildAIElementContext, buildAIPropertyContext, deriveElementRestrictions, derivePropertyRestrictions, getAIOwnerElement } from "../tools/property-tools";
-import { SurveyLogicItem } from "../../../components/tabs/logic-items";
 import { getAILogicOpenExpression, highlightAIProperties, revealAIChanges, revealAILogicItem, revealAIProperties } from "./ai-reveal";
 
 import "./ai-chat.scss";
@@ -91,11 +89,13 @@ export interface IAIChatEngine {
 }
 
 function format(name: string, ...args: Array<any>): string {
-  const str: any = getLocString(name);
+  const str: any = getAIString(name);
   return args.length > 0 ? str["format"].apply(str, args) : str;
 }
 
 function getCreatorVersion(): string {
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  //@ts-ignore
   const v = `${process.env.VERSION}`;
   if (!!v && v !== "undefined") return v;
   return getAIBundleVersion().split("+")[0];
@@ -247,16 +247,16 @@ export class AIChatModel extends Base {
     super();
     this.engineValue = engine || new AIProtocolEngine(creator);
     if (this.isSurveyContext) {
-      this.placeholder = getLocString(this.isExplainOnly ? "aiex.surveyPlaceholderExplainOnly" : "aiex.surveyPlaceholder");
+      this.placeholder = getAIString(this.isExplainOnly ? "aiex.surveyPlaceholderExplainOnly" : "aiex.surveyPlaceholder");
       this.updateSurveyContext();
     } else if (this.isElementContext) {
-      this.placeholder = getLocString(this.isExplainOnly ? "aiex.surveyPlaceholderExplainOnly" : "aiex.elementPlaceholder");
+      this.placeholder = getAIString(this.isExplainOnly ? "aiex.surveyPlaceholderExplainOnly" : "aiex.elementPlaceholder");
       this.examples = buildAIElementExamples(target.obj);
     } else if (this.isPropertyContext) {
-      this.placeholder = getLocString(this.isExplainOnly ? "aiex.inputPlaceholderExplainOnly" : "aiex.propertyPlaceholder");
+      this.placeholder = getAIString(this.isExplainOnly ? "aiex.inputPlaceholderExplainOnly" : "aiex.propertyPlaceholder");
       this.examples = buildAIPropertyExamples(creator, this.propertyTarget);
     } else {
-      this.placeholder = getLocString(this.isExplainOnly ? "aiex.inputPlaceholderExplainOnly" : "aiex.inputPlaceholder");
+      this.placeholder = getAIString(this.isExplainOnly ? "aiex.inputPlaceholderExplainOnly" : "aiex.inputPlaceholder");
       this.examples = buildAIChatExamples(creator, target.obj, target.propertyName, this.currentValue);
     }
   }
@@ -289,7 +289,7 @@ export class AIChatModel extends Base {
     if (!this.isSurveyContext || this.isDisposed) return;
     const sel: any = this.creator.selectedElement;
     const survey = this.creator.survey;
-    let text = format("aiex.surveyChip", survey.title || survey.name || getLocString("aiex.elementSurvey"));
+    let text = format("aiex.surveyChip", survey.title || survey.name || getAIString("aiex.elementSurvey"));
     if (!!sel && !(sel instanceof SurveyModel)) text += " " + String.fromCharCode(183) + " " + format("aiex.surveyChipSelected", getElementKindText(sel), getElementName(sel));
     this.surveyChipText = text;
     if (!this.hasMessages)this.examples = buildAISurveyExamples(this.creator);
@@ -301,12 +301,12 @@ export class AIChatModel extends Base {
     if (this.isElementContext) return format("aiex.elementChip", getElementKindText(this.target.obj), getElementName(this.target.obj), getElementKindText(this.target.obj).toLowerCase());
     if (this.isPropertyContext && this.target.kind === "logicItem") {
       const item = this.target.logicItem;
-      return format("aiex.logicItemChip", !!item && !!item.expression ? item.expression : getLocString("aiex.logicItemNew"));
+      return format("aiex.logicItemChip", !!item && !!item.expression ? item.expression : getAIString("aiex.logicItemNew"));
     }
     return format("aiex.contextChip", getElementKindText(this.target.obj), getElementName(this.target.obj),
       editorLocalization.getPropertyName(this.target.propertyName) || this.target.propertyName);
   }
-  public get title(): string { return getLocString("aiex.chatTitle"); }
+  public get title(): string { return getAIString("aiex.chatTitle"); }
   public get hasMessages(): boolean { return this.messages.length > 0; }
   public get latestProposal(): IAIChatMessage {
     for (let i = this.messages.length - 1; i >= 0; i--) {
@@ -314,11 +314,11 @@ export class AIChatModel extends Base {
     }
     return undefined;
   }
-  public getText(name: string): string { return getLocString("aiex." + name); }
+  public getText(name: string): string { return getAIString("aiex." + name); }
 
   public setStatus(phase: string): void {
     if (this.state === "sending")this.state = "streaming";
-    this.statusText = getLocString(statusKeys[phase] || "aiex.statusThinking");
+    this.statusText = getAIString(statusKeys[phase] || "aiex.statusThinking");
   }
 
   private addMessage(msg: Partial<IAIChatMessage>): IAIChatMessage {
@@ -371,7 +371,7 @@ export class AIChatModel extends Base {
     this.snapshot = this.currentValue;
     if (this.isPropertyContext)this.valueSnapshot = getAIPropertyValueKey(this.creator, this.propertyTarget);
     this.state = "sending";
-    this.statusText = getLocString("aiex.statusThinking");
+    this.statusText = getAIString("aiex.statusThinking");
     let outcome: AIRequestOutcome;
     try {
       outcome = await this.engine.run({ conversation: this.conversation, userText: text, answerTo: answerTo, model: this });
@@ -481,7 +481,7 @@ export class AIChatModel extends Base {
           this.inputText = last.text;
         }
         this.state = "cancelled";
-        this.statusText = getLocString("aiex.statusStopped");
+        this.statusText = getAIString("aiex.statusStopped");
         this.state = "idle";
         return;
       }
@@ -494,7 +494,7 @@ export class AIChatModel extends Base {
     const check: IExpressionCheckResult = !!staged ? staged.check : undefined;
     const findings: Array<IAIChatFinding> = !!check ? check.findings.map(f => ({ severity: f.severity, text: f.text, fix: f.fix })) :
       (validation.findings || []).map(f => ({ severity: f.severity, text: f.message }));
-    if (!!check && !check.isComplete) findings.push({ severity: "error", text: getLocString("aiex.notChecked") });
+    if (!!check && !check.isComplete) findings.push({ severity: "error", text: getAIString("aiex.notChecked") });
     return {
       value: value, current: this.snapshot || "", displayText: this.getDisplayText(value), findings: findings,
       blocked: blocked || !validation.ok, fixedAutomatically: validation.attempt > 1, stale: false, closed: false, note: note || undefined,
@@ -541,7 +541,7 @@ export class AIChatModel extends Base {
     if (code === "LLM_UNAVAILABLE" || code === "TIMEOUT") { key = "aiex.errorUnavailable"; canRetry = true; } else if (code === "AUTH_FAILED") key = "aiex.errorAuth";
     else if (code === "RATE_LIMITED") { key = "aiex.errorRateLimit"; canRetry = true; } else if (["VERSION_MISMATCH", "PROTOCOL_UNSUPPORTED", "BUNDLE_UNAVAILABLE", "CONTEXT_TYPE_UNSUPPORTED"].indexOf(code) > -1) key = "aiex.errorSetup";
     else if (code === "STEP_LIMIT") { key = "aiex.errorTooLong"; canRetry = true; } else canRestart = true;
-    const text = code === "RATE_LIMITED" ? format(key, error.retryAfterSec || 10) : getLocString(key);
+    const text = code === "RATE_LIMITED" ? format(key, error.retryAfterSec || 10) : getAIString(key);
     this.addMessage({ kind: "error", text: text, error: { code: code, canRetry: canRetry, canRestart: canRestart } });
     if (code === "HISTORY_TAMPERED")this.conversation = new AIConversation();
     if (code === "RATE_LIMITED")this.startRateLimit(error.retryAfterSec || 10);
@@ -747,15 +747,15 @@ export function getAIChatKey(obj: Base, propertyName: string): string {
 }
 
 function getElementKindText(obj: any): string {
-  if (obj instanceof SurveyModel) return getLocString("aiex.elementSurvey");
-  if (obj instanceof PageModel) return getLocString("aiex.elementPage");
-  if (obj instanceof MatrixDropdownColumn) return getLocString("aiex.elementColumn");
-  if (obj instanceof ItemValue) return getLocString("aiex.elementChoice");
-  if (obj.getType && obj.getType() === "calculatedvalue") return getLocString("aiex.elementCalculatedValue");
-  if (obj.isPanel) return getLocString("aiex.elementPanel");
-  if (obj instanceof Question) return getLocString("aiex.elementQuestion");
-  if (obj.getType && obj.getType().indexOf("validator") > -1) return getLocString("aiex.elementValidator");
-  if (obj.getType && obj.getType().indexOf("trigger") > -1) return getLocString("aiex.elementTrigger");
+  if (obj instanceof SurveyModel) return getAIString("aiex.elementSurvey");
+  if (obj instanceof PageModel) return getAIString("aiex.elementPage");
+  if (obj instanceof MatrixDropdownColumn) return getAIString("aiex.elementColumn");
+  if (obj instanceof ItemValue) return getAIString("aiex.elementChoice");
+  if (obj.getType && obj.getType() === "calculatedvalue") return getAIString("aiex.elementCalculatedValue");
+  if (obj.isPanel) return getAIString("aiex.elementPanel");
+  if (obj instanceof Question) return getAIString("aiex.elementQuestion");
+  if (obj.getType && obj.getType().indexOf("validator") > -1) return getAIString("aiex.elementValidator");
+  if (obj.getType && obj.getType().indexOf("trigger") > -1) return getAIString("aiex.elementTrigger");
   return obj.getType ? obj.getType() : "";
 }
 function getElementName(obj: any): string {
@@ -789,9 +789,9 @@ export function buildAIChatExamples(creator: SurveyCreatorModel, obj: Base, prop
   else if (prop.indexOf("visibleif") > 0 || prop.indexOf("enableif") > 0) keys = isSet ? [] : ["exItemEmpty1"];
   else keys = isSet ? [] : ["exVisibleIfEmpty1"];
   const res: Array<string> = [];
-  if (isSet) res.push(getLocString("aiex.explainExample"));
+  if (isSet) res.push(getAIString("aiex.explainExample"));
   keys.forEach(key => {
-    let text = getLocString("aiex." + key);
+    let text = getAIString("aiex." + key);
     if (text.indexOf("{q1}") > -1) { if (!q1) return; text = text.replace(/\{q1\}/g, q1.name); }
     if (text.indexOf("{q2}") > -1) { if (!q2 || !c1) return; text = text.replace(/\{q2\}/g, q2.name).replace(/\{c1\}/g, c1); }
     if (text.indexOf("{q2}") > -1 && !!q1 && text.indexOf("{c1}") < 0) text = text.replace(/\{q2\}/g, q1.name);
@@ -811,11 +811,11 @@ function fillExample(creator: SurveyCreatorModel, text: string, obj?: any): stri
 export function buildAIPropertyExamples(creator: SurveyCreatorModel, target: IAIPropertyTarget): Array<string> {
   const kind = getAIPropertyKind(target.kind);
   if (!kind) return [];
-  return kind.examples(creator, target).map(k => fillExample(creator, getLocString(k), target.obj)).filter(t => !!t).slice(0, 4);
+  return kind.examples(creator, target).map(k => fillExample(creator, getAIString(k), target.obj)).filter(t => !!t).slice(0, 4);
 }
 export function buildAIElementExamples(obj: any): Array<string> {
   const keys = obj.isPanel || obj.isPage ? ["exElementPanel", "exElementPanel2", "exElementExplain"] : ["exElementQuestion", "exElementQuestion2", "exElementExplain"];
-  return keys.map(k => getLocString("aiex." + k));
+  return keys.map(k => getAIString("aiex." + k));
 }
 
 // The survey assistant's examples: by tab, filled with names from the survey.
@@ -833,7 +833,7 @@ export function buildAISurveyExamples(creator: SurveyCreatorModel): Array<string
         questions.length === 0 ? ["exSurveyEmpty1", "exSurveyEmpty2"] : ["exSurveyDesigner1", "exSurveyDesigner2", "exSurveyDesigner3", "exSurveyDesigner4"];
   const res: Array<string> = [];
   keys.forEach(key => {
-    let text = getLocString("aiex." + key);
+    let text = getAIString("aiex." + key);
     if (text.indexOf("{q1}") > -1) { if (!q1) return; text = text.replace(/\{q1\}/g, q1.name); }
     if (text.indexOf("{q2}") > -1) { if (!withChoices) return; text = text.replace(/\{q2\}/g, withChoices.name).replace(/\{c1\}/g, withChoices.choices[0].text); }
     if (text.indexOf("{p1}") > -1) { if (!page) return; text = text.replace(/\{p1\}/g, page.title || page.name); }
@@ -869,7 +869,7 @@ export function describeAIChanges(changes: Array<IAIChange>): Array<IAIChatChang
 function getKindText(kind: string): string {
   const keys: { [kind: string]: string } = { survey: "elementSurvey", page: "elementPage", panel: "elementPanel", question: "elementQuestion",
     column: "elementColumn", calculatedValue: "elementCalculatedValue" };
-  return !!keys[kind] ? getLocString("aiex." + keys[kind]) : kind;
+  return !!keys[kind] ? getAIString("aiex." + keys[kind]) : kind;
 }
 
 // The AI panel holds one conversation at a time (ai-chat-panel.ts).

@@ -1,6 +1,5 @@
 import { Action, Base, EventBase, property } from "survey-core";
-import { SurveyCreatorModel } from "../../creator-base";
-import { ICreatorPlugin, IExpressionAssistantTarget } from "../../creator-settings";
+import { SurveyCreatorModel, ICreatorPlugin, IExpressionAssistantTarget } from "survey-creator-core";
 import { AIChatPanelModel } from "./chat/ai-chat-panel";
 import { openAIChat } from "./chat/ai-chat-model";
 import { addAIElementAction, addAIPropertyTitleAction, createAILogicNewAction, createAILogicRowAction, isAIPanelAvailable } from "./chat/ai-entry-points";

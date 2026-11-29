@@ -1,7 +1,7 @@
-import { parseSSE, parseSSEFrame } from "../../src/plugins/ai/transport/sse-parser";
-import { AIStepClient } from "../../src/plugins/ai/transport/step-client";
-import { AIAgentLoop, AIConversation, IAIToolExecutor } from "../../src/plugins/ai/transport/agent-loop";
-import { AIStepRequest, AIStreamEvent, AIToolCall, AIToolResult } from "../../src/plugins/ai/protocol/types";
+import { parseSSE, parseSSEFrame } from "../src/plugins/ai/transport/sse-parser";
+import { AIStepClient } from "../src/plugins/ai/transport/step-client";
+import { AIAgentLoop, AIConversation, IAIToolExecutor } from "../src/plugins/ai/transport/agent-loop";
+import { AIStepRequest, AIStreamEvent, AIToolCall, AIToolResult } from "../src/plugins/ai/protocol/types";
 
 const enc = new TextEncoder();
 function frame(e: any): string {

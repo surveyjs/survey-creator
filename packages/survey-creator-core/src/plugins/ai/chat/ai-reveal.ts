@@ -1,5 +1,5 @@
 import { Base, DomDocumentHelper, PanelModel, Question, SurveyModel } from "survey-core";
-import { SurveyCreatorModel } from "../../../creator-base";
+import { SurveyCreatorModel } from "survey-creator-core";
 import { resolveAddress } from "../tools/addressing";
 import { AIAddress } from "../protocol/types";
 

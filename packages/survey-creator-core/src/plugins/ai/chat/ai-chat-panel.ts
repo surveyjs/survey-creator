@@ -1,7 +1,7 @@
 import { Action, Base, ComputedUpdater, property } from "survey-core";
-import { SurveyCreatorModel } from "../../../creator-base";
+import { SurveyCreatorModel } from "survey-creator-core";
+import { getAIString } from "../ai-strings";
 import { fireAIPluginEvent, getAIPlugin } from "../ai-plugin-host";
-import { getLocString } from "../../../editorLocalization";
 import { AIChatModel, IAIChatEngine, IAIChatTarget } from "./ai-chat-model";
 
 // The tabs the AI panel works in: they show the survey itself (JSON and theme have their own editors).
@@ -22,8 +22,8 @@ export class AIChatPanelModel extends Base {
     this.toolbarAction = new Action({
       id: "svc-ai-assistant",
       iconName: "icon-ai-24x24",
-      title: getLocString("aiex.chatTitle"),
-      tooltip: getLocString("aiex.panelTooltip"),
+      title: getAIString("aiex.chatTitle"),
+      tooltip: getAIString("aiex.panelTooltip"),
       showTitle: false,
       visible: <any>new ComputedUpdater<boolean>(() => this.isAvailable),
       active: <any>new ComputedUpdater<boolean>(() => this.visible),
@@ -36,8 +36,8 @@ export class AIChatPanelModel extends Base {
     return !!plugin && plugin.enabled !== false && !!plugin.serviceUrl && aiChatPanelTabs.indexOf(this.creator.activeTab) > -1;
   }
   public get isShown(): boolean { return this.visible && this.isAvailable && !!this.chat; }
-  public get title(): string { return getLocString("aiex.chatTitle"); }
-  public get closeText(): string { return getLocString("aiex.panelClose"); }
+  public get title(): string { return getAIString("aiex.chatTitle"); }
+  public get closeText(): string { return getAIString("aiex.panelClose"); }
 
   // the toolbar: shows the current conversation, or starts one about the survey
   public open(): AIChatModel {

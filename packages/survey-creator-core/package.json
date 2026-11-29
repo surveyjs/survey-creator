@@ -6,10 +6,11 @@
     "url": "https://github.com/surveyjs/survey-creator.git"
   },
   "scripts": {
-    "build": "npm run build:main && concurrently --kill-others-on-fail \"npm:build:collaboration\" \"npm:build:ui-presets\" \"npm:build:ui-preset-editor\"",
+    "build": "npm run build:main && concurrently --kill-others-on-fail \"npm:build:collaboration\" \"npm:build:ai\" \"npm:build:ui-presets\" \"npm:build:ui-preset-editor\"",
     "build:main": "npm run build:ai-bundle && rollup -c rollup.config.mjs --environment emitMinified,emitNonSourceFiles",
     "build:ai-bundle": "node scripts/ai-bundle/build-bundle.mjs",
     "build:collaboration": "rollup -c rollup.collaboration.config.mjs --environment emitMinified",
+    "build:ai": "rollup -c rollup.ai.config.mjs --environment emitMinified",
     "build:i18n": "rollup -c rollup.i18n.config.mjs --environment emitMinified",
     "build:all": "concurrently --kill-others-on-fail \"npm:build\" \"npm:build:i18n\" \"npm:build:i18n:presets\" \"npm:build:doc\"",
     "build:themes": "echo 'build:themes is deprecated'",
@@ -34,6 +35,7 @@
     "test:presets:watch": "vitest --project presets",
     "test:presets:cov": "vitest run --project presets --coverage",
     "test:core": "vitest run --project core",
+    "test:ai": "vitest run --project ai",
     "test:core:watch": "vitest --project core",
     "test:translate": "survey-utils check-strings creator --path ../..",
     "perf": "node ../../perf/core/run.ts",

@@ -2,6 +2,7 @@
 export { CreatorAIPlugin, getCreatorAIPlugin } from "./ai-plugin";
 export type { ICreatorAIPluginOptions } from "./ai-plugin";
 export { getAIPlugin, aiPluginName } from "./ai-plugin-host";
+export { getAIString, registerAIStrings, aiEnglishStrings, getAILocales } from "./ai-strings";
 export type { IAIPluginHost } from "./ai-plugin-host";
 // Creator AI protocol (PROTO): wire types, tool schemas, transport, tool layer and the AI chat window
 export type * from "./protocol/types";

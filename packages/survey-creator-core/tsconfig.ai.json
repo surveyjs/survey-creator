@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "declarationDir": "./build/ai",
+    "paths": {
+      "survey-creator-core": [
+        "./build"
+      ]
+    }
+  },
+  "include": [
+    "./src/entries/ai.ts"
+  ]
+}
