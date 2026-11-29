@@ -145,3 +145,19 @@ describe("AI plugin: add and remove (P7 acceptance 1, 2)", () => {
     expect(creator.toolbar.getActionById("svc-ai-assistant")).toBeFalsy();
   });
 });
+
+describe("AI plugin created after the designer rendered (P8 E4 finding)", () => {
+  test("adorners built before the plugin get its button; dispose removes it from them", () => {
+    const creator = new CreatorTester();
+    creator.JSON = json;
+    const q = creator.survey.getQuestionByName("age");
+    const adorner = new QuestionAdornerViewModel(creator, q, <any>{});
+    const ids = () => adorner.actionContainer.actions.map(a => a.id);
+    expect(ids()).not.toContain("svc-ai-element");
+    const ai = new CreatorAIPlugin(creator, { serviceUrl: "http://ai.test/ai" });
+    expect(ids()).toContain("svc-ai-element");
+    ai.dispose();
+    expect(ids()).not.toContain("svc-ai-element");
+    adorner.dispose();
+  });
+});

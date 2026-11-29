@@ -754,6 +754,17 @@ export class SurveyCreatorModel extends Base
     return this.plugins[name] as P;
   }
 
+  // Rebuilds the actions of every element adorner already built (creator.onElementGetActions runs again): for a
+  // plugin that adds or removes element actions after the designer rendered.
+  public refreshElementActions(): void {
+    const survey = this.survey;
+    if (!survey) return;
+    const elements: Array<Base> = [].concat(survey.pages, survey.getAllPanels(false, true), survey.getAllQuestions(false, true));
+    elements.forEach(el => {
+      const adorner: any = SurveyElementAdornerBase.GetAdorner(el);
+      if (!!adorner && typeof adorner.updateElementActions === "function") adorner.updateElementActions();
+    });
+  }
   // Unregisters a plugin and disposes it (a tab plugin keeps its tab: this is for background plugins).
   public removePlugin(name: string): void {
     name = this.fixPluginName(name);

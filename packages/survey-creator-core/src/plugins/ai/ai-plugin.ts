@@ -118,6 +118,8 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
         options.actions.push(createAILogicNewAction(creator));
       }
     });
+    // adorners the designer built before the plugin existed get its button
+    creator.refreshElementActions();
     this.provider = creator.expressionAssistantProvider = {
       isAvailable: (target?: { obj: Base, propertyName: string }) => {
         if (!target) return this.enabled !== false && !!this.serviceUrl;
@@ -243,8 +245,9 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     const isRegistered = creator.getPlugin(aiPluginName, false) === <any>this;
     // creator.removePlugin unregisters before it calls dispose: compare the provider itself
     if (creator.expressionAssistantProvider === this.provider) creator.expressionAssistantProvider = undefined;
-    // buttons built before dispose (an open property grid, adorners) hide at once
+    // buttons built before dispose (an open property grid, adorners) hide at once; adorners drop the action
     this.refresh();
+    creator.refreshElementActions();
     if (isRegistered) creator.removePlugin(aiPluginName);
     if (!!this.panel)this.panel.dispose();
     this.panel = undefined;

@@ -389,6 +389,13 @@ export class SurveyElementAdornerBase<T extends SurveyElement = SurveyElement> e
       }
     };
   }
+  // rebuilds the element's actions (onElementGetActions runs again): a plugin added or removed after the
+  // designer rendered
+  public updateElementActions(): void {
+    if (!this.surveyElement || !this.isActionContainerCreated) return;
+    this.updateActionsContainer(this.surveyElement);
+    this.updateActionsProperties();
+  }
   protected cleanActionsContainer() {
     const container = this.actionContainerValue;
     if (!container) return;
