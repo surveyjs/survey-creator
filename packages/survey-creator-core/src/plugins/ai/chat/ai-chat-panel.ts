@@ -3,6 +3,7 @@ import { SurveyCreatorModel } from "survey-creator-core";
 import { getAIString } from "../ai-strings";
 import { fireAIPluginEvent, getAIPlugin } from "../ai-plugin-host";
 import { AIChatModel, IAIChatEngine, IAIChatTarget } from "./ai-chat-model";
+import type { AIEntryPoint, IAIContextDefinition, IAIContextTarget } from "../ai-contexts";
 
 // The tabs the AI panel works in: they show the survey itself (JSON and theme have their own editors).
 export const aiChatPanelTabs = ["designer", "logic", "translation", "preview"];
@@ -25,15 +26,19 @@ export class AIChatPanelModel extends Base {
       title: getAIString("aiex.chatTitle"),
       tooltip: getAIString("aiex.panelTooltip"),
       showTitle: false,
-      visible: <any>new ComputedUpdater<boolean>(() => this.isAvailable),
+      // the plugin's visibility pipeline for the toolbar entry point (options, registry, onContextButtonShowing)
+      visible: <any>new ComputedUpdater<boolean>(() => {
+        const plugin: any = getAIPlugin(this.creator);
+        return !!plugin && plugin.isContextButtonVisible(plugin.createTarget("toolbar"));
+      }),
       active: <any>new ComputedUpdater<boolean>(() => this.visible),
       action: () => this.toggle(),
     });
   }
   public getType(): string { return "aichatpanelmodel"; }
   public get isAvailable(): boolean {
-    const plugin = getAIPlugin(this.creator);
-    return !!plugin && plugin.enabled !== false && !!plugin.serviceUrl && aiChatPanelTabs.indexOf(this.creator.activeTab) > -1;
+    const plugin: any = getAIPlugin(this.creator);
+    return !!plugin && plugin.enabled !== false && !!plugin.serviceUrl && plugin.isTabAllowed(this.creator.activeTab);
   }
   public get isShown(): boolean { return this.visible && this.isAvailable && !!this.chat; }
   public get title(): string { return getAIString("aiex.chatTitle"); }
@@ -58,22 +63,25 @@ export class AIChatPanelModel extends Base {
   // the AI button of an expression editor: always a new conversation about that property
   public openExpression(target: IAIChatTarget, engine?: IAIChatEngine): AIChatModel {
     const chat = new AIChatModel(this.creator, target, engine, "expression");
+    this.setContext(chat, undefined, this.targetOf("propertyTitle", target.obj, target.propertyName));
     if (!this.setChat(chat)) return undefined;
     this.visible = true;
     return chat;
   }
   // the AI button of another property editor (choices, validators, a text...) or a Logic tab item: a new
   // conversation about that property, checked by its kind
-  public openProperty(target: IAIChatTarget, engine?: IAIChatEngine): AIChatModel {
+  public openProperty(target: IAIChatTarget, engine?: IAIChatEngine, context?: IAIContextDefinition, contextTarget?: IAIContextTarget): AIChatModel {
     const chat = new AIChatModel(this.creator, target, engine || (!!this.engineFactory ? this.engineFactory() : undefined), "property");
+    this.setContext(chat, context, contextTarget || this.targetOf("propertyTitle", target.obj, target.propertyName, target.logicItem));
     if (!this.setChat(chat)) return undefined;
     this.visible = true;
     return chat;
   }
   // the AI button of a question, panel or page (or "Apply beyond this property"): a conversation about the whole
   // element; text is sent at once
-  public openElement(element: Base, text?: string, engine?: IAIChatEngine): AIChatModel {
+  public openElement(element: Base, text?: string, engine?: IAIChatEngine, context?: IAIContextDefinition, contextTarget?: IAIContextTarget): AIChatModel {
     const chat = new AIChatModel(this.creator, { obj: element, propertyName: undefined }, engine || (!!this.engineFactory ? this.engineFactory() : undefined), "element");
+    this.setContext(chat, context, contextTarget || this.targetOf("element", element));
     if (!this.setChat(chat)) return undefined;
     this.visible = true;
     if (!!text) chat.send(text);
@@ -88,7 +96,20 @@ export class AIChatPanelModel extends Base {
   }
 
   private createSurveyChat(): AIChatModel {
-    return new AIChatModel(this.creator, undefined, !!this.engineFactory ? this.engineFactory() : undefined, "survey");
+    const chat = new AIChatModel(this.creator, undefined, !!this.engineFactory ? this.engineFactory() : undefined, "survey");
+    this.setContext(chat, undefined, this.targetOf("toolbar"));
+    return chat;
+  }
+  private targetOf(entryPoint: AIEntryPoint, element?: Base, propertyName?: string, logicItem?: any): IAIContextTarget {
+    const plugin: any = getAIPlugin(this.creator);
+    return !!plugin ? plugin.createTarget(entryPoint, element, propertyName, logicItem) : undefined;
+  }
+  // the context definition of the conversation (the registry's first fit when not given): its suggestions,
+  // placeholder, operations and instructions
+  private setContext(chat: AIChatModel, context: IAIContextDefinition, target: IAIContextTarget): void {
+    const plugin: any = getAIPlugin(this.creator);
+    if (!context && !!plugin && !!target) context = plugin.findContext(target);
+    chat.setContextDefinition(context, target);
   }
   // the plugin's onChatOpening may adjust the examples and the placeholder, or keep the chat from opening
   private setChat(chat: AIChatModel): boolean {

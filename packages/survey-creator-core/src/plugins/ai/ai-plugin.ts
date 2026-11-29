@@ -1,9 +1,10 @@
-import { Action, Base, EventBase, property } from "survey-core";
-import { SurveyCreatorModel, ICreatorPlugin, IExpressionAssistantTarget } from "survey-creator-core";
+import { Action, Base, EventBase, property, Serializer, SurveyModel } from "survey-core";
+import { SurveyCreatorModel, ICreatorPlugin, IExpressionAssistantTarget, SurveyLogicItem } from "survey-creator-core";
 import { AIChatPanelModel } from "./chat/ai-chat-panel";
 import { openAIChat } from "./chat/ai-chat-model";
-import { addAIElementAction, addAIPropertyTitleAction, createAILogicNewAction, createAILogicRowAction, isAIPanelAvailable } from "./chat/ai-entry-points";
+import { addAIElementAction, addAIPropertyTitleAction, createAILogicNewAction, createAILogicRowAction } from "./chat/ai-entry-points";
 import { aiPluginName } from "./ai-plugin-host";
+import { AIContextRegistry, AIEntryPoint, getBuiltInAIContexts, IAIContextDefinition, IAIContextTarget } from "./ai-contexts";
 
 export interface ICreatorAIPluginOptions {
   // the AI server of the Creator AI protocol (PROTOCOL.md); no AI button shows without it
@@ -12,34 +13,56 @@ export interface ICreatorAIPluginOptions {
   enabled?: boolean;
   // the token budget of the context a conversation sends (default: 6000)
   contextTokens?: number;
+  // true: every context; or a list of context names ("survey", "element", "expression", "property:itemvalues") and
+  // context types ("property" = every property context)
+  contexts?: boolean | Array<string>;
+  // the tabs any AI button shows in (default: designer, logic, translation, preview)
+  tabs?: Array<string>;
+  // the elements whose buttons show (element adorners and their property editors): class names (descendants
+  // included; "survey" for the survey's own properties) or a function
+  elements?: Array<string> | ((element: Base) => boolean);
+  // the properties whose buttons show: { className: [propertyNames] } (descendant classes included) or a function
+  properties?: { [className: string]: Array<string> } | ((obj: Base, propertyName: string) => boolean);
 }
+
+export const aiDefaultTabs = ["designer", "logic", "translation", "preview"];
+// the entry points that belong to an element (the elements / properties options filter them)
+const elementEntryPoints: Array<AIEntryPoint> = ["element", "propertyTitle", "linkEditor"];
+const propertyEntryPoints: Array<AIEntryPoint> = ["propertyTitle", "linkEditor"];
 
 // The AI assistant as a plugin: every AI button, the toolbar action and the docked panel come from here; the
 // creator carries no AI code. Registers itself as creator.getPlugin("ai").
 //
 // ```ts
-// const ai = new CreatorAIPlugin(creator, { serviceUrl: "/api/ai" });
-// ai.onRequestSending.add((_, o) => { o.headers["Authorization"] = "Bearer ..."; });
+// const ai = new CreatorAIPlugin(creator, { serviceUrl: "/api/ai", tabs: ["designer"], elements: ["dropdown"] });
+// ai.contexts.modify("element", { suggestions: t => ["Make it shorter"] });
 // ai.dispose(); // or creator.removePlugin("ai")
 // ```
 export class CreatorAIPlugin extends Base implements ICreatorPlugin {
   // a background plugin: never the creator's current tab
   public model: Base = undefined;
   public panel: AIChatPanelModel;
+  public readonly contexts: AIContextRegistry = new AIContextRegistry();
   @property({ defaultValue: "" }) serviceUrl: string;
   @property({ defaultValue: true }) enabled: boolean;
   @property({ defaultValue: 6000 }) contextTokens: number;
+  // bumped by every change of the options or the registry: the buttons' visibility re-evaluates
+  @property({ defaultValue: 0 }) visibilityVersion: number;
   // fired before every step is sent to serviceUrl: { request, headers, cancel }
   public onRequestSending: EventBase<CreatorAIPlugin, any> = new EventBase<CreatorAIPlugin, any>();
   // narrows what the AI may do: { restrictions, context, element, propertyName }; widening is ignored
   public onRequestRestrictions: EventBase<CreatorAIPlugin, any> = new EventBase<CreatorAIPlugin, any>();
   // a conversation starts: { contextType, propertyKind, target, examples, placeholder, allow }
   public onChatOpening: EventBase<CreatorAIPlugin, any> = new EventBase<CreatorAIPlugin, any>();
+  private pluginOptions: ICreatorAIPluginOptions = {};
   private unsubscribers: Array<() => void> = [];
   private isPluginDisposed = false;
 
   constructor(public readonly creator: SurveyCreatorModel, options: ICreatorAIPluginOptions = {}) {
     super();
+    // every built-in context goes through the same register call a developer uses
+    getBuiltInAIContexts().forEach(def => this.contexts.register(def, true));
+    this.contexts.onChanged = () => this.refresh();
     this.updateOptions(options);
     // registered first: the panel's computed visibility reads the plugin through creator.getPlugin("ai")
     creator.addPlugin(aiPluginName, this);
@@ -61,16 +84,85 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
       }
     });
     creator.expressionAssistantProvider = {
-      isAvailable: () => isAIPanelAvailable(creator),
+      isAvailable: (target?: { obj: Base, propertyName: string }) => {
+        if (!target) return this.enabled !== false && !!this.serviceUrl;
+        return this.isContextButtonVisible(this.createTarget("propertyTitle", target.obj, target.propertyName));
+      },
       open: (target: IExpressionAssistantTarget) => { openAIChat(creator, target); }
     };
   }
   public getType(): string { return "creatoraiplugin"; }
+  public get options(): ICreatorAIPluginOptions { return this.pluginOptions; }
+  // a shallow merge; every AI button re-evaluates at once
   public updateOptions(options: ICreatorAIPluginOptions): void {
     if (!options) return;
+    this.pluginOptions = Object.assign({}, this.pluginOptions, options);
     if (options.serviceUrl !== undefined)this.serviceUrl = options.serviceUrl;
     if (options.enabled !== undefined)this.enabled = options.enabled;
     if (options.contextTokens !== undefined)this.contextTokens = options.contextTokens;
+    this.refresh();
+  }
+  // re-evaluates every AI button (after a change of a live definition, for example)
+  public refresh(): void {
+    this.visibilityVersion = this.visibilityVersion + 1;
+  }
+  public isTabAllowed(tab: string): boolean {
+    const tabs = Array.isArray(this.pluginOptions.tabs) ? this.pluginOptions.tabs : aiDefaultTabs;
+    return tabs.indexOf(tab) > -1 || tab === "test" && tabs.indexOf("preview") > -1;
+  }
+  public createTarget(entryPoint: AIEntryPoint, element?: Base, propertyName?: string, logicItem?: SurveyLogicItem): IAIContextTarget {
+    const target: IAIContextTarget = { creator: this.creator, tab: this.creator.activeTab, entryPoint: entryPoint };
+    if (!!element) target.element = element;
+    if (!!propertyName) {
+      target.propertyName = propertyName;
+      if (!!element && typeof element.getType === "function") target.property = Serializer.findProperty(element.getType(), propertyName);
+    }
+    if (!!logicItem) target.logicItem = logicItem;
+    return target;
+  }
+  // the first registered definition that fits the target (entry point, the definition's tabs, fits)
+  public findContext(target: IAIContextTarget): IAIContextDefinition {
+    if (this.isPluginDisposed || !target) return undefined;
+    return this.contexts.find(target);
+  }
+  // The visibility pipeline of every entry point: enabled -> serviceUrl -> contexts -> tabs -> elements ->
+  // properties -> the registry (entry points, tabs, fits) -> onContextButtonShowing.
+  public isContextButtonVisible(target: IAIContextTarget): boolean {
+    // read first: a change of the options or of the registry re-runs every computed visibility
+    if (this.visibilityVersion < 0) return false;
+    if (this.isPluginDisposed || !target || this.enabled === false || !this.serviceUrl) return false;
+    const def = this.findContext(target);
+    if (!def) return false;
+    return this.passesOptions(target, def);
+  }
+  private passesOptions(target: IAIContextTarget, def: IAIContextDefinition): boolean {
+    const opt = this.pluginOptions;
+    if (Array.isArray(opt.contexts)) {
+      if (opt.contexts.indexOf(def.name) < 0 && opt.contexts.indexOf(def.contextType) < 0) return false;
+    } else if (opt.contexts === false) return false;
+    if (!this.isTabAllowed(target.tab)) return false;
+    if (elementEntryPoints.indexOf(target.entryPoint) > -1 && !!target.element && opt.elements !== undefined) {
+      if (!this.isElementAllowed(target.element)) return false;
+    }
+    if (propertyEntryPoints.indexOf(target.entryPoint) > -1 && !!target.element && !!target.propertyName && opt.properties !== undefined) {
+      if (!this.isPropertyAllowed(target.element, target.propertyName)) return false;
+    }
+    return true;
+  }
+  private isElementAllowed(element: Base): boolean {
+    const elements = this.pluginOptions.elements;
+    if (typeof elements === "function") return !!elements(element);
+    if (!Array.isArray(elements)) return true;
+    const type = element instanceof SurveyModel ? "survey" : element.getType();
+    return elements.some(name => name === type || Serializer.isDescendantOf(type, name));
+  }
+  private isPropertyAllowed(obj: Base, propertyName: string): boolean {
+    const properties = this.pluginOptions.properties;
+    if (typeof properties === "function") return !!properties(obj, propertyName);
+    if (!properties) return true;
+    const type = obj instanceof SurveyModel ? "survey" : obj.getType();
+    return Object.keys(properties).some(className => (className === type || Serializer.isDescendantOf(type, className)) &&
+      Array.isArray(properties[className]) && properties[className].indexOf(propertyName) > -1);
   }
   public activate(): void { }
   public deactivate(): boolean { return true; }
@@ -100,10 +192,14 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     for (let i = panels.length - 1; i >= 0; i--) {
       if (panels[i].model === this.panel) panels.splice(i, 1);
     }
-    if (!!creator.expressionAssistantProvider && creator.getPlugin(aiPluginName, false) === <any>this) creator.expressionAssistantProvider = undefined;
-    if (creator.getPlugin(aiPluginName, false) === <any>this) creator.removePlugin(aiPluginName);
+    const isRegistered = creator.getPlugin(aiPluginName, false) === <any>this;
+    if (isRegistered) creator.expressionAssistantProvider = undefined;
+    // buttons built before dispose (an open property grid, adorners) hide at once
+    this.refresh();
+    if (isRegistered) creator.removePlugin(aiPluginName);
     if (!!this.panel)this.panel.dispose();
     this.panel = undefined;
+    this.contexts.onChanged = undefined;
     this.onRequestSending.clear();
     this.onRequestRestrictions.clear();
     this.onChatOpening.clear();

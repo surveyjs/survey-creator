@@ -1,8 +1,9 @@
 import { Base, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property } from "survey-core";
 import { SurveyCreatorModel, editorLocalization, getExpressionLintOptions, IExpressionCheckResult, SurveyLogicItem } from "survey-creator-core";
 import { getAIString } from "../ai-strings";
+import { aiMaxInstructionsLength, getAIContextText, IAIContextDefinition, IAIContextTarget } from "../ai-contexts";
 import { fireAIPluginEvent, getAIContextTokens, getAIPlugin } from "../ai-plugin-host";
-import { AIAddress, AIContextType, AIErrorBody, AIPreviewRow, AIPropertyKind, AISampleResult, AIStepRequest, AIToolCall, AIUserMessage, AIValidationResult } from "../protocol/types";
+import { AIAddress, AIContextType, AIErrorBody, AIRestrictions, AIPreviewRow, AIPropertyKind, AISampleResult, AIStepRequest, AIToolCall, AIUserMessage, AIValidationResult } from "../protocol/types";
 import { getAIBundleVersion } from "../protocol/tools";
 import { AIAgentLoop, AIConversation, AIRequestOutcome, IAIToolExecutor } from "../transport/agent-loop";
 import { AIStepClient } from "../transport/step-client";
@@ -132,7 +133,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     const model = input.model;
     const lintOptions = getExpressionLintOptions(creator);
     const context = buildAISurveyContext(creator, { contextTokens: getAIContextTokens(creator) * 2 });
-    const restrictions = deriveSurveyRestrictions(creator, context);
+    const restrictions = applyAIContextDefinition(deriveSurveyRestrictions(creator, context), <any>context, model);
     this.store.clear();
     this.changes = new AIChangeLog();
     const executor = !!this.executorFactory ? this.executorFactory(model) :
@@ -155,7 +156,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     const model = input.model;
     const element: any = model.target.obj;
     const context = buildAIElementContext(creator, element, getAIContextTokens(creator) * 2);
-    const restrictions = deriveElementRestrictions(creator, element, context);
+    const restrictions = applyAIContextDefinition(deriveElementRestrictions(creator, element, context), <any>context, model);
     this.changes = new AIChangeLog();
     const executor = !!this.executorFactory ? this.executorFactory(model) :
       createAISurveyToolExecutor(creator, { restrictions: restrictions, changes: this.changes, lintOptions: getExpressionLintOptions(creator), scopeElement: element });
@@ -177,7 +178,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     const model = input.model;
     const target = model.propertyTarget;
     const context = buildAIPropertyContext(creator, target, getAIContextTokens(creator));
-    const restrictions = derivePropertyRestrictions(creator, target, context);
+    const restrictions = applyAIContextDefinition(derivePropertyRestrictions(creator, target, context), <any>context, model);
     this.propertyStore.clear();
     const executor = !!this.executorFactory ? this.executorFactory(model) :
       createAIPropertyToolExecutor(creator, { target: target, restrictions: restrictions, store: this.propertyStore });
@@ -197,7 +198,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     const site = { obj: model.target.obj, propertyName: model.target.propertyName };
     const lintOptions = getExpressionLintOptions(creator);
     const context = buildAIExpressionContext(creator, site, { contextTokens: getAIContextTokens(creator), lintOptions: lintOptions });
-    const restrictions = deriveRestrictions(creator, site, context);
+    const restrictions = applyAIContextDefinition(deriveRestrictions(creator, site, context), <any>context, model);
     this.store.clear();
     const executor = !!this.executorFactory ? this.executorFactory(model) :
       createAIToolExecutor(creator, { site: site, restrictions: restrictions, store: this.store, lintOptions: lintOptions });
@@ -261,6 +262,26 @@ export class AIChatModel extends Base {
     }
   }
   public getType(): string { return "aichatmodel"; }
+  // the registry's context of this conversation (ai-contexts.ts) and the target it was opened for
+  public contextDefinition: IAIContextDefinition;
+  public contextTarget: IAIContextTarget;
+  public setContextDefinition(def: IAIContextDefinition, target: IAIContextTarget): void {
+    this.contextDefinition = def;
+    this.contextTarget = target;
+    if (!def) return;
+    const t = this.getContextTarget();
+    if (typeof def.suggestions === "function" && !this.hasMessages) {
+      const list = def.suggestions(t);
+      if (Array.isArray(list))this.examples = fillAISuggestions(this.creator, list, !!t ? t.element : undefined);
+    }
+    const placeholder = getAIContextText(def.placeholder, t);
+    if (!!placeholder)this.placeholder = placeholder;
+  }
+  // the target with the current tab
+  public getContextTarget(): IAIContextTarget {
+    if (!this.contextTarget) return undefined;
+    return Object.assign({}, this.contextTarget, { tab: this.creator.activeTab });
+  }
   public get isSurveyContext(): boolean { return this.contextType === "survey"; }
   public get isElementContext(): boolean { return this.contextType === "element"; }
   public get isPropertyContext(): boolean { return this.contextType === "property"; }
@@ -586,7 +607,7 @@ export class AIChatModel extends Base {
       this.state = "stale";
       return false;
     }
-    const kind = getAIPropertyKind(target.kind);
+    const kind = getAIPropertyKind(target.kind, this.creator);
     this.creator.startUndoRedoTransaction("AI: " + target.propertyName);
     try {
       kind.write(this.creator, target, msg.proposal.value);
@@ -766,6 +787,28 @@ function getElementName(obj: any): string {
   return obj.name || "";
 }
 
+// A context's suggestions: keys of the AI strings ("aiex.exItemsSort") or plain texts, filled with the survey's
+// names ({q1}, {q2}, {c1}, {p1}); a suggestion that cannot be filled is dropped. At most 6.
+export function fillAISuggestions(creator: SurveyCreatorModel, list: Array<string>, obj?: any): Array<string> {
+  return (list || []).map(k => typeof k === "string" && k.indexOf("aiex.") === 0 ? getAIString(k) : k)
+    .map(text => fillExample(creator, text, obj)).filter(t => !!t).slice(0, 6);
+}
+// The registry's context narrows what the AI may do (its operations) and adds its instructions to the context.
+export function applyAIContextDefinition(restrictions: AIRestrictions, context: any, model: AIChatModel): AIRestrictions {
+  const def = !!model ? model.contextDefinition : undefined;
+  if (!def) return restrictions;
+  const target = model.getContextTarget();
+  if (typeof def.operations === "function") {
+    const ops = def.operations(target);
+    if (Array.isArray(ops)) restrictions.allowedOperations = restrictions.allowedOperations.filter(op => ops.indexOf(op) > -1);
+  }
+  const extra: Array<string> = (<any>model).allowedOperationsOverride;
+  if (Array.isArray(extra)) restrictions.allowedOperations = restrictions.allowedOperations.filter(op => extra.indexOf(op) > -1);
+  const instructions = getAIContextText(def.instructions, target, aiMaxInstructionsLength);
+  if (!!instructions && !!context) context.instructions = instructions;
+  return restrictions;
+}
+
 // Example requests of UX.md sec. 6, filled with the names of the questions before the target.
 export function buildAIChatExamples(creator: SurveyCreatorModel, obj: Base, propertyName: string, currentValue: string): Array<string> {
   const survey = creator.survey;
@@ -809,7 +852,7 @@ function fillExample(creator: SurveyCreatorModel, text: string, obj?: any): stri
   return text;
 }
 export function buildAIPropertyExamples(creator: SurveyCreatorModel, target: IAIPropertyTarget): Array<string> {
-  const kind = getAIPropertyKind(target.kind);
+  const kind = getAIPropertyKind(target.kind, creator);
   if (!kind) return [];
   return kind.examples(creator, target).map(k => fillExample(creator, getAIString(k), target.obj)).filter(t => !!t).slice(0, 4);
 }

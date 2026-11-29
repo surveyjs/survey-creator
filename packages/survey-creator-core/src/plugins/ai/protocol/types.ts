@@ -118,7 +118,8 @@ export interface AIExpressionContext extends IExpressionContext {
   };
   creatorTab: AICreatorTab | string;
   outline?: AIOutline;
-  budget: { contextTokens: number, used: number };
+  budget: { contextTokens: number, used: number }; // the application's instructions for this context (a registry definition's instructions, max 2000 chars)
+  instructions?: string;
 }
 
 // The survey context (weak context): the whole survey, for the survey-wide assistant of the toolbar.
@@ -129,7 +130,8 @@ export interface AISurveyContext {
   survey: { json?: any, outline?: AIOutline, truncated: boolean, title?: string, pageCount: number, questionCount: number };
   questionTypes: Array<string>;
   locales: { creator: string, survey: string, editing: string, used: Array<string> };
-  budget: { contextTokens: number, used: number };
+  budget: { contextTokens: number, used: number }; // the application's instructions for this context (a registry definition's instructions, max 2000 chars)
+  instructions?: string;
 }
 
 // The property context (strong): one property of one object that is not an expression. currentValue is JSON.
@@ -156,7 +158,8 @@ export interface AIPropertyContext {
   variables?: Array<{ name: string, type: string, title?: string, choices?: Array<any> }>;
   locales: { creator: string, survey: string, editing: string, used: Array<string> };
   outline?: AIOutline;
-  budget: { contextTokens: number, used: number };
+  budget: { contextTokens: number, used: number }; // the application's instructions for this context (a registry definition's instructions, max 2000 chars)
+  instructions?: string;
 }
 
 // The element context (strong, many properties): one question, panel or page with what it contains.
@@ -168,7 +171,8 @@ export interface AIElementContext {
   variables?: Array<{ name: string, type: string, title?: string, choices?: Array<any> }>;
   questionTypes: Array<string>;
   locales: { creator: string, survey: string, editing: string, used: Array<string> };
-  budget: { contextTokens: number, used: number };
+  budget: { contextTokens: number, used: number }; // the application's instructions for this context (a registry definition's instructions, max 2000 chars)
+  instructions?: string;
 }
 
 // A row of the proposal card: one changed part of the value (an item, a column, a locale...). The renderer draws

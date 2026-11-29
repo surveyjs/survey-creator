@@ -34,3 +34,8 @@ export { isInAIElementScope, isElementInsideScope } from "./tools/scope";
 export { addAIPropertyTitleAction, addAIElementAction, openAILogicItem } from "./chat/ai-entry-points";
 export { revealAIProperties, revealAILogicItem, revealAIChanges, highlightAIProperties, flashAINodes, aiFlashCss } from "./chat/ai-reveal";
 export { buildAIPropertyExamples, buildAIElementExamples } from "./chat/ai-chat-model";
+export { AIContextRegistry, getBuiltInAIContexts, getAIContextText, aiCustomContextPriority, aiMaxInstructionsLength } from "./ai-contexts";
+export type { AIEntryPoint, IAIContextTarget, IAIContextDefinition } from "./ai-contexts";
+export { aiDefaultTabs } from "./ai-plugin";
+export { fillAISuggestions, applyAIContextDefinition } from "./chat/ai-chat-model";
+export { openAIContext } from "./chat/ai-entry-points";

@@ -229,7 +229,8 @@ export interface IExpressionAssistantTarget {
 }
 // Answers the AI button of expression editors instead of the released dialog (set by a plugin)
 export interface IExpressionAssistantProvider {
-  isAvailable(): boolean;
+  // without a target: whether the provider is on at all; with one: whether it answers that property
+  isAvailable(target?: { obj: Base, propertyName: string }): boolean;
   open(target: IExpressionAssistantTarget): void;
 }
 // A panel a plugin docks next to the side bar (creator.layoutPanels)

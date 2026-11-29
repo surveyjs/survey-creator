@@ -5,6 +5,7 @@ import {
 import { SurveyCreatorModel, getExpressionLintOptions, SurveyLogicItem, SurveyLogicType, SurveyLogicTypes } from "survey-creator-core";
 import { AIPreviewRow, AIPropertyKind, AISampleResult, AIValidationFinding } from "../protocol/types";
 import { getAllQuestionsDeep } from "../tools/addressing";
+import { getAIPlugin } from "../ai-plugin-host";
 import { parseExpressionError, validateExpressionWrite } from "../tools/validation";
 
 // PROTO: the property kinds of the "property" context. A kind knows its value shape (JSON), the facts the model
@@ -684,8 +685,34 @@ const logicItemKind: IAIPropertyKindHandler = {
 
 export const aiPropertyKinds: Array<IAIPropertyKindHandler> = [validatorsKind, maskKind, columnsKind, valueKind, itemValuesKind, textKind, logicItemKind];
 
-export function getAIPropertyKind(kind: AIPropertyKind): IAIPropertyKindHandler {
-  return aiPropertyKinds.filter(k => k.kind === kind)[0];
+// The handler of a kind: the plugin's registered property context of that kind (a developer may replace members
+// or add a kind of their own), else the built-in handler.
+export function getAIPropertyKind(kind: AIPropertyKind | string, creator?: SurveyCreatorModel): IAIPropertyKindHandler {
+  const builtIn = aiPropertyKinds.filter(k => k.kind === kind)[0];
+  const plugin: any = getAIPlugin(creator);
+  const def: any = !!plugin && !!plugin.contexts ? plugin.contexts.findByPropertyKind(kind) : undefined;
+  if (!def) return builtIn;
+  return {
+    kind: <any>kind,
+    fits: () => true,
+    getValue: def.getValue || (!!builtIn ? builtIn.getValue : genericGetValue),
+    getKindInfo: def.getKindInfo || (!!builtIn ? builtIn.getKindInfo : undefined),
+    check: def.check || (!!builtIn ? builtIn.check : genericCheck),
+    write: def.write || (!!builtIn ? builtIn.write : genericWrite),
+    examples: !!builtIn ? builtIn.examples : () => [],
+    needsVariables: def.needsVariables !== undefined ? def.needsVariables : !!builtIn && builtIn.needsVariables,
+  };
+}
+// a custom kind without its own value handling: the property's JSON value as is
+function genericGetValue(creator: SurveyCreatorModel, target: IAIPropertyTarget): any {
+  const v = (<any>target.obj)[target.propertyName];
+  return !!v && typeof v.toJSON === "function" ? v.toJSON() : Helpers.getUnbindValue(v);
+}
+function genericCheck(creator: SurveyCreatorModel, target: IAIPropertyTarget, value: any): IAIKindCheck {
+  return { ok: true, findings: [], rows: [{ label: target.propertyName, before: short(genericGetValue(creator, target)), after: short(value), status: "changed" }], value: value };
+}
+function genericWrite(creator: SurveyCreatorModel, target: IAIPropertyTarget, value: any): void {
+  (<any>target.obj)[target.propertyName] = value;
 }
 // The kind of a property shown in the property grid; conditions and expressions are the expression context's.
 export function findAIPropertyKind(obj: Base, propertyName: string): IAIPropertyKindHandler {
@@ -695,6 +722,6 @@ export function findAIPropertyKind(obj: Base, propertyName: string): IAIProperty
   return aiPropertyKinds.filter(k => k.fits(obj, prop))[0];
 }
 export function getAIPropertyValueKey(creator: SurveyCreatorModel, target: IAIPropertyTarget): string {
-  const k = getAIPropertyKind(target.kind);
+  const k = getAIPropertyKind(target.kind, creator);
   return JSON.stringify(!!k ? k.getValue(creator, target) : null);
 }

@@ -79,9 +79,9 @@ export function isExpressionAssistantEventAvailable(creator: SurveyCreatorModel)
   return !!creator && !!creator.onAIExpressionRequest && !creator.onAIExpressionRequest.isEmpty;
 }
 // A feature that answers the AI button instead of the dialog (creator.expressionAssistantProvider, set by a plugin)
-export function isExpressionAssistantProviderAvailable(creator: SurveyCreatorModel): boolean {
+export function isExpressionAssistantProviderAvailable(creator: SurveyCreatorModel, obj?: Base, propertyName?: string): boolean {
   const provider = !!creator ? creator.expressionAssistantProvider : undefined;
-  return !!provider && provider.isAvailable();
+  return !!provider && provider.isAvailable(!!obj && !!propertyName ? { obj: obj, propertyName: propertyName } : undefined);
 }
 
 const iconName = "icon-ai-24x24";
@@ -521,6 +521,9 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
   if (!!aiFeature && !isExpressionAssistantEventAvailable(creator)) return undefined;
   const propertyName = (<any>question).property?.name;
   if (!propertyName) return undefined;
+  // a provider that does not answer this property leaves it to the dialog (or to no button)
+  const byProvider = !aiFeature && isExpressionAssistantProviderAvailable(creator, obj, propertyName);
+  if (!byProvider && !isExpressionAssistantEventAvailable(creator)) return undefined;
   return {
     id: "property-grid-expression-assistant",
     iconName: iconName,
@@ -532,7 +535,7 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
     action: () => {
       // a provider (a plugin) answers instead of the dialog; a target with its own AI part (a Filter Control
       // preset) keeps the shipped dialog
-      if (isExpressionAssistantProviderAvailable(creator) && !aiFeature) {
+      if (byProvider) {
         creator.expressionAssistantProvider.open({
           obj: obj,
           propertyName: propertyName,
