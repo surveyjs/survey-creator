@@ -114,16 +114,29 @@ export class AIChatPanelModel extends Base {
   // the plugin's onChatOpening may adjust the examples and the placeholder, or keep the chat from opening
   private setChat(chat: AIChatModel): boolean {
     const creator = this.creator;
-    const target = chat.isSurveyContext ? { element: creator.survey, propertyName: undefined } :
-      { element: chat.target.obj, propertyName: chat.target.propertyName };
-    const opening = { contextType: chat.contextType, propertyKind: chat.isPropertyContext ? chat.target.kind : undefined, target: target, examples: chat.examples.slice(), placeholder: chat.placeholder, allow: true };
+    // the plugin's onChatOpening: change the suggestions and the placeholder, narrow the operations, or keep the
+    // conversation from starting (allow = false)
+    const ctxTarget: any = chat.getContextTarget() || {};
+    const target = Object.assign({}, ctxTarget, chat.isSurveyContext ? { element: creator.survey, propertyName: undefined } :
+      { element: chat.target.obj, propertyName: chat.target.propertyName });
+    const def = chat.contextDefinition;
+    const allOps: Array<string> = ["setProperty", "addElement", "removeElement", "moveElement", "select"];
+    const initialOps: Array<string> = !!def && typeof def.operations === "function" ? (def.operations(chat.getContextTarget()) || []).slice() : allOps;
+    const suggestions = chat.examples.slice();
+    const opening: any = {
+      context: def, contextType: chat.contextType, propertyKind: chat.isPropertyContext ? chat.target.kind : undefined, target: target,
+      suggestions: suggestions, examples: suggestions, operations: initialOps.slice(), placeholder: chat.placeholder, allow: true
+    };
     if (fireAIPluginEvent(creator, "onChatOpening", opening)) {
       if (!opening.allow) {
         chat.dispose();
         return false;
       }
-      chat.examples = (opening.examples || []).slice(0, 6);
+      const list = opening.suggestions !== suggestions ? opening.suggestions : opening.examples;
+      chat.examples = (list || []).slice(0, 6);
       chat.placeholder = opening.placeholder || chat.placeholder;
+      // narrow only: an operation the context does not allow stays out
+      if (Array.isArray(opening.operations)) (<any>chat).allowedOperationsOverride = initialOps.filter(op => opening.operations.indexOf(op) > -1);
     }
     const old = this.chat;
     if (!!old && old !== chat && !old.isDisposed) old.dispose();

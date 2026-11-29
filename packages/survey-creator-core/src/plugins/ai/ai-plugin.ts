@@ -25,6 +25,31 @@ export interface ICreatorAIPluginOptions {
   properties?: { [className: string]: Array<string> } | ((obj: Base, propertyName: string) => boolean);
 }
 
+export interface IAIContextButtonShowingEvent {
+  context: IAIContextDefinition;
+  contextType: string;
+  propertyKind: string;
+  entryPoint: AIEntryPoint;
+  tab: string;
+  element: Base;
+  propertyName: string;
+  visible: boolean;
+}
+export interface IAIChatOpeningEvent {
+  context: IAIContextDefinition;
+  contextType: string;
+  propertyKind: string;
+  // the entry point's target, with element and propertyName (the survey for the toolbar's conversation)
+  target: IAIContextTarget;
+  // the suggestions of the empty chat (max 6); examples is the same list (the PROTO 2 name)
+  suggestions: Array<string>;
+  examples: Array<string>;
+  // the operations the AI may run in this conversation; a handler may only remove some
+  operations: Array<string>;
+  placeholder: string;
+  allow: boolean;
+}
+
 export const aiDefaultTabs = ["designer", "logic", "translation", "preview"];
 // the entry points that belong to an element (the elements / properties options filter them)
 const elementEntryPoints: Array<AIEntryPoint> = ["element", "propertyTitle", "linkEditor"];
@@ -52,8 +77,14 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
   public onRequestSending: EventBase<CreatorAIPlugin, any> = new EventBase<CreatorAIPlugin, any>();
   // narrows what the AI may do: { restrictions, context, element, propertyName }; widening is ignored
   public onRequestRestrictions: EventBase<CreatorAIPlugin, any> = new EventBase<CreatorAIPlugin, any>();
-  // a conversation starts: { contextType, propertyKind, target, examples, placeholder, allow }
-  public onChatOpening: EventBase<CreatorAIPlugin, any> = new EventBase<CreatorAIPlugin, any>();
+  // a conversation starts: { context, contextType, propertyKind, target, suggestions, operations, placeholder, allow };
+  // operations can only narrow, allow = false keeps the conversation from starting
+  public onChatOpening: EventBase<CreatorAIPlugin, IAIChatOpeningEvent> = new EventBase<CreatorAIPlugin, IAIChatOpeningEvent>();
+  // the last word on every AI button, each time an entry point builds or re-evaluates it (cheap: no suggestions here).
+  // visible = false hides it; visible = true shows one the options hid, if a context definition fits the target.
+  // (adding or removing a handler re-evaluates the buttons)
+  public onContextButtonShowing: EventBase<CreatorAIPlugin, IAIContextButtonShowingEvent> =
+    this.addEvent<CreatorAIPlugin, IAIContextButtonShowingEvent>(() => this.refresh());
   private pluginOptions: ICreatorAIPluginOptions = {};
   private unsubscribers: Array<() => void> = [];
   private isPluginDisposed = false;
@@ -133,7 +164,14 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     if (this.isPluginDisposed || !target || this.enabled === false || !this.serviceUrl) return false;
     const def = this.findContext(target);
     if (!def) return false;
-    return this.passesOptions(target, def);
+    const visible = this.passesOptions(target, def);
+    if (this.onContextButtonShowing.isEmpty) return visible;
+    const options: IAIContextButtonShowingEvent = {
+      context: def, contextType: def.contextType, propertyKind: def.propertyKind, entryPoint: target.entryPoint, tab: target.tab,
+      element: target.element, propertyName: target.propertyName, visible: visible
+    };
+    this.onContextButtonShowing.fire(this, options);
+    return !!options.visible;
   }
   private passesOptions(target: IAIContextTarget, def: IAIContextDefinition): boolean {
     const opt = this.pluginOptions;
@@ -203,6 +241,7 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     this.onRequestSending.clear();
     this.onRequestRestrictions.clear();
     this.onChatOpening.clear();
+    this.onContextButtonShowing.clear();
     super.dispose();
   }
 }

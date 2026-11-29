@@ -37,5 +37,6 @@ export { buildAIPropertyExamples, buildAIElementExamples } from "./chat/ai-chat-
 export { AIContextRegistry, getBuiltInAIContexts, getAIContextText, aiCustomContextPriority, aiMaxInstructionsLength } from "./ai-contexts";
 export type { AIEntryPoint, IAIContextTarget, IAIContextDefinition } from "./ai-contexts";
 export { aiDefaultTabs } from "./ai-plugin";
+export type { IAIContextButtonShowingEvent, IAIChatOpeningEvent } from "./ai-plugin";
 export { fillAISuggestions, applyAIContextDefinition } from "./chat/ai-chat-model";
 export { openAIContext } from "./chat/ai-entry-points";
