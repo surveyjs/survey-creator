@@ -807,8 +807,8 @@ export function fillAISuggestions(creator: SurveyCreatorModel, list: Array<strin
 export function applyAIContextDefinition(restrictions: AIRestrictions, context: any, model: AIChatModel): AIRestrictions {
   if (!model) return restrictions;
   // onChatOpening's narrowing applies with or without a definition
-  const extra: Array<string> = (<any>model).allowedOperationsOverride;
-  if (Array.isArray(extra)) restrictions.allowedOperations = restrictions.allowedOperations.filter(op => extra.indexOf(op) > -1);
+  const removed: Array<string> = (<any>model).removedOperations;
+  if (Array.isArray(removed)) restrictions.allowedOperations = restrictions.allowedOperations.filter(op => removed.indexOf(op) < 0);
   const def = model.contextDefinition;
   if (!def) return restrictions;
   const target = model.getContextTarget();

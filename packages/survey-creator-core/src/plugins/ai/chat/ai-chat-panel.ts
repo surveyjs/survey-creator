@@ -131,7 +131,15 @@ export class AIChatPanelModel extends Base {
       { element: chat.target.obj, propertyName: chat.target.propertyName });
     const def = chat.contextDefinition;
     const allOps: Array<string> = ["setProperty", "addElement", "removeElement", "moveElement", "select"];
-    const initialOps: Array<string> = !!def && typeof def.operations === "function" ? (def.operations(chat.getContextTarget()) || []).slice() : allOps;
+    // every operation the conversation may run on any tab (the survey assistant stays open across tabs)
+    let initialOps: Array<string> = allOps;
+    if (!!def && typeof def.operations === "function") {
+      const base = chat.getContextTarget();
+      initialOps = allOps.filter(op => ["designer", "logic", "translation", "preview"].some(tab => {
+        const ops = def.operations(Object.assign({}, base, { tab: tab }));
+        return Array.isArray(ops) && ops.indexOf(<any>op) > -1;
+      }));
+    }
     const suggestions = chat.examples.slice();
     const opening: any = {
       context: def, contextType: chat.contextType, propertyKind: chat.isPropertyContext ? chat.target.kind : undefined, target: target,
@@ -145,8 +153,9 @@ export class AIChatPanelModel extends Base {
       const list = opening.suggestions !== suggestions ? opening.suggestions : opening.examples;
       chat.examples = (list || []).slice(0, 6);
       chat.placeholder = opening.placeholder || chat.placeholder;
-      // narrow only: an operation the context does not allow stays out
-      if (Array.isArray(opening.operations)) (<any>chat).allowedOperationsOverride = initialOps.filter(op => opening.operations.indexOf(op) > -1);
+      // narrow only: the operations the handler removed stay out for the whole conversation (a survey chat changes
+      // tab: the tab's own operations come from the definition at each request)
+      if (Array.isArray(opening.operations)) (<any>chat).removedOperations = initialOps.filter(op => opening.operations.indexOf(op) < 0);
     }
     const old = this.chat;
     if (!!old && old !== chat && !old.isDisposed) old.dispose();

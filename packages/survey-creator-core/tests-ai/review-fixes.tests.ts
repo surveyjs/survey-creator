@@ -133,4 +133,16 @@ describe("AI plugin review fixes (P7 M7)", () => {
     expect(creator.getPlugin("logic")).toBe(logic);
     expect((<any>logic).isDisposed === true).toBe(false);
   });
+  test("P8 review #1: onChatOpening narrowing follows a survey chat across tabs (removed operations stay removed)", async () => {
+    const { creator, ai, requests } = create();
+    ai.onChatOpening.add((_, o) => { if (o.contextType === "survey") o.operations = o.operations.filter(op => op !== "removeElement"); });
+    creator.makeNewViewActive("logic");
+    const chat = ai.panel.open();
+    creator.makeNewViewActive("designer");
+    chat.send("x");
+    await flush();
+    const ops = userOf(requests[0]).restrictions.allowedOperations;
+    expect(ops).toContain("addElement");
+    expect(ops).not.toContain("removeElement");
+  });
 });
