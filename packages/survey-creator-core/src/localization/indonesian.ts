@@ -154,8 +154,8 @@ export var indonesianStrings = {
     redo: "Ulangi",
     // [Auto-translated] "Expand"
     expandTooltip: "Memperluas",
-    // [Auto-translated] "Collapse"
-    collapseTooltip: "Roboh",
+    // "Collapse"
+    collapseTooltip: "Ciutkan",
     // "Expand All"
     expandAllTooltip: "Perluas Semua",
     // "Collapse All"
@@ -318,8 +318,8 @@ export var indonesianStrings = {
     choicesLoadedFromWebLinkText: "Buka pengaturan",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Pratinjau opsi pilihan yang dimuat",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Tidak ada himpunan ekspresi",
+    // "No expression set"
+    expressionBannerPlaceholder: "Belum ada ekspresi",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit ekspresi",
     // [Auto-translated] "HTML content will be here."
@@ -373,7 +373,7 @@ export var indonesianStrings = {
     // [Auto-translated] "Upload logo"
     chooseLogoAriaLabel: "Unggah logo",
     // [Auto-translated] "Item "
-    choices_Item: "Benda ",
+    choices_Item: "Item",
     // [Auto-translated] "Select a file"
     selectFile: "Pilih file",
     // [Auto-translated] "Remove the file"
@@ -423,8 +423,8 @@ export var indonesianStrings = {
       column_resetValueName: "Mereset nilai kolom",
       // [Auto-translated] "Set column value"
       column_setValueName: "Mengatur nilai kolom",
-      // [Auto-translated] "Complete survey"
-      trigger_completeName: "Survei lengkap",
+      // "Complete survey"
+      trigger_completeName: "Selesaikan survei",
       // [Auto-translated] "Set answer"
       trigger_setvalueName: "Tetapkan jawaban",
       // [Auto-translated] "Copy answer"
@@ -495,8 +495,8 @@ export var indonesianStrings = {
       trigger_completeText: "Survei menjadi selesai",
       // [Auto-translated] "set into question: {0} value {1}"
       trigger_setvalueText: "Pertanyaan: {0} nilai {1}", // {0} question name, {1} setValue
-      // [Auto-translated] "clear question value: {0}"
-      trigger_setvalueEmptyText: "Nilai Pertanyaan yang Jelas: {0}", // {0} question name
+      // "clear question value: {0}"
+      trigger_setvalueEmptyText: "hapus nilai pertanyaan: {0}", // {0} question name
       // [Auto-translated] "copy into question: {0} value from question {1}"
       trigger_copyvalueText: "Salin ke pertanyaan: {0} nilai dari pertanyaan {1}", // {0} and {1} question names
       // [Auto-translated] "survey skip to the question {0}"
@@ -606,8 +606,8 @@ export var indonesianStrings = {
     readsAs: "Dibaca sebagai",
     // [Auto-translated] "The assistant's explanation"
     explanation: "Penjelasan dari asisten",
-    // [Auto-translated] "Check results"
-    findings: "Periksa hasil",
+    // "Check results"
+    findings: "Hasil pemeriksaan",
     // [Auto-translated] "Error"
     severityError: "Kesalahan",
     // [Auto-translated] "Warning"
@@ -658,8 +658,8 @@ export var indonesianStrings = {
       page: "Memindahkan panel ke halaman",
       // [Auto-translated] "Display the panel on a new line"
       startWithNewLine: "Menampilkan panel pada baris baru",
-      // [Auto-translated] "Panel collapse state"
-      state: "Status penciwunan panel",
+      // "Panel collapse state"
+      state: "Status ciutkan panel",
       // [Auto-translated] "Inline panel width"
       width: "Lebar panel sebaris",
       // [Auto-translated] "Minimum panel width"
@@ -692,8 +692,8 @@ export var indonesianStrings = {
       page: "Memindahkan panel ke halaman",
       // [Auto-translated] "Display the panel on a new line"
       startWithNewLine: "Menampilkan panel pada baris baru",
-      // [Auto-translated] "Panel collapse state"
-      state: "Status keruntuhan panel",
+      // "Panel collapse state"
+      state: "Status ciutkan panel",
       // [Auto-translated] "Inline panel width"
       width: "Lebar panel sejajar",
       // [Auto-translated] "Minimum panel width"
@@ -706,8 +706,8 @@ export var indonesianStrings = {
       templateDescription: "Pola deskripsi entri",
       // [Auto-translated] "Entry title pattern"
       templateTitle: "Pola judul entri",
-      // [Auto-translated] "Entry title placeholder"
-      templateTitlePlaceholder: "Penanda penanda judul entri",
+      // "Entry title placeholder"
+      templateTitlePlaceholder: "Placeholder judul entri",
       // [Auto-translated] "Empty panel text"
       noEntriesText: "Teks panel kosong",
       // [Auto-translated] "Tab title pattern"
@@ -822,42 +822,60 @@ export var indonesianStrings = {
       expression: "Ekspresi"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Sumber data",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Tampilkan chip filter",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Tampilkan tombol Filter",
-      // [Auto-translated] "Show search"
-      showSearch: "Tampilkan pencarian",
-      // [Auto-translated] "Search in"
-      searchFields: "Cari di",
-      // [Auto-translated] "Presets"
-      items: "Preset",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Pertanyaan untuk disaring",
+      // [Auto-translated] "Fields"
+      fields: "Bidang",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Tampilkan filter cepat",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Tampilkan bilah pencarian",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Bidang yang akan dicari",
+      // "Search placeholder text"
+      searchPlaceholder: "Teks placeholder pencarian",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Tampilkan tombol Semua Filter",
+      // [Auto-translated] "Filter presets"
+      presets: "Preset filter",
       // [Auto-translated] "Default preset"
-      defaultItem: "Prasetel default",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Izinkan beberapa preset",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Izinkan responden menambahkan preset"
+      defaultPreset: "Prasetel default",
+      // [Auto-translated] "Show presets"
+      showPresets: "Tampilkan preset",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Izinkan pengguna mengedit preset",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Izinkan pengguna menambahkan preset",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Izinkan pengguna menghapus preset"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Nama preset",
       // [Auto-translated] "Preset title"
       title: "Judul preset",
       // [Auto-translated] "Filter expression"
       expression: "Ekspresi filter",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Izinkan pengeditan",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Izinkan penghapusan"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Izinkan pengguna mengedit preset ini",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Izinkan pengguna menghapus preset ini"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Nama bidang",
+      // "Field title"
+      title: "Judul bidang",
+      // [Auto-translated] "Available operators"
+      operators: "Operator yang tersedia",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Tampilkan di filter cepat"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
       field: "Urutkan berdasarkan",
-      // [Auto-translated] "Order"
-      direction: "Pesanan"
+      // "Order"
+      direction: "Urutan"
     },
     urlconditionitem: {
       // [Auto-translated] "Expression"
@@ -914,9 +932,7 @@ export var indonesianStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Setiap opsi dalam kolom terpisah",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Izinkan pengurutan berdasarkan kolom ini",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Izinkan penyaringan berdasarkan kolom ini"
+      allowSort: "Izinkan pengurutan berdasarkan kolom ini"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -967,8 +983,8 @@ export var indonesianStrings = {
       decimalSeparator: "Pemisah desimal",
       // [Auto-translated] "Value precision"
       precision: "Presisi nilai",
-      // [Auto-translated] "Show trailing zeros"
-      showTrailingZeros: "Tampilkan nol terlambat",
+      // "Show trailing zeros"
+      showTrailingZeros: "Tampilkan nol di belakang",
       // [Auto-translated] "Minimum value"
       min: "Nilai minimum",
       // [Auto-translated] "Maximum value"
@@ -1000,12 +1016,12 @@ export var indonesianStrings = {
     cellErrorLocation: "Perataan pesan kesalahan sel",
     // [Auto-translated] "Enabled"
     enabled: "Diaktifkan",
-    // [Auto-translated] "Disabled"
-    disabled: "Cacat",
+    // "Disabled"
+    disabled: "Dinonaktifkan",
     // [Auto-translated] "Inherit"
     inherit: "Mewarisi",
-    // [Auto-translated] "Clear"
-    clear: "Jelas",
+    // "Clear"
+    clear: "Hapus",
     // [Auto-translated] "Set"
     set: "Mengeset",
     // [Auto-translated] "Change"
@@ -1028,8 +1044,8 @@ export var indonesianStrings = {
     dragItem: "Seret item",
     // [Auto-translated] "Expand nested choices"
     expandNestedChoices: "Perluas pilihan bersarang",
-    // [Auto-translated] "Collapse nested choices"
-    collapseNestedChoices: "Menggabungkan pilihan bersarang",
+    // "Collapse nested choices"
+    collapseNestedChoices: "Ciutkan pilihan bersarang",
     // [Auto-translated] "Expand nested choices of {0}"
     expandNestedChoicesAriaLabel: "Perluas pilihan bersarang {0}",
     // [Auto-translated] "Collapse nested choices of {0}"
@@ -1109,7 +1125,9 @@ export var indonesianStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Tidak ada tingkat pengurutan",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Tidak ada preset",
+    "listIsEmpty@filterPresets": "Tidak ada preset",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Tidak ada bidang",
     // [Auto-translated] "Add choice"
     "addNew@choices": "Tambahkan pilihan",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1155,9 @@ export var indonesianStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Tambahkan tingkat pengurutan",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Tambahkan preset",
+    "addNew@filterPresets": "Tambahkan preset",
+    // "Add field"
+    "addNew@filterFields": "Tambah bidang",
     // "Value"
     value: "Nilai",
     // "Text"
@@ -1174,8 +1194,8 @@ export var indonesianStrings = {
     surveyDescriptionPlaceholder: "Deskripsi",
     // [Auto-translated] "Description"
     pageDescriptionPlaceholder: "Deskripsi",
-    // [Auto-translated] "Wrap choices"
-    textWrapEnabled: "Pilihan bungkus",
+    // "Wrap choices"
+    textWrapEnabled: "Bungkus teks pilihan",
     // "Enable the \"Other\" option"
     showOtherItem: "Memiliki item lain",
     // "Rename the \"Other\" option"
@@ -1218,8 +1238,8 @@ export var indonesianStrings = {
     isRequired: "Wajib?",
     // [Auto-translated] "Require a positive answer"
     requireTrue: "Membutuhkan jawaban positif",
-    // [Auto-translated] "Mark as required"
-    markRequired: "Tandai sesuai kebutuhan",
+    // "Mark as required"
+    markRequired: "Tandai sebagai wajib",
     // [Auto-translated] "Remove the required mark"
     removeRequiredMark: "Hapus tanda yang diperlukan",
     // [Auto-translated] "Require an answer in each row"
@@ -1252,10 +1272,6 @@ export var indonesianStrings = {
     pageSize: "Baris per halaman",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Izinkan pengguna mengurutkan baris",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Izinkan penyaringan berdasarkan pertanyaan ini",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Operator filter",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Tingkat pengurutan maksimum",
     // [Auto-translated] "Default sort order"
@@ -1296,8 +1312,8 @@ export var indonesianStrings = {
     and: "dan",
     // [Auto-translated] "or"
     or: "atau",
-    // [Auto-translated] "Remove"
-    remove: "Buka",
+    // "Remove"
+    remove: "Hapus",
     // [Auto-translated] "Add Condition"
     addCondition: "Tambahkan Kondisi",
     // [Auto-translated] "Select a question to start configuring conditions."
@@ -1408,8 +1424,8 @@ export var indonesianStrings = {
     isSinglePage: "Tampilkan seluruh elemen pada halaman",
     // "HTML markup"
     html: "Html",
-    // [Auto-translated] "Answer"
-    setValue: "Menjawab",
+    // "Answer"
+    setValue: "Jawaban",
     // [Auto-translated] "Storage format"
     dataFormat: "Format penyimpanan",
     // [Auto-translated] "Enable row addition"
@@ -1447,8 +1463,8 @@ export var indonesianStrings = {
     surveyvalidator: {
       // [Auto-translated] "Notification message for invalid input"
       text: "Pesan pemberitahuan untuk input yang tidak valid",
-      // [Auto-translated] "Valid when"
-      expression: "Berlaku saat",
+      // "Valid when"
+      expression: "Valid jika",
       // [Auto-translated] "Notification type"
       notificationType: "Jenis notifikasi",
       // [Auto-translated] "Maximum length (in characters)"
@@ -1583,8 +1599,8 @@ export var indonesianStrings = {
       showLabels: "Tampilkan label skala",
       // [Auto-translated] "Show tooltips"
       tooltipVisibility: "Tampilkan tooltip",
-      // [Auto-translated] "Allow thumb crossing"
-      allowSwap: "Izinkan menyilangkan ibu jari",
+      // "Allow thumb crossing"
+      allowSwap: "Izinkan pegangan saling melewati",
       // [Auto-translated] "Number of auto-generated labels"
       labelCount: "Jumlah label yang dibuat secara otomatis",
       // [Auto-translated] "Min value expression"
@@ -1619,16 +1635,16 @@ export var indonesianStrings = {
       shape: "Bentuk",
       // [Auto-translated] "Idle fill color"
       idleFillColor: "Warna isian idle",
-      // [Auto-translated] "Idle stroke color"
-      idleStrokeColor: "Warna goresan menganggur",
-      // [Auto-translated] "Idle stroke width"
-      idleStrokeWidth: "Lebar goresan menganggur",
-      // [Auto-translated] "Hover fill color"
-      hoverFillColor: "Warna isian kursor",
-      // [Auto-translated] "Hover stroke color"
-      hoverStrokeColor: "Warna goresan kursor",
-      // [Auto-translated] "Hover stroke width"
-      hoverStrokeWidth: "Lebar goresan kursor",
+      // "Idle stroke color"
+      idleStrokeColor: "Warna goresan idle",
+      // "Idle stroke width"
+      idleStrokeWidth: "Lebar goresan idle",
+      // "Hover fill color"
+      hoverFillColor: "Warna isian saat hover",
+      // "Hover stroke color"
+      hoverStrokeColor: "Warna goresan saat hover",
+      // "Hover stroke width"
+      hoverStrokeWidth: "Lebar goresan saat hover",
       // [Auto-translated] "Selected fill color"
       selectedFillColor: "Warna isian yang dipilih",
       // [Auto-translated] "Selected stroke color"
@@ -1649,16 +1665,16 @@ export var indonesianStrings = {
       coords: "Koordinat",
       // [Auto-translated] "Idle fill color"
       idleFillColor: "Warna isian idle",
-      // [Auto-translated] "Idle stroke color"
-      idleStrokeColor: "Warna goresan menganggur",
-      // [Auto-translated] "Idle stroke width"
-      idleStrokeWidth: "Lebar goresan menganggur",
-      // [Auto-translated] "Hover fill color"
-      hoverFillColor: "Warna isian kursor",
-      // [Auto-translated] "Hover stroke color"
-      hoverStrokeColor: "Warna goresan kursor",
-      // [Auto-translated] "Hover stroke width"
-      hoverStrokeWidth: "Lebar goresan kursor",
+      // "Idle stroke color"
+      idleStrokeColor: "Warna goresan idle",
+      // "Idle stroke width"
+      idleStrokeWidth: "Lebar goresan idle",
+      // "Hover fill color"
+      hoverFillColor: "Warna isian saat hover",
+      // "Hover stroke color"
+      hoverStrokeColor: "Warna goresan saat hover",
+      // "Hover stroke width"
+      hoverStrokeWidth: "Lebar goresan saat hover",
       // [Auto-translated] "Selected fill color"
       selectedFillColor: "Warna isian yang dipilih",
       // [Auto-translated] "Selected stroke color"
@@ -1814,8 +1830,8 @@ export var indonesianStrings = {
       sliderSettings: "Pengaturan Penggeser",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Pengaturan Filter",
-      // [Auto-translated] "Presets"
-      presets: "Preset",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Preset Filter",
       // "Choices from a Web Service"
       choicesByUrl: "Pilih dari Web",
       // [Auto-translated] "Numbering"
@@ -1876,8 +1892,8 @@ export var indonesianStrings = {
       accentColors: "Warna aksen",
       // [Auto-translated] "Surface background"
       surfaceBackground: "Latar belakang permukaan",
-      // [Auto-translated] "Scaling"
-      scaling: "Scaling",
+      // "Scaling"
+      scaling: "Penskalaan",
       // [Auto-translated] "Others"
       others: "Lain"
     },
@@ -1992,8 +2008,8 @@ export var indonesianStrings = {
       "--sjs2-color-component-input-default-line": "Warna"
     },
     "header@header": {
-      // [Auto-translated] "View"
-      headerView: "Melihat",
+      // "View"
+      headerView: "Tampilan",
       // [Auto-translated] "Logo alignment"
       logoPosition: "Perataan logo",
       // [Auto-translated] "Survey title font"
@@ -2012,8 +2028,8 @@ export var indonesianStrings = {
       backgroundColorSwitch: "Warna latar belakang",
       // [Auto-translated] "Background image"
       backgroundImage: "Gambar latar belakang",
-      // [Auto-translated] "Opacity"
-      backgroundImageOpacity: "Opacity",
+      // "Opacity"
+      backgroundImageOpacity: "Opasitas",
       // [Auto-translated] "Overlap"
       overlapEnabled: "Tumpang tindih",
       // [Auto-translated] "Logo alignment"
@@ -2028,8 +2044,8 @@ export var indonesianStrings = {
   pv: {
     // [Auto-translated] "true"
     "true": "benar",
-    // [Auto-translated] "false"
-    "false": "palsu",
+    // "false"
+    "false": "salah",
     // [Auto-translated] "Local file"
     file: "File lokal",
     // [Auto-translated] "Camera"
@@ -2088,8 +2104,8 @@ export var indonesianStrings = {
     left: "kiri",
     // [Auto-translated] "Right"
     right: "Kanan",
-    // [Auto-translated] "Center"
-    center: "Pusat",
+    // "Center"
+    center: "Tengah",
     // [Auto-translated] "Left and right"
     leftRight: "Kiri dan kanan",
     // [Auto-translated] "Middle"
@@ -2110,8 +2126,8 @@ export var indonesianStrings = {
     number: "angka",
     // [Auto-translated] "password"
     password: "kata sandi",
-    // [Auto-translated] "range"
-    range: "lingkup",
+    // "range"
+    range: "rentang",
     // [Auto-translated] "tel"
     tel: "Tel",
     // [Auto-translated] "text"
@@ -2130,8 +2146,8 @@ export var indonesianStrings = {
     cover: "Menutupi",
     // [Auto-translated] "Fill"
     fill: "Isi",
-    // [Auto-translated] "Next"
-    next: "Depan",
+    // "Next"
+    next: "Berikutnya",
     // [Auto-translated] "Last"
     last: "Terakhir",
     // "Upon survey completion"
@@ -2171,8 +2187,8 @@ export var indonesianStrings = {
       number: "Angka",
       // [Auto-translated] "Password"
       password: "Kata sandi",
-      // [Auto-translated] "Range"
-      range: "Lingkup",
+      // "Range"
+      range: "Rentang",
       // [Auto-translated] "Phone Number"
       tel: "Nomor Telepon",
       // [Auto-translated] "Text"
@@ -2187,8 +2203,8 @@ export var indonesianStrings = {
     sliderType: {
       // [Auto-translated] "Single-Value"
       single: "Nilai Tunggal",
-      // [Auto-translated] "Range"
-      range: "Lingkup"
+      // "Range"
+      range: "Rentang"
     },
     tooltipVisibility: {
       // [Auto-translated] "Auto"
@@ -2229,20 +2245,20 @@ export var indonesianStrings = {
     autocomplete: {
       // [Auto-translated] "Full Name"
       name: "Nama lengkap",
-      // [Auto-translated] "Prefix"
-      "honorific-prefix": "Awalan",
+      // "Prefix"
+      "honorific-prefix": "Gelar Depan",
       // [Auto-translated] "First Name"
       "given-name": "Nama depan",
       // [Auto-translated] "Middle Name"
       "additional-name": "Nama tengah",
       // [Auto-translated] "Last Name"
       "family-name": "Nama Belakang",
-      // [Auto-translated] "Suffix"
-      "honorific-suffix": "Akhiran",
-      // [Auto-translated] "Nickname"
-      nickname: "Nickname",
-      // [Auto-translated] "Job Title"
-      "organization-title": "Judul Pekerjaan",
+      // "Suffix"
+      "honorific-suffix": "Gelar Belakang",
+      // "Nickname"
+      nickname: "Nama Panggilan",
+      // "Job Title"
+      "organization-title": "Jabatan",
       // [Auto-translated] "User Name"
       username: "Nama pengguna",
       // [Auto-translated] "New Password"
@@ -2299,14 +2315,14 @@ export var indonesianStrings = {
       "transaction-amount": "Jumlah Transaksi",
       // [Auto-translated] "Preferred Language"
       language: "Bahasa Pilihan",
-      // [Auto-translated] "Birthday"
-      bday: "Ulang tahun",
-      // [Auto-translated] "Birthday Day"
-      "bday-day": "Hari Ulang Tahun",
-      // [Auto-translated] "Birthday Month"
-      "bday-month": "Bulan Ulang Tahun",
-      // [Auto-translated] "Birthday Year"
-      "bday-year": "Tahun Ulang Tahun",
+      // "Birthday"
+      bday: "Tanggal Lahir",
+      // "Birthday Day"
+      "bday-day": "Tanggal Lahir (Hari)",
+      // "Birthday Month"
+      "bday-month": "Bulan Lahir",
+      // "Birthday Year"
+      "bday-year": "Tahun Lahir",
       // [Auto-translated] "Gender"
       sex: "Jenis kelamin",
       // [Auto-translated] "Website URL"
@@ -2378,12 +2394,12 @@ export var indonesianStrings = {
     allQuestions: "Tampilkan semua pertanyaan",
     // [Auto-translated] "Show answered questions only"
     answeredQuestions: "Tampilkan pertanyaan yang dijawab saja",
-    // [Auto-translated] "Completed pages"
-    pages: "Halaman lengkap",
+    // "Completed pages"
+    pages: "Halaman yang selesai",
     // [Auto-translated] "Answered questions"
     questions: "Pertanyaan yang dijawab",
-    // [Auto-translated] "Answered required questions"
-    requiredQuestions: "Menjawab pertanyaan yang diperlukan",
+    // "Answered required questions"
+    requiredQuestions: "Pertanyaan wajib yang dijawab",
     // [Auto-translated] "Valid answers"
     correctQuestions: "Jawaban yang valid",
     // [Auto-translated] "Completed pages (button UI)"
@@ -2392,8 +2408,8 @@ export var indonesianStrings = {
     underInput: "Di bawah bidang input",
     // [Auto-translated] "Under the question title"
     underTitle: "Di bawah judul pertanyaan",
-    // [Auto-translated] "On lost focus"
-    onBlur: "Tentang fokus yang hilang",
+    // "On lost focus"
+    onBlur: "Saat kehilangan fokus",
     // [Auto-translated] "While typing"
     onTyping: "Saat mengetik",
     // [Auto-translated] "Under the row"
@@ -2447,16 +2463,16 @@ export var indonesianStrings = {
       radio: "Tombol radio",
       // [Auto-translated] "Checkbox"
       checkbox: "Kotak centang",
-      // [Auto-translated] "Switch"
-      switch: "Beralih",
+      // "Switch"
+      switch: "Sakelar",
       // [Auto-translated] "Custom"
       custom: "Kustom"
     },
     rateColorMode: {
       // [Auto-translated] "Default"
       default: "Default",
-      // [Auto-translated] "Scale"
-      scale: "Sisik"
+      // "Scale"
+      scale: "Skala"
     },
     scaleColorMode: {
       // [Auto-translated] "Monochrome"
@@ -2505,8 +2521,8 @@ export var indonesianStrings = {
     selectToRankAreasLayout: {
       // [Auto-translated] "Next to choices"
       horizontal: "Di samping pilihan",
-      // [Auto-translated] "Above choices"
-      vertical: "Pilihan di atas"
+      // "Above choices"
+      vertical: "Di atas pilihan"
     },
     displayStyle: {
       // [Auto-translated] "Decimal"
@@ -2537,10 +2553,10 @@ export var indonesianStrings = {
       initial: "Asli"
     },
     progressBarLocation: {
-      // [Auto-translated] "Top"
-      top: "Puncak",
-      // [Auto-translated] "Bottom"
-      bottom: "Dasar",
+      // "Top"
+      top: "Atas",
+      // "Bottom"
+      bottom: "Bawah",
       // [Auto-translated] "Top and bottom"
       topbottom: "Atas dan bawah",
       // [Auto-translated] "Above the header"
@@ -2550,6 +2566,10 @@ export var indonesianStrings = {
       // [Auto-translated] "Hidden"
       off: "Sembunyi"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Jumlah",
     // [Auto-translated] "Count"
@@ -2558,8 +2578,8 @@ export var indonesianStrings = {
     min: "Min",
     // [Auto-translated] "Max"
     max: "Maks",
-    // [Auto-translated] "Avg"
-    avg: "Avg",
+    // "Avg"
+    avg: "Rata-rata",
     searchMode: {
       // [Auto-translated] "Contains"
       contains: "Berisi",
@@ -2587,8 +2607,8 @@ export var indonesianStrings = {
     headerView: {
       // [Auto-translated] "Basic"
       basic: "Dasar",
-      // [Auto-translated] "Advanced"
-      advanced: "Maju"
+      // "Advanced"
+      advanced: "Lanjutan"
     },
     inheritWidthFrom: {
       // [Auto-translated] "Same as survey"
@@ -2601,12 +2621,12 @@ export var indonesianStrings = {
       none: "Tidak",
       // [Auto-translated] "Accent color"
       accentColor: "Warna aksen",
-      // [Auto-translated] "Custom"
-      custom: "Adat"
+      // "Custom"
+      custom: "Kustom"
     },
     colorPalette: {
-      // [Auto-translated] "Light"
-      light: "Ringan",
+      // "Light"
+      light: "Terang",
       // [Auto-translated] "Dark"
       dark: "Gelap"
     },
@@ -2780,8 +2800,8 @@ export var indonesianStrings = {
     notcontains: "tidak mengandung",
     // [Auto-translated] "Any of"
     anyof: "Salah satu dari",
-    // [Auto-translated] "None of"
-    noneof: "Tidak ada",
+    // "None of"
+    noneof: "Tidak satu pun dari",
     // [Auto-translated] "All of"
     allof: "Semua",
     // "Greater than"
@@ -2805,10 +2825,10 @@ export var indonesianStrings = {
     showInvisibleElements: "Tampilkan elemen tak terlihat",
     // [Auto-translated] "Hide invisible elements"
     hideInvisibleElements: "Sembunyikan elemen tak terlihat",
-    // [Auto-translated] "Previous"
-    prevPage: "Mantan",
-    // [Auto-translated] "Next"
-    nextPage: "Depan"
+    // "Previous"
+    prevPage: "Sebelumnya",
+    // "Next"
+    nextPage: "Berikutnya"
   },
   validators: {
     // "Answer count"
@@ -2848,8 +2868,8 @@ export var indonesianStrings = {
       pattern: "Contoh: +1(999)-999-99-99"
     },
     datetimemask: {
-      // [Auto-translated] "Ex.: mm/dd/yyyy HH:MM:ss"
-      pattern: "Contoh: mm / dd / yyyy HH: MM: ss"
+      // "Ex.: mm/dd/yyyy HH:MM:ss"
+      pattern: "Contoh: mm/dd/yyyy HH:MM:ss"
     },
     panelbase: {
       // [Auto-translated] "Ex.: 200px"
@@ -3088,16 +3108,20 @@ export var indonesianStrings = {
     },
     filter: {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Pilih matriks dinamis, matriks dropdown, atau panel dinamis yang baris atau panelnya dipersempit oleh filter.",
+      targetQuestion: "Pilih matriks dinamis, matriks dropdown, atau panel dinamis yang baris atau panelnya dipersempit oleh filter.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Preset diterapkan saat survei dimulai."
+      defaultPreset: "Preset diterapkan saat survei dimulai.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Bilah pencarian mencari kecocokan di kolom yang dipilih. Biarkan kosong untuk mencari di semua bidang yang tersedia."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Gunakan nama bidang dalam tanda kurung melingkar, misalnya: {price} < 20 dan {category} anyof ['Beverages']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Membatasi operator yang dapat digunakan responden untuk memfilter berdasarkan bidang ini. Biarkan kosong untuk mengizinkan semua operator yang sesuai dengan bidang tersebut.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Pilih operator yang dapat diterapkan pengguna saat memfilter berdasarkan bidang ini. Biarkan kosong untuk menawarkan semua operator yang didukung oleh jenis kolom."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "ID kolom yang tidak terlihat oleh responden.",
@@ -3501,8 +3525,8 @@ export var indonesianStrings = {
     setValueExpression: "Mengatur ekspresi nilai",
     // "Description"
     description: "deskripsi", // Auto-generated string
-    // [Auto-translated] "Logo fit"
-    logoFit: "Kecocokan logo",
+    // "Logo fit"
+    logoFit: "Penyesuaian logo",
     // [Auto-translated] "Pages"
     pages: "Halaman", // Auto-generated string
     // [Auto-translated] "Questions"
@@ -3705,8 +3729,8 @@ export var indonesianStrings = {
     cornerRadius: "Radius sudut",
     // [Auto-translated] "Default background"
     backcolor: "Latar belakang default",
-    // [Auto-translated] "Hover background"
-    hovercolor: "Arahkan kursor ke latar belakang",
+    // "Hover background"
+    hovercolor: "Latar belakang saat hover",
     // [Auto-translated] "Font color"
     fontColor: "Warna font",
     // [Auto-translated] "Background color"
@@ -3715,10 +3739,10 @@ export var indonesianStrings = {
     primaryForecolor: "Warna default",
     // [Auto-translated] "Disabled color"
     primaryForecolorLight: "Warna dinonaktifkan",
-    // [Auto-translated] "Darker"
-    borderDefault: "Gelap",
-    // [Auto-translated] "Lighter"
-    borderLight: "Ringan",
+    // "Darker"
+    borderDefault: "Lebih gelap",
+    // "Lighter"
+    borderLight: "Lebih terang",
     // [Auto-translated] "Font family"
     fontFamily: "Keluarga font",
     // [Auto-translated] "Regular"
@@ -3727,18 +3751,18 @@ export var indonesianStrings = {
     fontWeightHeavy: "Berat",
     // [Auto-translated] "Semi-bold"
     fontWeightSemiBold: "Semi-tebal",
-    // [Auto-translated] "Bold"
-    fontWeightBold: "Berani",
+    // "Bold"
+    fontWeightBold: "Tebal",
     // [Auto-translated] "Color"
     color: "Warna",
     // [Auto-translated] "Placeholder color"
     placeholderColor: "Warna tempat penampung",
-    // [Auto-translated] "Size"
-    size: "Tingginya",
+    // "Size"
+    size: "Ukuran",
     // [Auto-translated] "Line height"
     lineHeight: "Tinggi garis",
-    // [Auto-translated] "Opacity"
-    opacity: "Opacity",
+    // "Opacity"
+    opacity: "Opasitas",
     // [Auto-translated] "X"
     boxShadowX: "X",
     // [Auto-translated] "Y"
@@ -3749,17 +3773,17 @@ export var indonesianStrings = {
     boxShadowBlur: "Kabur",
     // [Auto-translated] "Spread"
     boxShadowSpread: "Penyebaran",
-    // [Auto-translated] "Drop"
-    boxShadowDrop: "Menjatuhkan",
-    // [Auto-translated] "Inner"
-    boxShadowInner: "Batin",
+    // "Drop"
+    boxShadowDrop: "Luar",
+    // "Inner"
+    boxShadowInner: "Dalam",
     names: {
       // [Auto-translated] "Default"
       default: "Default",
       // [Auto-translated] "Contrast"
       contrast: "Kontras",
-      // [Auto-translated] "Borderless"
-      borderless: "Tanpa batas",
+      // "Borderless"
+      borderless: "Tanpa garis tepi",
       // [Auto-translated] "Flat"
       flat: "Rata",
       // [Auto-translated] "Plain"
@@ -3767,7 +3791,7 @@ export var indonesianStrings = {
       // [Auto-translated] "Soft"
       soft: "Lembut",
       // [Auto-translated] "3D"
-      threedimensional: ".3D",
+      threedimensional: "3D",
       // [Auto-translated] "Monochrome"
       monochrome: "Monokrom"
     },
@@ -4029,8 +4053,10 @@ export var indonesianStrings = {
         loop: "Pemicu membentuk loop melalui nilai yang mereka tetapkan: {setRoots}."
       },
       "cycle/value-write": {
-        // [Auto-translated] "The {label} reads the value it writes itself - it runs only when another value changes, so it never runs at all."
-        self: "{label} membaca nilai yang ditulisnya sendiri - ia hanya berjalan ketika nilai lain berubah, jadi tidak pernah berjalan sama sekali.",
+        // [Auto-translated] "The {label} computes the value it writes from that value itself - each run starts from the previous result, so the value depends on how many times it runs."
+        self: "{label} menghitung nilai yang ditulisnya dari nilai itu sendiri - setiap run dimulai dari hasil sebelumnya, jadi nilai tergantung pada berapa kali dijalankan.",
+        // [Auto-translated] "The {label} only copies the value it writes, so it never sets a value."
+        copiesItself: "{label} hanya menyalin nilai yang ditulisnya, jadi tidak pernah menetapkan nilai.",
         // [Auto-translated] "Values are written in a loop: {chain}. Each write reruns the expressions that read it, so the final values depend on the order the questions are answered in."
         loop: "Nilai-nilai ditulis dalam loop: {chain}. Setiap tulisan menjalankan ulang ekspresi yang membacanya, sehingga nilai akhir bergantung pada urutan menjawab pertanyaan."
       },
@@ -4335,8 +4361,8 @@ export var indonesianStrings = {
         dontknow: "Tidak tahu"
       },
       deadValidatorEffect: {
-        // [Auto-translated] "never fires"
-        neverFires: "tidak pernah memadamkan",
+        // "never fires"
+        neverFires: "tidak pernah terpicu",
         // [Auto-translated] "rejects every answer"
         rejectsEveryAnswer: "menolak setiap jawaban",
         // [Auto-translated] "cannot validate"
@@ -4417,8 +4443,8 @@ export var indonesianStrings = {
         fromName: "membaca",
         // [Auto-translated] "navigates to"
         gotoName: "menavigasi ke",
-        // [Auto-translated] "sets"
-        default: "himpunan"
+        // "sets"
+        default: "menetapkan"
       },
       // no "operator" table on purpose: an operator stays the identifier the JSON spells,
       sourceField: {
@@ -4441,8 +4467,8 @@ export var indonesianStrings = {
         matrixdropdownRow: "baris",
         // [Auto-translated] "column"
         matrixdropdownColumn: "kolom",
-        // [Auto-translated] "field"
-        default: "ladang"
+        // "field"
+        default: "bidang"
       }
     }
   },

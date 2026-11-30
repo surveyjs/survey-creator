@@ -339,7 +339,7 @@ test("Support preset locale strings", () => {
   editorLocalization.defaultLocale = "";
 });
 test("All properties should be in English translation", () => {
-  const classes = ["survey", "matrixdropdown", "calculatedvalue", "choicesByUrl", "multipletextitem", "sortcriterion", "filteritem"];
+  const classes = ["survey", "matrixdropdown", "calculatedvalue", "choicesByUrl", "multipletextitem", "sortcriterion", "filterpreset", "filterfield"];
   const addClasses = (baseClassName: string): void => {
     classes.push(baseClassName);
     Serializer.getChildrenClasses(baseClassName, true).forEach((qType) => {
@@ -415,4 +415,9 @@ test("Preset strings", () => {
   expect(editorLocalization.getPropertyHelpInEditor("panel", "description")).toEqual("Some code");
   expect(editorLocalization.getPropertyHelpInEditor("panel", "name")).toEqual("A panel ID that is not visible to respondents.");
   editorLocalization.presetStrings = undefined;
+});
+test("Navigation text alignment labels start with a capital letter", () => {
+  expect(editorLocalization.getPropertyValueInEditor("progressBarNavigationTextLocation", "top")).toEqual("Top");
+  expect(editorLocalization.getPropertyValueInEditor("progressBarNavigationTextLocation", "bottom")).toEqual("Bottom");
+  expect(editorLocalization.getPropertyValueInEditor("progressBarNavigationTextLocation", "inline")).toEqual("Inline");
 });
