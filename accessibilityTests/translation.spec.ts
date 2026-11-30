@@ -28,5 +28,19 @@ test.describe("translation a11y", () => {
     await getTabbedMenuItemByText(page, creatorTabTranslationName).click();
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
   });
+  test("Check translation side-by-side grid view with a single page group", async ({ page }) => {
+    // One page group: no header bar and no expand/collapse toggle; its region is named by the page title.
+    await setJSON(page, {
+      locale: "de",
+      pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: { default: "testEN", de: "testDE" } }] }]
+    });
+    await page.evaluate(() => {
+      (window as any).creator.translationMode = "sideBySide";
+      (window as any).creator.translationSideBySideView = "grid";
+    });
+    await getTabbedMenuItemByText(page, creatorTabTranslationName).click();
+    await page.locator(".st-translation-group--single").waitFor();
+    await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
+  });
 });
 

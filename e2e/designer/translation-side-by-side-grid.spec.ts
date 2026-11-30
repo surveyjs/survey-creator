@@ -208,20 +208,54 @@ test.describe(title, () => {
     await expect(getTitleRow(page).locator("textarea").nth(1)).toHaveValue("Frage 1");
   });
 
-  test("page dropdown: a page shows its group alone, expanded; All Pages shows every group", async ({ page }) => {
+  test("page dropdown: a page shows its group alone, with no header; All Pages shows every group", async ({ page }) => {
     await openGridTranslation(page);
     await expect(page.locator(".st-translation-group")).toHaveCount(2);
     await getBarItemByTitle(page, "All Pages").click();
     await getListItemByText(page, "page2").click();
     await expect(page.locator(".st-translation-group")).toHaveCount(1);
-    await expect(getGroupTitle(page, "page2")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".st-translation-group--single")).toHaveCount(1);
+    await expect(getGroup(page, "page2").locator(".sd-panel__header")).toBeHidden();
     await expect(getTitleRow(page).locator("textarea").nth(0)).toHaveValue("Question 4");
     await getBarItemByTitle(page, "page2").click();
     await getListItemByText(page, "All Pages").click();
     await expect(page.locator(".st-translation-group")).toHaveCount(2);
-    // page2 was expanded by choosing it - the state is kept.
+    await expect(page.locator(".st-translation-group--single")).toHaveCount(0);
+    // Choosing page2 stored nothing: the groups are as they were on All Pages.
     await expect(getGroupTitle(page, "page1")).toHaveAttribute("aria-expanded", "true");
-    await expect(getGroupTitle(page, "page2")).toHaveAttribute("aria-expanded", "true");
+    await expect(getGroupTitle(page, "page2")).toHaveAttribute("aria-expanded", "false");
     await expect(getTitleRow(page).locator("textarea").nth(0)).toHaveValue("Question 1");
+  });
+
+  test("single page group: no header bar, the table framed on four sides, the region named by the page", async ({ page }) => {
+    await openGridTranslation(page, { locale: "de", pages: [json.pages[0]] });
+    const group = page.locator(".st-translation-group");
+    await expect(group).toHaveCount(1);
+    await expect(group).toHaveClass(/st-translation-group--single/);
+    // No grey bar, no chevron, no title, no count, no toggle.
+    await expect(group.locator(".sd-panel__header")).toBeHidden();
+    await expect(page.locator("[aria-expanded]").filter({ has: page.locator(".st-panel__title-expandable-svg") })).toHaveCount(0);
+    // The content region keeps the page title as its accessible name.
+    await expect(page.getByRole("group", { name: "page1" })).toBeVisible();
+
+    // The first row is the column header row, at the top of the frame.
+    const content = group.locator(".st-panel__content");
+    const header = content.locator("thead th").first();
+    await expect(content.locator("thead th")).toHaveText(["Question", "String", "Source: Default (English)", "Target: Deutsch"]);
+    const frame = await content.evaluate(el => {
+      const style = getComputedStyle(el);
+      return {
+        top: style.borderTopWidth, right: style.borderRightWidth, bottom: style.borderBottomWidth, left: style.borderLeftWidth,
+        radius: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius],
+        overflow: style.overflow
+      };
+    });
+    expect(frame).toEqual({ top: "1px", right: "1px", bottom: "1px", left: "1px", radius: ["12px", "12px", "12px", "12px"], overflow: "hidden" });
+    const contentBox = await content.boundingBox();
+    const headerBox = await header.boundingBox();
+    expect(Math.round(headerBox!.y - contentBox!.y)).toBe(1);
+    // The table starts at the white area's padding, straight under the toolbar.
+    const stringsBox = await page.locator(".st-translation-table").first().boundingBox();
+    expect(Math.round(contentBox!.y - stringsBox!.y)).toBe(24);
   });
 });

@@ -736,6 +736,18 @@
     background-color: var(--sjs2-color-bg-basic-primary);
   }
 
+  // The only group of the table (TranslationTable.isSingleGroup, Figma 6959:15258): no header bar,
+  // and the table has its frame on four sides. The header row's top corners are clipped by the
+  // radius. The hidden title still names the content region (aria-labelledby).
+  .st-translation-group--single > .sd-panel__header {
+    display: none;
+  }
+
+  .st-translation-group--single .st-panel__content {
+    border-top: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-secondary);
+    border-radius: var(--sjs2-radius-x150);
+  }
+
   .st-question,
   .st-table-wrapper {
     margin: 0;

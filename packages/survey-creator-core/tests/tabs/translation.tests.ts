@@ -3516,18 +3516,19 @@ describe("Translation tab: collapsible page panels", () => {
     creator.JSON = getJSON();
     expect(getStates(creator)).toEqual(["expanded", "collapsed", "collapsed"]);
   });
-  test("choosing a page in the page dropdown expands it", () => {
+  test("choosing a page in the page dropdown shows its group alone, with no header to collapse it", () => {
     const creator = createCreator();
     const model = getTranslationModel(creator);
     model.filteredPage = creator.survey.getPageByName("page2");
-    // A page other than the first is the root: its group is the only one, expanded.
-    expect(getStates(creator)).toEqual(["none", "expanded", "none"]);
+    // A page other than the first is the root: its group is the only one, not collapsible.
+    expect(getStates(creator)).toEqual(["none", "default", "none"]);
+    // Back on All Pages, the groups are as they were: choosing a page stored nothing.
     model.filteredPage = null;
-    expect(getStates(creator)).toEqual(["expanded", "expanded", "collapsed"]);
+    expect(getStates(creator)).toEqual(["expanded", "collapsed", "collapsed"]);
     // The first page keeps the survey as the root, so it is a panel.
     getPagePanel(creator, "page1").collapse();
     model.filteredPage = creator.survey.getPageByName("page1");
-    expect(getStates(creator)).toEqual(["expanded", "none", "none"]);
+    expect(getStates(creator)).toEqual(["default", "none", "none"]);
   });
   test("with every page collapsed by hand, a rebuild keeps them collapsed", () => {
     const creator = createCreator();

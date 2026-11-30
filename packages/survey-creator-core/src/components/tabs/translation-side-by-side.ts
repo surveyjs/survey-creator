@@ -883,8 +883,12 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       // Read while root is still the form view's tree.
       const entry = this.getGridEntryPages();
       this.disposeInstances();
-      // The group of the page the panes showed is expanded; on the first entry it is the only one.
-      if (!!entry.groupPageName)this.stringsTable.markPageExpanded(entry.groupPageName);
+      // Back on All Pages, the group of the page the panes showed is expanded; on the first entry it
+      // is the only one. A grid scoped to the page shows that group alone, with no header (see
+      // TranslationTable.isSingleGroup), so nothing is stored for it (the same as applySelectionToGrid's
+      // choice between the two).
+      const toAllPages = this.gridLeftOnAllPages || !entry.filterPage;
+      if (toAllPages && !!entry.groupPageName)this.stringsTable.markPageExpanded(entry.groupPageName);
       if (this.showAllStrings) {
         this.showAllStrings = false; // its reset builds the grid
       } else {

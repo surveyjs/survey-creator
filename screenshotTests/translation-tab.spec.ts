@@ -113,6 +113,29 @@ test.describe(title, () => {
     await compareScreenshot(page, panel, "translation-side-by-side-panel-nested.png");
   });
 
+  test("side by side: the grid view of a single page has no group header", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await setJSON(page, {
+      locale: "fr",
+      title: { default: "Help Us Improve Your Experience", fr: "Aidez-nous à améliorer votre expérience" }, // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
+      description: "Tell us what works well and what we could do better.",
+      pages: [{
+        name: "page1",
+        elements: [
+          { type: "rating", name: "nps-score", title: { default: "How likely are you to recommend us to a friend?", fr: "Quelle est la probabilité que vous nous recommandiez ?" } }, // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
+          { type: "comment", name: "improvements-required", title: "What can we do to make your experience more satisfying?" }
+        ]
+      }]
+    });
+    await setCreatorProp(page, "translationMode", "sideBySide");
+    await setCreatorProp(page, "translationSideBySideView", "grid");
+    await getTabbedMenuItemByText(page, "Translation").click();
+    const table = page.locator(".st-translation-table").filter({ visible: true });
+    await expect(table.locator(".st-translation-group--single")).toBeVisible();
+    await page.mouse.move(0, 0);
+    await compareScreenshot(page, table, "translation-side-by-side-grid-single-page.png");
+  });
+
   test("tranlation property grid", async ({ page }) => {
     await page.setViewportSize({ width: 2560, height: 1440 });
     await getTabbedMenuItemByText(page, "Translation").click();

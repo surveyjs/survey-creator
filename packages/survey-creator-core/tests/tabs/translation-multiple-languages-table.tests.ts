@@ -286,3 +286,39 @@ describe("multiple-languages table: the machine-translation dialog", () => {
     expect(creator.survey.getQuestionByName("q3").locTitle.getLocaleText("de")).toBe("de: Question 3");
   });
 });
+
+// One page group: no group header, as in the side-by-side grid view (Figma 6959:15258).
+describe("multiple-languages table: single page group", () => {
+  const isSingle = (model: Translation, pageName: string): boolean =>
+    getGroupPanel(model, pageName).getContainerCss().indexOf("st-translation-group--single") > -1;
+  const onePageJSON = { title: "Survey title", pages: [json.pages[0]] };
+
+  test("multiple-languages table: single page group: a one-page survey has the class, a two-page one has not", () => {
+    const model = getModel(createCreator({}, onePageJSON));
+    expect(model.stringsTable.pageNames).toEqual(["page1"]);
+    expect(isSingle(model, "page1")).toBe(true);
+    expect(getGroupPanel(model, "page1").state).toBe("default");
+    expect(model.stringsTable.isGroupExpanded("page1")).toBe(true);
+    const twoPages = getModel(createCreator());
+    expect(isSingle(twoPages, "page1")).toBe(false);
+    expect(getGroupPanel(twoPages, "page1").state).toBe("expanded");
+    expect(getGroupPanel(twoPages, "page2").state).toBe("collapsed");
+    // The page filter shows one group.
+    twoPages.filteredPage = twoPages.survey.getPageByName("page2");
+    expect(isSingle(twoPages, "page2")).toBe(true);
+    twoPages.filteredPage = null;
+    expect(isSingle(twoPages, "page2")).toBe(false);
+  });
+  test("multiple-languages table: single page group: the machine-translation dialog on a one-page survey", () => {
+    const creator = createCreator({}, onePageJSON);
+    const editor = getModel(creator).createTranslationEditor("de");
+    expect(editor.translation.stringsTable.pageNames).toEqual(["page1"]);
+    expect(isSingle(editor.translation, "page1")).toBe(true);
+    expect(editor.translation.stringsTable.isGroupExpanded("page1")).toBe(true);
+    // Two pages: the dialog keeps its group headers.
+    const twoPages = createCreator();
+    const twoPagesEditor = getModel(twoPages).createTranslationEditor("de");
+    expect(twoPagesEditor.translation.stringsTable.pageNames).toEqual(["page1", "page2"]);
+    expect(isSingle(twoPagesEditor.translation, "page1")).toBe(false);
+  });
+});

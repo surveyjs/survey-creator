@@ -1,6 +1,6 @@
 import { ListModel, PanelModel, Question, QuestionCommentModel, QuestionMatrixDropdownModel, SurveyModel } from "survey-core";
 import { TranslationSideBySide } from "../../src/components/tabs/translation-side-by-side";
-import { Translation, TranslationGroup, TranslationItem } from "../../src/components/tabs/translation";
+import { Translation, TranslationBase, TranslationGroup, TranslationItem } from "../../src/components/tabs/translation";
 import { TranslationTable } from "../../src/components/tabs/translation-table";
 import { TabTranslationPlugin } from "../../src/components/tabs/translation-plugin";
 import { StringEditorConnector, StringEditorViewModelBase } from "../../src/components/string-editor";
@@ -581,18 +581,20 @@ describe("grid view: the grouped table", () => {
     expect(getPanel(model, "page1").state).toBe("expanded");
     expect(getPanel(model, "page2").state).toBe("collapsed");
   });
-  test("entering the grid view expands the current page's group only", () => {
+  test("entering the grid view scoped to the current page stores nothing for its group", () => {
     const creator = createFormCreator();
     const model = getModel(creator);
     model.selectedPageName = "page2";
     switchView(creator, "grid");
-    // Never left on "All Pages" before: scoped to the page, as before.
+    // Never left on "All Pages" before: scoped to the page, as before. Its group is the only one,
+    // shown with no header, so nothing is stored for it (see "single page group").
     expect(model.filteredPage.name).toBe("page2");
+    expect(getPanel(model, "page2").state).toBe("default");
     model.filteredPage = null;
-    expect(getPanel(model, "page1").state).toBe("collapsed");
-    expect(getPanel(model, "page2").state).toBe("expanded");
+    expect(getPanel(model, "page1").state).toBe("expanded");
+    expect(getPanel(model, "page2").state).toBe("collapsed");
   });
-  test("the page dropdown: All Pages shows every group, a page shows its group alone, expanded", () => {
+  test("the page dropdown: All Pages shows every group, a page shows its group alone, with no header", () => {
     const creator = createGridCreator();
     const model = getModel(creator);
     expect(model.stringsTable.pageNames).toEqual(["page1", "page2"]);
@@ -600,14 +602,15 @@ describe("grid view: the grouped table", () => {
     list.onItemClick(list.actions.filter(item => item.id === "page2")[0]);
     expect(model.filteredPage.name).toBe("page2");
     expect(model.stringsTable.pageNames).toEqual(["page2"]);
-    expect(getPanel(model, "page2").state).toBe("expanded");
+    expect(getPanel(model, "page2").state).toBe("default");
     expect(getPageItemKeys(model, "page2")).toEqual(["q4.title"]);
-    // The lone group can still be collapsed.
-    getPanel(model, "page2").collapse();
-    expect(getPanel(model, "page2").state).toBe("collapsed");
+    // The lone group cannot be collapsed: it has no header (see "single page group").
+    model.stringsTable.collapseGroup("page2");
+    expect(model.stringsTable.isGroupExpanded("page2")).toBe(true);
     list.onItemClick(list.actions.filter(item => item.id === null)[0]);
     expect(model.filteredPage).toBeFalsy();
     expect(model.stringsTable.pageNames).toEqual(["page1", "page2"]);
+    // Choosing the page stored nothing: page2 is collapsed, as it was on All Pages.
     expect(getPanel(model, "page2").state).toBe("collapsed");
   });
   test("many pages: every group but the first one is collapsed", () => {
@@ -679,21 +682,26 @@ describe("grid view: the grouped table", () => {
     expect(model.isEmpty).toBe(false);
     expect(model.stringsTable.pageNames).toEqual([""]);
     expect(getPanel(model, "").title).toBe("My survey");
-    expect(getPanel(model, "").state).toBe("expanded");
+    expect(getPanel(model, "").state).toBe("default");
     expect(getMatrices(model).map(matrix => getRowsText(matrix))).toEqual([["survey", "Survey title"]]);
   });
-  test("a fresh state expands the first group when the first page has none", () => {
+  test("the first page has no strings: the only group stores nothing; Show all strings opens the first page", () => {
     const json = { locale: "de", pages: [{ name: "page1", elements: [{ type: "panel", name: "panel1" }] }, { name: "page2", elements: [{ type: "text", name: "q4", title: "Question 4" }] }] };
     const model = getModel(createGridCreator(json));
+    // The only group: shown with no header, and nothing is stored for it.
     expect(model.stringsTable.pageNames).toEqual(["page2"]);
-    expect(getPanel(model, "page2").state).toBe("expanded");
-    // Expanded while the survey is built (no property callbacks then): the state is kept.
-    expect(model.stringsTable.isPageExpanded("page2")).toBe(true);
+    expect(getPanel(model, "page2").state).toBe("default");
+    expect(model.stringsTable.isPageExpanded("page2")).toBe(false);
     expect(getMatrices(model).map(matrix => getRowsText(matrix))).toEqual([["q4", "Question title"]]);
-    // A group collapsed by hand stays collapsed over a rebuild.
-    getPanel(model, "page2").collapse();
-    model.reset();
+    // With page1's strings shown too, the first page is page1 (the stored state).
+    model.showAllStrings = true;
+    expect(model.stringsTable.pageNames).toEqual(["page1", "page2"]);
+    expect(getPanel(model, "page1").state).toBe("expanded");
     expect(getPanel(model, "page2").state).toBe("collapsed");
+    // A group collapsed by hand stays collapsed over a rebuild.
+    getPanel(model, "page1").collapse();
+    model.reset();
+    expect(getPanel(model, "page1").state).toBe("collapsed");
   });
   test("the html cells show their text as it is: no placeholder processing", () => {
     const json = JSON.parse(JSON.stringify(gridJSON));
@@ -794,5 +802,147 @@ describe("the translation table model: options for the dialogs", () => {
     const matrices = getTableMatrices(survey);
     expect(matrices.map(m => (<any>getCells(m)[0].question).html)).toEqual(["Question title", "Choices: Item 1", "Choices: Item 2"]);
     expect(matrices[0].columns.map(col => col.name)).toEqual(["svc-translation-string", getDefaultLocaleName(), "de"]);
+  });
+});
+
+// A table that shows exactly one page group has no group header (Figma 6959:15258): the group is
+// always shown, cannot be collapsed, and the expanded state stored for its page is kept for the
+// next time the table has more groups.
+describe("grid view: single page group", () => {
+  const singleCss = "st-translation-group--single";
+  const getPanel = (model: TranslationBase, pageName: string): PanelModel => model.stringsTable.getGroupPanel(pageName);
+  const isSingle = (model: TranslationBase, pageName: string): boolean => getPanel(model, pageName).getContainerCss().indexOf(singleCss) > -1;
+  const onePageJSON = { locale: "de", pages: [gridJSON.pages[0]] };
+  // The translation tab builds a new model each time it is activated: a page added in the designer
+  // is in the next model's table.
+  const addPageInDesigner = (creator: CreatorTester, pageName: string): TranslationSideBySide => {
+    creator.activeTab = "designer";
+    const page = creator.survey.addNewPage(pageName);
+    page.addNewQuestion("text", pageName + "q1").title = "Question on " + pageName;
+    creator.activeTab = "translation";
+    return getModel(creator);
+  };
+
+  test("single page group: a one-page survey - the class is set, the group is shown and has no toggle", () => {
+    const creator = createGridCreator(onePageJSON);
+    const model = getModel(creator);
+    expect(model.stringsTable.pageNames).toEqual(["page1"]);
+    expect(model.stringsTable.isSingleGroup).toBe(true);
+    const panel = getPanel(model, "page1");
+    expect(isSingle(model, "page1")).toBe(true);
+    // Not collapsible: survey-core's "default" state renders the content and gives the title no
+    // button role, tab stop or aria-expanded.
+    expect(panel.state).toBe("default");
+    expect(model.stringsTable.isGroupExpanded("page1")).toBe(true);
+    expect(panel.titleAriaRole).toBeUndefined();
+    expect(panel.titleAriaExpanded).toBeUndefined();
+    expect(panel.titleTabIndex).toBeUndefined();
+    model.stringsTable.collapseGroup("page1");
+    expect(model.stringsTable.isGroupExpanded("page1")).toBe(true);
+    model.stringsTable.expandGroup("page1");
+    expect(panel.state).toBe("default");
+    // The region keeps the page title as its name (aria-labelledby the hidden title).
+    expect(panel.ariaLabelledBy).toBe(panel.ariaTitleId);
+    expect(panel.title).toBe("page1");
+  });
+  test("single page group: a two-page survey keeps the group headers", () => {
+    const creator = createGridCreator();
+    const model = getModel(creator);
+    expect(model.stringsTable.isSingleGroup).toBe(false);
+    expect(isSingle(model, "page1")).toBe(false);
+    expect(isSingle(model, "page2")).toBe(false);
+    expect(getPanel(model, "page1").state).toBe("expanded");
+    expect(getPanel(model, "page2").state).toBe("collapsed");
+    expect(getPanel(model, "page1").titleAriaExpanded).toBe("true");
+    expect(getPanel(model, "page2").titleAriaExpanded).toBe("false");
+  });
+  test("single page group: shown although its page was stored collapsed; back with two groups, the page is as it was", () => {
+    const creator = createGridCreator();
+    const model = getModel(creator);
+    getPanel(model, "page1").collapse();
+    expect(model.stringsTable.isPageExpanded("page1")).toBe(false);
+    // A page removed while the tab is open (external code, a collaborator): the table is rebuilt.
+    const page2 = creator.survey.getPageByName("page2");
+    creator.survey.removePage(page2);
+    expect(model.stringsTable.pageNames).toEqual(["page1"]);
+    expect(isSingle(model, "page1")).toBe(true);
+    expect(model.stringsTable.isGroupExpanded("page1")).toBe(true);
+    // The stored state is not overwritten.
+    expect(model.stringsTable.isPageExpanded("page1")).toBe(false);
+    // Two groups again: their headers and the stored state come back.
+    creator.survey.addPage(page2);
+    expect(model.stringsTable.pageNames).toEqual(["page1", "page2"]);
+    expect(isSingle(model, "page1")).toBe(false);
+    expect(getPanel(model, "page1").state).toBe("collapsed");
+  });
+  test("single page group: a page added in the designer takes the class away", () => {
+    const creator = createGridCreator(onePageJSON);
+    expect(isSingle(getModel(creator), "page1")).toBe(true);
+    const model = addPageInDesigner(creator, "page2");
+    expect(model.stringsTable.pageNames).toEqual(["page1", "page2"]);
+    expect(model.stringsTable.isSingleGroup).toBe(false);
+    expect(isSingle(model, "page1")).toBe(false);
+    expect(getPanel(model, "page1").state).toBe("expanded");
+    expect(getPanel(model, "page2").state).toBe("collapsed");
+  });
+  test("single page group: the page filter toggles the class, and the state stored for All Pages comes back", () => {
+    const creator = createGridCreator();
+    const model = getModel(creator);
+    getPanel(model, "page1").collapse();
+    expect(isSingle(model, "page1")).toBe(false);
+    model.filteredPage = creator.survey.getPageByName("page2");
+    expect(model.stringsTable.pageNames).toEqual(["page2"]);
+    expect(isSingle(model, "page2")).toBe(true);
+    expect(model.stringsTable.isGroupExpanded("page2")).toBe(true);
+    model.filteredPage = creator.survey.getPageByName("page1");
+    expect(isSingle(model, "page1")).toBe(true);
+    expect(model.stringsTable.isGroupExpanded("page1")).toBe(true);
+    model.filteredPage = null;
+    expect(model.stringsTable.pageNames).toEqual(["page1", "page2"]);
+    expect(isSingle(model, "page1")).toBe(false);
+    expect(getPanel(model, "page1").state).toBe("collapsed");
+    expect(getPanel(model, "page2").state).toBe("collapsed");
+  });
+  test("single page group: a form view round trip on a page scope keeps the state stored for All Pages", () => {
+    const creator = createGridCreator();
+    const model = getModel(creator);
+    getPanel(model, "page2").expand();
+    getPanel(model, "page2").collapse();
+    model.filteredPage = creator.survey.getPageByName("page2");
+    switchView(creator, "form");
+    switchView(creator, "grid");
+    expect(model.filteredPage.name).toBe("page2");
+    expect(isSingle(model, "page2")).toBe(true);
+    model.filteredPage = null;
+    expect(getPanel(model, "page1").state).toBe("expanded");
+    expect(getPanel(model, "page2").state).toBe("collapsed");
+  });
+  test("single page group: \"Show all strings\" toggles the class when only one page has used strings", () => {
+    const json = { locale: "de", pages: [{ name: "page1", elements: [{ type: "panel", name: "panel1" }] }, { name: "page2", elements: [{ type: "text", name: "q4", title: "Question 4" }] }] };
+    const model = getModel(createGridCreator(json));
+    expect(model.stringsTable.pageNames).toEqual(["page2"]);
+    expect(isSingle(model, "page2")).toBe(true);
+    model.showAllStrings = true;
+    expect(model.stringsTable.pageNames).toEqual(["page1", "page2"]);
+    expect(isSingle(model, "page2")).toBe(false);
+    model.showAllStrings = false;
+    expect(isSingle(model, "page2")).toBe(true);
+  });
+  test("single page group: the \"Untranslated strings\" dialog on a one-page survey", () => {
+    const creator = createGridCreator(onePageJSON);
+    const model = getModel(creator);
+    model.showUntranslatedStringsDialog();
+    const dialogModel = model.untranslatedStringsModel;
+    expect(dialogModel.stringsTable.pageNames).toEqual(["page1"]);
+    expect(isSingle(dialogModel, "page1")).toBe(true);
+    expect(dialogModel.stringsTable.isGroupExpanded("page1")).toBe(true);
+    model.hideUntranslatedStringsDialog();
+  });
+  test("single page group: the element layout has no groups and no class", () => {
+    const creator = createGridCreator(onePageJSON);
+    const model = getModel(creator);
+    const table = new TranslationTable(model, { layout: "element" });
+    table.createSurvey(new TranslationGroup("q2", creator.survey.getQuestionByName("q2"), model));
+    expect(table.isSingleGroup).toBe(false);
   });
 });

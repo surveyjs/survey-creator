@@ -1243,7 +1243,6 @@ export class TranslationBase extends Base implements ITranslationLocales {
   public reset(alwaysReset: boolean = true): void {
     if (!alwaysReset && !!this.root) return;
     this.applyPageScopeLimit();
-    this.stringsTable.updateFilteredPage(this.filteredPage);
     const prevVisibleLocales = this.getVisibleLocales();
     const rootInfo = this.getRootTranslationObj();
     const rootObj = rootInfo.obj;

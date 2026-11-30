@@ -15,7 +15,8 @@ import { TranslationGroup, TranslationItem } from "./translation-base";
 //   dialog): a collapsible group per page, its description is "{translated}/{total}" when the table
 //   has a single target language; two html columns go before the locale columns: Question (the
 //   element name, in the first row of the element only - a matrix has no rowspan, see
-//   onUpdateMatrixCellCss) and String;
+//   onUpdateMatrixCellCss) and String. A table with a single group shows it without its header
+//   (see isSingleGroup);
 // - "element" (the element strings dialog): the rows of a single element, no groups and no Question
 //   column. The rows of nested elements keep their place and the group path in the String column.
 // The owner (TranslationBase) keeps the translation tree, the locales and the writes.
@@ -86,6 +87,8 @@ interface ITranslationTableGroup {
 }
 
 const groupPanelNamePrefix = "svc-translation-group-";
+// The class of the only group of a "pages" table: translation.scss hides its header bar.
+export const translationSingleGroupCss = "st-translation-group--single";
 
 // A locale column of the string matrices, worked out from the owner's locales once for a group's rows
 // (and once for a column update), not for each matrix.
@@ -115,6 +118,7 @@ export class TranslationTable {
   // the translation tree, so the items are new objects then.
   private frozenLocStrings: Set<any>;
   private pendingScrollPageName: string;
+  private isSingleGroupValue: boolean = false;
 
   constructor(private owner: ITranslationTableOwner, private options: ITranslationTableOptions = {}) { }
 
@@ -162,6 +166,7 @@ export class TranslationTable {
     survey.onUpdateQuestionCssClasses.add(this.onUpdateQuestionCssClasses);
     survey.onAfterRenderSurvey.add(this.onAfterRenderSurvey);
     this.groups = this.createGroups(root);
+    this.isSingleGroupValue = this.layout === "pages" && this.groups.length === 1;
     this.groups.forEach(group => this.addGroup(survey.pages[0], group));
     this.freezeRows();
   }
@@ -182,6 +187,7 @@ export class TranslationTable {
     this.pendingScrollPageName = undefined;
     this.surveyValue = undefined;
     this.groups = [];
+    this.isSingleGroupValue = false;
     this.rowsByMatrixName = {};
   }
 
@@ -387,6 +393,13 @@ export class TranslationTable {
       if (!this.surveyValue.isLoadingFromJson) matrix.value = this.getMatrixData(matrix);
     });
   }
+  // The "pages" table shows exactly one group (Figma 6959:15258): a survey with one page or no pages,
+  // the page filter on one page, or one page with strings in the current mode. That group has no
+  // header bar and cannot be collapsed. The table is rebuilt on every change that can change the
+  // number of groups (a reset), so it is decided once per build.
+  public get isSingleGroup(): boolean {
+    return this.isSingleGroupValue;
+  }
   public get pageNames(): Array<string> {
     return this.groups.map(group => group.name);
   }
@@ -401,13 +414,14 @@ export class TranslationTable {
     const panel = this.getGroupPanel(pageName);
     return !!panel && panel.state !== "collapsed";
   }
+  // The only group is not collapsible: it keeps its "default" state (no toggle on the hidden title).
   public expandGroup(pageName: string): void {
     const panel = this.getGroupPanel(pageName);
-    if (!!panel) panel.expand();
+    if (!!panel && !this.isSingleGroup) panel.expand();
   }
   public collapseGroup(pageName: string): void {
     const panel = this.getGroupPanel(pageName);
-    if (!!panel) panel.collapse();
+    if (!!panel && !this.isSingleGroup) panel.collapse();
   }
   // The "{translated}/{total}" of a group's rows, rendered as the panel description next to the title.
   public getGroupCountText(pageName: string): string {
@@ -472,8 +486,6 @@ export class TranslationTable {
   private expandedPages: { [pageName: string]: boolean };
   // Whether a page panel was expanded or collapsed since the state was created.
   private isExpandedPagesTouched: boolean = false;
-  // The page the owner was scoped to at the last reset: choosing a page in the dropdown expands it.
-  private lastFilteredPage: PageModel;
   // The page panels of the survey being built (see expandFirstPageIfNone).
   private builtPagePanels: Array<{ pageName: string, panel: PanelModel }>;
   private getExpandedPages(): { [pageName: string]: boolean } {
@@ -492,17 +504,9 @@ export class TranslationTable {
     if (!this.expandedPages)this.expandedPages = {};
     this.expandedPages[pageName] = true;
   }
-  // The owner calls it on every reset, with the page it is scoped to.
-  public updateFilteredPage(filteredPage: PageModel): void {
-    if (!!filteredPage && filteredPage !== this.lastFilteredPage) {
-      this.getExpandedPages()[filteredPage.name] = true;
-    }
-    this.lastFilteredPage = filteredPage;
-  }
   public resetPageState(): void {
     this.expandedPages = undefined;
     this.isExpandedPagesTouched = false;
-    this.lastFilteredPage = undefined;
   }
   private setupPagePanel(panel: PanelModel, pageName: string): void {
     // survey-core draws a plus/minus here; the design has the creator's chevron, down when collapsed.
@@ -510,8 +514,15 @@ export class TranslationTable {
       get: (): string => panel.isExpanded ? "icon-chevronup-24x24" : "icon-chevrondown-24x24",
       configurable: true
     });
-    panel.state = this.isPageExpanded(pageName) ? "expanded" : "collapsed";
+    // The only group is not collapsible ("default": no toggle, the content is rendered), whatever
+    // state is stored for its page. The stored state is kept for a later build with more groups.
+    if (this.isSingleGroup) {
+      panel.state = "default";
+    } else {
+      panel.state = this.isPageExpanded(pageName) ? "expanded" : "collapsed";
+    }
     panel.registerFunctionOnPropertyValueChanged("state", () => {
+      if (this.isSingleGroup) return;
       this.getExpandedPages()[pageName] = !panel.isCollapsed;
       this.isExpandedPagesTouched = true;
     });
@@ -519,7 +530,9 @@ export class TranslationTable {
   }
   // The state names no page with a panel (a page without strings): the first panel is expanded,
   // until a panel has been expanded or collapsed by hand. survey-core runs no property callbacks
-  // while the survey is being built, so the state is written here.
+  // while the survey is being built, so the state is written here. The only group ("default", not
+  // collapsed) is shown anyway: nothing is written for it, the stored state is kept for a later build
+  // with more groups.
   private expandFirstPageIfNone(): void {
     const panels = this.builtPagePanels;
     if (this.isExpandedPagesTouched || !panels || panels.length === 0 || panels.some(info => !info.panel.isCollapsed)) return;
@@ -709,6 +722,7 @@ export class TranslationTable {
   private onUpdatePanelCssClasses = (_: SurveyModel, options: any): void => {
     if ((options.panel.name || "").indexOf(groupPanelNamePrefix) !== 0) return;
     options.cssClasses.panel.container += " st-translation-group";
+    if (this.isSingleGroup) options.cssClasses.panel.container += " " + translationSingleGroupCss;
   };
   public get rowItems(): Array<TranslationItem> {
     const res: Array<TranslationItem> = [];
