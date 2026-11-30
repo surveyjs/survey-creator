@@ -13,27 +13,22 @@ function getDataPath(el: any): Array<string> {
 export function isInnerQuestion(question: Base): boolean {
   return getDataPath(question).length > 1;
 }
-// survey-core finds nothing from a context without getValueGetterContext (no Base): that one reads from the root
-function getVariableContext(el: Base): Base {
-  return typeof (<any>el)?.getValueGetterContext === "function" ? el : undefined;
-}
 // The name the condition editor lists a question by from context, the rule's owner: the shortest text that reaches
 // it ({street} inside address, {address.street} elsewhere; its name inside a container of a record, which no root
 // path reaches).
 export function getConditionQuestionKey(question: Question, context?: Base): string {
   if (!question) return "";
   const survey = <SurveyModel><any>question.survey;
-  return !!survey ? survey.getQuestionVariableName(question, getVariableContext(context)) : question.getValueName();
+  return !!survey ? survey.getQuestionVariableName(question, context) : question.getValueName();
 }
 // No text reaches question from context: the name it would be listed by reads a value at another data path
 // there ({street} inside address reads the inner street, not a top-level street), or a container's object (a
 // panel with valueName "street"). Questions that share a value name read one value and are not hidden.
 export function isQuestionHidden(question: Question, context: Base): boolean {
   const survey = <SurveyModel><any>question?.survey;
-  const ctx = getVariableContext(context);
-  if (!ctx || !survey || !survey.hasDataNesting()) return false;
-  const key = getConditionQuestionKey(question, ctx);
-  const info = survey.getQuestionByVariable(key, ctx);
+  if (!context || !survey || !survey.hasDataNesting()) return false;
+  const key = getConditionQuestionKey(question, context);
+  const info = survey.getQuestionByVariable(key, context);
   // nothing found: hidden only when the root reads the question by that text (not a value name no variable reads)
   if (!info) return survey.getQuestionByVariable(key)?.question === question;
   return info.question !== question && info.question.getDataPath().join(".") !== question.getDataPath().join(".");
@@ -47,7 +42,7 @@ export interface IInnerQuestionInfo {
 // postfixed names give null: the callers keep their own lookups for them.
 export function findInnerQuestion(survey: SurveyModel, name: string, el?: Base): IInnerQuestionInfo {
   if (!survey || !name) return null;
-  const info = survey.getQuestionByVariable(name, getVariableContext(el));
+  const info = survey.getQuestionByVariable(name, el);
   if (!info || info.isComment || info.isUnwrapped || !isInnerQuestion(info.question)) return null;
   return { question: info.question, rest: info.rest };
 }

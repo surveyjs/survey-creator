@@ -2928,11 +2928,6 @@ export class SurveyCreatorModel extends Base
       this.updateLogicOnRecordKeyChanged(<Question>el, record, oldKey);
     } else if (!!rename && rename.element === el && rename.oldKey === String(oldKey) && rename.newKey === String(newKey)) {
       // the callback's keys are strings; a numeric valueName from JSON comes here as a number
-      // survey-core updates its key index after this notification: done here first, so that the lookups read the
-      // new key (its own call then changes nothing). Remove it when survey-core updates the index before it notifies.
-      if (el.isQuestion) {
-        this.survey.questionRenamed(<Question>el, oldKey, oldKey);
-      }
       this.renameLogicVariables(owner => rename.getRenames(owner), rename.oldKey);
     }
   }

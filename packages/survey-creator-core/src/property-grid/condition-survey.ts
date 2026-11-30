@@ -323,14 +323,6 @@ function mergeChoices(q1: Question, q2: Question): void {
   }
 }
 
-// survey-core reads a row's name from the root (getExpressionVariableName), where {town} may be a top-level
-// question's name: an inner question's entry is already the variable for the rule's owner.
-class InnerConditionEditorItem extends SurveyConditionEditorItem {
-  protected getVariableName(): string {
-    return this.questionName;
-  }
-}
-
 export class ConditionEditor extends PropertyEditorSetupValue {
   public static canParseExpression(text: string): boolean {
     return ConditionEditorItemsBuilder.canParseExpression(text);
@@ -797,17 +789,19 @@ export class ConditionEditor extends PropertyEditorSetupValue {
     if (this.textEditor.visible) return this.textEditor.value;
     return ConditionEditorItemsBuilder.itemsToExpression(this.getEditorItems());
   }
-  private getEditorItems(): Array<SurveyConditionEditorItem> {
+  private getEditorItems(): Array<ConditionEditorItem> {
     const res = [];
     for (let i = 0; i < this.panel.panels.length; i++) {
       res.push(this.createEditorItemFromPanel(this.panel.panels[i]));
     }
     return res;
   }
-  private createEditorItemFromPanel(panel: PanelModel): SurveyConditionEditorItem {
+  private createEditorItemFromPanel(panel: PanelModel): ConditionEditorItem {
     const listedName = panel.getQuestionByName("questionName").value;
+    // survey-core's row names its variable from the root (getExpressionVariableName), where {town} may be a top-level
+    // question's name; an inner question's entry is already the variable for the rule's owner: a plain row.
     const isInnerEntry = isInnerQuestion(this.addConditionQuestionsHash[removeUnwrapPostfix(listedName)]);
-    const item = isInnerEntry ? new InnerConditionEditorItem(this.survey) : new SurveyConditionEditorItem(this.survey);
+    const item = isInnerEntry ? new ConditionEditorItem() : new SurveyConditionEditorItem(this.survey);
     item.conjunction = panel.getQuestionByName("conjunction").value;
     item.questionName = this.getQuestionNameFromPanel(listedName);
     item.operator = panel.getQuestionByName("operator").value;
