@@ -124,20 +124,23 @@ describe("property grid: panel and page valueName, survey dataNesting (nested da
     row.showDetailPanel();
     expect(isEditorVisible(<PanelModel>row.detailPanel.getElementByName("din")), "din").toBe(true);
   });
-  test("valueName is hidden for a panel inside a composite's content", () => {
+  // A panel in a composite's content nests the composite's value by its valueName, in every mode.
+  test("valueName is shown for a panel inside a composite's content", () => {
     ComponentCollection.Instance.add({ name: "nestedaddress", elementsJSON: [
       { type: "panel", name: "cin", elements: [{ type: "text", name: "cq" }] }
     ] });
     try {
-      const creator = new CreatorTester();
-      creator.JSON = { dataNesting: "auto", elements: [{ type: "nestedaddress", name: "comp" }] };
-      const comp: any = creator.survey.getQuestionByName("comp");
-      const inner = <PanelModel>comp.contentPanel.getElementByName("cin");
-      expect(inner).toBeTruthy();
-      creator.selectElement(inner);
-      expect(creator.selectedElement).toBe(inner);
-      const editor = creator.propertyGrid.getQuestionByName("valueName");
-      expect(!!editor && editor.isVisible).toBe(false);
+      ["auto", "none"].forEach(mode => {
+        const creator = new CreatorTester();
+        creator.JSON = { dataNesting: mode, elements: [{ type: "nestedaddress", name: "comp" }] };
+        const comp: any = creator.survey.getQuestionByName("comp");
+        const inner = <PanelModel>comp.contentPanel.getElementByName("cin");
+        expect(inner, mode).toBeTruthy();
+        creator.selectElement(inner);
+        expect(creator.selectedElement, mode).toBe(inner);
+        const editor = creator.propertyGrid.getQuestionByName("valueName");
+        expect(!!editor && editor.isVisible, mode).toBe(true);
+      });
     } finally {
       ComponentCollection.Instance.clear();
     }

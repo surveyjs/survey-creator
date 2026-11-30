@@ -2127,6 +2127,8 @@ export var enStrings = {
       },
       "reference/unknown": {
         notFound: "\"{name}\" is not found - no question, panel, page, calculated value, or variable with that name exists.",
+        // notFound with the questionVariableName hint: the question exists, but this name does not reach it from here
+        notFoundFromHere: "\"{name}\" is not found from here.",
         inContainer: "\"{segment}\" is not found in {containerType} \"{root}\" (reference: {name}).",
         scopedUnknown: "\"{segment}\" is not found in the \"{scopePrefix}\" scope (reference: {name}).",
         keyNameNotFound: "The keyName of \"{name}\" names \"{key}\" - \"{name}\" has no {keyNoun} with that name, so duplicate-key validation never runs.",
@@ -2162,9 +2164,6 @@ export var enStrings = {
       "nesting/generated-key": {
         generatedName: "The {kind} \"{name}\" keeps a generated name, and dataNesting \"{dataNesting}\" stores its questions' values under it - renaming the {kind} moves them to another key. Set its valueName to \"{name}\" to keep the key.",
         unnamed: "This {kind} has no name: dataNesting \"{dataNesting}\" stores its questions' values under \"{key}\", the name the survey generates for it in load order - adding or moving {kind}s changes it. Give it a name or a valueName.",
-      },
-      "nesting/ignored-key": {
-        insideComposite: "The valueName \"{valueName}\" of panel \"{name}\" stores nothing: the panel is inside the composite question \"{recordName}\", whose value stays flat - the panel's questions write into the question's value directly.",
       },
       "nesting/key-conflict": {
         questionKey: "\"{name}\" stores its questions' values in an object under \"{key}\", which is also the data key of the {questionType} question \"{questionName}\" - one key cannot hold both: an answer to \"{questionName}\" replaces the object, and the question shows it.",
@@ -2270,6 +2269,8 @@ export var enStrings = {
       },
       "choices/dead-source": {
         missing: "\"{name}\" copies its choices from \"{source}\", but no question with that name exists.",
+        // missing with the questionVariableName hint: the question exists, but this name does not reach it from here
+        missingFromHere: "\"{name}\" copies its choices from \"{source}\", but it reaches no question by that name.",
         self: "\"{name}\" copies its choices from itself.",
         "not-a-source": "\"{name}\" copies its choices from \"{source}\" ({sourceType}), which provides neither choices nor an array of values.",
         "missing-field": "\"{name}\" reads {prop} \"{field}\" from \"{source}\", but {sourceType} \"{source}\" has no such {fieldNoun}.",
@@ -2282,6 +2283,8 @@ export var enStrings = {
         pageNotFound: "The {trigger} trigger targets page \"{name}\", which does not exist.",
         segmentNotFound: "The {trigger} trigger targets \"{name}\", but {containerType} \"{root}\" has no {segmentNoun} \"{segment}\".",
         rootNotFound: "The {trigger} trigger {verb} \"{name}\", but no {kindText} with that name exists.",
+        // rootNotFound with the questionVariableName hint: the question exists, but this name does not reach it from here
+        rootNotFoundFromHere: "The {trigger} trigger {verb} \"{name}\", but it reaches no {kindText} by that name.",
       },
       "trigger/unknown-type": {
         unknownType: "The trigger type \"{type}\" is not known.",

@@ -87,11 +87,46 @@ describe("condition editor: inner questions (nested data, survey-library #12233)
     expect(runtime.getQuestionByName("q1").isVisible).toBe(false);
 
     expect(lintFindings(json).filter(f => f.ruleId === "reference/unknown")).toHaveLength(0);
-    // the value name is not found at the root (D9). The name {city} is not either at runtime; survey-core's
-    // linter still accepts it until it follows the scoped names (its own tests mark that step), so it is not
-    // checked here.
+    // the value name is not found at the root. The bare name {city} is not found there either; the next test
+    // checks the text the linter gives for it.
     json.elements[1].visibleIf = "{town} = 'Oslo'";
     expect(lintFindings(json).filter(f => f.ruleId === "reference/unknown")).toHaveLength(1);
+  });
+  test("a bare inner name at the root is not found from here, and the text names the variable that reaches it", () => {
+    const textFor = (expression: string): string => {
+      const json = surveyJson();
+      json.elements[1].visibleIf = expression;
+      const found = lintFindings(json).filter(f => f.ruleId === "reference/unknown");
+      expect(found, expression).toHaveLength(1);
+      return found[0].text;
+    };
+    expect(textFor("{city} = 'Oslo'")).toBe("\"city\" is not found from here. Did you mean \"address.town\"?" +
+      " \"city\" is a question of another data scope - from here, reference it as \"address.town\"." +
+      " In expression: {city} = 'Oslo'");
+    expect(textFor("{street} = 'x'")).toBe("\"street\" is not found from here. Did you mean \"address.street\"?" +
+      " \"street\" is a question of another data scope - from here, reference it as \"address.street\"." +
+      " In expression: {street} = 'x'");
+  });
+  test("a bare inner name in choicesFromQuestion or a trigger target reaches no question, and the text names the path that does", () => {
+    const textOf = (ruleId: string, extra: any): string => {
+      const json = Object.assign(surveyJson(), extra);
+      const found = lintFindings(json).filter(f => f.ruleId === ruleId);
+      expect(found, ruleId).toHaveLength(1);
+      return found[0].text;
+    };
+    expect(textOf("choices/dead-source", {
+      elements: [addressPanel(), { type: "dropdown", name: "q2", choicesFromQuestion: "kind" }]
+    })).toBe("\"q2\" copies its choices from \"kind\", but it reaches no question by that name. Did you mean" +
+      " \"panel1.kind\"? \"kind\" is a question of another data scope - from here, reference it as \"panel1.kind\".");
+    // a question this name reaches elsewhere is no variable set at run time: no knownVariables advice
+    expect(textOf("trigger/unknown-target", {
+      triggers: [{ type: "setvalue", expression: "{q1} = 1", setToName: "street", setValue: "x" }]
+    })).toBe("The setvalue trigger sets \"street\", but it reaches no question or variable by that name. Did you mean" +
+      " \"address.street\"? \"street\" is a question of another data scope - from here, reference it as \"address.street\".");
+    expect(textOf("trigger/unknown-target", {
+      triggers: [{ type: "skip", expression: "{q1} = 1", gotoName: "street" }]
+    })).toBe("The skip trigger navigates to \"street\", but it reaches no question by that name. Did you mean" +
+      " \"panel1.street\"? \"street\" is a question of another data scope - from here, reference it as \"panel1.street\".");
   });
   test("{address.street} and {address.kind} open as rows on their questions and round-trip", () => {
     const json = surveyJson();

@@ -387,8 +387,9 @@ function getSuffixes(finding: ILintFinding, template: string): Array<string> {
   if (finding.ruleId === "validator/dead" && !!data.inputType) {
     res.push(suffix("validatorInputType", data.inputType));
   }
+  // a name that reaches a question elsewhere is no variable set at run time
   if (finding.ruleId === "trigger/unknown-target" && data.kind === "questionvalue" &&
-    finding.reason === "rootNotFound") {
+    finding.reason === "rootNotFound" && !isFromHere(finding)) {
     res.push(suffix("knownVariablesHint"));
   }
   if (!!finding.hint) {
@@ -407,13 +408,32 @@ function getSuffixes(finding: ILintFinding, template: string): Array<string> {
   return res;
 }
 
+// A name no element has and a name only an element of another name scope has share one reason; the
+// core tells them apart by the hint, and so does the text.
+const fromHereReasons: { [ruleId: string]: { [reason: string]: string } } = {
+  "reference/unknown": { notFound: "notFoundFromHere" },
+  "choices/dead-source": { missing: "missingFromHere" },
+  "trigger/unknown-target": { rootNotFound: "rootNotFoundFromHere" },
+};
+
+function isFromHere(finding: ILintFinding): boolean {
+  return !!finding.hint && finding.hint.reason === "questionVariableName";
+}
+
+// The key of the base sentence.
+function getMessageReason(finding: ILintFinding): string {
+  const reasons = fromHereReasons[finding.ruleId];
+  if (isFromHere(finding) && !!reasons && !!reasons[finding.reason]) return reasons[finding.reason];
+  return finding.reason;
+}
+
 // The English "message" of a finding is composed from a base sentence plus optional clauses.
 // The same composition is done here from (ruleId, reason) and messageData, so the whole text
 // is localized. Falls back to the English message when the finding carries no reason - the
 // creator and survey-core are versioned separately.
 export function composeLintMessage(finding: ILintFinding): string {
   if (!finding.reason) return finding.message;
-  const template = getTemplate("messages." + finding.ruleId + "." + finding.reason);
+  const template = getTemplate("messages." + finding.ruleId + "." + getMessageReason(finding));
   if (template === undefined) return finding.message;
   if (finding.ruleId === "name/shadowing" && finding.reason === "valueShapeConflict") {
     const data = finding.messageData || {};
