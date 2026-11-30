@@ -352,13 +352,15 @@ describe("Designer: a Filter Control's preset chip", () => {
     expect(creator.propertyGrid.currentPage.name, "#1").toBe("filterPresets");
     expect(detailShown(creator), "#2").toEqual([true, false]);
   });
-  // The chips' clicks stop at the chip (Action.doAction stops the event), so the adorner never sees them
+  // The chips' clicks stop at the chip (Action.doAction stops the event), so the adorner never sees them.
+  // Filters stands next to the search box, which is shown by default; the badge and Show More are in the chips row.
   test("a badge, Filters and Show More select the filter", () => {
     const { creator, filter } = createCreator();
-    ["sv-filter-field-x", "sv-filter-all-filters", "sv-filter-more"].forEach((id: string, index: number): void => {
+    [filter.chipsToolbar.getActionById("sv-filter-field-x"), filter.searchToolbar.getActionById("sv-filter-all-filters"),
+      filter.chipsToolbar.getActionById("sv-filter-more")].forEach((action: any, index: number): void => {
       creator.selectElement(creator.survey.getQuestionByName("q1"));
-      filter.chipsToolbar.getActionById(id).action();
-      expect(creator.selectedElement, "#" + index + ": " + id).toBe(filter);
+      action.action();
+      expect(creator.selectedElement, "#" + index + ": " + action.id).toBe(filter);
     });
   });
   test("with no default preset the chip selects the filter and opens no preset", () => {
