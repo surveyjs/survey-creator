@@ -842,12 +842,12 @@ export var czStrings = {
       defaultPreset: "Výchozí přednastavení",
       // [Auto-translated] "Show presets"
       showPresets: "Zobrazit přednastavení",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Umožnit respondentům upravovat přednastavení",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Umožnit respondentům přidávat předvolby",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Povolit respondentům mazat předvolby"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Umožnit uživatelům upravovat předvolby",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Povolit uživatelům přidávat předvolby",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Povolit uživatelům mazat předvolby"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var czStrings = {
       title: "Přednastavený název",
       // [Auto-translated] "Filter expression"
       expression: "Výraz filtru",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Povolit respondentům upravovat toto přednastavení",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Povolit respondentům smazat toto přednastavení"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Povolit uživatelům upravovat toto přednastavení",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Povolit uživatelům smazat toto přednastavení"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var czStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Vyberte dynamickou matici, rozbalovací matici nebo dynamický panel, jehož řádky nebo panely filtr zužuje.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Přednastavení aplikované při spuštění průzkumu."
+      defaultPreset: "Přednastavení aplikované při spuštění průzkumu.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Vyhledávací lišta hledá shody ve vybraných polích. Nechte prázdné pro vyhledávání ve všech dostupných polích."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Používejte názvy polí v složených závorkách, například: {price} < 20 a {category} kterýkoli z ['Nápoje']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Omezuje operátory, které mohou respondenti použít k filtrování podle tohoto pole. Nechte prázdné, aby byly povoleny všechny operátory, které odpovídají poli."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Vyberte operátory, které mohou uživatelé použít při filtrování podle tohoto pole. Ponechte prázdné pro nabídku všech operátorů podporovaných typem pole."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

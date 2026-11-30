@@ -842,12 +842,12 @@ export var frenchTranslation = {
       defaultPreset: "Préréglage par défaut",
       // [Auto-translated] "Show presets"
       showPresets: "Afficher les préréglages",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Autoriser les répondants à modifier les préréglages",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Autoriser les répondants à ajouter des préréglages",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Autoriser les répondants à supprimer des préréglages"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Autoriser les utilisateurs à modifier les préréglages",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Autoriser les utilisateurs à ajouter des préréglages",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Autoriser les utilisateurs à supprimer des préréglages"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var frenchTranslation = {
       title: "Titre prédéfini",
       // [Auto-translated] "Filter expression"
       expression: "Expression du filtre",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Autoriser les répondants à modifier ce préréglage",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Autoriser les répondants à supprimer ce préréglage"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Autoriser les utilisateurs à modifier ce préréglage",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Autoriser les utilisateurs à supprimer ce préréglage"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var frenchTranslation = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Sélectionnez une matrice dynamique, une matrice déroulante ou un panneau dynamique dont le filtre resserre les lignes ou les panneaux.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Le préréglage s’appliquait au début de l’enquête."
+      defaultPreset: "Le préréglage s’appliquait au début de l’enquête.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "La barre de recherche recherche les correspondances dans les champs sélectionnés. Laissez vide pour effectuer la recherche dans tous les champs disponibles."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Utilisez les noms des champs entre crochets, par exemple : {price} < 20 et {category} anyof ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Limite les opérateurs que les répondants peuvent utiliser pour filtrer par ce champ. Laisser vide pour permettre tous les opérateurs correspondant au champ."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Sélectionnez les opérateurs que les utilisateurs peuvent appliquer lors du filtrage par ce champ. Laisser vide pour proposer tous les opérateurs pris en charge par le type de champ."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

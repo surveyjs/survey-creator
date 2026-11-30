@@ -843,12 +843,12 @@ export let svStrings = {
       defaultPreset: "Standardförinställning",
       // [Auto-translated] "Show presets"
       showPresets: "Visa förinställningar",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Tillåt respondenter att redigera förinställningar",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Tillåt respondenter att lägga till förinställningar",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Tillåt respondenter att ta bort förinställningar"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Tillåt användare att redigera förinställningar",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Tillåt användare att lägga till förinställningar",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Tillåt användare att ta bort förinställningar"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -857,10 +857,10 @@ export let svStrings = {
       title: "Förinställd titel",
       // [Auto-translated] "Filter expression"
       expression: "Filteruttryck",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Tillåt respondenter att redigera denna förinställning",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Tillåt respondenter att ta bort denna förinställning"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Tillåt användare att redigera denna förinställning",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Tillåt användare att ta bort denna förinställning"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3111,15 +3111,17 @@ export let svStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Välj en dynamisk matris, en rullgardinsmenysmatris eller en dynamisk panel vars rader eller paneler filtret snävar in till.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Förinställningen som tillämpas när undersökningen startar."
+      defaultPreset: "Förinställningen som tillämpas när undersökningen startar.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Sökfältet letar efter matchningar i de markerade fälten. Lämna tomt för att söka i alla tillgängliga fält."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Använd fältnamn inom klammer, till exempel: {price} < 20 och {category} någon av ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Begränsar vilka operatorer respondenter kan använda för att filtrera efter detta fält. Lämna tomt för att tillåta alla operatorer som passar fältet."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Välj de operatorer som användare kan använda när de filtrerar efter detta fält. Lämna tomt för att erbjuda alla operatorer som stöds av fälttypen."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

@@ -842,12 +842,12 @@ export var ruStrings = {
       defaultPreset: "Предустановка по умолчанию",
       // [Auto-translated] "Show presets"
       showPresets: "Показать пресеты",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Разрешить респондентам редактировать пресеты",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Разрешить респондентам добавлять пресеты",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Разрешить респондентам удалять предустановки"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Разрешить пользователям редактировать пресеты",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Разрешить пользователям добавлять пресеты",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Разрешить пользователям удалять предустановки"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var ruStrings = {
       title: "Название пресета",
       // [Auto-translated] "Filter expression"
       expression: "Выражение фильтра",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Разрешить респондентам редактировать этот пресет",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Разрешить респондентам удалять этот пресет"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Разрешить пользователям редактировать этот пресет",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Разрешить пользователям удалить этот предустановку"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var ruStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Выберите динамическую матрицу, выпадающую матрицу или динамическую панель, строки или панели которых фильтр сужает.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Пресет, применяемый при начале опроса."
+      defaultPreset: "Пресет, применяемый при начале опроса.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Строка поиска ищет совпадения в выбранных полях. Оставьте пустым для поиска во всех доступных полях."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Используйте имена полей в завитых скобках, например: {price} < 20 и {category} любой из ['Напитки']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Ограничивает операторы, которые респонденты могут использовать для фильтрации по этому полю. Оставьте пустым, чтобы разрешить все операторы, подходящие для поля."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Выберите операторы, которые пользователи могут применять при фильтрации по этому полю. Оставьте пустым, чтобы предложить все операторы, поддерживаемые типом поля."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

@@ -842,12 +842,12 @@ export var indonesianStrings = {
       defaultPreset: "Prasetel default",
       // [Auto-translated] "Show presets"
       showPresets: "Tampilkan preset",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Izinkan responden mengedit preset",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Izinkan responden menambahkan preset",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Izinkan responden menghapus preset"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Izinkan pengguna mengedit preset",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Izinkan pengguna menambahkan preset",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Izinkan pengguna menghapus preset"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var indonesianStrings = {
       title: "Judul preset",
       // [Auto-translated] "Filter expression"
       expression: "Ekspresi filter",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Izinkan responden mengedit preset ini",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Izinkan responden menghapus preset ini"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Izinkan pengguna mengedit preset ini",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Izinkan pengguna menghapus preset ini"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var indonesianStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Pilih matriks dinamis, matriks dropdown, atau panel dinamis yang baris atau panelnya dipersempit oleh filter.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Preset diterapkan saat survei dimulai."
+      defaultPreset: "Preset diterapkan saat survei dimulai.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Bilah pencarian mencari kecocokan di kolom yang dipilih. Biarkan kosong untuk mencari di semua bidang yang tersedia."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Gunakan nama bidang dalam tanda kurung melingkar, misalnya: {price} < 20 dan {category} anyof ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Membatasi operator yang dapat digunakan responden untuk memfilter berdasarkan bidang ini. Biarkan kosong untuk mengizinkan semua operator yang sesuai dengan bidang tersebut."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Pilih operator yang dapat diterapkan pengguna saat memfilter berdasarkan bidang ini. Biarkan kosong untuk menawarkan semua operator yang didukung oleh jenis kolom."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

@@ -842,12 +842,12 @@ export var catalanTranslation = {
       defaultPreset: "Predefinició predeterminada",
       // [Auto-translated] "Show presets"
       showPresets: "Mostrar presets",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Permetre als enquestats editar presets",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Permetre als enquestats afegir presets",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Permetre als respondents eliminar presets"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Permetre als usuaris editar presets",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Permetre als usuaris afegir presets",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Permetre als usuaris eliminar presets"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var catalanTranslation = {
       title: "Títol predefinit",
       // [Auto-translated] "Filter expression"
       expression: "Expressió del filtre",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Permetre als enquestats editar aquest predefinit",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Permetre als enquestats eliminar aquest predefinit"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Permetre als usuaris editar aquest predefinit",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Permetre als usuaris eliminar aquest predefinit"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var catalanTranslation = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Seleccioneu una matriu dinàmica, una matriu desplegable o un panell dinàmic les files o panells del qual el filtre va reduint.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "El preajust s'aplica quan comença l'enquesta."
+      defaultPreset: "El preajust s'aplica quan comença l'enquesta.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "La barra de cerca busca coincidències als camps seleccionats. Deixa buit per cercar en tots els camps disponibles."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Utilitza noms de camps entre parèntesis, per exemple: {price} < 20 i {category} anyof ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Limita els operadors que els enquestats poden utilitzar per filtrar per aquest camp. Deixa buit per permetre tots els operadors que s'ajustin al camp."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Seleccioneu els operadors que els usuaris poden aplicar quan filtreu per aquest camp. Deixa buit per oferir tots els operadors compatibles amb el tipus de camp."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

@@ -842,12 +842,12 @@ export const roStrings = {
       defaultPreset: "Presetare implicită",
       // [Auto-translated] "Show presets"
       showPresets: "Afișează presetările",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Permiteți respondenților să editeze presetările",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Permiteți respondenților să adauge presetări",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Permiteți respondenților să șteargă presetările"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Permiteți utilizatorilor să editeze presetările",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Permiteți utilizatorilor să adauge presetări",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Permiteți utilizatorilor să șteargă presetările"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export const roStrings = {
       title: "Titlu presetat",
       // [Auto-translated] "Filter expression"
       expression: "Expresie de filtru",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Permiteți respondenților să editeze această presetare",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Permiteți respondenților să șteargă această presetare"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Permiteți utilizatorilor să editeze această presetare",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Permiteți utilizatorilor să șteargă această presetare"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export const roStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Selectați o matrice dinamică, o matrice derulantă sau un panou dinamic ale cărui rânduri sau panouri filtrul le restrânge.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Presetul aplicat la începutul sondajului."
+      defaultPreset: "Presetul aplicat la începutul sondajului.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Bara de căutare caută potriviri în câmpurile selectate. Lasă gol pentru a căuta în toate câmpurile disponibile."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Folosiți numele câmpurilor între paranteze, de exemplu: {price} < 20 și {category} anyof ['Drinks']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Limitează operatorii pe care respondenții îi pot folosi pentru a filtra după acest câmp. Lasă gol pentru a permite toți operatorii care corespund câmpului."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Selectați operatorii pe care utilizatorii îi pot aplica atunci când filtrați după acest câmp. Lasă gol pentru a oferi toți operatorii suportați de tipul câmpului."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

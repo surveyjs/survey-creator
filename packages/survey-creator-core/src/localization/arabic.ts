@@ -842,12 +842,12 @@ export var arStrings = {
       defaultPreset: "الإعداد المسبق الافتراضي",
       // [Auto-translated] "Show presets"
       showPresets: "عرض الإعدادات المسبقة",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "السماح للمستجيبين بتعديل الإعدادات المسبقة",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "السماح للمستجيبين بإضافة إعدادات مسبقة",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "السماح للمستجيبين بحذف الإعدادات المسبقة"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "السماح للمستخدمين بتحرير الإعدادات المسبقة",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "السماح للمستخدمين بإضافة الإعدادات المسبقة",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "السماح للمستخدمين بحذف الإعدادات المسبقة"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var arStrings = {
       title: "عنوان الإعداد المسبق",
       // [Auto-translated] "Filter expression"
       expression: "تعبير المرشح",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "السماح للمستجيبين بتعديل هذا الإعداد المسبق",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "السماح للمستجيبين بحذف هذا الإعداد المسبق"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "السماح للمستخدمين بتحرير هذا الإعداد المسبق",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "السماح للمستخدمين بحذف هذا الإعداد المسبق"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var arStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "اختر مصفوفة ديناميكية، أو مصفوفة منسدلة، أو لوحة ديناميكية يضيق الفلتر صفوفها أو لوحاتها.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "الإعداد المسبق الذي يطبق عند بدء الاستبيان."
+      defaultPreset: "الإعداد المسبق الذي يطبق عند بدء الاستبيان.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "يبحث شريط البحث عن تطابقات في الحقول المحددة. اترك فارغا للبحث في جميع الحقول المتاحة."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "استخدم أسماء الحقول بين قوسين ملتفة، على سبيل المثال: {price} < 20 و {category} أي من ['مشروبات']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "يحدد الحدود التي يمكن للمشاركين استخدامها للتصفية حسب هذا الحقل. اترك فارغا للسماح لجميع المشغلين الذين يناسب الحقل."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "اختر المشغلين الذين يمكن للمستخدمين تطبيقهم عند التصفية حسب هذا الحقل. اترك فارغا لعرض جميع المشغلين المدعومين من نوع الحقل."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

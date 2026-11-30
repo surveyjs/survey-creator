@@ -842,12 +842,12 @@ export var hrStrings = {
       defaultPreset: "Zadani predložak",
       // [Auto-translated] "Show presets"
       showPresets: "Prikaži predloške",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Dopusti ispitanicima uređivanje predložaka",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Dopusti ispitanicima dodavanje predložaka",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Dopusti ispitanicima brisanje predložaka"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Dopusti korisnicima uređivanje predložaka",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Dopusti korisnicima dodavanje predložaka",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Dopusti korisnicima brisanje predložaka"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var hrStrings = {
       title: "Unaprijed postavljeni naslov",
       // [Auto-translated] "Filter expression"
       expression: "Izraz filtra",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Dopusti ispitanicima uređivanje ovog predloška",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Dopusti ispitanicima brisanje ovog predloška"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Dopusti korisnicima uređivanje ovog predloška",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Dopusti korisnicima brisanje ove unaprijed postavljene postavke"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var hrStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Odaberite dinamičku matricu, padajuću matricu ili dinamički panel čije retke ili panele filtar sužava.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Predložak primijenjen na početku ankete."
+      defaultPreset: "Predložak primijenjen na početku ankete.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Traka za pretraživanje traži podudaranja u odabranim poljima. Ostavite prazno za pretraživanje u svim dostupnim poljima."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Koristite nazive polja u vitičastim zagradama, na primjer: {price} < 20 i {category} bilo koji od ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Ograničava operatore koje ispitanici mogu koristiti za filtriranje po ovom polju. Ostavite prazno da biste dopustili sve operatore koji odgovaraju polju."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Odaberite operatore koje korisnici mogu primijeniti prilikom filtriranja prema ovom polju. Ostavite prazno da biste ponudili sve operatore koje podržava tip polja."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

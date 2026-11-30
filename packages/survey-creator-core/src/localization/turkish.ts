@@ -842,12 +842,12 @@ export var turkishStrings = {
       defaultPreset: "Varsayılan ön ayar",
       // [Auto-translated] "Show presets"
       showPresets: "Ön ayarları göster",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Yanıtlayıcıların ön ayarları düzenlemesine izin ver",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Yanıtlayıcıların ön ayar eklemesine izin ver",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Yanıtlayıcıların ön ayarları silmesine izin ver"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Kullanıcıların ön ayarları düzenlemesine izin ver",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Kullanıcıların ön ayar eklemesine izin ver",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Kullanıcıların ön ayarları silmesine izin ver"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var turkishStrings = {
       title: "Ön ayarlı başlık",
       // [Auto-translated] "Filter expression"
       expression: "Filtre ifadesi",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Yanıtlayıcıların bu ön ayarı düzenlemesine izin ver",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Yanıtlayıcıların bu ön ayarı silmesine izin ver"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Kullanıcıların bu ön ayarı düzenlemesine izin ver",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Kullanıcıların bu ön ayarı silmesine izin ver"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var turkishStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Filtrenin satır veya panelleri daralttığı dinamik bir matris, açılır matris veya dinamik panel seçin.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Anket başladığında uygulanan ön ayar."
+      defaultPreset: "Anket başladığında uygulanan ön ayar.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Arama çubuğu seçili alanlarda eşleşmeleri arar. Tüm mevcut alanlarda arama yapmak için boş bırakın."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Kıvırcık parantez içinde alan adları kullanın, örneğin: {price} < 20 ve {category} herhangi bir ['İçecekler']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Katılımcıların bu alana göre filtrelemek için kullanabileceği sınırlar. Alana uygun tüm operatörlere izin vermek için boş bırakın."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Kullanıcıların bu alana göre filtreleme yaparken uygulayabileceği operatörleri seçin. Alan türüyle desteklenen tüm operatörleri sunmak için boş bırakın."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

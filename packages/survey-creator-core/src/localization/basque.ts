@@ -846,12 +846,12 @@ export var euStrings = {
       defaultPreset: "Aurrezarpen lehenetsia",
       // [Auto-translated] "Show presets"
       showPresets: "Erakutsi aurrezarpenak",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Erantzuleei aurrezarpenak editatzeko aukera eman",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Erabiltzaileei aurrezarpenak editatzeko aukera eman",
       // "Allow multiple presets"
       allowAddPresets: "Baimendu erantzuleei aurrezarpenak gehitzen",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Erantzuleei aurrezarpenak ezabatzeko aukera eman"
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Erabiltzaileei aurrezarpenak ezabatzeko aukera eman"
     },
     filterpreset: {
       // "Preset name"
@@ -860,10 +860,10 @@ export var euStrings = {
       title: "Aurrezarpenaren izenburua",
       // "Filter expression"
       expression: "Iragazki-adierazpena",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Erantzuleei aurrezarpen hau editatzeko aukera eman",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Erantzuleei aurrezarpen hau ezabatzeko baimena eman"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Erabiltzaileei aurrezarpen hau editatzeko aukera eman",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Erabiltzaileei aurrezarpen hau ezabatzeko aukera eman"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3114,7 +3114,9 @@ export var euStrings = {
       // "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Hautatu matrize dinamiko bat, goitibeherako matrize bat edo panel dinamiko bat, iragazkiak haien errenkadak edo panelak murrizteko.",
       // "The preset applied when the survey starts."
-      defaultPreset: "Inkesta hastean aplikatzen den aurrezarpena."
+      defaultPreset: "Inkesta hastean aplikatzen den aurrezarpena.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Bilaketa barrak hautatutako eremuetan bat etorriak bilatzen ditu. Utzi hutsik eskuragarri dauden eremu guztietan bilatzeko."
     },
     filterpreset: {
       // "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."

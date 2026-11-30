@@ -843,12 +843,12 @@ export var koreanStrings = {
       defaultPreset: "기본 프리셋",
       // [Auto-translated] "Show presets"
       showPresets: "프리셋 표시",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "응답자가 프리셋을 편집할 수 있도록 허용",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "응답자가 프리셋을 추가할 수 있도록 허용",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "응답자가 프리셋을 삭제할 수 있도록 허용"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "사용자가 프리셋을 편집할 수 있도록 허용하기",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "사용자가 프리셋을 추가할 수 있도록 허용",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "사용자가 프리셋을 삭제할 수 있도록 허용"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -857,10 +857,10 @@ export var koreanStrings = {
       title: "프리셋 제목",
       // [Auto-translated] "Filter expression"
       expression: "필터 표현식",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "응답자가 이 프리셋을 편집할 수 있도록 허용하세요",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "응답자가 이 프리셋을 삭제할 수 있도록 허용합니다"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "사용자가 이 프리셋을 편집할 수 있도록 허용합니다.",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "사용자가 이 프리셋을 삭제하도록 허용합니다."
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3111,15 +3111,17 @@ export var koreanStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "필터가 줄 또는 패널을 좁히는 동적 매트릭스, 드롭다운 매트릭스 또는 동적 패널을 선택하세요.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "설문조사가 시작될 때 적용된 프리셋입니다."
+      defaultPreset: "설문조사가 시작될 때 적용된 프리셋입니다.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "검색 창은 선택한 필드에서 일치하는 항목을 찾습니다. 모든 사용 가능한 필드를 검색하려면 빈 상태로 두세요."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "필드 이름을 중괄호 안에 두세요. 예를 들어 {price} < 20, {category} ['Beverages']의 어떤 항목이든지 함께 사용하세요."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "응답자가 이 필드로 필터링할 수 있는 연산자 수를 제한합니다. 필드에 맞는 모든 연산자를 허용하려면 빈 상태로 두세요."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "이 필드로 필터링할 때 사용자가 적용할 수 있는 연산자를 선택하세요. 필드 유형에서 지원되는 모든 연산자를 제공하려면 빈 상태로 두세요."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

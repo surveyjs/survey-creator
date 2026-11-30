@@ -842,12 +842,12 @@ export var bgStrings = {
       defaultPreset: "По подразбиране предварителна настройка",
       // [Auto-translated] "Show presets"
       showPresets: "Показване на предварителни настройки",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Позволете на респондентите да редактират предварителни настройки",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Позволете на респондентите да добавят предварителни настройки",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Позволете на респондентите да изтриват предварителни настройки"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Позволете на потребителите да редактират предварителни настройки",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Позволете на потребителите да добавят предварителни настройки",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Позволете на потребителите да изтриват предварителни настройки"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var bgStrings = {
       title: "Заглавие на предварително зададена настройка",
       // [Auto-translated] "Filter expression"
       expression: "Израз за филтър",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Позволете на респондентите да редактират тази предварителна настройка",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Позволете на респондентите да изтрият тази предварителна настройка"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Позволете на потребителите да редактират тази предварителна настройка",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Позволете на потребителите да изтрият тази предварителна настройка"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var bgStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Изберете динамична матрица, падащо меню или динамичен панел, чиито редове или панели филтърът стеснява.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Предварително зададената настройка се прилага при стартиране на проучването."
+      defaultPreset: "Предварително зададената настройка се прилага при стартиране на проучването.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Лентата за търсене търси съвпадения в избраните полета. Оставете празно, за да търсите във всички налични полета."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Използвайте имена на полета в къдрави скоби, например: {price} < 20 и {category} някое от ['Напитки']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Ограничава операторите, които респондентите могат да използват, за да филтрират по това поле. Оставете празни, за да позволите всички оператори, които отговарят на полето."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Изберете операторите, които потребителите могат да прилагат при филтриране по това поле. Оставете празни, за да предложите всички оператори, поддържани от типа поле."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

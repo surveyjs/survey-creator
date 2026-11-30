@@ -842,12 +842,12 @@ export var spanishTranslation = {
       defaultPreset: "Ajuste predeterminado",
       // [Auto-translated] "Show presets"
       showPresets: "Mostrar presets",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Permitir que los encuestados editen preajustes",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Permitir que los encuestados añadan ajustes preestablecidos",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Permitir que los encuestados eliminen ajustes preestablecidos"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Permitir a los usuarios editar ajustes preestablecidos",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Permitir que los usuarios añadan ajustes preestablecidos",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Permitir que los usuarios eliminen ajustes preestablecidos"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var spanishTranslation = {
       title: "Título predefinido",
       // [Auto-translated] "Filter expression"
       expression: "Expresión del filtro",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Permitir que los encuestados editen este ajuste preestablecido",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Permitir que los encuestados eliminen este ajuste preestablecido"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Permitir que los usuarios editen este ajuste preestablecido",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Permitir que los usuarios eliminen este ajuste preestablecido"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var spanishTranslation = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Selecciona una matriz dinámica, una matriz desplegable o un panel dinámico cuyas filas o paneles el filtro acota a la retaguardia.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "El ajuste preestablecido se aplica cuando comienza la encuesta."
+      defaultPreset: "El ajuste preestablecido se aplica cuando comienza la encuesta.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "La barra de búsqueda busca coincidencias en los campos seleccionados. Deje vacío para buscar en todos los campos disponibles."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Utilice nombres de campos entre corchetes, por ejemplo: {price} < 20 y {category} anyof ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Limita los operadores que los encuestados pueden usar para filtrar por este campo. Dejar vacío para permitir todos los operadores que se adapten al campo."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Seleccione los operadores que los usuarios pueden aplicar al filtrar por este campo. Deje vacío para ofrecer todos los operadores soportados por el tipo de campo."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

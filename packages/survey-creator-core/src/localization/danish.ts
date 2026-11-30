@@ -843,12 +843,12 @@ export var danishStrings = {
       defaultPreset: "Standardforudindstilling",
       // [Auto-translated] "Show presets"
       showPresets: "Vis forudindstillinger",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Tillad respondenter at redigere forudindstillinger",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Tillad respondenter at tilføje forudindstillinger",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Tillad respondenter at slette forudindstillinger"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Tillad brugere at redigere forudindstillinger",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Tillad brugere at tilføje forudindstillinger",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Tillad brugere at slette forudindstillinger"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -857,10 +857,10 @@ export var danishStrings = {
       title: "Forudindstillede titel",
       // [Auto-translated] "Filter expression"
       expression: "Filterudtryk",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Tillad respondenter at redigere denne forudindstilling",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Tillad respondenter at slette denne forudindstilling"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Tillad brugere at redigere denne forudindstilling",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Tillad brugere at slette denne forudindstilling"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3111,15 +3111,17 @@ export var danishStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Vælg en dynamisk matrix, en dropdown-matrix eller et dynamisk panel, hvis rækker eller paneler filteret indsnævrer i rækker eller paneler.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Forudindstillingen gælder ved undersøgelsens start."
+      defaultPreset: "Forudindstillingen gælder ved undersøgelsens start.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Søgefeltet leder efter matches i de valgte felter. Lad det være tomt for at søge i alle tilgængelige felter."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Brug feltnavne i krøllede parenteser, for eksempel: {price} < 20 og {category} enhver af ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Begrænser de operatorer, respondenter kan bruge til at filtrere efter dette felt. Lad være tomt for at tillade alle operatorer, der passer til feltet."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Vælg de operatorer, brugere kan anvende, når de filtrerer efter dette felt. Lad være tomt for at tilbyde alle operatorer, der understøttes af felttypen."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

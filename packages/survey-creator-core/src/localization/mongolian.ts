@@ -842,12 +842,12 @@ export var mnStrings = {
       defaultPreset: "Анхдагч урьдчилсан тохиргоо",
       // [Auto-translated] "Show presets"
       showPresets: "Урьдчилсан тохиргоог харуулах",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Хариулагчдад урьдчилсан тохиргоог засах боломж олгох",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Оролцогчдод урьдчилсан тохиргоо нэмэхийг зөвшөөрөх",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Хариулагчдад урьдчилсан тохиргоог устгахыг зөвшөөрөх"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Хэрэглэгчдэд урьдчилсан тохиргоог засварлахыг зөвшөөрөх",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Хэрэглэгчдэд урьдчилсан тохиргоо нэмэхийг зөвшөөрөх",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Хэрэглэгчдэд урьдчилсан тохиргоог устгахыг зөвшөөрөх"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var mnStrings = {
       title: "Урьдчилсан тохиргооны гарчиг",
       // [Auto-translated] "Filter expression"
       expression: "Шүүлтүүрийн илэрхийлэл",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Хариулагчдад энэ тохиргоог засварлахыг зөвшөөрөх",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Оролцогчдод энэ тохиргоог устгахыг зөвшөөрөх"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Хэрэглэгчдэд энэ тохиргоог засварлахыг зөвшөөрөх",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Хэрэглэгчдэд энэ тохиргоог устгахыг зөвшөөрөх"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var mnStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Шүүлтүүр нь мөр эсвэл самбаруудыг нарийсгадаг динамик матриц, унадаг матриц эсвэл динамик самбарыг сонгоно уу.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Судалгаа эхлэх үед хэрэгжсэн урьдчилсан тохиргоо."
+      defaultPreset: "Судалгаа эхлэх үед хэрэгжсэн урьдчилсан тохиргоо.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Хайлтын мөр сонгогдсон талбаруудаас тохирох зүйлсийг хайна. Бүх боломжит талбаруудад хайхад хоосон үлдээнэ үү."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Талбарын нэрийг мушгирсан хаалтанд ашиглана уу, жишээ нь: {price} < 20 ба {category} ['Ундаан'] аль нэгэн."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Оролцогчдыг энэ талбараар шүүхэд ашиглаж болох операторуудыг хязгаарлана. Талбарт тохирох бүх операторыг зөвшөөрөхийн тулд хоосон үлдээнэ."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Энэ талбараар шүүх үед хэрэглэгчид ашиглаж болох операторуудыг сонгоно уу. Талбарын төрлөөр дэмжигдсэн бүх операторуудыг санал болгохын тулд хоосон үлдээнэ үү."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

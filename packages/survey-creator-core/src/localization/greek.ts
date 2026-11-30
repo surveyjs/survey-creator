@@ -842,12 +842,12 @@ export var grStrings = {
       defaultPreset: "Προεπιλεγμένη προεπιλογή",
       // [Auto-translated] "Show presets"
       showPresets: "Εμφάνιση προεπιλογών",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Επιτρέψτε στους συμμετέχοντες να επεξεργάζονται προεπιλογές",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Επιτρέψτε στους συμμετέχοντες να προσθέτουν προεπιλογές",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Επιτρέψτε στους συμμετέχοντες να διαγράφουν προεπιλογές"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Επιτρέψτε στους χρήστες να επεξεργάζονται προεπιλογές",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Επιτρέψτε στους χρήστες να προσθέτουν προεπιλογές",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Επιτρέψτε στους χρήστες να διαγράφουν προεπιλογές"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var grStrings = {
       title: "Τίτλος προεπιλογής",
       // [Auto-translated] "Filter expression"
       expression: "Έκφραση φίλτρου",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Επιτρέψτε στους ερωτώμενους να επεξεργαστούν αυτήν την προεπιλογή",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Επιτρέψτε στους συμμετέχοντες να διαγράψουν αυτήν την προεπιλογή"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Επιτρέψτε στους χρήστες να επεξεργάζονται αυτήν την προεπιλογή",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Επιτρέψτε στους χρήστες να διαγράψουν αυτήν την προεπιλογή"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -3110,15 +3110,17 @@ export var grStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Επιλέξτε έναν δυναμικό πίνακα, έναν πίνακα αναδυόμενου μενού ή ένα δυναμικό πάνελ του οποίου τις γραμμές ή πάνελ περιορίζει το φίλτρο.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Η προεπιλογή που εφαρμόζεται όταν ξεκινά η έρευνα."
+      defaultPreset: "Η προεπιλογή που εφαρμόζεται όταν ξεκινά η έρευνα.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Η γραμμή αναζήτησης αναζητά αντιστοιχίες στα επιλεγμένα πεδία. Αφήστε κενό για αναζήτηση σε όλα τα διαθέσιμα πεδία."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Χρησιμοποιήστε ονόματα πεδίων σε αγκύλες, για παράδειγμα: {price} < 20 και {category} οποιοδήποτε από τα ['Drinks']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Περιορίζει τους τελεστές που μπορούν να χρησιμοποιήσουν οι ερωτώμενοι για να φιλτράρουν με βάση αυτό το πεδίο. Αφήστε κενό για να επιτρέψετε σε όλους τους τελεστές που ταιριάζουν στο πεδίο."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Επιλέξτε τους τελεστές που μπορούν να εφαρμόσουν οι χρήστες κατά το φιλτράρισμα με βάση αυτό το πεδίο. Αφήστε κενό για να προσφέρετε σε όλους τους τελεστές που υποστηρίζονται από τον τύπο πεδίου."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
