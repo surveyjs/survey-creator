@@ -491,27 +491,51 @@
   }
 }
 
-// The action sits at the top right of its element: the title wraps before it instead of running
-// under it. The action is taller than a title line, so it overhangs the line by the same amount
-// above and below, which keeps the line height, and moves out into the element's side padding -
-// 16px from the top and the right edge of a question's frame (the frame's padding is 24px at the
+// The action sits at the top right of its element: the title wraps 24px before it instead of
+// running under it. The action is taller than a title line, so it overhangs the line by the same
+// amount above and below, which keeps the line height, and moves out into the side padding of its
+// frame - 16px from the top and the right edge of the frame (the frame's padding is 24px at the
 // top and 40px at the sides).
+// A frame is a card: a top-level question or panel, and a panel or dynamic panel inside a panel,
+// which has a border of its own. Its content keeps the same 40px from the frame's edge, so the
+// questions inside a panel move out by the same amount and their actions end on the line of the
+// panel's own action - one column of actions per frame, at every depth.
 .st-side-by-side__target {
+  --st-title-action-gap: var(--sjs2-spacing-x300);
+  --st-title-action-overhang: var(--sjs2-spacing-x300);
+
   .sv-title-actions {
     align-items: flex-start;
   }
 
   .sv-title-actions .sd-action-bar:has(> .svc-translation-state) {
+    // The title shrinks and wraps, the action bar does not: survey-core's title bar shrinks 9 times
+    // faster than the title (flex: 1 9 auto), and in a narrow pane the action ran into the gap.
+    flex-shrink: 0;
     margin-top: calc(-1 * var(--sjs2-spacing-x100));
     margin-bottom: calc(-1 * var(--sjs2-spacing-x100));
-    margin-right: calc(-1 * var(--sjs2-spacing-x300));
-    margin-left: var(--sjs2-spacing-x100);
+    // Logical sides: in a right-to-left target language the action sits at the left.
+    margin-inline-end: calc(-1 * var(--st-title-action-overhang));
+    margin-inline-start: var(--st-title-action-gap);
   }
 
-  // A frameless element inside a panel has no side padding to move into: the action keeps to the
-  // element's own edge there.
-  .sd-element--nested .sv-title-actions .sd-action-bar:has(> .svc-translation-state) {
-    margin-right: 0;
+  // A frameless question that shares its line of a row with the next element ends beside it, inside
+  // the panel's content: its action keeps to the question's own edge. Whether it does is measured
+  // (TranslationRowEqualizer sets the variable on its header), since the row wraps in a narrow pane.
+  // A title on the left ends at the input, which starts right after it.
+  .sd-question__header--location--left {
+    --st-title-action-overhang: 0px;
+  }
+
+  // A description under a title with an action keeps the title's 24px from the action, on every
+  // line: it ends where the action column starts. The width is the rendered action's
+  // (--st-title-action-width, published on the header by TranslationRowEqualizer); without an
+  // action the variable is not set, the padding is invalid and falls back to none.
+  .sd-question__header .sd-question__description,
+  .sd-panel__header .sd-panel__description,
+  .sd-page__header .sd-page__description,
+  .sd-header__text .sd-description {
+    padding-inline-end: calc(var(--st-title-action-width) + var(--st-title-action-gap) - var(--st-title-action-overhang));
   }
 }
 
@@ -608,6 +632,18 @@
   margin-left: auto;
   flex-shrink: 0;
   color: var(--sjs2-color-fg-basic-primary-muted);
+}
+
+// On the selected item's brand background the count takes the colour of the language name there.
+.sd-selectlist__item--selected .svc-translation-locale-item__progress {
+  color: var(--sjs2-color-fg-brand-on-primary);
+}
+
+// The source and target language lists: the count (or the name) ends at the drop item's own
+// inline-end padding, the same 12px as at the start. Every other creator popup list keeps the
+// wider padding of logic.scss.
+.svc-creator-popup.svc-translation-locale-popup .sd-selectlist__item-body {
+  padding-inline-end: var(--sjs2-layout-component-drop-item-box-padding-right);
 }
 
 // The grouped strings table of the grid view, in both modes (see TranslationTable): a survey whose

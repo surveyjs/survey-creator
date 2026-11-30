@@ -31,6 +31,40 @@ async function openSideBySideTranslation(page) {
 async function openLocaleDropdown(page, title: string) {
   await page.locator(".sd-dropdown__input").filter({ has: page.getByRole("combobox", { name: title }) }).click();
 }
+// The geometry of every translate action of the target pane, measured from the action's inline end
+// (the right, or the left in a right-to-left language): the distance from the inline-end edge of the
+// frame it belongs to (the closest card: a top-level element, or a nested panel with its own border),
+// and the gaps to the title text box and to the description's content box.
+async function getActionGeometry(page): Promise<Array<any>> {
+  return page.locator(".st-side-by-side__target").evaluate((root: HTMLElement) => {
+    return Array.from(root.querySelectorAll(".svc-translation-state")).map((action: HTMLElement) => {
+      const rtl = getComputedStyle(action).direction === "rtl";
+      const box = action.getBoundingClientRect();
+      const frame = action.closest(".sd-element--with-frame, .sd-element--nested-with-borders");
+      const title = action.closest(".sv-title-actions").querySelector(".sv-title-actions__title");
+      const header = action.closest(".sd-element__header, .sd-page__header, .sd-header__text");
+      const description = !!header ? header.querySelector(".sd-description") : null;
+      const frameBox = !!frame ? frame.getBoundingClientRect() : undefined;
+      const titleBox = title.getBoundingClientRect();
+      const res: any = {
+        title: (title as HTMLElement).innerText,
+        toFrame: !!frameBox ? Math.round(rtl ? box.left - frameBox.left : frameBox.right - box.right) : undefined,
+        titleGap: Math.round(rtl ? titleBox.left - box.right : box.left - titleBox.right)
+      };
+      if (!!description) {
+        const descriptionBox = description.getBoundingClientRect();
+        const style = getComputedStyle(description);
+        res.descriptionGap = Math.round(rtl
+          ? descriptionBox.left + parseFloat(style.paddingLeft) - box.right
+          : box.left - (descriptionBox.right - parseFloat(style.paddingRight)));
+      }
+      return res;
+    });
+  });
+}
+function findByTitle(geometry: Array<any>, text: string): any {
+  return geometry.filter(item => item.title.indexOf(text) === 0)[0];
+}
 // The element strings dialog: the strings table of one element, in a modal of its own.
 function getStringsDialog(page) {
   return page.locator(".sv-popup.st-element-strings-dialog");
@@ -435,6 +469,198 @@ test.describe(title, () => {
     const action = (await target.locator("[data-name=q2] .svc-translation-state button").boundingBox())!;
     expect(Math.abs(action.y - card.y - 16)).toBeLessThanOrEqual(1);
     expect(Math.abs(card.x + card.width - (action.x + action.width) - 16)).toBeLessThanOrEqual(1);
+  });
+
+  test("translate actions: one column per frame inside panels; titles and descriptions keep 24px from the action", async ({ page }) => {
+    const description = "A description that is long enough to wrap onto a second line in the pane, and then onto a third one.";
+    await setJSON(page, {
+      locale: "de",
+      title: { default: "Customer Experience Survey", de: "Umfrage zur Kundenerfahrung und zur Zufriedenheit mit dem Produkt" },
+      description: { default: description, de: description },
+      pages: [{
+        name: "page1",
+        elements: [
+          {
+            type: "panel", name: "outer", title: { default: "Company details", de: "Firmendetails" }, description,
+            elements: [
+              { type: "text", name: "q1", title: { default: "Company name", de: "Firmenname" }, description },
+              {
+                type: "panel", name: "inner", title: "Inner panel", description,
+                elements: [{ type: "text", name: "q2", title: "Inner question" }]
+              },
+              {
+                type: "paneldynamic", name: "dyn", title: "Dynamic panel", panelCount: 1,
+                templateElements: [{ type: "text", name: "q3", title: "Template question", description }]
+              }
+            ]
+          }
+        ]
+      }]
+    });
+    await setCreatorProp(page, "translationMode", "sideBySide");
+    await getTabbedMenuItemByText(page, "Translation").click();
+    const target = page.locator(".st-side-by-side__target");
+    await expect(target.locator(".svc-translation-state")).toHaveCount(8);
+    const getGeometry = () => getActionGeometry(page);
+    // The widths are published in the equalizer's pass, after the first render.
+    await expect.poll(async () => (await getGeometry()).filter(item => item.title.indexOf("Template question") === 0)[0].descriptionGap).toBe(24);
+    const geometry = await getGeometry();
+    const byTitle = (text: string) => geometry.filter(item => item.title.indexOf(text) === 0)[0];
+    // The outer panel and the question inside it: one column, 16px from the panel's frame.
+    expect(byTitle("Firmendetails").toFrame).toBe(16);
+    expect(byTitle("Firmenname").toFrame).toBe(16);
+    // A nested panel and a dynamic panel have frames of their own: their actions, and those of the
+    // questions inside them, end 16px from that frame.
+    expect(byTitle("Inner panel").toFrame).toBe(16);
+    expect(byTitle("Inner question").toFrame).toBe(16);
+    expect(byTitle("Dynamic panel").toFrame).toBe(16);
+    expect(byTitle("Template question").toFrame).toBe(16);
+    // The long survey title wraps 24px before the action.
+    expect(byTitle("Umfrage").titleGap).toBe(24);
+    // Every description - survey header, panels, questions - ends 24px before the action column.
+    ["Umfrage", "Firmendetails", "Firmenname", "Inner panel", "Template question"].forEach(text => {
+      expect(byTitle(text).descriptionGap, text).toBe(24);
+    });
+    // The source pane has no actions: its descriptions keep the full width.
+    const sourcePadding = await page.locator(".st-side-by-side__source .sd-panel__description").first()
+      .evaluate((node: HTMLElement) => getComputedStyle(node).paddingRight);
+    expect(sourcePadding).toBe("0px");
+    // The rows stay paired although the target description wraps earlier.
+    const sourceBox = (await page.locator(".st-side-by-side__source .sd-panel__description").first().boundingBox())!;
+    const targetBox = (await target.locator(".sd-panel__description").first().boundingBox())!;
+    expect(Math.round(sourceBox.y)).toBe(Math.round(targetBox.y));
+    expect(Math.round(sourceBox.height)).toBe(Math.round(targetBox.height));
+  });
+
+  test("translate actions: a question that shares its row keeps its action inside; once the row wraps, it joins the panel's column", async ({ page }) => {
+    const description = "A description that is long enough to wrap onto a second line in the pane.";
+    await setJSON(page, {
+      locale: "de",
+      pages: [{
+        name: "page1",
+        elements: [{
+          type: "panel", name: "outer", title: { default: "Company details", de: "Firmendetails" },
+          elements: [
+            { type: "text", name: "q1", title: { default: "Left question", de: "Linke Frage" }, description },
+            { type: "text", name: "q2", title: { default: "Right question", de: "Rechte Frage" }, description, startWithNewLine: false }
+          ]
+        }]
+      }]
+    });
+    await setCreatorProp(page, "translationMode", "sideBySide");
+    await getTabbedMenuItemByText(page, "Translation").click();
+    // 1920 wide: the two questions sit side by side. The left one's action keeps to its own edge,
+    // beside the right question; its description still keeps 24px from it.
+    await expect.poll(async () => findByTitle(await getActionGeometry(page), "Linke Frage").descriptionGap).toBe(24);
+    let geometry = await getActionGeometry(page);
+    expect(findByTitle(geometry, "Linke Frage").toFrame).toBeGreaterThan(100);
+    expect(findByTitle(geometry, "Rechte Frage").toFrame).toBe(16);
+    expect(findByTitle(geometry, "Firmendetails").toFrame).toBe(16);
+    // A narrower pane: the row wraps, the left question spans the line and its action joins the column.
+    await page.setViewportSize({ width: 1300, height: 1080 });
+    await expect.poll(async () => findByTitle(await getActionGeometry(page), "Linke Frage").toFrame).toBe(16);
+    geometry = await getActionGeometry(page);
+    expect(findByTitle(geometry, "Rechte Frage").toFrame).toBe(16);
+    expect(findByTitle(geometry, "Linke Frage").descriptionGap).toBe(24);
+  });
+
+  test("translate actions: the survey description keeps its 24px after the first page comes back", async ({ page }) => {
+    const description = "A survey description that is long enough to wrap onto a second line in the pane, and then onto a third one.";
+    await setJSON(page, {
+      locale: "de",
+      title: { default: "Customer Experience Survey", de: "Umfrage zur Kundenerfahrung" },
+      description: { default: description, de: description },
+      pages: [
+        { name: "page1", elements: [{ type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } }] },
+        { name: "page2", elements: [{ type: "text", name: "q2", title: { default: "Question 2", de: "Frage 2" } }] }
+      ]
+    });
+    await setCreatorProp(page, "translationMode", "sideBySide");
+    await getTabbedMenuItemByText(page, "Translation").click();
+    await expect.poll(async () => findByTitle(await getActionGeometry(page), "Umfrage").descriptionGap).toBe(24);
+    // The survey header shows on the first page only: switching away and back rebuilds it.
+    const selectPage = (name: string) => page.evaluate((pageName) => {
+      (window as any).creator.getPlugin("translation").model.selectedPageName = pageName;
+    }, name);
+    await selectPage("page2");
+    await expect(page.locator(".st-side-by-side__target .sd-header__text")).toHaveCount(0);
+    await selectPage("page1");
+    await expect.poll(async () => findByTitle(await getActionGeometry(page), "Umfrage")?.descriptionGap).toBe(24);
+    // The header rows of the two panes are paired again.
+    const sourceBox = (await page.locator(".st-side-by-side__source .sd-header__text .sd-description").boundingBox())!;
+    const targetBox = (await page.locator(".st-side-by-side__target .sd-header__text .sd-description").boundingBox())!;
+    expect(Math.round(sourceBox.y)).toBe(Math.round(targetBox.y));
+    expect(Math.round(sourceBox.height)).toBe(Math.round(targetBox.height));
+  });
+
+  test("translate actions: a right-to-left target language mirrors the column and the gaps", async ({ page }) => {
+    const description = "A description that is long enough to wrap onto a second line in the pane, and then onto a third one.";
+    await setJSON(page, {
+      title: "Customer Experience Survey",
+      description,
+      pages: [{
+        name: "page1",
+        elements: [{
+          type: "panel", name: "outer", title: "Company details", description,
+          elements: [{ type: "text", name: "q1", title: "Company name", description }]
+        }]
+      }]
+    });
+    await setCreatorProp(page, "translationMode", "sideBySide");
+    await getTabbedMenuItemByText(page, "Translation").click();
+    await page.evaluate(() => { (window as any).creator.getPlugin("translation").model.targetLocale = "ar"; });
+    await expect.poll(async () => findByTitle(await getActionGeometry(page), "Company name")?.descriptionGap).toBe(24);
+    const geometry = await getActionGeometry(page);
+    expect(findByTitle(geometry, "Company details").toFrame).toBe(16);
+    expect(findByTitle(geometry, "Company name").toFrame).toBe(16);
+    ["Customer Experience Survey", "Company details", "Company name"].forEach(text => {
+      expect(findByTitle(geometry, text).descriptionGap, text).toBe(24);
+    });
+  });
+
+  test("translate actions: a question with its title on the left keeps the action off the input", async ({ page }) => {
+    await setJSON(page, {
+      locale: "de",
+      pages: [{
+        name: "page1",
+        elements: [
+          { type: "text", name: "q1", title: { default: "Top question", de: "Obere Frage" }, titleLocation: "left" },
+          {
+            type: "panel", name: "outer", title: { default: "Company details", de: "Firmendetails" },
+            elements: [{ type: "text", name: "q2", title: { default: "Nested question", de: "Innere Frage" }, titleLocation: "left" }]
+          }
+        ]
+      }]
+    });
+    await setCreatorProp(page, "translationMode", "sideBySide");
+    await getTabbedMenuItemByText(page, "Translation").click();
+    const target = page.locator(".st-side-by-side__target");
+    for (const name of ["q1", "q2"]) {
+      const action = (await target.locator(`[data-name=${name}] .svc-translation-state`).boundingBox())!;
+      const input = (await target.locator(`[data-name=${name}] input`).boundingBox())!;
+      expect(input.x - (action.x + action.width), name).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  test("language dropdowns: the items end 12px after the count, and the selected item's count is the name's colour", async ({ page }) => {
+    await openSideBySideTranslation(page);
+    for (const title of ["Target language", "Source language"]) {
+      await openLocaleDropdown(page, title);
+      // The popup root has no box of its own: the visible item is what tells the open list.
+      const selected = page.locator(".sv-popup.svc-translation-locale-popup .sd-selectlist__item--selected").filter({ visible: true });
+      await expect(selected).toHaveCount(1);
+      await expect(selected.locator(".sd-selectlist__item-body")).toHaveCSS("padding-right", "12px");
+      await expect(selected.locator(".sd-selectlist__item-body")).toHaveCSS("padding-left", "12px");
+      if (title === "Target language") {
+        const name = await selected.locator(".svc-translation-locale-item__name").evaluate((node: HTMLElement) => getComputedStyle(node).color);
+        await expect(selected.locator(".svc-translation-locale-item__progress")).toHaveCSS("color", name);
+        const itemBox = (await selected.boundingBox())!;
+        const countBox = (await selected.locator(".svc-translation-locale-item__progress").boundingBox())!;
+        expect(Math.round(itemBox.x + itemBox.width - (countBox.x + countBox.width))).toBe(12);
+      }
+      await page.keyboard.press("Escape");
+      await expect(selected).toHaveCount(0);
+    }
   });
 
   test("the cards of a row pair end at the same line when the source text is much longer", async ({ page }) => {

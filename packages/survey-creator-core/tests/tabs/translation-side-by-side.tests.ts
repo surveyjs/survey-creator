@@ -1932,6 +1932,17 @@ test("target language dropdown: every choice carries the translated/total counts
     .every((item: ItemValue) => !item.component && !getTranslationLocaleProgress(item))).toBeTruthy();
 });
 
+test("language dropdowns: both popups carry the class of the language lists", () => {
+  const creator = createSideBySideCreator(stateJSON);
+  const popupClass = (name: string): string => getSettingsQuestion(creator, name).dropdownListModel.popupModel.cssClass;
+  // The language lists drop the extra inline-end padding every creator popup list has (logic.scss),
+  // so their items end 12px after the counts - keyed on this class (translation.scss).
+  expect(popupClass("targetLocale").split(" ")).toContain("svc-translation-locale-popup");
+  expect(popupClass("sourceLocale").split(" ")).toContain("svc-translation-locale-popup");
+  // The creator popup class itself stays.
+  expect(popupClass("targetLocale").split(" ")).toContain("svc-creator-popup");
+});
+
 test("target language dropdown: the languages with translations come first, each group alphabetically", () => {
   const creator = createSideBySideCreator(stateJSON);
   const model = getModel(creator);
@@ -2731,6 +2742,191 @@ test("row equalization: both roots get the larger natural height, shrink back, d
   equalizer.setNode("question:q1", 0, createRowNode("sd-question"));
   expect(equalizer.getKeys()).toHaveLength(0);
   expect(() => equalizer.update()).not.toThrow();
+});
+
+// An element root as the renderers build it: a header with the title (its translate action inside
+// the title actions) and the description under it.
+function createTitleRowRoot(rootClass: string, withAction: boolean, headerClass: string = "sd-element__header"): { root: HTMLElement, header: HTMLElement, action: HTMLElement } {
+  const root = createRowNode(rootClass);
+  const header = document.createElement("div");
+  header.className = headerClass;
+  const title = document.createElement("div");
+  title.className = "sd-title";
+  const titleActions = document.createElement("div");
+  titleActions.className = "sv-title-actions";
+  let action: HTMLElement = undefined;
+  if (withAction) {
+    const bar = document.createElement("div");
+    bar.className = "sd-action-bar";
+    action = document.createElement("div");
+    action.className = "sd-action-bar__item svc-translation-state svc-translation-state--untranslated";
+    bar.appendChild(action);
+    titleActions.appendChild(bar);
+  }
+  title.appendChild(titleActions);
+  header.appendChild(title);
+  const description = document.createElement("div");
+  description.className = "sd-description";
+  header.appendChild(description);
+  root.appendChild(header);
+  return { root, header, action };
+}
+const titleActionWidthName = "--st-title-action-width";
+
+test("title action width: the target pane publishes each translate action's width on its header, before the rows are measured", () => {
+  const creator = createRowPairsCreator();
+  const model = getModel(creator);
+  const equalizer = model.rowEqualizer;
+  const widths = new Map<HTMLElement, number>();
+  equalizer.measureWidth = (node: HTMLElement): number => widths.get(node) || 0;
+  // A narrower description wraps onto more lines, so the row heights are read with the width set.
+  let widthWhenMeasured: string = undefined;
+  equalizer.measureHeight = (node: HTMLElement): number => {
+    if (widthWhenMeasured === undefined && node === equalizer.getNode("question:q1", 1)) {
+      widthWhenMeasured = targetQ1.header.style.getPropertyValue(titleActionWidthName);
+    }
+    return 40;
+  };
+
+  const targetQ1 = createTitleRowRoot("sd-element sd-question", true);
+  widths.set(targetQ1.action, 53);
+  model.targetSurvey.afterRenderQuestion(model.targetSurvey.getQuestionByName("q1"), targetQ1.root);
+  // The panel's own action, not the one of a question inside it.
+  const targetPanel = createTitleRowRoot("sd-element sd-panel", true);
+  const nested = createTitleRowRoot("sd-element sd-question sd-element--nested", true);
+  targetPanel.root.appendChild(nested.root);
+  widths.set(targetPanel.action, 40);
+  widths.set(nested.action, 64);
+  model.targetSurvey.afterRenderPanel(model.targetSurvey.getPanelByName("panel1"), targetPanel.root);
+  const targetPage = createTitleRowRoot("sd-page", true, "sd-page__header");
+  widths.set(targetPage.action, 56);
+  model.targetSurvey.afterRenderPage(targetPage.root);
+  const targetHeader = createTitleRowRoot("sd-title sd-container-modern__title", true, "sd-header__text");
+  widths.set(targetHeader.action, 57);
+  model.targetSurvey.afterRenderHeader(targetHeader.root);
+  // The source pane has no actions, and its descriptions keep the full width.
+  const sourceQ1 = createTitleRowRoot("sd-element sd-question", false);
+  model.sourceSurvey.afterRenderQuestion(model.sourceSurvey.getQuestionByName("q1"), sourceQ1.root);
+
+  equalizer.update();
+  expect(targetQ1.header.style.getPropertyValue(titleActionWidthName)).toBe("53px");
+  expect(widthWhenMeasured).toBe("53px");
+  expect(targetPanel.header.style.getPropertyValue(titleActionWidthName)).toBe("40px");
+  expect(nested.header.style.getPropertyValue(titleActionWidthName)).toBe("");
+  expect(targetPage.header.style.getPropertyValue(titleActionWidthName)).toBe("56px");
+  expect(targetHeader.header.style.getPropertyValue(titleActionWidthName)).toBe("57px");
+  expect(sourceQ1.header.style.getPropertyValue(titleActionWidthName)).toBe("");
+
+  // The action changes its state, and its width with it.
+  widths.set(targetQ1.action, 56);
+  equalizer.update();
+  expect(targetQ1.header.style.getPropertyValue(titleActionWidthName)).toBe("56px");
+  // An action that is not laid out publishes nothing.
+  widths.set(targetQ1.action, 0);
+  equalizer.update();
+  expect(targetQ1.header.style.getPropertyValue(titleActionWidthName)).toBe("");
+  // An action that left the DOM is dropped.
+  widths.set(targetQ1.action, 53);
+  targetQ1.root.parentElement.removeChild(targetQ1.root);
+  equalizer.update();
+  expect(targetQ1.header.style.getPropertyValue(titleActionWidthName)).toBe("");
+
+  // Leaving the tab clears the published widths.
+  creator.activeTab = "designer";
+  expect(targetPanel.header.style.getPropertyValue(titleActionWidthName)).toBe("");
+  expect(targetHeader.header.style.getPropertyValue(titleActionWidthName)).toBe("");
+});
+
+test("title action width: the equalizer's observer watches the actions, so a state change re-publishes the width", () => {
+  const observed: Array<HTMLElement> = [];
+  const unobserved: Array<HTMLElement> = [];
+  class FakeResizeObserver {
+    constructor(public callback: () => void) { }
+    observe(node: HTMLElement): void { observed.push(node); }
+    unobserve(node: HTMLElement): void { unobserved.push(node); }
+    disconnect(): void { }
+  }
+  (<any>globalThis).ResizeObserver = FakeResizeObserver;
+  try {
+    const creator = createRowPairsCreator();
+    const model = getModel(creator);
+    const targetQ1 = createTitleRowRoot("sd-element sd-question", true);
+    model.targetSurvey.afterRenderQuestion(model.targetSurvey.getQuestionByName("q1"), targetQ1.root);
+    expect(observed.indexOf(targetQ1.action)).toBeGreaterThanOrEqual(0);
+    creator.activeTab = "designer";
+    expect(unobserved.indexOf(targetQ1.action)).toBeGreaterThanOrEqual(0);
+  } finally {
+    delete (<any>globalThis).ResizeObserver;
+  }
+});
+
+const titleActionOverhangName = "--st-title-action-overhang";
+
+test("title action overhang: a frameless question that does not end its line keeps its action inside", () => {
+  const creator = createRowPairsCreator();
+  const model = getModel(creator);
+  const equalizer = model.rowEqualizer;
+  equalizer.measureWidth = (): number => 53;
+  // A panel row with two frameless questions: the row and its two wrappers.
+  const row = createRowNode("sd-row");
+  const createInWrapper = (): { root: HTMLElement, header: HTMLElement, action: HTMLElement, wrapper: HTMLElement } => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "sd-element-wrapper";
+    row.appendChild(wrapper);
+    const item = createTitleRowRoot("sd-element sd-question sd-element--nested", true);
+    wrapper.appendChild(item.root);
+    return Object.assign(item, { wrapper });
+  };
+  const left = createInWrapper();
+  const right = createInWrapper();
+  // A bordered nested panel is a frame of its own: it always moves out into its own padding.
+  const framed = createInWrapper();
+  framed.root.className = "sd-element sd-panel sd-element--nested sd-element--nested-with-borders";
+  const rights = new Map<HTMLElement, number>([[row, 900], [left.wrapper, 450], [right.wrapper, 900], [framed.wrapper, 600]]);
+  equalizer.measureRight = (node: HTMLElement): number => rights.get(node) || 0;
+  [left, right].forEach(item => model.targetSurvey.afterRenderQuestion(model.targetSurvey.getQuestionByName("q2"), item.root));
+  model.targetSurvey.afterRenderPanel(model.targetSurvey.getPanelByName("panel1"), framed.root);
+
+  // Side by side: the left question ends next to the right one.
+  equalizer.update();
+  expect(left.header.style.getPropertyValue(titleActionOverhangName)).toBe("0px");
+  expect(right.header.style.getPropertyValue(titleActionOverhangName)).toBe("");
+  expect(framed.header.style.getPropertyValue(titleActionOverhangName)).toBe("");
+  // The row wraps in a narrow pane: the left question now spans the line and ends at the content edge.
+  rights.set(left.wrapper, 900);
+  equalizer.update();
+  expect(left.header.style.getPropertyValue(titleActionOverhangName)).toBe("");
+
+  creator.activeTab = "designer";
+  rights.set(left.wrapper, 450);
+  expect(left.header.style.getPropertyValue(titleActionOverhangName)).toBe("");
+});
+
+test("title action width: a page render registers the survey header again - it is rebuilt when the first page comes back", () => {
+  const creator = createRowPairsCreator();
+  const model = getModel(creator);
+  const equalizer = model.rowEqualizer;
+  equalizer.measureWidth = (): number => 53;
+  // The renderers report the survey header once, when it mounts; a page switch rebuilds its DOM
+  // (it is hidden on the other pages) without reporting it again. The page render does follow.
+  const surveyRoot = createRowNode("sd-root-modern");
+  const header = createTitleRowRoot("sd-title sd-container-modern__title", true, "sd-header__text");
+  surveyRoot.appendChild(header.root);
+  const page = createTitleRowRoot("sd-page", true, "sd-page__header");
+  surveyRoot.appendChild(page.root);
+  model.targetSurvey.afterRenderPage(page.root);
+  equalizer.update();
+  expect(header.header.style.getPropertyValue(titleActionWidthName)).toBe("53px");
+  expect(equalizer.getNode("survey:title", 1)).toBe(header.root.querySelector(".sd-title"));
+  // The source pane's header is paired the same way.
+  const sourceRoot = createRowNode("sd-root-modern");
+  const sourceHeader = createTitleRowRoot("sd-title sd-container-modern__title", false, "sd-header__text");
+  sourceRoot.appendChild(sourceHeader.root);
+  const sourcePage = createTitleRowRoot("sd-page", false, "sd-page__header");
+  sourceRoot.appendChild(sourcePage.root);
+  model.sourceSurvey.afterRenderPage(sourcePage.root);
+  expect(equalizer.getNode("survey:title", 0)).toBe(sourceHeader.root.querySelector(".sd-title"));
+  creator.activeTab = "designer";
 });
 
 test("row equalization: the observer is optional, and used when the environment has one", () => {

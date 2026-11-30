@@ -1,7 +1,31 @@
 import type { Page } from "@playwright/test";
-import { test, expect, url, getTabbedMenuItemByText, getBarItemByTitle, setJSON, getListItemByText, compareScreenshot, hideContentBehindPopup, showContentBehindPopup, loadCreatorLocales } from "./helper";
+import { test, expect, url, getTabbedMenuItemByText, getBarItemByTitle, setJSON, setCreatorProp, getListItemByText, compareScreenshot, hideContentBehindPopup, showContentBehindPopup, loadCreatorLocales } from "./helper";
 
 const title = "Translation tab Screenshot";
+
+// Side-by-side mode, Italian target: a panel with a two-line description, a question in it with a
+// two-line description, and a nested panel with a question of its own.
+const description = "Skip this section if you use our product for personal projects and do not need any invoices.";
+const sideBySideJSON = {
+  locale: "it",
+  pages: [{
+    name: "page1",
+    elements: [{
+      type: "panel", name: "company", title: { default: "Company details", it: "Dettagli dell'azienda" }, description,
+      elements: [
+        {
+          type: "radiogroup", name: "industry", title: { default: "Industry", it: "Settore" },
+          description: { default: description, it: "Salta questa sezione se usi il nostro prodotto per progetti personali e non ti servono fatture." },
+          choices: [{ value: "it", text: { default: "Information technology", it: "Tecnologia dell'informazione" } }, "Healthcare"]
+        },
+        {
+          type: "panel", name: "billing", title: "Billing",
+          elements: [{ type: "text", name: "vat", title: { default: "VAT number", it: "Partita IVA" } }]
+        }
+      ]
+    }]
+  }]
+};
 
 test.describe(title, () => {
   test.beforeEach(async ({ page }) => {
@@ -63,6 +87,30 @@ test.describe(title, () => {
     await page.getByRole("button", { name: "Used Strings Only" }).click();
     await getListItemByText(page, "All Strings").click();
     await compareScreenshot(page, stringsView, "translation-tab-show-all-strings.png", { maxDiffPixels: 50 });
+  });
+
+  test("side by side: the target language dropdown with a selected language", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await setJSON(page, sideBySideJSON);
+    await setCreatorProp(page, "translationMode", "sideBySide");
+    await getTabbedMenuItemByText(page, "Translation").click();
+    await page.locator(".sd-dropdown__input").filter({ has: page.getByRole("combobox", { name: "Target language" }) }).click();
+    const list = page.locator(".sv-popup.svc-translation-locale-popup .sv-popup__container").filter({ visible: true });
+    await expect(list.locator(".sd-selectlist__item--selected")).toBeVisible();
+    // The pointer would hover an item.
+    await page.mouse.move(0, 0);
+    await compareScreenshot(page, list, "translation-side-by-side-target-language-dropdown.png");
+  });
+
+  test("side by side: a panel with nested questions and two-line descriptions", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1600 });
+    await setJSON(page, sideBySideJSON);
+    await setCreatorProp(page, "translationMode", "sideBySide");
+    await getTabbedMenuItemByText(page, "Translation").click();
+    const panel = page.locator(".st-side-by-side__target .sd-panel").first();
+    await expect(panel.locator(".svc-translation-state")).toHaveCount(4);
+    await panel.scrollIntoViewIfNeeded();
+    await compareScreenshot(page, panel, "translation-side-by-side-panel-nested.png");
   });
 
   test("tranlation property grid", async ({ page }) => {

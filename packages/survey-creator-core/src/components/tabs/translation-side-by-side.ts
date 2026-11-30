@@ -57,6 +57,8 @@ function getHtmlText(html: string, fallbackText: string): string {
 // question's itemComponent - the collapsed dropdown reads that one too (see
 // QuestionDropdownModel.inputFieldComponentName) and it shows the language name alone.
 export const translationLocaleItemComponentName = "svc-translation-locale-item";
+// The popup of the source and target language dropdowns.
+const translationLocalePopupClass = "svc-translation-locale-popup";
 // The precomputed "14 / 56" of a language choice, absent when nothing is translated yet. Held as
 // a reactive property of the choice, not a plain field: a recount usually leaves the choice list
 // value-equal, so the question keeps the very ItemValues it already has and only their property
@@ -238,6 +240,11 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     this.setupCsvActionsPanel(survey);
     survey.onUpdateQuestionCssClasses.add((_, options) => {
       if (options.question.name === translationProgressQuestionName) options.cssClasses.root += " st-language-settings__progress";
+      // The language lists: their items keep the drop item's own 12px at the inline end, which
+      // every other creator popup list widens (see translation.scss).
+      if (options.question.name === "sourceLocale" || options.question.name === "targetLocale") {
+        options.cssClasses.popup += " " + translationLocalePopupClass;
+      }
     });
   }
   // The buttons of the side panel: Autotranslate all, Translate manually and Clear all below the
@@ -1283,20 +1290,52 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // render hooks and are paired by the element name / row name, which are the same in both
   // copies - and a row rendered on one side only (a panel without a title row) has no pair.
   private setupRowEqualization(survey: SurveyModel, side: number): void {
+    const isTarget = side === equalizerTargetSide;
     survey.onAfterRenderQuestion.add((_, options) => {
       if (isContentElement(options.question)) return;
       this.rowEqualizer.setNode("question:" + options.question.name, side, options.htmlElement);
+      if (isTarget)this.setTitleActionNodes(options.htmlElement);
     });
-    survey.onAfterRenderHeader.add((_, options) => {
-      this.setHeaderRowNodes("survey", side, options.htmlElement, ".sd-title", ".sd-description", undefined);
-    });
+    const setSurveyHeaderNodes = (root: HTMLElement): void => {
+      this.setHeaderRowNodes("survey", side, root, ".sd-title", ".sd-description", undefined);
+      if (isTarget)this.setTitleActionNodes(root);
+    };
+    survey.onAfterRenderHeader.add((_, options) => setSurveyHeaderNodes(options.htmlElement));
     survey.onAfterRenderPage.add((_, options) => {
       this.setHeaderRowNodes("page:" + options.page.name, side, options.htmlElement, ".sd-page__title", ".sd-page__description", ".sd-page");
+      if (isTarget)this.setTitleActionNodes(options.htmlElement);
+      // The survey header shows on the first page only and is rebuilt when that page comes back, but
+      // the renderers report it once, when it mounts (React, Vue): its new rows are found from the page.
+      const surveyRoot = !!options.htmlElement && typeof options.htmlElement.closest === "function"
+        ? options.htmlElement.closest(".sd-root-modern") : null;
+      const header = !!surveyRoot ? <HTMLElement>surveyRoot.querySelector(".sd-container-modern__title") : null;
+      if (!!header) setSurveyHeaderNodes(header);
     });
     survey.onAfterRenderPanel.add((_, options) => {
       if (isContentElement(options.panel)) return;
       this.setHeaderRowNodes("panel:" + options.panel.name, side, options.htmlElement, ".sd-panel__title", ".sd-panel__description", ".sd-panel");
+      if (isTarget)this.setTitleActionNodes(options.htmlElement);
     });
+  }
+  // The translate actions of a rendered target-pane element, each with the header that holds its
+  // title and the description (see TranslationRowEqualizer.setTitleAction). Only the element's own
+  // actions: a panel or a page root also holds those of the elements inside it, which their own
+  // render hooks register. The survey header root holds no element at all.
+  // A frameless question inside a panel (no frame of its own) also passes its wrapper in the row: its
+  // action moves out into the panel's padding only when the question ends its line.
+  private setTitleActionNodes(root: HTMLElement): void {
+    if (!root || typeof root.querySelectorAll !== "function") return;
+    const actions = root.querySelectorAll(".svc-translation-state");
+    for (let i = 0; i < actions.length; i++) {
+      const action = <HTMLElement>actions[i];
+      const owner = <HTMLElement>action.closest(".sd-element, .sd-page");
+      if (!!owner && owner !== root) continue;
+      const header = <HTMLElement>action.closest(".sd-element__header, .sd-page__header, .sd-header__text");
+      if (!header) continue;
+      const isFrameless = !!owner && owner.classList.contains("sd-element--nested") && !owner.classList.contains("sd-element--nested-with-borders");
+      const wrapper = isFrameless ? <HTMLElement>owner.closest(".sd-element-wrapper") : undefined;
+      this.rowEqualizer.setTitleAction(action, header, wrapper || undefined);
+    }
   }
   private setHeaderRowNodes(key: string, side: number, root: HTMLElement, titleSelector: string,
     descriptionSelector: string, containerSelector: string): void {
