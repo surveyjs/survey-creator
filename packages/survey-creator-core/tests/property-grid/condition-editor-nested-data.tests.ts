@@ -1502,3 +1502,130 @@ describe("condition editor: the name that reaches a question from the rule (nest
     expect(getEntries(survey, survey.getQuestionByName("q1"))).toEqual(["town:city", "kind:kind", "street:street"]);
   });
 });
+
+describe("condition editor: nested host variables (nested data, survey-library #12233)", () => {
+  const definition = { dataNesting: "auto", elements: [
+    { type: "panel", name: "user", valueName: "users", title: "User", elements: [
+      { type: "dropdown", name: "tier", title: "Tier", choices: ["gold", "silver"] },
+      { type: "text", name: "name", title: "Name" }] },
+    { type: "dropdown", name: "role", choices: ["admin", "user"] }] };
+  const createCreator = (variablePresets: any): CreatorTester => {
+    const creator = new CreatorTester({ variablePresets: variablePresets });
+    creator.JSON = surveyJson();
+    return creator;
+  };
+  const createEditor = (creator: CreatorTester): ConditionEditor =>
+    new ConditionEditor(creator.survey, creator.survey.getQuestionByName("q1"), creator, "visibleIf");
+  // the list is sorted by the text
+  const hostNames = (creator: CreatorTester): Array<string> =>
+    createEditor(creator).allConditionQuestions.map(item => item.value).filter(name => name.indexOf("address.") !== 0);
+  const assistantHostVariables = (creator: CreatorTester): Array<any> => {
+    const site = { obj: creator.survey.getQuestionByName("q1"), propertyName: "visibleIf" };
+    return buildExpressionContext(creator, [site], "", undefined, getExpressionLintOptions(creator))
+      .context.variables.filter(v => v.kind === "hostVariable");
+  };
+
+  test("the list offers a host variable's fields by their paths: users.tier, users.name and role", () => {
+    expect(hostNames(createCreator({ definition: definition }))).toEqual(["role", "users.name", "users.tier"]);
+  });
+  test("a field's value editor is its definition question: users.tier and role are dropdowns with their choices", () => {
+    const editor = createEditor(createCreator({ definition: definition }));
+    const row = getRow(editor);
+    row.getQuestionByName("questionName").value = "users.tier";
+    let valueQuestion = <QuestionDropdownModel>row.getQuestionByName("questionValue");
+    expect(valueQuestion.getType()).toBe("dropdown");
+    expect(valueQuestion.choices.map(c => c.value)).toEqual(["gold", "silver"]);
+    // the row names the variable: the value box shows no second heading, as for a top-level host variable
+    expect(valueQuestion.titleLocation).toBe("hidden");
+    valueQuestion.value = "gold";
+    expect(editor.text).toBe("{users.tier} = 'gold'");
+    row.getQuestionByName("questionName").value = "role";
+    valueQuestion = <QuestionDropdownModel>row.getQuestionByName("questionValue");
+    expect(valueQuestion.getType()).toBe("dropdown");
+    expect(valueQuestion.choices.map(c => c.value)).toEqual(["admin", "user"]);
+  });
+  test("{users.tier} = 'gold' and {role} = 'admin' opens as two rows and round-trips, in the editor and the Logic tab", () => {
+    const creator = createCreator({ definition: definition });
+    const text = "{users.tier} = 'gold' and {role} = 'admin'";
+    const q1 = creator.survey.getQuestionByName("q1");
+    q1.visibleIf = text;
+    const editor = createEditor(creator);
+    expect(editor.panel.panels).toHaveLength(2);
+    expect(getRow(editor, 0).getQuestionByName("questionName").value).toBe("users.tier");
+    expect(getRow(editor, 0).getQuestionByName("questionValue").getType()).toBe("dropdown");
+    expect(getRow(editor, 0).getQuestionByName("questionValue").value).toBe("gold");
+    expect(getRow(editor, 1).getQuestionByName("questionName").value).toBe("role");
+    expect(editor.hasErrors()).toBe(false);
+    getRow(editor, 0).getQuestionByName("questionValue").value = "silver";
+    expect(editor.apply()).toBe(true);
+    expect(q1.visibleIf).toBe("{users.tier} = 'silver' and {role} = 'admin'");
+    q1.visibleIf = text;
+
+    const logic = new SurveyLogicUI(creator.survey, creator);
+    logic.editItem(logic.items[0]);
+    expect(logic.expressionEditor.panel.panels).toHaveLength(2);
+    expect(getRow(logic.expressionEditor, 0).getQuestionByName("questionName").value).toBe("users.tier");
+    expect(getRow(logic.expressionEditor, 1).getQuestionByName("questionName").value).toBe("role");
+  });
+  test("presets only: a plain object is listed by its leaf paths; an array, a number, a Date and {} by their keys", () => {
+    expect(hostNames(createCreator({ presets: [{ name: "p1", variables: { users: { tier: "gold", name: "Ann" } } }] })))
+      .toEqual(["users.name", "users.tier"]);
+    const presets = [
+      { name: "p1", variables: { list: [1, 2], count: 3, since: new Date(2020, 1, 1), empty: {}, deep: { a: { b: 1 } } } },
+      { name: "p2", variables: { count: 4, deep: { c: "x" } } }
+    ];
+    expect(hostNames(createCreator({ presets: presets }))).toEqual(["count", "deep.a.b", "deep.c", "empty", "list", "since"]);
+  });
+  test("presets only: a field key that is empty or holds a dot is not listed", () => {
+    const presets = [{ name: "p1", variables: { users: { "a.b": 1, "": 2, tier: "gold" }, odd: { "x.y": 1 } } }];
+    expect(hostNames(createCreator({ presets: presets }))).toEqual(["odd", "users.tier"]);
+  });
+  test("a survey variable named like a host variable's root key: the survey's own is listed, the host's fields are not", () => {
+    const creator = createCreator({ definition: definition });
+    creator.survey.setVariable("users", { tier: "x" });
+    expect(hostNames(creator)).toEqual(["role", "users"]);
+  });
+  test("the JSON tab's linter: {users.tier} is clean, {users.nope} is unknown", () => {
+    const lint = (expression: string): Array<string> => {
+      const creator = new CreatorTester({ variablePresets: { definition: definition } });
+      const editor = new TextareaJsonEditorModel(creator);
+      editor.text = JSON.stringify({ elements: [{ type: "text", name: "q1", visibleIf: expression }] }, null, 2);
+      editor.processErrors(editor.text);
+      return editor.linter.findings.map(f => f.ruleId);
+    };
+    expect(lint("{users.tier} = 'gold'")).toEqual([]);
+    expect(lint("{users.nope} = 'gold'")).toEqual(["reference/unknown"]);
+  });
+  test("the assistant offers users.tier and users.name as host variables, with their titles", () => {
+    const creator = createCreator({ definition: definition });
+    const hosts = assistantHostVariables(creator);
+    expect(hosts.map(v => v.name + ":" + (v.title || ""))).toEqual(["role:", "users.name:Name", "users.tier:Tier"]);
+    expect(hosts[2].choices.map(c => c.value)).toEqual(["gold", "silver"]);
+    // what the linter is told stays the root keys
+    expect(getExpressionLintOptions(creator).knownVariables).toEqual(["users", "role"]);
+  });
+  test("presets only: the assistant offers the leaf paths, and drops them when the host removes the root key", () => {
+    const creator = createCreator({ presets: [{ name: "p1", variables: { users: { tier: "gold", name: "Ann" }, keep: 1 } }] });
+    expect(assistantHostVariables(creator).map(v => v.name)).toEqual(["keep", "users.name", "users.tier"]);
+    expect(getExpressionLintOptions(creator).knownVariables).toEqual(["users", "keep"]);
+    creator.onLintSurvey.add((_, options) => {
+      options.lintOptions.knownVariables = options.lintOptions.knownVariables.filter(name => name !== "users");
+    });
+    expect(assistantHostVariables(creator).map(v => v.name)).toEqual(["keep"]);
+  });
+  test("a host that takes the presets out of the lint options keeps the fields: the check still knows users", () => {
+    const creator = createCreator({ definition: definition });
+    creator.onLintSurvey.add((_, options) => {
+      options.lintOptions.variablePresets = undefined;
+    });
+    expect(getExpressionLintOptions(creator).knownVariables).toEqual(["users", "role"]);
+    expect(assistantHostVariables(creator).map(v => v.name)).toEqual(["role", "users.name", "users.tier"]);
+  });
+  test("a flat definition lists today's names", () => {
+    const flat = { elements: [{ type: "dropdown", name: "tier", choices: ["gold"] }, { type: "text", name: "name" }] };
+    expect(hostNames(createCreator({ definition: flat }))).toEqual(["name", "tier"]);
+    const noNesting = Object.assign({}, definition);
+    delete noNesting.dataNesting;
+    expect(hostNames(createCreator({ definition: noNesting }))).toEqual(["name", "role", "tier"]);
+  });
+});

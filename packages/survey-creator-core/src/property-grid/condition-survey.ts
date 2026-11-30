@@ -15,6 +15,7 @@ import { getLogicString } from "../components/tabs/logic-types";
 import { CreatorBase } from "../creator-base";
 import { findInnerQuestion, getConditionQuestionKey, getQuestionByVariableName, isInnerQuestion, isQuestionHidden } from "../utils/data-path";
 import { ExpressionToDisplayText } from "../expressionToDisplayText";
+import { isPlainRecord } from "../utils/plain-value";
 import {
   ExpressionAssistant, expressionAssistantIconName, getExpressionAssistantCreator, IExpressionAssistantInput,
   isExpressionAssistantAvailable, showExpressionAssistant,
@@ -56,26 +57,58 @@ FunctionFactory.Instance.register("questionValueVisibleIf", questionValueVisible
 // designer sees the same set: a rule is written against a variable, not against a value.
 // The survey's own variables come first, in the lower-cased spelling setVariable gives them, and
 // a container name that only differs by case is the same variable and is not listed twice.
+// These are the root keys the host sets ("users"): what the linter is told it knows.
 export function getConditionVariableNames(survey: SurveyModel, model: SurveyVariablePresets): Array<string> {
-  const res = survey.getVariableNames();
-  if (!model) return res;
-  let names: Array<string> = model.getVariableNames();
-  if (names.length === 0 && !model.hasDefinition) {
-    names = [];
-    model.getPresetNames().forEach(presetName => {
-      const variables = model.getPreset(presetName)?.variables;
-      if (!variables) return;
-      Object.keys(variables).forEach(name => {
-        if (names.indexOf(name) < 0) names.push(name);
+  return listConditionVariables(survey, getHostVariables(model, false));
+}
+// The same variables as the condition editor lists them: an object variable by its fields
+// ("users.tier", "users.name"), each edited with its own definition question.
+export function getConditionVariablePaths(survey: SurveyModel, model: SurveyVariablePresets): Array<string> {
+  return listConditionVariables(survey, getHostVariables(model, true));
+}
+// A host variable's name ("users.tier", or "role") and the root key the host sets it under ("users").
+export interface IHostVariable { name: string, root: string }
+export function getHostVariables(model: SurveyVariablePresets, byPaths: boolean): Array<IHostVariable> {
+  if (!model) return [];
+  const names = byPaths ? model.getVariablePaths() : model.getVariableNames();
+  if (names.length === 0 && !model.hasDefinition) return getPresetVariables(model, byPaths);
+  // a definition declares no root key with a dot in it, so a path's first segment is its root key
+  return names.map(name => ({ name: name, root: name.split(".")[0] }));
+}
+// The keys of every preset. byPaths: a value with fields is listed by its leaves ("users.tier");
+// a scalar, an array, a Date or an empty {} is one value and is listed by its key. A field key that is
+// empty or holds a dot is no path segment a reference can spell, so it is not listed.
+function getPresetVariables(model: SurveyVariablePresets, byPaths: boolean): Array<IHostVariable> {
+  const res: Array<IHostVariable> = [];
+  model.getPresetNames().forEach(presetName => {
+    const variables = model.getPreset(presetName)?.variables;
+    if (!variables) return;
+    Object.keys(variables).forEach(root => {
+      const names = byPaths ? getValuePaths(root, variables[root], []) : [root];
+      names.forEach(name => {
+        if (!res.some(item => item.name === name)) res.push({ name: name, root: root });
       });
     });
-  }
-  const known = res.map(name => name.toLowerCase());
-  names.forEach(name => {
-    const key = name.toLowerCase();
-    if (known.indexOf(key) >= 0) return;
+  });
+  return res;
+}
+function getValuePaths(path: string, value: any, parents: Array<any>): Array<string> {
+  const keys = isPlainRecord(value) && parents.indexOf(value) < 0 ? Object.keys(value).filter(key => !!key && key.indexOf(".") < 0) : [];
+  if (keys.length === 0) return [path];
+  const res: Array<string> = [];
+  keys.forEach(key => getValuePaths(path + "." + key, value[key], parents.concat([value])).forEach(name => res.push(name)));
+  return res;
+}
+// A host variable whose root key the survey sets itself is the survey's variable, and is not listed.
+function listConditionVariables(survey: SurveyModel, hostVariables: Array<IHostVariable>): Array<string> {
+  const res = survey.getVariableNames();
+  const surveyKeys = res.map(name => name.toLowerCase());
+  const known = [].concat(surveyKeys);
+  hostVariables.forEach(variable => {
+    const key = variable.name.toLowerCase();
+    if (known.indexOf(key) >= 0 || surveyKeys.indexOf(variable.root.toLowerCase()) >= 0) return;
     known.push(key);
-    res.push(name);
+    res.push(variable.name);
   });
   return res;
 }
@@ -114,7 +147,7 @@ export function buildConditionQuestionList(survey: SurveyModel, object: Base, pr
     removeEntriesByValueName(res);
   }
 
-  const variableNames: Array<any> = getConditionVariableNames(survey, options?.variablePresetsModel);
+  const variableNames: Array<any> = getConditionVariablePaths(survey, options?.variablePresetsModel);
   addSurveyCalculatedValues(survey, variableNames);
   sortOrder = options.onConditionQuestionsGetListCallback(propertyName, <any>object, editor, res, variableNames);
 
@@ -858,10 +891,11 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   // The value editor of a variable has no title: the row already names it, and a calculated value
   // has no title to show anyway. It is the same rule for a host variable - its definition question
   // has a title, but the row names the variable and the value box needs no second heading.
-  private isVariableQuestion(question: Question): boolean {
+  // The row's name finds it: a field of an object variable is reached by its path ("users.tier").
+  private isVariableQuestion(question: Question, name: string): boolean {
     if (!question) return false;
     if (question === this.calculatedValueQuestion) return true;
-    return this.getHostVariableQuestion(question.getValueName()) === question;
+    return this.getHostVariableQuestion(name) === question;
   }
   private calculatedValueQuestion: Question = null;
   private getCalculatedValueQuestion(): Question {
@@ -907,7 +941,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
       newQuestion.visibleIf = "questionValueVisibleIf({panel.questionName}, {panel.operator})";
       newQuestion.title = title;
       newQuestion.description = "";
-      if (this.isVariableQuestion(question)) {
+      if (this.isVariableQuestion(question, qName)) {
         newQuestion.titleLocation = "hidden";
         if (!!newQuestion.getPropertyByName("placeholder")) {
           newQuestion.placeholder = editorLocalization.getString("ed.lg.calculatedValuePlaceholder");

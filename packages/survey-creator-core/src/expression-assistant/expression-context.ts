@@ -10,7 +10,7 @@ import { ISurveyLintOptions } from "survey-core/linter";
 import { SurveyCreatorModel } from "../creator-base";
 import { settings } from "../creator-settings";
 import { editorLocalization } from "../editorLocalization";
-import { buildConditionQuestionList, ConditionEditor, getConditionListScope, getConditionVariableNames } from "../property-grid/condition-survey";
+import { buildConditionQuestionList, ConditionEditor, getConditionListScope, getConditionVariablePaths, getHostVariables } from "../property-grid/condition-survey";
 import { getConditionQuestionKey } from "../utils/data-path";
 import { IExpressionSite } from "./expression-check";
 import { LintPathResolver } from "./lint-paths";
@@ -206,15 +206,23 @@ function isConditionProperty(site: IExpressionSite): boolean {
 
 // The names the check will accept as runtime variables: the definition's and knownVariables after
 // onLintSurvey. A host that removes a name there removes it from what the AI is told, too.
+// An object variable is listed by its fields ("users.tier"), so they are named here one by one: a
+// match on the root key alone would let in a field nobody declared ("users.nope").
 function getLintKnownVariables(creator: SurveyCreatorModel, lintOptions: ISurveyLintOptions): Array<string> {
   if (!lintOptions) return undefined;
   if (!!lintOptions.rules && lintOptions.rules["reference/unknown"] === "off") return undefined;
   const res: Array<string> = [].concat(lintOptions.knownVariables || []);
+  // a root key the check knows ("users") brings the fields the editor lists under it
+  const roots = res.map(name => name.toLowerCase());
+  getHostVariables(creator.variablePresetsModel, true).forEach(variable => {
+    if (roots.indexOf(variable.root.toLowerCase()) > -1) res.push(variable.name);
+  });
   if (!!lintOptions.variableDefinitionModel || !!lintOptions.variablePresets) {
     const isOwn = lintOptions.variablePresets === creator.variablePresets && !lintOptions.variableDefinitionModel;
     const model = isOwn ? creator.variablePresetsModel
       : new SurveyVariablePresets(lintOptions.variablePresets, { definitionModel: lintOptions.variableDefinitionModel });
     model.getVariableNames().forEach(name => res.push(name));
+    model.getVariablePaths().forEach(name => res.push(name));
     if (!isOwn) model.dispose();
   }
   return res.map(name => name.toLowerCase());
@@ -251,7 +259,7 @@ function buildVariables(creator: SurveyCreatorModel, sites: Array<IExpressionSit
   const scope = getConditionListScope(object, editor);
   const surveyVariables = survey.getVariableNames().map(name => name.toLowerCase());
   const calculatedValues = survey.calculatedValues.map(cv => cv.name.toLowerCase());
-  const runtimeNames = getConditionVariableNames(survey, hostModel).map(name => name.toLowerCase());
+  const runtimeNames = getConditionVariablePaths(survey, hostModel).map(name => name.toLowerCase());
   const lintKnown = getLintKnownVariables(creator, lintOptions);
   // Note the asymmetry: onConditionGetQuestionList hiding a name narrows what the AI is told, but the
   // check still accepts the name - the survey still holds it.
