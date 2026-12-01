@@ -842,12 +842,12 @@ export var nbStrings = {
       defaultPreset: "Standard forhåndsinnstilling",
       // [Auto-translated] "Show presets"
       showPresets: "Vis forhåndsinnstillinger",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Tillat respondenter å redigere forhåndsinnstillinger",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Tillat respondenter å legge til forhåndsinnstillinger",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Tillat respondenter å slette forhåndsinnstillinger"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Tillat brukere å redigere forhåndsinnstillinger",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Tillat brukere å legge til forhåndsinnstillinger",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Tillat brukere å slette forhåndsinnstillinger"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var nbStrings = {
       title: "Forhåndsbestemt tittel",
       // [Auto-translated] "Filter expression"
       expression: "Filteruttrykk",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Tilat respondenter å redigere denne forhåndsinnstillingen",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Tillat respondenter å slette denne forhåndsinnstillingen"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Tillat brukere å redigere denne forhåndsinnstillingen",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Tillat brukere å slette denne forhåndsinnstillingen"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export var nbStrings = {
       // [Auto-translated] "Hidden"
       off: "Skjult"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Sum",
     // [Auto-translated] "Count"
@@ -3106,15 +3110,17 @@ export var nbStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Velg en dynamisk matrise, en nedtrekksmenymatrise eller et dynamisk panel hvor filteret snevrer inn radene eller panelene.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Forhåndsinnstillingen som gjelder når undersøkelsen starter."
+      defaultPreset: "Forhåndsinnstillingen som gjelder når undersøkelsen starter.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Søkefeltet leter etter treff i de valgte feltene. La det være tomt for å søke i alle tilgjengelige felt."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Bruk feltnavn i krøllete parenteser, for eksempel: {price} < 20 og {category} any of ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Begrenser hvilke operatorer respondentene kan bruke for å filtrere etter dette feltet. La det være tomt for å tillate alle operatorer som passer til feltet."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Velg operatorene brukere kan bruke når de filtrerer etter dette feltet. La det stå tomt for å tilby alle operatorer som støttes av felttypen."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

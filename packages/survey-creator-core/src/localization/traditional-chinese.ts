@@ -843,12 +843,12 @@ export var traditionalChineseTranslation = {
       defaultPreset: "預設預設",
       // [Auto-translated] "Show presets"
       showPresets: "顯示預設",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "允許回應者編輯預設",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "允許受訪者新增預設",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "允許受訪者刪除預設"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "允許使用者編輯預設",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "允許使用者新增預設",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "允許使用者刪除預設"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -857,10 +857,10 @@ export var traditionalChineseTranslation = {
       title: "預設標題",
       // [Auto-translated] "Filter expression"
       expression: "篩選表達式",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "允許受訪者編輯此預設",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "允許回應者刪除此預設"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "允許使用者編輯此預設",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "允許使用者刪除此預設"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2567,6 +2567,10 @@ export var traditionalChineseTranslation = {
       // [Auto-translated] "Hidden"
       off: "隱藏"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "直列式"
+    },
     // [Auto-translated] "Sum"
     sum: "和",
     // [Auto-translated] "Count"
@@ -3107,15 +3111,17 @@ export var traditionalChineseTranslation = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "選擇動態矩陣、下拉式矩陣或動態面板，其列或面板可被篩選器縮小範圍。",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "預設值在調查開始時套用。"
+      defaultPreset: "預設值在調查開始時套用。",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "搜尋列會尋找所選欄位中的匹配。留空以搜尋所有可用欄位。"
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "使用大括號內的欄位名稱，例如：{price} < 20 和 {category} 任意 ['Beverages']。"
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "限制受訪者可用來篩選此欄位的運算子。留空以允許所有適合該欄位的運算子。"
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "選擇使用者在此欄位篩選時可套用的運算子。留空以提供該欄位類型支援的所有運算子。"
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

@@ -299,7 +299,7 @@ describe("Property grid: the Filter Control layout", () => {
     const row = (<QuestionMatrixDynamicModel>grid.survey.getQuestionByName("presets")).visibleRows[0];
     row.showDetailPanel();
     expect(["allowEdit", "allowDelete"].map(name => row.detailPanel.getQuestionByName(name).title), "#2")
-      .toEqual(["Allow respondents to edit this preset", "Allow respondents to delete this preset"]);
+      .toEqual(["Allow users to edit this preset", "Allow users to delete this preset"]);
   });
   test("Available operators explain themselves as the column's filter operators did", () => {
     const survey = new SurveyModel({ elements: [{ type: "matrixdynamic", name: "m", columns: [{ name: "a" }] },
@@ -308,7 +308,7 @@ describe("Property grid: the Filter Control layout", () => {
     const row = matrix.visibleRows[0];
     row.showDetailPanel();
     expect(row.detailPanel.getQuestionByName("operators").description).toBe(
-      "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field.");
+      "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type.");
   });
   test("no Others tab for the filter and a preset", () => {
     const survey = new SurveyModel({ elements: [{ type: "filter", name: "f", presets: [{ name: "a" }] }] });
@@ -352,13 +352,15 @@ describe("Designer: a Filter Control's preset chip", () => {
     expect(creator.propertyGrid.currentPage.name, "#1").toBe("filterPresets");
     expect(detailShown(creator), "#2").toEqual([true, false]);
   });
-  // The chips' clicks stop at the chip (Action.doAction stops the event), so the adorner never sees them
+  // The chips' clicks stop at the chip (Action.doAction stops the event), so the adorner never sees them.
+  // Filters stands next to the search box, which is shown by default; the badge and Show More are in the chips row.
   test("a badge, Filters and Show More select the filter", () => {
     const { creator, filter } = createCreator();
-    ["sv-filter-field-x", "sv-filter-all-filters", "sv-filter-more"].forEach((id: string, index: number): void => {
+    [filter.chipsToolbar.getActionById("sv-filter-field-x"), filter.searchToolbar.getActionById("sv-filter-all-filters"),
+      filter.chipsToolbar.getActionById("sv-filter-more")].forEach((action: any, index: number): void => {
       creator.selectElement(creator.survey.getQuestionByName("q1"));
-      filter.chipsToolbar.getActionById(id).action();
-      expect(creator.selectedElement, "#" + index + ": " + id).toBe(filter);
+      action.action();
+      expect(creator.selectedElement, "#" + index + ": " + action.id).toBe(filter);
     });
   });
   test("with no default preset the chip selects the filter and opens no preset", () => {

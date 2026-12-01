@@ -842,12 +842,12 @@ export const thStrings = {
       defaultPreset: "การตั้งค่าล่วงหน้าเริ่มต้น",
       // [Auto-translated] "Show presets"
       showPresets: "แสดงพรีเซ็ต",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "อนุญาตให้ผู้ตอบแก้ไขการตั้งค่าล่วงหน้า",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "อนุญาตให้ผู้ตอบเพิ่มการตั้งค่าล่วงหน้า",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "อนุญาตให้ผู้ตอบแบบสอบถามลบการตั้งค่าล่วงหน้า"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "อนุญาตให้ผู้ใช้แก้ไขการตั้งค่าล่วงหน้า",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "อนุญาตให้ผู้ใช้เพิ่มการตั้งค่าล่วงหน้า",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "อนุญาตให้ผู้ใช้ลบการตั้งค่าล่วงหน้า"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export const thStrings = {
       title: "ชื่อที่ตั้งไว้ล่วงหน้า",
       // [Auto-translated] "Filter expression"
       expression: "นิพจน์กรอง",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "อนุญาตให้ผู้ตอบแก้ไขพรีเซ็ตนี้",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "อนุญาตให้ผู้ตอบแบบสอบถามลบพรีเซ็ตนี้"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "อนุญาตให้ผู้ใช้แก้ไขพรีเซ็ตนี้",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "อนุญาตให้ผู้ใช้ลบพรีเซ็ตนี้"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export const thStrings = {
       // [Auto-translated] "Hidden"
       off: "ซ่อน"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "อินไลน์"
+    },
     // "Sum"
     sum: "รวม",
     // "Count"
@@ -3106,15 +3110,17 @@ export const thStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "เลือกเมทริกซ์แบบไดนามิก เมทริกซ์แบบดรอปดาวน์ หรือแผงแบบไดนามิกที่แถวหรือแผงของมันตัวกรองจะจํากัดลง",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "การตั้งค่าล่วงหน้าจะถูกใช้เมื่อเริ่มการสํารวจ"
+      defaultPreset: "การตั้งค่าล่วงหน้าจะถูกใช้เมื่อเริ่มการสํารวจ",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "แถบค้นหาจะค้นหาข้อมูลที่ตรงกับช่องที่เลือกเว้นว่างเพื่อค้นหาในทุกช่องที่มีอยู่"
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "ใช้ชื่อฟิลด์ในวงเล็บโค้ง เช่น: {price} < 20 และ {category} anyof ['เครื่องดื่ม']"
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "จํากัดจํานวนตัวดําเนินการที่ผู้ตอบแบบสอบถามสามารถใช้ในการกรองตามฟิลด์นี้เว้นว่างเพื่ออนุญาตให้ใช้ตัวดําเนินการทั้งหมดที่เหมาะสมกับฟิลด์นั้น"
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "เลือกตัวดําเนินการที่ผู้ใช้สามารถใช้เมื่อกรองตามฟิลด์นี้ปล่อยว่างเพื่อเสนอตัวดําเนินการทั้งหมดที่รองรับโดยประเภทฟิลด์นั้น"
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

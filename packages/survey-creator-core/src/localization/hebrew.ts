@@ -842,12 +842,12 @@ export var hebrewStrings = {
       defaultPreset: "הגדרה מראש ברירת מחדל",
       // [Auto-translated] "Show presets"
       showPresets: "הצג פריסטים",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "אפשר למשיבים לערוך פריסטים",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "אפשר למשיבים להוסיף פריסטים",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "אפשר למשיבים למחוק פריסטים"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "אפשר למשתמשים לערוך פריסטים",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "אפשר למשתמשים להוסיף פריסטים",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "אפשר למשתמשים למחוק פריסטים"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var hebrewStrings = {
       title: "כותרת פריסט",
       // [Auto-translated] "Filter expression"
       expression: "ביטוי מסנן",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "אפשר למשיבים לערוך את ההגדרה המוקדמת הזו",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "אפשר למשיבים למחוק הגדרה מראש זו"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "אפשר למשתמשים לערוך פריסט זה",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "אפשר למשתמשים למחוק פריסט זה"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export var hebrewStrings = {
       // [Auto-translated] "Hidden"
       off: "מוסתרים"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "אינליין"
+    },
     // [Auto-translated] "Sum"
     sum: "סכום",
     // [Auto-translated] "Count"
@@ -3106,15 +3110,17 @@ export var hebrewStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "בחר מטריצה דינמית, מטריצה נפתחת או לוח דינמי שהמסנן מצמצם את השורות או הלוחות שלו.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "ההגדרה המוקדמת שהוחלה כאשר הסקר מתחיל."
+      defaultPreset: "ההגדרה המוקדמת שהוחלה כאשר הסקר מתחיל.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "סרגל החיפוש מחפש התאמות בשדות שנבחרו. השאר ריק כדי לחפש בכל השדות הזמינים."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "השתמש בשמות שדות בסוגריים מסולסלים, לדוגמה: {price} < 20 ו-{category} כל אחד מ-['משקאות']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "מגביל את האופרטורים שהמשיבים יכולים להשתמש בהם כדי לסנן לפי שדה זה. השאר ריק כדי לאפשר לכל האופרטורים המתאימים לשדה."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "בחר את המפעילים שמשתמשים יכולים להחיל בעת סינון לפי שדה זה. השאר ריק כדי להציע את כל המפעילים הנתמכים על ידי סוג השדה."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

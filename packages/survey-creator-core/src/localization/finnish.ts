@@ -842,12 +842,12 @@ export var fiStrings = {
       defaultPreset: "Oletusesiasetus",
       // [Auto-translated] "Show presets"
       showPresets: "Näytä esiasetukset",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Salli vastaajien muokata esiasetuksia",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Salli vastaajien lisätä esiasetuksia",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Salli vastaajien poistaa esiasetukset"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Salli käyttäjien muokata esiasetuksia",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Salli käyttäjien lisätä esiasetuksia",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Salli käyttäjien poistaa esiasetuksia"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var fiStrings = {
       title: "Esiasetettu otsikko",
       // [Auto-translated] "Filter expression"
       expression: "Suodatinlauseke",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Salli vastaajien muokata tätä esiasetusta",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Salli vastaajien poistaa tämä esiasetus"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Salli käyttäjien muokata tätä esiasetusta",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Salli käyttäjien poistaa tämä esiasetus"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export var fiStrings = {
       // [Auto-translated] "Hidden"
       off: "Piilotettu"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline-versio"
+    },
     // [Auto-translated] "Sum"
     sum: "Summa",
     // "Count"
@@ -3106,15 +3110,17 @@ export var fiStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Valitse dynaaminen matriisi, pudotusvalikko tai dynaaminen paneeli, jonka rivejä tai paneeleja suodatin kaventaa.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Esiasetus otetaan käyttöön kyselyn alkaessa."
+      defaultPreset: "Esiasetus otetaan käyttöön kyselyn alkaessa.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Hakupalkki etsii osumia valituista kentistä. Jätä tyhjäksi etsiäksesi kaikista käytettävissä olevista kentistä."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Käytä kenttien nimiä kiharoissa sulkeissa, esimerkiksi: {price} < 20 ja {category} jokin ['Juomat']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Rajoitukset, joita vastaajat voivat käyttää suodattaakseen tämän kentän perusteella. Jätä tyhjäksi, jotta kaikki kenttään sopivat operaattorit sallitaan."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Valitse operaattorit, joita käyttäjät voivat käyttää suodattaessaan tämän kentän perusteella. Jätä tyhjäksi tarjotaksesi kaikki kenttätyypin tukemat operaattorit."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

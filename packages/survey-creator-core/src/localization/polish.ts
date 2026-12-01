@@ -843,12 +843,12 @@ export var polishStrings = {
       defaultPreset: "Domyślny preset",
       // [Auto-translated] "Show presets"
       showPresets: "Pokaż presety",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Pozwól respondentom edytować ustawienia wstępne",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Pozwól respondentom na dodawanie ustawień wstępnych",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Pozwól respondentom usuwać ustawienia wstępne"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Pozwól użytkownikom edytować presety",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Pozwól użytkownikom na dodawanie ustawień wstępnych",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Pozwól użytkownikom usuwać presety"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -857,10 +857,10 @@ export var polishStrings = {
       title: "Tytuł presetu",
       // [Auto-translated] "Filter expression"
       expression: "Wyrażenie filtra",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Zezwól respondentom na edycję tego ustawienia wstępnego",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Zezwól respondentom na usunięcie tego ustawienia wstępnego"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Pozwól użytkownikom edytować ten preset",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Zezwól użytkownikom na usunięcie tego ustawienia wstępnego"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2567,6 +2567,10 @@ export var polishStrings = {
       // [Auto-translated] "Hidden"
       off: "Ukryty"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Suma",
     // [Auto-translated] "Count"
@@ -3107,15 +3111,17 @@ export var polishStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Wybierz macierz dynamiczną, macierz rozwijaną lub panel dynamiczny, którego wiersze lub panele filtr zawęża.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Ustawienie wstępne zastosowane na początku ankiety."
+      defaultPreset: "Ustawienie wstępne zastosowane na początku ankiety.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Pasek wyszukiwania szuka dopasowań w wybranych polach. Pozostaw puste, aby wyszukiwać we wszystkich dostępnych polach."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Używaj nazw pól w nawiasach spiralnych, na przykład: {price} < 20 oraz {category} dowolnego z ['Napojów']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Ogranicza operatory, których respondenci mogą używać do filtrowania według tego pola. Pozostaw puste, aby umożliwić wszystkim operatorom pasującym do pola."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Wybierz operatory, które użytkownicy mogą stosować podczas filtrowania według tego pola. Pozostaw puste, aby zaoferować wszystkie operatory obsługiwane przez dany typ pola."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

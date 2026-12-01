@@ -842,12 +842,12 @@ export var msStrings = {
       defaultPreset: "Pratetap lalai",
       // [Auto-translated] "Show presets"
       showPresets: "Tunjukkan pratetap",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Benarkan responden mengedit pratetap",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Benarkan responden menambah pratetap",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Benarkan responden memadam pratetap"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Benarkan pengguna mengedit pratetap",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Benarkan pengguna menambah pratetap",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Benarkan pengguna memadam pratetap"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var msStrings = {
       title: "Tajuk pratetap",
       // [Auto-translated] "Filter expression"
       expression: "Ekspresi penapis",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Benarkan responden mengedit pratetap ini",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Benarkan responden memadam pratetap ini"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Benarkan pengguna mengedit pratetap ini",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Benarkan pengguna memadam pratetap ini"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export var msStrings = {
       // [Auto-translated] "Hidden"
       off: "Tersembunyi"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Sebaris"
+    },
     // [Auto-translated] "Sum"
     sum: "Jumlah",
     // [Auto-translated] "Count"
@@ -3106,15 +3110,17 @@ export var msStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Pilih matriks dinamik, matriks lungsur bawah atau panel dinamik yang baris atau panelnya ditapis.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Pratetap digunakan apabila tinjauan bermula."
+      defaultPreset: "Pratetap digunakan apabila tinjauan bermula.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Bar carian mencari padanan dalam medan yang dipilih. Biarkan kosong untuk mencari dalam semua medan yang tersedia."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Gunakan nama medan dalam kurungan kerinting, contohnya: {price} < 20 dan {category} mana-mana ['Minuman']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Had operator yang boleh digunakan responden untuk menapis mengikut medan ini. Biarkan kosong untuk membenarkan semua operator yang sesuai dengan medan."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Pilih operator yang boleh digunakan oleh pengguna semasa menapis mengikut medan ini. Biarkan kosong untuk menawarkan semua operator yang disokong oleh jenis medan."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

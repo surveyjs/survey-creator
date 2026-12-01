@@ -842,12 +842,12 @@ export var portugueseTranslation = {
       defaultPreset: "Predefinição padrão",
       // [Auto-translated] "Show presets"
       showPresets: "Mostrar predefinições",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Permitir que os respondentes editem predefinições",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Permitir que respondentes adicionem predefinições",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Permitir que respondentes excluam predefinições"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Permitir que os usuários editem predefinições",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Permitir que usuários adicionem predefinições",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Permitir que usuários excluam predefinições"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var portugueseTranslation = {
       title: "Título pré-definido",
       // [Auto-translated] "Filter expression"
       expression: "Expressão de filtro",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Permitir que os respondentes editem este preset",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Permitir que respondentes excluam este preajuste"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Permitir que os usuários editem este preset",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Permitir que os usuários excluam este predefinido"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export var portugueseTranslation = {
       // [Auto-translated] "Hidden"
       off: "Escondido"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Soma",
     // [Auto-translated] "Count"
@@ -3106,15 +3110,17 @@ export var portugueseTranslation = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Selecione uma matriz dinâmica, uma matriz suspensa ou um painel dinâmico cujas linhas ou painéis o filtro reduz.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "O pré-ajuste aplicado quando a pesquisa começa."
+      defaultPreset: "O pré-ajuste aplicado quando a pesquisa começa.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "A barra de busca procura correspondências nos campos selecionados. Deixe vazio para pesquisar em todos os campos disponíveis."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Use nomes de campos entre parênteses, por exemplo: {price} < 20 e {category} anyof ['Drinks']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Limita os operadores que os respondentes podem usar para filtrar por este campo. Deixe em branco para permitir todos os operadores que se adequarem ao campo."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Selecione os operadores que os usuários podem aplicar ao filtrar por este campo. Deixe vazio para oferecer todos os operadores suportados pelo tipo de campo."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

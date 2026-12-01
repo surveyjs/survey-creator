@@ -842,12 +842,12 @@ export var slStrings = {
       defaultPreset: "Privzeta prednastavitev",
       // [Auto-translated] "Show presets"
       showPresets: "Prikaži prednastavitve",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Dovoli anketirancem urejanje prednastavitev",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Dovoli anketirancem, da dodajo prednastavitve",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Dovoli anketirancem, da izbrišejo prednastavitve"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Dovoli uporabnikom urejanje prednastavitev",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Dovoli uporabnikom dodajanje prednastavitev",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Dovoli uporabnikom brisanje prednastavitev"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var slStrings = {
       title: "Prednastavljen naslov",
       // [Auto-translated] "Filter expression"
       expression: "Izraz filtra",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Dovoli anketirancem, da urejajo to prednastavitev",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Dovoli anketirancem, da izbrišejo to prednastavitev"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Dovoli uporabnikom urejanje te prednastavitve",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Dovoli uporabnikom, da izbrišejo to prednastavitev"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export var slStrings = {
       // "Hidden"
       off: "Skrito"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // "Sum"
     sum: "Vsota",
     // "Count"
@@ -3106,15 +3110,17 @@ export var slStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Izberite dinamično matriko, spustno matriko ali dinamično ploščo, katere vrstice ali plošče filter zoži.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Prednastavitev, uporabljena ob začetku ankete."
+      defaultPreset: "Prednastavitev, uporabljena ob začetku ankete.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Iskalna vrstica išče ujemanja v izbranih poljih. Pustite prazno za iskanje v vseh razpoložljivih poljih."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Uporabite imena polj v zavitih oklepajih, na primer: {price} < 20 in {category} katerikoli od ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Omejuje operatorje, ki jih lahko anketiranci uporabijo za filtriranje po tem polju. Pustite prazno, da dovolite vse operatorje, ki ustrezajo polju."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Izberite operaterje, ki jih lahko uporabniki uporabijo pri filtriranju po tem polju. Pustite prazno, da ponudite vse operaterje, ki jih podpira vrsta polja."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

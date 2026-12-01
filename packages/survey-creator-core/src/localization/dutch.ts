@@ -842,12 +842,12 @@ export var nlStrings = {
       defaultPreset: "Standaardpreset",
       // [Auto-translated] "Show presets"
       showPresets: "Presets weergeven",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Sta respondenten toe om presets te bewerken",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Sta respondenten toe om presets toe te voegen",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Sta respondenten toe om presets te verwijderen"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Sta gebruikers toe om presets te bewerken",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Sta gebruikers toe om presets toe te voegen",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Sta gebruikers toe om presets te verwijderen"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var nlStrings = {
       title: "Vooraf ingestelde titel",
       // [Auto-translated] "Filter expression"
       expression: "Filterexpressie",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Sta respondenten toe deze preset te bewerken",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Sta respondenten toe deze preset te verwijderen"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Sta gebruikers toe deze preset te bewerken",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Sta gebruikers toe deze preset te verwijderen"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export var nlStrings = {
       // [Auto-translated] "Hidden"
       off: "Verborgen"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Som",
     // [Auto-translated] "Count"
@@ -3106,15 +3110,17 @@ export var nlStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Selecteer een dynamische matrix, een dropdown-matrix of een dynamisch paneel waarvan de rijen of panelen door het filter wordt verkleind.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "De preset die wordt toegepast wanneer de enquête begint."
+      defaultPreset: "De preset die wordt toegepast wanneer de enquête begint.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "De zoekbalk zoekt naar overeenkomsten in de geselecteerde velden. Laat leeg om in alle beschikbare velden te zoeken."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Gebruik veldnamen tussen krullende haakjes, bijvoorbeeld: {price} < 20 en {category} elk van ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Beperkt de operatoren die respondenten kunnen gebruiken om op dit veld te filteren. Laat leeg om alle operatoren toe te laten die bij het veld passen."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Selecteer de operatoren die gebruikers kunnen toepassen bij het filteren op dit veld. Laat leeg om alle operatoren aan te geven die door het veldtype worden ondersteund."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

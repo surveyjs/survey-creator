@@ -842,12 +842,12 @@ export var persianStrings = {
       defaultPreset: "پیش تنظیم پیش فرض",
       // [Auto-translated] "Show presets"
       showPresets: "نمایش پیش تنظیم ها",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "اجازه دادن به پاسخ دهندگان برای ویرایش پیش تنظیم ها",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "اجازه دادن به پاسخ دهندگان برای افزودن پیش تنظیم ها",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "اجازه دادن به پاسخ دهندگان برای حذف پیش تنظیم ها"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "اجازه دادن به کاربران برای ویرایش پیش تنظیم ها",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "اجازه دادن به کاربران برای افزودن پیش تنظیم ها",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "اجازه دادن به کاربران برای حذف پیش تنظیم ها"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var persianStrings = {
       title: "عنوان پیش فرض",
       // [Auto-translated] "Filter expression"
       expression: "عبارت فیلتر",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "اجازه دهید پاسخ دهندگان این پیش تنظیم را ویرایش کنند",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "اجازه دهید پاسخ دهندگان این پیش تنظیم را حذف کنند"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "اجازه دهید کاربران این پیش تنظیم را ویرایش کنند",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "اجازه دهید کاربران این پیش تنظیم را حذف کنند"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export var persianStrings = {
       // [Auto-translated] "Hidden"
       off: "پنهان"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "درون خطی"
+    },
     // [Auto-translated] "Sum"
     sum: "مجموع",
     // [Auto-translated] "Count"
@@ -3106,15 +3110,17 @@ export var persianStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "یک ماتریس پویا، ماتریس کشویی یا پنل پویا را انتخاب کنید که فیلتر ردیف ها یا پنل های آن را محدود می کند.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "پیش تنظیمی که هنگام شروع نظرسنجی اعمال می شود."
+      defaultPreset: "پیش تنظیمی که هنگام شروع نظرسنجی اعمال می شود.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "نوار جستجو به دنبال تطابق ها در فیلدهای انتخاب شده می گردد. برای جستجو در تمام فیلدهای موجود، خالی بگذارید."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "از نام فیلدها در کروشه های پیچ خورده استفاده کنید، برای مثال: {price} < 20 و {category} هر یک از ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "محدودیت هایی که عملگرهایی که پاسخ دهندگان می توانند برای فیلتر کردن بر اساس این فیلد استفاده کنند را مشخص می کند. خالی بگذارید تا همه عملگرهای مناسب برای فیلد مجاز باشند."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "عملگرهایی را که کاربران می توانند هنگام فیلتر کردن بر اساس این فیلد اعمال کنند، انتخاب کنید. خالی بگذارید تا همه عملگرهای پشتیبانی شده توسط نوع فیلد ارائه شود."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

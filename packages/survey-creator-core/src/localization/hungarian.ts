@@ -842,12 +842,12 @@ export var huStrings = {
       defaultPreset: "Alapértelmezett előbeállítás",
       // [Auto-translated] "Show presets"
       showPresets: "Előbeállítások megjelenítése",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Engedélyezze a válaszadók az előbeállítások szerkesztését",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Engedélyezze a válaszadók számára az előbeállítások hozzáadását",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Engedje meg a válaszadóknak az előbeállítások törlését"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Lehetővé teszi a felhasználók számára az előbeállítások szerkesztését",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Engedélyezze a felhasználók számára előbeállítások hozzáadását",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Engedélyezze a felhasználók számára az előbeállítások törlését"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var huStrings = {
       title: "Előre beállított cím",
       // [Auto-translated] "Filter expression"
       expression: "Szűrőkifejezés",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Engedélyezze a válaszadók számára az előbeállítás szerkesztését",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Engedélyezze a válaszadók számára ennek az előbeállításnak a törlését"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Engedélyezze a felhasználók számára az előbeállítás szerkesztését",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Engedélyezze a felhasználók számára az előbeállítás törlését"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export var huStrings = {
       // [Auto-translated] "Hidden"
       off: "Rejtett"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Összeg",
     // [Auto-translated] "Count"
@@ -3106,15 +3110,17 @@ export var huStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Válasszon ki egy dinamikus mátrixot, legördülő mátrixot vagy egy dinamikus panelt, amelynek sorait vagy paneljeit a szűrő szűkíti.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Az előbeállítás, amely a felmérés elindításakor érvényesül."
+      defaultPreset: "Az előbeállítás, amely a felmérés elindításakor érvényesül.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "A keresősáv keresi a kiválasztott mezők egyezéseit. Hagyjon üresen, hogy minden elérhető mezőben keressen."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Használjon mezőneveket göndör zárójelben, például: {price} < 20 és {category} bármelyik ['Italok']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Korlátok, amelyeket a válaszadók használhatnak a mező szerinti szűréshez. Hagyja üresen, hogy minden olyan operátor megmaradjon, amely megfelel a mezőnek."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Válassza ki azokat az operátorokat, amelyeket a felhasználók alkalmazhatnak a mező szerinti szűréskor. Hagyjon üresen, hogy az adott mezőtípus által támogatott összes operátort kínáljon."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

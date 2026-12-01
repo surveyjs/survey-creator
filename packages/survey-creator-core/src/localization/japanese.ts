@@ -842,12 +842,12 @@ export var jaStrings = {
       defaultPreset: "デフォルトプリセット",
       // [Auto-translated] "Show presets"
       showPresets: "プリセットを表示",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "回答者がプリセットを編集できるようにする",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "回答者がプリセットを追加できるようにする",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "回答者がプリセットを削除できるようにする"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "ユーザーがプリセットを編集できるようにする",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "ユーザーがプリセットを追加できるようにする",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "ユーザーがプリセットを削除できるようにする"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var jaStrings = {
       title: "プリセットタイトル",
       // [Auto-translated] "Filter expression"
       expression: "フィルター式",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "回答者がこのプリセットを編集できるようにする",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "回答者がこのプリセットを削除できるようにする"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "ユーザーがこのプリセットを編集できるようにする",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "ユーザーがこのプリセットを削除できるようにします"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export var jaStrings = {
       // [Auto-translated] "Hidden"
       off: "隠れた"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "インライン"
+    },
     // [Auto-translated] "Sum"
     sum: "和",
     // [Auto-translated] "Count"
@@ -3106,15 +3110,17 @@ export var jaStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "動的マトリックス、ドロップダウンマトリックス、またはフィルターの行やパネルを絞り込む動的パネルを選択します。",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "調査開始時に適用されたプリセット。"
+      defaultPreset: "調査開始時に適用されたプリセット。",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "検索バーは選択したフィールド内の一致を探します。空欄のままにして、利用可能なすべてのフィールドを検索します。"
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "フィールド名はカールボッコで囲み、例:{price} < 20 や {category} anyof ['Beverages']] を選びます。"
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "回答者がこのフィールドでフィルタリングするために使用できる演算子を制限します。フィールドに合うすべての演算子を使用できるように、空欄のままにします。"
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "このフィールドでフィルタリングする際にユーザーが適用できる演算子を選択します。フィールドタイプでサポートされているすべての演算子を提供する場合は、空欄のままにします。"
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."

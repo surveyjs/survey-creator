@@ -842,12 +842,12 @@ export var htStrings = {
       defaultPreset: "Predefini default",
       // [Auto-translated] "Show presets"
       showPresets: "Montre preset yo",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Pèmèt reponn yo modifye predefini",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Pèmèt moun ki reponn yo ajoute predefini",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Pèmèt repondè yo efase predefini"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Pèmèt itilizatè yo modifye predefini",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Pèmèt itilizatè yo ajoute predefini",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Pèmèt itilizatè yo efase predefini"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var htStrings = {
       title: "predefini",
       // [Auto-translated] "Filter expression"
       expression: "Ekspresyon filtè",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Pèmèt moun ki reponn yo modifye preset sa a",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Pèmèt moun ki reponn yo efase preset sa a"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Pèmèt itilizatè yo modifye preset sa a",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Pèmèt itilizatè yo efase preset sa a"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -2566,6 +2566,10 @@ export var htStrings = {
       // "Hidden"
       off: "Kache"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "An liy"
+    },
     // "Sum"
     sum: "Sòm",
     // "Count"
@@ -3106,15 +3110,17 @@ export var htStrings = {
       // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Chwazi yon matris dinamik, yon matris desann oswa yon panèl dinamik kote filtè a limite ranje oswa panèl yo.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Preset la aplike lè sondaj la kòmanse."
+      defaultPreset: "Preset la aplike lè sondaj la kòmanse.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Ba rechèch la chèche matche nan chan ki chwazi yo. Kite vid pou chèche nan tout chan ki disponib yo."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Sèvi ak non chan yo nan parantèz, pa egzanp: {price} < 20 ak {category} anyof ['Drinks']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Limite operatè yo ka itilize pou filtre pa chan sa a. Kite vid pou pèmèt tout operatè ki adapte ak chan an."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Chwazi operatè itilizatè yo ka aplike lè w ap filtre pa chan sa a. Kite vid pou ofri tout operatè ki sipòte pa tip chan an."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
