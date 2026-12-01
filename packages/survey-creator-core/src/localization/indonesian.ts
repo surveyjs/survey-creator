@@ -511,8 +511,8 @@ export var indonesianStrings = {
       showAllQuestions: "Semua Pertanyaan",
       // [Auto-translated] "All Action Types"
       showAllActionTypes: "Semua Jenis Tindakan",
-      // [Auto-translated] "Condition(s)"
-      conditions: "Ketentuan",
+      // "Condition(s)"
+      conditions: "Kondisi",
       // [Auto-translated] "Action(s)"
       actions: "Tindakan",
       // [Auto-translated] "Define action(s)"
@@ -716,8 +716,8 @@ export var indonesianStrings = {
       tabTitlePlaceholder: "Tempat penampung judul tab",
       // [Auto-translated] "Make an individual entry visible if"
       templateVisibleIf: "Membuat entri individual terlihat jika",
-      // [Auto-translated] "Number the panel"
-      showNumber: "Nomor panel",
+      // "Number the panel"
+      showNumber: "Beri nomor panel",
       // [Auto-translated] "Panel title alignment"
       titleLocation: "Perataan judul panel",
       // [Auto-translated] "Panel description alignment"
@@ -754,8 +754,8 @@ export var indonesianStrings = {
       page: "Memindahkan pertanyaan ke halaman",
       // [Auto-translated] "Question box collapse state"
       state: "Status ciutkan kotak pertanyaan",
-      // [Auto-translated] "Number this question"
-      showNumber: "Nomor pertanyaan ini",
+      // "Number this question"
+      showNumber: "Beri nomor pertanyaan ini",
       // [Auto-translated] "Question title alignment"
       titleLocation: "Perataan judul pertanyaan",
       // [Auto-translated] "Question description alignment"
@@ -941,8 +941,8 @@ export var indonesianStrings = {
     multipletextitem: {
       // [Auto-translated] "Name"
       name: "Nama",
-      // [Auto-translated] "Title"
-      title: "Titel"
+      // "Title"
+      title: "Judul"
     },
     masksettings: {
       // [Auto-translated] "Save masked value in survey results"
@@ -1320,14 +1320,14 @@ export var indonesianStrings = {
     emptyLogicPopupMessage: "Pilih pertanyaan untuk mulai mengonfigurasi kondisi.",
     // [Auto-translated] "If"
     if: "Kalau",
-    // [Auto-translated] "then"
-    then: "kemudian",
+    // "then"
+    then: "maka",
     // [Auto-translated] "Target question"
     setToName: "Pertanyaan target",
     // [Auto-translated] "Question to copy answer from"
     fromName: "Pertanyaan untuk disalin jawabannya",
-    // [Auto-translated] "Question to skip to"
-    gotoName: "Pertanyaan untuk dilewati",
+    // "Question to skip to"
+    gotoName: "Pertanyaan tujuan",
     // [Auto-translated] "Rule is incorrect"
     ruleIsNotSet: "Aturan salah",
     // [Auto-translated] "Add to the survey results"
@@ -1798,8 +1798,8 @@ export var indonesianStrings = {
     gridLayoutEnabled: "Mengaktifkan tata letak kisi",
     // [Auto-translated] "Grid columns"
     gridLayoutColumns: "Kolom kisi",
-    // [Auto-translated] "Mask settings"
-    maskSettings: "Pengaturan topeng",
+    // "Mask settings"
+    maskSettings: "Pengaturan masker input",
     // [Auto-translated] "Row details error message alignment"
     detailErrorLocation: "Perataan pesan kesalahan detail baris",
     // Creator tabs
@@ -2140,8 +2140,8 @@ export var indonesianStrings = {
     week: "minggu",
     // "Hidden"
     hidden: "tersembunyi",
-    // [Auto-translated] "Contain"
-    contain: "Mengandung",
+    // "Contain"
+    contain: "Muat",
     // [Auto-translated] "Cover"
     cover: "Menutupi",
     // [Auto-translated] "Fill"
@@ -2351,8 +2351,8 @@ export var indonesianStrings = {
       impp: "Protokol Pesan Instan"
     },
     maskType: {
-      // [Auto-translated] "None"
-      none: "Tidak",
+      // "None"
+      none: "Tidak ada",
       // [Auto-translated] "Pattern"
       pattern: "Pola",
       // [Auto-translated] "Numeric"
@@ -2563,8 +2563,8 @@ export var indonesianStrings = {
       aboveheader: "Di atas header",
       // [Auto-translated] "Below the header"
       belowheader: "Di bawah header",
-      // [Auto-translated] "Hidden"
-      off: "Sembunyi"
+      // "Hidden"
+      off: "Tersembunyi"
     },
     progressBarNavigationTextLocation: {
       // [Auto-translated] "Inline"
@@ -2591,12 +2591,12 @@ export var indonesianStrings = {
       auto: "Auto",
       // [Auto-translated] "Cover"
       cover: "Menutupi",
-      // [Auto-translated] "Contain"
-      contain: "Mengandung",
+      // "Contain"
+      contain: "Muat",
       // [Auto-translated] "Stretch"
       fill: "Merentangkan",
-      // [Auto-translated] "Tile"
-      tile: "Ubin"
+      // "Tile"
+      tile: "Berulang"
     },
     backgroundImageAttachment: {
       // [Auto-translated] "Fixed"
@@ -2617,8 +2617,8 @@ export var indonesianStrings = {
       container: "Sama seperti kontainer"
     },
     backgroundColorSwitch: {
-      // [Auto-translated] "None"
-      none: "Tidak",
+      // "None"
+      none: "Tidak ada",
       // [Auto-translated] "Accent color"
       accentColor: "Warna aksen",
       // "Custom"
@@ -3271,7 +3271,7 @@ export var indonesianStrings = {
     // "Sets the location of a detail section in relation to a row. Choose from: \"None\" - no detail section is added; \"Under the row\" - a detail section is placed under each row of the matrix; \"Under the row, display one detail section only\" - a detail section is displayed under a single row only, the remaining sections are collapsed."
     detailPanelMode: "Mengatur lokasi bagian detail dalam kaitannya dengan baris. Pilih dari: \"Tidak ada\" - tidak ada ekspansi yang ditambahkan; \"Di bawah baris\" - ekspansi baris ditempatkan di bawah setiap baris matriks; \"Di bawah baris, tampilkan satu baris ekspansi saja\" - ekspansi ditampilkan di bawah satu baris saja, ekspansi baris yang tersisa diciutkan.",
     // "Choose from: \"None\" - image maintains its original size; \"Contain\" - image is resized to fit while maintaining its aspect ratio; \"Cover\" - image fills the entire box while maintaining its aspect ratio; \"Fill\" - image is stretched to fill the box without maintaining its aspect ratio."
-    imageFit: "Pilih dari: \"Tidak ada\" - gambar mempertahankan ukuran aslinya; \"Berisi\" - gambar diubah ukurannya agar pas dengan tetap mempertahankan rasio aspeknya; \"Cover\" - gambar mengisi seluruh kotak sambil mempertahankan rasio aspeknya; \"Isi\" - gambar direntangkan untuk mengisi kotak tanpa mempertahankan rasio aspeknya.",
+    imageFit: "Pilih dari: \"Tidak ada\" - gambar mempertahankan ukuran aslinya; \"Muat\" - gambar diubah ukurannya agar pas dengan tetap mempertahankan rasio aspeknya; \"Menutupi\" - gambar mengisi seluruh kotak sambil mempertahankan rasio aspeknya; \"Isi\" - gambar direntangkan untuk mengisi kotak tanpa mempertahankan rasio aspeknya.",
     // "The \"Inherit\" option applies a survey-level setting (\"Disabled\" by default)."
     autoGrow: "Secara bertahap meningkatkan ketinggian bidang input saat data dimasukkan. Mengganti setelan \"Tinggi bidang input (dalam baris)\".",
     // [Auto-translated] "The \"Inherit\" option applies a survey-level setting (\"Enabled\" by default)."
@@ -3647,8 +3647,8 @@ export var indonesianStrings = {
     label: "label", // Auto-generated string
     // [Auto-translated] "Content mode"
     contentMode: "Mode konten",
-    // [Auto-translated] "Image and thumbnail fit"
-    imageFit: "Gambar dan thumbnail cocok",
+    // "Image and thumbnail fit"
+    imageFit: "Penyesuaian ukuran gambar dan thumbnail",
     // [Auto-translated] "Alt text"
     altText: "Teks alternatif",
     // [Auto-translated] "Height"
@@ -3747,8 +3747,8 @@ export var indonesianStrings = {
     fontFamily: "Keluarga font",
     // [Auto-translated] "Regular"
     fontWeightRegular: "Biasa",
-    // [Auto-translated] "Heavy"
-    fontWeightHeavy: "Berat",
+    // "Heavy"
+    fontWeightHeavy: "Sangat tebal",
     // [Auto-translated] "Semi-bold"
     fontWeightSemiBold: "Semi-tebal",
     // "Bold"
@@ -3759,8 +3759,8 @@ export var indonesianStrings = {
     placeholderColor: "Warna tempat penampung",
     // "Size"
     size: "Ukuran",
-    // [Auto-translated] "Line height"
-    lineHeight: "Tinggi garis",
+    // "Line height"
+    lineHeight: "Tinggi baris",
     // "Opacity"
     opacity: "Opasitas",
     // [Auto-translated] "X"
