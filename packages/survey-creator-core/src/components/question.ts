@@ -1067,13 +1067,17 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     if (!target || target.isDisposed) return;
     target.unRegisterFunctionOnPropertyValueChanged("isSelectedInDesigner", "wysiwygFooterSelected");
   }
-  private syncWysiwygFooter(isSelected?: boolean): void {
+  protected isWysiwygFooterSelected(isSelected?: boolean): boolean {
+    const target = this.getWysiwygFooterSelectionTarget();
+    const ownTarget = !target || target === this.surveyElement;
+    if (!ownTarget) return !!this.creator?.isElementSelected(target);
+    return isSelected !== undefined ? isSelected : !!this.creator?.isElementSelected(this.surveyElement);
+  }
+  protected syncWysiwygFooter(isSelected?: boolean): void {
     if (this.isDisposed) return;
     const target = this.getWysiwygFooterSelectionTarget();
     const ownTarget = !target || target === this.surveyElement;
-    const selected = ownTarget
-      ? (isSelected !== undefined ? isSelected : !!this.creator?.isElementSelected(this.surveyElement))
-      : !!this.creator?.isElementSelected(target);
+    const selected = this.isWysiwygFooterSelected(isSelected);
     const show = selected && this.wysiwygMode && (ownTarget ? !!this.surveyElement?.isInteractiveDesignElement : true);
     this.getWysiwygFooterAnimation().sync(show);
   }

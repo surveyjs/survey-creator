@@ -3,6 +3,37 @@ import { QuestionAdornerViewModel } from "./question";
 import { notShortCircuitAnd } from "../utils/utils";
 
 export class PanelAdornerViewModel extends QuestionAdornerViewModel {
+  // No initializer: attachElement runs from the base constructor, before field initializers.
+  private panelSelectionHandler: () => void;
+  private panelSelectionSubscribed: boolean;
+  protected attachElement(surveyElement: SurveyElement): void {
+    super.attachElement(surveyElement);
+    this.subscribePanelSelection();
+  }
+  protected detachElement(surveyElement: SurveyElement): void {
+    this.unsubscribePanelSelection();
+    super.detachElement(surveyElement);
+  }
+  // Add Question stays visible while this panel is selected, and while a question that belongs directly to it is selected.
+  protected isWysiwygFooterSelected(isSelected?: boolean): boolean {
+    if (super.isWysiwygFooterSelected(isSelected)) return true;
+    const selected = this.creator?.selectedElement;
+    if (!selected || !(<any>selected).isQuestion) return false;
+    return (<any>selected).parent === this.surveyElement;
+  }
+  private subscribePanelSelection(): void {
+    if (this.panelSelectionSubscribed || !this.creator) return;
+    if (!this.panelSelectionHandler) {
+      this.panelSelectionHandler = () => this.syncWysiwygFooter();
+    }
+    this.creator.onElementSelected.add(this.panelSelectionHandler);
+    this.panelSelectionSubscribed = true;
+  }
+  private unsubscribePanelSelection(): void {
+    if (!this.panelSelectionSubscribed) return;
+    this.creator?.onElementSelected.remove(this.panelSelectionHandler);
+    this.panelSelectionSubscribed = false;
+  }
   protected createAddQuestionActions(): Array<Action> {
     this.questionTypeSelectorModel.css = "svc-panel__question-type-selector";
     this.questionTypeSelectorModel.visible = new ComputedUpdater(() => notShortCircuitAnd(!this.isEmptyElement, !this.isCompact)) as unknown as boolean;

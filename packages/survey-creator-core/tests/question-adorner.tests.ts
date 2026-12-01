@@ -2173,8 +2173,60 @@ test("WYSIWYG footer of a dynamic panel stays hidden until the dynamic panel is 
   creator.selectElement(dynamicPanel);
   expect(adorner.wysiwygFooterVisible).toBe(true);
 
+  creator.selectElement(dynamicPanel.template.questions[0]);
+  expect(adorner.wysiwygFooterVisible).toBe(true);
+
   creator.selectElement(q2);
   expect(adorner.wysiwygFooterVisible).toBe(false);
+});
+test("WYSIWYG panel Add Question shows for the panel or a question directly inside it", (): any => {
+  const animationEnabled = settings.animationEnabled;
+  settings.animationEnabled = false;
+  onTestFinished(() => { settings.animationEnabled = animationEnabled; });
+  const creator = new CreatorTester();
+  creator.getPlugin("designer").wysiwygMode = true;
+  creator.JSON = {
+    elements: [
+      { type: "text", name: "pageQ" },
+      {
+        type: "panel",
+        name: "p1",
+        elements: [
+          { type: "text", name: "q1" },
+          { type: "panel", name: "p2", elements: [{ type: "text", name: "q2" }] }
+        ]
+      }
+    ]
+  };
+  const pageQ = creator.survey.getQuestionByName("pageQ");
+  const p1 = creator.survey.getPanelByName("p1");
+  const p2 = creator.survey.getPanelByName("p2");
+  const q1 = creator.survey.getQuestionByName("q1");
+  const q2 = creator.survey.getQuestionByName("q2");
+  const outer = new PanelAdornerViewModel(creator, p1, <any>undefined);
+  const inner = new PanelAdornerViewModel(creator, p2, <any>undefined);
+  expect(outer.wysiwygFooterVisible).toBe(false);
+  expect(inner.wysiwygFooterVisible).toBe(false);
+
+  creator.selectElement(p1);
+  expect(outer.wysiwygFooterVisible).toBe(true);
+  expect(inner.wysiwygFooterVisible).toBe(false);
+
+  creator.selectElement(q1);
+  expect(outer.wysiwygFooterVisible).toBe(true);
+  expect(inner.wysiwygFooterVisible).toBe(false);
+
+  creator.selectElement(p2);
+  expect(outer.wysiwygFooterVisible).toBe(false);
+  expect(inner.wysiwygFooterVisible).toBe(true);
+
+  creator.selectElement(q2);
+  expect(outer.wysiwygFooterVisible).toBe(false);
+  expect(inner.wysiwygFooterVisible).toBe(true);
+
+  creator.selectElement(pageQ);
+  expect(outer.wysiwygFooterVisible).toBe(false);
+  expect(inner.wysiwygFooterVisible).toBe(false);
 });
 test("WYSIWYG footer opens with the question expand animation", (): any => {
   const creator = new CreatorTester();
