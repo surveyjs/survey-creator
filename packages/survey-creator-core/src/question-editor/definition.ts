@@ -671,6 +671,7 @@ const defaultProperties: ISurveyPropertiesDefinition = {
   },
   "matrixdropdowncolumn@boolean": {
     properties: [
+      "displayMode",
       { name: "labelTrue", tab: "data" },
       { name: "labelFalse", tab: "data" },
       { name: "valueTrue", tab: "data" },
