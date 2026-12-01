@@ -1358,6 +1358,24 @@ svc-question,
     display: flex;
   }
 
+  // The drag grip appears only while the question or panel is hovered.
+  // visibility (not display) so the collapse button inside can still show on its own.
+  .svc-question__content > .svc-question__drag-area {
+    visibility: hidden;
+  }
+
+  .svc-question__content.svc-question__content--selected > .svc-question__drag-area > .svc-question__drag-element {
+    opacity: var(--sjs2-opacity-hidden);
+  }
+
+  // Keep this strip above nested questions. Their hover area otherwise takes the pointer
+  // and the panel grip disappears. Titles sit at 12, wysiwyg toolbars at 14.
+  .svc-hovered > .svc-question__content:not(.svc-question__content--dragged) > .svc-question__drag-area,
+  .svc-question__content--selected:not(.svc-question__content--dragged) > .svc-question__drag-area {
+    visibility: visible;
+    z-index: 15;
+  }
+
   .svc-question__wysiwyg-toolbar:not(:has(.sd-action-bar__item)) {
     display: none;
   }
