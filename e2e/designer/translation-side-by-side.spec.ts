@@ -26,6 +26,18 @@ async function openSideBySideTranslation(page) {
   await expect(page.locator(".st-side-by-side__source")).toBeVisible();
   await expect(page.locator(".st-side-by-side__target")).toBeVisible();
 }
+// The box of a dialog and the room the overlay leaves for it (inside its padding), measured once the
+// opening animation (a slide up) is over.
+async function getDialogGeometry(dialog) {
+  await expect(dialog).toBeVisible();
+  await expect(dialog).not.toHaveClass(/sv-popup--enter/);
+  const overlay = await dialog.evaluate((el: HTMLElement) => {
+    const style = getComputedStyle(el);
+    return { top: parseFloat(style.paddingTop), height: el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) };
+  });
+  const box = (await dialog.locator(".sv-popup__container").boundingBox())!;
+  return { overlay, box };
+}
 // The property grid dropdown: the input itself sits under the prefix-icon wrapper, so the
 // wrapper is what gets clicked to open the list.
 async function openLocaleDropdown(page, title: string) {
@@ -295,23 +307,15 @@ test.describe(title, () => {
     expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual({ value: "Item 1", text: { de: "Element 1" } });
   });
 
-  test("Translate manually: the Untranslated strings dialog keeps its height when a page group collapses or expands", async ({ page }) => {
+  test("Translate manually: with several pages the Untranslated strings dialog takes the full height and keeps it when a group collapses or expands", async ({ page }) => {
     await openSideBySideTranslation(page);
     await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
     const dialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
-    const container = dialog.locator(".sv-popup__container");
-    await expect(dialog).toBeVisible();
-    // Measured once the opening animation (a slide up) is over.
-    await expect(dialog).not.toHaveClass(/sv-popup--enter/);
-    // The full height of the overlay, whatever the table holds.
-    const overlay = await dialog.evaluate((el: HTMLElement) => {
-      const style = getComputedStyle(el);
-      return { top: parseFloat(style.paddingTop), height: el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) };
-    });
-    const box = await container.boundingBox();
-    expect(Math.round(box!.y)).toBe(Math.round(overlay.top));
-    expect(Math.round(box!.height)).toBe(Math.round(overlay.height));
+    const { overlay, box } = await getDialogGeometry(dialog);
+    expect(Math.round(box.y)).toBe(Math.round(overlay.top));
+    expect(Math.round(box.height)).toBe(Math.round(overlay.height));
 
+    const container = dialog.locator(".sv-popup__container");
     const groupTitle = dialog.locator(".st-translation-group .st-panel__title").first();
     await expect(groupTitle).toHaveAttribute("aria-expanded", "true");
     await groupTitle.click();
@@ -320,6 +324,32 @@ test.describe(title, () => {
     await groupTitle.click();
     await expect(groupTitle).toHaveAttribute("aria-expanded", "true");
     expect(await container.boundingBox()).toEqual(box);
+  });
+
+  test("Translate manually: with a single page the Untranslated strings dialog is sized by its content, up to the full height", async ({ page }) => {
+    const dialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
+    const openDialog = async (elements: Array<any>) => {
+      await setJSON(page, { locale: "de", pages: [{ name: "page1", elements }] });
+      await setCreatorProp(page, "translationMode", "sideBySide");
+      await getTabbedMenuItemByText(page, "Translation").click();
+      await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+      await expect(dialog.locator(".st-translation-group--single")).toHaveCount(1);
+      return getDialogGeometry(dialog);
+    };
+    const short = await openDialog([{ type: "checkbox", name: "q1", choices: ["Item 1", "Item 2"] }]);
+    expect(short.box.height).toBeLessThan(short.overlay.height / 2);
+    expect(short.box.y).toBeGreaterThan(short.overlay.top);
+    await dialog.locator(".sv-popup__body-footer").getByRole("button", { name: "Done" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    const elements: Array<any> = [];
+    for (let i = 1; i <= 40; i++) elements.push({ type: "text", name: "q" + i });
+    const long = await openDialog(elements);
+    expect(Math.round(long.box.y)).toBe(Math.round(long.overlay.top));
+    expect(Math.round(long.box.height)).toBe(Math.round(long.overlay.height));
+    // The table scrolls inside the dialog.
+    const table = dialog.locator(".st-root-modern.st-translation-table");
+    expect(await table.evaluate((el: HTMLElement) => el.scrollHeight > el.clientHeight)).toBe(true);
   });
 
   test("inline edit in target pane updates the JSON translation; source pane unchanged", async ({ page }) => {

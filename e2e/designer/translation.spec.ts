@@ -2,6 +2,31 @@ import { url, test, expect, setJSON, getTabbedMenuItemByText } from "../helper";
 
 const title = "Translation tab";
 
+// Opens the machine-translation dialog of the Deutsch strings from a fresh page.
+async function openMachineTranslationDialog(page, pages: Array<any>) {
+  await page.goto(url);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.evaluate(() => {
+    (window as any).creator.onMachineTranslate.add(() => { });
+  });
+  await setJSON(page, { locale: "de", pages });
+  await getTabbedMenuItemByText(page, "Translation").click();
+  await page.locator("button[title='Auto-translate All']").last().click();
+  return page.locator(".sv-popup.st-machine-translation-dialog");
+}
+// The box of a dialog and the room the overlay leaves for it (inside its padding), measured once the
+// opening animation (a slide up) is over.
+async function getDialogGeometry(dialog) {
+  await expect(dialog).toBeVisible();
+  await expect(dialog).not.toHaveClass(/sv-popup--enter/);
+  const overlay = await dialog.evaluate((el: HTMLElement) => {
+    const style = getComputedStyle(el);
+    return { top: parseFloat(style.paddingTop), height: el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) };
+  });
+  const box = (await dialog.locator(".sv-popup__container").boundingBox())!;
+  return { overlay, box };
+}
+
 test.describe(title, () => {
   test("add language", async ({ page }) => {
     await page.goto(url);
@@ -65,41 +90,22 @@ test.describe(title, () => {
     await expect(languagesSelector.nth(1)).toHaveClass(new RegExp(checkedClassName));
   });
 
-  test("the machine-translation dialog keeps its height when a page group collapses or expands", async ({ page }) => {
-    await page.goto(url);
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.evaluate(() => {
-      (window as any).creator.onMachineTranslate.add(() => { });
-    });
-    await setJSON(page, {
-      locale: "de",
-      pages: [
-        {
-          name: "page1",
-          elements: [
-            { type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } },
-            { type: "checkbox", name: "q2", choices: ["Item 1", "Item 2"] }
-          ]
-        },
-        { name: "page2", elements: [{ type: "text", name: "q4", title: "Question 4" }] }
-      ]
-    });
-    await getTabbedMenuItemByText(page, "Translation").click();
-    await page.locator("button[title='Auto-translate All']").last().click();
-    const dialog = page.locator(".sv-popup.st-machine-translation-dialog");
-    const container = dialog.locator(".sv-popup__container");
-    await expect(dialog).toBeVisible();
-    // Measured once the opening animation (a slide up) is over.
-    await expect(dialog).not.toHaveClass(/sv-popup--enter/);
-    // The full height of the overlay, whatever the table holds.
-    const overlay = await dialog.evaluate((el: HTMLElement) => {
-      const style = getComputedStyle(el);
-      return { top: parseFloat(style.paddingTop), height: el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) };
-    });
-    const box = await container.boundingBox();
-    expect(Math.round(box!.y)).toBe(Math.round(overlay.top));
-    expect(Math.round(box!.height)).toBe(Math.round(overlay.height));
+  test("the machine-translation dialog: the full height with several pages, kept when a group collapses or expands", async ({ page }) => {
+    const dialog = await openMachineTranslationDialog(page, [
+      {
+        name: "page1",
+        elements: [
+          { type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } },
+          { type: "checkbox", name: "q2", choices: ["Item 1", "Item 2"] }
+        ]
+      },
+      { name: "page2", elements: [{ type: "text", name: "q4", title: "Question 4" }] }
+    ]);
+    const { overlay, box } = await getDialogGeometry(dialog);
+    expect(Math.round(box.y)).toBe(Math.round(overlay.top));
+    expect(Math.round(box.height)).toBe(Math.round(overlay.height));
 
+    const container = dialog.locator(".sv-popup__container");
     const groupTitle = dialog.locator(".st-translation-group .st-panel__title").first();
     await expect(groupTitle).toHaveAttribute("aria-expanded", "true");
     await groupTitle.click();
@@ -108,5 +114,23 @@ test.describe(title, () => {
     await groupTitle.click();
     await expect(groupTitle).toHaveAttribute("aria-expanded", "true");
     expect(await container.boundingBox()).toEqual(box);
+  });
+
+  test("the machine-translation dialog: sized by its content with a single page, up to the full height", async ({ page }) => {
+    let dialog = await openMachineTranslationDialog(page, [
+      { name: "page1", elements: [{ type: "checkbox", name: "q1", choices: ["Item 1", "Item 2"] }] }
+    ]);
+    await expect(dialog.locator(".st-translation-group--single")).toHaveCount(1);
+    const short = await getDialogGeometry(dialog);
+    expect(short.box.height).toBeLessThan(short.overlay.height * 0.75);
+    expect(short.box.y).toBeGreaterThan(short.overlay.top);
+
+    const elements: Array<any> = [];
+    for (let i = 1; i <= 40; i++) elements.push({ type: "text", name: "q" + i });
+    dialog = await openMachineTranslationDialog(page, [{ name: "page1", elements }]);
+    await expect(dialog.locator(".st-translation-group--single")).toHaveCount(1);
+    const long = await getDialogGeometry(dialog);
+    expect(Math.round(long.box.y)).toBe(Math.round(long.overlay.top));
+    expect(Math.round(long.box.height)).toBe(Math.round(long.overlay.height));
   });
 });
