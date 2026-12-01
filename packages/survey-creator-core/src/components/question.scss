@@ -1376,6 +1376,12 @@ svc-question,
     z-index: 15;
   }
 
+  // Toolbar menus are painted inside the toolbar stacking context. While one is open,
+  // lift that context above the drag strip so the menu is not covered.
+  .svc-question__adorner > .svc-question__wysiwyg-toolbars:has(.sv-popup:not([style*="display: none"])) {
+    z-index: 16;
+  }
+
   .svc-question__wysiwyg-toolbar:not(:has(.sd-action-bar__item)) {
     display: none;
   }
