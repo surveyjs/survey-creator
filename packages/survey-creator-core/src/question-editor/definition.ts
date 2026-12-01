@@ -467,6 +467,7 @@ const defaultProperties: ISurveyPropertiesDefinition = {
       { name: "range", tab: "specific" },
       { name: "datePattern", tab: "specific" },
       { name: "timePattern", tab: "specific" },
+      { name: "timeView", tab: "specific" },
       { name: "min", tab: "specific" },
       { name: "max", tab: "specific" },
       { name: "showTimeList", tab: "specific" },

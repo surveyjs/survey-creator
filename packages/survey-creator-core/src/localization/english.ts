@@ -541,6 +541,7 @@ export var enStrings = {
       placeholder: "Placeholder text",
       startPlaceholder: "Start date placeholder",
       endPlaceholder: "End date placeholder",
+      timeView: "Time view",
       showTimeList: "Show preset time",
       datePattern: "Date pattern",
       timePattern: "Time pattern",
