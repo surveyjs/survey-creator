@@ -92,6 +92,61 @@ function getStringsFilterItem(page, text: string) {
 function getStringsFilterRadio(page, text: string) {
   return getStringsDialog(page).getByRole("radio", { name: text });
 }
+// A machine-translation handler that does not answer: it keeps every request in
+// creator.e2eTranslationRequests (gone with the creator on a reused page), so a test can check the
+// pending state and answer later.
+// Register it before the tab opens: the side panel shows Auto-translate All only with a handler.
+async function holdMachineTranslationRequests(page) {
+  await page.evaluate(() => {
+    const creator = (window as any).creator;
+    creator.e2eTranslationRequests = [];
+    creator.onMachineTranslate.add((_, options) => { creator.e2eTranslationRequests.push(options); });
+  });
+}
+function getTranslationRequests(page): Promise<Array<{ fromLocale: string, toLocale: string, strings: Array<string> }>> {
+  return page.evaluate(() => (window as any).creator.e2eTranslationRequests.map(options =>
+    ({ fromLocale: options.fromLocale, toLocale: options.toLocale, strings: [].concat(options.strings).sort() })));
+}
+async function answerTranslationRequest(page, index: number) {
+  await page.evaluate((i: number) => {
+    const options = (window as any).creator.e2eTranslationRequests[i];
+    options.callback(options.strings.map(s => "de: " + s));
+  }, index);
+}
+// The Translation tab has no undo UI: the toolbar's Undo / Redo actions and the Ctrl+Z / Ctrl+Y
+// shortcuts belong to the Designer tab (UndoRedoPlugin, affectedTab: "designer"). So the tests call
+// the creator's API.
+async function undo(page) {
+  await page.evaluate(() => (window as any).creator.undo());
+}
+async function redo(page) {
+  await page.evaluate(() => (window as any).creator.redo());
+}
+// The inline editor of a choice in the target pane; an untranslated one shows the source text, muted.
+function getTargetChoiceEditor(page, questionName: string, text: string) {
+  return page.locator(`.st-side-by-side__target [data-name=${questionName}] .svc-string-editor`).filter({ hasText: text });
+}
+// A dialog moves the focus to its first input (or to the cell it aims at) 100 ms after it shows,
+// and Playwright's fill() types into whatever has the focus when its text arrives. The opening
+// animation (0.25 s) ends after that timer: from then on the focus stays where a test puts it.
+async function waitForDialogOpened(dialog) {
+  await expect(dialog).toBeVisible();
+  await expect(dialog).not.toHaveClass(/sv-popup--enter/);
+  await expect(dialog.locator(":focus")).toHaveCount(1);
+}
+// The phone size of screenshotTests/mobile-view.spec.ts. The mobile tab bar offers the Designer and
+// the Preview only, so the tab is opened at the desktop width before the window gets narrow.
+async function openSideBySideMobile(page) {
+  await openSideBySideTranslation(page);
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect.poll(() => page.evaluate(() => (window as any).creator.isMobileView)).toBe(true);
+}
+async function typeIntoStringEditor(page, editor, text: string) {
+  await editor.click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type(text);
+  await page.keyboard.press("Control+Enter");
+}
 
 test.describe(title, () => {
   test.beforeEach(async ({ page }) => {
@@ -350,6 +405,267 @@ test.describe(title, () => {
     // The table scrolls inside the dialog.
     const table = dialog.locator(".st-root-modern.st-translation-table");
     expect(await table.evaluate((el: HTMLElement) => el.scrollHeight > el.clientHeight)).toBe(true);
+  });
+
+  test("Auto-translate All: the button waits for the answer, which fills the target pane and the JSON, and one undo takes every text back", async ({ page }) => {
+    await holdMachineTranslationRequests(page);
+    await openSideBySideTranslation(page);
+    const sidebar = page.locator(".svc-side-bar");
+    const progress = sidebar.locator(".st-language-settings__progress");
+    const button = sidebar.getByRole("button", { name: "Auto-translate All" });
+    const target = page.locator(".st-side-by-side__target");
+    // The used strings: q1's title (German already), q2's title (its name), two choices, q4's title.
+    await expect(progress).toHaveText("1 of 5 strings translated");
+    await expect(button).toBeEnabled();
+    await button.click();
+    // Pending: a second click would send the same strings again.
+    await expect(button).toBeDisabled();
+    expect(await getTranslationRequests(page)).toEqual([
+      { fromLocale: "en", toLocale: "de", strings: ["Item 1", "Item 2", "Question 4", "q2"] }
+    ]);
+
+    await answerTranslationRequest(page, 0);
+    await expect(target.locator(".sv-string-editor").getByText("de: Item 1")).toBeVisible();
+    await expect(target.locator(".sv-string-editor").getByText("de: q2")).toBeVisible();
+    await expect(progress).toHaveText("5 of 5 strings translated");
+    // Nothing is left to translate.
+    await expect(button).toBeDisabled();
+    let resultJson = await getJSON(page);
+    expect(resultJson.pages[0].elements[0].title).toEqual({ default: "Question 1", de: "Frage 1" });
+    expect(resultJson.pages[0].elements[1].title).toEqual({ de: "de: q2" });
+    expect(resultJson.pages[0].elements[1].choices).toEqual([
+      { value: "Item 1", text: { de: "de: Item 1" } },
+      { value: "Item 2", text: { de: "de: Item 2" } }
+    ]);
+    expect(resultJson.pages[1].elements[0].title).toEqual({ default: "Question 4", de: "de: Question 4" });
+
+    // One undo step for the whole answer.
+    await undo(page);
+    await expect(progress).toHaveText("1 of 5 strings translated");
+    await expect(target.locator(".sv-string-editor").getByText("de: Item 1")).toHaveCount(0);
+    await expect(target.locator(".sv-string-editor").getByText("Item 1", { exact: true })).toBeVisible();
+    await expect(button).toBeEnabled();
+    resultJson = await getJSON(page);
+    expect(resultJson.pages[0].elements[0].title).toEqual({ default: "Question 1", de: "Frage 1" });
+    expect(resultJson.pages[0].elements[1].title).toBeUndefined();
+    expect(resultJson.pages[0].elements[1].choices).toEqual(["Item 1", "Item 2"]);
+    expect(resultJson.pages[1].elements[0].title).toBe("Question 4");
+  });
+
+  test("Auto-translate All: switching the target language while a request is pending releases the button, and the late answer stays out of the new language", async ({ page }) => {
+    await holdMachineTranslationRequests(page);
+    await openSideBySideTranslation(page);
+    const sidebar = page.locator(".svc-side-bar");
+    const progress = sidebar.locator(".st-language-settings__progress");
+    const button = sidebar.getByRole("button", { name: "Auto-translate All" });
+    await button.click();
+    await expect(button).toBeDisabled();
+
+    await openLocaleDropdown(page, "Target language");
+    await page.getByRole("option", { name: "Italiano" }).click();
+    await expect(page.locator(".svc-side-bar .spg-question[data-name=targetLocale]").getByRole("combobox", { name: "Target language" })).toHaveValue("Italiano");
+    await expect(button).toBeEnabled();
+    await expect(progress).toHaveText("0 of 5 strings translated");
+
+    // The answer to the German request arrives after the switch.
+    await answerTranslationRequest(page, 0);
+    const resultJson = await getJSON(page);
+    expect(JSON.stringify(resultJson)).not.toContain("\"it\"");
+    // The texts go to the language they were requested for.
+    expect(resultJson.pages[0].elements[1].choices[0]).toEqual({ value: "Item 1", text: { de: "de: Item 1" } });
+    // The answer is applied (the JSON above): the Italian pane and the counts show none of it.
+    const target = page.locator(".st-side-by-side__target");
+    await expect(target.locator(".sv-string-editor").getByText("Item 1", { exact: true })).toBeVisible();
+    await expect(target.locator(".sv-string-editor").getByText(/^de: /)).toHaveCount(0);
+    await expect(progress).toHaveText("0 of 5 strings translated");
+
+    // The released button sends a request for the new language.
+    await button.click();
+    const requests = await getTranslationRequests(page);
+    expect(requests).toHaveLength(2);
+    expect(requests[1].toLocale).toBe("it");
+  });
+
+  test("undo and redo: an edit in the target pane goes back and comes again in the pane, the JSON and the progress text", async ({ page }) => {
+    await openSideBySideTranslation(page);
+    const progress = page.locator(".svc-side-bar .st-language-settings__progress");
+    await expect(progress).toHaveText("1 of 5 strings translated");
+    await typeIntoStringEditor(page, getTargetChoiceEditor(page, "q2", "Item 1").locator(".sv-string-editor"), "Element 1");
+    await expect(progress).toHaveText("2 of 5 strings translated");
+    expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual({ value: "Item 1", text: { de: "Element 1" } });
+
+    await undo(page);
+    await expect(progress).toHaveText("1 of 5 strings translated");
+    await expect(getTargetChoiceEditor(page, "q2", "Element 1")).toHaveCount(0);
+    await expect(getTargetChoiceEditor(page, "q2", "Item 1")).toBeVisible();
+    expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual("Item 1");
+
+    await redo(page);
+    await expect(progress).toHaveText("2 of 5 strings translated");
+    await expect(getTargetChoiceEditor(page, "q2", "Element 1")).toBeVisible();
+    expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual({ value: "Item 1", text: { de: "Element 1" } });
+  });
+
+  test("undo and redo: an edit in the element strings dialog goes back in its open cell, and in the pane after it closes", async ({ page }) => {
+    await openSideBySideTranslation(page);
+    const progress = page.locator(".svc-side-bar .st-language-settings__progress");
+    await page.locator(".st-side-by-side__target [data-name=q2] .svc-translation-state button").click();
+    const dialog = getStringsDialog(page);
+    await waitForDialogOpened(dialog);
+    const targetCell = dialog.locator("table tr").filter({ hasText: "Choices: Item 1" }).locator("textarea").nth(1);
+    await targetCell.fill("Element 1");
+    await page.keyboard.press("Tab");
+    await expect(progress).toHaveText("2 of 5 strings translated");
+    expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual({ value: "Item 1", text: { de: "Element 1" } });
+
+    // The dialog is open: undo and redo reach its cell.
+    await undo(page);
+    await expect(targetCell).toHaveValue("");
+    await expect(progress).toHaveText("1 of 5 strings translated");
+    await redo(page);
+    await expect(targetCell).toHaveValue("Element 1");
+    await expect(progress).toHaveText("2 of 5 strings translated");
+    await undo(page);
+    await expect(targetCell).toHaveValue("");
+
+    await closeStringsDialog(page);
+    await expect(getTargetChoiceEditor(page, "q2", "Item 1")).toBeVisible();
+    await expect(getTargetChoiceEditor(page, "q2", "Element 1")).toHaveCount(0);
+    expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual("Item 1");
+  });
+
+  // Bug (Vue): the muted look of a target string does not follow a text written outside its inline editor (undo, Auto-translate All, the dialog).
+  test.fixme("the muted look of a target string follows the texts written elsewhere: undo, Auto-translate All, the element strings dialog", async ({ page }) => {
+    await holdMachineTranslationRequests(page);
+    await openSideBySideTranslation(page);
+    const untranslated = /svc-string-editor--untranslated/;
+    // An edit in the pane, then its undo.
+    await typeIntoStringEditor(page, getTargetChoiceEditor(page, "q2", "Item 1").locator(".sv-string-editor"), "Element 1");
+    await expect(getTargetChoiceEditor(page, "q2", "Element 1")).not.toHaveClass(untranslated);
+    await undo(page);
+    await expect(getTargetChoiceEditor(page, "q2", "Item 1")).toHaveClass(untranslated);
+    // The answer of Auto-translate All, then its undo.
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Auto-translate All" }).click();
+    await answerTranslationRequest(page, 0);
+    await expect(getTargetChoiceEditor(page, "q2", "de: Item 2")).not.toHaveClass(untranslated);
+    await undo(page);
+    await expect(getTargetChoiceEditor(page, "q2", "de: Item 2")).toHaveCount(0);
+    await expect(getTargetChoiceEditor(page, "q2", "Item 2")).toHaveClass(untranslated);
+    // An edit in the element strings dialog.
+    await page.locator(".st-side-by-side__target [data-name=q2] .svc-translation-state button").click();
+    await waitForDialogOpened(getStringsDialog(page));
+    await getStringsDialog(page).locator("table tr").filter({ hasText: "Choices: Item 2" }).locator("textarea").nth(1).fill("Element 2");
+    await page.keyboard.press("Tab");
+    await closeStringsDialog(page);
+    await expect(getTargetChoiceEditor(page, "q2", "Element 2")).not.toHaveClass(untranslated);
+  });
+
+  test("undo after Clear all brings the texts back and enables Clear all again", async ({ page }) => {
+    await openSideBySideTranslation(page);
+    const sidebar = page.locator(".svc-side-bar");
+    const progress = sidebar.locator(".st-language-settings__progress");
+    const clearAll = sidebar.getByRole("button", { name: "Clear all" });
+    const targetTitle = page.locator(".st-side-by-side__target .sv-string-editor").getByText("Frage 1");
+    await clearAll.click();
+    await page.locator(".svc-creator-confirm-dialog").getByRole("button", { name: "Clear" }).click();
+    await expect(clearAll).toBeDisabled();
+    await expect(targetTitle).toHaveCount(0);
+
+    await undo(page);
+    await expect(targetTitle).toBeVisible();
+    await expect(progress).toHaveText("1 of 5 strings translated");
+    await expect(clearAll).toBeEnabled();
+    expect((await getJSON(page)).pages[0].elements[0].title).toEqual({ default: "Question 1", de: "Frage 1" });
+  });
+
+  test("translate action from the keyboard: Tab reaches it, Enter and Space open the element strings dialog, Escape closes it", async ({ page }) => {
+    await openSideBySideTranslation(page);
+    const target = page.locator(".st-side-by-side__target");
+    const action = target.locator("[data-name=q2] .svc-translation-state button");
+    const dialog = getStringsDialog(page);
+    for (const key of ["Enter", "Space"]) {
+      // The question's title editor comes right before its translate action in the Tab order.
+      await target.locator("[data-name=q2] .sv-title-actions__title .sv-string-editor").focus();
+      await page.keyboard.press("Tab");
+      await expect(action).toBeFocused();
+      await page.keyboard.press(key);
+      await expect(dialog, key).toBeVisible();
+      await expect(dialog.locator(".sv-popup__body-header")).toHaveText("q2");
+      // The dialog moves the focus inside (to the first untranslated target cell) once it is shown;
+      // Escape is handled there.
+      await expect(dialog.locator(":focus")).toHaveCount(1);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+    }
+  });
+
+  // Bug: closing the element strings dialog leaves the focus on <body>, not on the translate action that opened it.
+  test.fixme("translate action from the keyboard: closing the element strings dialog gives the focus back to the action", async ({ page }) => {
+    await openSideBySideTranslation(page);
+    const target = page.locator(".st-side-by-side__target");
+    const action = target.locator("[data-name=q2] .svc-translation-state button");
+    const dialog = getStringsDialog(page);
+    await target.locator("[data-name=q2] .sv-title-actions__title .sv-string-editor").focus();
+    await page.keyboard.press("Tab");
+    await expect(action).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(dialog.locator(":focus")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(action).toBeFocused();
+    // Done gives it back as well.
+    await page.keyboard.press("Enter");
+    await expect(dialog.locator(":focus")).toHaveCount(1);
+    await dialog.locator(".sv-popup__body-footer").getByRole("button", { name: "Done" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(action).toBeFocused();
+  });
+
+  test("mobile view: the panes stay side by side, and the element strings dialog opens as an overlay that edits the JSON", async ({ page }) => {
+    await openSideBySideMobile(page);
+    await expect(page.locator(".svc-side-bar__container")).toBeHidden();
+    // The panes keep their horizontal arrangement: each takes half of the width.
+    await expect(async () => {
+      const content = (await page.locator(".st-side-by-side").boundingBox())!;
+      const source = (await page.locator(".st-side-by-side__source").boundingBox())!;
+      const target = (await page.locator(".st-side-by-side__target").boundingBox())!;
+      expect(Math.round(content.width)).toBe(375);
+      expect(Math.abs(source.width - content.width / 2)).toBeLessThanOrEqual(1);
+      expect(Math.abs(target.width - content.width / 2)).toBeLessThanOrEqual(1);
+      expect(Math.round(target.x)).toBe(Math.round(source.x + source.width));
+      expect(Math.round(target.y)).toBe(Math.round(source.y));
+    }).toPass();
+
+    // The element strings dialog: an overlay over the whole width.
+    await page.locator(".st-side-by-side__target [data-name=q2] .svc-translation-state button").click();
+    const stringsDialog = getStringsDialog(page);
+    await expect(stringsDialog).toHaveClass(/sv-popup--modal-overlay/);
+    await waitForDialogOpened(stringsDialog);
+    expect(Math.round((await stringsDialog.locator(".sv-popup__container").boundingBox())!.width)).toBe(375);
+    await stringsDialog.locator("table tr").filter({ hasText: "Choices: Item 1" }).locator("textarea").nth(1).fill("Element 1");
+    await page.keyboard.press("Tab");
+    await closeStringsDialog(page);
+    expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual({ value: "Item 1", text: { de: "Element 1" } });
+  });
+
+  // Bug: in the mobile view the "Untranslated strings" dialog's Target cells start past the 375px overlay (0px-wide textareas), so none can be edited.
+  test.fixme("mobile view: the Untranslated strings dialog opens as an overlay, and a target cell edits the JSON", async ({ page }) => {
+    await openSideBySideMobile(page);
+    // The side panel has no button of its own in the mobile view (the tab adds no footer actions):
+    // it is opened through the API, as a flyout.
+    await page.evaluate(() => (window as any).creator.sidebar.expandSidebar());
+    await expect(page.locator(".svc-side-bar--mobile .svc-side-bar__container")).toBeVisible();
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    const untranslatedDialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
+    await expect(untranslatedDialog).toHaveClass(/sv-popup--modal-overlay/);
+    await waitForDialogOpened(untranslatedDialog);
+    expect(Math.round((await untranslatedDialog.locator(".sv-popup__container").boundingBox())!.width)).toBe(375);
+    const row = untranslatedDialog.locator("tr").filter({ has: page.locator(".st-translation-table__cell--string", { hasText: "Choices: Item 2" }) });
+    await row.locator(".st-translation-table__cell--target textarea").fill("Element 2");
+    await page.keyboard.press("Tab");
+    await untranslatedDialog.locator(".sv-popup__body-footer").getByRole("button", { name: "Done" }).click();
+    await expect(untranslatedDialog).toHaveCount(0);
+    expect((await getJSON(page)).pages[0].elements[1].choices[1]).toEqual({ value: "Item 2", text: { de: "Element 2" } });
   });
 
   test("inline edit in target pane updates the JSON translation; source pane unchanged", async ({ page }) => {
