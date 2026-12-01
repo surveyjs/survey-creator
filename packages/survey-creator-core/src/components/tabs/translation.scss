@@ -214,6 +214,26 @@
   }
 }
 
+// The survey-wide dialogs (Untranslated strings, machine translation) keep one height: the full height
+// of the overlay. The overlay centres a dialog, so a dialog sized by its content would move its title,
+// footer and the clicked group header whenever a page group is collapsed or expanded; the table
+// scrolls inside instead. The overlay padding keeps the margins around the dialog.
+.sv-popup--modal-popup.svc-property-editor.st-untranslated-strings-dialog,
+.sv-popup--modal-popup.svc-property-editor.st-machine-translation-dialog {
+  & > .sv-popup__container {
+    align-self: stretch;
+  }
+
+  & > .sv-popup__container > .sv-popup__body-content {
+    max-height: none;
+  }
+
+  & > .sv-popup__container .sv-popup__scrolling-content {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
 // The "Untranslated strings" dialog separates its footer from the table by a line across the dialog;
 // the element strings dialog has none.
 .sv-popup--modal-popup.svc-property-editor.st-untranslated-strings-dialog > .sv-popup__container .sv-popup__body-footer {

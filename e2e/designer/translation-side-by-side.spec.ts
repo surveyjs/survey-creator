@@ -295,6 +295,33 @@ test.describe(title, () => {
     expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual({ value: "Item 1", text: { de: "Element 1" } });
   });
 
+  test("Translate manually: the Untranslated strings dialog keeps its height when a page group collapses or expands", async ({ page }) => {
+    await openSideBySideTranslation(page);
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    const dialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
+    const container = dialog.locator(".sv-popup__container");
+    await expect(dialog).toBeVisible();
+    // Measured once the opening animation (a slide up) is over.
+    await expect(dialog).not.toHaveClass(/sv-popup--enter/);
+    // The full height of the overlay, whatever the table holds.
+    const overlay = await dialog.evaluate((el: HTMLElement) => {
+      const style = getComputedStyle(el);
+      return { top: parseFloat(style.paddingTop), height: el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) };
+    });
+    const box = await container.boundingBox();
+    expect(Math.round(box!.y)).toBe(Math.round(overlay.top));
+    expect(Math.round(box!.height)).toBe(Math.round(overlay.height));
+
+    const groupTitle = dialog.locator(".st-translation-group .st-panel__title").first();
+    await expect(groupTitle).toHaveAttribute("aria-expanded", "true");
+    await groupTitle.click();
+    await expect(groupTitle).toHaveAttribute("aria-expanded", "false");
+    expect(await container.boundingBox()).toEqual(box);
+    await groupTitle.click();
+    await expect(groupTitle).toHaveAttribute("aria-expanded", "true");
+    expect(await container.boundingBox()).toEqual(box);
+  });
+
   test("inline edit in target pane updates the JSON translation; source pane unchanged", async ({ page }) => {
     await openSideBySideTranslation(page);
     const targetTitle = page.locator(".st-side-by-side__target .sv-string-editor").getByText("Frage 1");
