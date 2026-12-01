@@ -1548,6 +1548,14 @@ svc-question,
     column-gap: var(--sd-panel-content-column-gap);
   }
 
+  // An empty panel already shows the drop placeholder. The restored content
+  // padding would otherwise leave a blank block above it.
+  .svc-question__content--empty .sd-panel__content {
+    padding: 0;
+    row-gap: 0;
+    column-gap: 0;
+  }
+
   .sd-panel .svc-row {
     margin-top: 0;
   }
