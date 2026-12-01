@@ -62,7 +62,12 @@
         <div class="svc-panel__placeholder">{{ model.placeholderText }}</div>
       </div>
     </template>
-    <div v-if="model.wysiwygMode && model.element.isInteractiveDesignElement" class="svc-question__wysiwyg-toolbars">
+    <div
+      v-if="model.wysiwygMode && model.element.isInteractiveDesignElement"
+      class="svc-question__wysiwyg-toolbars"
+      @click.capture="(e) => model.select(model, e, false)"
+      @click="(e) => model.select(model, e)"
+    >
       <div class="svc-question__wysiwyg-toolbar svc-question__wysiwyg-toolbar--add-item">
         <SvComponent :is="'sv-action-bar'" :model="model.addItemActionContainer" :handleClick="false"></SvComponent>
       </div>

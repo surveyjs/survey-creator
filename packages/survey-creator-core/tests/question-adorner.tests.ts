@@ -2118,6 +2118,26 @@ test("Expression question: an adorner moved to another question shows that quest
   adorner.attachToUI(q2);
   expect(adorner.createBannerParams().text).toBe("{b} * 2");
 });
+test("Question select blurs the active input and can leave a toolbar click going", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "text", name: "q2" }] };
+  const q1 = creator.survey.getQuestionByName("q1");
+  const q2 = creator.survey.getQuestionByName("q2");
+  const adorner = new QuestionAdornerViewModel(creator, q2, <any>undefined);
+  const input = document.createElement("input");
+  document.body.appendChild(input);
+  creator.selectElement(q1);
+  input.focus();
+  const event = new MouseEvent("click", { bubbles: true });
+  const stop = vi.spyOn(event, "stopPropagation");
+  adorner.select(adorner, event, false);
+  expect(creator.selectedElement).toBe(q2);
+  expect(document.activeElement).not.toBe(input);
+  expect(stop).not.toHaveBeenCalled();
+  adorner.select(adorner, event);
+  expect(stop).toHaveBeenCalled();
+  input.remove();
+});
 test("WYSIWYG toolbar separator is before copy", (): any => {
   const creator = new CreatorTester();
   creator.getPlugin("designer").wysiwygMode = true;

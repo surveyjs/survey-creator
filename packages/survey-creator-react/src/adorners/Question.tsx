@@ -120,12 +120,23 @@ export class QuestionAdornerComponent<T extends QuestionAdornerViewModel = Quest
   protected renderWysiwygAddItemToolbar(): React.JSX.Element {
     if (!this.model.wysiwygMode || !this.model.element.isInteractiveDesignElement) return null;
     if (!this.model.addItemActionContainer.hasVisibleActions) return null;
-    return <SurveyActionBar model={this.model.addItemActionContainer} handleClick={false}></SurveyActionBar>;
+    return (
+      <div
+        onClickCapture={(e) => this.model.select(this.model, new ReactMouseEvent(e), false)}
+        onClick={(e) => this.model.select(this.model, new ReactMouseEvent(e))}
+      >
+        <SurveyActionBar model={this.model.addItemActionContainer} handleClick={false}></SurveyActionBar>
+      </div>
+    );
   }
   protected renderWysiwygMainToolbar(): React.JSX.Element {
     if (!this.model.wysiwygMode || !this.model.element.isInteractiveDesignElement) return null;
     return (
-      <div className="svc-question__wysiwyg-toolbars">
+      <div
+        className="svc-question__wysiwyg-toolbars"
+        onClickCapture={(e) => this.model.select(this.model, new ReactMouseEvent(e), false)}
+        onClick={(e) => this.model.select(this.model, new ReactMouseEvent(e))}
+      >
         <div className="svc-question__wysiwyg-toolbar svc-question__wysiwyg-toolbar--main">
           <SurveyActionBar model={this.model.actionContainer} handleClick={false}></SurveyActionBar>
         </div>

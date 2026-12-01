@@ -102,7 +102,7 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   protected canSelectElement(): boolean {
     return super.canSelectElement() && this.surveyElement.isInteractiveDesignElement;
   }
-  select(model: QuestionAdornerViewModel, event: IPortableEvent) {
+  select(model: QuestionAdornerViewModel, event: IPortableEvent, stopEvent = true) {
     const document = DomDocumentHelper.getDocument();
     if (!model.canSelectElement()) return;
     const creator = model.creator;
@@ -111,8 +111,12 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     if (creator.selectedElement !== selEl && !!el && !!el.blur && el.tagName.toLocaleLowerCase() === "input") {
       el.blur();
     }
-    event.stopPropagation();
-    event.cancelBubble = true;
+    // A toolbar button stops the click. Selecting on the way down must leave the event going,
+    // or that button's action never runs. The content click and the toolbar's own click stop it.
+    if (stopEvent) {
+      event.stopPropagation();
+      event.cancelBubble = true;
+    }
     creator.selectElement(selEl, undefined, false);
     return true;
   }

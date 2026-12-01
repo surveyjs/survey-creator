@@ -49,13 +49,31 @@ export class QuestionDesignerComponent<T extends QuestionAdornerViewModel = Ques
     event.stopPropagation();
     this.adorner.addNewQuestion();
   }
+  private wysiwygToolbarCapture: { element: HTMLElement, listener: (event: MouseEvent) => void };
   public override afterUpdate(): void {
     super.afterUpdate();
     if (this.adorner && this.container?.nativeElement) {
       this.adorner.rootElement = this.container.nativeElement;
     }
+    this.attachWysiwygToolbarCapture();
+  }
+  // A toolbar button stops the click, so select on the way down and let the action run.
+  private attachWysiwygToolbarCapture(): void {
+    this.detachWysiwygToolbarCapture();
+    const element = this.container?.nativeElement?.querySelector(".svc-question__wysiwyg-toolbars") as HTMLElement;
+    if (!element || !this.adorner) return;
+    const listener = (event: MouseEvent) => this.adorner.select(this.adorner, event, false);
+    element.addEventListener("click", listener, true);
+    this.wysiwygToolbarCapture = { element, listener };
+  }
+  private detachWysiwygToolbarCapture(): void {
+    const capture = this.wysiwygToolbarCapture;
+    if (!capture) return;
+    capture.element.removeEventListener("click", capture.listener, true);
+    this.wysiwygToolbarCapture = undefined;
   }
   override ngOnDestroy(): void {
+    this.detachWysiwygToolbarCapture();
     super.ngOnDestroy();
     this.adorner.dispose();
   }
