@@ -2674,6 +2674,7 @@ export class SurveyCreatorModel extends Base
     });
 
     this.setSurvey(survey);
+    (this.getPlugin("designer", false) as TabDesignerPlugin)?.syncWysiwygDropdownScroll();
     this.expandCollapseManager.expandCollapseElements("loading", false);
     this.updatePlugin(this.activeTab);
     if (this.activeTab !== "designer") {

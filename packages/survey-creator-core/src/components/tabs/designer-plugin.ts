@@ -49,7 +49,30 @@ export class TabDesignerPlugin implements ICreatorPlugin {
     if (this.model) {
       this.model.wysiwygMode = value;
     }
+    this.syncWysiwygDropdownScroll();
     this.wysiwygModeListeners.forEach(listener => listener(value));
+  }
+  // An open dropdown follows its input while the design surface scrolls. The option is reported
+  // only while WYSIWYG editing is on; an unset value stays out of the survey JSON.
+  public syncWysiwygDropdownScroll(): void {
+    const target = this.creator.survey;
+    if (!target || target.isDisposed || (<any>target).__svcWysiwygDropdownScroll) return;
+    const desc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(target), "updateDropdownPopupPositionOnScroll");
+    if (!desc || !desc.get || !desc.set) return;
+    (<any>target).__svcWysiwygDropdownScroll = true;
+    const plugin = this;
+    Object.defineProperty(target, "updateDropdownPopupPositionOnScroll", {
+      configurable: true,
+      enumerable: desc.enumerable,
+      get: function (this: SurveyModel): boolean {
+        const stored = (<any>this).getPropertyValueWithoutDefault("updateDropdownPopupPositionOnScroll");
+        if (stored !== undefined) return stored;
+        return plugin.wysiwygMode === true;
+      },
+      set: function (this: SurveyModel, val: boolean): void {
+        desc.set.call(this, val);
+      }
+    });
   }
   public subscribeWysiwygMode(listener: (value: boolean) => void): void {
     this.wysiwygModeListeners.push(listener);

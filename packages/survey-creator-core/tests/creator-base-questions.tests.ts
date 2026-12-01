@@ -1883,6 +1883,38 @@ test("allowModifyPages=false 2", (): any => {
   expect(creator.survey.pages[0].name).toEqual("MyPage1");
   enLocale.ed.newPageName = oldPageNewName;
 });
+test("WYSIWYG editing keeps a dropdown in place while the surface scrolls", (): any => {
+  const creator: CreatorTester = new CreatorTester();
+  creator.JSON = {
+    elements: [{ type: "dropdown", name: "q1", choices: ["a", "b"] }]
+  };
+  const question = <QuestionDropdownModel>creator.survey.getQuestionByName("q1");
+  expect(creator.survey.updateDropdownPopupPositionOnScroll).toBe(false);
+  expect(question.dropdownListModel.popupModel.shouldUpdatePositionOnScroll()).toBe(false);
+  expect(creator.survey.toJSON().updateDropdownPopupPositionOnScroll).toBeUndefined();
+
+  creator.getPlugin("designer").wysiwygMode = true;
+  expect(creator.survey.updateDropdownPopupPositionOnScroll).toBe(true);
+  expect(question.dropdownListModel.popupModel.shouldUpdatePositionOnScroll()).toBe(true);
+  expect(creator.survey.toJSON().updateDropdownPopupPositionOnScroll).toBeUndefined();
+
+  creator.JSON = { elements: [{ type: "dropdown", name: "q1", choices: ["a", "b"] }] };
+  const reloaded = <QuestionDropdownModel>creator.survey.getQuestionByName("q1");
+  expect(creator.survey.updateDropdownPopupPositionOnScroll).toBe(true);
+  expect(reloaded.dropdownListModel.popupModel.shouldUpdatePositionOnScroll()).toBe(true);
+  expect(creator.survey.toJSON().updateDropdownPopupPositionOnScroll).toBeUndefined();
+
+  creator.getPlugin("designer").wysiwygMode = false;
+  expect(creator.survey.updateDropdownPopupPositionOnScroll).toBe(false);
+  expect(reloaded.dropdownListModel.popupModel.shouldUpdatePositionOnScroll()).toBe(false);
+
+  creator.JSON = { updateDropdownPopupPositionOnScroll: true, elements: [{ type: "dropdown", name: "q1", choices: ["a"] }] };
+  expect(creator.survey.updateDropdownPopupPositionOnScroll).toBe(true);
+  expect(creator.survey.toJSON().updateDropdownPopupPositionOnScroll).toBe(true);
+  creator.getPlugin("designer").wysiwygMode = false;
+  expect(creator.survey.updateDropdownPopupPositionOnScroll).toBe(true);
+  expect(creator.survey.toJSON().updateDropdownPopupPositionOnScroll).toBe(true);
+});
 test("Check QuestionDropdownAdornerViewModel", (): any => {
   const creator: CreatorTester = new CreatorTester();
   creator.maxVisibleChoices = 1;
