@@ -97,8 +97,10 @@ svc-page {
     display: none;
   }
 
-  .svc-page__footer {
+  .svc-page__content > .svc-page__footer {
     margin-top: var(--sjs2-spacing-x400, 32px);
+    margin-left: var(--sjs2-layout-component-page-content-area-padding-horizontal);
+    margin-right: var(--sjs2-layout-component-page-content-area-padding-horizontal);
   }
 }
 

@@ -1451,10 +1451,6 @@ svc-question,
     .sd-selectbase__column {
       margin-left: 0;
     }
-
-    .svc-panel__add-new-question-container {
-      margin-bottom: var(--sjs2-spacing-x100);
-    }
   }
 
   // Question frames already include their theme padding. Leave the page gap intact,
@@ -1533,6 +1529,28 @@ svc-question,
     background: var(--sjs2-color-component-panel-default-bg);
     box-shadow: var(--sjs2-border-effect-component-panel-default);
     border-radius: var(--sjs2-radius-component-panel);
+  }
+
+  // The panel card drops the designer padding. The placeholder and the add-question
+  // row keep the padding the question card uses outside WYSIWYG, so the type button
+  // stays on the inner edge of that padding. The title already supplies the space
+  // above the placeholder, so that side is flush when a title is shown.
+  .svc-question__content--panel > .svc-panel__placeholder_frame-wrapper,
+  .svc-question__content--paneldynamic > .svc-panel__placeholder_frame-wrapper {
+    box-sizing: border-box;
+    padding: 0 var(--sjs2-spacing-x500, 40px) var(--sjs2-spacing-x200, 16px);
+  }
+
+  .svc-question__content--title-hidden.svc-question__content--panel > .svc-panel__placeholder_frame-wrapper,
+  .svc-question__content--title-hidden.svc-question__content--paneldynamic > .svc-panel__placeholder_frame-wrapper {
+    padding-top: var(--sjs2-spacing-x500, 40px);
+  }
+
+  .svc-question__content--panel > .svc-question__footer,
+  .svc-question__content--paneldynamic > .svc-question__footer {
+    box-sizing: border-box;
+    padding-inline: var(--sjs2-spacing-x500, 40px);
+    padding-bottom: var(--sjs2-spacing-x200, 16px);
   }
 
   .svc-hovered > .svc-question__content:not(.svc-question__content--dragged, .svc-question__content--selected),
