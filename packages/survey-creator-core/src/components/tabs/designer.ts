@@ -1,4 +1,4 @@
-import { Base, PageModel, property, SurveyModel, ComputedUpdater, settings, IPage, ActionContainer, propertyArray, IAnimationGroupConsumer, AnimationGroup, prepareElementForVerticalAnimation, cleanHtmlElementAfterAnimation, IAction, activateLazyRenderingChecks, toCssClasses, ITheme, getIdSelector } from "survey-core";
+import { Base, PageModel, property, SurveyModel, ComputedUpdater, settings, IPage, ActionContainer, propertyArray, IAnimationGroupConsumer, AnimationGroup, prepareElementForVerticalAnimation, cleanHtmlElementAfterAnimation, IAction, activateLazyRenderingChecks, toCssClasses, ITheme, getIdSelector, createBoxShadowResetVariables } from "survey-core";
 import { SurveyCreatorModel } from "../../creator-base";
 import { getLocString } from "../../editorLocalization";
 import { PagesController } from "../../pages-controller";
@@ -122,7 +122,15 @@ export class TabDesignerViewModel extends Base {
   }
 
   public updateSurfaceCssVariables() {
-    this.surfaceCssVariables = { ...this.creator.defaultSurfaceCssVariables, ...this.scaleCssVariables };
+    // Formbox and surface borders are a two-layer box-shadow. The second layer is a
+    // zero-size reset that the stylesheet does not define. An unset var() makes the
+    // whole shadow invalid, so the reset has to travel with the surface style. The
+    // editable survey is not inside .svc-creator and cannot inherit the creator root's copy.
+    this.surfaceCssVariables = {
+      ...createBoxShadowResetVariables(this.creator.defaultSurfaceCssVariables),
+      ...this.creator.defaultSurfaceCssVariables,
+      ...this.scaleCssVariables
+    };
   }
 
   private initSurfaceToolbar() {

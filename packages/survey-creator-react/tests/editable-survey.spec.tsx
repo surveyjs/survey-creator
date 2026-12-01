@@ -32,6 +32,8 @@ describe("EditableSurvey", () => {
     );
     expect(surface.length).toBeGreaterThan(0);
     expect(surface[0].props.style["--sjs-test-surface"]).toBe("1px");
+    expect(surface[0].props.style["--sjs2-border-effect-component-formbox-focused-reset"])
+      .toBe("inset 0px 0px 0px 0px var(--sjs2-color-component-formbox-focused-border)");
 
     const editable: any = tr.root.findByType(EditableSurvey).instance;
     editable.creator.survey.getQuestionByName("q1").title = "Changed";

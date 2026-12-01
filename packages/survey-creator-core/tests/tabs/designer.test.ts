@@ -13,6 +13,28 @@ import { TabControlModel } from "../../src/components/side-bar/tab-control-model
 import { send } from "process";
 export * from "../../src/property-grid/matrices";
 
+test("designer surface carries the formbox box-shadow resets", () => {
+  const creator = new CreatorTester();
+  const designer = creator.getPlugin("designer").model as TabDesignerViewModel;
+  expect(designer.surfaceCssVariables["--sjs2-border-effect-component-formbox-default-reset"])
+    .toBe("inset 0px 0px 0px 0px var(--sjs2-color-component-formbox-default-border)");
+  expect(designer.surfaceCssVariables["--sjs2-border-effect-component-formbox-focused-reset"])
+    .toBe("inset 0px 0px 0px 0px var(--sjs2-color-component-formbox-focused-border)");
+
+  creator.applySurfaceTheme({
+    cssVariables: {
+      "--sjs2-border-effect-component-formbox-default": "0px 0px 0px 1px rgba(255, 255, 255, 0.07)"
+    }
+  });
+  const themed = creator.getPlugin("designer").model as TabDesignerViewModel;
+  expect(themed.surfaceCssVariables["--sjs2-border-effect-component-formbox-default"])
+    .toBe("0px 0px 0px 1px rgba(255, 255, 255, 0.07)");
+  expect(themed.surfaceCssVariables["--sjs2-border-effect-component-formbox-default-reset"])
+    .toBe("0px 0px 0px 0px rgba(255, 255, 255, 0.07)");
+  expect(themed.surfaceCssVariables["--sjs2-border-effect-component-formbox-focused-reset"])
+    .toBe("inset 0px 0px 0px 0px var(--sjs2-color-component-formbox-focused-border)");
+});
+
 test("Survey/page title/description placeholders text", () => {
   Serializer.findProperty("question", "description").placeholder = "Q placeholder";
   const creator = new CreatorTester();
