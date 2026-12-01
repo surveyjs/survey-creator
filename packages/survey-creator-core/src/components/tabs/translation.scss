@@ -390,8 +390,12 @@
   min-height: 100%;
 }
 
+// The box model is set here, not inherited from the page: a page-wide "* { box-sizing: border-box }"
+// (Tailwind, Bootstrap) would count the source pane's border in its half, leaving its content 1px
+// narrower than the target's - the paired rows would wrap differently - and both panes on half pixels.
 .st-side-by-side__source,
 .st-side-by-side__target {
+  box-sizing: content-box;
   flex: 1 1 50%;
   width: 50%;
   min-width: 0;
