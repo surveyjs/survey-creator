@@ -24,10 +24,34 @@ describe("AI instruction bundle (PROTOCOL sec. 8)", () => {
     expect(manifest.protocol).toEqual(["1.0"]);
     expect(manifest.creatorRange).toMatch(/^>=\d+\.\d+\.0 <\d+\.\d+\.0$/);
     expect(manifest.limits.maxSteps).toBe(8);
-    expect(manifest.limits.maxLoadsPerStep).toBe(3);
+    expect(manifest.limits.maxLoadsPerStep).toBe(6);
     expect(Object.keys(manifest.hashes).sort()).toEqual(Object.keys(files).sort());
     const ctx = manifest.contexts.expression;
     [ctx.root, ...ctx.always, ...Object.keys(ctx.loadable).map(k => ctx.loadable[k])].forEach(f => expect(files[f]).toBeDefined());
+  });
+  test("survey-core's JSON guide: json:<name> files in the survey, element and property contexts, not in expression", async () => {
+    const gen = await loadGenerator();
+    const { manifest, files } = await gen.buildBundle();
+    expect(manifest.jsonGuideVersion).toMatch(/^\d+\.\d+\.\d+/);
+    ["survey", "element", "property"].forEach(c => {
+      expect(manifest.contexts[c].loadable["json:rating"]).toBe("json/rating.md");
+      expect(manifest.contexts[c].loadable["json:types"]).toBe("json/types.md");
+      expect(manifest.contexts[c].loadable["pattern:masks"]).toBe("skills/masks.md");
+    });
+    expect(Object.keys(manifest.contexts.expression.loadable).filter(n => /^(json|pattern):/.test(n))).toEqual([]);
+    Object.keys(manifest.contexts).forEach(c => expect(manifest.contexts[c].loadableJsonGuide).toBeUndefined());
+    expect(files["json/rating.md"]).toContain("rateMax");
+  });
+  test("splitJsonGuide: a file per class section and per listed top section; other sections are left out", async () => {
+    const gen = await loadGenerator();
+    const text = "# Guide\nintro\n## Output rules\nrules\n## Question types\ntypes intro\n### `rating`\nrating body\n" +
+      "### `text` (extends question)\ntext body\n## Choices\nchoices body\n## Rules\nrules body\n";
+    expect(gen.splitJsonGuide(text)).toEqual({
+      types: "# Question types\ntypes intro\n",
+      rating: "# `rating` (Question types)\nrating body\n",
+      text: "# `text` (Question types)\ntext body\n",
+      choices: "# Choices\nchoices body\n",
+    });
   });
   test("generated expression-syntax.md: valid examples parse, invalid ones do not", async () => {
     const gen = await loadGenerator();

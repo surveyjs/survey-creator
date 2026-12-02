@@ -31,3 +31,12 @@ Logic tab item). `context.propertyKind` says what kind of value it is; the instr
 ## Language
 - Summaries, explanations, questions and refusals: the Creator UI locale (`context.locales.creator`).
 - Texts that go into the survey: the language of the target locale (see the kind's instructions).
+
+## Instruction files you can load with `load_instructions`
+- `json:<name>` is SurveyJS's own JSON reference of one class: a question type (`json:rating`, `json:slider`), a
+  shared base (`json:question`, `json:selectbase`), a trigger (`json:skiptrigger`), a validator
+  (`json:regexvalidator`) or a nested object (`json:matrixdropdowncolumn`, `json:itemvalue`); also `json:types`,
+  `json:choices`, `json:localizable`, `json:composite`. Load the classes a request touches before you set
+  properties you are not sure exist; you can load several in one step.
+- `pattern:masks` (input masks), `pattern:other-choice` (the "Other" item), `pattern:slider-binding` (a slider bound
+  to an input) are recipes with the mistakes to avoid.

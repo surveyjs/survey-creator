@@ -47,6 +47,55 @@ export function renderExpressionSyntax(sections, guideVersion) {
   return lines.join("\n");
 }
 
+// survey-core's survey JSON authoring guide (build/llms/survey-json-authoring.md, generated from the library's own
+// sources on every release by `survey-utils generate-doc`). Every "### `name`" section becomes json/<name>.md; the
+// top-level sections below become json/<slug>.md. "Output rules" is left out: it is about answering with a whole
+// survey, while the assistant changes the survey through tools.
+const jsonGuideTopSections = {
+  "The shape of a survey": "survey-shape",
+  "Question types": "types",
+  "Choices": "choices",
+  "Localizable strings": "localizable",
+  "Expressions": "expressions",
+  "Composite structures": "composite",
+};
+
+export function splitJsonGuide(text) {
+  const out = {};
+  let top = "";
+  let key = undefined;
+  let lines = [];
+  const flush = () => {
+    const body = lines.join("\n").trim();
+    if (key && body) {
+      if (out[key] !== undefined) throw new Error("ai-bundle: duplicate JSON guide section " + key);
+      out[key] = body + "\n";
+    }
+    key = undefined;
+    lines = [];
+  };
+  for (const line of text.split("\n")) {
+    const h2 = /^## (.+)$/.exec(line);
+    const h3 = /^### `([^`]+)`/.exec(line);
+    if (h2) {
+      flush();
+      top = h2[1].trim();
+      key = jsonGuideTopSections[top];
+      if (key) lines.push("# " + top);
+      continue;
+    }
+    if (h3) {
+      flush();
+      key = h3[1];
+      lines.push("# `" + key + "` (" + top + ")");
+      continue;
+    }
+    if (key) lines.push(line);
+  }
+  flush();
+  return out;
+}
+
 export async function buildBundle() {
   const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, "package.json"), "utf8"));
   const surveyCore = await import(pathToFileURL(path.join(pkgRoot, "node_modules/survey-core/fesm/survey-core.mjs")).href);
@@ -57,6 +106,20 @@ export async function buildBundle() {
     files[rel] = lf(fs.readFileSync(path.join(srcRoot, rel), "utf8"));
   }
   files["contexts/expression/expression-syntax.md"] = renderExpressionSyntax(surveyCore.expressionGuideSections, surveyCore.expressionGuideVersion);
+
+  // contexts with "loadableJsonGuide": true can load every section of survey-core's JSON guide as json:<name>
+  const jsonGuidePath = path.join(pkgRoot, "node_modules/survey-core/llms/survey-json-authoring.md");
+  if (!fs.existsSync(jsonGuidePath)) {
+    throw new Error("ai-bundle: missing " + jsonGuidePath + ": run `npm run build:doc` (or `npm run build:all`) in survey-library's packages/survey-core");
+  }
+  const jsonGuide = lf(fs.readFileSync(jsonGuidePath, "utf8"));
+  const jsonGuideVersion = (/Generated from survey-core (\S+)/.exec(jsonGuide) || [])[1] || "unknown";
+  const jsonSections = splitJsonGuide(jsonGuide);
+  Object.keys(jsonSections).forEach(name => { files["json/" + name + ".md"] = jsonSections[name]; });
+  Object.values(source.contexts).forEach(ctx => {
+    if (ctx.loadableJsonGuide) Object.keys(jsonSections).forEach(name => { ctx.loadable["json:" + name] = "json/" + name + ".md"; });
+    delete ctx.loadableJsonGuide;
+  });
 
   const tools = [];
   for (const rel of Object.keys(files).filter(f => f.startsWith("tools/")).sort()) {
@@ -86,6 +149,7 @@ export async function buildBundle() {
     protocol: source.protocol,
     creatorRange: `>=${major}.${minor}.0 <${major}.${minor + 1}.0`,
     guideVersion: surveyCore.expressionGuideVersion,
+    jsonGuideVersion,
     contexts: source.contexts,
     limits: source.limits,
     hashes,
