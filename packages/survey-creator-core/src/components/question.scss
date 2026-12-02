@@ -1608,7 +1608,11 @@ svc-question,
     margin-top: 0;
   }
 
+  // A dropdown's layer is 0px tall, so a click outside the list reaches the page. Here the layer
+  // covers the screen and a click on it closes the list, the same way other popups do.
   .sv-dropdown-popup {
+    height: 100vh;
+
     .sd-selectlist__item {
       background: inherit;
     }
