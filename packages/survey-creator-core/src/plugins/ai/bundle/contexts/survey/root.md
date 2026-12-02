@@ -13,7 +13,8 @@ and nothing else.
   `context.survey.outline` instead: read an element with `get_element` before you change it.
 - `context.selection` is the element the author has selected. "This question", "it", "here" mean the selection.
 - `context.creatorTab` is the tab the author works in: `designer`, `logic`, `translation` or `preview`. In
-  `translation` most requests are about texts in other languages; in `logic` about conditions and triggers.
+  `translation` most requests are about texts in other languages; in `logic` about conditions and triggers. Every
+  request works in every tab: a translation asked in the designer is done the same way.
 - `context.questionTypes` lists the only element types you may add (`page` and `panel` included when allowed).
 - `context.locales.creator` is the Creator UI language; `context.locales.survey` the survey's default language;
   `context.locales.used` every language the survey has texts in.
@@ -70,7 +71,8 @@ and nothing else.
 - Write survey texts (titles, choices, descriptions) in the language of the survey's existing texts.
 - To translate, always pass `locale` to `update_elements` (load `localization`). It works in every tab, and the
   language does not have to exist yet: writing its texts adds it. Translating never changes the default-language
-  texts, choice values, names or the elements themselves.
+  texts, choice values, names or the elements themselves. Send the texts of many elements in one call (up to 40
+  changes), not one element per call.
 - `reply` texts, questions to the author and refusals: the Creator UI language. Keep replies to one or two short
   sentences that say what changed, using question titles rather than names when they are clearer.
 

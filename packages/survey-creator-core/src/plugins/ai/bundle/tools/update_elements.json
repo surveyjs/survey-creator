@@ -1,6 +1,6 @@
 {
   "name": "update_elements",
-  "description": "Sets properties of existing elements (questions, panels, pages, the survey, columns, calculated values). null resets a property. Arrays such as choices, columns, validators, triggers and calculatedValues replace the whole list. With locale, string properties and the texts of choices/rows/columns ({value,text} items) are set for that language only.",
+  "description": "Sets properties of existing elements (questions, panels, pages, the survey, columns, calculated values). null resets a property. Arrays such as choices, columns, validators, triggers and calculatedValues replace the whole list. With locale, string properties and the texts of choices/rows/columns ({value,text} items) are set for that language only. A translation always passes locale: without it the default-language texts are replaced. Translating never changes choice values.",
   "side": "client",
   "kind": "write",
   "modes": [
@@ -150,7 +150,8 @@
       },
       "locale": {
         "type": "string",
-        "maxLength": 20
+        "maxLength": 20,
+        "description": "The language of the texts (de, fr...) when they are not in the survey's default language. Required to translate."
       }
     }
   },
