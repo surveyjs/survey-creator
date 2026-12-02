@@ -1711,9 +1711,27 @@ svc-question,
       );
     }
 
+    // A ranking number is the same target as a radio circle, only larger.
+    &:has(.sv-ranking-item) {
+      --svc-ranking-index-size: calc(
+        var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)
+      );
+
+      .svc-item-value-controls__remove,
+      .svc-item-value-controls__add {
+        inset-inline-start: calc(var(--svc-ranking-index-size) / 2);
+        top: calc(var(--sjs2-spacing-x050) + var(--svc-ranking-index-size) / 2);
+      }
+
+      .svc-item-value-controls__drag {
+        top: calc(var(--sjs2-spacing-x050) + var(--svc-ranking-index-size) / 2 - 0.5 * var(--sjs2-size-x400));
+      }
+    }
+
     // A new row's circle is the add button, not a radio waiting for hover.
     &.svc-item-value--new {
-      .sd-item__decorator {
+      .sd-item__decorator,
+      .sv-ranking-item__index {
         visibility: hidden;
       }
 
@@ -1725,7 +1743,8 @@ svc-question,
 
     &:hover,
     &:focus-within {
-      .sd-item__decorator {
+      .sd-item__decorator,
+      .sv-ranking-item__index {
         visibility: hidden;
       }
 

@@ -5,6 +5,7 @@
     :data-sv-drop-target-item-value="adorner.isDraggable ? item.value : null"
     ref="root"
     :class="{
+      'svc-item-value-wrapper--wysiwyg': wysiwygChoices,
       'svc-item-value--new': adorner.isNew,
       'svc-item-value--dragging': adorner.isDragging,
       'svc-item-value--ghost': adorner.isDragDropGhost,
@@ -75,6 +76,12 @@ const props = defineProps<{
 const creator = computed(() => props.componentData.data.creator);
 const question = computed(() => props.componentData.question);
 const item = computed(() => props.componentData.item);
+const wysiwygChoices = computed(() => {
+  const plugin = creator.value?.getPlugin("designer", false) as { wysiwygMode?: boolean };
+  const current = question.value;
+  return !!plugin?.wysiwygMode && !!current && !current.isDescendantOf("imagepicker")
+    && (current.isDescendantOf("radiogroup") || current.isDescendantOf("checkbox") || current.isDescendantOf("dropdown"));
+});
 
 const stopWatch = watch(
   () => item.value,

@@ -2393,6 +2393,25 @@ test("WYSIWYG Add item is a separate toolbar action", (): any => {
   expect(textAdorner.addItemActionContainer.visibleActions.length).toBe(0);
   expect(textAdorner.actionContainer.getActionById("addOptionItem")).toBeFalsy();
 });
+test("WYSIWYG ranking Add item follows the choice footer", (): any => {
+  const creator = new CreatorTester();
+  creator.getPlugin("designer").wysiwygMode = true;
+  creator.JSON = { elements: [{ type: "ranking", name: "q1", choices: ["a", "b"] }] };
+  const question = creator.survey.getQuestionByName("q1");
+  const adorner = new QuestionAdornerViewModel(creator, question, <any>undefined);
+  const addItem = adorner.addItemActionContainer.getActionById("addOptionItem");
+  expect(addItem).toBeTruthy();
+  expect(addItem.visible).toBe(true);
+  expect(question.visibleChoices).not.toContain(question.newItem);
+
+  addItem.popupModel.isVisible = true;
+  const list = addItem.popupModel.contentComponentData.model;
+  const choice = list.actions.filter((action) => action.id === "choice")[0];
+  expect(choice).toBeTruthy();
+  expect(list.actions.filter((action) => action.id === "none").length).toBe(0);
+  list.onItemClick(choice);
+  expect(question.choices.length).toBe(3);
+});
 test("WYSIWYG Add item stays out of the dropdown footer", (): any => {
   const creator = new CreatorTester();
   creator.getPlugin("designer").wysiwygMode = true;

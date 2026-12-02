@@ -1122,8 +1122,9 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   private isWysiwygOptionQuestion(): boolean {
     const element = this.surveyElement;
     if (!element) return false;
-    // Ranking inherits checkbox, and image picker inherits the same choice base.
-    if (element.isDescendantOf("ranking") || element.isDescendantOf("imagepicker")) return false;
+    // Image picker inherits the choice base and keeps its own item layout.
+    // Ranking inherits checkbox and uses the same item footer, with number circles.
+    if (element.isDescendantOf("imagepicker")) return false;
     return element.isDescendantOf("radiogroup") || element.isDescendantOf("checkbox") || element.isDescendantOf("dropdown");
   }
   // A dropdown or tagbox draws None, Other and New in its popup. The question footer is not that list.

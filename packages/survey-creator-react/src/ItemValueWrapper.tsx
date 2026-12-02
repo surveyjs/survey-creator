@@ -81,7 +81,6 @@ export class ItemValueAdornerComponent extends CreatorModelElement<
     const question = this.model.question;
     const wysiwygChoices = !!(this.model.creator.getPlugin("designer", false) as any)?.wysiwygMode
       && !!question
-      && !question.isDescendantOf("ranking")
       && !question.isDescendantOf("imagepicker")
       && (question.isDescendantOf("radiogroup") || question.isDescendantOf("checkbox") || question.isDescendantOf("dropdown"));
     const button = this.model.allowAdd ? (

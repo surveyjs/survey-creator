@@ -27,6 +27,12 @@ export class ItemValueDesignerComponent extends CreatorModelComponent<ItemValueW
   public get item(): ItemValue {
     return this.componentData.model;
   }
+  public get wysiwygChoices(): boolean {
+    const plugin = this.creator?.getPlugin("designer", false) as { wysiwygMode?: boolean };
+    const question = this.question;
+    return !!plugin?.wysiwygMode && !!question && !question.isDescendantOf("imagepicker")
+      && (question.isDescendantOf("radiogroup") || question.isDescendantOf("checkbox") || question.isDescendantOf("dropdown"));
+  }
   public onBlur(event: any) {
     this.adorner.onFocusOut(event);
   }
