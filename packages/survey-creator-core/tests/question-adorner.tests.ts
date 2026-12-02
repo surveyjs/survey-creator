@@ -2319,6 +2319,35 @@ test("WYSIWYG footer of a choice panel follows a question directly inside it", (
   expect(red.wysiwygFooterVisible).toBe(false);
   expect(nested.wysiwygFooterVisible).toBe(false);
 });
+test("WYSIWYG rating add and remove live in the question footer", (): any => {
+  const animationEnabled = settings.animationEnabled;
+  settings.animationEnabled = false;
+  onTestFinished(() => { settings.animationEnabled = animationEnabled; });
+  const creator = new CreatorTester();
+  creator.getPlugin("designer").wysiwygMode = true;
+  creator.JSON = { elements: [{ type: "rating", name: "q1", rateMax: 5 }, { type: "text", name: "q2" }] };
+  const q1 = creator.survey.getQuestionByName("q1");
+  const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
+  expect(adorner.hasRatingFooterActions).toBe(true);
+  expect(adorner.wysiwygFooterVisible).toBe(false);
+  const actions = adorner.ratingFooterActionContainer;
+  expect(actions.containerCss).toBe("svc-question__rating-actions");
+  expect(actions.getActionById("add").visible).toBe(true);
+  expect(actions.getActionById("remove").visible).toBe(true);
+
+  creator.selectElement(q1);
+  expect(adorner.wysiwygFooterVisible).toBe(true);
+  actions.getActionById("add").action();
+  expect(q1.rateMax).toBe(6);
+  actions.getActionById("remove").action();
+  expect(q1.rateMax).toBe(5);
+
+  creator.selectElement(creator.survey.getQuestionByName("q2"));
+  expect(adorner.wysiwygFooterVisible).toBe(false);
+  const textAdorner = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q2"), <any>undefined);
+  expect(textAdorner.hasRatingFooterActions).toBe(false);
+  expect(textAdorner.ratingFooterActionContainer).toBeFalsy();
+});
 test("WYSIWYG footer opens with the question expand animation", (): any => {
   const creator = new CreatorTester();
   creator.getPlugin("designer").wysiwygMode = true;

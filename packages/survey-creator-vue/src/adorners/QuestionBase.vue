@@ -99,6 +99,15 @@
         :model="questionBannerParams"
       ></SvComponent>
       <div
+        v-if="model.wysiwygMode && model.hasRatingFooterActions"
+        class="svc-question__footer"
+        :class="{ 'svc-question__footer--visible': model.wysiwygFooterVisible }"
+        @click.capture="(e) => model.select(model, e, false)"
+        @click="(e) => model.select(model, e)"
+      >
+        <SvComponent :is="'sv-action-bar'" :model="model.ratingFooterActionContainer" :handleClick="false"></SvComponent>
+      </div>
+      <div
         v-if="!model.wysiwygMode"
         class="svc-question__content-actions"
         v-on:focusin="onFocusIn"

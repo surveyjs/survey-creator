@@ -1332,6 +1332,17 @@ svc-question,
   --svc-wysiwyg-choice-box: var(--sjs2-size-component-radio-box);
 }
 
+.svc-question__rating-actions {
+  --sd-action-bar-gap: 0;
+  position: static;
+  display: flex;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  justify-content: flex-start;
+}
+
 .svc-tab-designer--wysiwyg {
   // Surface theme variables, including --sjs2-is-panelless, live on this element.
   .svc-designer-surface {
@@ -1551,6 +1562,23 @@ svc-question,
   .svc-question__content--paneldynamic > .svc-question__footer {
     box-sizing: border-box;
     padding-inline: var(--sjs2-spacing-x500, 40px);
+  }
+
+  // The scale no longer reserves a column for +/-. Those buttons are the footer below.
+  // A matrix cell popup is not this card, so its controls stay beside the scale.
+  .svc-question__content--rating {
+    .svc-rating-question-content > .svc-rating-question-controls {
+      display: none;
+    }
+
+    .sd-rating {
+      margin-inline-start: 0;
+      max-width: 100%;
+    }
+  }
+
+  .svc-question__content--rating > .svc-question__footer.svc-question__footer--visible {
+    padding-top: var(--sjs2-spacing-x150, 12px);
   }
 
   .svc-hovered > .svc-question__content:not(.svc-question__content--dragged, .svc-question__content--selected),

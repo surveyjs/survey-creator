@@ -112,10 +112,27 @@ export class QuestionAdornerComponent<T extends QuestionAdornerViewModel = Quest
     return <div className={className}>{footer}</div>;
   }
   protected renderFooter(): React.JSX.Element {
-    if (this.model.wysiwygMode) return this.renderWysiwygAddItemToolbar();
+    if (this.model.wysiwygMode) return this.renderWysiwygFooter();
     const allowInteractions = this.model.element
       .isInteractiveDesignElement;
     return allowInteractions ? ReactElementFactory.Instance.createElement("svc-question-footer", { className: "svc-question__content-actions", model: this.model }) : null;
+  }
+  protected renderWysiwygFooter(): React.JSX.Element {
+    const rating = this.renderWysiwygRatingActions();
+    const addItem = this.renderWysiwygAddItemToolbar();
+    if (!rating && !addItem) return null;
+    return <>{rating}{addItem}</>;
+  }
+  protected renderWysiwygRatingActions(): React.JSX.Element {
+    if (!this.model.wysiwygMode || !this.model.hasRatingFooterActions) return null;
+    return (
+      <div
+        onClickCapture={(e) => this.model.select(this.model, new ReactMouseEvent(e), false)}
+        onClick={(e) => this.model.select(this.model, new ReactMouseEvent(e))}
+      >
+        <SurveyActionBar model={this.model.ratingFooterActionContainer} handleClick={false}></SurveyActionBar>
+      </div>
+    );
   }
   protected renderWysiwygAddItemToolbar(): React.JSX.Element {
     if (!this.model.wysiwygMode || !this.model.element.isInteractiveDesignElement) return null;

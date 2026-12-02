@@ -38,6 +38,10 @@
         </ng-template>
         <svc-question-banner *ngIf="adorner.isBannerShowing" [model]="adorner.createBannerParams()">
         </svc-question-banner>
+        <div *ngIf="adorner.wysiwygMode && adorner.hasRatingFooterActions" class="svc-question__footer"
+          [class.svc-question__footer--visible]="adorner.wysiwygFooterVisible" (click)="adorner.select(adorner, $event)">
+          <sv-action-bar [model]="adorner.ratingFooterActionContainer" [handleClick]="false"></sv-action-bar>
+        </div>
         <div *ngIf="!adorner.wysiwygMode" class="svc-question__content-actions" (focusin)="adorner.select(adorner, $event)">
           <sv-action-bar [model]="adorner.actionContainer" [handleClick]="false"></sv-action-bar>
         </div>

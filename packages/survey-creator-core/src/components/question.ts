@@ -46,6 +46,7 @@ import { DropIndicatorPosition } from "../drag-drop-enums";
 import { QuestionToolbox, QuestionToolboxItem } from "../toolbox";
 import { SurveyHelper } from "../survey-helper";
 import type { TabDesignerPlugin } from "./tabs/designer-plugin";
+import { QuestionRatingAdornerViewModel } from "./question-rating";
 import { DomDocumentHelper } from "survey-core";
 
 export interface QuestionBannerParams {
@@ -412,6 +413,7 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
       delete (<any>surveyElement.locDescription).placeholder;
     }
     this.unsubscribeWysiwygFooterSelection();
+    this.disposeRatingFooterAdorner();
     this.resetPropertyValue("isEmptyElement");
     this.resetPropertyValue("expressionBannerText");
     super.detachElement(this.element);
@@ -1108,6 +1110,7 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   public dispose(): void {
     this.wysiwygFooterAnimationValue?.cancel();
     this.wysiwygFooterAnimationValue = undefined;
+    this.disposeRatingFooterAdorner();
     const container = this.addItemActionContainerValue;
     this.addItemActionContainerValue = undefined;
     if (container && !container.isDisposed) {
@@ -1130,6 +1133,28 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   }
   private showsAddItemToolbar(): boolean {
     return this.isWysiwygOptionQuestion() && !this.isWysiwygChoicePopup();
+  }
+  private isRatingQuestion(): boolean {
+    return !!this.surveyElement && this.surveyElement.isDescendantOf("rating");
+  }
+  // Rating +/- stay on the scale outside WYSIWYG. In WYSIWYG they are the question footer.
+  private ratingFooterAdornerValue: QuestionRatingAdornerViewModel;
+  public get ratingFooterActionContainer(): ActionContainer {
+    if (!this.isRatingQuestion()) return undefined;
+    if (!this.ratingFooterAdornerValue || this.ratingFooterAdornerValue.isDisposed) {
+      this.ratingFooterAdornerValue = new QuestionRatingAdornerViewModel(this.creator, this.surveyElement, null);
+      this.ratingFooterAdornerValue.rateActionsContainer.containerCss = "svc-question__rating-actions";
+    }
+    return this.ratingFooterAdornerValue.rateActionsContainer;
+  }
+  public get hasRatingFooterActions(): boolean {
+    if (!this.isRatingQuestion()) return false;
+    return !!this.ratingFooterActionContainer?.hasVisibleActions;
+  }
+  private disposeRatingFooterAdorner(): void {
+    const adorner = this.ratingFooterAdornerValue;
+    this.ratingFooterAdornerValue = undefined;
+    if (adorner && !adorner.isDisposed) adorner.dispose();
   }
   private isPlainCheckbox(): boolean {
     const element = this.surveyElement;
