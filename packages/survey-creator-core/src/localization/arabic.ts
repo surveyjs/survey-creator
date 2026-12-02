@@ -824,8 +824,8 @@ export var arStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "سؤال للتصفية",
-      // [Auto-translated] "Fields"
-      fields: "الحقول",
+      // [Auto-translated] "Filter fields"
+      fields: "حقول التصفية",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "عرض الفلاتر السريعة",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var arStrings = {
       progressBarLocation: "لتعيين موقع شريط التقدم. تعرض القيمة \"تلقائي\" شريط التقدم أعلى رأس الاستطلاع أو أسفله."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "اختر مصفوفة ديناميكية، أو مصفوفة منسدلة، أو لوحة ديناميكية يضيق الفلتر صفوفها أو لوحاتها.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "اختر مصفوفة متعددة التحديد أو مصفوفة ديناميكية لتصفية صفوفها، أو لوحة ديناميكية لتصفية إدخالاتها.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "عند اختيار سؤال تحت **سؤال للتصفية**، يضيف منشئ الاستطلاع أعمدة المصفوفة المرئية أو أسئلة اللوحة كحقول تصفيت. قم بإزالة الحقول لاستبعادها من التصفية والبحث. يمكنك أيضا إضافة حقول بناء على أعمدة أو أسئلة مخفية.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "الإعداد المسبق الذي يطبق عند بدء الاستبيان.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

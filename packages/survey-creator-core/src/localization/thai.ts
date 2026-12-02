@@ -824,8 +824,8 @@ export const thStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "คําถามที่ควรกรอง",
-      // [Auto-translated] "Fields"
-      fields: "สาขา",
+      // [Auto-translated] "Filter fields"
+      fields: "กรองฟิลด์",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "แสดงตัวกรองด่วน",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export const thStrings = {
       progressBarLocation: "ตั้งค่าตําแหน่งของแถบความคืบหน้า ค่า \"อัตโนมัติ\" จะแสดงแถบความคืบหน้าด้านบนหรือด้านล่างส่วนหัวของแบบสํารวจ"
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "เลือกเมทริกซ์แบบไดนามิก เมทริกซ์แบบดรอปดาวน์ หรือแผงแบบไดนามิกที่แถวหรือแผงของมันตัวกรองจะจํากัดลง",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "เลือกเมทริกซ์หลายเลือกหรือเมทริกซ์ไดนามิกเพื่อกรองแถว หรือเลือกแผงไดนามิกเพื่อกรองรายการ",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "เมื่อคุณเลือกคําถามภายใต้ **คําถามที่จะกรอง** Survey Creator จะเพิ่มคอลัมน์เมทริกซ์ที่มองเห็นได้หรือคําถามในแผงเป็นฟิลด์ตัวกรองลบฟิลด์เพื่อยกเว้นจากการกรองและการค้นหาคุณยังสามารถเพิ่มฟิลด์ตามคอลัมน์หรือคําถามที่ซ่อนอยู่ได้",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "การตั้งค่าล่วงหน้าจะถูกใช้เมื่อเริ่มการสํารวจ",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

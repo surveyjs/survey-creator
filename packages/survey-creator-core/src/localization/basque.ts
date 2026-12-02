@@ -828,8 +828,8 @@ export var euStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Iragazi beharreko galdera",
-      // [Auto-translated] "Fields"
-      fields: "Eremuak",
+      // [Auto-translated] "Filter fields"
+      fields: "Iragazki eremuak",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Erakutsi iragazki azkarrak",
       // [Auto-translated] "Show search bar"
@@ -3113,6 +3113,8 @@ export var euStrings = {
     filter: {
       // "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Hautatu matrize dinamiko bat, goitibeherako matrize bat edo panel dinamiko bat, iragazkiak haien errenkadak edo panelak murrizteko.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**Iragazi beharreko galdera** azpian galdera bat hautatzen duzunean, Survey Creator-ek bere matrize ikusgai zutabeak edo panel galderak iragazki eremu gisa gehitzen ditu. Kendu eremuak iragazketa eta bilaketatik kanpo uzteko. Eremuak ere gehitu ditzakezu zutabe edo galderen arabera.",
       // "The preset applied when the survey starts."
       defaultPreset: "Inkesta hastean aplikatzen den aurrezarpena.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

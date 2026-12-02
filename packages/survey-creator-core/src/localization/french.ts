@@ -824,8 +824,8 @@ export var frenchTranslation = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Question à filtrer",
-      // [Auto-translated] "Fields"
-      fields: "Domaines",
+      // [Auto-translated] "Filter fields"
+      fields: "Champs de filtre",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Afficher les filtres rapides",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var frenchTranslation = {
       progressBarLocation: "Définit l’emplacement de la barre de progression. La valeur « Auto » affiche la barre de progression au-dessus ou en dessous de l’en-tête de l’enquête."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Sélectionnez une matrice dynamique, une matrice déroulante ou un panneau dynamique dont le filtre resserre les lignes ou les panneaux.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Sélectionnez une matrice multi-sélection ou matrice dynamique pour filtrer ses lignes, ou un panneau dynamique pour filtrer ses entrées.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Lorsque vous sélectionnez une question sous **Question à filtrer**, Survey Creator ajoute ses colonnes matricielles visibles ou ses questions de panneau comme champs de filtre. Supprimez les champs pour les exclure du filtrage et de la recherche. Vous pouvez également ajouter des champs basés sur des colonnes ou des questions cachées.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Le préréglage s’appliquait au début de l’enquête.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

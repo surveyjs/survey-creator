@@ -824,8 +824,8 @@ export var turkishStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Filtrelenecek soru",
-      // [Auto-translated] "Fields"
-      fields: "Alanlar",
+      // [Auto-translated] "Filter fields"
+      fields: "Alanları filtrele",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Hızlı filtreleri göster",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var turkishStrings = {
       progressBarLocation: "İlerleme çubuğunun konumunu ayarlar. \"Otomatik\" değeri, anket başlığının üstünde veya altında ilerleme çubuğunu görüntüler."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Filtrenin satır veya panelleri daralttığı dinamik bir matris, açılır matris veya dinamik panel seçin.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Satırlarını filtrelemek için Çoklu Seçim Matrisi veya Dinamik Matris seçin, girdilerini filtrelemek için ise Dinamik Panel seçin.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**Filtrelenecek soru** altında bir soru seçtiğinizde, Survey Creator görünür matris sütunlarını veya panel sorularını filtre alanları olarak ekler. Filtreleme ve arama dışında bırakmak için alanları kaldırın. Ayrıca gizli sütunlara veya sorulara dayalı alanlar da ekleyebilirsiniz.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Anket başladığında uygulanan ön ayar.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

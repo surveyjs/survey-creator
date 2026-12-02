@@ -824,8 +824,8 @@ export var portugueseTranslation = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Pergunta para filtrar",
-      // [Auto-translated] "Fields"
-      fields: "Campos",
+      // [Auto-translated] "Filter fields"
+      fields: "Campos de filtro",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Mostrar filtros rápidos",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var portugueseTranslation = {
       progressBarLocation: "Define a localização da barra de progresso. O valor \"Auto\" exibe a barra de progresso acima ou abaixo do cabeçalho da pesquisa."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Selecione uma matriz dinâmica, uma matriz suspensa ou um painel dinâmico cujas linhas ou painéis o filtro reduz.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Selecione uma Matriz Multi-Seleção ou Matriz Dinâmica para filtrar suas linhas, ou um Painel Dinâmico para filtrar suas entradas.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Quando você seleciona uma pergunta em **Pergunta para filtrar**, o Survey Creator adiciona suas colunas de matriz visíveis ou perguntas de painel como campos de filtro. Remova campos para excluí-los do filtro e da busca. Você também pode adicionar campos com base em colunas ou perguntas ocultas.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "O pré-ajuste aplicado quando a pesquisa começa.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

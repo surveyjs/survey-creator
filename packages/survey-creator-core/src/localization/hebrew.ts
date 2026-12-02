@@ -824,8 +824,8 @@ export var hebrewStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "שאלה לסינון",
-      // [Auto-translated] "Fields"
-      fields: "שדות",
+      // [Auto-translated] "Filter fields"
+      fields: "סינון שדות",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "הצג מסננים מהירים",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var hebrewStrings = {
       progressBarLocation: "מגדיר את המיקום של מד ההתקדמות. הערך \"אוטומטי\" מציג את מד ההתקדמות מעל או מתחת לכותרת הסקר."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "בחר מטריצה דינמית, מטריצה נפתחת או לוח דינמי שהמסנן מצמצם את השורות או הלוחות שלו.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "בחר מטריצה Multi-Select או מטריצה דינמית כדי לסנן את השורות שלה, או לוח דינמי לסינון הערכים שלו.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "כאשר אתה בוחר שאלה תחת **שאלה לסינון**, Survey Creator מוסיף את עמודות המטריצה הגלויות או שאלות הלוח שלו כשדות סינון. הסר שדות כדי להוציא אותם מסינון וחיפוש. אתה יכול גם להוסיף שדות בהתבסס על עמודות או שאלות מוסתרות.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "ההגדרה המוקדמת שהוחלה כאשר הסקר מתחיל.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

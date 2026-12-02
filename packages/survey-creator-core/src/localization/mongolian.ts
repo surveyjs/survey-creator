@@ -824,8 +824,8 @@ export var mnStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Шүүлтүүр хийх асуулт",
-      // [Auto-translated] "Fields"
-      fields: "Талбарууд",
+      // [Auto-translated] "Filter fields"
+      fields: "Талбаруудыг шүүх",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Хурдан шүүлтүүрүүдийг харуулах",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var mnStrings = {
       progressBarLocation: "Явцын барын байршлыг тогтооно. \"Auto\" value нь судалгааны гарчгийн дээр эсвэл доод тал дахь явцын барыг харуулна."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Шүүлтүүр нь мөр эсвэл самбаруудыг нарийсгадаг динамик матриц, унадаг матриц эсвэл динамик самбарыг сонгоно уу.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Олон сонголтын матриц эсвэл Динамик матрицыг мөрүүдийг шүүхийн тулд сонгоно, эсвэл Динамик самбарыг сонгон бичвэрүүдийг шүүж болно.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**Шүүлтүүрт асуулт** дор асуулт сонгох үед Survey Creator нь харагдах матриц баганууд эсвэл самбарын асуултуудыг шүүлтүүрийн талбар болгон нэмдэг. Талбаруудыг шүүлтүүр болон хайлтаас хасахын тулд устгана уу. Мөн нуусан баганууд эсвэл асуултууд дээр үндэслэн талбар нэмэх боломжтой.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Судалгаа эхлэх үед хэрэгжсэн урьдчилсан тохиргоо.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

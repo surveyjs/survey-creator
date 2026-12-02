@@ -824,8 +824,8 @@ export var msStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Soalan untuk ditapis",
-      // [Auto-translated] "Fields"
-      fields: "Medan",
+      // [Auto-translated] "Filter fields"
+      fields: "Medan penapis",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Tunjukkan penapis pantas",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var msStrings = {
       progressBarLocation: "Menetapkan lokasi bar kemajuan. Nilai \"Auto\" memaparkan bar kemajuan di atas atau di bawah pengepala tinjauan."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Pilih matriks dinamik, matriks lungsur bawah atau panel dinamik yang baris atau panelnya ditapis.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Pilih Multi-Select Matrix atau Dynamic Matrix untuk menapis barisnya, atau Panel Dynamic untuk menapis entri-entrinya.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Apabila anda memilih soalan di bawah **Soalan untuk ditapis**, Pencipta Tinjauan menambah lajur matriks yang kelihatan atau soalan panel sebagai medan penapis. Buang medan untuk mengecualikannya daripada penapisan dan carian. Anda juga boleh menambah medan berdasarkan lajur atau soalan tersembunyi.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Pratetap digunakan apabila tinjauan bermula.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

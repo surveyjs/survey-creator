@@ -824,8 +824,8 @@ export var spanishTranslation = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Pregunta a filtrar",
-      // [Auto-translated] "Fields"
-      fields: "Campos",
+      // [Auto-translated] "Filter fields"
+      fields: "Campos de filtro",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Mostrar filtros rápidos",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var spanishTranslation = {
       progressBarLocation: "Establece la ubicación de la barra de progreso. El valor \"Auto\" muestra la barra de progreso por encima o por debajo del encabezado de la encuesta."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Selecciona una matriz dinámica, una matriz desplegable o un panel dinámico cuyas filas o paneles el filtro acota a la retaguardia.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Seleccione una matriz de selección múltiple o una matriz dinámica para filtrar sus filas, o un panel dinámico para filtrar sus entradas.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Cuando seleccionas una pregunta bajo **Pregunta a filtrar**, Survey Creator añade sus columnas matriciales visibles o preguntas de panel como campos de filtro. Elimina campos para excluirlos del filtrado y la búsqueda. También puedes añadir campos basados en columnas o preguntas ocultas.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "El ajuste preestablecido se aplica cuando comienza la encuesta.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

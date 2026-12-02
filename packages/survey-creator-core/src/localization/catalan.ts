@@ -824,8 +824,8 @@ export var catalanTranslation = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Pregunta per filtrar",
-      // [Auto-translated] "Fields"
-      fields: "Camps",
+      // [Auto-translated] "Filter fields"
+      fields: "Camps de filtre",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Mostra filtres ràpids",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var catalanTranslation = {
       progressBarLocation: "Establece la ubicación de la barra de progreso. El valor \"Auto\" muestra la barra de progreso por encima o por debajo del encabezado de la enquesta."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Seleccioneu una matriu dinàmica, una matriu desplegable o un panell dinàmic les files o panells del qual el filtre va reduint.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Seleccioneu una matriu de selecció múltiple o una matriu dinàmica per filtrar-ne les files, o un panell dinàmic per filtrar-ne les entrades.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Quan seleccioneu una pregunta a l'apartat **Pregunta per filtrar**, Survey Creator afegeix les seves columnes matricials visibles o preguntes del panell com a camps de filtratge. Elimineu camps per excloure'ls del filtratge i la cerca. També podeu afegir camps basats en columnes o preguntes ocultes.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "El preajust s'aplica quan comença l'enquesta.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

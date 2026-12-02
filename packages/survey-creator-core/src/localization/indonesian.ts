@@ -824,8 +824,8 @@ export var indonesianStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Pertanyaan untuk disaring",
-      // [Auto-translated] "Fields"
-      fields: "Bidang",
+      // [Auto-translated] "Filter fields"
+      fields: "Bidang filter",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Tampilkan filter cepat",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var indonesianStrings = {
       progressBarLocation: "Mengatur lokasi bilah progres. Nilai \"Otomatis\" menampilkan bilah kemajuan di atas atau di bawah header survei."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Pilih matriks dinamis, matriks dropdown, atau panel dinamis yang baris atau panelnya dipersempit oleh filter.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Pilih Multi-Select Matrix atau Dynamic Matrix untuk memfilter barisnya, atau Dynamic Panel untuk memfilter entrinya.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Saat Anda memilih pertanyaan di bawah **Pertanyaan untuk disaring**, Survey Creator menambahkan kolom matriks yang terlihat atau pertanyaan panel sebagai bidang filter. Hapus bidang untuk mengecualikannya dari penyaringan dan pencarian. Anda juga dapat menambahkan bidang berdasarkan kolom atau pertanyaan tersembunyi.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Preset diterapkan saat survei dimulai.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

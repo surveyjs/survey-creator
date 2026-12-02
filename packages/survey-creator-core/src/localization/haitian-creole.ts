@@ -824,8 +824,8 @@ export var htStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Kesyon pou filtre",
-      // [Auto-translated] "Fields"
-      fields: "Jaden",
+      // [Auto-translated] "Filter fields"
+      fields: "Chan filtè yo",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Montre filtè rapid",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var htStrings = {
       progressBarLocation: "Mete kote ba pwogrè a. Valè \"Oto\" a montre ba pwogrè a anwo oswa anba tèt sondaj la."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Chwazi yon matris dinamik, yon matris desann oswa yon panèl dinamik kote filtè a limite ranje oswa panèl yo.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Chwazi yon Matris Multi-Seleksyon oswa Matris Dinamik pou filtre ranje li yo, oswa yon Panèl Dinamik pou filtre antre li yo.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Lè ou chwazi yon kesyon anba **Kesyon pou filtre**, Survey Creator ajoute kolòn matris vizib oswa kesyon panèl li yo kòm chan filtè. Retire chan pou ekskli yo nan filtraj ak rechèch. Ou ka ajoute tou chan ki baze sou kolòn kache oswa kesyon.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Preset la aplike lè sondaj la kòmanse.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
