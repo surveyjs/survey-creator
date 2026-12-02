@@ -112,6 +112,13 @@ export class SidebarModel extends Base {
   public get flyoutPanelMode(): boolean {
     return this.flyoutMode && this.allowFlyoutMode;
   }
+  // The inline editor has no docked sidebar. Opening from a question toolbar shows the same
+  // property grid as an overlay, including when the viewport would otherwise keep it docked.
+  public openFlyout(): void {
+    this.flyoutMode = true;
+    this.allowFlyoutMode = true;
+    this.creator.setShowSidebar(true, true);
+  }
 
   public get closeText(): string {
     return getLocString("pe.close");

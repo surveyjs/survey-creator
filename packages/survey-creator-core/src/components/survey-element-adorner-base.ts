@@ -426,16 +426,29 @@ export class SurveyElementAdornerBase<T extends SurveyElement = SurveyElement> e
     this.updateActionVisibility("delete", operationsAllow && options.allowDelete);
     this.updateActionVisibility("duplicate", operationsAllow && options.allowCopy);
     this.updateActionVisibility("collapse", this.allowExpandCollapse);
-    if (options.allowShowSettings === undefined) {
-      const settingsVisibility = (options.allowEdit !== undefined) ? (operationsAllow && options.allowEdit) : this.creator.sidebar.flyoutMode;
-      this.updateActionVisibility("settings", settingsVisibility && this.creator.removeSidebar !== true);
-    } else {
-      this.updateActionVisibility("settings", options.allowShowSettings);
-    }
+    this.updateActionVisibility("settings", this.isSettingsVisible(options, operationsAllow));
     this.setShowAddQuestionButton(options.allowEdit !== false);
   }
   protected isOperationsAllow(): boolean {
     return !this.creator.readOnly;
+  }
+  protected isSettingsVisible(options: any, operationsAllow: boolean): boolean {
+    if (options.allowShowSettings !== undefined) return !!options.allowShowSettings;
+    const settingsVisibility = (options.allowEdit !== undefined) ? (operationsAllow && options.allowEdit) : this.creator.sidebar.flyoutMode;
+    return settingsVisibility && this.creator.removeSidebar !== true;
+  }
+  protected showPropertyGrid(): void {
+    const wysiwyg = !!(this.creator.getPlugin("designer", false) as { wysiwygMode?: boolean })?.wysiwygMode;
+    if (wysiwyg && !this.creator.showSidebar) {
+      this.creator.sidebar.openFlyout();
+    } else {
+      this.creator.setShowSidebar(true, true);
+    }
+    if (!this.creator.isMobileView) {
+      this.creator.sidebar.executeOnExpand(() => {
+        this.creator.propertyGrid.getAllQuestions()[0].focus();
+      });
+    }
   }
   private actionVisibilityCache: { [index: string]: boolean } = {};
   protected updateActionVisibility(id: string, isVisible: boolean) {
@@ -480,12 +493,7 @@ export class SurveyElementAdornerBase<T extends SurveyElement = SurveyElement> e
         visibleIndex: 20,
         iconSize: "auto",
         action: () => {
-          this.creator.setShowSidebar(true, true);
-          if (!this.creator.isMobileView) {
-            this.creator.sidebar.executeOnExpand(() => {
-              this.creator.propertyGrid.getAllQuestions()[0].focus();
-            });
-          }
+          this.showPropertyGrid();
         }
       })
     );

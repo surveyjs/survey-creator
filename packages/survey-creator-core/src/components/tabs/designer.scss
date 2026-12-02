@@ -208,6 +208,24 @@ svc-tab-designer {
   position: relative;
 }
 
+// The inline editor has no creator column for a docked sidebar. The property grid
+// opened from the question toolbar covers the viewport the way the creator flyout does.
+.svc-editable-survey > .svc-side-bar.svc-side-bar--flyout {
+  position: fixed;
+  inset: 0;
+  height: auto;
+
+  // The panel is taken out of the row, so the tab strip is the only flex item and
+  // would sit at the start. Keep it at the inline end, beside the panel.
+  .svc-side-bar__wrapper {
+    width: 100%;
+  }
+
+  .svc-sidebar-tabs {
+    margin-inline-start: auto;
+  }
+}
+
 .svc-editable-survey__mode {
   margin-block-end: var(--sjs2-spacing-x100, 8px);
 }

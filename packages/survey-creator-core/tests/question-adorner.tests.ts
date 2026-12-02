@@ -2138,6 +2138,23 @@ test("Question select blurs the active input and can leave a toolbar click going
   expect(stop).toHaveBeenCalled();
   input.remove();
 });
+test("WYSIWYG settings opens the property grid flyout", (): any => {
+  const creator = new CreatorTester();
+  creator.showSidebar = false;
+  creator.getPlugin("designer").wysiwygMode = true;
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  const question = creator.survey.getQuestionByName("q1");
+  const adorner = new QuestionAdornerViewModel(creator, question, <any>undefined);
+  creator.selectElement(question);
+  const settings = adorner.getActionById("settings");
+  expect(settings.visible).toBeTruthy();
+  expect(creator.sidebar.flyoutPanelMode).toBeFalsy();
+  settings.action();
+  expect(creator.showSidebar).toBeTruthy();
+  expect(creator.sidebar.flyoutMode).toBeTruthy();
+  expect(creator.sidebar.flyoutPanelMode).toBeTruthy();
+  expect(creator.sidebar.activePage).toBe("propertyGrid");
+});
 test("WYSIWYG toolbar separator is before copy", (): any => {
   const creator = new CreatorTester();
   creator.getPlugin("designer").wysiwygMode = true;

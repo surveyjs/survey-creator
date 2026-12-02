@@ -1,9 +1,15 @@
 import * as React from "react";
-import { ITheme, SurveyModel } from "survey-core";
-import { PopupModal, Survey, SvgBundleComponent } from "survey-react-ui";
-import { TabDesignerPlugin } from "survey-creator-core";
+import { Base, ITheme, SurveyModel } from "survey-core";
+import { PopupModal, ReactElementFactory, Survey, SurveyElementBase, SvgBundleComponent } from "survey-react-ui";
+import { SurveyCreatorModel, TabDesignerPlugin } from "survey-creator-core";
 import { SurveyCreator } from "./SurveyCreator";
 import { DesignerSurface } from "./tabs/Designer";
+import "./side-bar/SideBar";
+import "./side-bar/SideBarHeader";
+import "./side-bar/SideBarPropertyGridHeader";
+import "./side-bar/TabControl";
+import "./side-bar/PropertyGrid";
+import "./side-bar/PropertyGridPlaceholder";
 
 interface IEditableSurveyProps {
   survey: SurveyModel;
@@ -78,7 +84,7 @@ export class EditableSurvey extends React.Component<IEditableSurveyProps, IEdita
   }
 }
 
-class EditableSurveyDesigner extends React.Component<{ creator: SurveyCreator; theme?: ITheme }, { ready: boolean }> {
+class EditableSurveyDesigner extends React.Component<{ creator: SurveyCreator, theme?: ITheme }, { ready: boolean }> {
   private rootNode: React.RefObject<HTMLDivElement> = React.createRef();
   state = { ready: false };
 
@@ -108,7 +114,19 @@ class EditableSurveyDesigner extends React.Component<{ creator: SurveyCreator; t
         <SvgBundleComponent />
         <PopupModal />
         {model ? <DesignerSurface data={model} /> : null}
+        {model ? <EditableSurveyPropertyGrid creator={this.props.creator} /> : null}
       </div>
     );
+  }
+}
+
+class EditableSurveyPropertyGrid extends SurveyElementBase<{ creator: SurveyCreatorModel }, any> {
+  protected getStateElement(): Base {
+    return this.props.creator.sidebar;
+  }
+  renderElement(): React.JSX.Element {
+    const sidebar = this.props.creator.sidebar;
+    if (!sidebar.flyoutPanelMode || (!sidebar.visible && !sidebar.renderedIsVisible)) return null;
+    return ReactElementFactory.Instance.createElement("svc-side-bar", { model: sidebar });
   }
 }

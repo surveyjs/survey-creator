@@ -500,6 +500,12 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
       this.applyWysiwygToolbarState();
     }
   }
+  protected isSettingsVisible(options: any, operationsAllow: boolean): boolean {
+    if (this.wysiwygMode && options.allowShowSettings === undefined && this.creator.removeSidebar !== true) {
+      return options.allowEdit !== undefined ? operationsAllow && !!options.allowEdit : true;
+    }
+    return super.isSettingsVisible(options, operationsAllow);
+  }
   protected updateActionsVisibility(isTop: boolean): void {
     super.updateActionsVisibility(isTop);
     if (!isTop) {
