@@ -29,6 +29,17 @@ describe("AI instruction bundle (PROTOCOL sec. 8)", () => {
     const ctx = manifest.contexts.expression;
     [ctx.root, ...ctx.always, ...Object.keys(ctx.loadable).map(k => ctx.loadable[k])].forEach(f => expect(files[f]).toBeDefined());
   });
+  test("recipes: pattern:<name> files in the survey, element and property contexts, not in expression", async () => {
+    const gen = await loadGenerator();
+    const { manifest, files } = await gen.buildBundle();
+    ["survey", "element", "property"].forEach(c => {
+      const loadable = manifest.contexts[c].loadable;
+      expect(Object.keys(loadable).filter(n => n.startsWith("pattern:")).sort()).toEqual(["pattern:masks", "pattern:other-choice", "pattern:slider-binding"]);
+      Object.keys(loadable).forEach(n => expect(files[loadable[n]]).toBeDefined());
+    });
+    expect(Object.keys(manifest.contexts.expression.loadable).filter(n => n.startsWith("pattern:"))).toEqual([]);
+    expect(files["skills/masks.md"]).toContain("Source: surveyjs/surveyjs-skills");
+  });
   test("generated expression-syntax.md: valid examples parse, invalid ones do not", async () => {
     const gen = await loadGenerator();
     const { files } = await gen.buildBundle();

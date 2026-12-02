@@ -170,6 +170,33 @@ describe("AI tool layer: validation and tools (PROTOCOL sec. 4)", () => {
     const bad: any = await executor.execute(call("get_element", { address: at("country"), extra: 1 }), <any>{});
     expect(bad.error).toBe("INVALID_ARGS");
   });
+  test("get_property_schema without property: a type's properties from the metadata, nested object classes, unknown types", async () => {
+    const { executor } = setup();
+    const get = async (type: string) => <any>(await executor.execute(call("get_property_schema", { type }), <any>{}));
+    const prop = (r: any, name: string) => r.data.properties.filter((p: any) => p.name === name)[0];
+    let r = await get("text");
+    expect(r.ok).toBe(true);
+    expect(r.data.baseTypes).toContain("question");
+    expect(r.data.note).toContain("get_property_schema({type: \"question\"})");
+    expect(prop(r, "maskType").choices).toEqual(expect.arrayContaining(["none", "pattern", "currency"]));
+    expect(prop(r, "maskSettings").objectClass).toBe("masksettings");
+    expect(prop(r, "maskSettings").subclasses).toEqual(expect.arrayContaining(["patternmask", "currencymask"]));
+    expect(prop(r, "inputType").default).toBe("text");
+    expect(prop(r, "visibleIf")).toBeUndefined();
+    r = await get("matrixdynamic");
+    expect(prop(r, "columns").itemClass).toBe("matrixdropdowncolumn");
+    expect(r.data.properties.filter((p: any) => p.name === "detailElements" && !!p.itemClass)).toEqual([]);
+    r = await get("matrixdropdowncolumn");
+    expect(prop(r, "totalType").choices).toEqual(expect.arrayContaining(["sum", "avg"]));
+    r = await get("patternmask");
+    expect(r.data.properties.map((p: any) => p.name)).toEqual(expect.arrayContaining(["pattern", "saveMaskedValue"]));
+    r = await get("question");
+    expect(prop(r, "visibleIf").type).toBe("condition");
+    r = await get("ratingg");
+    expect(r.error).toBe("NOT_FOUND");
+    r = await get("mask");
+    expect(r.message).toContain("patternmask");
+  });
   test("acceptProposal: stale when the target changed; one undo step otherwise", () => {
     const { creator, q } = setup();
     const proposal: any = { value: "{age} >= 18", validation: { ok: true } };
