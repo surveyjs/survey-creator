@@ -967,6 +967,7 @@ svc-question,
   justify-content: center;
   position: relative;
   margin-top: var(--sjs2-spacing-x050, 4px);
+  margin-bottom: var(--sjs2-spacing-x200, 16px);
 }
 
 .svc-panel__question-type-selector {
@@ -1550,7 +1551,6 @@ svc-question,
   .svc-question__content--paneldynamic > .svc-question__footer {
     box-sizing: border-box;
     padding-inline: var(--sjs2-spacing-x500, 40px);
-    padding-bottom: var(--sjs2-spacing-x200, 16px);
   }
 
   .svc-hovered > .svc-question__content:not(.svc-question__content--dragged, .svc-question__content--selected),
