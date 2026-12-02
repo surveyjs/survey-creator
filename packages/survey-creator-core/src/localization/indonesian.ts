@@ -1898,7 +1898,7 @@ export var indonesianStrings = {
       others: "Lain"
     },
     // "Items"
-    items: "[ Barang: {0} ]",
+    items: "Barang",
     // [Auto-translated] "Make choices visible if"
     choicesVisibleIf: "Buat pilihan terlihat jika",
     // "Make choices selectable if"
@@ -3937,8 +3937,8 @@ export var indonesianStrings = {
         functionArgNotFound: "\"{name}\" tidak ditemukan."
       },
       "reference/self": {
-        // [Auto-translated] "The {prop} of \"{name}\" references the element itself (reference: {reference})."
-        selfReference: "{prop} dari \"{name}\" merujuk pada elemen itu sendiri (referensi: {referensi})."
+        // "The {prop} of \"{name}\" references the element itself (reference: {reference})."
+        selfReference: "{prop} dari \"{name}\" merujuk pada elemen itu sendiri (referensi: {reference})."
       },
       "name/duplicate": {
         // [Auto-translated] "The name \"{name}\" is duplicated."
@@ -3957,10 +3957,10 @@ export var indonesianStrings = {
         dropdownRowConflict: "Baris \"{key}\" dari dropdown matrix: \"{otherName}\" juga berbagi nilai {sharedKeyText} \"{name}\" - objek sel dan satu nilai tidak dapat keduanya berada di bawah satu kunci; runtime mempertahankan satu dan menghapus yang lain.",
         // [Auto-translated] "The {type} \"{name}\" shares the data key \"{dataKey}\" with {otherType} \"{otherName}\" - it keeps {shapeText} there, while \"{otherName}\" keeps {otherShapeText}; one cannot hold the other's value, so clearIncorrectValues() deletes it."
         valueShapeConflict: "{type} \"{name}\" berbagi kunci data \"{dataKey}\" dengan {otherType} \"{otherName}\" - ia mempertahankan {shapeText} di sana, sementara \"{otherName}\" menyimpan {otherShapeText}; satu tidak dapat menyimpan nilai yang lain, jadi clearIncorrectValues() menghapusnya.",
-        // [Auto-translated] "The data key \"{dataName}\" is also the comment key of \"{base}\" (its data key plus \"{suffix}\") - one write silently overwrites the other."
-        commentKeyCollision: "Kunci data \"{dataName}\" juga merupakan kunci komentar dari \"{base}\" (kunci data ditambah \"{sufiks}\") - satu write secara diam-diam menimpa yang lain.",
-        // [Auto-translated] "The data key \"{dataName}\" is also the totals key of \"{base}\" (its data key plus \"{suffix}\") - one write silently overwrites the other."
-        totalKeyCollision: "Kunci data \"{dataName}\" juga merupakan kunci total dari \"{base}\" (kunci data ditambah \"{suffix }\") - satu write secara diam-diam menimpa yang lain.",
+        // "The data key \"{dataName}\" is also the comment key of \"{base}\" (its data key plus \"{suffix}\") - one write silently overwrites the other."
+        commentKeyCollision: "Kunci data \"{dataName}\" juga merupakan kunci komentar dari \"{base}\" (kunci data ditambah \"{suffix}\") - penulisan yang satu menimpa yang lain tanpa peringatan.",
+        // "The data key \"{dataName}\" is also the totals key of \"{base}\" (its data key plus \"{suffix}\") - one write silently overwrites the other."
+        totalKeyCollision: "Kunci data \"{dataName}\" juga merupakan kunci total dari \"{base}\" (kunci data ditambah \"{suffix}\") - penulisan yang satu menimpa yang lain tanpa peringatan.",
         // [Auto-translated] "The {trigger} trigger sets the variable \"{name}\", which is also the data key of question \"{questionName}\" - the variable answers {{name}} from then on, not the question."
         variableShadowsQuestion: "Pemicu {trigger} mengatur variabel \"{name}\", yang juga merupakan kunci data dari pertanyaan \"{questionName}\" - variabel menjawab {{name}} mulai saat itu, bukan pertanyaannya."
       },
@@ -4033,8 +4033,8 @@ export var indonesianStrings = {
         presetVariablesNotAnObject: "Preset \"{preset}\" tidak membawa objek variabel, jadi tidak mengatur apa-apa.",
         // [Auto-translated] "Preset \"{preset}\" is declared twice - a lookup by that name answers with the first one."
         duplicateName: "Preset \"{preset}\" dideklarasikan dua kali - pencarian dengan nama tersebut menjawab dengan yang pertama.",
-        // [Auto-translated] "Preset \"{preset}\" sets \"{variable}\", which the variable definition does not declare."
-        unknownVariable: "Preset \"{preset}\" mengatur \"{variabel}\", yang tidak dideklarasikan oleh definisi variabel.",
+        // "Preset \"{preset}\" sets \"{variable}\", which the variable definition does not declare."
+        unknownVariable: "Preset \"{preset}\" mengatur \"{variable}\", yang tidak dideklarasikan oleh definisi variabel.",
         // [Auto-translated] "Preset \"{preset}\" sets \"{variable}\" to a value the variable definition rejects: {errors}"
         invalidValue: "Preset \"{preset}\" mengatur \"{variable}\" ke nilai yang ditolak definisi variabel: {errors}"
       },
@@ -4045,8 +4045,8 @@ export var indonesianStrings = {
       "cycle/calculated-value": {
         // [Auto-translated] "The calculated value \"{names}\" references itself in its own expression."
         self: "Nilai terhitung \"{names}\" merujuk pada dirinya sendiri dalam ekspresi tersendiri.",
-        // [Auto-translated] "Calculated values {names} depend on each other."
-        loop: "Nilai yang dihitung {nama} saling bergantung satu sama lain."
+        // "Calculated values {names} depend on each other."
+        loop: "Nilai yang dihitung {names} saling bergantung satu sama lain."
       },
       "cycle/trigger": {
         // [Auto-translated] "The trigger reacts to the value it sets itself (\"{setToName}\")."
@@ -4063,10 +4063,10 @@ export var indonesianStrings = {
         loop: "Nilai-nilai ditulis dalam loop: {chain}. Setiap tulisan menjalankan ulang ekspresi yang membacanya, sehingga nilai akhir bergantung pada urutan menjawab pertanyaan."
       },
       "expression/unknown-choice": {
-        // [Auto-translated] "The condition compares \"{name}\" to {values} - not among its choices. Available: {available}."
-        notAmongChoices: "Kondisi membandingkan \"{name}\" dengan {values} - bukan salah satu pilihannya. Tersedia: {tersedia}.",
-        // [Auto-translated] "The condition compares \"{name}\" to {values} - no choice value contains it. Available: {available}."
-        noChoiceContains: "Kondisi membandingkan \"{name}\" dengan {values} - tidak ada nilai pilihan yang memuatnya. Tersedia: {tersedia}."
+        // "The condition compares \"{name}\" to {values} - not among its choices. Available: {available}."
+        notAmongChoices: "Kondisi membandingkan \"{name}\" dengan {values} - bukan salah satu pilihannya. Tersedia: {available}.",
+        // "The condition compares \"{name}\" to {values} - no choice value contains it. Available: {available}."
+        noChoiceContains: "Kondisi membandingkan \"{name}\" dengan {values} - tidak ada nilai pilihan yang memuatnya. Tersedia: {available}."
       },
       "expression/type-mismatch": {
         // [Auto-translated] "The condition applies \"{operator}\" to \"{name}\": \"{recordName}\" ({questionType}) has no value to compare."
@@ -4089,22 +4089,22 @@ export var indonesianStrings = {
       "expression/contradiction": {
         // [Auto-translated] "The {prop} \"{expression}\" is always false, so \"{name}\" is never shown."
         alwaysFalse: "{prop} \"{expression}\" selalu salah, sehingga \"{name}\" tidak pernah ditampilkan.",
-        // [Auto-translated] "The {prop} \"{expression}\" never holds, because {facts}."
-        alwaysFalseViaConstants: "{prop} \"{ekspresi}\" tidak pernah berlaku, karena {fakta}.",
-        // [Auto-translated] "The {prop} \"{expression}\" never holds - no allowed value satisfies it: {facts}."
-        outOfRange: "{prop} \"{ekspresi}\" tidak pernah berlaku - tidak ada nilai yang diizinkan yang memenuhinya: {facts}.",
-        // [Auto-translated] "The {prop} \"{expression}\" contradicts itself: {facts}."
-        unsatisfiable: "{prop} \"{ekspresi}\" bertentangan dengan dirinya sendiri: {fakta}."
+        // "The {prop} \"{expression}\" never holds, because {facts}."
+        alwaysFalseViaConstants: "{prop} \"{expression}\" tidak pernah berlaku, karena {facts}.",
+        // "The {prop} \"{expression}\" never holds - no allowed value satisfies it: {facts}."
+        outOfRange: "{prop} \"{expression}\" tidak pernah berlaku - tidak ada nilai yang diizinkan yang memenuhinya: {facts}.",
+        // "The {prop} \"{expression}\" contradicts itself: {facts}."
+        unsatisfiable: "{prop} \"{expression}\" bertentangan dengan dirinya sendiri: {facts}."
       },
       "expression/meaningless-condition": {
-        // [Auto-translated] "The {prop} \"{expression}\" is always true, so it decides nothing."
-        alwaysTrue: "{prop} \"{ekspresi}\" selalu benar, jadi tidak ada yang diputuskan.",
-        // [Auto-translated] "The {prop} \"{expression}\" is arithmetic, not a comparison, so it never gives a yes or no."
-        notABoolean: "{prop} \"{ekspresi}\" adalah aritmatika, bukan perbandingan, jadi tidak pernah memberikan jawaban ya atau tidak.",
+        // "The {prop} \"{expression}\" is always true, so it decides nothing."
+        alwaysTrue: "{prop} \"{expression}\" selalu benar, jadi tidak ada yang diputuskan.",
+        // "The {prop} \"{expression}\" is arithmetic, not a comparison, so it never gives a yes or no."
+        notABoolean: "{prop} \"{expression}\" adalah aritmatika, bukan perbandingan, jadi tidak pernah memberikan jawaban ya atau tidak.",
         // [Auto-translated] "Part of the {prop} \"{expression}\" has a result that is known upfront."
         meaninglessFragment: "Sebagian dari {prop} \"{expression}\" memiliki hasil yang diketahui secara langsung.",
-        // [Auto-translated] "The {prop} \"{expression}\" always holds, because {facts} - it decides nothing."
-        alwaysTrueViaConstants: "{prop} \"{ekspresi}\" selalu berlaku, karena {facts} - tidak menentukan apa pun."
+        // "The {prop} \"{expression}\" always holds, because {facts} - it decides nothing."
+        alwaysTrueViaConstants: "{prop} \"{expression}\" selalu berlaku, karena {facts} - tidak menentukan apa pun."
       },
       "expression/no-reference": {
         // [Auto-translated] "The {prop} \"{expression}\" does not read any question or variable."
@@ -4185,8 +4185,8 @@ export var indonesianStrings = {
         minAboveMax: "{minProp} dari \"{name}\" adalah {min}, di atas {maxProp}-nya dari {max} - waktu run secara diam-diam mengatur salah satunya.",
         // [Auto-translated] "The {countProp} of \"{name}\" is {count}, {direction} its {boundProp} of {bound} - the run time clamps it."
         countOutOfBounds: "{countProp} dari \"{name}\" adalah {count}, {direction} {boundProp} dari {bound} - waktu run yang menjepitnya.",
-        // [Auto-translated] "The {stepProp} of \"{name}\" is {step}, but the range it steps through ({minProp}..{maxProp}) spans only {range} - the run time clamps it."
-        stepAboveRange: "{stepProp} dari \"{name}\" adalah {step}, tetapi rentang yang dilaluinya ({minProp}.. {maxProp}) hanya mencakup {rentang} - waktu eksekusi yang menjepitnya.",
+        // "The {stepProp} of \"{name}\" is {step}, but the range it steps through ({minProp}..{maxProp}) spans only {range} - the run time clamps it."
+        stepAboveRange: "{stepProp} dari \"{name}\" adalah {step}, tetapi rentang yang dilaluinya ({minProp}..{maxProp}) hanya mencakup {range} - nilainya dibatasi saat dijalankan.",
         // [Auto-translated] "The minSelectedChoices of \"{name}\" is {min}, above the {selectable} choices that can be selected together - the question can never be answered."
         minAboveChoicesCount: "MinSelectedChoices dari \"{name}\" adalah {min}, di atas pilihan {selectable} yang dapat dipilih bersama - pertanyaan ini tidak akan pernah bisa dijawab."
       },
