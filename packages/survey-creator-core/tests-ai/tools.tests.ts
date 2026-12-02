@@ -188,6 +188,7 @@ describe("AI tool layer: validation and tools (PROTOCOL sec. 4)", () => {
     expect(r.data.properties.filter((p: any) => p.name === "detailElements" && !!p.itemClass)).toEqual([]);
     r = await get("matrixdropdowncolumn");
     expect(prop(r, "totalType").choices).toEqual(expect.arrayContaining(["sum", "avg"]));
+    expect(r.data.dynamicProperties).toContain("question type in its cellType");
     r = await get("patternmask");
     expect(r.data.properties.map((p: any) => p.name)).toEqual(expect.arrayContaining(["pattern", "saveMaskedValue"]));
     r = await get("question");
