@@ -1,6 +1,6 @@
 {
   "name": "move_element",
-  "description": "Moves an element to another position: into parent (page, panel or dynamic panel) at index (default: the end).",
+  "description": "Moves an element to another position: next to another element with after or before (in that element's page or panel), or into parent (page, panel or dynamic panel) at index (default: the end). Give exactly one of parent, after, before.",
   "side": "client",
   "kind": "write",
   "modes": [
@@ -14,8 +14,7 @@
     "type": "object",
     "additionalProperties": false,
     "required": [
-      "address",
-      "parent"
+      "address"
     ],
     "properties": {
       "address": {
@@ -248,6 +247,60 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 1000
+      },
+      "after": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name"
+        ],
+        "description": "Place the element after this question, panel or page, in its page or panel (no parent or index then): {kind:\"element\",name}, {kind:\"templateElement\",container,name} or {kind:\"page\",name}.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "element",
+              "templateElement",
+              "page"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "before": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name"
+        ],
+        "description": "Place the element before this question, panel or page, in its page or panel (no parent or index then): {kind:\"element\",name}, {kind:\"templateElement\",container,name} or {kind:\"page\",name}.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "element",
+              "templateElement",
+              "page"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
       }
     }
   },

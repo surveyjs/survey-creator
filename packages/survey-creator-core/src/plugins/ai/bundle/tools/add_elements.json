@@ -1,6 +1,6 @@
 {
   "name": "add_elements",
-  "description": "Adds new elements (SurveyJS JSON objects with type and name) to a page, panel or dynamic panel template, at index (default: the end). With parent {kind:\"survey\"} the elements are pages: {type:\"page\",name,title,elements}. The result lists the added names (a taken name gets a new one) or the problems to fix.",
+  "description": "Adds new elements (SurveyJS JSON objects with type and name) next to another element with after or before (in that element's page or panel), or to a page, panel or dynamic panel template with parent at index (default: the end). Give exactly one of parent, after, before. With parent {kind:\"survey\"} the elements are pages: {type:\"page\",name,title,elements}. The result lists the added names (a taken name gets a new one) or the problems to fix.",
   "side": "client",
   "kind": "write",
   "modes": [
@@ -14,7 +14,6 @@
     "type": "object",
     "additionalProperties": false,
     "required": [
-      "parent",
       "elements"
     ],
     "properties": {
@@ -135,6 +134,60 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 1000
+      },
+      "after": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name"
+        ],
+        "description": "Place the element after this question, panel or page, in its page or panel (no parent or index then): {kind:\"element\",name}, {kind:\"templateElement\",container,name} or {kind:\"page\",name}.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "element",
+              "templateElement",
+              "page"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "before": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name"
+        ],
+        "description": "Place the element before this question, panel or page, in its page or panel (no parent or index then): {kind:\"element\",name}, {kind:\"templateElement\",container,name} or {kind:\"page\",name}.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "element",
+              "templateElement",
+              "page"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
       },
       "elements": {
         "type": "array",
