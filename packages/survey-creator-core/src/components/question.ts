@@ -1083,12 +1083,18 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     if (!ownTarget) return !!this.creator?.isElementSelected(target);
     return isSelected !== undefined ? isSelected : !!this.creator?.isElementSelected(this.surveyElement);
   }
+  // A dynamic panel template follows its question. Every other footer follows its own element,
+  // and only an interactive element can show that footer by being selected itself.
+  protected allowsWysiwygFooter(ownTarget: boolean): boolean {
+    if (!ownTarget) return true;
+    return !!this.surveyElement?.isInteractiveDesignElement;
+  }
   protected syncWysiwygFooter(isSelected?: boolean): void {
     if (this.isDisposed) return;
     const target = this.getWysiwygFooterSelectionTarget();
     const ownTarget = !target || target === this.surveyElement;
     const selected = this.isWysiwygFooterSelected(isSelected);
-    const show = selected && this.wysiwygMode && (ownTarget ? !!this.surveyElement?.isInteractiveDesignElement : true);
+    const show = selected && this.wysiwygMode && this.allowsWysiwygFooter(ownTarget);
     this.getWysiwygFooterAnimation().sync(show);
   }
   protected updateActionsContainer(surveyElement: SurveyElement): void {

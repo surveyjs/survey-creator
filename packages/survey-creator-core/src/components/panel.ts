@@ -15,8 +15,16 @@ export class PanelAdornerViewModel extends QuestionAdornerViewModel {
     super.detachElement(surveyElement);
   }
   // Add Question stays visible while this panel is selected, and while a question that belongs directly to it is selected.
+  // A choice panel is not selectable, so that question is what opens its footer.
   protected isWysiwygFooterSelected(isSelected?: boolean): boolean {
     if (super.isWysiwygFooterSelected(isSelected)) return true;
+    return this.isDirectQuestionSelected();
+  }
+  protected allowsWysiwygFooter(ownTarget: boolean): boolean {
+    if (super.allowsWysiwygFooter(ownTarget)) return true;
+    return this.isDirectQuestionSelected();
+  }
+  private isDirectQuestionSelected(): boolean {
     const selected = this.creator?.selectedElement;
     if (!selected || !(<any>selected).isQuestion) return false;
     return (<any>selected).parent === this.surveyElement;
