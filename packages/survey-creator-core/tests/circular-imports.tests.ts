@@ -35,7 +35,7 @@ const PACKAGES: Array<IPackageSources> = [
   { name: "survey-creator-angular", dirs: ["src"], decoratorMetadata: true },
 ];
 const SOURCE_FILE_REGEX = /\.(ts|tsx|vue)$/;
-const VUE_SCRIPT_REGEX = /<script\b[^>]*>([\s\S]*?)<\/script>/g;
+const VUE_SCRIPT_REGEX = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
 const RESOLVE_SUFFIXES = ["", ".ts", ".tsx", ".vue", "/index.ts", "/index.tsx"];
 
 function collectFiles(dir: string, res: Array<string>): Array<string> {
