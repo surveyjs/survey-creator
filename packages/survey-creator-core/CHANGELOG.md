@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.5.50](https://github.com/surveyjs/survey-creator/compare/v2.5.49...v2.5.50) (2026-12-02)
+
 ### 2.5.49 (2026-11-17)
 
 
