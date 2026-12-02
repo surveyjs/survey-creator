@@ -1,4 +1,4 @@
-import { QuestionAdornerViewModel } from "survey-creator-core";
+import { createQuestionAdorner, QuestionAdornerViewModel } from "survey-creator-core";
 import * as React from "react";
 import { ReactDragEvent, ReactMouseEvent } from "../events";
 import { Base, PanelModel, Question, SurveyElementCore } from "survey-core";
@@ -45,7 +45,7 @@ export class QuestionAdornerComponent<T extends QuestionAdornerViewModel = Quest
     }
   }
   protected createQuestionViewModel(props: any): T {
-    return new QuestionAdornerViewModel(
+    return createQuestionAdorner(
       props.componentData,
       props.question,
       null

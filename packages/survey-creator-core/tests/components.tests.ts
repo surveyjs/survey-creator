@@ -14,6 +14,7 @@ import { imageMimeTypes } from "../src/utils/utils";
 import { calculateDragOverLocation } from "../src/dragdrop-survey-elements";
 import { DropIndicatorPosition } from "../src/drag-drop-enums";
 import { QuestionAdornerViewModel } from "../src/components/question";
+import { createQuestionAdorner } from "../src/components/question-adorner-factory";
 import { ExpandCollapseManager } from "../src/expand-collapse-manager";
 
 beforeEach(() => { });
@@ -617,7 +618,7 @@ test("placeholder choices are hidden while the question choices cannot be modifi
     elements: [{ type: "checkbox", name: "q1", choices: [1, 2, 3], showOtherItem: true }]
   };
   const question = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
-  const questionAdorner = new QuestionAdornerViewModel(creator, question, undefined as any);
+  const questionAdorner = createQuestionAdorner(creator, question, undefined as any);
   const placeholders = [question.newItem, question.noneItem, question.selectAllItem];
   const allVisible = question.visibleChoices.length;
   placeholders.forEach((item) => expect(question.visibleChoices).toContain(item));
@@ -647,7 +648,7 @@ test("placeholder choices follow the creator's permissions revision", () => {
     elements: [{ type: "checkbox", name: "q1", choices: [1, 2, 3] }]
   };
   const question = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
-  const questionAdorner = new QuestionAdornerViewModel(creator, question, undefined as any);
+  const questionAdorner = createQuestionAdorner(creator, question, undefined as any);
   const placeholders = [question.newItem, question.noneItem, question.selectAllItem];
   const recalculation = vi.spyOn(<any>question, "onVisibleChoicesChanged");
 
@@ -674,7 +675,7 @@ test("placeholder choices follow the creator's permissions revision", () => {
 test("a question adorner of a replaced survey stops following the permissions", () => {
   const creator = new CreatorTester();
   creator.JSON = { elements: [{ type: "checkbox", name: "q1", choices: [1, 2] }] };
-  const adorner = new QuestionAdornerViewModel(creator, creator.survey.getAllQuestions()[0], undefined as any);
+  const adorner = createQuestionAdorner(creator, creator.survey.getAllQuestions()[0], undefined as any);
   // The old survey is disposed before the UI detaches its adorners.
   creator.JSON = { elements: [{ type: "text", name: "q2" }] };
   adorner.dispose();
@@ -690,8 +691,8 @@ test("a question adorner displaced by a newer one stops following the permission
   creator.JSON = { elements: [{ type: "checkbox", name: "q1", choices: [1, 2] }] };
   const question = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
   // A re-render creates the new adorner before the old one is unmounted.
-  const first = new QuestionAdornerViewModel(creator, question, undefined as any);
-  const second = new QuestionAdornerViewModel(creator, question, undefined as any);
+  const first = createQuestionAdorner(creator, question, undefined as any);
+  const second = createQuestionAdorner(creator, question, undefined as any);
   first.dispose();
   readOnly = true;
   expect(() => creator.notifyPermissionsChanged()).not.toThrow();
@@ -716,7 +717,7 @@ test("item value and question adorners stop listening to onPermissionsChanged wh
   const question = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
   const listeners = creator.onPermissionsChanged.length;
   const row = new ItemValueWrapperViewModel(creator, question, question.choices[0]);
-  const adorner = new QuestionAdornerViewModel(creator, question, undefined as any);
+  const adorner = createQuestionAdorner(creator, question, undefined as any);
   expect(creator.onPermissionsChanged.length).toBe(listeners + 2);
   row.dispose();
   expect(creator.onPermissionsChanged.length).toBe(listeners + 1);
@@ -744,7 +745,7 @@ test("placeholder choices follow a recalculation the question makes on its own",
     elements: [{ type: "checkbox", name: "q1", choices: [1, 2, 3] }]
   };
   const question = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
-  const questionAdorner = new QuestionAdornerViewModel(creator, question, undefined as any);
+  const questionAdorner = createQuestionAdorner(creator, question, undefined as any);
 
   // The question recalculates its visible choices (here: on a choices
   // change) with the answer of the moment, before the host notifies.

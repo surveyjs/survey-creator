@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, ElementRef, Input, SimpleChanges, ViewChild, ViewContainerRef, ViewEncapsulation } from "@angular/core";
 import { AngularComponentFactory, BaseAngular, EmbeddedViewContentComponent, SurveyBaseProviders } from "survey-angular-ui";
 import { PageModel, PanelModel, Question, SurveyModel } from "survey-core";
-import { SurveyCreatorModel, QuestionAdornerViewModel } from "survey-creator-core";
+import { SurveyCreatorModel, QuestionAdornerViewModel, createQuestionAdorner } from "survey-creator-core";
 import { CreatorModelComponent, compareComponentData } from "./creator-model.component";
 
 @Component({
@@ -23,7 +23,7 @@ export class QuestionDesignerComponent<T extends QuestionAdornerViewModel = Ques
   }
   protected createModel(): void {
     if (this.componentData) {
-      this.adorner = new QuestionAdornerViewModel(this.creator, this.model, <any>null) as T;
+      this.adorner = createQuestionAdorner(this.creator, this.model, <any>null) as T;
     }
   }
   protected override shouldUpdateModel(changes: SimpleChanges) {

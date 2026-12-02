@@ -1,4 +1,5 @@
 import {
+  createQuestionAdorner,
   QuestionAdornerViewModel
 } from "survey-creator-core";
 import * as React from "react";
@@ -10,7 +11,7 @@ import { attachKey2click, ReactElementFactory, SvgIcon } from "survey-react-ui";
 
 export class QuestionWidgetAdornerComponent extends QuestionAdornerComponent {
   protected createQuestionViewModel(props: any): QuestionAdornerViewModel {
-    return new QuestionAdornerViewModel(
+    return createQuestionAdorner(
       props.componentData,
       props.question as any,
       null

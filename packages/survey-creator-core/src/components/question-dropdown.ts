@@ -1,12 +1,12 @@
 
 import { QuestionDropdownModel, SurveyElement, SurveyTemplateRendererTemplateData, property, ItemValue, Action } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
-import { QuestionAdornerViewModel } from "./question";
+import { QuestionSelectAdornerViewModel } from "./question-select";
 import { DropdownChoicesViewModel, IDropdownChoicesHost } from "./dropdown-choices";
 
 import "./question-dropdown.scss";
 
-export class QuestionDropdownAdornerViewModel extends QuestionAdornerViewModel implements IDropdownChoicesHost {
+export class QuestionDropdownAdornerViewModel extends QuestionSelectAdornerViewModel implements IDropdownChoicesHost {
   @property({ defaultValue: true }) private isCollapsedValue: boolean;
   @property({ defaultValue: -1 }) private visibleCount: number;
   private choicesModel: DropdownChoicesViewModel;

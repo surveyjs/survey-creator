@@ -1,5 +1,6 @@
 import { QuestionAdornerViewModel } from "../src/components/question";
 import { PanelAdornerViewModel } from "../src/components/panel";
+import { createQuestionAdorner } from "../src/components/question-adorner-factory";
 import { Action, ComponentCollection, PopupDropdownViewModel, QuestionMatrixDropdownModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
 import { CreatorTester } from "./creator-tester";
 import { PageAdorner } from "../src/components/page";
@@ -2327,7 +2328,7 @@ test("WYSIWYG rating add and remove live in the question footer", (): any => {
   creator.getPlugin("designer").wysiwygMode = true;
   creator.JSON = { elements: [{ type: "rating", name: "q1", rateMax: 5 }, { type: "text", name: "q2" }] };
   const q1 = creator.survey.getQuestionByName("q1");
-  const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
+  const adorner = createQuestionAdorner(creator, q1, <any>undefined);
   expect(adorner.hasRatingFooterActions).toBe(true);
   expect(adorner.wysiwygFooterVisible).toBe(false);
   const actions = adorner.ratingFooterActionContainer;
@@ -2344,7 +2345,7 @@ test("WYSIWYG rating add and remove live in the question footer", (): any => {
 
   creator.selectElement(creator.survey.getQuestionByName("q2"));
   expect(adorner.wysiwygFooterVisible).toBe(false);
-  const textAdorner = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q2"), <any>undefined);
+  const textAdorner = createQuestionAdorner(creator, creator.survey.getQuestionByName("q2"), <any>undefined);
   expect(textAdorner.hasRatingFooterActions).toBe(false);
   expect(textAdorner.ratingFooterActionContainer).toBeFalsy();
 });
@@ -2369,7 +2370,7 @@ test("WYSIWYG Add item is a separate toolbar action", (): any => {
   const creator = new CreatorTester();
   creator.JSON = { elements: [{ type: "radiogroup", name: "q1", choices: ["a", "b"] }, { type: "text", name: "q2" }] };
   const question = creator.survey.getQuestionByName("q1");
-  const adorner = new QuestionAdornerViewModel(creator, question, <any>undefined);
+  const adorner = createQuestionAdorner(creator, question, <any>undefined);
   expect(adorner.actionContainer.getActionById("addOptionItem")).toBeFalsy();
   expect(adorner.addItemActionContainer.visibleActions.length).toBe(0);
 
@@ -2389,7 +2390,7 @@ test("WYSIWYG Add item is a separate toolbar action", (): any => {
   expect(question.choices.length).toBe(3);
   expect(addItem.title).toBe("Add item");
 
-  const textAdorner = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q2"), <any>undefined);
+  const textAdorner = createQuestionAdorner(creator, creator.survey.getQuestionByName("q2"), <any>undefined);
   expect(textAdorner.addItemActionContainer.visibleActions.length).toBe(0);
   expect(textAdorner.actionContainer.getActionById("addOptionItem")).toBeFalsy();
 });
@@ -2398,7 +2399,7 @@ test("WYSIWYG ranking Add item follows the choice footer", (): any => {
   creator.getPlugin("designer").wysiwygMode = true;
   creator.JSON = { elements: [{ type: "ranking", name: "q1", choices: ["a", "b"] }] };
   const question = creator.survey.getQuestionByName("q1");
-  const adorner = new QuestionAdornerViewModel(creator, question, <any>undefined);
+  const adorner = createQuestionAdorner(creator, question, <any>undefined);
   const addItem = adorner.addItemActionContainer.getActionById("addOptionItem");
   expect(addItem).toBeTruthy();
   expect(addItem.visible).toBe(true);
@@ -2417,13 +2418,13 @@ test("WYSIWYG Add item stays out of the dropdown footer", (): any => {
   creator.getPlugin("designer").wysiwygMode = true;
   creator.JSON = { elements: [{ type: "dropdown", name: "q1", choices: ["a"] }, { type: "tagbox", name: "q2", choices: ["a"] }] };
   const question = creator.survey.getQuestionByName("q1");
-  const adorner = new QuestionAdornerViewModel(creator, question, <any>undefined);
+  const adorner = createQuestionAdorner(creator, question, <any>undefined);
   expect(adorner.addItemActionContainer.visibleActions.length).toBe(0);
   expect(question.visibleChoices).toContain(question.newItem);
   expect(question.visibleChoices).toContain(question.noneItem);
   expect(question.visibleChoices).toContain(question.otherItem);
   const tagbox = creator.survey.getQuestionByName("q2");
-  const tagboxAdorner = new QuestionAdornerViewModel(creator, tagbox, <any>undefined);
+  const tagboxAdorner = createQuestionAdorner(creator, tagbox, <any>undefined);
   expect(tagboxAdorner.addItemActionContainer.visibleActions.length).toBe(0);
   expect(tagbox.visibleChoices).toContain(tagbox.newItem);
   expect(tagbox.visibleChoices).toContain(tagbox.noneItem);

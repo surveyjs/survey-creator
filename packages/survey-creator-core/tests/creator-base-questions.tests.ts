@@ -28,6 +28,7 @@ import {
 } from "survey-core";
 import { PageAdorner } from "../src/components/page";
 import { QuestionAdornerViewModel } from "../src/components/question";
+import { createQuestionAdorner } from "../src/components/question-adorner-factory";
 import { QuestionImageAdornerViewModel } from "../src/components/question-image";
 import { QuestionDropdownAdornerViewModel } from "../src/components/question-dropdown";
 import { SurveyElementAdornerBase } from "../src/components/survey-element-adorner-base";
@@ -504,7 +505,7 @@ test("QuestionAdornerViewModel for selectbase and creator.maxChoices", (): any =
   };
   const q1 = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
   creator.maxChoices = 3;
-  const q1Model = new QuestionAdornerViewModel(creator, q1, undefined);
+  const q1Model = createQuestionAdorner(creator, q1, undefined);
   expect(q1.visibleChoices).toHaveLength(2 + 4);
   q1.choices.push(new ItemValue("item3"));
   expect(q1.visibleChoices[4] === q1.newItem).toBeFalsy();
@@ -518,7 +519,7 @@ test("QuestionAdornerViewModel for selectbase and creator.readOnly", (): any => 
     elements: [{ type: "checkbox", name: "q1", choices: ["item1", "item2"] }]
   };
   const q1 = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
-  const q1Model = new QuestionAdornerViewModel(creator, q1, undefined);
+  const q1Model = createQuestionAdorner(creator, q1, undefined);
   expect(q1.visibleChoices).toHaveLength(2);
 });
 test("QuestionAdornerViewModel for selectbase and creator.onItemValueAdded", (): any => {

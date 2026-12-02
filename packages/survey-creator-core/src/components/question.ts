@@ -7,13 +7,11 @@ import {
   Action,
   ActionContainer,
   Question,
-  ItemValue,
   Serializer,
   JsonObject,
   IAction,
   ComputedUpdater,
   DragOrClickHelper,
-  QuestionSelectBase,
   createDropdownActionModel,
   toCssClasses,
   QuestionPanelDynamicModel,
@@ -40,13 +38,11 @@ import { SurveyElementAdornerBase } from "./survey-element-adorner-base";
 import "./question.scss";
 import { settings } from "../creator-settings";
 import { StringItemsNavigatorBase } from "./string-editor";
-import { getNextItemText } from "../utils/creator-utils";
 import { DragDropSurveyElements } from "../dragdrop-survey-elements";
 import { DropIndicatorPosition } from "../drag-drop-enums";
 import { QuestionToolbox, QuestionToolboxItem } from "../toolbox";
 import { SurveyHelper } from "../survey-helper";
 import type { TabDesignerPlugin } from "./tabs/designer-plugin";
-import { QuestionRatingAdornerViewModel } from "./question-rating";
 import { DomDocumentHelper } from "survey-core";
 
 export interface QuestionBannerParams {
@@ -345,49 +341,14 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     res.text = res.messageText;
     return res;
   }
-  // Whether the choices could change when the placeholder items were last
-  // evaluated - by the question itself (it recalculates them when its choices
-  // or its container change) or on a permissions change the creator reports.
-  private optionItemsModifiable: boolean;
   private wysiwygModeListener: (value: boolean) => void;
   private wysiwygSubscribed: boolean;
   // The dynamic panel template is not selectable. Its footer follows the dynamic panel.
   // No initializer: attachElement runs in the base constructor, before field initializers.
   private wysiwygFooterSelectionTarget: SurveyElement;
-  // No initializer: attachElement runs in the base constructor, before the
-  // fields of this class are initialized. Created on the first subscription,
-  // kept so that remove() gets the same function.
-  private permissionsChangedHandler: () => void;
-  private canModifyChoices(): boolean {
-    return !this.creator.readOnly && this.creator.isCanModifyProperty(this.surveyElement, "choices");
-  }
-  private setCanShowOptionItemCallback(): void {
-    const question = <QuestionSelectBase>this.surveyElement;
-    question.setCanShowOptionItemCallback((item: ItemValue): boolean => {
-      // Placeholder items exist to add them: none while choices cannot change,
-      // and none in WYSIWYG mode (enabled items still render through hasItem).
-      // A dropdown draws None, Other and New in its popup, so they stay in its visible choices.
-      this.optionItemsModifiable = this.canModifyChoices();
-      const inDropdownPopup = this.isWysiwygChoicePopup();
-      if (((this.wysiwygMode && this.isWysiwygOptionQuestion() && !inDropdownPopup) || !this.optionItemsModifiable)) return false;
-      if (item !== question.newItem) return true;
-      return this.creator.maxChoices < 1 || question.choices.length < this.creator.maxChoices;
-    });
-  }
-  private updateOptionItems(): void {
-    // A newer adorner of the same element owns its callback.
-    const question: any = this.surveyElement;
-    if (!question || question.isDisposed || SurveyElementAdornerBase.GetAdorner(question) !== this) return;
-    const canModify = this.canModifyChoices();
-    if (canModify === this.optionItemsModifiable) return;
-    this.optionItemsModifiable = canModify;
-    // Setting the callback recalculates the visible choices.
-    this.setCanShowOptionItemCallback();
-  }
   public detachFromUI(): void {
     // detachElement is skipped for an element that is disposed or adorned by
     // a newer adorner by now.
-    this.creator.onPermissionsChanged.remove(this.permissionsChangedHandler);
     this.unsubscribeWysiwygMode();
     super.detachFromUI();
   }
@@ -402,10 +363,6 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
       surveyElement.unRegisterFunctionOnPropertyValueChanged("isRequired", "isRequiredAdorner");
       surveyElement.unRegisterFunctionOnPropertyValueChanged("expression", "expressionBannerAdorner");
       surveyElement.unRegisterFunctionOnPropertiesValueChanged(["inputType", "rateType"], "inputTypeAdorner");
-      if (!!surveyElement["setCanShowOptionItemCallback"]) {
-        (<any>surveyElement).setCanShowOptionItemCallback(undefined);
-        this.creator.onPermissionsChanged.remove(this.permissionsChangedHandler);
-      }
       this.unsubscribeWysiwygMode();
       if (!!surveyElement["setDesignItemClickCallback"]) {
         (<any>surveyElement).setDesignItemClickCallback(undefined);
@@ -423,17 +380,6 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     this.subscribeWysiwygMode();
     super.attachElement(surveyElement);
     if (surveyElement) {
-      if (
-        surveyElement.isQuestion &&
-        !!surveyElement["setCanShowOptionItemCallback"]
-      ) {
-        this.optionItemsModifiable = this.canModifyChoices();
-        this.setCanShowOptionItemCallback();
-        if (!this.permissionsChangedHandler) {
-          this.permissionsChangedHandler = () => this.updateOptionItems();
-        }
-        this.creator.onPermissionsChanged.add(this.permissionsChangedHandler);
-      }
       // The Filter Control: its buttons clicked in the designer select it, a preset's chip opens the preset
       if (!!surveyElement["setDesignItemClickCallback"]) {
         (<any>surveyElement).setDesignItemClickCallback((item?: Base): void => { this.onFilterDesignClick(item); });
@@ -905,7 +851,7 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     const selectedItems = actions.filter(item => item.id === id);
     return selectedItems.length > 0 ? selectedItems[0] : undefined;
   }
-  private createDropdownModel(options: { actionData: IAction, items: Array<IAction>, updateListModel: (listModel: ListModel) => void }): Action {
+  protected createDropdownModel(options: { actionData: IAction, items: Array<IAction>, updateListModel: (listModel: ListModel) => void }): Action {
     const newAction = createDropdownActionModel({
       id: options.actionData.id,
       iconName: options.actionData.iconName,
@@ -1010,9 +956,6 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     this.onWysiwygModeChanged();
   }
   protected onWysiwygModeChanged(): void {
-    if (!!this.surveyElement && !!(<any>this.surveyElement)["setCanShowOptionItemCallback"]) {
-      this.setCanShowOptionItemCallback();
-    }
     if (this.surveyElement && this.isActionContainerCreated) {
       this.updateActionsContainer(this.surveyElement);
       this.updateActionsProperties();
@@ -1119,115 +1062,15 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     super.dispose();
   }
   protected syncWysiwygSurface(): void { }
-  private isWysiwygOptionQuestion(): boolean {
-    const element = this.surveyElement;
-    if (!element) return false;
-    // Image picker inherits the choice base and keeps its own item layout.
-    // Ranking inherits checkbox and uses the same item footer, with number circles.
-    if (element.isDescendantOf("imagepicker")) return false;
-    return element.isDescendantOf("radiogroup") || element.isDescendantOf("checkbox") || element.isDescendantOf("dropdown");
-  }
-  // A dropdown or tagbox draws None, Other and New in its popup. The question footer is not that list.
-  private isWysiwygChoicePopup(): boolean {
-    const element = this.surveyElement;
-    return !!element && (element.isDescendantOf("dropdown") || element.isDescendantOf("tagbox"));
-  }
-  private showsAddItemToolbar(): boolean {
-    return this.isWysiwygOptionQuestion() && !this.isWysiwygChoicePopup();
-  }
-  private isRatingQuestion(): boolean {
-    return !!this.surveyElement && this.surveyElement.isDescendantOf("rating");
-  }
-  // Rating +/- stay on the scale outside WYSIWYG. In WYSIWYG they are the question footer.
-  private ratingFooterAdornerValue: QuestionRatingAdornerViewModel;
-  public get ratingFooterActionContainer(): ActionContainer {
-    if (!this.isRatingQuestion()) return undefined;
-    if (!this.ratingFooterAdornerValue || this.ratingFooterAdornerValue.isDisposed) {
-      this.ratingFooterAdornerValue = new QuestionRatingAdornerViewModel(this.creator, this.surveyElement, null);
-      this.ratingFooterAdornerValue.rateActionsContainer.containerCss = "svc-question__rating-actions";
-    }
-    return this.ratingFooterAdornerValue.rateActionsContainer;
-  }
-  public get hasRatingFooterActions(): boolean {
-    if (!this.isRatingQuestion()) return false;
-    return !!this.ratingFooterActionContainer?.hasVisibleActions;
-  }
-  private disposeRatingFooterAdorner(): void {
-    const adorner = this.ratingFooterAdornerValue;
-    this.ratingFooterAdornerValue = undefined;
-    if (adorner && !adorner.isDisposed) adorner.dispose();
-  }
-  private isPlainCheckbox(): boolean {
-    const element = this.surveyElement;
-    return !!element && element.isDescendantOf("checkbox") && !element.isDescendantOf("tagbox");
-  }
-  private canEnableOptionProperty(question: QuestionSelectBase, propName: string): boolean {
-    if ((<any>question)[propName] === true) return false;
-    const prop = Serializer.findProperty(question.getType(), propName);
-    if (!prop) return false;
-    if (!SurveyHelper.isPropertyVisible(question, prop, this.creator)) return false;
-    return this.creator.isCanModifyProperty(question, propName);
-  }
-  private canAddChoice(question: QuestionSelectBase): boolean {
-    if (!question || !question.choices) return false;
-    const prop = Serializer.findProperty(question.getType(), "choices");
-    if (!prop) return false;
-    if (!SurveyHelper.isPropertyVisible(question, prop, this.creator)) return false;
-    if (!this.creator.isCanModifyProperty(question, "choices")) return false;
-    return this.creator.maxChoices < 1 || question.choices.length < this.creator.maxChoices;
-  }
-  private getNextChoiceTitle(question: QuestionSelectBase): string {
-    const nextText = getNextItemText(question.choices);
-    if (nextText) return nextText;
-    return "" + this.creator.getNextItemValue(question);
-  }
-  private getAddOptionEntries(): Array<{ id: string, title: string, apply: () => void }> {
-    if (!this.isWysiwygOptionQuestion()) return [];
-    const question = <QuestionSelectBase>this.surveyElement;
-    const entries: Array<{ id: string, title: string, apply: () => void }> = [];
-    if (this.canAddChoice(question)) {
-      entries.push({
-        id: "choice",
-        title: this.getNextChoiceTitle(question),
-        apply: () => { this.creator.createNewItemValue(question); }
-      });
-    }
-    const specials: Array<{ id: string, prop: string, title: string, checkboxOnly?: boolean }> = [
-      { id: "selectAll", prop: "showSelectAllItem", title: "ed.addOptionSelectAll", checkboxOnly: true },
-      { id: "none", prop: "showNoneItem", title: "ed.addOptionNone" },
-      { id: "other", prop: "showOtherItem", title: "ed.addOptionOther" },
-      { id: "refuse", prop: "showRefuseItem", title: "ed.addOptionRefuse" },
-      { id: "dontKnow", prop: "showDontKnowItem", title: "ed.addOptionDontKnow" },
-    ];
-    specials.forEach(item => {
-      if (item.checkboxOnly && !this.isPlainCheckbox()) return;
-      if (!this.canEnableOptionProperty(question, item.prop)) return;
-      entries.push({
-        id: item.id,
-        title: getLocString(item.title),
-        apply: () => { (<any>question)[item.prop] = true; }
-      });
-    });
-    return entries;
-  }
-  private getAddOptionItemActions(): Array<IAction> {
-    return this.getAddOptionEntries().map(entry => new Action({
-      id: entry.id,
-      title: entry.title,
-      action: () => entry.apply()
-    }));
-  }
-  private hasAddOptionItems(): boolean {
-    return this.getAddOptionEntries().length > 0;
-  }
-  private addItemActionContainerValue: ActionContainer;
+  // Empty on the base; select/rating subclasses fill the footer. Renderers always read these APIs.
+  protected addItemActionContainerValue: ActionContainer;
   public get addItemActionContainer(): ActionContainer {
     if (!this.addItemActionContainerValue) {
       this.addItemActionContainerValue = this.createAddItemActionContainer();
     }
     return this.addItemActionContainerValue;
   }
-  private createAddItemActionContainer(): ActionContainer {
+  protected createAddItemActionContainer(): ActionContainer {
     const container = new ActionContainer();
     container.sizeMode = "small";
     // "small" uses the same type size as choice labels. "x-small" is a step smaller.
@@ -1240,49 +1083,14 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     this.updateAddItemActionContainer(container);
     return container;
   }
-  private updateAddItemActionContainer(container: ActionContainer = this.addItemActionContainerValue): void {
-    if (!container || container.isDisposed) return;
-    const current = container.getActionById("addOptionItem");
-    if (this.wysiwygMode && this.showsAddItemToolbar()) {
-      if (!current) {
-        container.setItems([this.createAddOptionItemAction()]);
-      } else {
-        current.title = this.creator.getLocString("pe.addNew");
-      }
-      return;
-    }
-    if (container.actions.length === 0) return;
-    const actions = container.actions.slice();
-    container.setItems([]);
-    actions.forEach(action => action.dispose());
+  protected updateAddItemActionContainer(container: ActionContainer = this.addItemActionContainerValue): void { }
+  public get ratingFooterActionContainer(): ActionContainer {
+    return undefined;
   }
-  private createAddOptionItemAction(): Action {
-    const action = this.createDropdownModel({
-      actionData: {
-        id: "addOptionItem",
-        title: this.creator.getLocString("pe.addNew"),
-        //iconName: "icon-add_16x16",
-        //iconSize: 16,
-        visibleIndex: 0,
-        enabled: true,
-        showTitle: true
-      },
-      items: [],
-      updateListModel: (listModel: ListModel) => {
-        listModel.setItems(this.getAddOptionItemActions());
-      }
-    });
-    // A titled dropdown action is renamed to the chosen entry. This button always stays "Add item".
-    const listModel = <ListModel>action.popupModel.contentComponentData.model;
-    const onSelectionChanged = listModel.onSelectionChanged;
-    listModel.onSelectionChanged = (item: Action) => {
-      if (onSelectionChanged) onSelectionChanged(item);
-      action.title = this.creator.getLocString("pe.addNew");
-    };
-    action.visible = <any>new ComputedUpdater(() => this.wysiwygMode && this.hasAddOptionItems());
-    action.showTitle = true;
-    return action;
+  public get hasRatingFooterActions(): boolean {
+    return false;
   }
+  protected disposeRatingFooterAdorner(): void { }
   private applyWysiwygToolbarState(): void {
     if (!this.isActionContainerCreated) return;
     const container = this.actionContainer;

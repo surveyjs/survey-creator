@@ -84,7 +84,7 @@ import { useCreatorModel } from "@/creator-model";
 import type { Question } from "survey-core";
 import {
   SurveyCreatorModel,
-  QuestionAdornerViewModel,
+  createQuestionAdorner,
 } from "survey-creator-core";
 import { onMounted, onUpdated, ref } from "vue";
 
@@ -95,7 +95,7 @@ const props = defineProps<{
 const root = ref();
 const model = useCreatorModel(
   () =>
-    new QuestionAdornerViewModel(
+    createQuestionAdorner(
       props.componentData.data as SurveyCreatorModel,
       props.componentData.element as Question,
       null as any
