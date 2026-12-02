@@ -1,11 +1,12 @@
-import { ILocalizableString, LocalizableString } from "survey-core";
+import { Base, ILocalizableString, JsonObjectProperty, LocalizableString, Serializer, SurveyModel, settings as surveySettings } from "survey-core";
 import { TranslationGroup, TranslationItem } from "./translation-base";
 
 // Pairs the localizable strings of a survey with their counterparts in copies of that survey
 // (the side-by-side panes render two copies built from the survey JSON). A copy carries no link
-// back to the original, so both sides are enumerated as translation trees and paired by the
-// structural path of every string - the group full name plus the item name. The path is only the
-// join key: what the map keeps is keyed by object identity, so no path is computed afterwards.
+// back to the original, so the survey and the copy are walked side by side - the objects of their
+// array properties (pages, elements, choices, columns, ...) by index, a named element by its name
+// when the index does not match - and the strings of every pair of objects are paired. Only the
+// strings of the translation tree are kept, keyed by object identity.
 //
 // The first copy is the editable one: its strings are the ones a UI forwards back to the survey,
 // so they are the only ones mapped in the copy -> item direction.
@@ -13,25 +14,24 @@ export class TranslationCopiesMap {
   private byEditableCopy = new Map<ILocalizableString, TranslationItem>();
   private byRealLocStr = new Map<ILocalizableString, Array<ILocalizableString>>();
 
-  public build(realRoot: TranslationGroup, editableCopyRoot: TranslationGroup, ...copyRoots: Array<TranslationGroup>): void {
+  public build(realRoot: TranslationGroup, editableCopy: SurveyModel, ...copies: Array<SurveyModel>): void {
     this.clear();
     if (!realRoot) return;
-    const realItems = TranslationCopiesMap.collectItems(realRoot);
-    const copyItems = [editableCopyRoot].concat(copyRoots)
-      .filter(root => !!root)
-      .map(root => TranslationCopiesMap.collectItems(root));
-    realItems.forEach((item: TranslationItem, key: string) => {
-      const copies = new Array<ILocalizableString>();
-      copyItems.forEach((items: Map<string, TranslationItem>, index: number) => {
-        const copyItem = items.get(key);
-        if (!copyItem) return;
-        if (index === 0 && editableCopyRoot) {
-          this.byEditableCopy.set(copyItem.locString, item);
+    const copyStrings = [editableCopy].concat(copies)
+      .filter(copy => !!copy)
+      .map(copy => TranslationCopiesMap.pairStrings(realRoot.obj, copy));
+    realRoot.allLocItems.forEach((item: TranslationItem) => {
+      const res = new Array<ILocalizableString>();
+      copyStrings.forEach((strings: Map<ILocalizableString, ILocalizableString>, index: number) => {
+        const copyLocStr = strings.get(item.locString);
+        if (!copyLocStr) return;
+        if (index === 0 && editableCopy) {
+          this.byEditableCopy.set(copyLocStr, item);
         }
-        copies.push(copyItem.locString);
+        res.push(copyLocStr);
       });
-      if (copies.length > 0) {
-        this.byRealLocStr.set(item.locString, copies);
+      if (res.length > 0) {
+        this.byRealLocStr.set(item.locString, res);
       }
     });
   }
@@ -73,10 +73,73 @@ export class TranslationCopiesMap {
     });
     return true;
   }
-  private static collectItems(group: TranslationGroup, items?: Map<string, TranslationItem>): Map<string, TranslationItem> {
-    const res = items || new Map<string, TranslationItem>();
-    group.locItems.forEach(item => res.set(group.fullName + "." + item.name, item));
-    group.groups.forEach(child => TranslationCopiesMap.collectItems(child, res));
+  // The strings of the survey object (the tree root: the survey or a page) paired with those of
+  // the copy.
+  private static pairStrings(realRoot: Base, copy: SurveyModel): Map<ILocalizableString, ILocalizableString> {
+    const res = new Map<ILocalizableString, ILocalizableString>();
+    const root = <any>realRoot;
+    const copyRoot = root instanceof SurveyModel ? copy : (root.isPage ? copy.getPageByName(root.name) : undefined);
+    TranslationCopiesMap.pairObjects(root, copyRoot, res);
     return res;
+  }
+  // The same objects and properties a translation tree reads (TranslationGroup.fillItems): the
+  // localizable strings of an object, the objects of its array properties and its matrix cells, and
+  // only the strings of a choice - a choice's own arrays (its nested elements) are not read, as their
+  // getters create the objects (a choice panel).
+  private static pairObjects(real: any, copy: any, res: Map<ILocalizableString, ILocalizableString>, isItemValue: boolean = false): void {
+    if (!real || !copy || typeof real.getType !== "function" || typeof copy.getType !== "function") return;
+    if (real.getType() !== copy.getType()) return;
+    Serializer.getPropertiesByObj(real).forEach((prop: JsonObjectProperty) => {
+      if (prop.isSerializable === false) return;
+      if (prop.isLocalizable && !!prop.serializationProperty) {
+        const realLocStr = real[prop.serializationProperty];
+        const copyLocStr = copy[prop.serializationProperty];
+        if (!!realLocStr && !!copyLocStr) res.set(realLocStr, copyLocStr);
+      } else if (isItemValue) {
+        return;
+      } else if (prop.type === "cells") {
+        TranslationCopiesMap.pairCells(real, copy, prop, res);
+      } else if (prop.isArray || prop.isCustom) {
+        TranslationCopiesMap.pairArrays(real[prop.name], copy[prop.name], res);
+      }
+    });
+  }
+  private static pairArrays(real: any, copy: any, res: Map<ILocalizableString, ILocalizableString>): void {
+    if (!Array.isArray(real) || !Array.isArray(copy)) return;
+    if (TranslationCopiesMap.isItemValueArray(real)) {
+      real.forEach((item: any, index: number) => TranslationCopiesMap.pairObjects(item, copy[index], res, true));
+      return;
+    }
+    real.forEach((item: any, index: number) => {
+      let copyItem = copy[index];
+      // A named element is looked up by its name if the arrays do not line up.
+      const isElement = !!item && (item.isQuestion || item.isPanel || item.isPage);
+      if (isElement && !!copyItem && copyItem.name !== item.name) {
+        copyItem = copy.filter((el: any) => !!el && el.name === item.name)[0];
+      }
+      TranslationCopiesMap.pairObjects(item, copyItem, res);
+    });
+  }
+  // The test of TranslationGroup.isItemValueArray.
+  private static isItemValueArray(val: Array<any>): boolean {
+    const item = val[0];
+    return !!item && !!item.getType && !!item.setData && !!item.setLocText;
+  }
+  // The cell texts of a single matrix (the cells property): the default row and every row, by column
+  // (see TranslationGroup.createMatrixCellsGroupCore).
+  private static pairCells(real: any, copy: any, prop: JsonObjectProperty, res: Map<ILocalizableString, ILocalizableString>): void {
+    const realCells = real[prop.name];
+    const copyCells = copy[prop.name];
+    if (!realCells || !copyCells || realCells.isEmpty || !Array.isArray(real.columns) || !Array.isArray(copy.columns)) return;
+    const rows = [surveySettings.matrix.defaultRowName].concat((real.rows || []).map((row: any) => row.value));
+    real.columns.forEach((column: any, index: number) => {
+      const copyColumn = copy.columns[index];
+      if (!copyColumn) return;
+      rows.forEach((row: any) => {
+        const realLocStr = realCells.getCellDisplayLocText(row, column);
+        const copyLocStr = copyCells.getCellDisplayLocText(row, copyColumn);
+        if (!!realLocStr && !!copyLocStr) res.set(realLocStr, copyLocStr);
+      });
+    });
   }
 }

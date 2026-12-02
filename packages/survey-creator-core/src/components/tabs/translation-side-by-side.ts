@@ -1440,10 +1440,23 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       (element.isDescendantOf("dropdown") || element.isDescendantOf("tagbox"));
   }
   private createInstance(json: any, reason: string): SurveyModel {
-    return this.options.createSurvey(json, reason, this, (survey: SurveyModel): void => {
+    // Loaded the way the designer survey is (creator.initSurveyWithJSON): in design mode from the
+    // start. A survey switched to design mode after the load first-renders every page (survey-core's
+    // setDesignMode notifies the nested questions), and its load runs the expressions.
+    return this.options.createSurvey({}, reason, this, (survey: SurveyModel): void => {
       this.makeSurveyIdSpaceUnique(survey);
       survey.setDesignMode(true);
       survey.lazyRenderEnabled = true;
+      // A select question in design mode adds the designer's placeholder choices (a new choice,
+      // None, Refuse, Don't know, Other) that the panes do not translate: only the choices the JSON
+      // shows are listed.
+      survey.onQuestionCreated.add((_, options) => {
+        const question = <any>options.question;
+        if (typeof question.setCanShowOptionItemCallback === "function") {
+          question.setCanShowOptionItemCallback((): boolean => false);
+        }
+      });
+      survey.setJsonObject(json);
       // The panes are page-driven by the page dropdown; the runtime navigation UI
       // (navigation bar, progress bar, TOC) is not shown.
       survey.showNavigationButtons = false;
@@ -1940,14 +1953,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // Without a target pane no copy is editable - the mapping is built with the source copy alone,
   // so the real survey's changes still mirror into it.
   private buildMappings(): void {
-    const editableRoot = !!this.targetSurvey ? this.createCopyRoot(this.targetSurvey) : null;
-    this.copiesMap.build(this.root, editableRoot, this.createCopyRoot(this.sourceSurvey));
-  }
-  private createCopyRoot(survey: SurveyModel): TranslationGroup {
-    // Built by the constructor; see TranslationBase.reset for why setAsRoot needs no rebuild.
-    const root = new TranslationGroup("survey", survey, this);
-    root.setAsRoot();
-    return root;
+    this.copiesMap.build(this.root, this.targetSurvey || null, this.sourceSurvey);
   }
 }
 

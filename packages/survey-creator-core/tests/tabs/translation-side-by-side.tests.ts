@@ -612,6 +612,23 @@ test("flattened choices wrapper: dropdown and tagbox in both panes, other questi
   });
 });
 
+test("form view panes show the elements a condition hides and the choices of the JSON only, as loaded in design mode", () => {
+  const creator = createSideBySideCreator({
+    locale: "de",
+    elements: [
+      { type: "text", name: "q1" },
+      { type: "radiogroup", name: "q2", visibleIf: "{q1} = 'a'", choices: ["c1", "c2"], showOtherItem: true },
+      { type: "panel", name: "p1", visibleIf: "{q1} = 'b'", elements: [{ type: "text", name: "q3" }] }
+    ]
+  });
+  const model = getModel(creator);
+  [model.sourceSurvey, model.targetSurvey].forEach(survey => {
+    // Every row of the page is shown: the copies run no conditions.
+    expect(survey.pages[0].visibleRows.map(row => row.elements.map(el => el.name).join(","))).toEqual(["q1", "q2", "p1"]);
+    expect((<QuestionDropdownModel><any>survey.getQuestionByName("q2")).visibleChoices.map(item => item.value)).toEqual(["c1", "c2", "other"]);
+  });
+});
+
 test("TranslationDropdownViewModel: item components, collapse behavior and shared collapse state between the panes", () => {
   const creator = createSideBySideCreator(dropdownChoicesJSON);
   const model = getModel(creator);
@@ -3347,12 +3364,13 @@ describe("Translation tree is built once: side-by-side", () => {
       }
       counts[view.name] = res;
     });
-    // One main tree and one used-strings tree per reset; in the form view, the two pane copies
-    // once per instances rebuild. Before the change, the form view: main/used/copy 4/4/4 on
-    // activation, 2/2/4 per update(); the grid view: 2/2 on activation, 4/4 on the first update()
-    // and 2/2 on a later one; a later page filtered added 2 builds rooted on the old survey's page.
-    const formOnce = { main: 1, used: 1, copy: 2, page: 0, other: 0 };
-    const formTwice = { main: 2, used: 2, copy: 4, page: 0, other: 0 };
+    // One main tree and one used-strings tree per reset; the pane copies get no tree (their strings
+    // are paired by walking them next to the survey, see TranslationCopiesMap). Before the change,
+    // the form view: main/used/copy 4/4/4 on activation, 2/2/4 per update(); then 1/1/2 per
+    // activation and update(); the grid view: 2/2 on activation, 4/4 on the first update() and 2/2
+    // on a later one; a later page filtered added 2 builds rooted on the old survey's page.
+    const formOnce = { main: 1, used: 1, copy: 0, page: 0, other: 0 };
+    const formTwice = { main: 2, used: 2, copy: 0, page: 0, other: 0 };
     const gridOnce = { main: 1, used: 1, copy: 0, page: 0, other: 0 };
     const gridTwice = { main: 2, used: 2, copy: 0, page: 0, other: 0 };
     expect(counts).toEqual({

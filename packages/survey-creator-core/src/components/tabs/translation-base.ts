@@ -558,6 +558,10 @@ export class TranslationGroup extends TranslationItemBase {
     for (let i = 0; i < properties.length; i++) {
       const property = properties[i];
       if (property.readOnly || !property.visible || !property.isSerializable || !property.isLocalizable) continue;
+      // A string createTranslationItem drops anyway is skipped before its getter is read: the getter
+      // of an empty string computes a localized default text (noneText, otherText, ...), and that was
+      // most of the time it takes to build a translation tree.
+      if (this.isDroppedString(obj, property)) continue;
       const isShowing = ["url", "file"].indexOf(property.type) < 0;
       if (this.canShowProperty(property, !!obj[property.name], isShowing)) {
         res.push(property);
@@ -571,6 +575,10 @@ export class TranslationGroup extends TranslationItemBase {
     for (var i = 0; i < properties.length; i++) {
       var property = properties[i];
       if (property.isSerializable === false) continue;
+      // Only an array property can hold the elements and items of the tree: reading every other
+      // property runs its getter (and its default value lookup) for nothing. survey-core flags the
+      // arrays ("xxx[]" types, baseClassName); a custom property may be declared without the flag.
+      if (!property.isArray && !property.isCustom) continue;
       var value = obj[property.name];
       if (!!value && Array.isArray(value) && value.length > 0) {
         res.push(property);
@@ -583,6 +591,12 @@ export class TranslationGroup extends TranslationItemBase {
     if (!obj) return false;
     if (!!this.translation) return this.translation.canShowProperty(obj, property, isEmpty, isShowing);
     return isShowing;
+  }
+  // The first two checks of createTranslationItem, which need no property getter.
+  private isDroppedString(obj: any, property: JsonObjectProperty): boolean {
+    const locStr = <LocalizableString>obj[property.serializationProperty];
+    if (!locStr) return true;
+    return !this.showAllStrings && locStr.isEmpty && !this.getDefaultValue(obj, property);
   }
   private createTranslationItem(obj: any, property: JsonObjectProperty): TranslationItem {
     const locStr = <LocalizableString>obj[property.serializationProperty];

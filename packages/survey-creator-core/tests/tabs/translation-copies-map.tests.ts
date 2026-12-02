@@ -30,7 +30,7 @@ function createRoot(survey: SurveyModel): TranslationGroup {
 }
 function createMap(real: SurveyModel, editableCopy: SurveyModel, copy?: SurveyModel): TranslationCopiesMap {
   const res = new TranslationCopiesMap();
-  res.build(createRoot(real), createRoot(editableCopy), !!copy ? createRoot(copy) : undefined);
+  res.build(createRoot(real), editableCopy, copy);
   return res;
 }
 function getChoiceLocText(survey: SurveyModel): any {
@@ -100,9 +100,65 @@ test("build replaces the previous mapping and clear drops it", () => {
   const map = createMap(real, createSurvey());
   const realTitle = real.getQuestionByName("q1").locTitle;
   const target = createSurvey();
-  map.build(createRoot(real), createRoot(target));
+  map.build(createRoot(real), target);
   expect(map.getCopies(realTitle)).toEqual([target.getQuestionByName("q1").locTitle]);
   map.clear();
   expect(map.hasReal(realTitle)).toBeFalsy();
   expect(map.getItemByEditableCopy(target.getQuestionByName("q1").locTitle)).toBeFalsy();
+});
+
+test("build pairs the cell texts of a single matrix, by row and column", () => {
+  const json = {
+    elements: [{
+      type: "matrix", name: "m1", columns: ["c1", "c2"], rows: ["r1"],
+      cells: { default: { c1: "def c1" }, r1: { c2: { default: "r1 c2", de: "Z1 S2" } } }
+    }]
+  };
+  const real = new SurveyModel(JSON.parse(JSON.stringify(json)));
+  const target = new SurveyModel(JSON.parse(JSON.stringify(json)));
+  const map = createMap(real, target);
+  const getCell = (survey: SurveyModel, row: string, colIndex: number): any => {
+    const matrix = <any>survey.getQuestionByName("m1");
+    return matrix.cells.getCellDisplayLocText(row, matrix.columns[colIndex]);
+  };
+  const realCell = getCell(real, "r1", 1);
+  expect(realCell.getLocaleText("de")).toBe("Z1 S2");
+  expect(map.getEditableCopy(realCell)).toBe(getCell(target, "r1", 1));
+  expect(map.getItemByEditableCopy(getCell(target, "r1", 1)).locString).toBe(realCell);
+});
+
+test("build pairs a named element by its name when the arrays do not line up", () => {
+  const real = createSurvey();
+  const target = createSurvey();
+  // The copy lists the questions in another order: q2 first.
+  const page = target.getPageByName("page1");
+  const q2 = target.getQuestionByName("q2");
+  page.removeElement(q2);
+  page.addElement(q2, 0);
+  const map = createMap(real, target);
+  expect(map.getEditableCopy(real.getQuestionByName("q1").locTitle)).toBe(target.getQuestionByName("q1").locTitle);
+  expect(map.getEditableCopy(real.getQuestionByName("q2").locTitle)).toBe(target.getQuestionByName("q2").locTitle);
+  expect(map.getEditableCopy(getChoiceLocText(real))).toBe(getChoiceLocText(target));
+});
+
+test("build pairs the strings of a page-scoped tree with the copy's page", () => {
+  const real = createSurvey();
+  const target = createSurvey();
+  const root = new TranslationGroup("page1", real.getPageByName("page1"), null);
+  root.setAsRoot();
+  const map = new TranslationCopiesMap();
+  map.build(root, target);
+  expect(map.getEditableCopy(real.getQuestionByName("q1").locTitle)).toBe(target.getQuestionByName("q1").locTitle);
+});
+
+test("build reads only the strings of a choice: no choice panel is created in the survey or the copies", () => {
+  const real = createSurvey();
+  const target = createSurvey();
+  const map = createMap(real, target);
+  expect(map.getEditableCopy(getChoiceLocText(real))).toBe(getChoiceLocText(target));
+  [real, target].forEach(survey => {
+    (<QuestionCheckboxModel>survey.getQuestionByName("q2")).choices.forEach((choice: any) => {
+      expect(choice.panelValue).toBeFalsy();
+    });
+  });
 });
