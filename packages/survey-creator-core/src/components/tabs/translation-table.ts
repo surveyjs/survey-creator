@@ -6,7 +6,7 @@ import {
 import { editorLocalization } from "../../editorLocalization";
 import { setSurveyJSONForPropertyGrid } from "../../property-grid/index";
 import { translationCss } from "./translation-theme";
-import { TranslationGroup, TranslationItem } from "./translation-base";
+import type { TranslationGroup, TranslationItem } from "./translation-base";
 
 // The strings survey of the translation tab, in both modes, and of its dialogs: a one-row matrix per
 // string, with the locale columns. The table builds it, fills the values, handles the cell editing
