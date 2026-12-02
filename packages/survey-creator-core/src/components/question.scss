@@ -1723,6 +1723,8 @@ svc-question,
 }
 
 .sv-drag-drop-choices-shortcut .svc-item-value-wrapper.svc-item-value-wrapper--wysiwyg {
+  margin-left: var(--sjs2-spacing-negative-x400, -32px);
+  padding-left: var(--sjs2-spacing-x400, 32px);
   > .svc-item-value-controls:not(.svc-choice-elements-button-container) {
     inset: 0;
     margin: 0;
@@ -1732,6 +1734,8 @@ svc-question,
   }
 
   .svc-item-value-controls__drag {
+    inset-inline-end: initial;
+    inset-inline-start: var(--sjs2-spacing-x100, 8px);
     top: calc(
       var(--sjs2-layout-component-labeled-group-box-gap-vertical) / 2 - 0.5 * var(--sjs2-size-x400) + 0.5 *
         max(var(--sjs2-size-component-radio-box), 1lh)
