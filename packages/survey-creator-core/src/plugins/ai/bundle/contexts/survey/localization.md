@@ -1,7 +1,11 @@
 # Texts in several languages
 
 - `update_elements` with `locale` (for example `"de"`) sets the texts for that language only; the default language
-  stays as it is. Without `locale` you change the default texts.
+  stays as it is. Without `locale` you change the default texts, so a translation always passes `locale`.
+- The language does not have to be in `context.locales.used`: writing its texts adds it.
+- Translate texts only: every choice `value` and every element `name` stays as it is, and no element is added or
+  removed. The questions of a dynamic panel's template are addressed as
+  `{kind: "templateElement", container: "<panel name>", name}`.
 - With a locale, send only text properties: `title`, `description`, `placeholder`, `html`, `labelTrue`,
   `labelFalse`, `minRateDescription`, `maxRateDescription`, `completedHtml`, `templateTitle`, page and panel `title`.
 - Choice, row and column texts with a locale: `"choices": [{"value": "us", "text": "Vereinigte Staaten"}]`. Only the
