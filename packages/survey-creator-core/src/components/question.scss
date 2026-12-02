@@ -1580,6 +1580,30 @@ svc-question,
     column-gap: 0;
   }
 
+  // A choice panel is not an interactive adorner, so it never gets --empty.
+  // Its placeholder follows the panel, and the restored padding would leave a blank block above it.
+  .sd-selectbase
+    .sd-panel:has(+ .svc-panel__placeholder_frame-wrapper)
+    > .sd-panel__expandable-content
+    > .sd-element__content.sd-panel__content {
+    padding: 0;
+    row-gap: 0;
+    column-gap: 0;
+  }
+
+  // The dynamic panel template is the question body. The restored panel padding
+  // would inset it again inside the dynamic panel's own padding.
+  .sd-paneldynamic__panel-wrapper
+    > .svc-question__adorner
+    > div
+    > .sd-panel
+    > .sd-panel__expandable-content
+    > .sd-element__content.sd-panel__content {
+    padding: 0;
+    row-gap: 0;
+    column-gap: 0;
+  }
+
   .sd-panel .svc-row {
     margin-top: 0;
   }
