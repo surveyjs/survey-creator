@@ -4,7 +4,7 @@ import { SurveyCreatorModel, IExpressionCheckResult, IExpressionSite } from "sur
 import { IAIToolExecutor } from "../transport/agent-loop";
 import { AIAddress, AIRestrictions, AIToolCall, AIToolResult, AIValidationResult } from "../protocol/types";
 import { getAIBundleLimits, getToolSchema, validateBySchema } from "../protocol/tools";
-import { resolveAddress, toAddress } from "./addressing";
+import { addressFailureMessage, resolveAddress, toAddress } from "./addressing";
 import { checkWrite } from "./restrictions";
 import { validateExpressionWrite } from "./validation";
 import { getClassSchema, getExpressionContextFor, getOutline, getPropertySchema, listQuestions, readElement, searchElements, similarTypes } from "./read-tools";
@@ -79,7 +79,7 @@ function capResult(result: AIToolResult): AIToolResult {
 
 function resolveFor(creator: SurveyCreatorModel, address: AIAddress): any {
   const r: any = resolveAddress(creator.survey, address);
-  if (!r.ok) return err(r.error, r.error === "AMBIGUOUS" ? "The address matches several elements." : "Nothing found at this address.", { candidates: r.candidates });
+  if (!r.ok) return err(r.error, addressFailureMessage(r), { candidates: r.candidates });
   return r;
 }
 
@@ -122,7 +122,7 @@ export function executeAIReadTool(creator: SurveyCreatorModel, call: AIToolCall,
     }
     case "get_expression_context": {
       const r = getExpressionContextFor(creator, args.address, args.property);
-      return r.ok ? r : err(r.error, "Nothing found at this address.", { candidates: r.candidates });
+      return r.ok ? r : err(r.error, addressFailureMessage(r), { candidates: r.candidates });
     }
     case "select_element": {
       const r = resolveFor(creator, args.address);

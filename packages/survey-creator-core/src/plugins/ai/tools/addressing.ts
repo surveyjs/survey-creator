@@ -5,9 +5,32 @@ import { AIAddress } from "../protocol/types";
 
 export type AIResolveResult =
   | { ok: true, obj: Base }
-  | { ok: false, error: "NOT_FOUND" | "AMBIGUOUS", candidates: Array<AIAddress> };
+  | { ok: false, error: "NOT_FOUND" | "AMBIGUOUS", candidates: Array<AIAddress> }
+  | { ok: false, error: "INVALID_ARGS", message: string, candidates: Array<AIAddress> };
 
 const lower = (s: any): string => String(s === undefined || s === null ? "" : s).toLowerCase();
+
+// The fields of each address kind. The tool schemas list the fields of every kind in one object, so a model can mix
+// them: {kind: "page", name: "about", question: "hasKids"} is an error, it must not resolve to the page.
+const addressFields: { [kind: string]: Array<string> } = {
+  survey: [], page: ["name"], element: ["name"], templateElement: ["container", "name"], column: ["matrix", "name"],
+  calculatedValue: ["name"], choice: ["question", "value", "list"], validator: ["owner", "index", "type"],
+  trigger: ["index", "type", "expressionHash"],
+};
+function addressFieldsProblem(a: any): string {
+  const fields = addressFields[a.kind];
+  if (!fields) return "";
+  const extra = Object.keys(a).filter(k => k !== "kind" && fields.indexOf(k) < 0 && a[k] !== undefined);
+  if (extra.length === 0) return "";
+  return "An address of kind " + a.kind + " takes " + (fields.length > 0 ? "{" + fields.join(", ") + "}" : "no other fields") +
+    "; this one also has " + extra.join(", ") + ". Use the kind of the object you mean: element {name}, templateElement {container, name}, " +
+    "column {matrix, name}, page {name}, choice {question, value, list?}.";
+}
+// The message of a failed resolveAddress, for the tool results
+export function addressFailureMessage(r: any): string {
+  if (!!r && typeof r.message === "string" && !!r.message) return r.message;
+  return !!r && r.error === "AMBIGUOUS" ? "The address matches several elements." : "Nothing found at this address.";
+}
 
 // A short, synchronous, stable hash of a trigger's expression: FNV-1a 32-bit as 8 hex characters.
 // (PROTOCOL sec. 5 names SHA-1; it is async in browsers, and the guard only needs to notice a reorder.)
@@ -67,6 +90,8 @@ function notFound(candidates: Array<AIAddress> = []): AIResolveResult {
 export function resolveAddress(survey: SurveyModel, address: AIAddress): AIResolveResult {
   if (!address || typeof address !== "object") return notFound();
   const a: any = address;
+  const fieldsProblem = addressFieldsProblem(a);
+  if (!!fieldsProblem) return { ok: false, error: "INVALID_ARGS", message: fieldsProblem, candidates: [] };
   switch(address.kind) {
     case "survey": return { ok: true, obj: survey };
     case "page": {
