@@ -1,6 +1,6 @@
 {
   "name": "set_property",
-  "description": "Proposes an expression for the target property. The result contains validation: when validation.ok is false, fix the findings and call set_property again.",
+  "description": "Proposes a new or changed expression for the target property, when the message asks to write or change it. A question about what the current expression does gets reply kind explanation, an off-topic message reply kind refusal, a request that needs another property or element reply kind info; none of them calls set_property. The result contains validation: when validation.ok is false, fix the findings and call set_property again.",
   "side": "client",
   "kind": "write",
   "modes": [

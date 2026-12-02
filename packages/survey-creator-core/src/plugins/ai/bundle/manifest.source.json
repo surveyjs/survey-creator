@@ -43,7 +43,10 @@
         "functions": "contexts/expression/functions.md",
         "scopes": "contexts/expression/scopes.md",
         "clarify": "contexts/expression/clarify.md",
-        "refusal": "contexts/survey/refusal.md"
+        "refusal": "contexts/survey/refusal.md",
+        "pattern:masks": "skills/masks.md",
+        "pattern:other-choice": "skills/other-choice.md",
+        "pattern:slider-binding": "skills/slider-binding.md"
       },
       "tools": [
         "get_outline",
@@ -89,7 +92,10 @@
         "expression-syntax": "contexts/expression/expression-syntax.md",
         "functions": "contexts/expression/functions.md",
         "clarify": "contexts/expression/clarify.md",
-        "refusal": "contexts/property/refusal.md"
+        "refusal": "contexts/property/refusal.md",
+        "pattern:masks": "skills/masks.md",
+        "pattern:other-choice": "skills/other-choice.md",
+        "pattern:slider-binding": "skills/slider-binding.md"
       },
       "tools": [
         "get_outline",
@@ -121,7 +127,10 @@
         "expression-syntax": "contexts/expression/expression-syntax.md",
         "functions": "contexts/expression/functions.md",
         "clarify": "contexts/expression/clarify.md",
-        "refusal": "contexts/property/refusal.md"
+        "refusal": "contexts/property/refusal.md",
+        "pattern:masks": "skills/masks.md",
+        "pattern:other-choice": "skills/other-choice.md",
+        "pattern:slider-binding": "skills/slider-binding.md"
       },
       "tools": [
         "get_outline",

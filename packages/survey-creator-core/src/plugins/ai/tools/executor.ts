@@ -4,10 +4,10 @@ import { SurveyCreatorModel, IExpressionCheckResult, IExpressionSite } from "sur
 import { IAIToolExecutor } from "../transport/agent-loop";
 import { AIAddress, AIRestrictions, AIToolCall, AIToolResult, AIValidationResult } from "../protocol/types";
 import { getAIBundleLimits, getToolSchema, validateBySchema } from "../protocol/tools";
-import { resolveAddress, toAddress } from "./addressing";
+import { addressFailureMessage, resolveAddress, toAddress } from "./addressing";
 import { checkWrite } from "./restrictions";
 import { validateExpressionWrite } from "./validation";
-import { getExpressionContextFor, getOutline, getPropertySchema, listQuestions, readElement, searchElements } from "./read-tools";
+import { getClassSchema, getExpressionContextFor, getOutline, getPropertySchema, listQuestions, readElement, searchElements, similarTypes } from "./read-tools";
 import { addElements, AIChangeLog, moveElement, removeElements, updateElements } from "./survey-tools";
 import { AIPropertyProposalStore, executeProposeValue } from "./property-tools";
 import { IAIPropertyTarget } from "../kinds/property-kinds";
@@ -79,7 +79,7 @@ function capResult(result: AIToolResult): AIToolResult {
 
 function resolveFor(creator: SurveyCreatorModel, address: AIAddress): any {
   const r: any = resolveAddress(creator.survey, address);
-  if (!r.ok) return err(r.error, r.error === "AMBIGUOUS" ? "The address matches several elements." : "Nothing found at this address.", { candidates: r.candidates });
+  if (!r.ok) return err(r.error, addressFailureMessage(r), { candidates: r.candidates });
   return r;
 }
 
@@ -111,12 +111,18 @@ export function executeAIReadTool(creator: SurveyCreatorModel, call: AIToolCall,
       return r.ok ? { ok: true, data: r.data } : err("NOT_FOUND", (<any>r).message);
     }
     case "get_property_schema": {
+      if (!args.property) {
+        const c = getClassSchema(args.type);
+        if (!!c) return { ok: true, data: c };
+        const similar = similarTypes(args.type);
+        return err("NOT_FOUND", "No element or object type " + args.type + "." + (similar.length > 0 ? " Similar: " + similar.join(", ") + "." : ""));
+      }
       const s = getPropertySchema(args.type, args.property);
       return !!s ? { ok: true, data: s } : err("NOT_FOUND", "No property " + args.property + " on " + args.type);
     }
     case "get_expression_context": {
       const r = getExpressionContextFor(creator, args.address, args.property);
-      return r.ok ? r : err(r.error, "Nothing found at this address.", { candidates: r.candidates });
+      return r.ok ? r : err(r.error, addressFailureMessage(r), { candidates: r.candidates });
     }
     case "select_element": {
       const r = resolveFor(creator, args.address);

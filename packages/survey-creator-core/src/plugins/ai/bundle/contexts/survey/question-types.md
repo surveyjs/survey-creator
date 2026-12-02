@@ -16,8 +16,8 @@ Common properties of every question: `name` (required, unique), `title`, `descri
 | `ranking` | order the choices | `choices` |
 | `imagepicker` | pick images | `choices` with `imageLink`, `multiSelect` |
 | `matrix` | single-choice grid | `rows`, `columns` (both `{value,text}` lists), `isAllRowRequired` |
-| `matrixdropdown` | grid with typed cells | `rows`, `columns` (`{name, title, cellType, choices}`), `cellType` |
-| `matrixdynamic` | table with add/remove rows | `columns`, `rowCount`, `minRowCount`, `maxRowCount`, `addRowText` |
+| `matrixdropdown` | grid with typed cells | `rows`, `columns` (`{name, title, cellType, choices, totalType}`), `cellType`, `totalText` |
+| `matrixdynamic` | table with add/remove rows | `columns` (as in `matrixdropdown`), `rowCount`, `minRowCount`, `maxRowCount`, `addRowText`, `totalText` |
 | `multipletext` | several text boxes | `items` (`{name, title, inputType}`), `colCount` |
 | `paneldynamic` | repeatable group | `templateElements` (element JSON), `panelCount`, `templateTitle` (`"Child #{panelIndex}"`), `minPanelCount`, `maxPanelCount` |
 | `panel` | group of elements | `elements`, `title`, `state` (`expanded` `collapsed`) |
@@ -29,6 +29,9 @@ Common properties of every question: `name` (required, unique), `title`, `descri
 
 - Choices: `["a", "b"]` or `[{"value": "a", "text": "Option A"}]`. Prefer the object form with short lowercase
   values when the text is long or not in English.
+- Totals of a `matrixdropdown` or `matrixdynamic` column: `update_elements` on the column's address
+  `{kind: "column", matrix, name}` with `totalType` (`sum`, `count`, `avg`, `min`, `max`); the total row appears below
+  the table, the matrix's `totalText` labels it.
 - Pages: `{"type": "page", "name": "contact", "title": "Contact details", "elements": [...]}`.
 - Validators: `{"type": "numeric", "minValue": 0, "maxValue": 120}`, `{"type": "text", "minLength": 2}`,
   `{"type": "email"}`, `{"type": "regex", "regex": "^[0-9]{5}$", "text": "Enter 5 digits"}`,

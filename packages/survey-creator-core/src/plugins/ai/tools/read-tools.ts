@@ -111,6 +111,69 @@ export function getPropertySchema(type: string, property: string): any {
   return res;
 }
 
+// The properties that tell a type apart: its own and those of its bases up to the ones every question or panel shares
+// (name, title, visibleIf...). Only the properties shown to authors (visible !== false).
+const sharedBaseClasses = ["question", "panelbase", "surveyelement", "base"];
+export function ownPropertiesOf(className: string): Array<any> {
+  const res: Array<any> = [];
+  const names: Array<string> = [];
+  for (let cls: any = Serializer.findClass(className); !!cls; cls = !!cls.parentName ? Serializer.findClass(cls.parentName) : undefined) {
+    if (cls.name !== lower(className) && sharedBaseClasses.indexOf(cls.name) > -1) break;
+    (cls.properties || []).forEach((p: any) => {
+      if (p.visible === false || names.indexOf(p.name) > -1) return;
+      names.push(p.name);
+      res.push(p);
+    });
+  }
+  return res;
+}
+// A class of nested objects (columns, choices, validators, triggers, maskSettings...), not of survey elements:
+// elements, templateElements or detailElements would name every question type.
+export function isNestedObjectClass(cls: string): boolean {
+  return !!cls && ["question", "panelbase", "panel", "page", "survey"].indexOf(cls) < 0 &&
+    !Serializer.isDescendantOf(cls, "question") && !Serializer.isDescendantOf(cls, "panelbase");
+}
+function describeProperty(p: any): any {
+  const res: any = { name: p.name, type: p.type };
+  let choices: any;
+  try { choices = p.getChoices ? p.getChoices(null, () => { }) : undefined; } catch { choices = undefined; }
+  if (Array.isArray(choices) && choices.length > 0) res.choices = choices.slice(0, 20).map((c: any) => typeof c === "object" && c !== null && "value" in c ? c.value : c);
+  if (p.defaultValue !== undefined && p.defaultValue !== null && p.defaultValue !== "") res.default = p.defaultValue;
+  if (p.isLocalizable) res.localizable = true;
+  const nested: string = p.className || p.baseClassName;
+  if (isNestedObjectClass(nested)) {
+    res[p.isArray ? "itemClass" : "objectClass"] = nested;
+    const subclasses = Serializer.getChildrenClasses(nested, true).map((c: any) => c.name);
+    if (subclasses.length > 0) res.subclasses = subclasses.slice(0, 12);
+  }
+  return res;
+}
+// get_property_schema without a property: the type's properties from survey-core's metadata, so the custom
+// properties of the application are there too, and the nested objects' classes to ask about next.
+export function getClassSchema(type: string): any {
+  const cls: any = Serializer.findClass(type);
+  if (!cls) return undefined;
+  const props = ownPropertiesOf(cls.name);
+  const res: any = { type: cls.name, properties: props.slice(0, 100).map(describeProperty) };
+  if (props.length > 100) res.truncated = true;
+  const bases: Array<string> = [];
+  for (let p: any = !!cls.parentName ? Serializer.findClass(cls.parentName) : undefined; !!p; p = !!p.parentName ? Serializer.findClass(p.parentName) : undefined) bases.push(p.name);
+  if (bases.length > 0) res.baseTypes = bases;
+  const shared = sharedBaseClasses.filter(b => b !== cls.name && bases.indexOf(b) > -1)[0];
+  if (!!shared && shared !== "base") res.note = "The properties every " + shared + " has (name, title, visibleIf...) are left out: get_property_schema({type: \"" + shared + "\"}) lists them.";
+  return res;
+}
+// element and nested object types close to an unknown one, for the NOT_FOUND result
+export function similarTypes(type: string): Array<string> {
+  const w = lower(type);
+  const names: Array<string> = [];
+  ["question", "panelbase", "itemvalue", "matrixdropdowncolumn", "surveytrigger", "surveyvalidator", "masksettings", "calculatedvalue"].forEach(base => {
+    if (!!Serializer.findClass(base) && names.indexOf(base) < 0) names.push(base);
+    Serializer.getChildrenClasses(base, true).forEach((c: any) => { if (names.indexOf(c.name) < 0) names.push(c.name); });
+  });
+  return names.filter(n => !!w && (n.indexOf(w) > -1 || w.indexOf(n) > -1)).slice(0, 8);
+}
+
 export function getExpressionContextFor(creator: SurveyCreatorModel, address: AIAddress, property: string): any {
   const r = resolveAddress(creator.survey, address);
   if (!r.ok) return r;

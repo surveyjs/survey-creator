@@ -25,3 +25,13 @@ conversation. Changes go into the survey at once; the author sees a list of them
 - `context.element.json` is the element now. `context.variables` lists the survey's questions (for conditions and
   piping); `context.survey.outline` its structure. Load `question-types`, `logic` or `localization` when the request
   needs them.
+
+## Instruction files you can load with `load_instructions`
+- `pattern:masks` (input masks), `pattern:other-choice` (the "Other" item), `pattern:slider-binding` (a slider bound
+  to an input) are recipes with the mistakes to avoid.
+
+## Properties you are not sure of
+`get_property_schema({type})` without `property` lists the properties of a question type (`rating`, `text`), a
+nested object (`matrixdropdowncolumn`, `itemvalue`, `masksettings` and its subclasses), a trigger or a validator
+(`skiptrigger`, `regexvalidator`): value types, allowed values, defaults and the classes of nested objects. Call it
+before you set a property you are not sure exists; you can call it for several types in one step.

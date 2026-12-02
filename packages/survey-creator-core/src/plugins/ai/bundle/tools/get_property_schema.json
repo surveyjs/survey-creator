@@ -1,6 +1,6 @@
 {
   "name": "get_property_schema",
-  "description": "Returns the serialization metadata of a property of an element type: value type, whether it is a condition or an expression, choices, default.",
+  "description": "Returns the serialization metadata of a property of an element type: value type, whether it is a condition or an expression, choices, default. Without property: the properties of the type (its own and those of its base types, without the ones every question or panel shares) with value types, choices, defaults and the classes of nested objects (columns, choices, maskSettings...), which get_property_schema describes the same way.",
   "side": "client",
   "kind": "read",
   "modes": [
@@ -17,8 +17,7 @@
     "type": "object",
     "additionalProperties": false,
     "required": [
-      "type",
-      "property"
+      "type"
     ],
     "properties": {
       "type": {

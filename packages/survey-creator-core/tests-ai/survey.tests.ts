@@ -183,6 +183,105 @@ describe("AI survey assistant (contextType survey, apply mode)", () => {
     expect(r.ok).toBe(true);
     expect(creator.survey.pages[0].name).toBe("family");
   });
+  test("addresses: a field of another kind is an error; a page address with a question field does not remove the page", async () => {
+    const { creator, run } = createTools();
+    let r: any = await run("remove_elements", { addresses: [{ kind: "page", name: "about", question: "age" }] });
+    expect(r.ok).toBe(false);
+    expect(r.details.problems[0].message).toContain("takes {name}; this one also has question");
+    expect(creator.survey.getPageByName("about")).toBeTruthy();
+    expect(creator.survey.getQuestionByName("age")).toBeTruthy();
+    r = await run("update_elements", { changes: [{ address: { kind: "element", name: "age", matrix: "kids" }, properties: { title: "x" } }] });
+    expect(r.ok).toBe(false);
+    expect(creator.survey.getQuestionByName("age").title).toBe("Your age");
+    r = await run("move_element", { address: { kind: "survey", name: "about" }, parent: { kind: "survey" } });
+    expect(r.error).toBe("INVALID_ARGS");
+    r = await run("remove_elements", { addresses: [{ kind: "element", name: "age" }] });
+    expect(r.ok).toBe(true);
+  });
+  test("update_elements: dependsOn order; a property that does not apply now is written after the others or says why", async () => {
+    let { creator, run } = createTools();
+    let age: any = creator.survey.getQuestionByName("age");
+    let r: any = await run("update_elements", { changes: [{ address: { kind: "element", name: "age" }, properties: { maskType: "numeric" } }] });
+    expect(r.ok).toBe(false);
+    expect(r.error).toBe("INVALID_VALUE");
+    expect(r.details.problems[0].message).toContain("maskType does not apply to this text while inputType is \"number\"");
+    expect(r.details.problems[0].message).toContain("Call get_property_schema({type: \"text\"})");
+    expect(age.maskType).toBe("none");
+    // maskSettings first in the JSON: inputType and maskType are written before it
+    r = await run("update_elements", { changes: [{ address: { kind: "element", name: "age" }, properties: {
+      maskSettings: { currencySymbol: "$" }, maskType: "currency", inputType: "text" } }] });
+    expect(r.ok).toBe(true);
+    expect(r.data.applied[0].properties).toEqual(["inputType", "maskType", "maskSettings"]);
+    expect(age.maskSettings.getType()).toBe("currencymask");
+    expect(age.toJSON().maskSettings).toEqual({ currencySymbol: "$" });
+    // the property that makes it apply comes in another change of the same call
+    ({ creator, run } = createTools());
+    age = creator.survey.getQuestionByName("age");
+    r = await run("update_elements", { changes: [
+      { address: { kind: "element", name: "age" }, properties: { maskType: "pattern", maskSettings: { pattern: "999" } } },
+      { address: { kind: "element", name: "age" }, properties: { inputType: "tel" } },
+    ] });
+    expect(r.ok).toBe(true);
+    expect(r.data.applied).toEqual([{ address: { kind: "element", name: "age" }, properties: ["inputType", "maskType", "maskSettings"] }]);
+    expect(age.maskSettings.pattern).toBe("999");
+  });
+  test("update_elements and add_elements: object values load like JSON; wrong values and unknown properties say what is allowed", async () => {
+    const { creator, run } = createTools();
+    const age: any = creator.survey.getQuestionByName("age");
+    let r: any = await run("update_elements", { changes: [{ address: { kind: "element", name: "age" }, properties: { inputType: "currency" } }] });
+    expect(r.ok).toBe(false);
+    expect(r.details.problems[0].message).toContain("is not one of the values of inputType");
+    expect(r.details.problems[0].message).toContain("\"number\"");
+    expect(age.inputType).toBe("number");
+    r = await run("update_elements", { changes: [{ address: { kind: "element", name: "age" }, properties: {
+      inputType: "tel", maskType: "pattern", maskSettings: { mask: "+1 (999) 999-9999" } } }] });
+    expect(r.ok).toBe(false);
+    const message: string = r.details.problems.map((p: any) => p.message).join(" ");
+    expect(message).toContain("patternmask");
+    expect(message).toContain("Properties of patternmask: ");
+    expect(message).toMatch(/Properties of patternmask: [^.]*\bpattern\b/);
+    expect(message).toContain("Call get_property_schema({type: \"patternmask\"})");
+    expect(age.maskType).toBe("pattern");
+    expect(age.toJSON().maskSettings).toBeUndefined();
+    r = await run("update_elements", { changes: [{ address: { kind: "element", name: "age" }, properties: { maskSettings: { pattern: "+1 (999) 999-9999" } } }] });
+    expect(r.ok).toBe(true);
+    expect(age.toJSON().maskSettings).toEqual({ pattern: "+1 (999) 999-9999" });
+    r = await run("update_elements", { changes: [{ address: { kind: "element", name: "age" }, properties: { showTotals: true } }] });
+    expect(r.details.problems[0].message).toContain("text has no property showTotals.");
+    expect(r.details.problems[0].message).toContain("Call get_property_schema({type: \"text\"})");
+    r = await run("add_elements", { parent: { kind: "page", name: "about" }, elements: [
+      { type: "text", name: "phone", inputType: "tel", maskType: "pattern", maskSettings: { mask: "999" } }] });
+    expect(r.ok).toBe(false);
+    expect(r.details.failed[0].message).toContain("Properties of patternmask: ");
+    expect(creator.survey.getQuestionByName("phone")).toBeFalsy();
+  });
+  test("unknown properties: the nested object that has it (matrix columns, maskSettings) and the class's own properties", async () => {
+    const { creator, run } = createTools();
+    let r: any = await run("add_elements", { parent: { kind: "page", name: "family" }, elements: [
+      { type: "matrixdynamic", name: "costs", columns: [{ name: "item", cellType: "text" }, { name: "amount", cellType: "text", inputType: "number" }] }] });
+    expect(r.ok).toBe(true);
+    r = await run("update_elements", { changes: [{ address: { kind: "element", name: "costs" }, properties: { totalType: "sum" } }] });
+    expect(r.ok).toBe(false);
+    const message: string = r.details.problems[0].message;
+    expect(message).toContain("totalType is a property of the items of columns (matrixdropdowncolumn). For one column use the address {kind: \"column\", matrix, name}.");
+    expect(message).toContain("Call get_property_schema({type: \"matrixdropdowncolumn\"})");
+    r = await run("update_elements", { changes: [{ address: { kind: "column", matrix: "costs", name: "amount" }, properties: { totalType: "sum" } }] });
+    expect(r.ok).toBe(true);
+    expect((<any>creator.survey.getQuestionByName("costs")).columns[1].totalType).toBe("sum");
+    // a name no class has: the properties that share a word with it, here and in the nested objects
+    r = await run("update_elements", { changes: [{ address: { kind: "element", name: "costs" }, properties: { showTotals: true } }] });
+    expect(r.details.problems[0].message).toMatch(/Related: in columns \(matrixdropdowncolumn\): [^.]*\btotalType\b/);
+    expect(r.details.problems[0].message).not.toContain("detailElements");
+    r = await run("update_elements", { changes: [{ address: { kind: "element", name: "age" }, properties: { inputMask: "999" } }] });
+    expect(r.details.problems[0].message).toMatch(/Related: [^.]*\bmaskType\b/);
+    expect(r.details.problems[0].message).toContain("Call get_property_schema({type: \"text\"})");
+    r = await run("add_elements", { parent: { kind: "page", name: "about" }, elements: [{ type: "text", name: "phone", inputType: "tel", pattern: "999" }] });
+    expect(r.ok).toBe(false);
+    const failed: string = r.details.failed[0].message;
+    expect(failed).toContain("pattern is a property of maskSettings (patternmask).");
+    expect(failed).toMatch(/Properties of text: [^.]*\bmaskType\b/);
+    expect(failed).not.toMatch(/Properties of text: [^.]*\bvisibleIf\b/);
+  });
   test("restrictions: read-only creator and a handler that narrows the writable properties", async () => {
     const ro = createTools({ readOnly: true });
     expect(ro.restrictions.readOnly).toBe(true);
