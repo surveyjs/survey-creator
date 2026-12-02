@@ -824,8 +824,8 @@ export const roStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Întrebare de filtrat",
-      // [Auto-translated] "Fields"
-      fields: "Domenii",
+      // [Auto-translated] "Filter fields"
+      fields: "Câmpuri de filtrare",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Afișează filtre rapide",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export const roStrings = {
       progressBarLocation: "Setează locația barei de progres. Valoarea \"Auto\" afișează bara de progres deasupra sau dedesubtul antetului sondajului."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Selectați o matrice dinamică, o matrice derulantă sau un panou dinamic ale cărui rânduri sau panouri filtrul le restrânge.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Selectați o matrice multi-selectare sau o matrice dinamică pentru a filtra rândurile sale, sau un panou dinamic pentru a filtra intrările acesteia.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Când selectezi o întrebare sub **Întrebare de filtrat**, Survey Creator adaugă coloanele sale matriciale vizibile sau întrebările din panou ca câmpuri de filtrare. Elimină câmpurile pentru a le exclude din filtrare și căutare. De asemenea, puteți adăuga câmpuri bazate pe coloane sau întrebări ascunse.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Presetul aplicat la începutul sondajului.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

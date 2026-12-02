@@ -824,8 +824,8 @@ export var italianTranslation = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Domanda da filtrare",
-      // [Auto-translated] "Fields"
-      fields: "Campi",
+      // [Auto-translated] "Filter fields"
+      fields: "Campi filtro",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Mostra filtri rapidi",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var italianTranslation = {
       progressBarLocation: "Imposta la posizione della barra di avanzamento. Il valore \"Auto\" visualizza la barra di avanzamento sopra o sotto l'intestazione del rilevamento."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Seleziona una matrice dinamica, una matrice a tendina opponibile o un pannello dinamico le cui righe o pannelli il filtro restringe.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Seleziona una Matrice Multi-selezione o una Matrice Dinamica per filtrarne le righe, oppure un Pannello Dinamico per filtrarne le voci.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Quando selezioni una domanda sotto **Domanda da filtrare**, Survey Creator aggiunge le sue colonne di matrice visibili o le domande del pannello come campi di filtro. Rimuovi i campi per escluderli dal filtro e dalla ricerca. Puoi anche aggiungere campi basati su colonne o domande nascoste.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Il preset si applica all'inizio del sondaggio.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

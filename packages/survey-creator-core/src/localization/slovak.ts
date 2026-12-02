@@ -824,8 +824,8 @@ export var skStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Otázka na filtrovanie",
-      // [Auto-translated] "Fields"
-      fields: "Polia",
+      // [Auto-translated] "Filter fields"
+      fields: "Filtrovať polia",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Zobraziť rýchle filtre",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var skStrings = {
       progressBarLocation: "Nastaví umiestnenie indikátora priebehu. Hodnota \"Auto\" zobrazuje indikátor priebehu nad alebo pod hlavičkou prieskumu."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Vyberte dynamickú maticu, rozbaľovaciu maticu alebo dynamický panel, ktorého riadky alebo panely filter zužuje.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Vyberte Multi-Select Matrix alebo Dynamickú maticu na filtrovanie riadkov, alebo Dynamický panel na filtrovanie položiek.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Keď vyberiete otázku pod **Otázka na filtrovanie**, Survey Creator pridá jeho viditeľné maticové stĺpce alebo panelové otázky ako filtračné polia. Odstráňte polia, aby ste ich vylúčili z filtrovania a vyhľadávania. Môžete tiež pridať polia na základe skrytých stĺpcov alebo otázok.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Prednastavenie aplikované na začiatku prieskumu.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

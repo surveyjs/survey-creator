@@ -824,8 +824,8 @@ export var bgStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Въпрос за филтриране",
-      // [Auto-translated] "Fields"
-      fields: "Полета",
+      // [Auto-translated] "Filter fields"
+      fields: "Филтрирайте полета",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Показване на бързи филтри",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var bgStrings = {
       progressBarLocation: "Задава местоположението на лентата за напредъка. Стойността \"Автоматично\" показва лентата за напредъка над или под заглавката на проучването."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Изберете динамична матрица, падащо меню или динамичен панел, чиито редове или панели филтърът стеснява.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Изберете Multi-Select Matrix или Dynamic Matrix, за да филтрирате редовете ѝ, или Dynamic Panel, за да филтрирате записите му.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Когато изберете въпрос под **Въпрос за филтриране**, Създателят на анкети добавя видимите си матрични колони или панелни въпроси като филтърни полета. Премахвайте полета, за да ги изключите от филтриране и търсене. Можете също да добавяте полета въз основа на скрити колони или въпроси.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Предварително зададената настройка се прилага при стартиране на проучването.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

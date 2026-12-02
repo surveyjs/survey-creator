@@ -824,8 +824,8 @@ export var jaStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "フィルターをかける質問",
-      // [Auto-translated] "Fields"
-      fields: "フィールド",
+      // [Auto-translated] "Filter fields"
+      fields: "フィルターフィールド",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "クイックフィルターを表示",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var jaStrings = {
       progressBarLocation: "プログレスバーの位置を設定します。「自動」の値は、調査ヘッダーの上または下に進行状況バーを表示します。"
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "動的マトリックス、ドロップダウンマトリックス、またはフィルターの行やパネルを絞り込む動的パネルを選択します。",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "行をフィルタリングするにはマルチセレクトマトリックスまたはダイナミックマトリックス、またはエントリをフィルタリングするにはダイナミックパネルを選択します。",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**フィルター対象の質問**で質問を選択すると、Survey Creatorは表示されるマトリックス列やパネル質問をフィルターフィールドとして追加します。フィールドを削除してフィルターや検索から除外します。隠しカラムや質問に基づいてフィールドを追加することもできます。",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "調査開始時に適用されたプリセット。",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

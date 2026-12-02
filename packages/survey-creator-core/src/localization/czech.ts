@@ -824,8 +824,8 @@ export var czStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Otázka k filtrování",
-      // [Auto-translated] "Fields"
-      fields: "Pole",
+      // [Auto-translated] "Filter fields"
+      fields: "Filtrovat pole",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Zobrazit rychlé filtry",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var czStrings = {
       progressBarLocation: "Nastaví umístění indikátoru průběhu. Hodnota \"Auto\" zobrazuje indikátor průběhu nad nebo pod záhlavím průzkumu."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Vyberte dynamickou matici, rozbalovací matici nebo dynamický panel, jehož řádky nebo panely filtr zužuje.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Vyberte matici s více výběrem nebo dynamickou matici pro filtrování řádků, nebo dynamický panel pro filtrování položek.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Když vyberete otázku v části **Otázka k filtrování**, Survey Creator přidá jeho viditelné maticové sloupce nebo panelové otázky jako filtrační pole. Odeberte pole, abyste je vyloučili z filtrování a vyhledávání. Můžete také přidat pole založená na skrytých sloupcích nebo otázkách.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Přednastavení aplikované při spuštění průzkumu.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

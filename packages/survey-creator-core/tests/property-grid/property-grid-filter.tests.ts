@@ -289,6 +289,8 @@ describe("Property grid: the Filter Control layout", () => {
     expect(elementNames(grid, "filterPresets"), "#4").toEqual(["presets", "defaultPreset", "showPresets", "allowEditPresets", "allowAddPresets", "allowDeletePresets"]);
     expect(grid.survey.getPanelByName("filterSettings").title, "#5").toBe("Filter Settings");
     expect(grid.survey.getPanelByName("filterPresets").title, "#6").toBe("Filter Presets");
+    expect(grid.survey.getPanelByName("filterSettings")["iconName"], "#7").toBe("icon-pg-specific-24x24");
+    expect(grid.survey.getPanelByName("filterPresets")["iconName"], "#8").toBe("icon-pg-filter-presets-24x24");
   });
   test("filter captions", () => {
     const survey = new SurveyModel({ elements: [{ type: "filter", name: "f", presets: [{ name: "a" }] }] });

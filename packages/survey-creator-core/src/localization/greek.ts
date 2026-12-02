@@ -824,8 +824,8 @@ export var grStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Ερώτηση προς φιλτράρισμα",
-      // [Auto-translated] "Fields"
-      fields: "Πεδία",
+      // [Auto-translated] "Filter fields"
+      fields: "Φιλτράρισμα πεδίων",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Εμφάνιση γρήγορων φίλτρων",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var grStrings = {
       progressBarLocation: "Ορίζει την τοποθεσία της γραμμής προόδου. Η τιμή \"Αυτόματα\" εμφανίζει τη γραμμή προόδου πάνω ή κάτω από την κεφαλίδα της έρευνας."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Επιλέξτε έναν δυναμικό πίνακα, έναν πίνακα αναδυόμενου μενού ή ένα δυναμικό πάνελ του οποίου τις γραμμές ή πάνελ περιορίζει το φίλτρο.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Επιλέξτε έναν Πίνακα Πολλαπλής Επιλογής ή έναν Δυναμικό Πίνακα για να φιλτράρετε τις γραμμές του, ή έναν Δυναμικό Πίνακα για να φιλτράρετε τις καταχωρήσεις του.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Όταν επιλέγετε μια ερώτηση κάτω από **Ερώτηση προς φιλτράρισμα**, το Survey Creator προσθέτει τις ορατές στήλες πίνακα ή τις ερωτήσεις πάνελ ως πεδία φίλτρου. Αφαιρέστε πεδία για να τα εξαιρέσετε από το φιλτράρισμα και την αναζήτηση. Μπορείτε επίσης να προσθέσετε πεδία βασισμένα σε κρυφές στήλες ή ερωτήσεις.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Η προεπιλογή που εφαρμόζεται όταν ξεκινά η έρευνα.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

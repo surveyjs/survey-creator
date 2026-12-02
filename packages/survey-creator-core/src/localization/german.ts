@@ -824,8 +824,8 @@ export var germanTranslation = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Frage zum Filtern",
-      // [Auto-translated] "Fields"
-      fields: "Felder",
+      // [Auto-translated] "Filter fields"
+      fields: "Filterfelder",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Schnelle Filter anzeigen",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var germanTranslation = {
       progressBarLocation: "Legt die Position des Fortschrittsbalkens fest. Der Wert \"Auto\" zeigt den Fortschrittsbalken über oder unter der Kopfzeile der Umfrage an."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Wählen Sie eine dynamische Matrix, eine Dropdown-Matrix oder ein dynamisches Panel aus, deren Zeilen oder Panels der Filter eingrenzt.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Wählen Sie eine Multi-Select-Matrix oder Dynamische Matrix aus, um ihre Zeilen zu filtern, oder ein Dynamisches Panel, um die Einträge zu filtern.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Wenn Sie eine Frage unter **Frage zum Filtern** auswählen, fügt Survey Creator seine sichtbaren Matrixspalten oder Panelfragen als Filterfelder hinzu. Entfernen Sie Felder, um sie von Filterung und Suche auszuschließen. Sie können auch Felder basierend auf versteckten Spalten oder Fragen hinzufügen.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Die Voreinstellung, die angewendet wird, wenn die Umfrage beginnt.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

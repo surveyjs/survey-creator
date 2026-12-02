@@ -824,8 +824,8 @@ export var persianStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "سوالی برای فیلتر کردن",
-      // [Auto-translated] "Fields"
-      fields: "فیلدها",
+      // [Auto-translated] "Filter fields"
+      fields: "فیلدهای فیلتر",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "نمایش فیلترهای سریع",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var persianStrings = {
       progressBarLocation: "مکان نوار پیشرفت را تنظیم می کند. مقدار \"خودکار\" نوار پیشرفت را در بالا یا پایین سربرگ نظرسنجی نشان می دهد."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "یک ماتریس پویا، ماتریس کشویی یا پنل پویا را انتخاب کنید که فیلتر ردیف ها یا پنل های آن را محدود می کند.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "یک ماتریس چندانتخابی یا ماتریس پویا را برای فیلتر کردن ردیف هایش انتخاب کنید، یا یک پنل پویا برای فیلتر کردن ورودی ها.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "وقتی سوالی را زیر **سؤال برای فیلتر** انتخاب می کنید، Survey Creator ستون های ماتریسی قابل مشاهده یا سوالات پنلی را به عنوان فیلدهای فیلتر اضافه می کند. فیلدها را حذف کنید تا از فیلتر کردن و جستجو مستثنی شوند. همچنین می توانید فیلدها را بر اساس ستون ها یا سوالات پنهان اضافه کنید.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "پیش تنظیمی که هنگام شروع نظرسنجی اعمال می شود.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

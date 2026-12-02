@@ -825,8 +825,8 @@ export let svStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Fråga att filtrera",
-      // [Auto-translated] "Fields"
-      fields: "Fält",
+      // [Auto-translated] "Filter fields"
+      fields: "Filterfält",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Visa snabba filter",
       // [Auto-translated] "Show search bar"
@@ -3108,8 +3108,10 @@ export let svStrings = {
       progressBarLocation: "Ställer in platsen för förloppsindikatorn. Värdet \"Auto\" visar förloppsindikatorn ovanför eller under undersökningshuvudet."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Välj en dynamisk matris, en rullgardinsmenysmatris eller en dynamisk panel vars rader eller paneler filtret snävar in till.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Välj en flervalsmatris eller dynamisk matris för att filtrera dess rader, eller en dynamisk panel för att filtrera dess poster.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "När du väljer en fråga under **Fråga att filtrera** lägger Survey Creator till sina synliga matriskolumner eller panelfrågor som filterfält. Ta bort fält för att utesluta dem från filtrering och sökning. Du kan också lägga till fält baserade på dolda kolumner eller frågor.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Förinställningen som tillämpas när undersökningen startar.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

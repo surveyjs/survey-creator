@@ -824,8 +824,8 @@ export var simplifiedChineseTranslation = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "筛选问题",
-      // [Auto-translated] "Fields"
-      fields: "场地",
+      // [Auto-translated] "Filter fields"
+      fields: "筛选字段",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "显示快速筛选",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var simplifiedChineseTranslation = {
       progressBarLocation: "设置进度条的位置。“自动”值在调查标题的上方或下方显示进度条。"
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "选择一个动态矩阵、下拉矩阵或一个动态面板，其筛选器会缩小行或面板。",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "选择多重选择矩阵或动态矩阵以筛选其行，或选择动态面板以筛选其条目。",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "当您在**要筛选的问题**下选择问题时，调查创建器会将其可见矩阵列或面板问题添加为筛选字段。移除字段以排除其过滤和搜索功能。您还可以根据隐藏列或问题添加字段。",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "调查开始时应用的预设。",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."

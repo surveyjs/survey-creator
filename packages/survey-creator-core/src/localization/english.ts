@@ -439,7 +439,7 @@ export var enStrings = {
     },
     filter: {
       targetQuestion: "Question to filter",
-      fields: "Fields",
+      fields: "Filter fields",
       showQuickFilters: "Show quick filters",
       showSearchBar: "Show search bar",
       searchFields: "Fields to search",
@@ -1689,7 +1689,8 @@ export var enStrings = {
       progressBarLocation: "Sets the location of the progress bar. The \"Auto\" value displays the progress bar above or below the survey header."
     },
     filter: {
-      targetQuestion: "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down.",
+      targetQuestion: "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries.",
+      fields: "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions.",
       defaultPreset: "The preset applied when the survey starts.",
       searchFields: "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
     },

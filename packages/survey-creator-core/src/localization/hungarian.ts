@@ -824,8 +824,8 @@ export var huStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Szűrendő kérdés",
-      // [Auto-translated] "Fields"
-      fields: "Mezők",
+      // [Auto-translated] "Filter fields"
+      fields: "Mezők szűrése",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Gyors szűrők megjelenítése",
       // [Auto-translated] "Show search bar"
@@ -3107,8 +3107,10 @@ export var huStrings = {
       progressBarLocation: "Beállítja a folyamatjelző sáv helyét. Az \"Automatikus\" érték megjeleníti a folyamatjelző sávot a felmérés fejléce felett vagy alatt."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Válasszon ki egy dinamikus mátrixot, legördülő mátrixot vagy egy dinamikus panelt, amelynek sorait vagy paneljeit a szűrő szűkíti.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Válasszon ki egy Többkijelölő Mátrixot vagy Dinamikus Mátrixot a sorok szűréséhez, vagy egy Dinamikus Panelt a bejegyzések szűréséhez.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Amikor kiválaszt egy kérdést a **Szűrendő kérdés** alatt, a Survey Creator hozzáadja annak látható mátrixoszlopait vagy panelkérdéseit szűrőmezőként. Távolítsa el a mezőket, hogy kizárja őket a szűrésből és keresésből. Rejtett oszlopok vagy kérdések alapján is hozzáadhat mezőket.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Az előbeállítás, amely a felmérés elindításakor érvényesül.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
