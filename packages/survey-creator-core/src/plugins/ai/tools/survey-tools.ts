@@ -5,8 +5,9 @@ import { ISurveyLintOptions } from "survey-core/linter";
 import { SurveyCreatorModel, editorLocalization } from "survey-creator-core";
 import { fireAIPluginEvent, hasAIPluginEvent } from "../ai-plugin-host";
 import { AIAddress, AIOperation, AIRestrictions, AISurveyContext, AIToolResult } from "../protocol/types";
-import { getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
+import { addressFailureMessage, getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
 import { buildOutline, estimateTokens } from "./context-builder";
+import { isNestedObjectClass, ownPropertiesOf } from "./read-tools";
 import { isPropertyShownForAI, isPropertyWritableForAI, narrowRestrictions } from "./restrictions";
 import { validateExpressionWrite } from "./validation";
 import { isElementInsideScope, isInAIElementScope } from "./scope";
@@ -119,11 +120,113 @@ export function deriveSurveyRestrictions(creator: SurveyCreatorModel, context?: 
 function canDo(restrictions: AIRestrictions, op: AIOperation): boolean {
   return !restrictions.readOnly && restrictions.allowedOperations.indexOf(op) > -1;
 }
-function canWriteProperty(creator: SurveyCreatorModel, restrictions: AIRestrictions, obj: Base, property: string): boolean {
-  if (!canDo(restrictions, "setProperty")) return false;
+// "restricted": the application does not let the assistant change the property. "hidden": the property does not
+// apply to the object's current values (maskType while inputType is "number"); another property of the same call
+// may make it apply.
+function propertyWriteState(creator: SurveyCreatorModel, restrictions: AIRestrictions, obj: Base, prop: any): "ok" | "restricted" | "hidden" {
+  if (!canDo(restrictions, "setProperty")) return "restricted";
   const list = restrictions.writableProperties.map(lower);
-  if (list.indexOf("*") < 0 && list.indexOf(lower(property)) < 0) return false;
-  return isPropertyShownForAI(creator, obj, property) && isPropertyWritableForAI(creator, obj, property);
+  if (list.indexOf("*") < 0 && list.indexOf(lower(prop.name)) < 0) return "restricted";
+  if (!isPropertyWritableForAI(creator, obj, prop.name)) return "restricted";
+  if (prop.visible !== false && !!prop.visibleIf && !prop.isVisible("", obj)) return "hidden";
+  return isPropertyShownForAI(creator, obj, prop.name) ? "ok" : "restricted";
+}
+function hiddenPropertyMessage(obj: any, prop: any): string {
+  const deps: Array<string> = (Array.isArray(prop.dependsOn) ? prop.dependsOn : []).filter((d: any) => typeof d === "string");
+  const type: string = obj.getType();
+  if (deps.length === 0) return prop.name + " does not apply to this " + type + " with its current properties." + schemaHint(type);
+  return prop.name + " does not apply to this " + type + " while " + deps.map(d => d + " is " + JSON.stringify(obj[d])).join(" and ") +
+    ": it depends on " + deps.join(", ") + ". If the request needs " + prop.name + ", change " + deps.join(", ") + " in the same change." + schemaHint(type);
+}
+// The order JSON loading uses: the properties a property depends on first (inputType, then maskType, then maskSettings).
+function orderByDependsOn(obj: any, names: Array<string>): Array<string> {
+  const res: Array<string> = [];
+  const visit = (name: string, path: Array<string>) => {
+    if (res.indexOf(name) > -1 || path.indexOf(name) > -1) return;
+    const prop: any = Serializer.findProperty(obj.getType(), name);
+    const deps: Array<string> = !!prop && Array.isArray(prop.dependsOn) ? prop.dependsOn : [];
+    deps.forEach(d => {
+      const key = names.filter(n => lower(n) === lower(d))[0];
+      if (!!key) visit(key, path.concat([name]));
+    });
+    res.push(name);
+  };
+  names.forEach(n => visit(n, []));
+  return res;
+}
+
+// Where to read a class's properties: get_property_schema without a property lists them from the metadata.
+function schemaHint(className: string): string {
+  return !!Serializer.findClass(className) ? " Call get_property_schema({type: \"" + lower(className) + "\"}) for its properties." : "";
+}
+// The class's own properties and those of its bases up to the ones every question or panel shares (name, visible,
+// width...): what tells the class apart. All of them when nothing is left.
+function propertyNamesOf(className: string): string {
+  const names: Array<string> = ownPropertiesOf(className).map((p: any) => p.name);
+  if (names.length === 0) Serializer.getProperties(className).forEach((p: any) => { if (p.visible !== false) names.push(p.name); });
+  return names.slice(0, 30).join(", ");
+}
+// A property the object does not have but its nested objects do: totalType of a matrix's columns, pattern of a
+// text question's maskSettings (patternmask).
+function nestedPropertyHint(className: string, propName: string): string {
+  const res: Array<string> = [];
+  Serializer.getProperties(className).forEach((p: any) => {
+    const cls: string = p.className || p.baseClassName;
+    if (res.length > 0 || !isNestedObjectClass(cls)) return;
+    const candidates = [cls].concat(Serializer.getChildrenClasses(cls, true).map((c: any) => c.name));
+    const owner = candidates.filter(c => !!Serializer.findProperty(c, propName))[0];
+    if (!owner) return;
+    const address = p.name === "columns" ? " For one column use the address {kind: \"column\", matrix, name}." :
+      p.name === "choices" ? " For one choice use the address {kind: \"choice\", question, value}." : "";
+    res.push(" " + propName + " is a property of " + (p.isArray ? "the items of " : "") + p.name + " (" + owner + ")." + address + schemaHint(owner));
+  });
+  return res.join("");
+}
+// Properties whose names share a word with an unknown one, in the class and in its nested objects: showTotals ->
+// totalText, and totalType... of the columns; inputMask -> inputType, maskType, maskSettings. An edit distance finds
+// none of them (showTotals -> showTitle).
+const commonNameWords = ["show", "has", "allow", "enable", "use", "set", "get", "can", "display", "value", "text", "type", "name", "title"];
+function nameWords(name: string): Array<string> {
+  return String(name || "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/)
+    .map(w => w.length > 3 && w[w.length - 1] === "s" ? w.substring(0, w.length - 1) : w)
+    .filter(w => w.length >= 3 && commonNameWords.indexOf(w) < 0);
+}
+function relatedPropertiesHint(className: string, propName: string): string {
+  const words = nameWords(propName);
+  if (words.length === 0) return "";
+  const related = (cls: string): Array<string> => Serializer.getProperties(cls)
+    .filter((p: any) => p.visible !== false && p.name !== propName && nameWords(p.name).some(w => words.indexOf(w) > -1)).map((p: any) => p.name);
+  const parts: Array<string> = [];
+  const own = related(className);
+  if (own.length > 0) parts.push(own.slice(0, 6).join(", "));
+  Serializer.getProperties(className).forEach((p: any) => {
+    const cls: string = p.className || p.baseClassName;
+    if (parts.length > 3 || !isNestedObjectClass(cls)) return;
+    const names: Array<string> = [];
+    [cls].concat(Serializer.getChildrenClasses(cls, true).map((c: any) => c.name))
+      .forEach(c => related(c).forEach(n => { if (names.indexOf(n) < 0) names.push(n); }));
+    if (names.length > 0) parts.push("in " + p.name + " (" + cls + "): " + names.slice(0, 6).join(", "));
+  });
+  return parts.length > 0 ? " Related: " + parts.join("; ") + "." : "";
+}
+function choicesHint(obj: any, prop: any): string {
+  const choices = !!prop && typeof prop.getChoices === "function" ? prop.getChoices(obj, () => { }) : undefined;
+  if (!Array.isArray(choices) || choices.length === 0) return "";
+  return " Allowed: " + choices.slice(0, 20).map((c: any) => JSON.stringify(typeof c === "object" && c !== null && "value" in c ? c.value : c)).join(", ") + ".";
+}
+// survey-core's JSON errors with what helps to fix them: similar names and the properties of the class (a similar name
+// alone misleads: "mask" in patternmask is close to saveMaskedValue, the property is pattern), the allowed values, the
+// guide section to load.
+function explainJsonError(e: any): string {
+  const message: string = e.message || e.description || String(e);
+  if (e.type === "unknownproperty" && !!e.className && !!Serializer.findClass(e.className)) {
+    const similar = similarProperties(e.className, e.propertyName);
+    const nested = nestedPropertyHint(e.className, e.propertyName);
+    return message + nested + (!!nested ? "" : relatedPropertiesHint(e.className, e.propertyName)) + (similar.length > 0 ? " Similar: " + similar.join(", ") + "." : "") + " Properties of " + e.className + ": " + propertyNamesOf(e.className) + "." +
+      (!!nested ? "" : schemaHint(e.className));
+  }
+  if (e.type === "incorrectvalue" && !!e.property) return message + choicesHint(e.element, e.property);
+  return message;
 }
 
 interface IAIProblem { at?: string, property?: string, message: string, findings?: Array<any> }
@@ -170,7 +273,7 @@ function lintSites(creator: SurveyCreatorModel, sites: Array<{ obj: Base, proper
 function jsonErrors(json: any, obj: Base): Array<string> {
   const jsonObj = new JsonObject();
   jsonObj.toObject(json, obj);
-  return (jsonObj.errors || []).slice(0, 6).map((e: any) => e.message || e.description || String(e));
+  return (jsonObj.errors || []).slice(0, 6).map(explainJsonError);
 }
 
 function editDistance(a: string, b: string): number {
@@ -201,7 +304,7 @@ function similarProperties(type: string, name: string): Array<string> {
 
 function resolveContainer(survey: SurveyModel, address: AIAddress): { ok: true, container: any, isSurvey: boolean, name: string } | { ok: false, result: AIToolResult } {
   const r: any = resolveAddress(survey, address);
-  if (!r.ok) return { ok: false, result: { ok: false, error: r.error, message: "Nothing found at the parent address.", details: { candidates: r.candidates } } };
+  if (!r.ok) return { ok: false, result: { ok: false, error: r.error, message: "Parent address: " + addressFailureMessage(r), details: { candidates: r.candidates } } };
   const obj: any = r.obj;
   if (obj instanceof SurveyModel) return { ok: true, container: obj, isSurvey: true, name: "survey" };
   if (obj.isPage || obj.isPanel) return { ok: true, container: obj, isSurvey: false, name: obj.name };
@@ -300,6 +403,23 @@ function setPropertyValue(obj: any, prop: any, value: any): Array<string> {
     obj[prop.name] = created;
     return [];
   }
+  // a value outside the property's choices: survey-core's JSON loading reports it too (validatePropertyValues)
+  if (!Array.isArray(value) && !prop.isArray && !prop.validateValue(obj, value)) {
+    return ["The value " + JSON.stringify(value) + " is not one of the values of " + prop.name + "." + choicesHint(obj, prop)];
+  }
+  if (!!value && typeof value === "object" && !Array.isArray(value) && !!prop.className) {
+    // an object property (maskSettings...) is loaded the way survey JSON is: on a temporary object with the same values
+    // of the properties it depends on first, so a value with errors leaves the element as it was
+    const temp: any = obj instanceof SurveyModel ? new SurveyModel() : Serializer.createClass(obj.getType());
+    if (!!temp) {
+      (Array.isArray(prop.dependsOn) ? prop.dependsOn : []).forEach((d: string) => { if (obj[d] !== undefined) temp[d] = obj[d]; });
+      const check = new JsonObject();
+      check.valueToObj(value, temp, prop, { [prop.name]: value });
+      if (check.errors.length > 0) return check.errors.slice(0, 6).map(explainJsonError);
+    }
+    new JsonObject().valueToObj(value, obj, prop, { [prop.name]: value });
+    return [];
+  }
   obj[prop.name] = value;
   return [];
 }
@@ -326,18 +446,69 @@ export function updateElements(creator: SurveyCreatorModel, args: any, options: 
   if (!canDo(options.restrictions, "setProperty")) return fail("RESTRICTED", "This change is not allowed: not allowed by the application.");
   const survey = creator.survey;
   const locale: string = typeof args.locale === "string" && !!args.locale ? args.locale : "";
-  const applied: Array<any> = [];
   const problems: Array<IAIProblem> = [];
   let restricted = 0;
+  // the written properties per object, in the order the objects were first written
+  const written: Array<{ obj: any, properties: Array<string> }> = [];
+  const markWritten = (obj: any, name: string) => {
+    let entry = written.filter(w => w.obj === obj)[0];
+    if (!entry) { entry = { obj: obj, properties: [] }; written.push(entry); }
+    if (entry.properties.indexOf(name) < 0) entry.properties.push(name);
+  };
+  // a property that does not apply to the object's current values is written after all the others: they may make it apply
+  const hidden: Array<{ obj: any, at: string, name: string, prop: any, value: any }> = [];
+  const write = (obj: any, at: string, name: string, prop: any, value: any, lastTry: boolean): void => {
+    const state = propertyWriteState(creator, options.restrictions, obj, prop);
+    if (state === "restricted") {
+      restricted++;
+      problems.push({ at: at, property: name, message: "RESTRICTED: this property cannot be changed here." });
+      return;
+    }
+    if (state === "hidden") {
+      if (lastTry) problems.push({ at: at, property: name, message: hiddenPropertyMessage(obj, prop) });
+      else hidden.push({ obj: obj, at: at, name: name, prop: prop, value: value });
+      return;
+    }
+    if (!!locale) {
+      const error = setLocalizedValue(obj, prop, value, locale);
+      if (!!error) problems.push({ at: at, property: name, message: error }); else markWritten(obj, prop.name);
+      return;
+    }
+    if (prop.type === "condition" || prop.type === "expression") {
+      if (value !== null && typeof value !== "string") { problems.push({ at: at, property: name, message: "An expression must be a string." }); return; }
+      if (typeof value === "string" && !!value.trim()) {
+        const out = validateExpressionWrite(creator, obj, prop.name, value, options.lintOptions);
+        if (!out.result.ok) {
+          problems.push({ at: at, property: name, message: "The expression is not valid; nothing was written.", findings: out.result.findings.slice(0, 4) });
+          return;
+        }
+      }
+    }
+    const isObjectArray = Array.isArray(value) && isObjectArrayProperty(obj, prop);
+    const previous = isObjectArray ? obj[prop.name].map((o: any) => Object.assign({ type: o.getType() }, o.toJSON())) : undefined;
+    const errors = setPropertyValue(obj, prop, value);
+    if (errors.length > 0) { problems.push({ at: at, property: name, message: "The value has errors: " + errors.join(" ") }); return; }
+    if (isObjectArray) {
+      // conditions inside the new objects are checked where they now are; a list with errors is put back
+      const sites: Array<any> = [];
+      obj[prop.name].forEach((o: any, i: number) => collectExpressionSites(o, sites, prop.name + "[" + i + "]"));
+      const lint = lintSites(creator, sites, options.lintOptions);
+      if (lint.length > 0) {
+        setPropertyValue(obj, prop, previous);
+        problems.push({ at: at, property: name, message: "Not changed: the new " + name + " have logic errors.", findings: <any>lint });
+        return;
+      }
+    }
+    markWritten(obj, prop.name);
+  };
   (args.changes || []).forEach((change: any) => {
     const r: any = resolveAddress(survey, change.address);
     const at = JSON.stringify(change.address);
-    if (!r.ok) { problems.push({ at: at, message: "Nothing found at this address.", findings: r.candidates }); return; }
+    if (!r.ok) { problems.push({ at: at, message: addressFailureMessage(r), findings: r.candidates }); return; }
     const obj: any = r.obj;
     if (!inScope(options, obj)) { restricted++; problems.push({ at: at, message: "RESTRICTED: outside the element this conversation is about." }); return; }
     const props: any = change.properties || {};
-    const done: Array<string> = [];
-    Object.keys(props).forEach(name => {
+    orderByDependsOn(obj, Object.keys(props)).forEach(name => {
       const value = props[name];
       if (name === "type" && obj instanceof Question) {
         if (value === obj.getType()) return;
@@ -351,51 +522,17 @@ export function updateElements(creator: SurveyCreatorModel, args: any, options: 
       const prop: any = Serializer.findProperty(obj.getType(), name);
       if (!prop) {
         const similar = similarProperties(obj.getType(), name);
-        problems.push({ at: at, property: name, message: obj.getType() + " has no property " + name + "." + (similar.length > 0 ? " Similar: " + similar.join(", ") + "." : "") });
+        const nested = nestedPropertyHint(obj.getType(), name);
+        problems.push({ at: at, property: name, message: obj.getType() + " has no property " + name + "." + nested + (!!nested ? "" : relatedPropertiesHint(obj.getType(), name)) +
+          (similar.length > 0 ? " Similar: " + similar.join(", ") + "." : "") + (!!nested ? "" : schemaHint(obj.getType())) });
         return;
       }
-      if (!canWriteProperty(creator, options.restrictions, obj, prop.name)) {
-        restricted++;
-        problems.push({ at: at, property: name, message: "RESTRICTED: this property cannot be changed here." });
-        return;
-      }
-      if (!!locale) {
-        const error = setLocalizedValue(obj, prop, value, locale);
-        if (!!error) problems.push({ at: at, property: name, message: error }); else done.push(prop.name);
-        return;
-      }
-      if (prop.type === "condition" || prop.type === "expression") {
-        if (value !== null && typeof value !== "string") { problems.push({ at: at, property: name, message: "An expression must be a string." }); return; }
-        if (typeof value === "string" && !!value.trim()) {
-          const out = validateExpressionWrite(creator, obj, prop.name, value, options.lintOptions);
-          if (!out.result.ok) {
-            problems.push({ at: at, property: name, message: "The expression is not valid; nothing was written.", findings: out.result.findings.slice(0, 4) });
-            return;
-          }
-        }
-      }
-      const isObjectArray = Array.isArray(value) && isObjectArrayProperty(obj, prop);
-      const previous = isObjectArray ? obj[prop.name].map((o: any) => Object.assign({ type: o.getType() }, o.toJSON())) : undefined;
-      const errors = setPropertyValue(obj, prop, value);
-      if (errors.length > 0) { problems.push({ at: at, property: name, message: "The value has errors: " + errors.join(" ") }); return; }
-      if (isObjectArray) {
-        // conditions inside the new objects are checked where they now are; a list with errors is put back
-        const sites: Array<any> = [];
-        obj[prop.name].forEach((o: any, i: number) => collectExpressionSites(o, sites, prop.name + "[" + i + "]"));
-        const lint = lintSites(creator, sites, options.lintOptions);
-        if (lint.length > 0) {
-          setPropertyValue(obj, prop, previous);
-          problems.push({ at: at, property: name, message: "Not changed: the new " + name + " have logic errors.", findings: <any>lint });
-          return;
-        }
-      }
-      done.push(prop.name);
+      write(obj, at, name, prop, value, false);
     });
-    if (done.length > 0) {
-      applied.push({ address: toAddress(obj), properties: done });
-      options.changes.add({ op: "update", kind: getAIElementKind(obj), name: getChangeName(obj), address: toAddress(obj), properties: done, locale: locale || undefined });
-    }
   });
+  hidden.forEach(h => write(h.obj, h.at, h.name, h.prop, h.value, true));
+  const applied = written.map(w => ({ address: toAddress(w.obj), properties: w.properties }));
+  written.forEach(w => options.changes.add({ op: "update", kind: getAIElementKind(w.obj), name: getChangeName(w.obj), address: toAddress(w.obj), properties: w.properties, locale: locale || undefined }));
   if (problems.length > 0) {
     return fail(restricted === problems.length ? "RESTRICTED" : "INVALID_VALUE",
       applied.length > 0 ? "Some properties were not changed; the others are in the survey." : "Nothing was changed.", { applied: applied, problems: problems });
@@ -432,7 +569,7 @@ export function removeElements(creator: SurveyCreatorModel, args: any, options: 
   (args.addresses || []).forEach((address: AIAddress) => {
     const r: any = resolveAddress(survey, address);
     const at = JSON.stringify(address);
-    if (!r.ok) { problems.push({ at: at, message: "Nothing found at this address.", findings: r.candidates }); return; }
+    if (!r.ok) { problems.push({ at: at, message: addressFailureMessage(r), findings: r.candidates }); return; }
     const el: any = r.obj;
     if (!isSurveyElement(el)) { problems.push({ at: at, message: "Only questions, panels and pages can be removed; use update_elements for lists." }); return; }
     if (!inScope(options, el, true)) { restricted++; problems.push({ at: at, message: "RESTRICTED: outside the element this conversation is about." }); return; }
@@ -454,7 +591,7 @@ export function moveElement(creator: SurveyCreatorModel, args: any, options: IAI
   if (!canDo(options.restrictions, "moveElement")) return fail("RESTRICTED", "This change is not allowed: not allowed by the application.");
   const survey = creator.survey;
   const r: any = resolveAddress(survey, args.address);
-  if (!r.ok) return fail(r.error, "Nothing found at this address.", { candidates: r.candidates });
+  if (!r.ok) return fail(r.error, addressFailureMessage(r), { candidates: r.candidates });
   const el: any = r.obj;
   if (!isSurveyElement(el)) return fail("INVALID_ARGS", "Only questions, panels and pages can be moved.");
   if (!inScope(options, el, true)) return outOfScope();
