@@ -367,7 +367,7 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
       // and none in WYSIWYG mode (enabled items still render through hasItem).
       // A dropdown draws None, Other and New in its popup, so they stay in its visible choices.
       this.optionItemsModifiable = this.canModifyChoices();
-      const inDropdownPopup = !!this.surveyElement?.isDescendantOf("dropdown");
+      const inDropdownPopup = this.isWysiwygChoicePopup();
       if (((this.wysiwygMode && this.isWysiwygOptionQuestion() && !inDropdownPopup) || !this.optionItemsModifiable)) return false;
       if (item !== question.newItem) return true;
       return this.creator.maxChoices < 1 || question.choices.length < this.creator.maxChoices;
@@ -1123,9 +1123,13 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     if (element.isDescendantOf("ranking") || element.isDescendantOf("imagepicker")) return false;
     return element.isDescendantOf("radiogroup") || element.isDescendantOf("checkbox") || element.isDescendantOf("dropdown");
   }
-  // A dropdown draws None, Other and New in its popup. The question footer is not that list.
+  // A dropdown or tagbox draws None, Other and New in its popup. The question footer is not that list.
+  private isWysiwygChoicePopup(): boolean {
+    const element = this.surveyElement;
+    return !!element && (element.isDescendantOf("dropdown") || element.isDescendantOf("tagbox"));
+  }
   private showsAddItemToolbar(): boolean {
-    return this.isWysiwygOptionQuestion() && !this.surveyElement?.isDescendantOf("dropdown");
+    return this.isWysiwygOptionQuestion() && !this.isWysiwygChoicePopup();
   }
   private isPlainCheckbox(): boolean {
     const element = this.surveyElement;
