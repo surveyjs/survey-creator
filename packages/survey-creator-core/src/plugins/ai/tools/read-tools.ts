@@ -111,6 +111,15 @@ export function getPropertySchema(type: string, property: string): any {
   return res;
 }
 
+// A property of an object, including the dynamic ones: a matrix column has the properties of its cellType's question
+// type (choices of a dropdown column), which Serializer.findProperty(type, name) does not see.
+export function findPropertyOf(obj: any, name: string): any {
+  if (!obj || typeof obj.getType !== "function") return undefined;
+  const prop = Serializer.findProperty(obj.getType(), name);
+  if (!!prop) return prop;
+  return Serializer.getPropertiesByObj(obj).filter((p: any) => p.name === name)[0];
+}
+
 // The properties that tell a type apart: its own and those of its bases up to the ones every question or panel shares
 // (name, title, visibleIf...). Only the properties shown to authors (visible !== false).
 const sharedBaseClasses = ["question", "panelbase", "surveyelement", "base"];
@@ -161,6 +170,14 @@ export function getClassSchema(type: string): any {
   if (bases.length > 0) res.baseTypes = bases;
   const shared = sharedBaseClasses.filter(b => b !== cls.name && bases.indexOf(b) > -1)[0];
   if (!!shared && shared !== "base") res.note = "The properties every " + shared + " has (name, title, visibleIf...) are left out: get_property_schema({type: \"" + shared + "\"}) lists them.";
+  // a matrix column takes the properties of the question type named by its cellType
+  let instance: any;
+  try { instance = Serializer.createClass(cls.name); } catch { instance = undefined; }
+  if (!!instance && typeof instance.getDynamicPropertyName === "function") {
+    const key = instance.getDynamicPropertyName();
+    res.dynamicProperties = "A " + cls.name + " also has the properties of the question type in its " + key +
+      " (a dropdown " + key + " adds choices): get_property_schema({type: \"<that type>\"}) lists them.";
+  }
   return res;
 }
 // element and nested object types close to an unknown one, for the NOT_FOUND result

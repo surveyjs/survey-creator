@@ -3,10 +3,11 @@ import { SurveyCreatorModel, IExpressionSite } from "survey-creator-core";
 import { fireAIPluginEvent, hasAIPluginEvent } from "../ai-plugin-host";
 import { AIExpressionContext, AIOperation, AIRestrictions } from "../protocol/types";
 import { toAddress } from "./addressing";
+import { findPropertyOf } from "./read-tools";
 
 // Whether the property is shown for the object in the property grid (onPropertyShowing included).
 export function isPropertyShownForAI(creator: SurveyCreatorModel, obj: Base, propertyName: string): boolean {
-  const prop = Serializer.findProperty(obj.getType(), propertyName);
+  const prop = findPropertyOf(obj, propertyName);
   if (!prop) return false;
   if (!prop.isVisible("", obj)) return false;
   try {

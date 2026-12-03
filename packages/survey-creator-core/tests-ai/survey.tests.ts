@@ -255,6 +255,27 @@ describe("AI survey assistant (contextType survey, apply mode)", () => {
     expect(r.details.failed[0].message).toContain("Properties of patternmask: ");
     expect(creator.survey.getQuestionByName("phone")).toBeFalsy();
   });
+  test("matrix columns: the properties of the cellType (choices) and translations of column titles and choices", async () => {
+    const { creator, run } = createTools();
+    let r: any = await run("add_elements", { parent: { kind: "page", name: "family" }, elements: [
+      { type: "matrixdynamic", name: "costs", columns: [
+        { name: "category", title: "Category", cellType: "dropdown", choices: [{ value: "rent", text: "Rent" }, { value: "food", text: "Food" }] },
+        { name: "amount", cellType: "text", inputType: "number" }] }] });
+    expect(r.ok).toBe(true);
+    const col = () => (<any>creator.survey.getQuestionByName("costs")).columns[0];
+    r = await run("update_elements", { changes: [{ address: { kind: "column", matrix: "costs", name: "category" }, properties: {
+      choices: [{ value: "rent", text: "Rent" }, { value: "food", text: "Food" }, { value: "other", text: "Other" }] } }] });
+    expect(r.ok).toBe(true);
+    expect(col().choices.map((c: any) => c.value)).toEqual(["rent", "food", "other"]);
+    r = await run("update_elements", { locale: "de", changes: [{ address: { kind: "column", matrix: "costs", name: "category" }, properties: {
+      title: "Kategorie", choices: [{ value: "rent", text: "Miete" }, { value: "food", text: "Essen" }] } }] });
+    expect(r.ok).toBe(true);
+    expect(col().locTitle.getLocaleText("de")).toBe("Kategorie");
+    expect(col().locTitle.getLocaleText("")).toBe("Category");
+    expect(col().choices[0].locText.getLocaleText("de")).toBe("Miete");
+    expect(col().choices[0].locText.getLocaleText("")).toBe("Rent");
+    expect(col().choices.map((c: any) => c.value)).toEqual(["rent", "food", "other"]);
+  });
   test("unknown properties: the nested object that has it (matrix columns, maskSettings) and the class's own properties", async () => {
     const { creator, run } = createTools();
     let r: any = await run("add_elements", { parent: { kind: "page", name: "family" }, elements: [

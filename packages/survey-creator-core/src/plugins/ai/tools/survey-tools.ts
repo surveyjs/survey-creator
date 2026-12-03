@@ -7,7 +7,7 @@ import { fireAIPluginEvent, hasAIPluginEvent } from "../ai-plugin-host";
 import { AIAddress, AIOperation, AIRestrictions, AISurveyContext, AIToolResult } from "../protocol/types";
 import { addressFailureMessage, getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
 import { buildOutline, estimateTokens } from "./context-builder";
-import { isNestedObjectClass, ownPropertiesOf } from "./read-tools";
+import { findPropertyOf, isNestedObjectClass, ownPropertiesOf } from "./read-tools";
 import { isPropertyShownForAI, isPropertyWritableForAI, narrowRestrictions } from "./restrictions";
 import { validateExpressionWrite } from "./validation";
 import { isElementInsideScope, isInAIElementScope } from "./scope";
@@ -143,7 +143,7 @@ function orderByDependsOn(obj: any, names: Array<string>): Array<string> {
   const res: Array<string> = [];
   const visit = (name: string, path: Array<string>) => {
     if (res.indexOf(name) > -1 || path.indexOf(name) > -1) return;
-    const prop: any = Serializer.findProperty(obj.getType(), name);
+    const prop: any = findPropertyOf(obj, name);
     const deps: Array<string> = !!prop && Array.isArray(prop.dependsOn) ? prop.dependsOn : [];
     deps.forEach(d => {
       const key = names.filter(n => lower(n) === lower(d))[0];
@@ -436,7 +436,9 @@ function setLocalizedValue(obj: any, prop: any, value: any, locale: string): str
   }
   if (!prop.isLocalizable) return "The property " + prop.name + " is not a text; it has no translations.";
   if (typeof value !== "string") return "A translation must be a string.";
-  const loc = typeof obj.getLocalizableString === "function" ? obj.getLocalizableString(prop.name) : undefined;
+  // a matrix column keeps its title in locTitle (the property's serializationProperty), not in getLocalizableString
+  const loc = (typeof obj.getLocalizableString === "function" ? obj.getLocalizableString(prop.name) : undefined) ||
+    (!!prop.serializationProperty ? obj[prop.serializationProperty] : undefined);
   if (!loc) return "The property " + prop.name + " has no translations here.";
   loc.setLocaleText(locale, value);
   return "";
@@ -519,7 +521,7 @@ export function updateElements(creator: SurveyCreatorModel, args: any, options: 
         problems.push({ at: at, property: name, message: "Child elements are not changed with update_elements; use add_elements, remove_elements and move_element." });
         return;
       }
-      const prop: any = Serializer.findProperty(obj.getType(), name);
+      const prop: any = findPropertyOf(obj, name);
       if (!prop) {
         const similar = similarProperties(obj.getType(), name);
         const nested = nestedPropertyHint(obj.getType(), name);
