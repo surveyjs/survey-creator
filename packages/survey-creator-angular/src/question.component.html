@@ -38,9 +38,10 @@
         </ng-template>
         <svc-question-banner *ngIf="adorner.isBannerShowing" [model]="adorner.createBannerParams()">
         </svc-question-banner>
-        <div *ngIf="adorner.wysiwygMode && adorner.hasRatingFooterActions" class="svc-question__footer"
+        <div *ngIf="adorner.wysiwygMode && (adorner.hasRatingFooterActions || adorner.addItemActionContainer.hasVisibleActions)" class="svc-question__footer"
           [class.svc-question__footer--visible]="adorner.wysiwygFooterVisible" (click)="adorner.select(adorner, $event)">
-          <sv-action-bar [model]="adorner.ratingFooterActionContainer" [handleClick]="false"></sv-action-bar>
+          <sv-action-bar *ngIf="adorner.hasRatingFooterActions" [model]="adorner.ratingFooterActionContainer" [handleClick]="false"></sv-action-bar>
+          <sv-action-bar *ngIf="adorner.addItemActionContainer.hasVisibleActions" [model]="adorner.addItemActionContainer" [handleClick]="false"></sv-action-bar>
         </div>
         <div *ngIf="!adorner.wysiwygMode" class="svc-question__content-actions" (focusin)="adorner.select(adorner, $event)">
           <sv-action-bar [model]="adorner.actionContainer" [handleClick]="false"></sv-action-bar>
@@ -49,9 +50,6 @@
     </div>
     <div *ngIf="adorner.wysiwygMode && adorner.element.isInteractiveDesignElement" class="svc-question__wysiwyg-toolbars"
       (click)="adorner.select(adorner, $event)">
-      <div class="svc-question__wysiwyg-toolbar svc-question__wysiwyg-toolbar--add-item">
-        <sv-action-bar [model]="adorner.addItemActionContainer" [handleClick]="false"></sv-action-bar>
-      </div>
       <div class="svc-question__wysiwyg-toolbar svc-question__wysiwyg-toolbar--main">
         <sv-action-bar [model]="adorner.actionContainer" [handleClick]="false"></sv-action-bar>
       </div>

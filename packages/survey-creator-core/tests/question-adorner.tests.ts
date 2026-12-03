@@ -2378,8 +2378,11 @@ test("WYSIWYG Add item is a separate toolbar action", (): any => {
   const addItem = adorner.addItemActionContainer.getActionById("addOptionItem");
   expect(addItem).toBeTruthy();
   expect(addItem.visible).toBe(true);
-  expect(addItem.title).toBe("Add item");
+  expect(addItem.title).toBe("New item");
   expect(addItem.showTitle).toBe(true);
+  expect(addItem.iconName).toBe("icon-add_16x16");
+  expect(addItem.innerCss).toContain("svc-item-value-controls__add");
+  expect(adorner.addItemActionContainer.cssClasses.itemTitle).toContain("sd-item__control-label");
   expect(adorner.actionContainer.getActionById("addOptionItem")).toBeFalsy();
 
   addItem.popupModel.isVisible = true;
@@ -2388,7 +2391,7 @@ test("WYSIWYG Add item is a separate toolbar action", (): any => {
   expect(choice).toBeTruthy();
   list.onItemClick(choice);
   expect(question.choices.length).toBe(3);
-  expect(addItem.title).toBe("Add item");
+  expect(addItem.title).toBe("New item");
 
   const textAdorner = createQuestionAdorner(creator, creator.survey.getQuestionByName("q2"), <any>undefined);
   expect(textAdorner.addItemActionContainer.visibleActions.length).toBe(0);

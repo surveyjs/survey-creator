@@ -1073,12 +1073,13 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   protected createAddItemActionContainer(): ActionContainer {
     const container = new ActionContainer();
     container.sizeMode = "small";
-    // "small" uses the same type size as choice labels. "x-small" is a step smaller.
-    container.setActionsAppearance({ style: "brand", mode: "tertiary", size: "small" });
-    container.containerCss = "svc-question__add-item";
+    container.setActionsAppearance({ style: "brand", mode: "tertiary", size: "x-small" });
+    // Same pieces as a new choice row: the add button, and a label styled like .svc-item-value--new.
+    container.containerCss = "svc-question__add-item svc-item-value--new";
     container.cssClasses = {
       ...defaultActionBarCss,
       root: "svc-survey-element-toolbar " + defaultActionBarCss.root,
+      itemTitle: "sd-action__title sd-item__control-label",
     };
     this.updateAddItemActionContainer(container);
     return container;

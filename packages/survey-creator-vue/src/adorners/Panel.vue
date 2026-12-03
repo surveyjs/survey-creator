@@ -98,9 +98,6 @@
       @click.capture="(e) => adorner.select(adorner, e, false)"
       @click="(e) => adorner.select(adorner, e)"
     >
-      <div class="svc-question__wysiwyg-toolbar svc-question__wysiwyg-toolbar--add-item">
-        <SvComponent :is="'sv-action-bar'" :model="adorner.addItemActionContainer" :handleClick="false"></SvComponent>
-      </div>
       <div class="svc-question__wysiwyg-toolbar svc-question__wysiwyg-toolbar--main">
         <SvComponent :is="'sv-action-bar'" :model="adorner.actionContainer" :handleClick="false"></SvComponent>
       </div>

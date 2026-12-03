@@ -175,7 +175,7 @@ export class QuestionSelectAdornerViewModel extends QuestionAdornerViewModel {
       if (!current) {
         container.setItems([this.createAddOptionItemAction()]);
       } else {
-        current.title = this.creator.getLocString("pe.addNew");
+        current.title = this.creator.getLocString("pe.newItem");
       }
       return;
     }
@@ -188,7 +188,8 @@ export class QuestionSelectAdornerViewModel extends QuestionAdornerViewModel {
     const action = this.createDropdownModel({
       actionData: {
         id: "addOptionItem",
-        title: this.creator.getLocString("pe.addNew"),
+        iconName: "icon-add_16x16",
+        title: this.creator.getLocString("pe.newItem"),
         visibleIndex: 0,
         enabled: true,
         showTitle: true
@@ -198,15 +199,20 @@ export class QuestionSelectAdornerViewModel extends QuestionAdornerViewModel {
         listModel.setItems(this.getAddOptionItemActions());
       }
     });
-    // A titled dropdown action is renamed to the chosen entry. This button always stays "Add item".
+    // A titled dropdown action is renamed to the chosen entry. This button always stays "New item".
     const listModel = <ListModel>action.popupModel.contentComponentData.model;
     const onSelectionChanged = listModel.onSelectionChanged;
     listModel.onSelectionChanged = (item: Action) => {
       if (onSelectionChanged) onSelectionChanged(item);
-      action.title = this.creator.getLocString("pe.addNew");
+      action.title = this.creator.getLocString("pe.newItem");
     };
     action.visible = <any>new ComputedUpdater(() => this.wysiwygMode && this.hasAddOptionItems());
     action.showTitle = true;
+    action.iconName = "icon-add_16x16";
+    action.iconSize = "auto";
+    // The plus from a normal choice row. The title is the new-item label beside it.
+    action.innerCss = "svc-item-value-controls__button svc-item-value-controls__add";
+    action.appearance = { size: "x-small", style: "brand", mode: "tertiary" };
     return action;
   }
 }

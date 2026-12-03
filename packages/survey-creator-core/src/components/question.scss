@@ -1218,10 +1218,6 @@ svc-question,
 
 .svc-question__wysiwyg-toolbars {
   --svc-wysiwyg-toolbar-gap: var(--sjs2-layout-component-page-content-area-gap-vertical);
-  // Choice control column. Radio questions override the box size below.
-  --svc-wysiwyg-choice-box: var(--sjs2-size-component-checkbox-box);
-  // Same inset as the question card, so the add-item icon lines up with the choice control.
-  --svc-wysiwyg-item-inline-start: var(--sjs2-layout-component-panel-simple-content-area-padding-horizontal);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1237,6 +1233,19 @@ svc-question,
 }
 
 .svc-question__adorner > div > .svc-question__footer {
+  // Checkbox column. Radio and ranking override the box below.
+  --svc-wysiwyg-choice-box: var(--sjs2-size-component-checkbox-box);
+  --svc-wysiwyg-choice-gap: var(--sjs2-layout-component-labeled-item-box-gap-horizontal);
+  // Center of the checkbox, the same point the remove button uses.
+  --svc-wysiwyg-add-top: calc(
+    var(--sjs2-layout-component-labeled-group-box-gap-vertical) / 2 +
+      var(--sjs2-typography-line-height-component-label-content) / 2 +
+      var(--sjs2-layout-component-labeled-item-box-padding-vertical)
+  );
+  --svc-wysiwyg-add-row-height: calc(
+    var(--svc-wysiwyg-add-top) + max(var(--sjs2-typography-line-height-component-label-content), var(--svc-wysiwyg-choice-box)) / 2 +
+      var(--sjs2-layout-component-labeled-group-box-padding-vertical)
+  );
   height: 0;
   min-height: 0;
   opacity: 0;
@@ -1263,22 +1272,6 @@ svc-question,
   background: var(--sjs2-color-utility-sheet);
   box-shadow: var(--sjs2-border-effect-floating-default);
   pointer-events: auto;
-
-  &--add-item {
-    margin-inline-end: auto;
-
-    .sd-action {
-      --sd-action-gap: var(--sjs2-layout-component-labeled-item-box-gap-horizontal);
-      --sd-action-title-font-family: var(--sjs2-typography-font-family-component-label-content);
-      --sd-action-title-font-weight: var(--sjs2-typography-font-weight-component-label-content);
-      --sd-action-title-font-size: var(--sjs2-typography-font-size-component-label-content);
-      --sd-action-title-line-height: var(--sjs2-typography-line-height-component-label-content);
-    }
-
-    .sd-action__title {
-      padding-block: 0;
-    }
-  }
 
   &--main {
     margin-inline-start: auto;
@@ -1307,12 +1300,81 @@ svc-question,
 
 .sd-panel .svc-question__wysiwyg-toolbars {
   --svc-wysiwyg-toolbar-gap: var(--sjs2-layout-component-panel-content-area-gap-vertical);
-  --svc-wysiwyg-item-inline-start: var(--sjs2-layout-component-panel-simple-nested-content-area-padding-horizontal);
 }
 
 .svc-question__content--radiogroup > .svc-question__footer,
 .svc-question__content--dropdown > .svc-question__footer {
   --svc-wysiwyg-choice-box: var(--sjs2-size-component-radio-box);
+}
+
+.svc-question__content--ranking > .svc-question__footer {
+  --svc-ranking-index-size: calc(
+    var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)
+  );
+  --svc-wysiwyg-choice-box: var(--svc-ranking-index-size);
+  --svc-wysiwyg-choice-gap: var(--sjs2-spacing-x200);
+  --svc-wysiwyg-add-top: calc(var(--sjs2-spacing-x050) + var(--svc-ranking-index-size) / 2);
+  --svc-wysiwyg-add-row-height: calc(var(--sjs2-spacing-x050) + var(--svc-ranking-index-size) + var(--sjs2-spacing-x050));
+}
+
+// No choice above it, so this row is the first item and uses that item's top inset.
+.svc-question__content--checkbox:not(:has(.sd-item)) > .svc-question__footer,
+.svc-question__content--radiogroup:not(:has(.sd-item)) > .svc-question__footer {
+  --svc-wysiwyg-add-top: calc(
+    var(--sjs2-layout-component-labeled-group-box-padding-vertical) +
+      var(--sjs2-typography-line-height-component-label-content) / 2 +
+      var(--sjs2-layout-component-labeled-item-box-padding-vertical)
+  );
+}
+
+// A new choice row: the plus is centered on the checkbox, and the label sits where a choice label sits.
+.svc-question__footer .svc-question__add-item {
+  position: relative;
+  width: 100%;
+  min-height: var(--svc-wysiwyg-add-row-height);
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+
+  .sd-action-bar__item,
+  .sd-action-bar__item-content {
+    position: static;
+    overflow: visible;
+  }
+
+  .sd-action.svc-item-value-controls__add {
+    position: absolute;
+    inset-inline-start: calc(var(--svc-wysiwyg-choice-box) / 2);
+    top: var(--svc-wysiwyg-add-top);
+    margin: 0;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+
+    &:where(:active) {
+      transform: translate(-50%, -50%);
+    }
+
+    .sd-item__control-label {
+      position: absolute;
+      inset-inline-start: calc(50% + var(--svc-wysiwyg-choice-box) / 2 + var(--svc-wysiwyg-choice-gap));
+      top: 50%;
+      width: max-content;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      transform: translateY(-50%);
+      font-family: var(--sjs2-typography-font-family-component-label-content), $font-family-fallbacks;
+      font-weight: var(--sjs2-typography-font-weight-component-label-content);
+      font-size: var(--sjs2-typography-font-size-component-label-content);
+      line-height: var(--sjs2-typography-line-height-component-label-content);
+      color: var(--sjs2-color-fg-basic-secondary);
+      text-align: start;
+    }
+
+    &:where(:hover, .sd-action--popup-active) .sd-item__control-label {
+      color: var(--sjs2-color-fg-basic-secondary);
+    }
+  }
 }
 
 .svc-question__rating-actions {
@@ -1818,6 +1880,13 @@ svc-question,
     .sd-item:where(:last-child:not(.sd-selectbase__item--inline)) {
       padding-bottom: var(--sjs2-layout-component-labeled-group-box-padding-vertical);
     }
+  }
+
+  // The add row is the last choice, so the choice above it keeps the gap used between items.
+  .svc-question__content:has(> .svc-question__footer--visible .svc-question__add-item)
+    .svc-item-value-wrapper--wysiwyg
+    .sd-item:where(:last-child:not(.sd-selectbase__item--inline)) {
+    padding-bottom: calc(var(--sjs2-layout-component-labeled-group-box-gap-vertical) / 2);
   }
 
   .sd-dropdown__input-prefix-wrapper {

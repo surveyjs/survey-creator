@@ -54,6 +54,15 @@
           :handleClick="false"
         ></SvComponent>
       </div>
+      <div
+        v-if="model.wysiwygMode && model.addItemActionContainer.hasVisibleActions"
+        class="svc-question__footer"
+        :class="{ 'svc-question__footer--visible': model.wysiwygFooterVisible }"
+        @click.capture="(e) => model.select(model, e, false)"
+        @click="(e) => model.select(model, e)"
+      >
+        <SvComponent :is="'sv-action-bar'" :model="model.addItemActionContainer" :handleClick="false"></SvComponent>
+      </div>
     </div>
 
     <template v-if="!model.element.isInteractiveDesignElement">
@@ -68,9 +77,6 @@
       @click.capture="(e) => model.select(model, e, false)"
       @click="(e) => model.select(model, e)"
     >
-      <div class="svc-question__wysiwyg-toolbar svc-question__wysiwyg-toolbar--add-item">
-        <SvComponent :is="'sv-action-bar'" :model="model.addItemActionContainer" :handleClick="false"></SvComponent>
-      </div>
       <div class="svc-question__wysiwyg-toolbar svc-question__wysiwyg-toolbar--main">
         <SvComponent :is="'sv-action-bar'" :model="model.actionContainer" :handleClick="false"></SvComponent>
       </div>

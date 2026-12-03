@@ -43,9 +43,6 @@
     </div>
     <div *ngIf="adorner.wysiwygMode && adorner.element.isInteractiveDesignElement" class="svc-question__wysiwyg-toolbars"
       (click)="adorner.select(adorner, $event)">
-      <div class="svc-question__wysiwyg-toolbar svc-question__wysiwyg-toolbar--add-item">
-        <sv-action-bar [model]="adorner.addItemActionContainer" [handleClick]="false"></sv-action-bar>
-      </div>
       <div class="svc-question__wysiwyg-toolbar svc-question__wysiwyg-toolbar--main">
         <sv-action-bar [model]="adorner.actionContainer" [handleClick]="false"></sv-action-bar>
       </div>

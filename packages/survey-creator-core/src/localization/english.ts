@@ -558,6 +558,7 @@ export var enStrings = {
     close: "Close",
     delete: "Delete",
     addNew: "Add item",
+    newItem: "New item",
     addItem: "Click to add an item...",
     removeItem: "Click to remove the item...",
     addItemAriaLabel: "Add {0}",
