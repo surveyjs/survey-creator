@@ -1,5 +1,6 @@
 import { QuestionAdornerViewModel } from "../src/components/question";
-import { Action, ComponentCollection, PopupDropdownViewModel, QuestionMatrixDropdownModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
+import { QuestionHtmlAdornerViewModel } from "../src/components/question-html";
+import { Action, ComponentCollection, PopupDropdownViewModel, QuestionHtmlModel, QuestionMatrixDropdownModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
 import { CreatorTester } from "./creator-tester";
 import { PageAdorner } from "../src/components/page";
 import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
@@ -2126,4 +2127,19 @@ test("Expression question: the banner link of a detached adorner does nothing", 
   adorner.detachFromUI();
   params.onClick();
   expect(creator.selectedElementName).toBe("q1");
+});
+test("HTML question adorner edits the html property in place", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "html", name: "q1", html: "<b>Hi</b>" }] };
+  const question = <QuestionHtmlModel>creator.survey.getQuestionByName("q1");
+  const adorner = new QuestionHtmlAdornerViewModel(creator, question, <any>undefined);
+  expect((<any>question.locHtml).placeholder).toBe("ed.htmlPlaceHolder");
+  // CreatorTester stubs the inplace string renderer with this name.
+  expect(question.locHtml.renderAs).toBe("editableStringRendererName");
+  expect(question.locHtml.renderAsData.locStr).toBe(question.locHtml);
+  expect(adorner.isEmptyElement).toBeFalsy();
+  question.html = "";
+  expect(adorner.isEmptyElement).toBeFalsy();
+  adorner.dispose();
+  expect((<any>question.locHtml).placeholder).toBeUndefined();
 });

@@ -1,0 +1,27 @@
+.svc-question__content--html {
+  .svc-html-question {
+    width: 100%;
+    align-self: stretch;
+    min-width: 0;
+    min-height: calc(var(--sjs2-base-unit-size) * 5);
+  }
+
+  .svc-string-editor {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .svc-string-editor__input,
+  .sv-string-editor,
+  .sv-string-viewer {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sv-string-editor,
+  .sv-string-viewer {
+    display: block;
+    white-space: pre-wrap;
+  }
+}

@@ -498,16 +498,21 @@ export class StringEditorViewModelBase extends Base {
     this.onInput(event);
   }
 
+  // Rich mode and markdown both display markup. Plain strings display text.
+  private restoreEditorContent(target: HTMLElement, value: string): void {
+    if (!target) return;
+    if (this.richTextMode !== "none" || this.locString.hasHtml) {
+      target.innerHTML = value;
+    } else {
+      target.innerText = value;
+    }
+  }
   public onBlur(event: any): void {
     if (this.isFocusWithinRichText(event)) return;
     this.detachRichTextEditor();
     if (this.blurredByEscape) {
       this.blurredByEscape = false;
-      if (this.locString.hasHtml) {
-        event.target.innerHTML = this.valueBeforeEdit;
-      } else {
-        event.target.innerText = this.valueBeforeEdit;
-      }
+      this.restoreEditorContent(event.target, this.valueBeforeEdit);
       this.errorText = null;
       this.focused = false;
       getNodeSelection(event.target)?.removeAllRanges();
@@ -530,16 +535,13 @@ export class StringEditorViewModelBase extends Base {
       } else {
         this.creator?.notify(this.errorText, "error");
         this.focusedProgram = true;
-        event.target.innerText = clearedText;
+        this.restoreEditorContent(event.target, clearedText);
         event.target.focus();
         return;
       }
     } else {
-      if (this.locString.hasHtml) {
-        event.target.innerHTML = this.locString.renderedHtml;
-      } else {
-        event.target.innerText = this.locString.renderedHtml;
-      }
+      // html markup is not markdown, so hasHtml stays false. Write it back as HTML.
+      this.restoreEditorContent(event.target, this.locString.renderedHtml);
       this.locString.strChanged();
     }
     this.focused = false;
@@ -679,11 +681,13 @@ export class StringEditorViewModelBase extends Base {
       if (this.richTextMode === "block" && this.isCaretInListItem(event.target as HTMLElement)) {
         return true;
       }
+      // Stop the browser before blur. A contenteditable applies Enter while the key is down,
+      // and that turns the markup written on blur into visible source.
+      this.done(event);
       this.blurEditor();
       if (!event.ctrlKey && !event.metaKey) {
         this.connector.onEditComplete.fire(this, {});
       }
-      this.done(event);
     }
     if (event.keyCode === 27) {
       this.blurredByEscape = true;

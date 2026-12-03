@@ -53,6 +53,7 @@ export * from "./adorners/image-item-value.component";
 export * from "./adorners/image-item-drag-action.component";
 export * from "./adorners/question-dropdown.component";
 export * from "./adorners/question-image.component";
+export * from "./adorners/question-html.component";
 export * from "./panel.component";
 export * from "./toolbox/adaptive-toolbox.component";
 export * from "./toolbox/toolbox-tool.component";

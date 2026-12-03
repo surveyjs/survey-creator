@@ -341,6 +341,33 @@ describe("rich text registration", () => {
     element.remove();
   });
 
+  test("Enter on rich html keeps the markup rendered", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [{ type: "html", name: "q", html: "<p>Hello</p>" }] };
+    creator.registerRichTextEditor(createFakeEditor());
+    const question = creator.survey.getQuestionByName("q");
+    const model = new StringEditorViewModelBase(question.locHtml, creator);
+    model.setLocString(question.locHtml);
+    expect(model.richTextMode).toBe("block");
+    expect(question.locHtml.hasHtml).toBe(false);
+
+    const element = document.createElement("div");
+    element.innerHTML = "<p>Hello</p>";
+    document.body.appendChild(element);
+    model.blurEditor = () => model.onBlur({ target: element, relatedTarget: null });
+    model.onKeyDownCapture(keyEvent(13, { target: element }));
+
+    expect(question.html).toBe("<p>Hello</p>");
+    expect(element.querySelector("p")?.textContent).toBe("Hello");
+    expect(element.textContent).not.toContain("<");
+
+    element.innerHTML = "<p>Hello <strong>there</strong></p>";
+    model.onKeyDownCapture(keyEvent(13, { target: element }));
+    expect(question.html).toBe("<p>Hello <strong>there</strong></p>");
+    expect(element.querySelector("strong")?.textContent).toBe("there");
+    element.remove();
+  });
+
   test("string editor keeps the rich toolbar closed until text is selected", () => {
     const creator = new CreatorTester();
     creator.JSON = { completedHtml: "Hello world" };

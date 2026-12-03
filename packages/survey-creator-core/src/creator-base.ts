@@ -5734,6 +5734,9 @@ export function getElementWrapperComponentName(element: any, reason: string, isP
       if (element.isDescendantOf("image")) {
         return "svc-image-question";
       }
+      if (element.isDescendantOf("html")) {
+        return "svc-html-question";
+      }
       return "svc-question";
     }
     if (element instanceof PanelModel) {
