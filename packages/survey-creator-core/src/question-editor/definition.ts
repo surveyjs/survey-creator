@@ -756,7 +756,7 @@ const defaultProperties: ISurveyPropertiesDefinition = {
     properties: ["name", "title"]
   },
   calculatedvalue: {
-    properties: ["name", "expression", "includeIntoResult"]
+    properties: ["name", "expression", "includeIntoResult", "calculateOnComplete"]
   },
   "calculatedvalue@items": {
     properties: ["name", "expression"]
