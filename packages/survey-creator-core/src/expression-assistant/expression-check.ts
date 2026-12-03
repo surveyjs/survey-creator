@@ -2,7 +2,7 @@ import { Base, Helpers, Serializer } from "survey-core";
 import { applyFix, ILintFinding, ISurveyLintOptions, LintFindingSeverity, lintSurvey } from "survey-core/linter";
 import { SurveyCreatorModel } from "../creator-base";
 import { composeLintMessage, getCreatorLintOptions, getLintFixTitle } from "../components/tabs/json-editor-linter";
-import { getConditionVariableNames } from "../property-grid/condition-survey";
+import { getConditionVariableNames } from "../property-grid/condition-question-list";
 import { formatLintPath, getValueByLintPath, joinLintPath, LintPathResolver, parseLintPath } from "./lint-paths";
 
 // A place the checked expression is written to.

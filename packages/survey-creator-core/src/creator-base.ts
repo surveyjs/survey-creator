@@ -35,7 +35,7 @@ import { QuestionConverter } from "./questionconverter";
 import { SurveyTextWorker } from "./textWorker";
 import { QuestionToolbox, QuestionToolboxItem } from "./toolbox";
 import { assign, getOS } from "./utils/utils";
-import { getNextItemValue, getNextItemText } from "./utils/creator-utils";
+import { getNextItemValue, getNextItemText, editableStringRendererName, isContentElement } from "./utils/creator-utils";
 import { PropertyGridModel } from "./property-grid";
 import { ObjType, SurveyHelper, getDefaultLocaleName } from "./survey-helper";
 import { ICreatorSelectionOwner } from "./selection-owner";
@@ -5679,16 +5679,6 @@ export function initializeDesignTimeSurveyModel(model: any, creator: SurveyCreat
   model.locDescription.placeholder = "pe.surveyDescriptionPlaceholder";
 }
 
-export function isContentElement(element: any) {
-  let current = element;
-  while(!!current) {
-    if (current.isContentElement) {
-      return true;
-    }
-    current = current.parent || current.parentQuestion;
-  }
-  return false;
-}
 function getQuestionFromElement(element: any): any {
   if (!element) return null;
   if (!!element.row) return element.row.data;
@@ -5696,7 +5686,6 @@ function getQuestionFromElement(element: any): any {
   return null;
 }
 
-export const editableStringRendererName = "svc-string-editor";
 export function getElementWrapperComponentName(element: any, reason: string, isPopupEditorContent: boolean): string {
   if (reason === "logo-image") {
     return "svc-logo-image";
