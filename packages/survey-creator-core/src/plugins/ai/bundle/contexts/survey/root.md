@@ -29,17 +29,20 @@ and nothing else.
   `"failure"` that says what the author can do instead.
 
 ## Write tools
-- `add_elements(parent, index?, elements)`: new elements as SurveyJS JSON. Every element needs `type` and a `name`:
-  a short camelCase identifier that describes the content (`email`, `hasPets`, `contactPhone`). Give questions a
-  `title` in the survey's language. Choices: `{"value": "short-id", "text": "Shown text"}`. Load `question-types` for
-  the properties of each type.
+- `add_elements(after | before | parent + index?, elements)`: new elements as SurveyJS JSON. Every element needs
+  `type` and a `name`: a short camelCase identifier that describes the content (`email`, `hasPets`, `contactPhone`).
+  Give questions a `title` in the survey's language. Choices: `{"value": "short-id", "text": "Shown text"}`. Load
+  `question-types` for the properties of each type.
 - `update_elements(changes, locale?)`: set properties of existing elements, several elements in one call. To change
   a list (choices, columns, validators, triggers, calculatedValues), send the complete new list. It never changes
   child elements: do not send `elements`, `pages` or `templateElements`.
 - Triggers and calculated values are survey properties, not elements: `update_elements` on `{kind: "survey"}` with the
   complete `triggers` or `calculatedValues` list (the existing items and the new one). Never `add_elements` them.
-- `remove_elements(addresses)`, `move_element(address, parent, index?)`. Never remove and add an element again to
-  move or rename it: its answers and the logic that references it would be lost.
+- `remove_elements(addresses)`, `move_element(address, after | before | parent + index?)`. Never remove and add an
+  element again to move or rename it: its answers and the logic that references it would be lost.
+- Placing next to an element ("after country", "before the comments"): pass `after` or `before` with that
+  element's address; the element goes into the same page or panel, wherever that is, so you do not need its page.
+  Use `parent` (with `index`) for an empty page or panel, the end of a page, or a new page.
 - Addresses: `{kind: "element", name}` for a question or panel, `{kind: "page", name}` for a page,
   `{kind: "column", matrix, name}` for a matrix column. Send only the fields of that kind; never put a question name
   into a page address.
@@ -55,6 +58,9 @@ and nothing else.
 - Conditions (`visibleIf`, `enableIf`, `requiredIf`, `choicesVisibleIf` ...) and expressions (`expression`,
   `defaultValueExpression`, `setValueExpression`, calculated values, triggers) are validated when written; a result
   lists the problems. Load `logic` for the JSON patterns and `expression-syntax` for operators and functions.
+- Triggers act on the respondent's answers: `complete` ends the survey early, `skip` with `gotoName` jumps to a
+  question, `setvalue` sets an answer. `completedHtmlOnCondition` only changes the closing text, and `visibleIf`
+  does not move the respondent anywhere.
 - Compare choice questions by choice `value`, never by text. Inside a dynamic panel use `{panel.name}`, inside a
   matrix row `{row.column}` (load `scopes`).
 

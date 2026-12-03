@@ -312,6 +312,38 @@ function resolveContainer(survey: SurveyModel, address: AIAddress): { ok: true, 
   return { ok: false, result: { ok: false, error: "INVALID_ARGS", message: "The parent must be the survey, a page, a panel or a dynamic panel; " + obj.name + " is a " + obj.getType() + "." } };
 }
 
+// Where add_elements and move_element put an element: into parent at index, or next to an anchor element (after or
+// before it, in the anchor's own page, panel or dynamic panel template). Models name the anchor ("after country") but
+// often not its page; with parent and index they put the element on the wrong page.
+interface IAIPlacement { ok: true, container: any, isSurvey: boolean, name: string, anchor?: any, side?: "after" | "before" }
+function resolvePlacement(survey: SurveyModel, args: any): IAIPlacement | { ok: false, result: AIToolResult } {
+  const given = ["parent", "after", "before"].filter(k => args[k] !== undefined && args[k] !== null);
+  if (given.length !== 1) {
+    return { ok: false, result: fail("INVALID_ARGS", "Give exactly one of parent (with index), after or before; this call has " + (given.length > 0 ? given.join(", ") : "none") + ".") };
+  }
+  if (given[0] === "parent") return resolveContainer(survey, args.parent);
+  if (typeof args.index === "number") return { ok: false, result: fail("INVALID_ARGS", "index goes with parent; after and before put the element right next to that element.") };
+  const side: "after" | "before" = given[0] === "after" ? "after" : "before";
+  const r: any = resolveAddress(survey, args[side]);
+  if (!r.ok) return { ok: false, result: fail(r.error, "The " + side + " address: " + addressFailureMessage(r), { candidates: r.candidates }) };
+  const anchor: any = r.obj;
+  if (anchor.isPage) return { ok: true, container: survey, isSurvey: true, name: "survey", anchor: anchor, side: side };
+  const container: any = isSurveyElement(anchor) ? anchor.parent : undefined;
+  if (!container) return { ok: false, result: fail("INVALID_ARGS", side + " takes a question, panel or page; " + (anchor.name || anchor.getType()) + " is a " + anchor.getType() + ".") };
+  const name = !!anchor.parentQuestion ? anchor.parentQuestion.name : container.name;
+  return { ok: true, container: container, isSurvey: false, name: name, anchor: anchor, side: side };
+}
+// puts el next to the placement's anchor (after it, or after the previous element of the same call)
+function insertAtAnchor(survey: SurveyModel, place: IAIPlacement, el: any, after: any): void {
+  if (place.isSurvey) {
+    survey.addPage(el, place.side === "after" ? survey.pages.indexOf(after) + 1 : survey.pages.indexOf(place.anchor));
+  } else if (place.side === "after") {
+    place.container.insertElementAfter(el, after);
+  } else {
+    place.container.insertElementBefore(el, place.anchor);
+  }
+}
+
 function fail(error: any, message: string, details?: any): AIToolResult {
   const res: any = { ok: false, error: error, message: message };
   if (details !== undefined) res.details = details;
@@ -335,9 +367,11 @@ function inScope(options: IAISurveyWriteOptions, obj: any, strictlyInside: boole
 export function addElements(creator: SurveyCreatorModel, args: any, options: IAISurveyWriteOptions): AIToolResult {
   if (!canDo(options.restrictions, "addElement")) return fail("RESTRICTED", "This change is not allowed: not allowed by the application.");
   const survey = creator.survey;
-  const parent = resolveContainer(survey, args.parent);
+  const parent = resolvePlacement(survey, args);
   if (parent.ok === false) return parent.result;
   if (!inScope(options, parent.container)) return outOfScope();
+  // with after, each element goes after the previous one of this call, so they keep their order
+  let previous: any = parent.anchor;
   const allowed: Array<string> = (<any>options.restrictions).allowedElementTypes || [];
   const added: Array<any> = [];
   const failed: Array<any> = [];
@@ -356,7 +390,9 @@ export function addElements(creator: SurveyCreatorModel, args: any, options: IAI
     if (!el) return problem("The element could not be created.");
     const taken = getNestedNames(el).filter(n => existing.indexOf(lower(n)) > -1);
     if (taken.length > 0) return problem("These names are already used in the survey: " + taken.join(", ") + ". Choose other names.");
-    if (parent.isSurvey) {
+    if (!!parent.anchor) {
+      insertAtAnchor(survey, parent, el, previous);
+    } else if (parent.isSurvey) {
       survey.addPage(el, index > -1 ? Math.min(index, survey.pages.length) : survey.pages.length);
     } else {
       parent.container.addElement(el, index > -1 ? Math.min(index, parent.container.elements.length) : -1);
@@ -367,6 +403,7 @@ export function addElements(creator: SurveyCreatorModel, args: any, options: IAI
       return problem("Not added: its logic has errors.", { problems: problems });
     }
     if (index > -1) index++;
+    if (parent.side === "after") previous = el;
     getNestedNames(el).forEach(n => existing.push(lower(n)));
     existing.push(lower(el.name));
     const entry: any = { name: el.name, type: el.getType(), address: toAddress(el) };
@@ -598,26 +635,40 @@ export function moveElement(creator: SurveyCreatorModel, args: any, options: IAI
   if (!isSurveyElement(el)) return fail("INVALID_ARGS", "Only questions, panels and pages can be moved.");
   if (!inScope(options, el, true)) return outOfScope();
   if (creator.getElementAllowOperations(el).allowDragging === false && !el.isPage) return fail("RESTRICTED", "This change is not allowed: this element cannot be moved here.");
-  const parent = resolveContainer(survey, args.parent);
+  const parent = resolvePlacement(survey, args);
   if (parent.ok === false) return parent.result;
   if (!inScope(options, parent.container)) return outOfScope();
-  if (parent.isSurvey !== !!el.isPage) return fail("INVALID_ARGS", el.isPage ? "A page moves within the survey: use parent {kind: \"survey\"}." : "A question or panel moves into a page, panel or dynamic panel.");
+  if (parent.isSurvey !== !!el.isPage) {
+    return fail("INVALID_ARGS", el.isPage ? "A page moves within the survey: use parent {kind: \"survey\"} or a page as after or before." :
+      "A question or panel moves into a page, panel or dynamic panel, or next to a question or panel.");
+  }
+  if (parent.anchor === el) return fail("INVALID_ARGS", "An element cannot be moved next to itself.");
   if (!parent.isSurvey && (parent.container === el || (el.isPanel && typeof el.containsElement === "function" && el.containsElement(parent.container)))) {
     return fail("INVALID_ARGS", "An element cannot be moved into itself.");
   }
   if (parent.isSurvey) {
     const pages = survey.pages;
     const from = pages.indexOf(el);
-    const to = typeof args.index === "number" ? Math.min(args.index, pages.length - 1) : pages.length - 1;
-    if (from !== to) { pages.splice(from, 1); pages.splice(to, 0, el); }
+    if (!!parent.anchor) {
+      pages.splice(from, 1);
+      pages.splice(pages.indexOf(parent.anchor) + (parent.side === "after" ? 1 : 0), 0, el);
+    } else {
+      const to = typeof args.index === "number" ? Math.min(args.index, pages.length - 1) : pages.length - 1;
+      if (from !== to) { pages.splice(from, 1); pages.splice(to, 0, el); }
+    }
   } else {
     survey.startMovingQuestion();
     try {
       const oldParent: any = el.parent;
-      let to = typeof args.index === "number" ? args.index : -1;
-      if (oldParent === parent.container && to > oldParent.elements.indexOf(el)) to--;
-      if (!!oldParent) oldParent.removeElement(el);
-      parent.container.addElement(el, to > -1 ? Math.min(to, parent.container.elements.length) : -1);
+      if (!!parent.anchor) {
+        if (!!oldParent) oldParent.removeElement(el);
+        if (parent.side === "after") parent.container.insertElementAfter(el, parent.anchor); else parent.container.insertElementBefore(el, parent.anchor);
+      } else {
+        let to = typeof args.index === "number" ? args.index : -1;
+        if (oldParent === parent.container && to > oldParent.elements.indexOf(el)) to--;
+        if (!!oldParent) oldParent.removeElement(el);
+        parent.container.addElement(el, to > -1 ? Math.min(to, parent.container.elements.length) : -1);
+      }
     } finally {
       survey.stopMovingQuestion();
     }

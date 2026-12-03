@@ -303,6 +303,49 @@ describe("AI survey assistant (contextType survey, apply mode)", () => {
     expect(failed).toMatch(/Properties of text: [^.]*\bmaskType\b/);
     expect(failed).not.toMatch(/Properties of text: [^.]*\bvisibleIf\b/);
   });
+  test("after and before: next to an anchor in its own page, panel or template; pages; argument conflicts", async () => {
+    const { creator, run } = createTools();
+    const names = (page: string) => creator.survey.getPageByName(page).elements.map(e => e.name);
+    // to another page: the anchor's page, without naming it
+    let r: any = await run("move_element", { address: { kind: "element", name: "kids" }, after: { kind: "element", name: "age" } });
+    expect(r.ok).toBe(true);
+    expect(r.data.parent).toBe("about");
+    expect(names("about")).toEqual(["age", "kids", "country", "comments"]);
+    expect(names("family")).toEqual([]);
+    r = await run("move_element", { address: { kind: "element", name: "comments" }, before: { kind: "element", name: "age" } });
+    expect(names("about")).toEqual(["comments", "age", "kids", "country"]);
+    r = await run("move_element", { address: { kind: "element", name: "comments" }, after: { kind: "element", name: "country" } });
+    expect(names("about")).toEqual(["age", "kids", "country", "comments"]);
+    // several new elements keep their order
+    r = await run("add_elements", { after: { kind: "element", name: "age" }, elements: [{ type: "text", name: "email" }, { type: "text", name: "phone" }] });
+    expect(r.ok).toBe(true);
+    expect(names("about")).toEqual(["age", "email", "phone", "kids", "country", "comments"]);
+    r = await run("add_elements", { before: { kind: "element", name: "age" }, elements: [{ type: "text", name: "first" }, { type: "text", name: "second" }] });
+    expect(names("about").slice(0, 3)).toEqual(["first", "second", "age"]);
+    // an anchor in a dynamic panel template
+    r = await run("add_elements", { after: { kind: "templateElement", container: "kids", name: "kidAge" }, elements: [{ type: "text", name: "kidName" }] });
+    expect(r.ok).toBe(true);
+    expect((<any>creator.survey.getQuestionByName("kids")).template.elements.map((e: any) => e.name)).toEqual(["kidAge", "kidName"]);
+    // pages
+    r = await run("add_elements", { before: { kind: "page", name: "about" }, elements: [{ type: "page", name: "intro" }] });
+    expect(r.ok).toBe(true);
+    expect(creator.survey.pages.map(p => p.name)).toEqual(["intro", "about", "family"]);
+    r = await run("move_element", { address: { kind: "page", name: "intro" }, after: { kind: "page", name: "family" } });
+    expect(creator.survey.pages.map(p => p.name)).toEqual(["about", "family", "intro"]);
+    // exactly one of parent, after, before; index only with parent; not next to itself; a question next to a page
+    const bad = [
+      { address: { kind: "element", name: "age" }, parent: { kind: "page", name: "about" }, after: { kind: "element", name: "country" } },
+      { address: { kind: "element", name: "age" }, after: { kind: "element", name: "country" }, index: 1 },
+      { address: { kind: "element", name: "age" } },
+      { address: { kind: "element", name: "age" }, after: { kind: "element", name: "age" } },
+      { address: { kind: "element", name: "age" }, after: { kind: "page", name: "about" } },
+    ];
+    for (const args of bad) {
+      r = await run("move_element", args);
+      expect({ args, error: r.error }).toEqual({ args, error: "INVALID_ARGS" });
+    }
+    expect(names("about").indexOf("age")).toBe(2);
+  });
   test("restrictions: read-only creator and a handler that narrows the writable properties", async () => {
     const ro = createTools({ readOnly: true });
     expect(ro.restrictions.readOnly).toBe(true);
