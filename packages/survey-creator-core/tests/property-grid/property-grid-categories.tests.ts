@@ -2103,6 +2103,79 @@ test("Show the wrapped question properties for a specialized question used as a 
     ComponentCollection.Instance.clear();
   }
 });
+test("Specialized file question used as a cell type shows the wrapped question properties that have visibleIf", () => {
+  ComponentCollection.Instance.add({ name: "imageupload", inheritBaseProps: true, questionJSON: { type: "file", acceptedTypes: "image/*" } });
+  matrixDropdownColumnTypes["file"] = {};
+  matrixDropdownColumnTypes["imageupload"] = {};
+  try {
+    const survey = new SurveyModel({ elements: [
+      { type: "imageupload", name: "q1", allowMultiple: true },
+      { type: "matrixdynamic", name: "matrix", columns: [
+        { name: "fileCol", cellType: "file", allowMultiple: true },
+        { name: "imageCol", cellType: "imageupload", allowMultiple: true }
+      ] }
+    ] });
+    const matrix = <QuestionMatrixDynamicModel>survey.getQuestionByName("matrix");
+    expect(matrix.columns[1].templateQuestion.getType()).toBe("imageupload");
+    // maxFiles depends on allowMultiple and allowImagesPreview on showPreview
+    const names = ["allowMultiple", "maxFiles", "allowImagesPreview"];
+    const getVisibleEditors = (obj: Base): Array<string> => {
+      const propertyGrid = new PropertyGridModelTester(obj);
+      return names.filter(name => propertyGrid.survey.getQuestionByName(name)?.isVisible === true);
+    };
+    expect(getVisibleEditors(survey.getQuestionByName("q1")), "standalone question").toStrictEqual(names);
+    expect(getVisibleEditors(matrix.columns[0]), "file column").toStrictEqual(names);
+    expect(getVisibleEditors(matrix.columns[1]), "imageupload column").toStrictEqual(names);
+
+    // visibleIf is evaluated against the column values
+    const column = matrix.columns[1];
+    const propertyGrid = new PropertyGridModelTester(column);
+    const maxFilesEditor = propertyGrid.survey.getQuestionByName("maxFiles");
+    const imagesPreviewEditor = propertyGrid.survey.getQuestionByName("allowImagesPreview");
+    propertyGrid.survey.getQuestionByName("allowMultiple").value = false;
+    expect(column["allowMultiple"], "column.allowMultiple is changed").toBe(false);
+    expect(maxFilesEditor.isVisible, "maxFiles is hidden, allowMultiple is false").toBe(false);
+    propertyGrid.survey.getQuestionByName("allowMultiple").value = true;
+    expect(maxFilesEditor.isVisible, "maxFiles is visible, allowMultiple is true").toBe(true);
+    column["showPreview"] = false;
+    expect(imagesPreviewEditor.isVisible, "allowImagesPreview is hidden, showPreview is false").toBe(false);
+    column["showPreview"] = true;
+    expect(imagesPreviewEditor.isVisible, "allowImagesPreview is visible, showPreview is true").toBe(true);
+  } finally {
+    delete matrixDropdownColumnTypes["file"];
+    delete matrixDropdownColumnTypes["imageupload"];
+    ComponentCollection.Instance.clear();
+  }
+});
+test("Specialized dropdown question used as a cell type: selecting the column doesn't throw, carry-forward properties visibility", () => {
+  ComponentCollection.Instance.add({ name: "country", title: "Country", defaultQuestionTitle: "Country", inheritBaseProps: true,
+    questionJSON: { type: "dropdown", placeholder: "Select a country...", choices: ["France", "Germany", "Italy", "Spain"] } });
+  matrixDropdownColumnTypes["country"] = {};
+  try {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [
+      { type: "dropdown", name: "q1", choices: ["A", "B"] },
+      { type: "matrixdynamic", name: "orders", rowCount: 2, columns: [
+        { name: "country", cellType: "country" },
+        { name: "city", cellType: "dropdown", choices: ["Paris", "Berlin", "Rome", "Madrid"] }
+      ] }
+    ] };
+    const matrix = <QuestionMatrixDynamicModel>creator.survey.getQuestionByName("orders");
+    const column = matrix.columns[0];
+    expect(column.templateQuestion.getType()).toBe("country");
+    creator.selectElement(column);
+    const pgSurvey = creator.propertyGrid;
+    expect(pgSurvey.getQuestionByName("choicesFromQuestion").isVisible, "choicesFromQuestion is visible").toBe(true);
+    const modeEditor = pgSurvey.getQuestionByName("choicesFromQuestionMode");
+    expect(modeEditor.isVisible, "choicesFromQuestionMode is hidden, no choicesFromQuestion").toBe(false);
+    pgSurvey.getQuestionByName("choicesFromQuestion").value = "q1";
+    expect(column["choicesFromQuestion"], "column.choicesFromQuestion is changed").toBe("q1");
+    expect(modeEditor.isVisible, "choicesFromQuestionMode is visible, choicesFromQuestion is a select question").toBe(true);
+  } finally {
+    delete matrixDropdownColumnTypes["country"];
+    ComponentCollection.Instance.clear();
+  }
+});
 test("readOnlyMode is editable next to readOnly", () => {
   const choiceValues = (question: Question) => question.visibleChoices.map(item => item.value);
   const choiceTexts = (question: Question) => question.visibleChoices.map(item => item.text);
