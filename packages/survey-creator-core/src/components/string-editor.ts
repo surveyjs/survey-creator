@@ -256,6 +256,10 @@ export class StringEditorViewModelBase extends Base {
   @property() errorText: string;
   @property() focused: boolean;
   @property({ defaultValue: true }) editAsText: boolean;
+  // The muted look of an untranslated string of a translation pane (see isUntranslatedString), kept
+  // as a property so that a renderer that tracks the view model's properties only (Vue) re-renders
+  // the class when the text is written outside this editor: undo, Auto-translate All, a dialog.
+  @property({ defaultValue: false }) private isUntranslated: boolean;
   compostionInProgress: boolean;
 
   constructor(private locString: LocalizableString, private creator?: SurveyCreatorModel) {
@@ -263,6 +267,8 @@ export class StringEditorViewModelBase extends Base {
     this.locString = locString;
     this.checkMarkdownToTextConversion(this.locString.owner, this.locString.name);
     this.addCreatorEvents();
+    // The renderers listen through setLocString, which they call right after creating the model.
+    this.updateIsUntranslated();
   }
   private onLocaleChanged = () => {
     this.resetPropertyValue("placeholderValue");
@@ -275,6 +281,7 @@ export class StringEditorViewModelBase extends Base {
 
   public detachFromUI() {
     this.removeCreatorEvents();
+    this.removeLocStringEvents();
     this.connector?.onDoActivate.remove(this.activate);
     this.getEditorElement = undefined;
     this.blurEditor = undefined;
@@ -291,6 +298,23 @@ export class StringEditorViewModelBase extends Base {
   private removeCreatorEvents() {
     this.creator?.onLocaleChanded.remove(this.onLocaleChanged);
   }
+  // Only a string of a translation pane can be untranslated: the designer's editors do not listen.
+  private addLocStringEvents() {
+    this.removeLocStringEvents();
+    if (this.canBeUntranslated) {
+      this.locString.onStringChanged.add(this.onLocStringChanged);
+    }
+    this.updateIsUntranslated();
+  }
+  private removeLocStringEvents() {
+    this.locString?.onStringChanged.remove(this.onLocStringChanged);
+  }
+  private onLocStringChanged = () => {
+    this.updateIsUntranslated();
+  };
+  private updateIsUntranslated() {
+    this.isUntranslated = this.isUntranslatedString;
+  }
   public activate = () => {
     const element = this.getEditorElement();
     if (element && element.offsetParent != null) {
@@ -304,6 +328,7 @@ export class StringEditorViewModelBase extends Base {
   public setLocString(locString: LocalizableString) {
     const locStringChanged = this.locString !== locString;
     this.removeCreatorEvents();
+    this.removeLocStringEvents();
     this.connector?.onDoActivate.remove(this.activate);
     this.locString = locString;
     if (locStringChanged) {
@@ -312,6 +337,7 @@ export class StringEditorViewModelBase extends Base {
     this.connector = StringEditorConnector.get(locString);
     this.connector.onDoActivate.add(this.activate);
     this.addCreatorEvents();
+    this.addLocStringEvents();
   }
   public checkConstraints(event: any) {
     if (event.keyCode == 13 && !this.locString.allowLineBreaks) {
@@ -525,9 +551,11 @@ export class StringEditorViewModelBase extends Base {
   // True for a string of the translation side-by-side target pane that has no text in the
   // language being translated into: the pane shows the source text in its place, muted.
   private get isUntranslatedString(): boolean {
+    return this.canBeUntranslated && !!this.getOwnerSurvey().isUntranslatedString(this.locString);
+  }
+  private get canBeUntranslated(): boolean {
     const survey = this.getOwnerSurvey();
-    return !!survey && !!survey.isTranslationSurface && typeof survey.isUntranslatedString === "function" &&
-      !!survey.isUntranslatedString(this.locString);
+    return !!survey && !!survey.isTranslationSurface && typeof survey.isUntranslatedString === "function";
   }
   private getOwnerSurvey(): any {
     const owner = <any>this.locString.owner;
@@ -687,7 +715,7 @@ export class StringEditorViewModelBase extends Base {
       !this.contentEditable && "svc-string-editor--readonly",
       !!this.errorText && "svc-string-editor--error",
       !!this.locString.allowLineBreaks && "svc-string-editor--multiline",
-      this.isUntranslatedString && "svc-string-editor--untranslated"
+      this.isUntranslated && "svc-string-editor--untranslated"
     );
   }
 }

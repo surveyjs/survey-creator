@@ -1,6 +1,7 @@
 import {
   AdaptiveActionContainer, ItemValue, ListModel, QuestionButtonGroupModel, QuestionCheckboxModel, QuestionCommentModel,
-  LocalizableString, QuestionDropdownModel, QuestionMatrixDropdownModel, QuestionTextModel, settings as surveySettings, surveyLocalization
+  LocalizableString, PopupModalManager, QuestionDropdownModel, QuestionMatrixDropdownModel, QuestionTextModel, settings as surveySettings,
+  surveyLocalization
 } from "survey-core";
 import {
   TranslationSideBySide, getTranslationLocaleProgress, translationLocaleItemComponentName
@@ -1467,6 +1468,56 @@ test("untranslated target strings are muted: a title, a description and a choice
   expect(model.isTargetStringUntranslated(model.sourceSurvey.getQuestionByName("q2").locTitle)).toBeFalsy();
 });
 
+test("untranslated target strings: the editor's view model reports the muted look changing for a text written elsewhere", () => {
+  const creator = createSideBySideCreator({
+    locale: "de",
+    pages: [{ name: "page1", elements: [{ type: "radiogroup", name: "q2", choices: [{ value: "a", text: "Apple" }] }] }]
+  });
+  const model = getModel(creator);
+  const apple = ItemValue.getItemByValue((<QuestionDropdownModel>model.targetSurvey.getQuestionByName("q2")).choices, "a");
+  const realApple = ItemValue.getItemByValue((<QuestionDropdownModel>creator.survey.getQuestionByName("q2")).choices, "a");
+  // A rendered inline editor of the target pane. A renderer that re-renders on the view model's
+  // property changes only (Vue) must be told when the class changes.
+  const editor = new StringEditorViewModelBase(apple.locText, creator);
+  editor.setLocString(apple.locText);
+  let changes = 0;
+  editor.onPropertyChanged.add(() => changes++);
+  const isMuted = (): boolean => editor.className(apple.locText.renderedHtml).indexOf("svc-string-editor--untranslated") > -1;
+  expect(isMuted()).toBeTruthy();
+  // A write outside the editor: Auto-translate All, the element strings dialog.
+  realApple.locText.setLocaleText("de", "Apfel");
+  expect(apple.locText.renderedHtml).toBe("Apfel");
+  expect(isMuted()).toBeFalsy();
+  expect(changes).toBe(1);
+  // Its undo.
+  creator.undo();
+  expect(realApple.locText.getLocaleText("de")).toBeFalsy();
+  expect(isMuted()).toBeTruthy();
+  expect(changes).toBe(2);
+  // A text change that keeps the state reports nothing.
+  realApple.locText.setLocaleText("", "Green apple");
+  expect(isMuted()).toBeTruthy();
+  expect(changes).toBe(2);
+  // The editor stops listening when it leaves the UI (React), when it is disposed (Vue, Angular),
+  // and to a string it no longer edits.
+  const isListening = (locStr: any): boolean => locStr.onStringChanged.hasFunc((<any>editor).onLocStringChanged);
+  expect(isListening(apple.locText)).toBeTruthy();
+  editor.detachFromUI();
+  expect(isListening(apple.locText)).toBeFalsy();
+  editor.setLocString(apple.locText);
+  const title = model.targetSurvey.getQuestionByName("q2").locTitle;
+  editor.setLocString(title);
+  expect(isListening(apple.locText)).toBeFalsy();
+  expect(isListening(title)).toBeTruthy();
+  editor.dispose();
+  expect(isListening(title)).toBeFalsy();
+  // A designer editor (not a translation pane) does not listen at all.
+  const designerEditor = new StringEditorViewModelBase(<any>realApple.locText, creator);
+  designerEditor.setLocString(<any>realApple.locText);
+  expect(realApple.locText.onStringChanged.hasFunc((<any>designerEditor).onLocStringChanged)).toBeFalsy();
+  designerEditor.dispose();
+});
+
 test("untranslated target strings show the source-language text when the source is not the default language", () => {
   const creator = createSideBySideCreator({
     pages: [{
@@ -1674,6 +1725,106 @@ test("element strings dialog: opening another element closes the dialog that is 
     dialogs[0].options.onHide();
     expect(model.elementStringsModel).toBeTruthy();
     expect(model.elementStringsModel.element).toBe(creator.survey.getQuestionByName("q4"));
+  });
+});
+
+// survey-core's dialogs over the creator's root element, as the UI packages register them
+// (PopupModalManager). The renderer is played by hand: render() puts a dialog's DOM (a cell) into the
+// popup's container and shows it - the popup records where the focus is (updateOnShowing). The
+// element strings dialog has focused its first cell by then (cellFirst: React, Vue and Angular mount
+// the cells before the popup); the Untranslated strings dialog focuses its cell later. close() is
+// Escape / Done: the popup hides, then the renderer removes the DOM. Animations are off, as on the
+// mobile overlay and with reduced motion: the popup gives the focus back to the element it recorded
+// while the dialog is still in the DOM.
+function withRenderedDialogs(isMobileView: boolean, fn: (creator: CreatorTester, opener: HTMLElement,
+  render: (cellFirst: boolean) => HTMLElement, close: () => void, getPopup: () => any) => void): void {
+  const origin = surveySettings.showDialog;
+  const animationEnabled = surveySettings.animationEnabled;
+  const manager = new PopupModalManager();
+  const shown: Array<{ popup: any, dom: HTMLElement }> = [];
+  surveySettings.showDialog = (options: any, rootElement: HTMLElement): any => {
+    const popup = manager.addDialog(options, rootElement);
+    shown.push({ popup: popup, dom: undefined });
+    return popup;
+  };
+  surveySettings.animationEnabled = false;
+  const root = document.createElement("div");
+  const opener = document.createElement("button");
+  root.appendChild(opener);
+  document.body.appendChild(root);
+  try {
+    const creator = createSideBySideCreator(inlineBlockJSON);
+    (<any>creator)._rootElementValue = root;
+    creator.isMobileView = isMobileView;
+    const render = (cellFirst: boolean): HTMLElement => {
+      const last = shown[shown.length - 1];
+      last.dom = document.createElement("div");
+      const cell = document.createElement("textarea");
+      last.dom.appendChild(cell);
+      last.popup.container.appendChild(last.dom);
+      if (cellFirst) cell.focus();
+      last.popup.updateOnShowing();
+      if (!cellFirst) cell.focus();
+      return cell;
+    };
+    const close = (): void => {
+      const last = shown[shown.length - 1];
+      last.popup.model.hide();
+      last.dom.remove();
+    };
+    fn(creator, opener, render, close, () => shown[shown.length - 1].popup);
+  } finally {
+    surveySettings.showDialog = origin;
+    surveySettings.animationEnabled = animationEnabled;
+    root.remove();
+  }
+}
+test("dialogs give the focus back to the control that opened them when they close", () => {
+  [false, true].forEach(isMobileView => {
+    withRenderedDialogs(isMobileView, (creator, opener, render, close, getPopup) => {
+      const model = getModel(creator);
+      // The element strings dialog: the popup gives the focus back to the cell, which goes away.
+      opener.focus();
+      model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
+      expect(getPopup().isOverlay).toBe(isMobileView);
+      render(true);
+      close();
+      expect(model.elementStringsModel).toBeFalsy();
+      expect(document.activeElement).toBe(opener);
+      // The Untranslated strings dialog (Translate manually): the popup gives it back itself.
+      getPanelAction(creator, "svc-translation-translate-manually").action();
+      render(false);
+      close();
+      expect(model.untranslatedStringsModel).toBeFalsy();
+      expect(document.activeElement).toBe(opener);
+      // A dialog opened through the API from inside the open one keeps that one's opener.
+      model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
+      render(true);
+      model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q4"));
+      render(true);
+      close();
+      expect(document.activeElement).toBe(opener);
+    });
+  });
+});
+test("dialogs closed by their owner, or opened by a control that has gone, give no focus back", () => {
+  withRenderedDialogs(true, (creator, opener, render, close) => {
+    const model = getModel(creator);
+    // Hidden through the API.
+    opener.focus();
+    model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
+    const cell = render(true);
+    model.hideElementStringsDialog();
+    expect(model.elementStringsModel).toBeFalsy();
+    expect(document.activeElement).toBe(cell);
+    // The opener has gone.
+    opener.focus();
+    model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
+    const lastCell = render(true);
+    opener.remove();
+    close();
+    expect(document.activeElement).not.toBe(opener);
+    expect(lastCell.isConnected).toBeFalsy();
   });
 });
 

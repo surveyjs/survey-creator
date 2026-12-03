@@ -487,6 +487,55 @@ test.describe(title, () => {
     await closeDialog(page, dialog);
   });
 
+  test("side by side: the mobile view, the Untranslated strings dialog wraps each row into two lines", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openSideBySide(page, twoPagesJSON);
+    await expect(page.locator(".st-side-by-side__target")).toBeVisible();
+    await page.setViewportSize({ width: 375, height: 900 });
+    await expect.poll(() => page.evaluate(() => (window as any).creator.isMobileView)).toBe(true);
+    // The tab adds no button for the side panel in the mobile view: it is opened through the API.
+    await page.evaluate(() => (window as any).creator.sidebar.expandSidebar());
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    const dialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
+    await expect(dialog).toHaveClass(/sv-popup--modal-overlay/);
+    await expect(dialog.locator(".st-translation-table__cell--target textarea").first()).toBeVisible();
+    await waitForDialog(page, dialog);
+    await hideContentBehindPopup(page);
+    await compareScreenshot(page, dialog.locator(".sv-popup__container"), "translation-side-by-side-mobile-untranslated-strings-dialog.png");
+    await closeDialog(page, dialog);
+  });
+
+  test("multiple languages: the mobile view wraps each row of the strings table, two locale columns to a line", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await setJSON(page, {
+      pages: [{
+        name: "page1",
+        elements: [
+          { type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1", fr: "Question 1 fr" } },
+          { type: "checkbox", name: "q2", title: "Question 2", choices: ["Item 1", { value: "Item 2", text: { default: "Item 2", de: "Element 2" } }] }
+        ]
+      }]
+    });
+    await setCreatorProp(page, "translationMode", "multipleLanguages");
+    await getTabbedMenuItemByText(page, "Translation").click();
+    const table = page.locator(".st-translation-table--pages");
+    await expect(table.locator("thead .st-table__cell--header").filter({ hasText: "Target: Fran" })).toBeVisible();
+    await page.setViewportSize({ width: 375, height: 900 });
+    await expect.poll(() => page.evaluate(() => (window as any).creator.isMobileView)).toBe(true);
+    // The cells grow to their text when they render and when they are edited, not when the table gets
+    // narrower: the tab is rendered again at the phone width, as a phone opens it (the mobile tab bar
+    // has no Translation item, so through the API).
+    await page.evaluate(() => {
+      const creator = (window as any).creator;
+      creator.makeNewViewActive("designer");
+      creator.makeNewViewActive("translation");
+    });
+    await expect(page.locator(".svc-side-bar")).toBeHidden();
+    await expect(table.locator("thead .st-table__cell--header").filter({ hasText: "Target: Fran" })).toBeVisible();
+    await movePointerAway(page);
+    await compareScreenshot(page, table.locator(".st-translation-group").first(), "translation-multiple-languages-mobile.png");
+  });
+
   test("tranlation property grid", async ({ page }) => {
     await page.setViewportSize({ width: 2560, height: 1440 });
     await getTabbedMenuItemByText(page, "Translation").click();

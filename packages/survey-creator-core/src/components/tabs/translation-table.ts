@@ -689,7 +689,8 @@ export class TranslationTable {
     this.updateGroupCount(group);
   }
   // Classes of the data cells: the column, the emulated Question span (no bottom border inside an
-  // element's rows) and the last row of a group (the group's own border closes the table).
+  // element's rows, an empty cell after its first row) and the last row of a group (the group's own
+  // border closes the table).
   private onUpdateMatrixCellCss = (_: SurveyModel, options: any): void => {
     const row = this.getRowByMatrix(options.question);
     if (!row || !options.column) return;
@@ -698,6 +699,8 @@ export class TranslationTable {
     if (name === translationTableQuestionColumnName) {
       css += " st-translation-table__cell--question";
       if (!row.isElementLast) css += " st-translation-table__cell--span";
+      // A row after the element's first one: its Question cell is empty (the emulated span).
+      if (!row.isElementFirst) css += " st-translation-table__cell--continued";
     } else if (name === translationTableStringColumnName) {
       css += " st-translation-table__cell--string";
     } else {

@@ -874,6 +874,74 @@
   flex: 0 0 200px;
 }
 
+// The "pages" layout in the mobile view (the dialogs open as a 375px overlay there; Figma has no
+// mobile design of the table). The Question and String columns alone are 330px wide, so the locale
+// cells would get no room at all. A row wraps into two lines instead: Question and String, then the
+// locale cells, each half of the width (several Target columns of the multiple-languages table wrap
+// again, two to a line). The header row wraps the same way, so the columns stay aligned.
+.svc-creator--mobile .st-translation-table--pages,
+.sv-popup--modal-overlay .st-translation-table--pages {
+  tr {
+    flex-wrap: wrap;
+  }
+
+  thead .st-table__cell--header:nth-child(2),
+  .st-translation-table__cell--question {
+    flex: 0 0 50%;
+  }
+
+  thead .st-table__cell--header:nth-child(3),
+  .st-translation-table__cell--string {
+    flex: 1 1 50%;
+  }
+
+  thead .st-table__cell--header:nth-child(n + 4),
+  .st-translation-table__cell--source,
+  .st-translation-table__cell--target {
+    flex: 1 1 0;
+    min-width: 50%;
+  }
+
+  // The cells that end a line: the group border closes it. The first cell (the row text one) is
+  // hidden, so the locale cells start at the 4th: the 5th, 7th, ... end their lines.
+  thead .st-table__cell--header:nth-child(3),
+  .st-translation-table__cell--string,
+  thead .st-table__cell--header:nth-child(2n + 5),
+  .st-translation-table__cell--source:nth-child(2n + 5),
+  .st-translation-table__cell--target:nth-child(2n + 5) {
+    border-right: none;
+  }
+
+  // The rows after an element's first one: no empty Question cell, the String cell takes the line.
+  .st-translation-table__cell--question.st-translation-table__cell--continued {
+    display: none;
+  }
+
+  .st-translation-table__cell--continued + .st-translation-table__cell--string {
+    flex-basis: 100%;
+  }
+
+  // The first line always separates from the locale cells under it: no emulated Question span, and
+  // the last row of a group keeps the line under its Question and String cells.
+  .st-translation-table__cell--question,
+  .st-translation-table__cell--string {
+    border-bottom-color: var(--sjs2-color-border-basic-secondary);
+  }
+
+  .st-translation-table__cell--last {
+    border-bottom: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-secondary);
+  }
+
+  // Only the last line of the group's last row is closed by the group border: the last cell, and the
+  // one before it when the last cell ends a line (two locale cells to a line, from the 4th cell).
+  .st-translation-table__cell--source.st-translation-table__cell--last:last-child,
+  .st-translation-table__cell--target.st-translation-table__cell--last:last-child,
+  .st-translation-table__cell--source.st-translation-table__cell--last:nth-last-child(2):nth-child(2n + 4),
+  .st-translation-table__cell--target.st-translation-table__cell--last:nth-last-child(2):nth-child(2n + 4) {
+    border-bottom: none;
+  }
+}
+
 // The "element" layout (the element strings dialog): a narrower String column, and no group panel,
 // so the first and the last string matrix draw the table border (see onUpdateQuestionCssClasses).
 .st-translation-table--element {

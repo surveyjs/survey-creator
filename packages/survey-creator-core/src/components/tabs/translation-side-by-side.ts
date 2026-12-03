@@ -1734,11 +1734,11 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     return !!this.elementStringsModel ? this.elementStringsModel.dialogSurvey : undefined;
   }
   // Only one element's strings are open at a time: the dialog is modal, and opening one while
-  // another one is up replaces it.
+  // another one is up replaces it. The host closes that one itself, after it has seen where the
+  // focus is (a dialog opened from inside another one gives the focus back to the first opener).
   public showElementStringsDialog(realObj: Base): void {
     if (!realObj || this.isDisposed || this.isSideBySideGrid || !this.targetSurvey) return;
     if (!this.getElementStateKey(realObj)) return;
-    this.hideElementStringsDialog();
     const model = this.createElementStringsModel(realObj);
     // The title is the element title, as plain text (see TranslationElementStrings.elementTitleText).
     this.elementStringsDialog.show(model, m => m.buildDialogSurvey(), model.elementTitleText, this.options);

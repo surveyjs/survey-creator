@@ -534,8 +534,7 @@ test.describe(title, () => {
     expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual("Item 1");
   });
 
-  // Bug (Vue): the muted look of a target string does not follow a text written outside its inline editor (undo, Auto-translate All, the dialog).
-  test.fixme("the muted look of a target string follows the texts written elsewhere: undo, Auto-translate All, the element strings dialog", async ({ page }) => {
+  test("the muted look of a target string follows the texts written elsewhere: undo, Auto-translate All, the element strings dialog", async ({ page }) => {
     await holdMachineTranslationRequests(page);
     await openSideBySideTranslation(page);
     const untranslated = /svc-string-editor--untranslated/;
@@ -599,8 +598,7 @@ test.describe(title, () => {
     }
   });
 
-  // Bug: closing the element strings dialog leaves the focus on <body>, not on the translate action that opened it.
-  test.fixme("translate action from the keyboard: closing the element strings dialog gives the focus back to the action", async ({ page }) => {
+  test("translate action from the keyboard: closing the element strings dialog gives the focus back to the action", async ({ page }) => {
     await openSideBySideTranslation(page);
     const target = page.locator(".st-side-by-side__target");
     const action = target.locator("[data-name=q2] .svc-translation-state button");
@@ -619,6 +617,46 @@ test.describe(title, () => {
     await dialog.locator(".sv-popup__body-footer").getByRole("button", { name: "Done" }).click();
     await expect(dialog).toHaveCount(0);
     await expect(action).toBeFocused();
+  });
+
+  // With no closing animation (reduced motion, the mobile overlay) the popup gives the focus back to
+  // the dialog's own cell while that is still in the page; the dialog is removed right afterwards.
+  test("translate action from the keyboard, with reduced motion: closing the element strings dialog gives the focus back to the action", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    try {
+      await openSideBySideTranslation(page);
+      const target = page.locator(".st-side-by-side__target");
+      const action = target.locator("[data-name=q2] .svc-translation-state button");
+      const dialog = getStringsDialog(page);
+      await action.focus();
+      await page.keyboard.press("Enter");
+      await expect(dialog.locator(":focus")).toHaveCount(1);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(action).toBeFocused();
+    } finally {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+    }
+  });
+
+  // A regression guard: survey-core's popup already gives the focus back here, since this dialog
+  // focuses its first cell only after the popup has recorded where the focus was.
+  test("Translate manually from the keyboard: closing the Untranslated strings dialog gives the focus back to the button", async ({ page }) => {
+    await openSideBySideTranslation(page);
+    const button = page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" });
+    const dialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await waitForDialogOpened(dialog);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(button).toBeFocused();
+    // Done gives it back as well.
+    await page.keyboard.press("Enter");
+    await waitForDialogOpened(dialog);
+    await dialog.locator(".sv-popup__body-footer").getByRole("button", { name: "Done" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(button).toBeFocused();
   });
 
   test("mobile view: the panes stay side by side, and the element strings dialog opens as an overlay that edits the JSON", async ({ page }) => {
@@ -648,8 +686,7 @@ test.describe(title, () => {
     expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual({ value: "Item 1", text: { de: "Element 1" } });
   });
 
-  // Bug: in the mobile view the "Untranslated strings" dialog's Target cells start past the 375px overlay (0px-wide textareas), so none can be edited.
-  test.fixme("mobile view: the Untranslated strings dialog opens as an overlay, and a target cell edits the JSON", async ({ page }) => {
+  test("mobile view: the Untranslated strings dialog opens as an overlay, and a target cell edits the JSON", async ({ page }) => {
     await openSideBySideMobile(page);
     // The side panel has no button of its own in the mobile view (the tab adds no footer actions):
     // it is opened through the API, as a flyout.
