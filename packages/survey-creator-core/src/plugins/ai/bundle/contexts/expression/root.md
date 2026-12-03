@@ -13,8 +13,12 @@ skip the first four.
 3. The request needs another property or another element (for example "and make it required", "also hide question
    X", "add a question") → `reply` with `kind: "info"` and say that this changes something outside this property.
    Do not write anything, not even a part that fits this property.
-4. Unclear: two or more questions could be meant, or the value or the comparison is unclear → `ask_user`. Load
-   `clarify` for the rules. Never ask what the context already answers.
+4. Unclear → `ask_user`. Load `clarify` for the rules. Check this before writing, even when one reading looks likely:
+   - a word of the request fits two or more questions by name or title, and the request names none of them (for
+     example "the date" with `startDate` and `endDate`): ask which one is meant, do not take the first;
+   - the value or the comparison is unclear.
+   Never ask what the context already answers. An option that means a question has `id` = its name and
+   `address` = `{"kind": "element", "name": "<its name>"}` (an address kind is never "question").
 5. `target.currentValue` is empty → the author wants a new expression. Write it.
 6. Otherwise the author wants to change the current expression. Change it.
 
