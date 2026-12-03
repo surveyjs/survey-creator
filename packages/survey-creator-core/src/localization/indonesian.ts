@@ -1332,6 +1332,8 @@ export var indonesianStrings = {
     ruleIsNotSet: "Aturan salah",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Tambahkan ke hasil survei",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Hitung hanya setelah survei selesai",
     // "Make the title and description visible"
     showTitle: "Tampilkan/sembunyikan judul",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var indonesianStrings = {
     calculatedValues: "Variabel kustom berfungsi sebagai variabel perantara atau tambahan yang digunakan dalam perhitungan formulir. Mereka mengambil input responden sebagai nilai sumber. Setiap variabel kustom memiliki nama unik dan ekspresi yang menjadi dasarnya.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Pilih apakah Anda ingin nilai terhitung ekspresi disimpan bersama dengan hasil survei.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Saat dipilih, nilai tetap kosong sampai responden menyelesaikan survei. Biarkan pengaturan ini dimatikan jika nilai perlu diperbarui seiring perubahan jawaban, atau jika kondisi, pemicu, atau ekspresi lain menggunakannya selama survei.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Pemicu adalah peristiwa atau kondisi yang didasarkan pada ekspresi. Setelah ekspresi dievaluasi ke \"true\", pemicu memicu tindakan. Tindakan semacam itu secara opsional dapat memiliki pertanyaan target yang dipengaruhinya.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

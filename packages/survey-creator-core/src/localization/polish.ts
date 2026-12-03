@@ -1333,6 +1333,8 @@ export var polishStrings = {
     ruleIsNotSet: "Reguła jest nieprawidłowa",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Dodaj do wyników ankiety",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Obliczaj tylko po zakończeniu badania",
     // "Make the title and description visible"
     showTitle: "Pokaż/ukryj tytuł",
     // "Select a survey language"
@@ -3237,6 +3239,8 @@ export var polishStrings = {
     calculatedValues: "Zmienne niestandardowe służą jako zmienne pośrednie lub pomocnicze używane w obliczeniach formularzy. Przyjmują dane wejściowe respondentów jako wartości źródłowe. Każda zmienna niestandardowa ma unikatową nazwę i wyrażenie, na którym jest oparta.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Wybierz, czy obliczona wartość wyrażenia ma być zapisywana wraz z wynikami ankiety.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Po wybraniu wartość pozostaje pusta, dopóki respondent nie ukończy ankiety. Pozostaw to ustawienie, jeśli wartość musi się aktualizować wraz ze zmianą odpowiedzi lub jeśli warunek, wyzwalacz lub inne wyrażenie używa jej podczas ankiety.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Wyzwalacz to zdarzenie lub warunek oparty na wyrażeniu. Gdy wyrażenie zostanie ocenione na wartość \"true\", wyzwalacz uruchamia akcję. Taka akcja może opcjonalnie mieć pytanie docelowe, na które wpływa.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

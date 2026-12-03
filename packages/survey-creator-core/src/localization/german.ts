@@ -1332,6 +1332,8 @@ export var germanTranslation = {
     ruleIsNotSet: "Regel is nicht korrekt",
     // "Add to the survey results"
     includeIntoResult: "In Umfrageergebnisse einbeziehen",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Berechnen Sie nur nach Abschluss der Vermessung",
     // "Make the title and description visible"
     showTitle: "Titel anzeigen",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var germanTranslation = {
     calculatedValues: "Benutzerdefinierte Variablen dienen als Zwischen- oder Hilfsvariablen, die in Formularberechnungen verwendet werden. Sie nehmen die Eingaben der Befragten als Quellwerte. Jede benutzerdefinierte Variable hat einen eindeutigen Namen und einen Ausdruck, auf dem sie basiert.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Wählen Sie diese Option aus, wenn der berechnete Wert des Ausdrucks zusammen mit den Umfrageergebnissen gespeichert werden soll.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Wenn ausgewählt, bleibt der Wert leer, bis der Befragte die Umfrage abschließt. Lassen Sie diese Einstellung aus, wenn der Wert aktualisiert werden muss, wenn sich die Antworten ändern, oder wenn eine Bedingung, ein Auslöser oder eine andere Ausdung ihn während der Umfrage verwendet.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Ein Auslöser ist ein Ereignis oder eine Bedingung, die auf einem Ausdruck basiert. Sobald der Ausdruck als \"true\" ausgewertet wird, löst ein Auslöser eine Aktion aus. Eine solche Aktion kann optional eine Zielfrage haben, auf die sie sich auswirkt.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

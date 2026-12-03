@@ -1332,6 +1332,8 @@ export var italianTranslation = {
     ruleIsNotSet: "La regola è sbagliata",
     // "Add to the survey results"
     includeIntoResult: "Includi nei risultati del sondaggio",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calcola solo al completamento del rilevamento",
     // "Make the title and description visible"
     showTitle: "Mostra/nascondi titolo",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var italianTranslation = {
     calculatedValues: "Le variabili personalizzate fungono da variabili intermedie o ausiliarie utilizzate nei calcoli dei moduli. Accettano gli input dei rispondenti come valori di origine. Ogni variabile personalizzata ha un nome univoco e un'espressione su cui si basa.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Selezionare questa opzione se si desidera che il valore calcolato dell'espressione venga salvato insieme ai risultati del rilevamento.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Quando selezionato, il valore rimane vuoto finché il rispondente non completa il sondaggio. Lascia questa impostazione disattivata se il valore deve essere aggiornato man mano che le risposte cambiano, o se una condizione, un trigger o un'altra espressione lo utilizza durante il sondaggio.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Un trigger è un evento o una condizione basata su un'espressione. Una volta che l'espressione è stata valutata come \"true\", un trigger attiva un'azione. Un'azione di questo tipo può facoltativamente avere un effetto su una domanda di destinazione.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

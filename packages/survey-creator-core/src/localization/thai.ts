@@ -1332,6 +1332,8 @@ export const thStrings = {
     ruleIsNotSet: "กฎไม่ถูกต้อง",
     // "Add to the survey results"
     includeIntoResult: "เพิ่มลงในผลลัพธ์แบบสำรวจ",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "คํานวณเฉพาะเมื่อการสํารวจเสร็จสมบูรณ์เท่านั้น",
     // "Make the title and description visible"
     showTitle: "ทำให้ชื่อเรื่องและคำอธิบายมองเห็นได้",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export const thStrings = {
     calculatedValues: "ตัวแปรที่กำหนดเองทำหน้าที่เป็นตัวแปรกลางหรือเสริมที่ใช้ในการคำนวณแบบฟอร์ม พวกมันใช้คำตอบของผู้ตอบเป็นค่าต้นแหล่ง แต่ละตัวแปรที่กำหนดเองมีชื่อที่ไม่ซ้ำกันและนิพจน์ที่อิงตามค่า",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "เลือกถ้าคุณต้องการให้ค่าที่คำนวณถูกบันทึกพร้อมกับผลลัพธ์แบบสำรวจ",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "เมื่อเลือก ค่าจะว่างเปล่าจนกว่าผู้ตอบแบบสอบถามจะทําแบบสํารวจเสร็จปิดการตั้งค่านี้ไว้หากค่าต้องอัปเดตเมื่อคําตอบเปลี่ยนแปลง หรือหากเงื่อนไข ทริกเกอร์ หรือนิพจน์อื่นใช้ค่านี้ระหว่างแบบสํารวจ",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "ทริกเกอร์เป็นเหตุการณ์หรือเงื่อนไขที่อิงตามนิพจน์ เมื่อนิพจน์ประเมินเป็น \"จริง\" ทริกเกอร์จะเริ่มการกระทำ การกระทำดังกล่าวสามารถมีคำถามเป้าหมายที่มันมีผลกระทบ",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

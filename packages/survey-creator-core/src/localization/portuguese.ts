@@ -1332,6 +1332,8 @@ export var portugueseTranslation = {
     ruleIsNotSet: "Regra está incorreta",
     // "Add to the survey results"
     includeIntoResult: "Incluir nos resultados da pesquisa",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calcule somente após a conclusão do levantamento",
     // "Make the title and description visible"
     showTitle: "Mostrar/ocultar título",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var portugueseTranslation = {
     calculatedValues: "As variáveis personalizadas servem como variáveis intermediárias ou auxiliares usadas em cálculos de formulário. Eles tomam as entradas dos respondentes como valores de origem. Cada variável personalizada tem um nome exclusivo e uma expressão na qual se baseia.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Selecione se deseja que o valor calculado da expressão seja salvo junto com os resultados do questionário.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Quando selecionado, o valor permanece vazio até que o respondente complete a pesquisa. Deixe essa configuração desligada se o valor precisar ser atualizado conforme as respostas mudam, ou se uma condição, gatilho ou outra expressão o usar durante a pesquisa.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Um gatilho é um evento ou condição baseado em uma expressão. Uma vez que a expressão é avaliada como \"verdadeira\", um gatilho desencadeia uma ação. Tal ação pode, opcionalmente, ter uma questão-alvo que afeta.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

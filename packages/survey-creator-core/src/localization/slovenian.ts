@@ -1332,6 +1332,8 @@ export var slStrings = {
     ruleIsNotSet: "Pravilnik je napačen",
     // "Add to the survey results"
     includeIntoResult: "Dodaj v rezultate ankete",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Izračunajte samo ob zaključku ankete",
     // "Make the title and description visible"
     showTitle: "Pokaži naslov in opis",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var slStrings = {
     calculatedValues: "Spremenljivke po meri služijo kot vmesne ali pomožne spremenljivke, ki se uporabljajo v izračunih obrazca. Uporabljajo vhodne vrednosti anketirancev. Vsaka spremenljivka po meri ima edinstveno ime in izraz, na katerem temelji",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Izberite, če želite, da se izračunana vrednost izraza shrani skupaj z rezultati ankete",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Ko je izbrana, vrednost ostane prazna, dokler anketiranec ne dokonča ankete. To nastavitev pustite vklopljeno, če je treba vrednost posodobiti glede na spremembe odgovorov ali če jo med anketo uporablja pogoj, sprožilec ali drug izraz.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Sprožilec je dogodek ali pogoj, ki temelji na izrazu. Ko je izraz ocenjen kot resničen, sprožilec izvede akcijo. Ta akcija lahko po potrebi vpliva na ciljno vprašanje",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

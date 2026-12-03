@@ -1332,6 +1332,8 @@ export var nbStrings = {
     ruleIsNotSet: "Regelen er feil",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Legg til i undersøkelsesresultatene",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Beregn kun ut fra gjennomført undersøkelse",
     // "Make the title and description visible"
     showTitle: "Vis/skjul tittel",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var nbStrings = {
     calculatedValues: "Egendefinerte variabler fungerer som mellomliggende variabler eller hjelpevariabler som brukes i skjemaberegninger. De tar respondentinnganger som kildeverdier. Hver egendefinerte variabel har et unikt navn og et uttrykk den er basert på.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Velg dette hvis du vil at den beregnede verdien for uttrykket skal lagres sammen med evalueringsresultatene.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Når den er valgt, forblir verdien tom til respondenten fullfører undersøkelsen. La denne innstillingen være av hvis verdien må oppdateres når svarene endres, eller hvis en betingelse, trigger eller annet uttrykk bruker den under undersøkelsen.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "En utløser er en hendelse eller betingelse som er basert på et uttrykk. Når uttrykket er evaluert til \"sann\", utløses en utløser en handling. En slik handling kan eventuelt ha et målspørsmål den påvirker.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

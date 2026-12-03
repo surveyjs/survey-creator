@@ -1332,6 +1332,8 @@ export var fiStrings = {
     ruleIsNotSet: "Sääntö on virheellinen",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Lisää kyselyn tuloksiin",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Laske vain kyselyn päättyessä",
     // "Make the title and description visible"
     showTitle: "Näytä/piilota otsikko",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var fiStrings = {
     calculatedValues: "Mukautetut muuttujat toimivat väli- tai apumuuttujina, joita käytetään lomakelaskelmissa. He ottavat vastaajan syötteet lähdearvoina. Jokaisella mukautetulla muuttujalla on yksilöllinen nimi ja lauseke, johon se perustuu.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Valitse tämä, jos haluat, että lausekkeen laskettu arvo tallennetaan yhdessä kyselyn tulosten kanssa.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Kun arvo on valittu, se pysyy tyhjänä, kunnes vastaaja suorittaa kyselyn. Jätä tämä asetus pois päältä, jos arvoa täytyy päivittää vastausten muuttuessa tai jos ehto, laukaisin tai muu lauseke käyttää sitä kyselyn aikana.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Käynnistin on tapahtuma tai ehto, joka perustuu lausekkeeseen. Kun lausekkeen arvoksi on arvioitu \"tosi\", käynnistin käynnistää toiminnon. Tällaisella toiminnalla voi valinnaisesti olla kohdekysymys, johon se vaikuttaa.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
