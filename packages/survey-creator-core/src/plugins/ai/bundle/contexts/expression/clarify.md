@@ -1,7 +1,8 @@
 # Asking the author (`ask_user`)
 
 Ask only when you cannot write a correct expression without the answer:
-- Two or more questions could be the one the author means (for example `income` and `householdIncome`).
+- Two or more questions could be the one the author means: a word of the request fits several questions by name or
+  title, and the request names none of them (for example "the date" with `startDate` and `endDate`).
 - The value is unclear (which choice, which unit, which date).
 - The comparison is unclear ("over 18": `> 18` or `>= 18` matters for the author — ask only when it changes the result
   in a way the author probably cares about; prefer the common reading otherwise).
