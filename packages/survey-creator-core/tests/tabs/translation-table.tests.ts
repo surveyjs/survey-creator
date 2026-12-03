@@ -3,6 +3,7 @@ import { Translation, TranslationItem } from "../../src/components/tabs/translat
 import { TranslationSideBySide } from "../../src/components/tabs/translation-side-by-side";
 import { TabTranslationPlugin } from "../../src/components/tabs/translation-plugin";
 import { getDefaultLocaleName } from "../../src/survey-helper";
+import { translationTableQuestionColumnName, translationTableStringColumnName } from "../../src/components/tabs/translation-table";
 import { getLocaleColumnNames, getLocaleColumnTitles } from "./translation-table-helper";
 import { CreatorTester } from "../creator-tester";
 import "survey-core/survey.i18n";
@@ -84,5 +85,69 @@ describe("TranslationTable", () => {
     matrix.visibleRows[0].cells.forEach(c => c.question.focus = (): any => focused.push(c.column.name));
     translation.stringsTable.focusCell(item.locString);
     expect(focused).toEqual(["de"]);
+  });
+});
+
+// The Question cell, the String cell and the read-only Source cell are html questions: the survey
+// text they show (titles, choice values, element names) must reach them escaped, never as markup.
+describe("TranslationTable: html cells", () => {
+  const markup = "<b>Q1</b> & \"x\" 'y'";
+  // The cells put the text between tags: the quotes stay as they are.
+  const escapedMarkup = "&lt;b&gt;Q1&lt;/b&gt; &amp; \"x\" 'y'";
+  const elementName = "<img src=x onerror=alert(1)>";
+  const htmlJSON = {
+    pages: [
+      {
+        name: "page1",
+        elements: [{
+          type: "radiogroup", name: elementName, title: markup, description: "Line 1\nLine <2>",
+          choices: [{ value: markup, text: "Item 1" }]
+        }]
+      }
+    ]
+  };
+  function createHtmlGrid(): TranslationSideBySide {
+    const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide", translationSideBySideView: "grid" });
+    creator.JSON = JSON.parse(JSON.stringify(htmlJSON));
+    creator.activeTab = "translation";
+    const model = <TranslationSideBySide>(<TabTranslationPlugin>creator.getPlugin("translation")).model;
+    model.targetLocale = "de";
+    return model;
+  }
+  function findMatrixByLocString(survey: SurveyModel, locString: any): QuestionMatrixDropdownModel {
+    return <QuestionMatrixDropdownModel>survey.getAllQuestions().filter((matrix: any) =>
+      !!matrix.rows[0] && !!matrix.rows[0]["translationData"] && matrix.rows[0]["translationData"].locString === locString)[0];
+  }
+  function getHtml(matrix: QuestionMatrixDropdownModel, columnName: string): string {
+    return (<any>getCell(matrix, columnName)).html;
+  }
+  function getSourceColumnName(matrix: QuestionMatrixDropdownModel): string {
+    return matrix.columns.filter(column => column["translationIsSource"])[0].name;
+  }
+  test("html cells: the grid view escapes the Question and String cells; the editable Source cell keeps the text", () => {
+    const model = createHtmlGrid();
+    const question = <any>model.survey.getQuestionByName(elementName);
+    const titleMatrix = findMatrixByLocString(model.stringsSurvey, question.locTitle);
+    expect(getHtml(titleMatrix, translationTableQuestionColumnName)).toBe("&lt;img src=x onerror=alert(1)&gt;");
+    const choiceMatrix = findMatrixByLocString(model.stringsSurvey, question.choices[0].locText);
+    // The String cell of a choice: the group path, then the choice value.
+    expect(getHtml(choiceMatrix, translationTableStringColumnName)).toBe("Choices: " + escapedMarkup);
+    // The grid view's Source cell is an editor: its value is the text itself.
+    const source = getCell(titleMatrix, getSourceColumnName(titleMatrix));
+    expect(source.getType()).toBe("comment");
+    expect(source.value).toBe(markup);
+  });
+  test("html cells: the read-only Source cell of the Untranslated strings dialog escapes the text, a newline becomes <br>", () => {
+    const model = createHtmlGrid();
+    const question = <any>model.survey.getQuestionByName(elementName);
+    model.showUntranslatedStringsDialog();
+    const survey = model.untranslatedStringsModel.stringsSurvey;
+    const titleMatrix = findMatrixByLocString(survey, question.locTitle);
+    expect(getCell(titleMatrix, getSourceColumnName(titleMatrix)).getType()).toBe("html");
+    expect(getHtml(titleMatrix, getSourceColumnName(titleMatrix))).toBe(escapedMarkup);
+    expect(getHtml(titleMatrix, translationTableQuestionColumnName)).toBe("&lt;img src=x onerror=alert(1)&gt;");
+    const descriptionMatrix = findMatrixByLocString(survey, question.locDescription);
+    expect(getHtml(descriptionMatrix, getSourceColumnName(descriptionMatrix))).toBe("Line 1<br>Line &lt;2&gt;");
+    model.hideUntranslatedStringsDialog();
   });
 });

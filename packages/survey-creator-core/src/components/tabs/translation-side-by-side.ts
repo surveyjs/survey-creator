@@ -21,9 +21,10 @@ import { TranslationUntranslatedStrings } from "./translation-untranslated-strin
 import { TranslationDialogHost } from "./translation-dialog-host";
 import {
   TranslationBase, TranslationGroup, TranslationItem,
-  runItemsMachineTranslation, createTranslationPanelButton, escapeTranslationHtmlText,
+  runItemsMachineTranslation, createTranslationPanelButton,
   getTranslationActionsPanelJSON, getTranslationPanelButtonAppearance, setupTranslationButtonsPanel
 } from "./translation";
+import { escapeHtml } from "../../utils/html";
 
 // A non-breaking space: rendered instead of an empty header string of the source pane to keep
 // the row one text line high (see setupSourceEmptySpaces).
@@ -565,7 +566,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     if (this.isDisposed) return;
     const question = this.translationProgressQuestion;
     if (!!question) {
-      question.html = escapeTranslationHtmlText(this.translationProgressText);
+      question.html = escapeHtml(this.translationProgressText, false);
     }
     this.updateSettingsActions();
   }

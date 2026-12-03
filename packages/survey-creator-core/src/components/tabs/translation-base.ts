@@ -9,6 +9,7 @@ import {
 } from "survey-core";
 import { SurveyElementActionContainer } from "../action-container-view-model";
 import { getActualLocaleName } from "../../utils/creator-locstrings";
+import { escapeHtml } from "../../utils/html";
 import { unparse, parse } from "papaparse";
 import { editorLocalization, getLocString } from "../../editorLocalization";
 import { EmptySurveyCreatorOptions, ISurveyCreatorOptions, settings } from "../../creator-settings";
@@ -968,7 +969,7 @@ export class TranslationBase extends Base implements ITranslationLocales {
   // asks for them (see getCsvActions) - it runs in the base constructor.
   protected setupCsvActionsPanel(survey: SurveyModel): void {
     const caption = <QuestionHtmlModel>survey.getQuestionByName(translationActionsCaptionName);
-    if (!!caption) caption.html = escapeTranslationHtmlText(editorLocalization.getString("ed.translationActions"));
+    if (!!caption) caption.html = escapeHtml(editorLocalization.getString("ed.translationActions"), false);
     setupTranslationButtonsPanel(survey, translationActionsPanelName, () => this.getCsvActions());
     survey.onUpdateQuestionCssClasses.add((_, options) => {
       if (options.question.name === translationActionsCaptionName) options.cssClasses.root += " st-language-settings__caption";
@@ -1547,9 +1548,6 @@ export function createTranslationPanelButton(id: string, titleName: string, appe
     appearance: appearance,
     action: action
   });
-}
-export function escapeTranslationHtmlText(text: string): string {
-  return (text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 // Turns a settings survey panel into a group of stacked buttons. The texts of its html questions
 // are creator strings, shown as they are (the settings survey does not process them).

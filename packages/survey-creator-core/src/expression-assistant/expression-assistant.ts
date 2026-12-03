@@ -8,6 +8,7 @@ import { SurveyCreatorModel } from "../creator-base";
 import { getLocString } from "../editorLocalization";
 import { ConditionEditor } from "../property-grid/condition-survey";
 import { QuestionLinkValueModel } from "../components/link-value";
+import { escapeHtml } from "../utils/html";
 import {
   checkExpression, getExpressionLintOptions, IExpressionCheckFinding, IExpressionCheckPending, IExpressionCheckResult, IExpressionSite,
 } from "./expression-check";
@@ -78,10 +79,6 @@ export function isExpressionAssistantAvailable(creator: SurveyCreatorModel): boo
 const iconName = "icon-ai-24x24";
 export const expressionAssistantIconName = iconName;
 
-function escapeHtml(text: string): string {
-  return String(text === undefined || text === null ? "" : text)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
 function format(name: string, ...args: Array<any>): string {
   const str = getLocString(name);
   return args.length > 0 ? (<any>str)["format"].apply(str, args) : str;

@@ -6,6 +6,7 @@ import {
 import { editorLocalization } from "../../editorLocalization";
 import { setSurveyJSONForPropertyGrid } from "../../property-grid/index";
 import { translationCss } from "./translation-theme";
+import { escapeHtmlMultiline } from "../../utils/html";
 import type { TranslationGroup, TranslationItem } from "./translation-base";
 
 // The strings survey of the translation tab, in both modes, and of its dialogs: a one-row matrix per
@@ -100,9 +101,6 @@ interface ITranslationTableLocaleColumn {
   title: string;
 }
 
-function escapeHtml(text: string): string {
-  return (text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
-}
 function isElementObj(obj: any): boolean {
   return !!obj && (obj.isPage || obj.isPanel || obj.isQuestion);
 }
@@ -635,7 +633,7 @@ export class TranslationTable {
       const locale = column["translationLocale"];
       text = row.item.getSourceText(locale) || row.item.getTextToTranslateFrom(locale);
     }
-    (<any>cellQuestion).html = escapeHtml(text);
+    (<any>cellQuestion).html = escapeHtmlMultiline(text, false);
   }
   private setupCommentCell(cellQuestion: QuestionCommentModel, item: TranslationItem, columnName: string): void {
     cellQuestion.placeholder = this.owner.getStringsCellPlaceholder(item, columnName);
