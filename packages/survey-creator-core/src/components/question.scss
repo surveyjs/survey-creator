@@ -160,10 +160,7 @@ svc-question {
     > .sd-question__container
     > .sd-question__header-and-content-container
     > .sd-question__content {
-    margin-left: calc(-1 * var(--sjs2-layout-component-matrix-cell-right-padding-right));
-    margin-right: calc(-1 * var(--sjs2-layout-component-matrix-cell-left-padding-left));
-    padding-bottom: 0;
-    padding-top: var(--sjs2-spacing-x200, 16px);
+    margin-inline: 0;
   }
 
   .sjs_sp_placeholder {
@@ -1151,10 +1148,7 @@ svc-question,
 
 .svc-question__content--paneldynamic {
   .sd-question__content {
-    padding-bottom: 2px;
-    margin-bottom: -2px;
-    padding-top: var(--sjs2-spacing-x100, 8px);
-    margin-top: var(--sjs2-spacing-negative-x100, -8px);
+    margin: 0;
   }
 
   .sd-paneldynamic__panels-container {
@@ -1536,11 +1530,81 @@ svc-question,
     left: 0;
   }
 
-  .svc-question__content--panel {
+  // Runtime draws the header separator from these variables when the element has a frame.
+  // Design mode does not add that class, so set the same variables. Leave border-bottom
+  // on .sd-question__header--location-top and .sd-panel__header as the library defines it.
+  .sd-question--table:not(.sd-question--collapsed) {
+    --sd-question-header-border-bottom: var(--sjs2-border-width-x100, 1px) solid
+      var(--sjs2-color-component-panel-default-separator);
+  }
+
+  .sd-question--paneldynamic:not(.sd-question--collapsed) {
+    --sd-question-header-border-bottom: var(--sjs2-border-width-x100, 1px) solid
+      var(--sjs2-color-component-panel-dynamic-default-separator);
+  }
+
+  .sd-panel:not(.sd-panel--collapsed) {
+    --sd-panel-header-border-bottom: var(--sjs2-border-width-x100, 1px) solid
+      var(--sjs2-color-component-panel-default-separator);
+  }
+
+  // The designer card zeros table padding. A matrix frame uses the runtime box padding.
+  .svc-question__content .sd-question--table > .sd-question__container .sd-table-wrapper {
+    padding-inline: var(--sjs2-layout-component-matrix-box-padding-left)
+      var(--sjs2-layout-component-matrix-box-padding-right);
+    padding-block: var(--sjs2-layout-component-matrix-box-padding-top)
+      var(--sjs2-layout-component-matrix-box-padding-bottom);
+  }
+
+  // Panels, dynamic panels and matrices keep a visible frame in a panelless theme.
+  // That frame already includes its padding, so the panelless card compensation
+  // must not pull it into the page or panel gap.
+  .svc-question__content:is(
+    .svc-question__content--panel,
+    .svc-question__content--paneldynamic,
+    .svc-question__content--matrix,
+    .svc-question__content--matrixdropdown,
+    .svc-question__content--matrixdynamic
+  ) {
+    --sd-panelless-padding-compensation-top: 0px;
+    --sd-panelless-padding-compensation-bottom: 0px;
+    --sd-panelless-padding-compensation-inline: 0px;
     padding: 0;
+    padding-block: 0;
+    padding-inline: 0;
+    margin-block: 0;
+    margin-inline: 0;
+    width: 100%;
+  }
+
+  .svc-question__content:is(
+    .svc-question__content--panel,
+    .svc-question__content--matrix,
+    .svc-question__content--matrixdropdown,
+    .svc-question__content--matrixdynamic
+  ) {
     background: var(--sjs2-color-component-panel-default-bg);
     box-shadow: var(--sjs2-border-effect-component-panel-default);
     border-radius: var(--sjs2-radius-component-panel);
+  }
+
+  .svc-question__content:is(.svc-question__content--paneldynamic) {
+    background: var(--sjs2-color-component-panel-dynamic-default-bg);
+    box-shadow: var(--sjs2-border-effect-component-panel-dynamic-default);
+    border-radius: var(--sjs2-radius-component-panel);
+  }
+
+  // A nested panel or matrix uses the nested frame runtime paints inside a panel.
+  .sd-panel
+    .svc-question__content:is(
+      .svc-question__content--panel,
+      .svc-question__content--matrix,
+      .svc-question__content--matrixdropdown,
+      .svc-question__content--matrixdynamic
+    ) {
+    background: var(--sjs2-color-component-panel-nested-default-bg);
+    box-shadow: var(--sjs2-border-effect-component-panel-nested-default);
+    border-radius: var(--sjs2-radius-component-panel-nested);
   }
 
   // The panel card drops the designer padding. The placeholder and the add-question
