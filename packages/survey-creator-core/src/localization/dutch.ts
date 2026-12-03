@@ -824,8 +824,8 @@ export var nlStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Vraag om te filteren",
-      // [Auto-translated] "Fields"
-      fields: "Velden",
+      // [Auto-translated] "Filter fields"
+      fields: "Filtervelden",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Snelle filters weergeven",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var nlStrings = {
     ruleIsNotSet: "Regel is onjuist",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Toevoegen aan de enquêteresultaten",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Bereken alleen op basis van het voltooien van het onderzoek",
     // "Make the title and description visible"
     showTitle: "Titel weergeven/verbergen",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var nlStrings = {
       progressBarLocation: "Hiermee stelt u de locatie van de voortgangsbalk in. De waarde \"Auto\" geeft de voortgangsbalk boven of onder de kop van de enquête weer."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Selecteer een dynamische matrix, een dropdown-matrix of een dynamisch paneel waarvan de rijen of panelen door het filter wordt verkleind.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Selecteer een Multi-Select Matrix of Dynamic Matrix om de rijen te filteren, of een Dynamic Panel om de items te filteren.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Wanneer u een vraag selecteert onder **Vraag om te filteren**, voegt Survey Creator zijn zichtbare matrixkolommen of paneelvragen toe als filtervelden. Verwijder velden om ze uit te sluiten van filteren en zoeken. U kunt ook velden toevoegen op basis van verborgen kolommen of vragen.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "De preset die wordt toegepast wanneer de enquête begint.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var nlStrings = {
     calculatedValues: "Aangepaste variabelen dienen als tussenliggende of hulpvariabelen die worden gebruikt in formulierberekeningen. Ze nemen de input van respondenten als bronwaarden. Elke aangepaste variabele heeft een unieke naam en een expressie waarop deze is gebaseerd.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Selecteer of u wilt dat de berekende waarde van de expressie samen met de enquêteresultaten wordt opgeslagen.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Wanneer geselecteerd, blijft de waarde leeg totdat de respondent de enquête voltooit. Laat deze instelling uit als de waarde moet worden bijgewerkt naarmate antwoorden veranderen, of als een conditie, trigger of andere uitdrukking deze tijdens de enquête gebruikt.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Een trigger is een gebeurtenis of voorwaarde die is gebaseerd op een expressie. Zodra de expressie is geëvalueerd naar 'waar', wordt een actie geactiveerd door een trigger. Zo'n actie kan optioneel een doelvraag hebben die het beïnvloedt.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

@@ -824,8 +824,8 @@ export var hebrewStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "שאלה לסינון",
-      // [Auto-translated] "Fields"
-      fields: "שדות",
+      // [Auto-translated] "Filter fields"
+      fields: "סינון שדות",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "הצג מסננים מהירים",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var hebrewStrings = {
     ruleIsNotSet: "הכלל אינו נקבע",
     // "Add to the survey results"
     includeIntoResult: "כלול בתוצאות הסקר",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "חשב רק עם סיום הסקר",
     // "Make the title and description visible"
     showTitle: "הצג את הכותרת",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var hebrewStrings = {
       progressBarLocation: "מגדיר את המיקום של מד ההתקדמות. הערך \"אוטומטי\" מציג את מד ההתקדמות מעל או מתחת לכותרת הסקר."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "בחר מטריצה דינמית, מטריצה נפתחת או לוח דינמי שהמסנן מצמצם את השורות או הלוחות שלו.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "בחר מטריצה Multi-Select או מטריצה דינמית כדי לסנן את השורות שלה, או לוח דינמי לסינון הערכים שלו.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "כאשר אתה בוחר שאלה תחת **שאלה לסינון**, Survey Creator מוסיף את עמודות המטריצה הגלויות או שאלות הלוח שלו כשדות סינון. הסר שדות כדי להוציא אותם מסינון וחיפוש. אתה יכול גם להוסיף שדות בהתבסס על עמודות או שאלות מוסתרות.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "ההגדרה המוקדמת שהוחלה כאשר הסקר מתחיל.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var hebrewStrings = {
     calculatedValues: "משתנים מותאמים אישית משמשים כמשתני ביניים או משתני עזר המשמשים בחישובי טפסים. הם לוקחים תשומות משיבים כערכי מקור. לכל משתנה מותאם אישית יש שם ייחודי וביטוי שעליו הוא מבוסס.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "בחר אם ברצונך לשמור את הערך המחושב של הביטוי יחד עם תוצאות הסקר.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "כאשר נבחר, הערך נשאר ריק עד שהמשיב מסיים את הסקר. השאר הגדרה זו כבוי אם הערך צריך להתעדכן ככל שהתשובות משתנות, או אם תנאי, טריגר או ביטוי אחר משתמשים בו במהלך הסקר.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "גורם מפעיל הוא אירוע או תנאי המבוסס על ביטוי. לאחר הערכת הביטוי כ- \"true\", גורם מפעיל מגדיר פעולה. לפעולה כזו יכולה להיות שאלת יעד שהיא משפיעה עליה.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

@@ -824,8 +824,8 @@ export var hrStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Pitanje za filtriranje",
-      // [Auto-translated] "Fields"
-      fields: "Polja",
+      // [Auto-translated] "Filter fields"
+      fields: "Polja filtra",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Prikaži brze filtre",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var hrStrings = {
     ruleIsNotSet: "Pravilo nije ispravno",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Dodaj u rezultate ankete",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Izračunajte samo po završetku ankete",
     // "Make the title and description visible"
     showTitle: "Pokaži/sakrij naslov",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var hrStrings = {
       progressBarLocation: "Postavlja lokaciju trake napretka. Vrijednost \"Automatski\" prikazuje traku napretka iznad ili ispod zaglavlja ankete."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Odaberite dinamičku matricu, padajuću matricu ili dinamički panel čije retke ili panele filtar sužava.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Odaberite Matricu višestrukog odabira ili Dinamičku matricu za filtriranje redaka, ili Dinamički panel za filtriranje unosa.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Kada odaberete pitanje pod **Pitanje za filtriranje**, Survey Creator dodaje njegove vidljive matrične stupce ili panel pitanja kao polja za filtriranje. Uklonite polja kako biste ih isključili iz filtriranja i pretraživanja. Također možete dodati polja temeljena na skrivenim stupcima ili pitanjima.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Predložak primijenjen na početku ankete.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var hrStrings = {
     calculatedValues: "Prilagođene varijable služe kao srednje ili pomoćne varijable koje se koriste u izračunima obrazaca. Oni uzimaju unose ispitanika kao izvorne vrijednosti. Svaka prilagođena varijabla ima jedinstveni naziv i izraz na kojem se temelji.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Odaberite želite li spremiti izračunatu vrijednost izraza zajedno s rezultatima upitnika.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Kada je odabrano, vrijednost ostaje prazna dok ispitanik ne dovrši anketu. Ostavite ovu postavku isključenom ako vrijednost treba ažurirati kako se odgovori mijenjaju ili ako je tijekom ankete koristi uvjet, okidač ili drugi izraz.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Okidač je događaj ili uvjet koji se temelji na izrazu. Nakon što se izraz procijeni kao \"istinit\", okidač pokreće radnju. Takva radnja može po želji imati ciljano pitanje na koje utječe.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

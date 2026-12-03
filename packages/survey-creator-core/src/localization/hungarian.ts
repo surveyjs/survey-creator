@@ -824,8 +824,8 @@ export var huStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Szűrendő kérdés",
-      // [Auto-translated] "Fields"
-      fields: "Mezők",
+      // [Auto-translated] "Filter fields"
+      fields: "Mezők szűrése",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Gyors szűrők megjelenítése",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var huStrings = {
     ruleIsNotSet: "A szabály helytelen",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Hozzáadás a felmérés eredményeihez",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Csak a felmérés befejezésekor számoljon",
     // "Make the title and description visible"
     showTitle: "Cím mutatása/elrejtése",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var huStrings = {
       progressBarLocation: "Beállítja a folyamatjelző sáv helyét. Az \"Automatikus\" érték megjeleníti a folyamatjelző sávot a felmérés fejléce felett vagy alatt."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Válasszon ki egy dinamikus mátrixot, legördülő mátrixot vagy egy dinamikus panelt, amelynek sorait vagy paneljeit a szűrő szűkíti.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Válasszon ki egy Többkijelölő Mátrixot vagy Dinamikus Mátrixot a sorok szűréséhez, vagy egy Dinamikus Panelt a bejegyzések szűréséhez.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Amikor kiválaszt egy kérdést a **Szűrendő kérdés** alatt, a Survey Creator hozzáadja annak látható mátrixoszlopait vagy panelkérdéseit szűrőmezőként. Távolítsa el a mezőket, hogy kizárja őket a szűrésből és keresésből. Rejtett oszlopok vagy kérdések alapján is hozzáadhat mezőket.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Az előbeállítás, amely a felmérés elindításakor érvényesül.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var huStrings = {
     calculatedValues: "Az egyéni változók köztes vagy kiegészítő változókként szolgálnak az űrlapszámításokban. A válaszadó bemeneteit forrásértékként veszik fel. Minden egyéni változónak egyedi neve és egy kifejezése van, amelyen alapul.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Válassza ezt a lehetőséget, ha a kifejezés számított értékét a felmérés eredményeivel együtt szeretné menteni.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Kiválasztva az érték üres marad, amíg a válaszadó be nem fejezi a felmérést. Hagyja ezt a beállítást kikapcsolva, ha az értéket frissíteni kell a válaszok változásával, vagy ha egy feltétel, trigger vagy más kifejezés használja a felmérés során.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Az eseményindító egy kifejezésen alapuló esemény vagy feltétel. Miután a kifejezés \"true\" (igaz) értékre lett kiértékelve, az eseményindító elindít egy műveletet. Egy ilyen műveletnek opcionálisan lehet egy célkérdése, amelyet érint.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

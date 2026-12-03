@@ -825,8 +825,8 @@ export var koreanStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "필터링할 질문",
-      // [Auto-translated] "Fields"
-      fields: "필드",
+      // [Auto-translated] "Filter fields"
+      fields: "필터 필드",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "빠른 필터 보기",
       // [Auto-translated] "Show search bar"
@@ -1333,6 +1333,8 @@ export var koreanStrings = {
     ruleIsNotSet: "규칙이 올바르지 않습니다.",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "설문조사 결과에 추가",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "설문 완료 시에만 계산",
     // "Make the title and description visible"
     showTitle: "제목 표시/숨김",
     // "Select a survey language"
@@ -3108,8 +3110,10 @@ export var koreanStrings = {
       progressBarLocation: "진행률 표시줄의 위치를 설정합니다. \"자동\" 값은 설문조사 헤더 위 또는 아래에 진행률 표시줄을 표시합니다."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "필터가 줄 또는 패널을 좁히는 동적 매트릭스, 드롭다운 매트릭스 또는 동적 패널을 선택하세요.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "행을 필터링하려면 다중 선택 매트릭스 또는 동적 매트릭스를, 항목을 필터링하려면 동적 패널을 선택하세요.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**필터링할 질문**에서 질문을 선택하면, 설문 제작자는 보이는 매트릭스 열이나 패널 질문을 필터 필드로 추가합니다. 필드를 제거하면 필터링 및 검색에서 제외됩니다. 숨겨진 열이나 질문을 기반으로 필드를 추가할 수도 있습니다.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "설문조사가 시작될 때 적용된 프리셋입니다.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3235,6 +3239,8 @@ export var koreanStrings = {
     calculatedValues: "사용자 지정 변수는 양식 계산에 사용되는 중간 또는 보조 변수 역할을 합니다. 응답자 입력을 소스 값으로 사용합니다. 각 맞춤 변수에는 고유한 이름과 기준이 되는 표현식이 있습니다.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "표현식의 계산된 값을 현장조사 결과와 함께 저장하려면 선택합니다.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "선택하면, 응답자가 설문을 완료할 때까지 값은 비어 있습니다. 응답 변경 시 값이 업데이트되어야 하거나, 설문 도중에 조건, 트리거 또는 다른 표현식이 이를 사용하는 경우 이 설정을 끄지 마세요.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "트리거는 표현식을 기반으로 하는 이벤트 또는 조건입니다. 표현식이 \"true\"로 평가되면 트리거가 작업을 시작합니다. 이러한 작업에는 선택적으로 영향을 미치는 대상 질문이 있을 수 있습니다.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

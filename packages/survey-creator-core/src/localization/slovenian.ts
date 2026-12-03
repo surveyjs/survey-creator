@@ -824,8 +824,8 @@ export var slStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Vprašanje za filtriranje",
-      // [Auto-translated] "Fields"
-      fields: "Področja",
+      // [Auto-translated] "Filter fields"
+      fields: "Polja filtriranja",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Prikaži hitre filtre",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var slStrings = {
     ruleIsNotSet: "Pravilnik je napačen",
     // "Add to the survey results"
     includeIntoResult: "Dodaj v rezultate ankete",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Izračunajte samo ob zaključku ankete",
     // "Make the title and description visible"
     showTitle: "Pokaži naslov in opis",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var slStrings = {
       progressBarLocation: "Določa lokacijo vrstice napredka. Vrednost \"Samodejno\" prikaže vrstico napredka nad ali pod glavo ankete."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Izberite dinamično matriko, spustno matriko ali dinamično ploščo, katere vrstice ali plošče filter zoži.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Izberite matriko z večkratno izbiro ali dinamično matriko za filtriranje vrstic ali dinamično ploščo za filtriranje vnosov.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Ko izberete vprašanje pod **Vprašanje za filtriranje**, Survey Creator doda svoje vidne stolpce matrike ali vprašanja v panelu kot filtrska polja. Odstranite polja, da jih izključite iz filtriranja in iskanja. Polja lahko dodate tudi na podlagi skritih stolpcev ali vprašanj.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Prednastavitev, uporabljena ob začetku ankete.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var slStrings = {
     calculatedValues: "Spremenljivke po meri služijo kot vmesne ali pomožne spremenljivke, ki se uporabljajo v izračunih obrazca. Uporabljajo vhodne vrednosti anketirancev. Vsaka spremenljivka po meri ima edinstveno ime in izraz, na katerem temelji",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Izberite, če želite, da se izračunana vrednost izraza shrani skupaj z rezultati ankete",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Ko je izbrana, vrednost ostane prazna, dokler anketiranec ne dokonča ankete. To nastavitev pustite vklopljeno, če je treba vrednost posodobiti glede na spremembe odgovorov ali če jo med anketo uporablja pogoj, sprožilec ali drug izraz.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Sprožilec je dogodek ali pogoj, ki temelji na izrazu. Ko je izraz ocenjen kot resničen, sprožilec izvede akcijo. Ta akcija lahko po potrebi vpliva na ciljno vprašanje",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

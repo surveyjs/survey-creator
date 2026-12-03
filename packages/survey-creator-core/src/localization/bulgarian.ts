@@ -824,8 +824,8 @@ export var bgStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Въпрос за филтриране",
-      // [Auto-translated] "Fields"
-      fields: "Полета",
+      // [Auto-translated] "Filter fields"
+      fields: "Филтрирайте полета",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Показване на бързи филтри",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var bgStrings = {
     ruleIsNotSet: "Правилото е некоректно.",
     // "Add to the survey results"
     includeIntoResult: "Включете в резултатите от анкетата",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Изчисляване само при завършване на проучването",
     // "Make the title and description visible"
     showTitle: "Показване на заглавието",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var bgStrings = {
       progressBarLocation: "Задава местоположението на лентата за напредъка. Стойността \"Автоматично\" показва лентата за напредъка над или под заглавката на проучването."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Изберете динамична матрица, падащо меню или динамичен панел, чиито редове или панели филтърът стеснява.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Изберете Multi-Select Matrix или Dynamic Matrix, за да филтрирате редовете ѝ, или Dynamic Panel, за да филтрирате записите му.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Когато изберете въпрос под **Въпрос за филтриране**, Създателят на анкети добавя видимите си матрични колони или панелни въпроси като филтърни полета. Премахвайте полета, за да ги изключите от филтриране и търсене. Можете също да добавяте полета въз основа на скрити колони или въпроси.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Предварително зададената настройка се прилага при стартиране на проучването.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var bgStrings = {
     calculatedValues: "Персонализираните променливи служат като междинни или спомагателни променливи, използвани в изчисленията на формуляра. Те приемат входните данни на респондентите като изходни стойности. Всяка персонализирана променлива има уникално име и израз, на който се базира.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Изберете дали искате изчислената стойност на израза да бъде записана заедно с резултатите от проучването.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Когато е избрано, стойността остава празна, докато респондентът не завърши анкетата. Оставете тази настройка изключена, ако стойността трябва да се актуализира при промяна на отговорите или ако условие, тригер или друг израз я използва по време на анкетата.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Превключвателят е събитие или условие, което се основава на израз. След като изразът е оценен като \"true\", спусъкът задейства действие. Такова действие може по избор да има целеви въпрос, който засяга.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

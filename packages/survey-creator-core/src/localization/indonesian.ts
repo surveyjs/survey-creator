@@ -268,8 +268,8 @@ export var indonesianStrings = {
     translationSourceLanguage: "Bahasa sumber",
     // [Auto-translated] "Target language"
     translationTargetLanguage: "Bahasa target",
-    // [Auto-translated] "{0} of {1} strings translated"
-    translationProgress: "{0} string {1} diterjemahkan",
+    // "{0} of {1} strings translated"
+    translationProgress: "{0} dari {1} string diterjemahkan",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Apakah Anda yakin ingin menghapus semua string terjemahan untuk bahasa yang dipilih?",
     // [Auto-translated] "Form View"
@@ -350,10 +350,10 @@ export var indonesianStrings = {
     previewPlaceholderDescription: "Survei tidak berisi elemen yang terlihat.",
     // [Auto-translated] "The survey doesn't contain any visible elements."
     previewPlaceholderDescriptionMobile: "Survei tidak berisi elemen yang terlihat.",
-    // [Auto-translated] "No strings to translate"
-    translationsPlaceholderTitle: "Tidak ada ikatan untuk diterjemahkan",
-    // [Auto-translated] "No strings to translate"
-    translationsPlaceholderTitleMobile: "Tidak ada ikatan untuk diterjemahkan",
+    // "No strings to translate"
+    translationsPlaceholderTitle: "Tidak ada string untuk diterjemahkan",
+    // "No strings to translate"
+    translationsPlaceholderTitleMobile: "Tidak ada string untuk diterjemahkan",
     // [Auto-translated] "Add elements to your form or change the strings filter in the toolbar."
     translationsPlaceholderDescription: "Tambahkan elemen ke formulir Anda atau ubah filter string di toolbar.",
     // [Auto-translated] "Add elements to your form or change the strings filter in the toolbar."
@@ -584,8 +584,8 @@ export var indonesianStrings = {
     promptPlaceholder: "Misalnya: tampilkan pertanyaan ini saat responden berusia 18 tahun atau lebih",
     // [Auto-translated] "Describe the condition in words"
     promptLineTitle: "Jelaskan kondisi dengan kata-kata",
-    // [Auto-translated] "Generate"
-    generate: "Menghasilkan",
+    // "Generate"
+    generate: "Hasilkan",
     // [Auto-translated] "Refine"
     refine: "menyempurnakan",
     // [Auto-translated] "Explain"
@@ -616,8 +616,8 @@ export var indonesianStrings = {
     severityInfo: "Info",
     // [Auto-translated] "in \"{0}\""
     inAction: "dalam \"{0}\"",
-    // [Auto-translated] "Describe the expression and select Generate."
-    statusReady: "Jelaskan ekspresi dan pilih Generate.",
+    // "Describe the expression and select Generate."
+    statusReady: "Jelaskan ekspresi lalu pilih Hasilkan.",
     // [Auto-translated] "Waiting for the assistant..."
     statusLoading: "Menunggu asisten...",
     // [Auto-translated] "The request was cancelled."
@@ -762,8 +762,8 @@ export var indonesianStrings = {
       descriptionLocation: "Perataan deskripsi pertanyaan",
       // [Auto-translated] "Error message alignment"
       errorLocation: "Perataan pesan kesalahan",
-      // [Auto-translated] "Increase the inner indent"
-      indent: "Tingkatkan lekukan bagian dalam",
+      // "Increase the inner indent"
+      indent: "Tambah indentasi dalam",
       // [Auto-translated] "Inline question width"
       width: "Lebar pertanyaan sebaris",
       // [Auto-translated] "Minimum question width"
@@ -824,8 +824,8 @@ export var indonesianStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Pertanyaan untuk disaring",
-      // [Auto-translated] "Fields"
-      fields: "Bidang",
+      // [Auto-translated] "Filter fields"
+      fields: "Bidang filter",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Tampilkan filter cepat",
       // [Auto-translated] "Show search bar"
@@ -945,8 +945,8 @@ export var indonesianStrings = {
       title: "Judul"
     },
     masksettings: {
-      // [Auto-translated] "Save masked value in survey results"
-      saveMaskedValue: "Simpan nilai terselubung dalam hasil survei"
+      // "Save masked value in survey results"
+      saveMaskedValue: "Simpan nilai bermasker dalam hasil survei"
     },
     regionalformat: {
       // [Auto-translated] "Region"
@@ -1048,8 +1048,8 @@ export var indonesianStrings = {
     collapseNestedChoices: "Ciutkan pilihan bersarang",
     // [Auto-translated] "Expand nested choices of {0}"
     expandNestedChoicesAriaLabel: "Perluas pilihan bersarang {0}",
-    // [Auto-translated] "Collapse nested choices of {0}"
-    collapseNestedChoicesAriaLabel: "Pilihan bertingkat {0}",
+    // "Collapse nested choices of {0}"
+    collapseNestedChoicesAriaLabel: "Ciutkan pilihan bersarang {0}",
     // [Auto-translated] "Show description"
     showDescription: "Tampilkan deskripsi",
     // [Auto-translated] "Hide description"
@@ -1240,8 +1240,8 @@ export var indonesianStrings = {
     requireTrue: "Membutuhkan jawaban positif",
     // "Mark as required"
     markRequired: "Tandai sebagai wajib",
-    // [Auto-translated] "Remove the required mark"
-    removeRequiredMark: "Hapus tanda yang diperlukan",
+    // "Remove the required mark"
+    removeRequiredMark: "Hapus tanda wajib",
     // [Auto-translated] "Require an answer in each row"
     eachRowRequired: "Memerlukan jawaban di setiap baris",
     // [Auto-translated] "Prevent duplicate responses in rows"
@@ -1332,6 +1332,8 @@ export var indonesianStrings = {
     ruleIsNotSet: "Aturan salah",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Tambahkan ke hasil survei",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Hitung hanya setelah survei selesai",
     // "Make the title and description visible"
     showTitle: "Tampilkan/sembunyikan judul",
     // "Select a survey language"
@@ -1901,10 +1903,10 @@ export var indonesianStrings = {
     items: "[ Barang: {0} ]",
     // [Auto-translated] "Make choices visible if"
     choicesVisibleIf: "Buat pilihan terlihat jika",
-    // [Auto-translated] "Make choices selectable if"
-    choicesEnableIf: "Buat pilihan yang dapat dipilih jika",
-    // [Auto-translated] "Increase the inner indent"
-    innerIndent: "Tingkatkan lekukan bagian dalam",
+    // "Make choices selectable if"
+    choicesEnableIf: "Buat pilihan dapat dipilih jika",
+    // "Increase the inner indent"
+    innerIndent: "Tambah indentasi dalam",
     // [Auto-translated] "Use answers from the last entry as default"
     copyDefaultValueFromLastEntry: "Gunakan jawaban dari entri terakhir sebagai default",
     // [Auto-translated] "Type expression here..."
@@ -3107,8 +3109,10 @@ export var indonesianStrings = {
       progressBarLocation: "Mengatur lokasi bilah progres. Nilai \"Otomatis\" menampilkan bilah kemajuan di atas atau di bawah header survei."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Pilih matriks dinamis, matriks dropdown, atau panel dinamis yang baris atau panelnya dipersempit oleh filter.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Pilih Multi-Select Matrix atau Dynamic Matrix untuk memfilter barisnya, atau Dynamic Panel untuk memfilter entrinya.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Saat Anda memilih pertanyaan di bawah **Pertanyaan untuk disaring**, Survey Creator menambahkan kolom matriks yang terlihat atau pertanyaan panel sebagai bidang filter. Hapus bidang untuk mengecualikannya dari penyaringan dan pencarian. Anda juga dapat menambahkan bidang berdasarkan kolom atau pertanyaan tersembunyi.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Preset diterapkan saat survei dimulai.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var indonesianStrings = {
     calculatedValues: "Variabel kustom berfungsi sebagai variabel perantara atau tambahan yang digunakan dalam perhitungan formulir. Mereka mengambil input responden sebagai nilai sumber. Setiap variabel kustom memiliki nama unik dan ekspresi yang menjadi dasarnya.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Pilih apakah Anda ingin nilai terhitung ekspresi disimpan bersama dengan hasil survei.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Saat dipilih, nilai tetap kosong sampai responden menyelesaikan survei. Biarkan pengaturan ini dimatikan jika nilai perlu diperbarui seiring perubahan jawaban, atau jika kondisi, pemicu, atau ekspresi lain menggunakannya selama survei.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Pemicu adalah peristiwa atau kondisi yang didasarkan pada ekspresi. Setelah ekspresi dievaluasi ke \"true\", pemicu memicu tindakan. Tindakan semacam itu secara opsional dapat memiliki pertanyaan target yang dipengaruhinya.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3319,9 +3325,9 @@ export var indonesianStrings = {
     // [Auto-translated] "Enter a shared property name within the array of objects that contains the image or video file URLs you want to display in the choice list."
     imageLinkName: "Masukkan nama properti bersama dalam array objek yang berisi URL file gambar atau video yang ingin Anda tampilkan di daftar pilihan.",
     // "The left value serves as an item ID used in conditional rules, the right value is displayed to respondents."
-    choices: "Nilai kiri berfungsi sebagai ID item yang digunakan dalam aturan bersyarat, nilai yang tepat ditampilkan kepada responden.",
-    // [Auto-translated] "Type a user-friendly title to display."
-    title: "Ketik judul yang mudah digunakan untuk ditampilkan.",
+    choices: "Nilai kiri berfungsi sebagai ID item yang digunakan dalam aturan bersyarat, nilai kanan ditampilkan kepada responden.",
+    // "Type a user-friendly title to display."
+    title: "Ketik judul yang mudah dipahami untuk ditampilkan.",
     // [Auto-translated] "Ensures that users won't complete the survey until files are uploaded."
     waitForUpload: "Memastikan bahwa pengguna tidak akan menyelesaikan survei sampai file diunggah.",
     // [Auto-translated] "Accepts CSS values (px, %, in, pt, etc.)."
@@ -3362,8 +3368,8 @@ export var indonesianStrings = {
     allowEmptyResponse: "Pilih untuk mengizinkan layanan mengembalikan respons atau array kosong.",
     // [Auto-translated] "Use the magic wand icon to set a conditional rule that determines the visibility of all choice options."
     choicesVisibleIf: "Gunakan ikon tongkat ajaib untuk mengatur aturan bersyarat yang menentukan visibilitas semua opsi pilihan.",
-    // [Auto-translated] "The left value serves as an item ID used in conditional rules, the right value is displayed to respondents."
-    rateValues: "Nilai kiri berfungsi sebagai ID item yang digunakan dalam aturan bersyarat, nilai yang tepat ditampilkan kepada responden.",
+    // "The left value serves as an item ID used in conditional rules, the right value is displayed to respondents."
+    rateValues: "Nilai kiri berfungsi sebagai ID item yang digunakan dalam aturan bersyarat, nilai kanan ditampilkan kepada responden.",
     rating: {
       // "\"Auto\" selects between the \"Buttons\" and \"Dropdown\" modes based on the available width. When the width is insufficient to display buttons, the question displays a dropdown."
       displayMode: "\"Otomatis\" memilih antara mode \"Tombol\" dan \"Tarik-turun\" berdasarkan lebar yang tersedia. Ketika lebar tidak cukup untuk menampilkan tombol, pertanyaan menampilkan dropdown."
@@ -3865,12 +3871,12 @@ export var indonesianStrings = {
         setMaskType: "Gunakan masker yang disarankan"
       },
       "name/duplicate": {
-        // [Auto-translated] "Give the element a free name"
-        renameElement: "Berikan elemen nama gratis"
+        // "Give the element a free name"
+        renameElement: "Beri elemen nama yang belum dipakai"
       },
       "name/reserved": {
-        // [Auto-translated] "Give the element a free name"
-        renameElement: "Berikan elemen nama gratis"
+        // "Give the element a free name"
+        renameElement: "Beri elemen nama yang belum dipakai"
       },
       "property/dead": {
         // [Auto-translated] "Remove the property"
@@ -3977,8 +3983,8 @@ export var indonesianStrings = {
         calculatedValueName: "Nilai terhitung \"{name}\" dicadangkan - anggota Object.prototype."
       },
       "element/unknown-type": {
-        // [Auto-translated] "\"{name}\" has an unknown type \"{type}\"."
-        unknownType: "\"{name}\" memiliki tipe \"{type} yang tidak diketahui\".",
+        // "\"{name}\" has an unknown type \"{type}\"."
+        unknownType: "\"{name}\" memiliki tipe \"{type}\" yang tidak diketahui.",
         // [Auto-translated] "\"{name}\" has no type - an element without a type is dropped."
         missingType: "\"{name}\" tidak memiliki tipe - elemen tanpa tipe akan dihapus."
       },
@@ -4275,8 +4281,8 @@ export var indonesianStrings = {
       // [Auto-translated] "at most {0}"
       atMost: "paling banyak {0}",
       conflict: {
-        // [Auto-translated] "{ref} cannot be both {values}"
-        equalValues: "{ref} tidak bisa menjadi kedua {nilai}",
+        // "{ref} cannot be both {values}"
+        equalValues: "{ref} tidak bisa sekaligus {values}",
         // [Auto-translated] "{ref} cannot be {value} and not be it"
         equalAndNotEqual: "{ref} tidak bisa menjadi {value} dan bukan menjadi itu",
         // [Auto-translated] "{ref} cannot be empty and be {value}"
@@ -4374,8 +4380,8 @@ export var indonesianStrings = {
         noAnswer: "Pertanyaan tidak memiliki jawaban untuk divalidasi",
         // [Auto-translated] "a length is read off a text value, and this answer has none"
         textLength: "Sebuah panjang dibaca dari nilai teks, dan jawaban ini tidak memiliki",
-        // [Auto-translated] "the answer is not a number and never can be"
-        notANumber: "jawabannya bukan angka dan tidak pernah bisa menjadi",
+        // "the answer is not a number and never can be"
+        notANumber: "jawabannya bukan angka dan tidak akan pernah bisa menjadi angka",
         // [Auto-translated] "a number never matches an e-mail address"
         numberVsEmail: "angka tidak pernah cocok dengan alamat email",
         // [Auto-translated] "the answer is not a list of values"

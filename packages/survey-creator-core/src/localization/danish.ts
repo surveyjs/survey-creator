@@ -825,8 +825,8 @@ export var danishStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Spørgsmål der skal filtreres",
-      // [Auto-translated] "Fields"
-      fields: "Felter",
+      // [Auto-translated] "Filter fields"
+      fields: "Filterfelter",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Vis hurtige filtre",
       // [Auto-translated] "Show search bar"
@@ -1333,6 +1333,8 @@ export var danishStrings = {
     ruleIsNotSet: "Reglen er forkert",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Føj til undersøgelsesresultaterne",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Beregn kun ud fra undersøgelsesafslutning",
     // "Make the title and description visible"
     showTitle: "Vis/skjul titel",
     // "Select a survey language"
@@ -3108,8 +3110,10 @@ export var danishStrings = {
       progressBarLocation: "Angiver placeringen af statuslinjen. Værdien \"Auto\" viser statuslinjen over eller under undersøgelsesoverskriften."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Vælg en dynamisk matrix, en dropdown-matrix eller et dynamisk panel, hvis rækker eller paneler filteret indsnævrer i rækker eller paneler.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Vælg en Multi-Select Matrix eller Dynamic Matrix til at filtrere dens rækker, eller et Dynamisk Panel til at filtrere dens poster.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Når du vælger et spørgsmål under **Spørgsmål der skal filtreres**, tilføjer Survey Creator sine synlige matrixkolonner eller panelspørgsmål som filterfelter. Fjern felter for at udelukke dem fra filtrering og søgning. Du kan også tilføje felter baseret på skjulte kolonner eller spørgsmål.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Forudindstillingen gælder ved undersøgelsens start.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3235,6 +3239,8 @@ export var danishStrings = {
     calculatedValues: "Brugerdefinerede variabler fungerer som mellemliggende eller hjælpevariabler, der bruges i formularberegninger. De tager respondentinput som kildeværdier. Hver brugerdefineret variabel har et entydigt navn og et udtryk, den er baseret på.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Vælg, om den beregnede værdi af udtrykket skal gemmes sammen med undersøgelsesresultaterne.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Når den er valgt, forbliver værdien tom, indtil respondenten afslutter undersøgelsen. Lad denne indstilling være slået fra, hvis værdien skal opdateres, efterhånden som svarene ændres, eller hvis en betingelse, trigger eller et andet udtryk bruger den under undersøgelsen.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "En udløser er en hændelse eller betingelse, der er baseret på et udtryk. Når udtrykket er evalueret til \"sand\", udløser en udløser en handling. En sådan handling kan eventuelt have et målspørgsmål, den påvirker.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

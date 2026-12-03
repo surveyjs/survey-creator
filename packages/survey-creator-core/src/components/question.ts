@@ -27,7 +27,8 @@ import {
   Base,
   defaultActionBarCss
 } from "survey-core";
-import { SurveyCreatorModel, isContentElement } from "../creator-base";
+import { SurveyCreatorModel } from "../creator-base";
+import { isContentElement } from "../utils/creator-utils";
 import { editorLocalization, getLocString } from "../editorLocalization";
 import { QuestionConverter } from "../questionconverter";
 import { IPortableEvent } from "../utils/events";

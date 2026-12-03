@@ -824,8 +824,8 @@ export var fiStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Suodatettava kysymys",
-      // [Auto-translated] "Fields"
-      fields: "Kentät",
+      // [Auto-translated] "Filter fields"
+      fields: "Suodata kenttiä",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Näytä pikasuodattimet",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var fiStrings = {
     ruleIsNotSet: "Sääntö on virheellinen",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Lisää kyselyn tuloksiin",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Laske vain kyselyn päättyessä",
     // "Make the title and description visible"
     showTitle: "Näytä/piilota otsikko",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var fiStrings = {
       progressBarLocation: "Määrittää edistymispalkin sijainnin. \"Auto\"-arvo näyttää edistymispalkin kyselyn otsikon ylä- tai alapuolella."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Valitse dynaaminen matriisi, pudotusvalikko tai dynaaminen paneeli, jonka rivejä tai paneeleja suodatin kaventaa.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Valitse monivalintamatriisi tai dynaaminen matriisi suodatetaksesi sen rivejä, tai Dynaaminen paneeli suodattaaksesi sen merkinnät.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Kun valitset kysymyksen kohdasta **Suodatettava kysymys**, Survey Creator lisää näkyvät matriisisarakkeet tai paneelikysymykset suodatinkenttinä. Poista kenttiä, jotta ne suljetaan pois suodatuksesta ja hausta. Voit myös lisätä kenttiä piilotettujen sarakkeiden tai kysymysten perusteella.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Esiasetus otetaan käyttöön kyselyn alkaessa.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var fiStrings = {
     calculatedValues: "Mukautetut muuttujat toimivat väli- tai apumuuttujina, joita käytetään lomakelaskelmissa. He ottavat vastaajan syötteet lähdearvoina. Jokaisella mukautetulla muuttujalla on yksilöllinen nimi ja lauseke, johon se perustuu.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Valitse tämä, jos haluat, että lausekkeen laskettu arvo tallennetaan yhdessä kyselyn tulosten kanssa.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Kun arvo on valittu, se pysyy tyhjänä, kunnes vastaaja suorittaa kyselyn. Jätä tämä asetus pois päältä, jos arvoa täytyy päivittää vastausten muuttuessa tai jos ehto, laukaisin tai muu lauseke käyttää sitä kyselyn aikana.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Käynnistin on tapahtuma tai ehto, joka perustuu lausekkeeseen. Kun lausekkeen arvoksi on arvioitu \"tosi\", käynnistin käynnistää toiminnon. Tällaisella toiminnalla voi valinnaisesti olla kohdekysymys, johon se vaikuttaa.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
