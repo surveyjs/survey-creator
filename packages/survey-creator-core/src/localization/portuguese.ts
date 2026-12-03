@@ -822,36 +822,54 @@ export var portugueseTranslation = {
       expression: "Expressão"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Fonte de dados",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Mostrar chips de filtro",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Mostrar o botão Filtros",
-      // [Auto-translated] "Show search"
-      showSearch: "Mostrar busca",
-      // [Auto-translated] "Search in"
-      searchFields: "Pesquisar em",
-      // [Auto-translated] "Presets"
-      items: "Presets",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Pergunta para filtrar",
+      // [Auto-translated] "Filter fields"
+      fields: "Campos de filtro",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Mostrar filtros rápidos",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Mostrar barra de busca",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Campos para pesquisar",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Pesquisar texto marcador de posição",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Mostrar o botão Todos os Filtros",
+      // [Auto-translated] "Filter presets"
+      presets: "Predefinições de filtro",
       // [Auto-translated] "Default preset"
-      defaultItem: "Predefinição padrão",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Permitir múltiplas predefinições",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Permitir que respondentes adicionem predefinições"
+      defaultPreset: "Predefinição padrão",
+      // [Auto-translated] "Show presets"
+      showPresets: "Mostrar predefinições",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Permitir que os usuários editem predefinições",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Permitir que usuários adicionem predefinições",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Permitir que usuários excluam predefinições"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Nome pré-definido",
       // [Auto-translated] "Preset title"
       title: "Título pré-definido",
       // [Auto-translated] "Filter expression"
       expression: "Expressão de filtro",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Permitir edição",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Permitir exclusão"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Permitir que os usuários editem este preset",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Permitir que os usuários excluam este predefinido"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Nome do campo",
+      // [Auto-translated] "Field title"
+      title: "Título do campo",
+      // [Auto-translated] "Available operators"
+      operators: "Operadores disponíveis",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Mostrar em filtros rápidos"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +932,7 @@ export var portugueseTranslation = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Cada opção em uma coluna separada",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Permitir ordenação por esta coluna",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Permitir filtragem por esta coluna"
+      allowSort: "Permitir ordenação por esta coluna"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1125,9 @@ export var portugueseTranslation = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Sem níveis de sortagem",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Sem predefinições",
+    "listIsEmpty@filterPresets": "Sem predefinições",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Sem campos",
     // "Add new choice"
     "addNew@choices": "Adicionar uma opção",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1155,9 @@ export var portugueseTranslation = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Adicionar nível de ordenação",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Adicionar predefinição",
+    "addNew@filterPresets": "Adicionar predefinição",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Adicionar campo",
     // "Value"
     value: "Valor",
     // "Text"
@@ -1252,10 +1272,6 @@ export var portugueseTranslation = {
     pageSize: "Linhas por página",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Permitir que os usuários ordenem linhas",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Permitir filtragem por esta pergunta",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Operadores de filtro",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Níveis máximos de ordenação",
     // [Auto-translated] "Default sort order"
@@ -1814,8 +1830,8 @@ export var portugueseTranslation = {
       sliderSettings: "Configurações do controle deslizante",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Configurações de Filtro",
-      // [Auto-translated] "Presets"
-      presets: "Presets",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Predefinições de Filtro",
       // "Choices from a Web Service"
       choicesByUrl: "Opções com origem na Web",
       // "Numbering"
@@ -2550,6 +2566,10 @@ export var portugueseTranslation = {
       // [Auto-translated] "Hidden"
       off: "Escondido"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Soma",
     // [Auto-translated] "Count"
@@ -3087,17 +3107,23 @@ export var portugueseTranslation = {
       progressBarLocation: "Define a localização da barra de progresso. O valor \"Auto\" exibe a barra de progresso acima ou abaixo do cabeçalho da pesquisa."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Selecione uma matriz dinâmica, uma matriz suspensa ou um painel dinâmico cujas linhas ou painéis o filtro reduz.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Selecione uma Matriz Multi-Seleção ou Matriz Dinâmica para filtrar suas linhas, ou um Painel Dinâmico para filtrar suas entradas.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Quando você seleciona uma pergunta em **Pergunta para filtrar**, o Survey Creator adiciona suas colunas de matriz visíveis ou perguntas de painel como campos de filtro. Remova campos para excluí-los do filtro e da busca. Você também pode adicionar campos com base em colunas ou perguntas ocultas.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "O pré-ajuste aplicado quando a pesquisa começa."
+      defaultPreset: "O pré-ajuste aplicado quando a pesquisa começa.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "A barra de busca procura correspondências nos campos selecionados. Deixe vazio para pesquisar em todos os campos disponíveis."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Use nomes de campos entre parênteses, por exemplo: {price} < 20 e {category} anyof ['Drinks']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Limita os operadores que os respondentes podem usar para filtrar por este campo. Deixe em branco para permitir todos os operadores que se adequarem ao campo.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Selecione os operadores que os usuários podem aplicar ao filtrar por este campo. Deixe vazio para oferecer todos os operadores suportados pelo tipo de campo."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Um ID de coluna que não está visível para os respondentes.",
@@ -4029,8 +4055,10 @@ export var portugueseTranslation = {
         loop: "Os gatilhos formam um loop através dos valores que definem: {setRoots}."
       },
       "cycle/value-write": {
-        // [Auto-translated] "The {label} reads the value it writes itself - it runs only when another value changes, so it never runs at all."
-        self: "O {label} lê o valor que ele mesmo escreve – ele só roda quando outro valor muda, então nunca executa nada.",
+        // [Auto-translated] "The {label} computes the value it writes from that value itself - each run starts from the previous result, so the value depends on how many times it runs."
+        self: "O {label} calcula o valor que escreve a partir desse valor em si – cada execução começa a partir do resultado anterior, então o valor depende de quantas vezes ela é executada.",
+        // [Auto-translated] "The {label} only copies the value it writes, so it never sets a value."
+        copiesItself: "O {label} só copia o valor que escreve, então nunca define um valor.",
         // [Auto-translated] "Values are written in a loop: {chain}. Each write reruns the expressions that read it, so the final values depend on the order the questions are answered in."
         loop: "Os valores são escritos em um loop: {chain}. Cada escrita reexecuta as expressões que a leem, então os valores finais dependem da ordem em que as perguntas são respondidas."
       },

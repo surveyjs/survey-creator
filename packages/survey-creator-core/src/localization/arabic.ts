@@ -822,36 +822,54 @@ export var arStrings = {
       expression: "تعبير"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "مصدر البيانات",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "عرض شرائح المرشح",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "عرض زر الفلاتر",
-      // [Auto-translated] "Show search"
-      showSearch: "عرض البحث",
-      // [Auto-translated] "Search in"
-      searchFields: "ابحث في",
-      // [Auto-translated] "Presets"
-      items: "الإعدادات المسبقة",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "سؤال للتصفية",
+      // [Auto-translated] "Filter fields"
+      fields: "حقول التصفية",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "عرض الفلاتر السريعة",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "عرض شريط البحث",
+      // [Auto-translated] "Fields to search"
+      searchFields: "الحقول للبحث",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "البحث في نص العنصر النائب",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "عرض زر جميع الفلاتر",
+      // [Auto-translated] "Filter presets"
+      presets: "إعدادات الفلتر المسبقة",
       // [Auto-translated] "Default preset"
-      defaultItem: "الإعداد المسبق الافتراضي",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "السماح بعدة إعدادات مسبقة",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "السماح للمستجيبين بإضافة إعدادات مسبقة"
+      defaultPreset: "الإعداد المسبق الافتراضي",
+      // [Auto-translated] "Show presets"
+      showPresets: "عرض الإعدادات المسبقة",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "السماح للمستخدمين بتحرير الإعدادات المسبقة",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "السماح للمستخدمين بإضافة الإعدادات المسبقة",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "السماح للمستخدمين بحذف الإعدادات المسبقة"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "اسم الإعداد المسبق",
       // [Auto-translated] "Preset title"
       title: "عنوان الإعداد المسبق",
       // [Auto-translated] "Filter expression"
       expression: "تعبير المرشح",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "السماح بالتحرير",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "السماح بالحذف"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "السماح للمستخدمين بتحرير هذا الإعداد المسبق",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "السماح للمستخدمين بحذف هذا الإعداد المسبق"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "اسم الحقل",
+      // [Auto-translated] "Field title"
+      title: "لقب الملعب",
+      // [Auto-translated] "Available operators"
+      operators: "المشغلون المتاحون",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "العرض في الفلاتر السريعة"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +932,7 @@ export var arStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "كل خيار في عمود منفصل",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "السماح بالترتيب حسب هذا العمود",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "السماح بالتصفية حسب هذا العمود"
+      allowSort: "السماح بالترتيب حسب هذا العمود"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1125,9 @@ export var arStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "لا توجد مستويات فرز",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "لا إعدادات مسبقة",
+    "listIsEmpty@filterPresets": "لا إعدادات مسبقة",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "لا توجد حقول",
     // [Auto-translated] "Add choice"
     "addNew@choices": "إضافة الاختيار",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1155,9 @@ export var arStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "أضف مستوى الفرز",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "إضافة إعداد مسبق",
+    "addNew@filterPresets": "إضافة إعداد مسبق",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "إضافة حقل",
     // "Value"
     value: "القيمة",
     // "Text"
@@ -1252,10 +1272,6 @@ export var arStrings = {
     pageSize: "الصفوف في الصفحة",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "السماح للمستخدمين بفرز الصفوف",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "السماح بالتصفية بناء على هذا السؤال",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "عوامل المرشح",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "أقصى مستويات الفرز",
     // [Auto-translated] "Default sort order"
@@ -1814,8 +1830,8 @@ export var arStrings = {
       sliderSettings: "إعدادات شريط التمرير",
       // [Auto-translated] "Filter Settings"
       filterSettings: "إعدادات الفلتر",
-      // [Auto-translated] "Presets"
-      presets: "الإعدادات المسبقة",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "إعدادات الفلتر المسبقة",
       // "Choices from a Web Service"
       choicesByUrl: "خيارات من الإنترنت",
       // "Numbering"
@@ -2550,6 +2566,10 @@ export var arStrings = {
       // [Auto-translated] "Hidden"
       off: "مخفي"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "متداخل"
+    },
     // [Auto-translated] "Sum"
     sum: "مجموع",
     // [Auto-translated] "Count"
@@ -3087,17 +3107,23 @@ export var arStrings = {
       progressBarLocation: "لتعيين موقع شريط التقدم. تعرض القيمة \"تلقائي\" شريط التقدم أعلى رأس الاستطلاع أو أسفله."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "اختر مصفوفة ديناميكية، أو مصفوفة منسدلة، أو لوحة ديناميكية يضيق الفلتر صفوفها أو لوحاتها.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "اختر مصفوفة متعددة التحديد أو مصفوفة ديناميكية لتصفية صفوفها، أو لوحة ديناميكية لتصفية إدخالاتها.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "عند اختيار سؤال تحت **سؤال للتصفية**، يضيف منشئ الاستطلاع أعمدة المصفوفة المرئية أو أسئلة اللوحة كحقول تصفيت. قم بإزالة الحقول لاستبعادها من التصفية والبحث. يمكنك أيضا إضافة حقول بناء على أعمدة أو أسئلة مخفية.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "الإعداد المسبق الذي يطبق عند بدء الاستبيان."
+      defaultPreset: "الإعداد المسبق الذي يطبق عند بدء الاستبيان.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "يبحث شريط البحث عن تطابقات في الحقول المحددة. اترك فارغا للبحث في جميع الحقول المتاحة."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "استخدم أسماء الحقول بين قوسين ملتفة، على سبيل المثال: {price} < 20 و {category} أي من ['مشروبات']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "يحدد الحدود التي يمكن للمشاركين استخدامها للتصفية حسب هذا الحقل. اترك فارغا للسماح لجميع المشغلين الذين يناسب الحقل.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "اختر المشغلين الذين يمكن للمستخدمين تطبيقهم عند التصفية حسب هذا الحقل. اترك فارغا لعرض جميع المشغلين المدعومين من نوع الحقل."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "معرف عمود غير مرئي للمستجيبين.",
@@ -4029,8 +4055,10 @@ export var arStrings = {
         loop: "تشكل المحفزات حلقة عبر القيم التي يحددونها: {setRoots}."
       },
       "cycle/value-write": {
-        // [Auto-translated] "The {label} reads the value it writes itself - it runs only when another value changes, so it never runs at all."
-        self: "{label} يقرأ القيمة التي يكتبها بنفسه - يعمل فقط عندما تتغير قيمة أخرى، لذا لا يعمل أبدا.",
+        // [Auto-translated] "The {label} computes the value it writes from that value itself - each run starts from the previous result, so the value depends on how many times it runs."
+        self: "يحسب {label} القيمة التي يكتبها من تلك القيمة نفسها - كل تشغيل يبدأ من النتيجة السابقة، لذا تعتمد القيمة على عدد مرات التشغيل.",
+        // [Auto-translated] "The {label} only copies the value it writes, so it never sets a value."
+        copiesItself: "ينسخ {label} فقط القيمة التي يكتبها، لذا لا يحدد قيمة أبدا.",
         // [Auto-translated] "Values are written in a loop: {chain}. Each write reruns the expressions that read it, so the final values depend on the order the questions are answered in."
         loop: "تكتب القيم في حلقة: {chain}. كل كتابة تعيد تشغيل التعبيرات التي تقرأها، لذا تعتمد القيم النهائية على ترتيب الإجابة على الأسئلة."
       },
