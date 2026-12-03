@@ -81,7 +81,7 @@ export class SurveyLogicAction {
   // key. renameQuestion matches the whole name only: where nothing nests, "q1.x" can be another question's name.
   public renameDataKeyInNames(renames: Array<IVariableRename>): void {
     if (!this.element || renames.length === 0) return;
-    this.questionNames.forEach(propName => {
+    this.dataPathNames.forEach(propName => {
       const str: string = this.element[propName];
       if (!str || typeof str !== "string") return;
       const lowStr = str.toLowerCase();
@@ -206,6 +206,13 @@ export class SurveyLogicAction {
   }
   public get questionNamesValues(): Array<string> {
     return this.questionNames.map(name => this.element[name]);
+  }
+  // setToName and fromName are data paths; gotoName is a path of names, which a data key change does not touch
+  private get dataPathNames(): Array<string> {
+    return this.questionNames.filter(name => Serializer.findProperty(this.element.getType(), name)?.type === "questionvalue");
+  }
+  public get dataPathValues(): Array<string> {
+    return !this.element ? [] : this.dataPathNames.map(name => this.element[name]);
   }
 }
 
@@ -616,7 +623,7 @@ export class SurveyLogicItem {
     if (!this.hasKeyText(key)) return;
     const names: Array<string> = [];
     this.getQuestionNamesFromExpression(names);
-    this.actions.forEach(action => names.concat(action.questionNamesValues).forEach(name => {
+    this.actions.forEach(action => names.concat(action.dataPathValues).forEach(name => {
       if (!!name && typeof name === "string") callback(action.getOwnerElement(), name);
     }));
   }

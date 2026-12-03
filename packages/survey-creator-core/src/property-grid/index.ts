@@ -44,6 +44,7 @@ import { ISurveyPropertyGridDefinition } from "../question-editor/definition";
 import { parsePropertyDescription } from "./description-parser";
 import { QuestionFileEditorModel } from "../custom-questions/question-file";
 import { getAcceptedTypesByContentMode } from "../utils/utils";
+import { findQuestionByNamePath, getConditionQuestionKey, getQuestionNamePath } from "../utils/data-path";
 import { QuestionLinkValueModel } from "../components/link-value";
 
 function propertyVisibleIf(params: any): boolean {
@@ -2439,8 +2440,10 @@ export class PropertyGridEditorQuestion extends PropertyGridEditor {
     return survey.getAllQuestions();
   }
 
+  // Nested data (survey-library #12233): the text that finds the question from the survey (panel1.kind), so that it
+  // resolves from any owner.
   protected getItemValue(question: Question): any {
-    return question.name;
+    return getQuestionNamePath(question);
   }
 }
 
@@ -2483,28 +2486,29 @@ export class PropertyGridEditorQuestionCarryForward extends PropertyGridEditorQu
   }
   protected getQuestions(survey: SurveyModel, obj: Base): Array<Question> {
     const questions = super.getQuestions(survey, obj);
-    const currentName = obj["choicesFromQuestion"];
-    const copyingNames = this.getNamesCopyingChoicesFrom(survey, obj["name"]);
+    const current = findQuestionByNamePath(survey, obj["choicesFromQuestion"], obj);
+    const copying = this.getQuestionsCopyingChoicesFrom(survey, obj);
     // Exclude questions that already copy choices from obj (directly or through a chain) to prevent circular references.
     // Keep the currently selected question, so an existing circular reference is still displayed and can be cleared.
-    return questions.filter(q => q.name === currentName || !copyingNames.has(q.name));
+    // Sources are compared as questions: one text can name different questions from different owners.
+    return questions.filter(q => q === current || !copying.has(q));
   }
-  // Builds the "copied by" map once and walks it from the obj name, so the cost is linear in the number of questions.
-  private getNamesCopyingChoicesFrom(survey: SurveyModel, name: string): Set<string> {
-    const copiedBy = new Map<string, Array<string>>();
+  // Builds the "copied by" map once and walks it from obj, so the cost is linear in the number of questions.
+  private getQuestionsCopyingChoicesFrom(survey: SurveyModel, obj: Base): Set<Base> {
+    const copiedBy = new Map<Base, Array<Question>>();
     survey.getAllQuestions().forEach(q => {
-      const sourceName = q["choicesFromQuestion"];
-      if (!sourceName) return;
-      if (!copiedBy.has(sourceName)) copiedBy.set(sourceName, []);
-      copiedBy.get(sourceName).push(q.name);
+      const source = findQuestionByNamePath(survey, q["choicesFromQuestion"], q);
+      if (!source) return;
+      if (!copiedBy.has(source)) copiedBy.set(source, []);
+      copiedBy.get(source).push(q);
     });
-    const res = new Set<string>();
-    const names = [name];
-    while(names.length > 0) {
-      (copiedBy.get(names.pop()) || []).forEach(n => {
-        if (res.has(n)) return;
-        res.add(n);
-        names.push(n);
+    const res = new Set<Base>();
+    const items: Array<Base> = [obj];
+    while(items.length > 0) {
+      (copiedBy.get(items.pop()) || []).forEach(q => {
+        if (res.has(q)) return;
+        res.add(q);
+        items.push(q);
       });
     }
     return res;
@@ -2515,12 +2519,22 @@ export class PropertyGridEditorQuestionValue extends PropertyGridEditorQuestion 
   public fit(prop: JsonObjectProperty): boolean {
     return prop.type === "questionvalue" || prop.type === "questionlist-savevaluename";
   }
+  // the data path from the survey (address.street): its value name where nothing nests
   protected getItemValue(question: Question): any {
-    return question.getValueName();
+    return getConditionQuestionKey(question);
   }
   protected getQuestions(survey: SurveyModel, obj: Base): Array<Question> {
     const questions = super.getQuestions(survey, obj);
     return questions.filter(q => { return !Serializer.isDescendantOf(q.getType(), "nonvalue"); });
+  }
+}
+// A binding (bindings.ts): survey-core matches it by a bare value name, never by a data path
+export class PropertyGridEditorQuestionBinding extends PropertyGridEditorQuestionValue {
+  public fit(prop: JsonObjectProperty): boolean {
+    return prop.type === "questionbinding";
+  }
+  protected getItemValue(question: Question): any {
+    return question.getValueName();
   }
 }
 
@@ -2537,6 +2551,7 @@ PropertyGridEditorCollection.register(new PropertyGridEditorStringArray());
 PropertyGridEditorCollection.register(new PropertyGridEditorStringArrayChoices());
 PropertyGridEditorCollection.register(new PropertyGridEditorQuestion());
 PropertyGridEditorCollection.register(new PropertyGridEditorQuestionValue());
+PropertyGridEditorCollection.register(new PropertyGridEditorQuestionBinding());
 PropertyGridEditorCollection.register(new PropertyGridEditorQuestionSelectBase());
 PropertyGridEditorCollection.register(new PropertyGridEditorQuestionCarryForward());
 PropertyGridEditorCollection.register(new PropertyGridEditorQuestionFilterSource());

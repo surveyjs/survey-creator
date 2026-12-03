@@ -42,6 +42,7 @@ import { QuestionToolbox, QuestionToolboxItem } from "../toolbox";
 import { SurveyHelper } from "../survey-helper";
 import type { TabDesignerPlugin } from "./tabs/designer-plugin";
 import { DomDocumentHelper } from "survey-core";
+import { findQuestionByNamePath } from "../utils/data-path";
 
 export interface QuestionBannerParams {
   text: string;
@@ -303,7 +304,8 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     if (!this.isUsingCarryForward) return null;
     const name = (<any>this.element)?.choicesFromQuestion;
     if (!name) return null;
-    const question = this.creator.survey.getQuestionByName(name);
+    // as survey-core finds it: an inner source is also found by a path relative to the question's scope
+    const question = findQuestionByNamePath(this.creator.survey, name, this.element);
     if (!question) return null;
     return {
       actionText: this.creator.getObjectDisplayName(question, "designer-tab:carry-forward-banner", "carry-forward"),

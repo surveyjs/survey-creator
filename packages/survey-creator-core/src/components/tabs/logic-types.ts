@@ -14,6 +14,7 @@ import { editorLocalization } from "../../editorLocalization";
 import { ExpressionToDisplayText } from "../../expressionToDisplayText";
 import { ISurveyCreatorOptions } from "../../creator-settings";
 import { wrapTextByCurlyBraces } from "../../utils/creator-utils";
+import { getQuestionByVariableName } from "../../utils/data-path";
 
 export function getLogicString(name: string) {
   return editorLocalization.getString("ed.lg." + name);
@@ -203,13 +204,14 @@ export class SurveyLogicType {
     if (!!question) return question;
     return this.survey.getPageByName(name);
   }
+  // setToName and fromName are data paths (address.street): a name no element has is looked up as one
   public formatElName(name: string): string {
-    const el = this.getElementByName(name);
+    const el = this.getElementByName(name) || getQuestionByVariableName(this.survey, name);
     return this.getElementDisplayName(el);
   }
   public formatValue(questionName: string, value: any): any {
     if (!this.showTitlesInExpression || !this.survey) return value;
-    const question = <Question>this.survey.getQuestionByName(questionName);
+    const question = <Question>this.survey.getQuestionByName(questionName) || getQuestionByVariableName(this.survey, questionName);
     if (!question) return value;
     return question.getDisplayValue(true, value) || value;
   }

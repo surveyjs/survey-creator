@@ -54,6 +54,20 @@ export function getQuestionByVariableName(survey: SurveyModel, name: string, el?
   if (!!info) return !info.rest ? info.question : null;
   return <Question>survey.getQuestionByValueName(name) || null;
 }
+// The question a stored path of names (choicesFromQuestion, a Filter Control's source) finds, as survey-core finds it
+// at run time: from the owner's data, which in a nesting mode answers from the owner's scope outwards.
+export function findQuestionByNamePath(survey: SurveyModel, name: string, owner?: Base): Question {
+  if (!survey || !name || typeof name !== "string") return null;
+  const data: any = (<any>owner)?.data;
+  if (!!data && typeof data.findQuestionByName === "function") return <Question>data.findQuestionByName(name) || null;
+  return survey.getQuestionByName(name) || null;
+}
+// The path of names from the survey (panel1.kind) a property editor writes for a question; its name in "none" and
+// for a question of the survey's own scope.
+export function getQuestionNamePath(question: Question): string {
+  const survey = <SurveyModel><any>question.survey;
+  return !!survey ? survey.getElementNamePath(question) : question.name;
+}
 // The record (a dynamic panel, a matrix) whose rows an element's expressions run in, else null
 export function getExpressionRecord(survey: SurveyModel, el: Base): Base {
   if (!survey || !el) return null;

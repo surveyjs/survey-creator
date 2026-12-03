@@ -10,6 +10,7 @@ import {
 import { ISurveyCreatorOptions } from "../creator-settings";
 import { SurveyHelper } from "../survey-helper";
 import { QuestionLinkValueModel } from "../components/link-value";
+import { getQuestionByVariableName } from "../utils/data-path";
 
 export abstract class PropertyGridValueEditorBase extends PropertyGridEditor {
   public getJSON(
@@ -150,9 +151,8 @@ export class PropertyGridTriggerValueEditor extends PropertyGridValueEditorBase 
       survey = obj["owner"];
     }
     if (!obj["setToName"] || !survey) return null;
-    return <Question>survey.getQuestionByValueName(
-      obj["setToName"]
-    );
+    // a data path (address.street)
+    return getQuestionByVariableName(survey, obj["setToName"]);
   }
 }
 export class PropertyGridTriggerValueInLogicEditor extends PropertyGridTriggerValueEditor {

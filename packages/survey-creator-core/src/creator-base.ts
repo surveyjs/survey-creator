@@ -29,7 +29,7 @@ import type { ISurveyOptions } from "survey-core";
 import { ICreatorPlugin, ISurveyCreatorOptions, settings, ICollectionItemAllowOperations, ITabOptions } from "./creator-settings";
 import { editorLocalization, setupLocale, applyCreatorUiLocaleToPopup } from "./editorLocalization";
 import { SurveyJSON5 } from "./json5";
-import { DataKeyRename, getExpressionRecord, isScopedNamesSurvey, IVariableRename } from "./utils/data-path";
+import { DataKeyRename, findQuestionByNamePath, getExpressionRecord, isScopedNamesSurvey, IVariableRename } from "./utils/data-path";
 import { DragDropChoices } from "survey-core";
 import { IsTouch } from "survey-core";
 import { QuestionConverter } from "./questionconverter";
@@ -2865,6 +2865,9 @@ export class SurveyCreatorModel extends Base
     if ((propertyName === "name" || propertyName === "valueName") && obj instanceof PanelModelBase) {
       this.updateConditionsOnContainerKeyChanged(obj, propertyName, oldValue);
     }
+    if (propertyName === "name" && (isQuestion || obj instanceof PanelModelBase)) {
+      this.updateNamePathsOnElementNameChanged(<any>obj, oldValue);
+    }
     // A Filter Control's defaultItem names a preset: a renamed default preset stays the default one,
     // in the same undo step as the rename.
     if (propertyName === "name" && obj.getType() === "filteritem") {
@@ -3002,6 +3005,34 @@ export class SurveyCreatorModel extends Base
       if (q.choicesFromQuestion === oldName) {
         q.choicesFromQuestion = newName;
       }
+    });
+  }
+  // Nested data (survey-library #12233): choicesFromQuestion, a Filter Control's source and a skip trigger's gotoName
+  // store a path of names (panel1.kind). A renamed element rewrites the paths from the survey that went through it:
+  // the old text finds nothing now and the new one finds a question in it. A bare choicesFromQuestion or source keeps
+  // today's rewrites above; gotoName has no other rewrite in a nesting mode (a data key change leaves it).
+  private updateNamePathsOnElementNameChanged(el: Question | PanelModelBase, oldName: string): void {
+    const newName = el.name;
+    if (!oldName || !newName || oldName === newName || !isScopedNamesSurvey(this.survey)) return;
+    const newPath = this.survey.getElementNamePath(el);
+    const oldPath = newPath.substring(0, newPath.length - newName.length) + oldName;
+    const isInElement = (q: Question): boolean => !!q && (q === el || !el.isQuestion && (<PanelModelBase>el).containsElement(q));
+    const getNewText = (text: string, find: (text: string) => Question): string => {
+      if (typeof text !== "string" || text !== oldPath && text.indexOf(oldPath + ".") !== 0 || !!find(text)) return undefined;
+      const res = newPath + text.substring(oldPath.length);
+      return isInElement(find(res)) ? res : undefined;
+    };
+    this.getAllQuestions().forEach(q => {
+      ["choicesFromQuestion", "source"].forEach(propName => {
+        if (propName === "source" && !q.isDescendantOf("filter") || q[propName] === oldName) return;
+        const text = getNewText(q[propName], name => findQuestionByNamePath(this.survey, name, q));
+        if (!!text) q[propName] = text;
+      });
+    });
+    this.survey.triggers.forEach(trigger => {
+      if (trigger.getType() !== "skiptrigger") return;
+      const text = getNewText(trigger["gotoName"], name => this.survey.getQuestionByName(name));
+      if (!!text) trigger["gotoName"] = text;
     });
   }
   private updateFilterSourceOnQuestionNameChanged(oldName: string, newName: string) {

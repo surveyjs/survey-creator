@@ -13,7 +13,7 @@ import { assignDefaultClasses } from "../utils/creator-utils";
 import { logicCss } from "../components/tabs/logic-theme";
 import { getLogicString } from "../components/tabs/logic-types";
 import { CreatorBase } from "../creator-base";
-import { findInnerQuestion, getConditionQuestionKey, getQuestionByVariableName, isInnerQuestion, isQuestionHidden } from "../utils/data-path";
+import { findInnerQuestion, findQuestionByNamePath, getConditionQuestionKey, getQuestionByVariableName, isInnerQuestion, isQuestionHidden } from "../utils/data-path";
 import { ExpressionToDisplayText } from "../expressionToDisplayText";
 import { isPlainRecord } from "../utils/plain-value";
 import {
@@ -1018,7 +1018,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
     const json = question && question.getConditionJson ? question.getConditionJson(operator, path) : null;
     if (!json) return null;
     if (!!json.choicesFromQuestion) {
-      this.updateChoicesFromQuestion(json);
+      this.updateChoicesFromQuestion(json, question);
     }
     if (json.type == "expression") {
       json.type = "text";
@@ -1041,8 +1041,9 @@ export class ConditionEditor extends PropertyEditorSetupValue {
       });
     }
   }
-  private updateChoicesFromQuestion(json: any): void {
-    const question = this.getConditionQuestion(json.choicesFromQuestion);
+  // the source as survey-core finds it from the question (a path of names: panel1.kind), else a listed name
+  private updateChoicesFromQuestion(json: any, owner: Question): void {
+    const question = findQuestionByNamePath(this.survey, json.choicesFromQuestion, owner) || this.getConditionQuestion(json.choicesFromQuestion);
     if (!question) return;
     delete json.choicesFromQuestion;
     const questionJSON = question.toJSON();

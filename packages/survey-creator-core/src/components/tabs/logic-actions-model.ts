@@ -6,6 +6,7 @@ import { SurveyLogicAction } from "./logic-items";
 import { SurveyLogicType } from "./logic-types";
 import { PropertyGridEditorCollection } from "../../property-grid/index";
 import { IExpressionSite } from "../../expression-assistant/expression-check";
+import { getQuestionByVariableName } from "../../utils/data-path";
 
 // What saving one panel of the rule does, read without saving it (see
 // LogicItemEditor.getExpressionCheckInput): whether the panel keeps the action it was opened with,
@@ -205,7 +206,9 @@ export class LogicActionTriggerModel extends LogicActionModelBase {
       survey = obj["owner"];
     }
     if (!obj["setToName"] || !survey) return;
-    const originalQuestion = <Question>survey.getQuestionByValueName(obj["setToName"]);
+    // setToName is a data path (address.street)
+    const originalQuestion = getQuestionByVariableName(survey, obj["setToName"]);
+    if (!originalQuestion) return;
     if (question.parent && question.parent["wasRendered"]) {
       question.onFirstRendering();
     }
