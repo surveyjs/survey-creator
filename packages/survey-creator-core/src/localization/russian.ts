@@ -822,36 +822,54 @@ export var ruStrings = {
       expression: "Выражение"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Источник данных",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Показать фильтрующие чипы",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Показать кнопку «Фильтры»",
-      // [Auto-translated] "Show search"
-      showSearch: "Показать поиск",
-      // [Auto-translated] "Search in"
-      searchFields: "Поиск в",
-      // [Auto-translated] "Presets"
-      items: "Пресеты",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Вопрос для фильтрации",
+      // [Auto-translated] "Filter fields"
+      fields: "Фильтруйте поля",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Показать быстрые фильтры",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Показать строку поиска",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Поля для поиска",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Поиск текста-заполнителя",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Показать кнопку «Все фильтры»",
+      // [Auto-translated] "Filter presets"
+      presets: "Пресеты фильтров",
       // [Auto-translated] "Default preset"
-      defaultItem: "Предустановка по умолчанию",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Разрешить несколько предустановок",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Разрешить респондентам добавлять пресеты"
+      defaultPreset: "Предустановка по умолчанию",
+      // [Auto-translated] "Show presets"
+      showPresets: "Показать пресеты",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Разрешить пользователям редактировать пресеты",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Разрешить пользователям добавлять пресеты",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Разрешить пользователям удалять предустановки"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Имя пресета",
       // [Auto-translated] "Preset title"
       title: "Название пресета",
       // [Auto-translated] "Filter expression"
       expression: "Выражение фильтра",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Разрешить редактирование",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Разрешить удаление"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Разрешить пользователям редактировать этот пресет",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Разрешить пользователям удалить этот предустановку"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Название поля",
+      // [Auto-translated] "Field title"
+      title: "Полевое звание",
+      // [Auto-translated] "Available operators"
+      operators: "Доступные операторы",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Показать в быстрых фильтрах"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +932,7 @@ export var ruStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Каждый вариант в отдельной колонке",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Разрешите сортировку по этому столбцу",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Разрешить фильтрацию по этому столбцу"
+      allowSort: "Разрешите сортировку по этому столбцу"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1125,9 @@ export var ruStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Нет уровней сортировки",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Без пресетов",
+    "listIsEmpty@filterPresets": "Без пресетов",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Нет полей",
     // [Auto-translated] "Add choice"
     "addNew@choices": "Добавьте выбор",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1155,9 @@ export var ruStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Добавить уровень сортировки",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Добавить пресет",
+    "addNew@filterPresets": "Добавить пресет",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Добавить поле",
     // "Value"
     value: "Значение",
     // "Text"
@@ -1252,10 +1272,6 @@ export var ruStrings = {
     pageSize: "Строки на странице",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Разрешить пользователям сортировать строки",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Разрешить фильтрацию по этому вопросу",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Операторы фильтров",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Максимальные уровни сортировки",
     // [Auto-translated] "Default sort order"
@@ -1814,8 +1830,8 @@ export var ruStrings = {
       sliderSettings: "Настройки слайдера",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Настройки фильтра",
-      // [Auto-translated] "Presets"
-      presets: "Пресеты",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Предустановки фильтров",
       // "Choices from a Web Service"
       choicesByUrl: "Выбор из Интернета",
       // [Auto-translated] "Numbering"
@@ -2550,6 +2566,10 @@ export var ruStrings = {
       // [Auto-translated] "Hidden"
       off: "Скрытый"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Встроенный"
+    },
     // [Auto-translated] "Sum"
     sum: "Сумма",
     // [Auto-translated] "Count"
@@ -3087,17 +3107,23 @@ export var ruStrings = {
       progressBarLocation: "Задает расположение индикатора выполнения. Значение \"Auto\" отображает индикатор выполнения над или под заголовком опроса."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Выберите динамическую матрицу, выпадающую матрицу или динамическую панель, строки или панели которых фильтр сужает.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Выберите матрицу с множественным выбором или динамическую матрицу для фильтрации строк, либо панель Динамик для фильтрации записей.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Когда вы выбираете вопрос в разделе **Вопрос для фильтрации**, Опрос Creator добавляет видимые матричные столбцы или панельные вопросы в качестве фильтрующих полей. Удалите поля, чтобы исключить их из фильтрации и поиска. Вы также можете добавлять поля на основе скрытых столбцов или вопросов.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Пресет, применяемый при начале опроса."
+      defaultPreset: "Пресет, применяемый при начале опроса.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Строка поиска ищет совпадения в выбранных полях. Оставьте пустым для поиска во всех доступных полях."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Используйте имена полей в завитых скобках, например: {price} < 20 и {category} любой из ['Напитки']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Ограничивает операторы, которые респонденты могут использовать для фильтрации по этому полю. Оставьте пустым, чтобы разрешить все операторы, подходящие для поля.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Выберите операторы, которые пользователи могут применять при фильтрации по этому полю. Оставьте пустым, чтобы предложить все операторы, поддерживаемые типом поля."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Идентификатор столбца, который не виден респондентам.",

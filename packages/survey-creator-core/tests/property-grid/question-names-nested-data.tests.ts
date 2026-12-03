@@ -63,7 +63,7 @@ function pickerTexts(json: any): any {
     fromName: getValues(survey.triggers[1], "fromName"),
     gotoName: getValues(survey.triggers[2], "gotoName"),
     runSetToName: getValues(survey.triggers[3], "setToName"),
-    source: getValues(filterSurvey.getQuestionByName("f"), "source")
+    targetQuestion: getValues(filterSurvey.getQuestionByName("f"), "targetQuestion")
   };
 }
 
@@ -76,7 +76,7 @@ describe("property editors that name a question (nested data, survey-library #12
       fromName: ["address.town", "address.kind", "q1", "q2", "address.street"],
       gotoName: ["panel1.city", "panel1.kind", "q1", "q2", "panel1.street"],
       runSetToName: ["address.town", "address.kind", "q1", "q2", "address.street"],
-      source: ["m0", "panel1.m1"]
+      targetQuestion: ["m0", "panel1.m1"]
     });
   });
   test("\"none\": every editor offers what it offers today", () => {
@@ -86,7 +86,7 @@ describe("property editors that name a question (nested data, survey-library #12
       fromName: ["town", "kind", "q1", "q2", "street"],
       gotoName: ["city", "kind", "q1", "q2", "street"],
       runSetToName: ["town", "kind", "q1", "q2", "street"],
-      source: ["m0", "m1"]
+      targetQuestion: ["m0", "m1"]
     });
   });
   test("choicesFromQuestion written by the editor copies the inner question's choices", () => {
@@ -96,13 +96,13 @@ describe("property editors that name a question (nested data, survey-library #12
     expect(q2.choicesFromQuestion).toBe("panel1.kind");
     expect(q2.visibleChoices.map(c => c.value)).toEqual(["home", "work"]);
   });
-  test("a Filter Control's source written by the editor finds the inner matrix", () => {
+  test("a Filter Control's targetQuestion written by the editor finds the inner matrix", () => {
     const survey = new SurveyModel({ dataNesting: "auto", elements: [
       addressPanel({ elements: [{ type: "matrixdynamic", name: "m1", columns: [{ name: "c1" }] }] }), { type: "filter", name: "f" }] });
     const f = survey.getQuestionByName("f");
-    getEditor(f, "source").value = "panel1.m1";
-    expect(f["source"]).toBe("panel1.m1");
-    expect(f["filterSource"]).toBe(survey.getQuestionByName("panel1.m1"));
+    getEditor(f, "targetQuestion").value = "panel1.m1";
+    expect(f["targetQuestion"]).toBe("panel1.m1");
+    expect(f["filterTarget"]).toBe(survey.getQuestionByName("panel1.m1"));
   });
   test("a setvalue trigger written by the editor writes into the inner question", () => {
     const survey = new SurveyModel(surveyJson("auto", { triggers: [{ type: "setvalue", expression: "{q1} = 1", setValue: "x" }] }));
@@ -227,7 +227,7 @@ describe("property editors that name a question (nested data, survey-library #12
   test("renaming panel1 rewrites the stored paths of names through it, in the rename's undo step", () => {
     const json = twoPagesJson();
     json.pages[0].elements[1].choicesFromQuestion = "panel1.kind";
-    json.pages[0].elements.push({ type: "filter", name: "f", source: "panel1.m1" });
+    json.pages[0].elements.push({ type: "filter", name: "f", targetQuestion: "panel1.m1" });
     json.pages[1].elements[0].elements.push({ type: "matrixdynamic", name: "m1", columns: [{ name: "c1" }] });
     // relative to its owner: not through panel1's name
     json.pages[1].elements[0].elements.push({ type: "dropdown", name: "kind2", choicesFromQuestion: "kind" });
@@ -236,7 +236,7 @@ describe("property editors that name a question (nested data, survey-library #12
     const creator = createCreator(json);
     const texts = (): Array<string> => [
       creator.survey.getQuestionByName("q2")["choicesFromQuestion"],
-      creator.survey.getQuestionByName("f")["source"],
+      creator.survey.getQuestionByName("f")["targetQuestion"],
       creator.survey.triggers[0]["gotoName"],
       creator.survey.triggers[1]["setToName"],
       creator.survey.getAllQuestions().filter(q => q.name === "kind2")[0]["choicesFromQuestion"]];

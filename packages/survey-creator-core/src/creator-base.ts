@@ -36,7 +36,7 @@ import { QuestionConverter } from "./questionconverter";
 import { SurveyTextWorker } from "./textWorker";
 import { QuestionToolbox, QuestionToolboxItem } from "./toolbox";
 import { assign, getOS } from "./utils/utils";
-import { getNextItemValue, getNextItemText } from "./utils/creator-utils";
+import { getNextItemValue, getNextItemText, editableStringRendererName, isContentElement } from "./utils/creator-utils";
 import { PropertyGridModel } from "./property-grid";
 import { ObjType, SurveyHelper, getDefaultLocaleName } from "./survey-helper";
 import { ICreatorSelectionOwner } from "./selection-owner";
@@ -2855,9 +2855,9 @@ export class SurveyCreatorModel extends Base
     if (isQuestion && propertyName === "name" && obj.isDescendantOf("selectbase")) {
       this.updateChoicesFromQuestionOnColumnNameChanged(oldValue, obj["name"]);
     }
-    // A question a Filter Control can filter (survey-core finds the source by the same duck typing)
+    // A question a Filter Control can filter (survey-core finds the target by the same duck typing)
     if (isQuestion && propertyName === "name" && typeof obj["setControlFilter"] === "function") {
-      this.updateFilterSourceOnQuestionNameChanged(oldValue, obj["name"]);
+      this.updateFilterTargetOnQuestionNameChanged(oldValue, obj["name"]);
     }
     if (propertyName === "name" && obj.isDescendantOf("matrixdropdowncolumn")) {
       this.updateLogicOnColumnNameChanged(obj, oldValue, obj["name"]);
@@ -2868,12 +2868,25 @@ export class SurveyCreatorModel extends Base
     if (propertyName === "name" && (isQuestion || obj instanceof PanelModelBase)) {
       this.updateNamePathsOnElementNameChanged(<any>obj, oldValue);
     }
-    // A Filter Control's defaultItem names a preset: a renamed default preset stays the default one,
+    // A Filter Control's fields entry names a field of its target by its key (valueName || name), a nested one
+    // by its path ({address.city}): a changed key keeps its entries, in the same undo step.
+    if ((propertyName === "name" || propertyName === "valueName") && (obj.isDescendantOf("matrixdropdowncolumn") || this.isObjQuestion(obj))) {
+      this.updateFilterFieldsOnKeyChanged(obj, propertyName, oldValue);
+    }
+    // A Filter Control's fields entries are of its target question: a new one gets the entries of its visible
+    // fields, in the same undo step - not a rename of the target (updateFilterTargetOnQuestionNameChanged), not
+    // undo or redo, which bring the entries back with the step. Fields left out are written first, as the old
+    // target's visible fields, outside the undo history: undo brings back that list (survey-library spec G).
+    if (propertyName === "targetQuestion" && obj.isDescendantOf("filter") && oldValue !== obj["targetQuestion"] &&
+      !this.isRenamingFilterTarget && !this.isProcessingUndoRedo) {
+      this.replaceFilterFields(obj, oldValue);
+    }
+    // A Filter Control's defaultPreset names a preset: a renamed default preset stays the default one,
     // in the same undo step as the rename.
-    if (propertyName === "name" && obj.getType() === "filteritem") {
-      const owner = obj["itemOwner"];
-      if (!!oldValue && !!owner && owner["defaultItem"] === oldValue) {
-        owner["defaultItem"] = obj["name"];
+    if (propertyName === "name" && obj.getType() === "filterpreset") {
+      const owner = obj["presetOwner"];
+      if (!!oldValue && !!owner && owner["defaultPreset"] === oldValue) {
+        owner["defaultPreset"] = obj["name"];
       }
     }
   }
@@ -3007,9 +3020,9 @@ export class SurveyCreatorModel extends Base
       }
     });
   }
-  // Nested data (survey-library #12233): choicesFromQuestion, a Filter Control's source and a skip trigger's gotoName
+  // Nested data (survey-library #12233): choicesFromQuestion, a Filter Control's targetQuestion and a skip trigger's gotoName
   // store a path of names (panel1.kind). A renamed element rewrites the paths from the survey that went through it:
-  // the old text finds nothing now and the new one finds a question in it. A bare choicesFromQuestion or source keeps
+  // the old text finds nothing now and the new one finds a question in it. A bare choicesFromQuestion or targetQuestion keeps
   // today's rewrites above; gotoName has no other rewrite in a nesting mode (a data key change leaves it).
   private updateNamePathsOnElementNameChanged(el: Question | PanelModelBase, oldName: string): void {
     const newName = el.name;
@@ -3022,26 +3035,88 @@ export class SurveyCreatorModel extends Base
       const res = newPath + text.substring(oldPath.length);
       return isInElement(find(res)) ? res : undefined;
     };
-    this.getAllQuestions().forEach(q => {
-      ["choicesFromQuestion", "source"].forEach(propName => {
-        if (propName === "source" && !q.isDescendantOf("filter") || q[propName] === oldName) return;
-        const text = getNewText(q[propName], name => findQuestionByNamePath(this.survey, name, q));
-        if (!!text) q[propName] = text;
+    // The same target under its new path: its fields entries stay (see replaceFilterFields)
+    this.isRenamingFilterTarget = true;
+    try {
+      this.getAllQuestions().forEach(q => {
+        ["choicesFromQuestion", "targetQuestion"].forEach(propName => {
+          if (propName === "targetQuestion" && !q.isDescendantOf("filter") || q[propName] === oldName) return;
+          const text = getNewText(q[propName], name => findQuestionByNamePath(this.survey, name, q));
+          if (!!text) q[propName] = text;
+        });
       });
-    });
+    } finally {
+      this.isRenamingFilterTarget = false;
+    }
     this.survey.triggers.forEach(trigger => {
       if (trigger.getType() !== "skiptrigger") return;
       const text = getNewText(trigger["gotoName"], name => this.survey.getQuestionByName(name));
       if (!!text) trigger["gotoName"] = text;
     });
   }
-  private updateFilterSourceOnQuestionNameChanged(oldName: string, newName: string) {
+  private isRenamingFilterTarget: boolean = false;
+  private updateFilterTargetOnQuestionNameChanged(oldName: string, newName: string) {
     if (!oldName || oldName === newName) return;
-    this.getAllQuestions().forEach(q => {
-      if (q.isDescendantOf("filter") && q["source"] === oldName) {
-        q["source"] = newName;
-      }
+    this.isRenamingFilterTarget = true;
+    try {
+      this.getAllQuestions().forEach(q => {
+        if (q.isDescendantOf("filter") && q["targetQuestion"] === oldName) {
+          q["targetQuestion"] = newName;
+        }
+      });
+    } finally {
+      this.isRenamingFilterTarget = false;
+    }
+  }
+  private replaceFilterFields(filter: any, oldTarget: string): void {
+    if (!filter.isFieldsDefined && !!oldTarget) {
+      this.runWithoutUndoRedo(() => { filter.fields = this.getFilterFieldEntries(filter, oldTarget); });
+    }
+    filter.fields = !!filter.targetQuestion ? this.getFilterFieldEntries(filter, filter.targetQuestion) : [];
+  }
+  // An entry per visible field of the target, named by its valueName: definitions the setter makes entries of.
+  private getFilterFieldEntries(filter: any, target: string): Array<any> {
+    return filter.getTargetFilterFields(target, true).map((field: any): any => ({ name: field.valueName }));
+  }
+  private runWithoutUndoRedo(func: () => void): void {
+    const ctrl = this.undoRedoController;
+    const ignore = !!ctrl && ctrl.ignoreChanges;
+    if (!!ctrl) ctrl.ignoreChanges = true;
+    try {
+      func();
+    } finally {
+      if (!!ctrl) ctrl.ignoreChanges = ignore;
+    }
+  }
+  private updateFilterFieldsOnKeyChanged(obj: Base, propertyName: string, oldValue: any): void {
+    const valueName = obj["valueName"];
+    if (propertyName === "name" && !!valueName) return;
+    const name = obj["name"];
+    const oldKey = propertyName === "name" ? oldValue : (oldValue || name);
+    const newKey = propertyName === "name" ? name : (valueName || name);
+    if (!oldKey || !newKey || oldKey === newKey) return;
+    const question = obj.isDescendantOf("matrixdropdowncolumn") ? obj["templateQuestion"] : obj;
+    this.getAllQuestions().forEach((filter: any) => {
+      if (!filter.isDescendantOf("filter") || !filter.isFieldsDefined) return;
+      const owns = filter.getTargetFilterFields().some((field: any): boolean => this.isFilterFieldOf(field.templateQuestion, question));
+      if (!owns) return;
+      filter.fields.forEach((entry: any) => {
+        if (entry.name === oldKey) {
+          entry.name = newKey;
+        } else if (!!entry.name && entry.name.indexOf(oldKey + ".") === 0) {
+          entry.name = newKey + entry.name.substring(oldKey.length);
+        }
+      });
     });
+  }
+  // Whether a field of a target is the question renamed or lies in it (an item of a renamed Multiple Textboxes).
+  private isFilterFieldOf(fieldQuestion: any, question: any): boolean {
+    let q = fieldQuestion;
+    while(!!q) {
+      if (q === question) return true;
+      q = q.parentQuestion;
+    }
+    return false;
   }
   public isObjQuestion(obj: Base): boolean {
     return this.isObjThisType(obj, "question");
@@ -4220,7 +4295,6 @@ export class SurveyCreatorModel extends Base
       if (newElement["getType"] === undefined) {
         newElement = this.createNewElement(newElement);
       }
-      this.survey.lazyRenderEnabled = false;
       this.doClickQuestionCore(newElement, modifiedType, -1, panel);
       this.selectElement(newElement, null, !this.toolbox.searchManager.filterString, this.startEditTitleOnQuestionAdded);
     }
@@ -5715,16 +5789,6 @@ export function initializeDesignTimeSurveyModel(model: any, creator: SurveyCreat
   model.locDescription.placeholder = "pe.surveyDescriptionPlaceholder";
 }
 
-export function isContentElement(element: any) {
-  let current = element;
-  while(!!current) {
-    if (current.isContentElement) {
-      return true;
-    }
-    current = current.parent || current.parentQuestion;
-  }
-  return false;
-}
 function getQuestionFromElement(element: any): any {
   if (!element) return null;
   if (!!element.row) return element.row.data;
@@ -5732,7 +5796,6 @@ function getQuestionFromElement(element: any): any {
   return null;
 }
 
-export const editableStringRendererName = "svc-string-editor";
 export function getElementWrapperComponentName(element: any, reason: string, isPopupEditorContent: boolean): string {
   if (reason === "logo-image") {
     return "svc-logo-image";

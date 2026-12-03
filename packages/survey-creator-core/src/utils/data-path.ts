@@ -54,7 +54,7 @@ export function getQuestionByVariableName(survey: SurveyModel, name: string, el?
   if (!!info) return !info.rest ? info.question : null;
   return <Question>survey.getQuestionByValueName(name) || null;
 }
-// The question a stored path of names (choicesFromQuestion, a Filter Control's source) finds, as survey-core finds it
+// The question a stored path of names (choicesFromQuestion, a Filter Control's targetQuestion) finds, as survey-core finds it
 // at run time: from the owner's data, which in a nesting mode answers from the owner's scope outwards.
 export function findQuestionByNamePath(survey: SurveyModel, name: string, owner?: Base): Question {
   if (!survey || !name || typeof name !== "string") return null;

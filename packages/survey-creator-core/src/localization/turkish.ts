@@ -822,36 +822,54 @@ export var turkishStrings = {
       expression: "İfade"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Veri kaynağı",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Filtre çiplerini göster",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Filtreler düğmesini göster",
-      // [Auto-translated] "Show search"
-      showSearch: "Aramayı göster",
-      // [Auto-translated] "Search in"
-      searchFields: "Ara",
-      // [Auto-translated] "Presets"
-      items: "Ön ayarlar",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Filtrelenecek soru",
+      // [Auto-translated] "Filter fields"
+      fields: "Alanları filtrele",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Hızlı filtreleri göster",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Arama çubuğunu göster",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Aranacak alanlar",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Yer tutucu metni ara",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Tüm Filtreler düğmesini göster",
+      // [Auto-translated] "Filter presets"
+      presets: "Ön ayarları filtrele",
       // [Auto-translated] "Default preset"
-      defaultItem: "Varsayılan ön ayar",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Birden fazla ön ayara izin ver",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Yanıtlayıcıların ön ayar eklemesine izin ver"
+      defaultPreset: "Varsayılan ön ayar",
+      // [Auto-translated] "Show presets"
+      showPresets: "Ön ayarları göster",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Kullanıcıların ön ayarları düzenlemesine izin ver",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Kullanıcıların ön ayar eklemesine izin ver",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Kullanıcıların ön ayarları silmesine izin ver"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Ön ayar adı",
       // [Auto-translated] "Preset title"
       title: "Ön ayarlı başlık",
       // [Auto-translated] "Filter expression"
       expression: "Filtre ifadesi",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Düzenlemeye izin ver",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Silmeye izin ver"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Kullanıcıların bu ön ayarı düzenlemesine izin ver",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Kullanıcıların bu ön ayarı silmesine izin ver"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Alan adı",
+      // [Auto-translated] "Field title"
+      title: "Saha şampiyonluğu",
+      // [Auto-translated] "Available operators"
+      operators: "Mevcut operatörler",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Hızlı filtrelerde göster"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +932,7 @@ export var turkishStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Her seçenek ayrı bir sütunda",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Bu sütuna göre sıralamaya izin verin",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Bu sütuna göre filtrelemeye izin ver"
+      allowSort: "Bu sütuna göre sıralamaya izin verin"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1125,9 @@ export var turkishStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Sıralama seviyeleri yok",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Ön ayar yok",
+    "listIsEmpty@filterPresets": "Ön ayar yok",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Alan yok",
     // [Auto-translated] "Add choice"
     "addNew@choices": "Seçenek ekle",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1155,9 @@ export var turkishStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Sıralama seviyesi ekleyin",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Ön ayar ekle",
+    "addNew@filterPresets": "Ön ayar ekle",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Alan ekle",
     // "Value"
     value: "Değer",
     // "Text"
@@ -1252,10 +1272,6 @@ export var turkishStrings = {
     pageSize: "Sayfa başına satır sayısı",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Kullanıcıların satırları sıralamasına izin verin",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Bu soruya göre filtrelemeye izin ver",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Filtre operatörleri",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Maksimum sıralama seviyeleri",
     // [Auto-translated] "Default sort order"
@@ -1814,8 +1830,8 @@ export var turkishStrings = {
       sliderSettings: "Kaydırıcı Ayarları",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Filtre Ayarları",
-      // [Auto-translated] "Presets"
-      presets: "Ön ayarlar",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Filtre Ön Ayarları",
       // "Choices from a Web Service"
       choicesByUrl: "Webten seçenekler",
       // "Numbering"
@@ -2550,6 +2566,10 @@ export var turkishStrings = {
       // [Auto-translated] "Hidden"
       off: "Gizli"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Satır İçi"
+    },
     // [Auto-translated] "Sum"
     sum: "Toplam",
     // [Auto-translated] "Count"
@@ -3087,17 +3107,23 @@ export var turkishStrings = {
       progressBarLocation: "İlerleme çubuğunun konumunu ayarlar. \"Otomatik\" değeri, anket başlığının üstünde veya altında ilerleme çubuğunu görüntüler."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Filtrenin satır veya panelleri daralttığı dinamik bir matris, açılır matris veya dinamik panel seçin.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Satırlarını filtrelemek için Çoklu Seçim Matrisi veya Dinamik Matris seçin, girdilerini filtrelemek için ise Dinamik Panel seçin.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**Filtrelenecek soru** altında bir soru seçtiğinizde, Survey Creator görünür matris sütunlarını veya panel sorularını filtre alanları olarak ekler. Filtreleme ve arama dışında bırakmak için alanları kaldırın. Ayrıca gizli sütunlara veya sorulara dayalı alanlar da ekleyebilirsiniz.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Anket başladığında uygulanan ön ayar."
+      defaultPreset: "Anket başladığında uygulanan ön ayar.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Arama çubuğu seçili alanlarda eşleşmeleri arar. Tüm mevcut alanlarda arama yapmak için boş bırakın."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Kıvırcık parantez içinde alan adları kullanın, örneğin: {price} < 20 ve {category} herhangi bir ['İçecekler']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Katılımcıların bu alana göre filtrelemek için kullanabileceği sınırlar. Alana uygun tüm operatörlere izin vermek için boş bırakın.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Kullanıcıların bu alana göre filtreleme yaparken uygulayabileceği operatörleri seçin. Alan türüyle desteklenen tüm operatörleri sunmak için boş bırakın."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Yanıtlayanlar tarafından görülemeyen bir sütun kimliği.",

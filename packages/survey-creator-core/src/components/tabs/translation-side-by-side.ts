@@ -7,7 +7,7 @@ import {
 } from "survey-core";
 import { ISurveyCreatorOptions } from "../../creator-settings";
 import { applyCreatorUiLocaleToAction, editorLocalization, getLocString } from "../../editorLocalization";
-import { editableStringRendererName, isContentElement } from "../../creator-base";
+import { editableStringRendererName, isContentElement } from "../../utils/creator-utils";
 import { ITranslationDropdownOwner, translationDropdownComponentName } from "./translation-dropdown";
 import { setSurveyJSONForPropertyGrid } from "../../property-grid/index";
 import { propertyGridCss } from "../../property-grid-theme/property-grid";

@@ -823,36 +823,54 @@ export var traditionalChineseTranslation = {
       expression: "表達"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "資料來源",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "顯示濾波晶片",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "顯示篩選器按鈕",
-      // [Auto-translated] "Show search"
-      showSearch: "顯示搜尋",
-      // [Auto-translated] "Search in"
-      searchFields: "搜尋",
-      // [Auto-translated] "Presets"
-      items: "預設",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "篩選問題",
+      // [Auto-translated] "Filter fields"
+      fields: "篩選欄位",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "顯示快速篩選",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "顯示搜尋欄",
+      // [Auto-translated] "Fields to search"
+      searchFields: "要搜尋的欄位",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "搜尋佔位符文字",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "顯示所有篩選器按鈕",
+      // [Auto-translated] "Filter presets"
+      presets: "篩選預設",
       // [Auto-translated] "Default preset"
-      defaultItem: "預設預設",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "允許多個預設",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "允許受訪者新增預設"
+      defaultPreset: "預設預設",
+      // [Auto-translated] "Show presets"
+      showPresets: "顯示預設",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "允許使用者編輯預設",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "允許使用者新增預設",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "允許使用者刪除預設"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "預設名稱",
       // [Auto-translated] "Preset title"
       title: "預設標題",
       // [Auto-translated] "Filter expression"
       expression: "篩選表達式",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "允許編輯",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "允許刪除"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "允許使用者編輯此預設",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "允許使用者刪除此預設"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "田名",
+      // [Auto-translated] "Field title"
+      title: "賽事名稱",
+      // [Auto-translated] "Available operators"
+      operators: "可用營運商",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "快速篩選顯示"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -915,9 +933,7 @@ export var traditionalChineseTranslation = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "每個選項都在單獨的列中",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "允許依此欄位排序",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "允許依此欄位進行篩選"
+      allowSort: "允許依此欄位排序"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1110,7 +1126,9 @@ export var traditionalChineseTranslation = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "無分類等級",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "無預設",
+    "listIsEmpty@filterPresets": "無預設",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "無欄位",
     // [Auto-translated] "Add choice"
     "addNew@choices": "增加選擇",
     // [Auto-translated] "Add rating value"
@@ -1138,7 +1156,9 @@ export var traditionalChineseTranslation = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "新增排序層級",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "新增預設",
+    "addNew@filterPresets": "新增預設",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "新增欄位",
     // "Value"
     value: "值",
     // "Text"
@@ -1253,10 +1273,6 @@ export var traditionalChineseTranslation = {
     pageSize: "每頁行數",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "允許使用者排序資料列",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "允許依此問題進行篩選",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "篩選運算子",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "最高排序等級",
     // [Auto-translated] "Default sort order"
@@ -1815,8 +1831,8 @@ export var traditionalChineseTranslation = {
       sliderSettings: "滑塊設置",
       // [Auto-translated] "Filter Settings"
       filterSettings: "篩選條件設定",
-      // [Auto-translated] "Presets"
-      presets: "預設",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "濾鏡預設",
       // "Choices from a Web Service"
       choicesByUrl: "通過 URL 導入選項",
       // [Auto-translated] "Numbering"
@@ -2551,6 +2567,10 @@ export var traditionalChineseTranslation = {
       // [Auto-translated] "Hidden"
       off: "隱藏"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "直列式"
+    },
     // [Auto-translated] "Sum"
     sum: "和",
     // [Auto-translated] "Count"
@@ -3088,17 +3108,23 @@ export var traditionalChineseTranslation = {
       progressBarLocation: "設置進度條的位置。“自動”值在調查標題的上方或下方顯示進度條。"
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "選擇動態矩陣、下拉式矩陣或動態面板，其列或面板可被篩選器縮小範圍。",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "選擇多重選擇矩陣或動態矩陣以篩選其列，或選擇動態面板以篩選其條目。",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "當您在**要篩選的問題**下選擇問題時，調查建立器會將其可見的矩陣欄位或面板問題加入篩選欄位。移除欄位以排除它們在篩選與搜尋之外。您也可以根據隱藏欄位或問題新增欄位。",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "預設值在調查開始時套用。"
+      defaultPreset: "預設值在調查開始時套用。",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "搜尋列會尋找所選欄位中的匹配。留空以搜尋所有可用欄位。"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "使用大括號內的欄位名稱，例如：{price} < 20 和 {category} 任意 ['Beverages']。"
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "限制受訪者可用來篩選此欄位的運算子。留空以允許所有適合該欄位的運算子。",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "選擇使用者在此欄位篩選時可套用的運算子。留空以提供該欄位類型支援的所有運算子。"
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "受訪者不可見的列ID。",

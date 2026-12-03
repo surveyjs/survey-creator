@@ -822,36 +822,54 @@ export var italianTranslation = {
       expression: "Espressione"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Fonte dati",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Mostra chip di filtro",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Mostra il pulsante Filtri",
-      // [Auto-translated] "Show search"
-      showSearch: "Mostra ricerca",
-      // [Auto-translated] "Search in"
-      searchFields: "Cerca in",
-      // [Auto-translated] "Presets"
-      items: "Presets",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Domanda da filtrare",
+      // [Auto-translated] "Filter fields"
+      fields: "Campi filtro",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Mostra filtri rapidi",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Mostra barra di ricerca",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Campi da cercare",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Cerca testo segnaposto",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Mostra il pulsante Tutti i filtri",
+      // [Auto-translated] "Filter presets"
+      presets: "Preimpostazioni del filtro",
       // [Auto-translated] "Default preset"
-      defaultItem: "Preimpostazione predefinita",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Consenti più preset",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Consenti ai rispondenti di aggiungere preset"
+      defaultPreset: "Preimpostazione predefinita",
+      // [Auto-translated] "Show presets"
+      showPresets: "Mostra preset",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Consentire agli utenti di modificare i preset",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Consentire agli utenti di aggiungere preset",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Consentire agli utenti di eliminare i preset"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Nome preset",
       // [Auto-translated] "Preset title"
       title: "Titolo preimpostato",
       // [Auto-translated] "Filter expression"
       expression: "Espressione del filtro",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Consenti modifica",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Consenti la cancellazione"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Consenti agli utenti di modificare questo preset",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Consentire agli utenti di eliminare questo preset"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Nome del campo",
+      // [Auto-translated] "Field title"
+      title: "Titolo del campo",
+      // [Auto-translated] "Available operators"
+      operators: "Operatori disponibili",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Mostra in filtri rapidi"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +932,7 @@ export var italianTranslation = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Ogni opzione in una colonna separata",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Consentire l'ordinamento tramite questa colonna",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Consenti il filtraggio tramite questa colonna"
+      allowSort: "Consentire l'ordinamento tramite questa colonna"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1125,9 @@ export var italianTranslation = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Nessun livello di sorting",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Nessun preset",
+    "listIsEmpty@filterPresets": "Nessun preset",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Nessun campo",
     // "Add new choice"
     "addNew@choices": "Aggiungi una scelta",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1155,9 @@ export var italianTranslation = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Aggiungi livello di ordinamento",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Aggiungi preset",
+    "addNew@filterPresets": "Aggiungi preset",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Aggiungi campo",
     // "Value"
     value: "Valore",
     // "Text"
@@ -1252,10 +1272,6 @@ export var italianTranslation = {
     pageSize: "Righe per pagina",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Consentire agli utenti di ordinare le righe",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Consenti il filtraggio tramite questa domanda",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Operatori di filtro",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Livelli massimi di ordinamento",
     // [Auto-translated] "Default sort order"
@@ -1814,8 +1830,8 @@ export var italianTranslation = {
       sliderSettings: "Impostazioni del dispositivo di scorrimento",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Impostazioni del filtro",
-      // [Auto-translated] "Presets"
-      presets: "Presets",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Preimpostazioni del filtro",
       // "Choices from a Web Service"
       choicesByUrl: "Opzioni da URL",
       // "Numbering"
@@ -2550,6 +2566,10 @@ export var italianTranslation = {
       // [Auto-translated] "Hidden"
       off: "Nascosto"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Somma",
     // [Auto-translated] "Count"
@@ -3087,17 +3107,23 @@ export var italianTranslation = {
       progressBarLocation: "Imposta la posizione della barra di avanzamento. Il valore \"Auto\" visualizza la barra di avanzamento sopra o sotto l'intestazione del rilevamento."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Seleziona una matrice dinamica, una matrice a tendina opponibile o un pannello dinamico le cui righe o pannelli il filtro restringe.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Seleziona una Matrice Multi-selezione o una Matrice Dinamica per filtrarne le righe, oppure un Pannello Dinamico per filtrarne le voci.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Quando selezioni una domanda sotto **Domanda da filtrare**, Survey Creator aggiunge le sue colonne di matrice visibili o le domande del pannello come campi di filtro. Rimuovi i campi per escluderli dal filtro e dalla ricerca. Puoi anche aggiungere campi basati su colonne o domande nascoste.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Il preset si applica all'inizio del sondaggio."
+      defaultPreset: "Il preset si applica all'inizio del sondaggio.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "La barra di ricerca cerca corrispondenze nei campi selezionati. Lascia vuoto per cercare in tutti i campi disponibili."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Usa i nomi dei campi tra parentesi, ad esempio: {price} < 20 e {category} anyof ['Bevande']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Limita gli operatori che i rispondenti possono utilizzare per filtrare in base a questo campo. Lascia vuoto per consentire tutti gli operatori che si adattano al campo.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Seleziona gli operatori che gli utenti possono applicare filtrando tramite questo campo. Lascia vuoto per offrire tutti gli operatori supportati dal tipo di campo."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Un ID colonna che non è visibile ai rispondenti.",

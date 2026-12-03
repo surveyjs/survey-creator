@@ -822,36 +822,54 @@ export var czStrings = {
       expression: "Výraz"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Zdroj dat",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Zobrazit filtrační čipy",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Zobrazit tlačítko Filtry",
-      // [Auto-translated] "Show search"
-      showSearch: "Zobrazit vyhledávání",
-      // [Auto-translated] "Search in"
-      searchFields: "Hledat v",
-      // [Auto-translated] "Presets"
-      items: "Přednastavení",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Otázka k filtrování",
+      // [Auto-translated] "Filter fields"
+      fields: "Filtrovat pole",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Zobrazit rychlé filtry",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Zobrazit vyhledávací lištu",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Pole k vyhledávání",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Hledat zástupný text",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Zobrazit tlačítko Všechny filtry",
+      // [Auto-translated] "Filter presets"
+      presets: "Přednastavení filtrů",
       // [Auto-translated] "Default preset"
-      defaultItem: "Výchozí přednastavení",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Povolit více přednastavení",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Umožnit respondentům přidávat předvolby"
+      defaultPreset: "Výchozí přednastavení",
+      // [Auto-translated] "Show presets"
+      showPresets: "Zobrazit přednastavení",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Umožnit uživatelům upravovat předvolby",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Povolit uživatelům přidávat předvolby",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Povolit uživatelům mazat předvolby"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Název přednastavení",
       // [Auto-translated] "Preset title"
       title: "Přednastavený název",
       // [Auto-translated] "Filter expression"
       expression: "Výraz filtru",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Povolit úpravy",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Povolit mazání"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Povolit uživatelům upravovat toto přednastavení",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Povolit uživatelům smazat toto přednastavení"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Název pole",
+      // [Auto-translated] "Field title"
+      title: "Název hřiště",
+      // [Auto-translated] "Available operators"
+      operators: "Dostupní operátoři",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Zobrazit v rychlých filtrech"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +932,7 @@ export var czStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Každá možnost v samostatném sloupci",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Povolit třídění podle tohoto sloupce",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Povolit filtrování podle tohoto sloupce"
+      allowSort: "Povolit třídění podle tohoto sloupce"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1125,9 @@ export var czStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Žádné úrovně třídění",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Žádné přednastavení",
+    "listIsEmpty@filterPresets": "Žádné přednastavení",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Žádná pole",
     // "Add new choice"
     "addNew@choices": "Přidat volbu",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1155,9 @@ export var czStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Přidat úroveň třídění",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Přidat přednastavení",
+    "addNew@filterPresets": "Přidat přednastavení",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Přidat pole",
     // "Value"
     value: "Hodnota",
     // [Auto-translated] "Text"
@@ -1252,10 +1272,6 @@ export var czStrings = {
     pageSize: "Řádky na stránku",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Umožnit uživatelům třídit řádky",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Povolit filtrování podle této otázky",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Filtrační operátory",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Maximální úrovně třídění",
     // [Auto-translated] "Default sort order"
@@ -1814,8 +1830,8 @@ export var czStrings = {
       sliderSettings: "Nastavení posuvníku",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Nastavení filtru",
-      // [Auto-translated] "Presets"
-      presets: "Přednastavení",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Přednastavení filtrů",
       // "Choices from a Web Service"
       choicesByUrl: "Volby z webu",
       // "Numbering"
@@ -2550,6 +2566,10 @@ export var czStrings = {
       // [Auto-translated] "Hidden"
       off: "Schovaný"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Součet",
     // [Auto-translated] "Count"
@@ -3087,17 +3107,23 @@ export var czStrings = {
       progressBarLocation: "Nastaví umístění indikátoru průběhu. Hodnota \"Auto\" zobrazuje indikátor průběhu nad nebo pod záhlavím průzkumu."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Vyberte dynamickou matici, rozbalovací matici nebo dynamický panel, jehož řádky nebo panely filtr zužuje.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Vyberte matici s více výběrem nebo dynamickou matici pro filtrování řádků, nebo dynamický panel pro filtrování položek.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Když vyberete otázku v části **Otázka k filtrování**, Survey Creator přidá jeho viditelné maticové sloupce nebo panelové otázky jako filtrační pole. Odeberte pole, abyste je vyloučili z filtrování a vyhledávání. Můžete také přidat pole založená na skrytých sloupcích nebo otázkách.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Přednastavení aplikované při spuštění průzkumu."
+      defaultPreset: "Přednastavení aplikované při spuštění průzkumu.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Vyhledávací lišta hledá shody ve vybraných polích. Nechte prázdné pro vyhledávání ve všech dostupných polích."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Používejte názvy polí v složených závorkách, například: {price} < 20 a {category} kterýkoli z ['Nápoje']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Omezuje operátory, které mohou respondenti použít k filtrování podle tohoto pole. Nechte prázdné, aby byly povoleny všechny operátory, které odpovídají poli.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Vyberte operátory, které mohou uživatelé použít při filtrování podle tohoto pole. Ponechte prázdné pro nabídku všech operátorů podporovaných typem pole."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "ID sloupce, které není viditelné pro respondenty.",

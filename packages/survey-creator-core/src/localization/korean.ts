@@ -823,36 +823,54 @@ export var koreanStrings = {
       expression: "식"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "데이터 소스",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "필터 칩 표시",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "필터 버튼 표시",
-      // [Auto-translated] "Show search"
-      showSearch: "검색 보기",
-      // [Auto-translated] "Search in"
-      searchFields: "검색",
-      // [Auto-translated] "Presets"
-      items: "프리셋",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "필터링할 질문",
+      // [Auto-translated] "Filter fields"
+      fields: "필터 필드",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "빠른 필터 보기",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "검색 표시줄 보기",
+      // [Auto-translated] "Fields to search"
+      searchFields: "검색할 필드",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "검색 자리 표시자 텍스트",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "모든 필터 표시 버튼",
+      // [Auto-translated] "Filter presets"
+      presets: "필터 프리셋",
       // [Auto-translated] "Default preset"
-      defaultItem: "기본 프리셋",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "여러 프리셋 허용",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "응답자가 프리셋을 추가할 수 있도록 허용"
+      defaultPreset: "기본 프리셋",
+      // [Auto-translated] "Show presets"
+      showPresets: "프리셋 표시",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "사용자가 프리셋을 편집할 수 있도록 허용하기",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "사용자가 프리셋을 추가할 수 있도록 허용",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "사용자가 프리셋을 삭제할 수 있도록 허용"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "프리셋 이름",
       // [Auto-translated] "Preset title"
       title: "프리셋 제목",
       // [Auto-translated] "Filter expression"
       expression: "필터 표현식",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "편집 허용",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "삭제 허용"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "사용자가 이 프리셋을 편집할 수 있도록 허용합니다.",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "사용자가 이 프리셋을 삭제하도록 허용합니다."
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "필드 이름",
+      // [Auto-translated] "Field title"
+      title: "필드 타이틀",
+      // [Auto-translated] "Available operators"
+      operators: "사용 가능한 운영자",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "빠른 필터에서 표시"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -915,9 +933,7 @@ export var koreanStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "별도의 열에 있는 각 옵션",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "이 열에 따라 정렬 허용",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "이 열에 따른 필터링 허용"
+      allowSort: "이 열에 따라 정렬 허용"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1110,7 +1126,9 @@ export var koreanStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "분류 없는 레벨",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "프리셋 없음",
+    "listIsEmpty@filterPresets": "프리셋 없음",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "필드 없음",
     // [Auto-translated] "Add choice"
     "addNew@choices": "선택권 추가로",
     // [Auto-translated] "Add rating value"
@@ -1138,7 +1156,9 @@ export var koreanStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "정렬 단계 추가",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "프리셋 추가",
+    "addNew@filterPresets": "프리셋 추가",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "필드 추가",
     // "Value"
     value: "값",
     // "Text"
@@ -1253,10 +1273,6 @@ export var koreanStrings = {
     pageSize: "페이지당 행 수",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "사용자가 행을 정렬할 수 있게 합니다",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "이 질문에 따라 필터링 허용",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "필터 연산자",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "최대 정렬 단계",
     // [Auto-translated] "Default sort order"
@@ -1815,8 +1831,8 @@ export var koreanStrings = {
       sliderSettings: "슬라이더 설정",
       // [Auto-translated] "Filter Settings"
       filterSettings: "필터 설정",
-      // [Auto-translated] "Presets"
-      presets: "프리셋",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "필터 프리셋",
       // "Choices from a Web Service"
       choicesByUrl: "웹에서 선택",
       // [Auto-translated] "Numbering"
@@ -2551,6 +2567,10 @@ export var koreanStrings = {
       // [Auto-translated] "Hidden"
       off: "숨겨진"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "인라인"
+    },
     // [Auto-translated] "Sum"
     sum: "합계",
     // [Auto-translated] "Count"
@@ -3088,17 +3108,23 @@ export var koreanStrings = {
       progressBarLocation: "진행률 표시줄의 위치를 설정합니다. \"자동\" 값은 설문조사 헤더 위 또는 아래에 진행률 표시줄을 표시합니다."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "필터가 줄 또는 패널을 좁히는 동적 매트릭스, 드롭다운 매트릭스 또는 동적 패널을 선택하세요.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "행을 필터링하려면 다중 선택 매트릭스 또는 동적 매트릭스를, 항목을 필터링하려면 동적 패널을 선택하세요.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**필터링할 질문**에서 질문을 선택하면, 설문 제작자는 보이는 매트릭스 열이나 패널 질문을 필터 필드로 추가합니다. 필드를 제거하면 필터링 및 검색에서 제외됩니다. 숨겨진 열이나 질문을 기반으로 필드를 추가할 수도 있습니다.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "설문조사가 시작될 때 적용된 프리셋입니다."
+      defaultPreset: "설문조사가 시작될 때 적용된 프리셋입니다.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "검색 창은 선택한 필드에서 일치하는 항목을 찾습니다. 모든 사용 가능한 필드를 검색하려면 빈 상태로 두세요."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "필드 이름을 중괄호 안에 두세요. 예를 들어 {price} < 20, {category} ['Beverages']의 어떤 항목이든지 함께 사용하세요."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "응답자가 이 필드로 필터링할 수 있는 연산자 수를 제한합니다. 필드에 맞는 모든 연산자를 허용하려면 빈 상태로 두세요.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "이 필드로 필터링할 때 사용자가 적용할 수 있는 연산자를 선택하세요. 필드 유형에서 지원되는 모든 연산자를 제공하려면 빈 상태로 두세요."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "응답자에게 표시되지 않는 열 ID입니다.",
