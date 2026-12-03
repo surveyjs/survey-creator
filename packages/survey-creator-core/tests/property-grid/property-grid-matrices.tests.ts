@@ -271,8 +271,8 @@ test("calculatedValues property editor: calculateOnComplete in the detail panel"
     expect(names.indexOf("calculateOnComplete")).toBe(names.indexOf("includeIntoResult") + 1);
     const question = panel.getQuestionByName("calculateOnComplete");
     expect(question.getType()).toBe("boolean");
-    expect(question.title).toBe("Calculate on survey completion");
-    expect(question.description).toBe("Select to calculate the value only once, when a respondent completes the survey, instead of each time an answer changes. The value is empty until then, so do not reference it in conditions, triggers, or other expressions that run while the survey is in progress.");
+    expect(question.title).toBe("Calculate only on survey completion");
+    expect(question.description).toBe("When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey.");
     expect(question.value).toBe(false);
     question.value = true;
     expect(survey.calculatedValues[0].calculateOnComplete).toBe(true);
