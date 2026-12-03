@@ -523,6 +523,12 @@ export function updateElements(creator: SurveyCreatorModel, args: any, options: 
         }
       }
     }
+    const dropped = droppedValuesInLogic(survey, obj, prop, value);
+    if (dropped.length > 0) {
+      problems.push({ at: at, property: name, message: "Not changed: the survey's logic uses the values " + dropped.join(", ") + " of " + (obj.name || name) +
+        ", which this list drops. Keep them; to translate the texts, pass locale." });
+      return;
+    }
     const isObjectArray = Array.isArray(value) && isObjectArrayProperty(obj, prop);
     const previous = isObjectArray ? obj[prop.name].map((o: any) => Object.assign({ type: o.getType() }, o.toJSON())) : undefined;
     const errors = setPropertyValue(obj, prop, value);
@@ -577,6 +583,22 @@ export function updateElements(creator: SurveyCreatorModel, args: any, options: 
       applied.length > 0 ? "Some properties were not changed; the others are in the survey." : "Nothing was changed.", { applied: applied, problems: problems });
   }
   return { ok: true, data: { applied: applied } };
+}
+
+// The values of a choice list (choices, rows, columns as {value, text}) that a new list drops while a condition or
+// expression of the survey compares the element with them: {pets} contains 'Dog' breaks when Dog becomes Hund, which
+// models do when they translate without a locale.
+function droppedValuesInLogic(survey: SurveyModel, obj: any, prop: any, value: any): Array<string> {
+  if (!Array.isArray(value) || !Array.isArray(obj[prop.name]) || isObjectArrayProperty(obj, prop)) return [];
+  const before: Array<string> = obj[prop.name].filter((i: any) => i instanceof ItemValue).map((i: ItemValue) => String(i.value));
+  const after: Array<string> = value.map((v: any) => String(v !== null && typeof v === "object" ? v.value : v));
+  const dropped = before.filter(v => after.indexOf(v) < 0);
+  if (dropped.length === 0 || !obj.name) return [];
+  const sites: Array<{ obj: Base, property: string, at: string }> = [];
+  collectExpressionSites(survey, sites, "survey");
+  survey.pages.forEach((p: any) => collectExpressionSites(p, sites, p.name));
+  const texts = sites.map(x => String((<any>x.obj)[x.property] || "")).filter(t => t.indexOf(obj.name) > -1);
+  return dropped.filter(v => texts.some(t => t.indexOf("'" + v + "'") > -1 || t.indexOf("\"" + v + "\"") > -1));
 }
 
 // the names of the questions and panels inside a new element (the element's own name is checked by createNewElement)

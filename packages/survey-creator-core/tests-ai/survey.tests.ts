@@ -346,6 +346,24 @@ describe("AI survey assistant (contextType survey, apply mode)", () => {
     }
     expect(names("about").indexOf("age")).toBe(2);
   });
+  test("update_elements: a choice list that drops values the logic uses is refused; unused values and translations are written", async () => {
+    const { creator, run } = createTools();
+    const values = () => (<any>creator.survey.getQuestionByName("country")).choices.map((c: any) => c.value);
+    let r: any = await run("update_elements", { changes: [{ address: { kind: "element", name: "comments" }, properties: { visibleIf: "{country} = 'de'" } }] });
+    expect(r.ok).toBe(true);
+    // a translation without a locale: German values instead of the ones the condition compares with
+    r = await run("update_elements", { changes: [{ address: { kind: "element", name: "country" }, properties: {
+      choices: [{ value: "vereinigte-staaten", text: "Vereinigte Staaten" }, { value: "deutschland", text: "Deutschland" }] } }] });
+    expect(r.ok).toBe(false);
+    expect(r.details.problems[0].message).toContain("the survey's logic uses the values de of country");
+    expect(r.details.problems[0].message).toContain("pass locale");
+    expect(values()).toEqual(["us", "de"]);
+    r = await run("update_elements", { changes: [{ address: { kind: "element", name: "country" }, properties: { choices: [{ value: "usa", text: "USA" }, { value: "de", text: "Germany" }] } }] });
+    expect(r.ok).toBe(true);
+    expect(values()).toEqual(["usa", "de"]);
+    r = await run("update_elements", { locale: "de", changes: [{ address: { kind: "element", name: "country" }, properties: { choices: [{ value: "de", text: "Deutschland" }] } }] });
+    expect(r.ok).toBe(true);
+  });
   test("restrictions: read-only creator and a handler that narrows the writable properties", async () => {
     const ro = createTools({ readOnly: true });
     expect(ro.restrictions.readOnly).toBe(true);
