@@ -1,6 +1,6 @@
 import {
-  Action, AdaptiveActionContainer, Base, DomDocumentHelper, EventBase, IActionAppearance, IDialogOptions, ILocalizableString,
-  ILocalizableOwner, ItemValue, LocalizableString, PageModel, PanelModel, PanelModelBase, PopupBaseViewModel, Question,
+  Action, AdaptiveActionContainer, Base, DomDocumentHelper, EventBase, IActionAppearance, ILocalizableString,
+  ILocalizableOwner, ItemValue, LocalizableString, PageModel, PanelModel, PanelModelBase, Question,
   QuestionButtonGroupModel, QuestionDropdownModel, QuestionHtmlModel, QuestionRowModel,
   Serializer, SurveyElement, SurveyModel, property,
   settings as surveySettings, surveyLocalization
@@ -18,6 +18,7 @@ import { TranslationCopiesMap } from "./translation-copies-map";
 import { TranslationRowEqualizer, equalizerSourceSide, equalizerTargetSide } from "./translation-row-equalizer";
 import { TranslationTable } from "./translation-table";
 import { TranslationUntranslatedStrings } from "./translation-untranslated-strings";
+import { TranslationDialogHost } from "./translation-dialog-host";
 import {
   TranslationBase, TranslationGroup, TranslationItem,
   runItemsMachineTranslation, createTranslationPanelButton, escapeTranslationHtmlText,
@@ -577,8 +578,9 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     // the cell's input, the dialog's own focus lands where the request does - and the dialog still
     // gives the focus back to where it was when it closes.
     const inputId = this.elementStringsModel.getItemInputId(locStr);
-    if (!!this.elementStringsPopup && !!inputId) {
-      this.elementStringsPopup.model.focusFirstInputSelector = "[id=\"" + inputId + "\"]";
+    const popup = this.elementStringsDialog.popup;
+    if (!!popup && !!inputId) {
+      popup.model.focusFirstInputSelector = "[id=\"" + inputId + "\"]";
     }
     this.elementStringsModel.focusItem(locStr);
   }
@@ -1178,8 +1180,14 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // have no text in the target language when it opens, in the grid view's table (see
   // TranslationUntranslatedStrings). It replaces the multiple-languages machine-translation dialog in
   // this mode. Its edits are written at once, so it has a single closing button and no cancel.
-  @property() untranslatedStringsModel: TranslationUntranslatedStrings;
-  private untranslatedStringsPopup: PopupBaseViewModel;
+  // Every edit has already reached the panes and the counts when it closes; the title actions are
+  // refreshed once more, as when an element strings dialog closes.
+  private untranslatedStringsDialog = new TranslationDialogHost<TranslationUntranslatedStrings>(
+    "svc-property-editor st-translation-dialog st-untranslated-strings-dialog svc-creator-popup",
+    () => this.updateElementTranslationStates());
+  public get untranslatedStringsModel(): TranslationUntranslatedStrings {
+    return this.untranslatedStringsDialog.model;
+  }
   public createUntranslatedStringsModel(): TranslationUntranslatedStrings {
     const model = new TranslationUntranslatedStrings(this.survey, this.options, this.sourceLocale || "", this.targetLocale || "");
     model.translationStringVisibilityCallback = this.translationStringVisibilityCallback;
@@ -1191,50 +1199,10 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     if (this.isDisposed || !this.canTranslateManually) return;
     this.hideUntranslatedStringsDialog();
     const model = this.createUntranslatedStringsModel();
-    this.untranslatedStringsModel = model;
-    // No dialog implementation at all (a headless environment): the model is still the open one.
-    if (!surveySettings.showDialog) return;
-    // Creator UI, not survey content: built in the creator's locale (see showElementStringsDialog).
-    const prevLocale = surveyLocalization.currentLocale;
-    surveyLocalization.currentLocale = editorLocalization.currentLocale;
-    const popup: PopupBaseViewModel = surveySettings.showDialog(<IDialogOptions>{
-      componentName: "survey-widget",
-      data: { model: model.stringsSurvey },
-      title: editorLocalization.getString("ed.translationDialogTitle"),
-      showCloseButton: true,
-      onApply: (): boolean => true,
-      onHide: () => this.onUntranslatedStringsDialogHidden(model),
-      cssClass: "svc-property-editor st-translation-dialog st-untranslated-strings-dialog svc-creator-popup",
-      displayMode: this.options.isMobileView ? "overlay" : "popup"
-    }, this.options.rootElement);
-    this.untranslatedStringsPopup = popup;
-    // A single Done: the apply action (the primary one); the other footer actions are dropped.
-    const apply = popup.footerToolbar.getActionById("apply");
-    const actions = popup.footerToolbar.actions;
-    actions.splice(0, actions.length, apply);
-    apply.title = editorLocalization.getString("pe.doneEditing");
-    popup.locale = editorLocalization.locale;
-    surveyLocalization.currentLocale = prevLocale;
-  }
-  private onUntranslatedStringsDialogHidden(model: TranslationUntranslatedStrings): void {
-    if (this.untranslatedStringsModel !== model) return;
-    this.untranslatedStringsPopup = undefined;
-    this.disposeUntranslatedStringsModel();
+    this.untranslatedStringsDialog.show(model, m => m.stringsSurvey, editorLocalization.getString("ed.translationDialogTitle"), this.options);
   }
   public hideUntranslatedStringsDialog(): void {
-    const popup = this.untranslatedStringsPopup;
-    this.untranslatedStringsPopup = undefined;
-    if (!!popup) popup.model.hide();
-    this.disposeUntranslatedStringsModel();
-  }
-  private disposeUntranslatedStringsModel(): void {
-    const model = this.untranslatedStringsModel;
-    if (!model) return;
-    this.untranslatedStringsModel = undefined;
-    model.dispose();
-    // Every edit has already reached the panes and the counts; the title actions are refreshed
-    // once more, as when an element strings dialog closes.
-    this.updateElementTranslationStates();
+    this.untranslatedStringsDialog.hide();
   }
   // The vertical arrangement gives each pane its own scrollbar and keeps them in sync by
   // mirroring scrollTop. The UI components pass their pane elements here in every arrangement;
@@ -1750,9 +1718,15 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   public showSurveyStringsDialog(): void {
     this.showElementStringsDialog(this.survey);
   }
+  // The element strings dialog. When it closes, the user has usually just translated something - the
+  // freed button shows the new count.
+  private elementStringsDialog = new TranslationDialogHost<TranslationElementStrings>(
+    "svc-property-editor st-translation-dialog st-element-strings-dialog svc-creator-popup",
+    () => this.updateElementTranslationStates());
   // The strings model of the element whose dialog is open, or undefined while no dialog is shown.
-  @property() elementStringsModel: TranslationElementStrings;
-  private elementStringsPopup: PopupBaseViewModel;
+  public get elementStringsModel(): TranslationElementStrings {
+    return this.elementStringsDialog.model;
+  }
   // The survey the dialog renders: the switch and the strings table (see TranslationElementStrings).
   public get elementStringsSurvey(): SurveyModel {
     return !!this.elementStringsModel ? this.elementStringsModel.dialogSurvey : undefined;
@@ -1764,69 +1738,17 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     if (!this.getElementStateKey(realObj)) return;
     this.hideElementStringsDialog();
     const model = this.createElementStringsModel(realObj);
-    this.elementStringsModel = model;
-    const survey = model.buildDialogSurvey();
-    // No dialog implementation at all (a headless environment): the model is still the open
-    // one, so the tab keeps working through its API.
-    if (!surveySettings.showDialog) return;
-    // The dialog is creator UI, not survey content: it is built while the library's current
-    // locale is the creator's one, so its own strings (the footer button, the close icon)
-    // are not resolved in the language being translated into.
-    const prevLocale = surveyLocalization.currentLocale;
-    surveyLocalization.currentLocale = editorLocalization.currentLocale;
-    try {
-      const popup: PopupBaseViewModel = surveySettings.showDialog(<IDialogOptions>{
-        componentName: "survey-widget",
-        data: { model: survey },
-        // The element title, as plain text (see TranslationElementStrings.elementTitleText).
-        title: model.elementTitleText,
-        showCloseButton: true,
-        onApply: (): boolean => true,
-        onHide: () => this.onElementStringsDialogHidden(model),
-        cssClass: "svc-property-editor st-translation-dialog st-element-strings-dialog svc-creator-popup",
-        displayMode: this.options.isMobileView ? "overlay" : "popup"
-      }, this.options.rootElement);
-      this.elementStringsPopup = popup;
-      // The cells write at once, so close and Done do the same: a single Done, the apply action (the
-      // primary one); the other footer actions are dropped. A custom dialog without it keeps its own.
-      const apply = popup.footerToolbar.getActionById("apply");
-      if (!!apply) {
-        const actions = popup.footerToolbar.actions;
-        actions.splice(0, actions.length, apply);
-        apply.title = editorLocalization.getString("pe.doneEditing");
-      }
-      popup.locale = editorLocalization.locale;
-    } finally {
-      surveyLocalization.currentLocale = prevLocale;
-    }
+    // The title is the element title, as plain text (see TranslationElementStrings.elementTitleText).
+    this.elementStringsDialog.show(model, m => m.buildDialogSurvey(), model.elementTitleText, this.options);
+    // Without a dialog (a headless environment) there is nothing to focus.
+    if (!this.elementStringsDialog.popup) return;
     // The first string the element's translate action counts as untranslated: the used strings, as
     // in its count - in the All Strings mode the first empty row can be a string with nothing to
     // translate from.
     this.focusElementStringsItem(model.getFirstUntranslatedLocString(locStr => this.isUsedLocString(locStr)));
   }
-  // The dialog is gone - by its own button or because the model closed it. A dialog that has
-  // already been replaced by a newer one reports here as well, and its model is not the open one.
-  private onElementStringsDialogHidden(model: TranslationElementStrings): void {
-    if (this.elementStringsModel !== model) return;
-    this.elementStringsPopup = undefined;
-    this.disposeElementStringsModel();
-  }
   public hideElementStringsDialog(): void {
-    const popup = this.elementStringsPopup;
-    this.elementStringsPopup = undefined;
-    // Hiding reports back through onHide, which disposes the model; the call below is what
-    // closes a model shown without a dialog at all.
-    if (!!popup) popup.model.hide();
-    this.disposeElementStringsModel();
-  }
-  private disposeElementStringsModel(): void {
-    const model = this.elementStringsModel;
-    if (!model) return;
-    this.elementStringsModel = undefined;
-    // The model disposes its survey, and a focus request it has not served yet.
-    model.dispose();
-    // The user has usually just translated something - the freed button shows the new count.
-    this.updateElementTranslationStates();
+    this.elementStringsDialog.hide();
   }
   // The creator instance when the model is created by the translation plugin. The options object
   // is checked structurally so the model stays constructible with EmptySurveyCreatorOptions in tests.

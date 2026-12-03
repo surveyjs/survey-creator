@@ -3296,6 +3296,73 @@ test("element strings dialog: a custom dialog without an apply action keeps its 
   }
 });
 
+// A custom settings.showDialog whose footer has no "apply" action, opened while the library's
+// current locale is not the default one. The dialog must open, keep its own footer and give the
+// library locale back.
+function withCustomDialogWithoutApply(fn: (actions: Array<any>) => void): void {
+  const origin = surveySettings.showDialog;
+  const prevLocale = surveyLocalization.currentLocale;
+  const actions: Array<any> = [{ id: "close", title: "Close" }, { id: "help", title: "Help" }];
+  surveySettings.showDialog = (options: any): any => ({
+    options: options, locale: "",
+    footerToolbar: { actions: actions, getActionById: (): any => undefined },
+    model: { hide: (): void => { if (!!options.onHide) options.onHide(); } }
+  });
+  surveyLocalization.currentLocale = "fr";
+  try {
+    fn(actions);
+  } finally {
+    surveySettings.showDialog = origin;
+    surveyLocalization.currentLocale = prevLocale;
+  }
+}
+
+test("Untranslated strings dialog: a custom dialog without an apply action opens, keeps its footer and the library locale", () => {
+  withCustomDialogWithoutApply(actions => {
+    const creator = createSideBySideCreator(stateJSON);
+    const model = getModel(creator);
+    expect(() => getPanelAction(creator, "svc-translation-translate-manually").action()).not.toThrow();
+    expect(model.untranslatedStringsModel).toBeTruthy();
+    expect(surveyLocalization.currentLocale).toBe("fr");
+    expect(actions.map(action => action.id)).toEqual(["close", "help"]);
+    expect(actions.map(action => action.title)).toEqual(["Close", "Help"]);
+  });
+});
+
+test("Untranslated strings dialog: a custom dialog that throws gives the library locale back", () => {
+  withCustomDialogWithoutApply(() => {
+    surveySettings.showDialog = (): any => { throw new Error("custom dialog failed"); };
+    const creator = createSideBySideCreator(stateJSON);
+    const model = getModel(creator);
+    expect(() => model.showUntranslatedStringsDialog()).toThrow("custom dialog failed");
+    expect(surveyLocalization.currentLocale).toBe("fr");
+  });
+});
+
+test("element strings dialog: the model is the open one when its survey is created", () => {
+  const creator = createSideBySideCreator();
+  const model = getModel(creator);
+  let openModel: any = null;
+  creator.onSurveyInstanceCreated.add((_, options) => {
+    if (options.reason === "translation_element_strings") openModel = model.elementStringsModel;
+  });
+  model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
+  expect(openModel).toBeTruthy();
+  expect(openModel).toBe(model.elementStringsModel);
+});
+
+test("element strings dialog: a custom dialog without an apply action opens, keeps its footer and a non-default library locale", () => {
+  withCustomDialogWithoutApply(actions => {
+    const creator = createSideBySideCreator();
+    const model = getModel(creator);
+    expect(() => model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"))).not.toThrow();
+    expect(model.elementStringsModel).toBeTruthy();
+    expect(surveyLocalization.currentLocale).toBe("fr");
+    expect(actions.map(action => action.id)).toEqual(["close", "help"]);
+    expect(actions.map(action => action.title)).toEqual(["Close", "Help"]);
+  });
+});
+
 describe("Translation tree is built once: side-by-side", () => {
   // The state recorded on the commit before the change, when the tree was built twice per reset
   // and the form view's constructor reset the model before the plugin configured it.
