@@ -938,12 +938,6 @@ svc-question,
     }
   }
 }
-.svc-question__content {
-  .sd-paneldynamic__panels-container {
-    padding: 2px;
-    margin: -2px;
-  }
-}
 
 .svc-panel__placeholder_frame {
   border: var(--sjs2-border-width-x100, 1px) dashed var(--sjs2-color-border-basic-secondary);
@@ -1149,11 +1143,6 @@ svc-question,
 .svc-question__content--paneldynamic {
   .sd-question__content {
     margin: 0;
-  }
-
-  .sd-paneldynamic__panels-container {
-    padding-top: var(--sjs2-spacing-x100, 8px);
-    margin-top: var(--sjs2-spacing-negative-x100, -8px);
   }
 }
 
@@ -1622,10 +1611,22 @@ svc-question,
     padding-top: var(--sjs2-spacing-x500, 40px);
   }
 
-  .svc-question__content--panel > .svc-question__footer,
-  .svc-question__content--paneldynamic > .svc-question__footer {
+  // Match the panel content inset. The add row can sit outside .sd-panel
+  // (dynamic panel template), so inherit the content-area token with a fallback.
+  .svc-panel__add-new-question-container {
     box-sizing: border-box;
-    padding-inline: var(--sjs2-spacing-x500, 40px);
+    padding-inline: var(
+      --sd-panel-content-padding-inline,
+      var(--sjs2-layout-component-panel-content-area-padding-horizontal)
+    );
+
+    // Absolute to the padding box; keep the type selector on the content edge.
+    .svc-panel__question-type-selector {
+      inset-inline-end: var(
+        --sd-panel-content-padding-inline,
+        var(--sjs2-layout-component-panel-content-area-padding-horizontal)
+      );
+    }
   }
 
   // The scale no longer reserves a column for +/-. Those buttons are the footer below.
@@ -1676,19 +1677,6 @@ svc-question,
   // Its placeholder follows the panel, and the restored padding would leave a blank block above it.
   .sd-selectbase
     .sd-panel:has(+ .svc-panel__placeholder_frame-wrapper)
-    > .sd-panel__expandable-content
-    > .sd-element__content.sd-panel__content {
-    padding: 0;
-    row-gap: 0;
-    column-gap: 0;
-  }
-
-  // The dynamic panel template is the question body. The restored panel padding
-  // would inset it again inside the dynamic panel's own padding.
-  .sd-paneldynamic__panel-wrapper
-    > .svc-question__adorner
-    > div
-    > .sd-panel
     > .sd-panel__expandable-content
     > .sd-element__content.sd-panel__content {
     padding: 0;
