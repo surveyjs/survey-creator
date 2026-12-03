@@ -3,7 +3,7 @@ import {
   JsonObjectProperty, ActionContainer, AdaptiveActionContainer, IAction, Action, IPanel, SurveyElement, ItemValue,
   QuestionSelectBase, QuestionRowModel, LocalizableString, ILocalizableString, ILocalizableOwner, PopupBaseViewModel,
   EventBase, hasLicense, slk, glc, getEmbeddedLicense, settings as SurveySettings, Event, MatrixDropdownColumn, JsonObject,
-  ISurveyElement, PanelModelBase, surveyLocalization, QuestionMatrixDropdownModelBase, ITheme, Helpers,
+  ISurveyElement, surveyLocalization, QuestionMatrixDropdownModelBase, ITheme, Helpers,
   chooseFiles, createDropdownActionModel,
   toCssClasses,
   SvgRegistry,
@@ -47,6 +47,7 @@ import { TabJsonEditorTextareaPlugin } from "./components/tabs/json-editor-texta
 import { TabTestPlugin } from "./components/tabs/test-plugin";
 import { SurveyLogic } from "./components/tabs/logic";
 import { RenameUpdater } from "./components/tabs/logic-rename-updater";
+import { ElementNameGenerator } from "./element-name-generator";
 import { TabTranslationPlugin } from "./components/tabs/translation-plugin";
 import { TabLogicPlugin } from "./components/tabs/logic-plugin";
 import { defaultCss, Notifier } from "survey-core";
@@ -618,9 +619,7 @@ export class SurveyCreatorModel extends Base
   public dragDropChoices: DragDropChoices;
 
   private selectedElementValue: Base;
-  private newQuestions: Array<any> = [];
-  private newPanels: Array<any> = [];
-  private newQuestionChangedNames: {};
+  private nameGenerator: ElementNameGenerator = this.createNameGenerator();
   private selectionHistoryControllerValue: SelectionHistory;
 
   private saveSurveyFuncValue: (
@@ -2283,7 +2282,7 @@ export class SurveyCreatorModel extends Base
     return page;
   }
   private addNewPageIntoSurvey(): PageModel {
-    const name: string = SurveyHelper.getNewPageName(this.survey.pages);
+    const name: string = this.nameGenerator.getNewPageName();
     return this.survey.addNewPage(name);
   }
   public getTabsInfo(): any {
@@ -2559,68 +2558,13 @@ export class SurveyCreatorModel extends Base
     this.releasePropertyDefaults(survey);
   }
   private updateAddingSurvey(survey: SurveyModel): void {
-    this.updateAddingPages(survey);
-    this.updateAddingPanels(survey);
-    this.updateAddingQuestions(survey);
-    this.updateAddingCalculatedValules(survey);
+    this.nameGenerator.updateAddingSurvey(survey);
     this.updateAddingArrays(survey);
-  }
-  private updateAddingPages(survey: SurveyModel): void {
-    this.updateAddingElements(survey, survey.pages, this.survey.pages,
-      (el: SurveyElement, allElements: Array<SurveyElement>): void => {
-        el.name = SurveyHelper.getNewPageName(allElements);
-      });
-  }
-  private updateAddingExistingElements(): Array<SurveyElement> {
-    return [].concat(this.survey.getAllQuestions(false, true)).concat(this.survey.getAllPanels());
-  }
-  private updateAddingPanels(survey: SurveyModel): void {
-    this.updateAddingElements(survey, <any>survey.getAllPanels(), this.updateAddingExistingElements(),
-      (el: SurveyElement, allElements: Array<SurveyElement>): void => {
-        el.name = SurveyHelper.getNewPanelName(allElements);
-      });
-  }
-  private updateAddingQuestions(survey: SurveyModel): void {
-    const logic = new SurveyLogic(survey, this);
-    this.updateAddingElements(survey, survey.getAllQuestions(false, true), this.updateAddingExistingElements(),
-      (el: SurveyElement, allElements: Array<SurveyElement>): void => {
-        const oldName = el.name;
-        el.name = SurveyHelper.getNewQuestionName(allElements);
-        logic.renameQuestion(oldName, el.name);
-      });
-  }
-  private updateAddingCalculatedValules(survey: SurveyModel): void {
-    const logic = new SurveyLogic(survey, this);
-    this.updateAddingElements(survey, <any>survey.calculatedValues, <any>this.survey.calculatedValues,
-      (el: SurveyElement, allElements: Array<SurveyElement>): void => {
-        const oldName = el.name;
-        el.name = SurveyHelper.getNewName(allElements, "var");
-        logic.renameQuestion(oldName, el.name);
-      });
   }
   private updateAddingArrays(survey: SurveyModel): void {
     survey.triggers.forEach(item => this.survey.triggers.push(item));
     survey.completedHtmlOnCondition.forEach(item => this.survey.completedHtmlOnCondition.push(item));
     survey.calculatedValues.forEach(item => this.survey.calculatedValues.push(item));
-  }
-  private updateAddingElements(survey: SurveyModel, changingElements: Array<SurveyElement>,
-    existingElements: Array<SurveyElement>, onChange: (element: SurveyElement, allElements: Array<SurveyElement>) => void): void {
-    const elementsToChange = [];
-    const hash = {};
-    existingElements.forEach(el => {
-      if (!!el.name) {
-        hash[el.name] = el;
-      }
-    });
-    changingElements.forEach(el => {
-      if (!!el.name && !!hash[el.name]) {
-        elementsToChange.push(el);
-      }
-    });
-    const allElements = existingElements.concat(changingElements);
-    elementsToChange.forEach(el => {
-      onChange(el, allElements);
-    });
   }
   private addSurveyPages(survey: SurveyModel, indexPage?: number): void {
     if (indexPage === undefined || indexPage >= this.survey.pages.length) {
@@ -2845,7 +2789,7 @@ export class SurveyCreatorModel extends Base
     return new RenameUpdater({
       get survey(): SurveyModel { return creator.survey; },
       creatorOptions: creator,
-      getAllQuestions: (): Array<Question> => creator.getAllQuestions(),
+      getAllQuestions: (): Array<Question> => creator.nameGenerator.getAllQuestions(),
       isCreatingNewElement: (): boolean => creator.isCreatingNewElement,
       isProcessingUndoRedo: (): boolean => creator.isProcessingUndoRedo,
       runWithoutUndoRedo: (func: () => void): void => creator.runWithoutUndoRedo(func),
@@ -2889,7 +2833,7 @@ export class SurveyCreatorModel extends Base
   @ignoreUndoRedo()
   private doOnQuestionAdded(question: Question, parentPanel: any) {
     this.isCreatingNewElement = true;
-    question.name = this.generateUniqueName(question, question.name);
+    question.name = this.nameGenerator.generateUniqueName(question, question.name);
     this.isCreatingNewElement = false;
     var page = this.getPageByElement(question);
     if (!page) return;
@@ -3440,92 +3384,7 @@ export class SurveyCreatorModel extends Base
   }
 
   public setNewNames(element: ISurveyElement) {
-    this.newQuestions = [];
-    this.newPanels = [];
-    this.newQuestionChangedNames = {};
-    this.setNewNamesCore(element);
-    this.updateNewElementExpressions(element);
-  }
-  private updateNewElementExpressions(element: ISurveyElement) {
-    if (Object.keys(this.newQuestionChangedNames).length === 0) return;
-    const survey = this.createSurvey({}, "updateNewElementExpressions", undefined, (survey: SurveyModel): void => {
-      survey.setDesignMode(true);
-      if (element.isPage) {
-        survey.addPage(<PageModel>element);
-      } else {
-        survey.addNewPage("p1");
-        survey.pages[0].addElement(<IElement>element);
-      }
-    });
-    const logic = new SurveyLogic(survey);
-    for (let key in this.newQuestionChangedNames) {
-      logic.renameQuestion(key, this.newQuestionChangedNames[key]);
-    }
-    survey.getAllQuestions(false, true).forEach(q => {
-      const valName = q["valueName"];
-      if (valName && this.newQuestionChangedNames[valName]) {
-        q["valueName"] = this.newQuestionChangedNames[valName];
-      }
-    });
-  }
-
-  protected getAllQuestions(includeNewItems: boolean = true): Array<any> {
-    return this.getAllElements(false, includeNewItems);
-  }
-  protected getAllPanels(includeNewItems: boolean = true): Array<any> {
-    return this.getAllElements(true, includeNewItems);
-  }
-  private getAllElements(isPanel: boolean, includeNewItems: boolean): Array<any> {
-    const els = SurveyHelper.getAllElements(this.survey, isPanel);
-    if (includeNewItems) {
-      SurveyHelper.addElements(this.newPanels, isPanel, els);
-      SurveyHelper.addElements(this.newQuestions, isPanel, els);
-    }
-    const res = [];
-    els.forEach(el => {
-      if (SurveyHelper.isPanelOrQuestion(el)) {
-        res.push(el);
-      }
-    });
-    return res;
-  }
-  protected getNewName(type: string, isPanel?: boolean): string {
-    if (type == "page") return SurveyHelper.getNewPageName(this.survey.pages);
-    if (isPanel) return this.getNewPanelName();
-    return this.getNewQuestionName();
-  }
-  protected getNewQuestionName(): string {
-    return SurveyHelper.getNewQuestionName(this.getAllQuestions().concat(this.getAllPanels()));
-  }
-  protected getNewPanelName(): string {
-    return SurveyHelper.getNewPanelName(this.getAllPanels().concat(this.getAllQuestions()));
-  }
-
-  protected setNewNamesCore(element: ISurveyElement) {
-    var elType = element["getType"]();
-    var newName = this.getNewName(elType, element.isPanel);
-    if (newName != element.name) {
-      if (element.isQuestion) {
-        this.newQuestionChangedNames[element.name] = newName;
-      }
-      element.name = newName;
-    }
-    if (element.isPanel || element.isPage) {
-      if (element.isPanel) {
-        this.newPanels.push(element);
-      }
-      var panel = <PanelModelBase>(<any>element);
-      panel.elements.forEach(el => this.setNewNamesCore(el));
-    } else {
-      this.newQuestions.push(element);
-      //Nested elements: a dynamic panel template, a matrix detail panel or questions inside choices.
-      //Columns and multiple text items are filtered out - they are not questions/panels and keep their names.
-      SurveyHelper.getElements(element).forEach(el => {
-        if (SurveyHelper.isPanelOrQuestion(el)) {
-          this.setNewNamesCore(el);
-        }
-      });
-    }
+    this.nameGenerator.setNewNames(element);
   }
   // The element loads before it is added to the designer survey: with the survey's own property defaults, an explicit
   // value equal to the global default is kept
@@ -3536,19 +3395,7 @@ export class SurveyCreatorModel extends Base
   public createNewElement(json: any): IElement {
     const newElement = Serializer.createClass(json["type"]);
     new JsonObject().toObject(json, newElement, this.getNewElementLoadOptions());
-    let needNewName = true;
-    if (!!json.name) {
-      if (newElement.isPage) {
-        needNewName = !!this.survey.getPageByName(newElement.name);
-      } else {
-        if (newElement.isPanel) {
-          needNewName = this.getAllPanels(false).some(p => p.name === newElement.name);
-        } else {
-          needNewName = this.getAllQuestions(false).some(q => q.name === newElement.name);
-        }
-      }
-    }
-    if (needNewName) {
+    if (this.nameGenerator.needsNewName(json, newElement)) {
       this.setNewNames(newElement);
     }
     return newElement;
@@ -4261,61 +4108,23 @@ export class SurveyCreatorModel extends Base
     var hasError = false;
     if (SurveyHelper.getObjectType(obj) === ObjType.Column) {
       hasError = !!(<any>obj).colOwner
-        ? !this.isNameUniqueInArray((<any>obj).colOwner.columns, obj, value)
+        ? !this.nameGenerator.isNameUniqueInArray((<any>obj).colOwner.columns, obj, value)
         : false;
     } else {
-      hasError = this.generateUniqueName(obj, value) !== value;
+      hasError = this.nameGenerator.generateUniqueName(obj, value) !== value;
     }
 
     return hasError ? this.getLocString("pe.propertyNameIsNotUnique") : null;
   }
-  protected generateUniqueName(el: Base, newName: string): string {
-    const options = { element: el, name: newName, isDone: true };
-    const list = [];
-    do {
-      this.generateUniqueNameCore(options);
-      if (!options.isDone && list.indexOf(options.name) > -1) {
-        options.name = this.checkForUniqueName(el, options.name);
-        break;
-      }
-      list.push(options.name);
-    } while(!options.isDone);
-    return options.name;
-  }
-  protected generateUniqueNameCore(options: any): void {
-    options.name = this.checkForUniqueName(options.element, options.name);
-    const evnOptions = { element: options.element, name: options.name };
-    this.onGenerateNewName.fire(this, evnOptions);
-    if (options.name !== evnOptions.name) {
-      options.name = evnOptions.name;
-      options.name = this.checkForUniqueName(options.element, options.name);
-      options.isDone = options.name === evnOptions.name;
-    }
-  }
-  private checkForUniqueName(el: Base, newName: string): string {
-    while(!this.isNameUnique(el, newName, false)) {
-      newName = SurveyHelper.generateNewName(newName);
-    }
-    return newName;
-  }
-  protected isNameUnique(el: Base, newName: string, includeNewItems: boolean = true): boolean {
-    if (!this.isNameUniqueInArray(this.survey.pages, el, newName)) return false;
-    if (!this.isNameUniqueInArray(this.getAllPanels(includeNewItems), el, newName))
-      return false;
-    return this.isNameUniqueInArray(this.getAllQuestions(includeNewItems), el, newName);
-  }
-  private isNameUniqueInArray(
-    elements: Array<any>,
-    el: Base,
-    newName: string
-  ): boolean {
-    if (!Array.isArray(elements)) return true;
-    newName = newName.trim().toLowerCase();
-    for (var i = 0; i < elements.length; i++) {
-      if (elements[i] != el && elements[i].name.toLowerCase() == newName)
-        return false;
-    }
-    return true;
+  private createNameGenerator(): ElementNameGenerator {
+    const creator = this;
+    return new ElementNameGenerator({
+      get survey(): SurveyModel { return creator.survey; },
+      creatorOptions: creator,
+      fireGenerateNewName: (options: { element: Base, name: string }): void => creator.onGenerateNewName.fire(creator, options),
+      createSurvey: (json: any, reason: string, callback: (survey: SurveyModel) => void): SurveyModel =>
+        creator.createSurvey(json, reason, undefined, callback)
+    });
   }
   protected doPropertyGridChanged() { }
 
