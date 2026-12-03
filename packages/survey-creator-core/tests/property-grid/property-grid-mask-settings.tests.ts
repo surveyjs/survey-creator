@@ -250,6 +250,9 @@ test("Date time picker pattern is a text input, min and max use the picker", () 
 
   question["min"] = "2026-01-02";
   question["max"] = "2026-06-01";
+  question["timeView"] = "list";
+  question["timePattern"] = "HH:MM";
+  question["step"] = 30;
   question["datePattern"] = "dd.mm.yyyy";
   const propertyGridWithLimits = new PropertyGridModelTester(question);
   const minQuestion = propertyGridWithLimits.survey.getQuestionByName("min");
@@ -260,6 +263,14 @@ test("Date time picker pattern is a text input, min and max use the picker", () 
   expect(maxQuestion.title).toBe("Max");
   expect(minQuestion["allowClear"]).toBe(false);
   expect(maxQuestion["allowClear"]).toBe(false);
+  expect(minQuestion["pickerType"]).toBe("date");
+  expect(maxQuestion["pickerType"]).toBe("date");
+  expect(minQuestion["timeView"]).toBe("list");
+  expect(maxQuestion["timeView"]).toBe("list");
+  expect(minQuestion["timePattern"]).toBe("HH:MM");
+  expect(maxQuestion["timePattern"]).toBe("HH:MM");
+  expect(minQuestion["step"]).toBe(30);
+  expect(maxQuestion["step"]).toBe(30);
   expect(minQuestion["datePattern"]).toBe("dd.mm.yyyy");
   expect(maxQuestion["datePattern"]).toBe("dd.mm.yyyy");
   expect(minQuestion["max"]).toBe("2026-06-01");
@@ -270,4 +281,7 @@ test("Date time picker pattern is a text input, min and max use the picker", () 
   maxQuestion.value = "2026-05-01";
   expect(question["max"]).toBe("2026-05-01");
   expect(minQuestion["max"]).toBe("2026-05-01");
+  question["timeView"] = "multiSection";
+  expect(minQuestion["timeView"]).toBe("multiSection");
+  expect(maxQuestion["timeView"]).toBe("multiSection");
 });
