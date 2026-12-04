@@ -1,5 +1,5 @@
 import {
-  AdaptiveActionContainer, ItemValue, ListModel, QuestionButtonGroupModel, QuestionCheckboxModel, QuestionCommentModel,
+  AdaptiveActionContainer, Base, ItemValue, ListModel, QuestionButtonGroupModel, QuestionCheckboxModel, QuestionCommentModel,
   LocalizableString, PopupModalManager, QuestionDropdownModel, QuestionMatrixDropdownModel, QuestionTextModel, settings as surveySettings,
   surveyLocalization
 } from "survey-core";
@@ -1946,6 +1946,26 @@ test("grid view CSV export covers the whole survey even when the grid is scoped 
   expect(csv).toContain("q4.title");
 });
 
+test("every child model gets the parent's visibility callback, read-only state and locale callback", () => {
+  const children: Array<{ name: string, create: (model: TranslationSideBySide, creator: CreatorTester) => TranslationBase }> = [
+    { name: "untranslated strings dialog", create: (model) => model.createUntranslatedStringsModel() },
+    { name: "element strings dialog", create: (model, creator) => model.createElementStringsModel(creator.survey.getQuestionByName("q1")) },
+    { name: "headless model (CSV import)", create: (model) => (<any>model).createHeadlessTranslation() }
+  ];
+  children.forEach(child => {
+    const creator = createSideBySideCreator();
+    const model = getModel(creator);
+    model.translationStringVisibilityCallback = (obj: Base, propertyName: string, visible: boolean): boolean => visible;
+    model.localeInitialVisibleCallback = (locale: string): boolean => locale !== "fr";
+    model.readOnly = true;
+    const childModel = child.create(model, creator);
+    expect(childModel.translationStringVisibilityCallback, child.name).toBe(model.translationStringVisibilityCallback);
+    expect(childModel.localeInitialVisibleCallback, child.name).toBe(model.localeInitialVisibleCallback);
+    expect(childModel.readOnly, child.name).toBe(true);
+    childModel.dispose();
+  });
+});
+
 test("side-by-side model carries no multiple-languages machinery", () => {
   const creator = createSideBySideCreator();
   const model = getModel(creator);
@@ -3611,6 +3631,25 @@ describe("Translation tree is built once: side-by-side", () => {
       form: { activation: formOnce, firstUpdate: formOnce, laterUpdate: formOnce, json: formTwice },
       grid: { activation: gridOnce, firstUpdate: gridOnce, laterUpdate: gridOnce, json: gridTwice, jsonWithLaterPage: gridTwice }
     });
+  });
+  test("grid view with the side panel shown: a structural change builds one used-strings tree", () => {
+    const creator = create(gridOptions);
+    // The side panel asks for its buttons when it renders; from then on they follow the counts.
+    getModel(creator).getSettingsActions();
+    const counts: any = {};
+    // A page added while the grid view shows (an undo, the creator API): the grid is rebuilt once.
+    counts.pageAddedOnGrid = countRootBuilds(creator, () => { creator.survey.addNewPage("page3"); });
+    // A page added in the designer, back on the grid view: a new model, whose side panel renders again.
+    creator.activeTab = "designer";
+    creator.survey.addNewPage("page4");
+    counts.backOnGrid = countRootBuilds(creator, () => {
+      creator.activeTab = "translation";
+      getModel(creator).getSettingsActions();
+    });
+    // Before the change, pageAddedOnGrid built the used-strings tree twice: once for the side panel
+    // buttons in the middle of the reset, and again by the counters refresh that ends it.
+    const once = { main: 1, used: 1, copy: 0, page: 0, other: 0 };
+    expect(counts).toEqual({ pageAddedOnGrid: once, backOnGrid: once });
   });
   const filters: Array<{ name: string, apply: (creator: CreatorTester) => void }> = [
     { name: "undefined", apply: () => { } },

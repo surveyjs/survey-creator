@@ -305,7 +305,11 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   }
   protected onEditingReadOnlyChanged(): void {
     super.onEditingReadOnlyChanged();
-    this.updateSettingsActions();
+    // A reset applies the read-only state to the surveys it rebuilds, and refreshes the buttons once
+    // it ends (see reset): a refresh here would count over the used-strings tree the reset drops.
+    if (!this.resetting.isActive) {
+      this.updateSettingsActions();
+    }
   }
   // Pushes the model state (view, locales and the locale choice lists) into the settings survey.
   // Called on activation and on every related model property change.
@@ -399,23 +403,19 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     this.refreshTargetLocaleChoices();
     this.updateTranslationProgress();
   }
-  private deleteSurveyLocaleStrings(locale: string): void {
-    // The deletion always covers the whole survey; the grid view's root can be scoped to a
-    // single page, so it goes through a temporary unscoped model then (like the CSV export).
-    if (!!this.filteredPage) {
-      this.runWithoutSurveyReaction(() => {
-        const translation = this.createHeadlessTranslation();
-        translation.translationStringVisibilityCallback = this.translationStringVisibilityCallback;
-        translation.deleteLocaleStrings(locale);
-        translation.dispose();
-      });
-      this.reset();
-    } else {
-      this.deleteLocaleStrings(locale);
-    }
+  // The grid view's page filter narrows what the grid shows, never what Clear all and the CSV download
+  // cover: they work on a tree over the whole survey then (see getBulkOperationsRoot).
+  protected get isBulkScopeWiderThanGrid(): boolean {
+    return !!this.filteredPage;
+  }
+  // The CSV download lists every string, the ones without a text too, whatever strings the grid view
+  // shows. The form view shows them all anyway.
+  protected get exportsAllStrings(): boolean {
+    return true;
   }
   // Clear all: the language keeps being translated - it loses its texts and starts from zero, after
-  // the confirmation alert. The deletion is one undo transaction (see deleteLocaleStrings).
+  // the confirmation alert. The deletion covers the whole survey and is one undo transaction (see
+  // deleteLocaleStrings).
   // The collaboration plugin's translation guard does not see it: the guard hooks the removal of a
   // row of the multiple-languages locales matrix, and this mode has no such matrix.
   public clearTargetLocaleStrings(): void {
@@ -433,7 +433,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       showCloseButton: false,
       onApply: (): boolean => {
         if (!this.isDisposed && (this.targetLocale || "") === locale) {
-          this.deleteSurveyLocaleStrings(locale);
+          this.deleteLocaleStrings(locale);
           // The target language stays selected, so the panes keep editing it - they are rebuilt
           // over the survey that has no texts for it anymore.
           if (!this.isSideBySideGrid) {
@@ -572,8 +572,11 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     }
     this.elementStringsModel.focusItem(locStr);
   }
+  // Active while the base reset rebuilds the tree and the grid (see onEditingReadOnlyChanged).
+  private readonly resetting = new Scope();
   public reset(alwaysReset: boolean = true): void {
-    super.reset(alwaysReset);
+    this.resetting.run(() => super.reset(alwaysReset));
+    // Refreshes the counts and the side panel buttons, the read-only state included.
     this.resetTranslationCounters();
     this.updateElementTranslationStates();
   }
@@ -1135,20 +1138,6 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     });
     this.onPaneTextChanged();
   }
-  // The grid can be scoped to a single page; CSV export must still cover the whole survey,
-  // exactly like the form view does.
-  public exportToCSV(): string {
-    if (!this.isSideBySideGrid) return super.exportToCSV();
-    const translation = this.createHeadlessTranslation();
-    translation.showAllStrings = true;
-    translation.translationStringVisibilityCallback = this.translationStringVisibilityCallback;
-    translation.localeInitialVisibleCallback = this.localeInitialVisibleCallback;
-    try {
-      return translation.exportToCSV();
-    } finally {
-      translation.dispose();
-    }
-  }
   // The "Untranslated strings" dialog (Translate manually): the used strings of the whole survey that
   // have no text in the target language when it opens, in the grid view's table (see
   // TranslationUntranslatedStrings). It replaces the multiple-languages machine-translation dialog in
@@ -1162,9 +1151,8 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     return this.untranslatedStringsDialog.model;
   }
   public createUntranslatedStringsModel(): TranslationUntranslatedStrings {
-    const model = new TranslationUntranslatedStrings(this.survey, this.options, this.sourceLocale || "", this.targetLocale || "");
-    model.translationStringVisibilityCallback = this.translationStringVisibilityCallback;
-    model.readOnly = this.readOnly;
+    const model = this.createChildTranslation(() =>
+      new TranslationUntranslatedStrings(this.survey, this.options, this.sourceLocale || "", this.targetLocale || ""));
     model.reset();
     return model;
   }
@@ -1650,9 +1638,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // choices of matrix dropdown columns (whose cells render over copies of the column data),
   // survey-level strings, page/panel strings of other locales etc.
   public createElementStringsModel(realObj: Base): TranslationElementStrings {
-    const model = new TranslationElementStrings(this.survey, realObj, this.options);
-    model.translationStringVisibilityCallback = this.translationStringVisibilityCallback;
-    model.readOnly = this.readOnly;
+    const model = this.createChildTranslation(() => new TranslationElementStrings(this.survey, realObj, this.options));
     model.useSourceTargetColumns = true;
     model.sourceLocale = this.sourceLocale;
     model.targetLocale = this.targetLocale;

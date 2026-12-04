@@ -186,3 +186,31 @@ test("grid view: counts ignore the page scope and clearing the language covers t
   expect(getProgressText(creator)).toBe("0 of 2 strings translated");
   expect(getTargetProgress(creator, "de")).toBeFalsy();
 });
+
+test("grid view: Clear all and the CSV download cover the whole survey but skip the strings the visibility callback hides", () => {
+  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide", translationSideBySideView: "grid" });
+  creator.JSON = JSON.parse(JSON.stringify(twoPagesJSON));
+  creator.onTranslationStringVisibility.add((_, options) => {
+    if ((<any>options.obj).name === "q2" && options.propertyName === "title") options.visible = false;
+  });
+  creator.activeTab = "translation";
+  const model = getModel(creator);
+  model.filteredPage = creator.survey.pages[1];
+  const csv = model.exportToCSV();
+  expect(csv).toContain("survey.page1.q1.title");
+  expect(csv).not.toContain("q2.title");
+  // Scoped to the page of the hidden string: q1 is cleared although the grid does not show it.
+  mockConfirmDialog(() => model.getSettingsAction("svc-translation-clear-all").action());
+  expect(creator.survey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBeFalsy();
+  expect(creator.survey.getQuestionByName("q2").locTitle.getLocaleText("de")).toBe("F2");
+});
+
+test("grid view: the CSV download lists the strings without a text while the grid shows used strings only", () => {
+  const creator = createSideBySideCreator(twoPagesJSON, "grid");
+  const model = getModel(creator);
+  expect(model.showAllStrings).toBeFalsy();
+  expect(model.filteredPage).toBeFalsy();
+  // The survey description has no text in any language: the grid leaves it out, the CSV does not.
+  expect(model.root.locItems.map(item => item.name)).not.toContain("description");
+  expect(model.exportToCSV()).toContain("survey.description");
+});

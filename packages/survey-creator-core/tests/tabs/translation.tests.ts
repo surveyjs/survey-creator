@@ -1545,6 +1545,30 @@ test("Change filterPageAction to all pages on changing survey", () => {
   creator.JSON = json;
   expect(filterPageAction.title).toEqual("All Pages");
 });
+test("CSV import into a page-scoped grid skips the strings the visibility callback hides", () => {
+  const survey = new SurveyModel({
+    pages: [
+      { name: "page1", elements: [{ type: "text", name: "q1", title: "Question 1" }] },
+      { name: "page2", elements: [{ type: "text", name: "q2", title: "Question 2" }, { type: "text", name: "q3", title: "Question 3" }] }
+    ]
+  });
+  const translation = new Translation(survey);
+  translation.translationStringVisibilityCallback = (obj: Base, propertyName: string, visible: boolean): boolean =>
+    (<any>obj).name === "q2" && propertyName === "title" ? false : visible;
+  translation.reset();
+  translation.filteredPage = survey.pages[0];
+  // The import covers the whole survey (q1 is on the scoped page, q2 and q3 are not), but never a
+  // string the tab hides.
+  translation.importFromNestedArray([
+    ["description ↓ - language →", "default", "de"], // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
+    ["survey.page1.q1.title", "Question 1", "Frage 1"],
+    ["survey.page2.q2.title", "Question 2", "Frage 2"],
+    ["survey.page2.q3.title", "Question 3", "Frage 3"]
+  ]);
+  expect(survey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBe("Frage 1");
+  expect(survey.getQuestionByName("q2").locTitle.getLocaleText("de")).toBeFalsy();
+  expect(survey.getQuestionByName("q3").locTitle.getLocaleText("de")).toBe("Frage 3");
+});
 test("Import from array, onTraslationItemImport", () => {
   let creator = new CreatorTester({ showTranslationTab: true });
   creator.JSON = {

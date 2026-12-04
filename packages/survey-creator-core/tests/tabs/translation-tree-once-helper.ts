@@ -116,9 +116,10 @@ export function getSideBySideSnapshot(creator: CreatorTester): any {
 }
 
 // Counts TranslationGroup.fillItems calls on roots, by kind. A root is recognized by its object:
-// the creator's survey (the main tree of the model, or the used-strings tree when its owner is
-// the used-strings owner), another survey (the side-by-side pane copies), or one of the pages
-// passed in (a page-scoped main tree).
+// the creator's survey (the main tree of the model, or the used-strings tree when its owner is a
+// tree owner with the used-strings filter), another survey (the side-by-side pane copies), or one of
+// the pages passed in (a page-scoped main tree). A whole-survey tree of a bulk operation has a tree
+// owner too: with the used-strings filter it counts as used, with all strings as other.
 export interface ITreeBuildCounts { main: number, used: number, copy: number, page: number, other: number }
 export function countRootBuilds(creator: CreatorTester, fn: () => void, pages: Array<any> = []): ITreeBuildCounts {
   const spy = vi.spyOn(<any>TranslationGroup.prototype, "fillItems");
@@ -129,7 +130,7 @@ export function countRootBuilds(creator: CreatorTester, fn: () => void, pages: A
     spy.mock.contexts.forEach((group: any) => {
       const owner = group.translation;
       const obj = group.obj;
-      const isUsedOwner = !!owner && owner.constructor.name === "TranslationUsedStringsOwner";
+      const isUsedOwner = !!owner && owner.constructor.name === "TranslationTreeOwner" && !owner.showAllStrings;
       if (obj === creator.survey) {
         if (owner === model) res.main++;
         else if (isUsedOwner) res.used++;

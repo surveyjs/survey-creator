@@ -699,27 +699,31 @@ export class TranslationGroup extends TranslationItemBase {
   }
 }
 
-// The owner of a used-strings tree (see TranslationBase.createUsedStringsRoot): a read-only
-// used-strings filter (showAllStrings = false) independent of the owner model's own filters.
-// The visibility rules (canShowProperty, canShowElementGroup) still delegate to the owner,
-// so the tree covers exactly the strings the owner's surface can show.
-class TranslationUsedStringsOwner implements ITranslationLocales {
-  constructor(private owner: TranslationBase) { }
+// The owner of a tree the strings grid does not show: the used-strings tree of the counts (see
+// TranslationBase.createUsedStringsRoot) and the whole-survey tree of a bulk operation (see
+// createWholeSurveyRoot). The tree has a strings filter of its own (showAllStrings), independent of
+// the owner model's one, and is never cut down to the grid's page scope. The visibility rules
+// (canShowProperty, the element scope of canShowElementGroupCore) still delegate to the owner, so
+// the tree covers exactly the strings the owner's surface can show, and a write through the tree
+// reports to the owner's tranlationChangedCallback, as a write through the grid's tree does.
+class TranslationTreeOwner implements ITranslationLocales {
+  constructor(private owner: TranslationBase, public readonly showAllStrings: boolean) { }
   public get locales(): Array<string> { return []; }
-  public get showAllStrings(): boolean { return false; }
   public get readOnly(): boolean { return true; }
   public getLocaleName(loc: string): string { return this.owner.getLocaleName(loc); }
   public availableTranlationsChangedCallback: () => void;
-  public tranlationChangedCallback: (locale: string, name: string, value: string, context: any) => void;
+  public get tranlationChangedCallback(): (locale: string, name: string, value: string, context: any) => void {
+    return this.owner.tranlationChangedCallback;
+  }
   public translateItemAfterRender(): void { }
   public fireOnObjCreating(): void { }
   public removeLocale(): void { }
   public canShowProperty(obj: Base, prop: JsonObjectProperty, isEmpty: boolean, isShowing: boolean): boolean {
     return this.owner.canShowProperty(obj, prop, isEmpty, isShowing);
   }
-  // The element strings dialog scopes its tree to an element - the used-strings tree built over
-  // the same owner must stay within the same scope. The grid's page scope is not applied here:
-  // the tree covers the whole survey by design (see createUsedStringsRoot).
+  // The element strings dialog scopes its tree to an element - a tree built over the same owner
+  // must stay within the same scope. The grid's page scope is not applied here: the tree covers
+  // the whole survey by design.
   public canShowElementGroup(obj: Base): boolean {
     return this.owner.canShowElementGroupCore(obj);
   }
@@ -854,18 +858,29 @@ export class TranslationBase extends Base implements ITranslationLocales {
       this.filteredPage = lastPage || pages[0];
     });
   }
-  private readonly pageScopeIgnored = new Scope();
-  // A tree over the whole survey with the model's own filters, whatever page the grid is scoped to.
-  protected createWholeSurveyRoot(): TranslationGroup {
-    return this.pageScopeIgnored.run(() => {
-      const root = new TranslationGroup("survey", this.survey, this);
-      root.setAsRoot();
-      return root;
-    });
+  // A tree over the whole survey, whatever page the grid is scoped to, with the model's visibility
+  // rules and the given strings filter (by default the model's own one).
+  protected createWholeSurveyRoot(showAllStrings: boolean = this.showAllStrings): TranslationGroup {
+    return this.createDetachedRoot({ obj: this.survey, name: "survey" }, showAllStrings);
   }
-  // The tree the bulk operations work on (see isPageScopeForced).
-  protected getBulkOperationsRoot(): TranslationGroup {
-    return this.isPageScopeForced ? this.createWholeSurveyRoot() : this.root;
+  // A tree the strings grid does not show (see TranslationTreeOwner). Built by the constructor; see
+  // reset for why setAsRoot needs no rebuild.
+  private createDetachedRoot(info: { obj: Base, name: string }, showAllStrings: boolean): TranslationGroup {
+    const root = new TranslationGroup(info.name, info.obj, new TranslationTreeOwner(this, showAllStrings));
+    root.setAsRoot();
+    return root;
+  }
+  // Whether the bulk operations cover more than the grid's page scope (see isPageScopeForced).
+  protected get isBulkScopeWiderThanGrid(): boolean {
+    return this.isPageScopeForced;
+  }
+  // The tree the bulk operations work on: the grid's own one, unless it is scoped to a page the
+  // operation must not stop at, or the operation asks for another strings filter. Then it gets a tree
+  // of its own over the whole survey. Only the side-by-side mode asks for another filter (its CSV
+  // download), and every bulk operation of that mode covers the whole survey.
+  protected getBulkOperationsRoot(showAllStrings: boolean = this.showAllStrings): TranslationGroup {
+    if (!this.isBulkScopeWiderThanGrid && showAllStrings === this.showAllStrings) return this.root;
+    return this.createWholeSurveyRoot(showAllStrings);
   }
   // The locales stored anywhere in the survey, in the form TranslationGroup.fillLocales gives them
   // (no default locale key), without building a tree over the whole survey.
@@ -1229,7 +1244,7 @@ export class TranslationBase extends Base implements ITranslationLocales {
   }
   public canShowElementGroup(obj: Base): boolean {
     if (!this.canShowElementGroupCore(obj)) return false;
-    if (!this.isFirstPageFiltered || this.pageScopeIgnored.isActive) return true;
+    if (!this.isFirstPageFiltered) return true;
     // The tree is rooted on the survey while the grid is scoped to the first page - every other
     // page is left out of it.
     const el = <any>obj;
@@ -1304,21 +1319,36 @@ export class TranslationBase extends Base implements ITranslationLocales {
       return getLocString("ed.translationsPlaceholderDescriptionMobile");
     return getLocString("ed.translationsPlaceholderDescription");
   }
-  // The locale columns of the CSV export: every locale with a stored string, the default one
-  // first, filtered by localeInitialVisibleCallback. The multiple-languages mode overrides this with
-  // its ordered visible-locales list.
-  protected getExportLocales(): Array<string> {
+  // The locale columns of the CSV export: every locale with a stored string in the exported tree, the
+  // default one first, filtered by localeInitialVisibleCallback. The multiple-languages mode overrides
+  // this with its ordered visible-locales list.
+  protected getExportLocales(root: TranslationGroup = this.root): Array<string> {
     const res: Array<string> = [""];
-    if (!!this.root) {
-      this.root.fillLocales(res);
+    if (!!root) {
+      root.fillLocales(res);
     }
     if (!this.localeInitialVisibleCallback) return res;
     return res.filter(loc => !loc || this.localeInitialVisibleCallback(loc));
   }
-  // A UI-less model over the same survey for whole-survey bulk operations (CSV import, locale
-  // deletion, export from a page-scoped grid).
+  // The strings filter of the CSV export: the grid's own one (see getBulkOperationsRoot).
+  protected get exportsAllStrings(): boolean {
+    return this.showAllStrings;
+  }
+  // The models created over this one - the side-by-side dialogs' models and the headless model of the
+  // CSV import - go through here: a child shows the strings this one shows, takes the same locales, and
+  // is read-only when this one is. The multiple-languages machine-translation dialog (TranslationEditor)
+  // builds its model itself and gets the visibility callback only.
+  protected createChildTranslation<T extends TranslationBase>(create: () => T): T {
+    const child = create();
+    child.translationStringVisibilityCallback = this.translationStringVisibilityCallback;
+    child.localeInitialVisibleCallback = this.localeInitialVisibleCallback;
+    child.readOnly = this.readOnly;
+    return child;
+  }
+  // A UI-less model over the same survey for the CSV import, which covers the whole survey whatever the
+  // grid shows.
   protected createHeadlessTranslation(): TranslationBase {
-    return new TranslationBase(this.survey, this.options, false);
+    return this.createChildTranslation(() => new TranslationBase(this.survey, this.options, false));
   }
   // The applied machine translation reaches the real survey directly, so the model rebuilds its
   // surface afterwards. The editor class lives in translation.ts, which imports this module -
@@ -1334,26 +1364,23 @@ export class TranslationBase extends Base implements ITranslationLocales {
   // languages matrix and element indicators, and the auto-translate string sets. Covers the
   // whole survey unless rootInfo narrows it to an element.
   protected createUsedStringsRoot(rootInfo?: { obj: Base, name: string }): TranslationGroup {
-    const info = rootInfo || { obj: this.survey, name: "survey" };
-    // Built by the constructor; see reset for why setAsRoot needs no rebuild.
-    const root = new TranslationGroup(info.name, info.obj, new TranslationUsedStringsOwner(this));
-    root.setAsRoot();
-    return root;
+    return this.createDetachedRoot(rootInfo || { obj: this.survey, name: "survey" }, false);
   }
   public exportToCSV(): string {
     if (!this.root) {
       this.reset();
     }
+    const root = this.getBulkOperationsRoot(this.exportsAllStrings);
     let res = [];
     let headerRow = [];
-    const visibleLocales = this.getExportLocales();
+    const visibleLocales = this.getExportLocales(root);
     headerRow.push("description ↓ - language →"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
     for (let i = 0; i < visibleLocales.length; i++) {
       headerRow.push(!!visibleLocales[i] ? visibleLocales[i] : getDefaultLocaleName());
     }
     res.push(headerRow);
     let itemsHash = <HashTable<TranslationItem>>{};
-    this.fillItemsHash("", this.getBulkOperationsRoot(), itemsHash);
+    this.fillItemsHash("", root, itemsHash);
     for (let key in itemsHash) {
       let row = [key];
       let item: TranslationItem = itemsHash[key];
@@ -1385,20 +1412,25 @@ export class TranslationBase extends Base implements ITranslationLocales {
   public importFromNestedArray(rows: string[][]) {
     let locales = rows.shift().slice(1);
     locales = locales.map((loc) => (loc === getDefaultLocaleName() || loc === "default") ? "" : loc);
+    // The headless model's setter builds its tree, after the child got the visibility callback.
     const translation = this.createHeadlessTranslation();
-    translation.showAllStrings = true;
-    let itemsHash = <HashTable<TranslationItem>>{};
-    this.fillItemsHash("", translation.root, itemsHash);
-    // The reaction on the own writes is suppressed - the grid is rebuilt by the reset below.
-    this.runWithoutSurveyReaction(() => {
-      rows.forEach((row) => {
-        let name = row.shift().trim();
-        if (!name) return;
-        let item = itemsHash[name];
-        if (!item) return;
-        this.updateItemWithStrings(name, item, row, locales);
+    try {
+      translation.showAllStrings = true;
+      let itemsHash = <HashTable<TranslationItem>>{};
+      this.fillItemsHash("", translation.root, itemsHash);
+      // The reaction on the own writes is suppressed - the grid is rebuilt by the reset below.
+      this.runWithoutSurveyReaction(() => {
+        rows.forEach((row) => {
+          let name = row.shift().trim();
+          if (!name) return;
+          let item = itemsHash[name];
+          if (!item) return;
+          this.updateItemWithStrings(name, item, row, locales);
+        });
       });
-    });
+    } finally {
+      translation.dispose();
+    }
     this.reset();
     if (this.importFinishedCallback)this.importFinishedCallback();
   }
