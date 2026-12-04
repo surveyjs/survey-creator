@@ -8,6 +8,7 @@ import { setSurveyJSONForPropertyGrid } from "../../property-grid/index";
 import { translationCss } from "./translation-theme";
 import { escapeHtmlMultiline } from "../../utils/html";
 import type { TranslationGroup, TranslationItem } from "./translation-base";
+import { isTranslationElement } from "./translation-tree-walk";
 
 // The strings survey of the translation tab, in both modes, and of its dialogs: a one-row matrix per
 // string, with the locale columns. The table builds it, fills the values, handles the cell editing
@@ -99,10 +100,6 @@ interface ITranslationTableLocaleColumn {
   isSource: boolean;
   // The header title of the design: "Source: English", "Target: Deutsch".
   title: string;
-}
-
-function isElementObj(obj: any): boolean {
-  return !!obj && (obj.isPage || obj.isPanel || obj.isQuestion);
 }
 
 export class TranslationTable {
@@ -301,7 +298,7 @@ export class TranslationTable {
         const obj = child.obj;
         if (!!pageGroups && !!obj && obj.isPage) {
           pageGroups.push(child);
-        } else if (isElementObj(obj) && !isElementLayout) {
+        } else if (isTranslationElement(obj) && !isElementLayout) {
           nested.push(child);
         } else {
           walk(child, (!!path ? path + ": " : "") + child.text);

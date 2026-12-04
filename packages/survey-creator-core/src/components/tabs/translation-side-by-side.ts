@@ -16,6 +16,7 @@ import { StringEditorConnector } from "../string-editor";
 import { showConfirmDialog } from "../../utils/confirm-dialog";
 import { getDefaultLocaleName, isDefaultLocale } from "../../survey-helper";
 import { TranslationCopiesMap } from "./translation-copies-map";
+import { getTranslationElementByKey, getTranslationElementKey, isTranslationElement } from "./translation-tree-walk";
 import { TranslationRowEqualizer, equalizerSourceSide, equalizerTargetSide } from "./translation-row-equalizer";
 import { TranslationTable } from "./translation-table";
 import { TranslationUntranslatedStrings } from "./translation-untranslated-strings";
@@ -592,16 +593,8 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     return !!counts ? counts.total - counts.translated : 0;
   }
   private getElementCounts(element: Base): { translated: number, total: number } {
-    const key = this.getElementStateKey(element);
+    const key = getTranslationElementKey(element);
     return !!key ? this.elementCounts[key] : undefined;
-  }
-  private getElementStateKey(element: any): string {
-    if (!element) return undefined;
-    if (element instanceof SurveyModel) return "survey";
-    if (element.isPage) return "page:" + element.name;
-    if (element.isPanel) return "panel:" + element.name;
-    if (element.isQuestion) return "question:" + element.name;
-    return undefined;
   }
   public updateElementTranslationStates(): void {
     if (this.isDisposed || this.isSideBySideGrid || !this.survey) return;
@@ -637,12 +630,12 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       });
       group.groups.forEach(child => {
         const childCounts = calc(child);
-        if (!this.getElementStateKey(child.obj)) {
+        if (!getTranslationElementKey(child.obj)) {
           counts.translated += childCounts.translated;
           counts.total += childCounts.total;
         }
       });
-      const key = this.getElementStateKey(group.obj);
+      const key = getTranslationElementKey(group.obj);
       if (!!key) {
         states[key] = counts;
       }
@@ -1005,17 +998,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // The real-survey element an element state key stands for. Resolved by name, so the entry
   // survives a change that replaced the object (an undo, a JSON reload).
   private getRealObjByStateKey(key: string): Base {
-    return this.getSurveyObjByStateKey(this.survey, key);
-  }
-  private getSurveyObjByStateKey(survey: SurveyModel, key: string): Base {
-    if (!key || !survey) return undefined;
-    if (key === "survey") return survey;
-    const index = key.indexOf(":");
-    const type = key.substring(0, index);
-    const name = key.substring(index + 1);
-    if (type === "page") return survey.getPageByName(name);
-    if (type === "panel") return survey.getPanelByName(name);
-    return survey.getQuestionByName(name);
+    return getTranslationElementByKey(this.survey, key);
   }
   // Called (through the plugin's onDesignerSurveyPropertyChanged hook) when the real survey changes:
   // the element strings dialog writes to it, and external code can too.
@@ -1061,7 +1044,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   private closeElementStringsDialogIfElementGone(): void {
     const model = this.elementStringsModel;
     if (!model) return;
-    const key = this.getElementStateKey(model.element);
+    const key = getTranslationElementKey(model.element);
     if (!key || this.getRealObjByStateKey(key) !== model.element) {
       this.hideElementStringsDialog();
     }
@@ -1220,16 +1203,16 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const isTarget = side === equalizerTargetSide;
     survey.onAfterRenderQuestion.add((_, options) => {
       if (isContentElement(options.question)) return;
-      this.rowEqualizer.setNode("question:" + options.question.name, side, options.htmlElement);
+      this.rowEqualizer.setNode(getTranslationElementKey(options.question), side, options.htmlElement);
       if (isTarget)this.setTitleActionNodes(options.htmlElement);
     });
     const setSurveyHeaderNodes = (root: HTMLElement): void => {
-      this.setHeaderRowNodes("survey", side, root, ".sd-title", ".sd-description", undefined);
+      this.setHeaderRowNodes(getTranslationElementKey(survey), side, root, ".sd-title", ".sd-description", undefined);
       if (isTarget)this.setTitleActionNodes(root);
     };
     survey.onAfterRenderHeader.add((_, options) => setSurveyHeaderNodes(options.htmlElement));
     survey.onAfterRenderPage.add((_, options) => {
-      this.setHeaderRowNodes("page:" + options.page.name, side, options.htmlElement, ".sd-page__title", ".sd-page__description", ".sd-page");
+      this.setHeaderRowNodes(getTranslationElementKey(options.page), side, options.htmlElement, ".sd-page__title", ".sd-page__description", ".sd-page");
       if (isTarget)this.setTitleActionNodes(options.htmlElement);
       // The survey header shows on the first page only and is rebuilt when that page comes back, but
       // the renderers report it once, when it mounts (React, Vue): its new rows are found from the page.
@@ -1240,7 +1223,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     });
     survey.onAfterRenderPanel.add((_, options) => {
       if (isContentElement(options.panel)) return;
-      this.setHeaderRowNodes("panel:" + options.panel.name, side, options.htmlElement, ".sd-panel__title", ".sd-panel__description", ".sd-panel");
+      this.setHeaderRowNodes(getTranslationElementKey(options.panel), side, options.htmlElement, ".sd-panel__title", ".sd-panel__description", ".sd-panel");
       if (isTarget)this.setTitleActionNodes(options.htmlElement);
     });
   }
@@ -1600,7 +1583,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       appearance: Object.assign({}, translateActionAppearance),
       action: doAction
     });
-    const key = this.getElementStateKey(paneElement);
+    const key = getTranslationElementKey(paneElement);
     if (!!key) {
       this.elementStateActions[key] = action;
       this.applyElementStateToAction(action, key);
@@ -1689,7 +1672,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // focus is (a dialog opened from inside another one gives the focus back to the first opener).
   public showElementStringsDialog(realObj: Base): void {
     if (!realObj || this.isDisposed || this.isSideBySideGrid || !this.targetSurvey) return;
-    if (!this.getElementStateKey(realObj)) return;
+    if (!getTranslationElementKey(realObj)) return;
     const model = this.createElementStringsModel(realObj);
     // The title is the element title, as plain text (see TranslationElementStrings.elementTitleText).
     this.elementStringsDialog.show(model, m => m.buildDialogSurvey(), model.elementTitleText, this.options);
@@ -1994,8 +1977,7 @@ export class TranslationElementStrings extends TranslationBase {
   // subtree (column choices, template elements): those strings cannot be reached elsewhere.
   public canShowElementGroupCore(obj: Base): boolean {
     if ((<any>this.elementValue).isQuestion) return true;
-    const el = <any>obj;
-    return !el.isPage && !el.isPanel && !el.isQuestion;
+    return !isTranslationElement(obj);
   }
   // Cleared when the element has no stored strings and the dialog fell back to the
   // all-strings mode (see createElementStringsModel).

@@ -1,5 +1,6 @@
-import { Base, ILocalizableString, JsonObjectProperty, LocalizableString, Serializer, SurveyModel, settings as surveySettings } from "survey-core";
+import { Base, ILocalizableString, ItemValue, JsonObjectProperty, LocalizableString, MatrixCells, SurveyModel } from "survey-core";
 import { TranslationGroup, TranslationItem } from "./translation-base";
+import { forEachItemValueString, forEachMatrixCell, forEachTranslatableChild, isTranslationElement } from "./translation-tree-walk";
 
 // Pairs the localizable strings of a survey with their counterparts in copies of that survey
 // (the side-by-side panes render two copies built from the survey JSON). A copy carries no link
@@ -19,7 +20,7 @@ export class TranslationCopiesMap {
     if (!realRoot) return;
     const copyStrings = [editableCopy].concat(copies)
       .filter(copy => !!copy)
-      .map(copy => TranslationCopiesMap.pairStrings(realRoot.obj, copy));
+      .map(copy => TranslationCopiesMap.pairRoot(realRoot.obj, copy));
     realRoot.allLocItems.forEach((item: TranslationItem) => {
       const res = new Array<ILocalizableString>();
       copyStrings.forEach((strings: Map<ILocalizableString, ILocalizableString>, index: number) => {
@@ -75,71 +76,72 @@ export class TranslationCopiesMap {
   }
   // The strings of the survey object (the tree root: the survey or a page) paired with those of
   // the copy.
-  private static pairStrings(realRoot: Base, copy: SurveyModel): Map<ILocalizableString, ILocalizableString> {
+  private static pairRoot(realRoot: Base, copy: SurveyModel): Map<ILocalizableString, ILocalizableString> {
     const res = new Map<ILocalizableString, ILocalizableString>();
     const root = <any>realRoot;
     const copyRoot = root instanceof SurveyModel ? copy : (root.isPage ? copy.getPageByName(root.name) : undefined);
     TranslationCopiesMap.pairObjects(root, copyRoot, res);
     return res;
   }
-  // The same objects and properties a translation tree reads (TranslationGroup.fillItems): the
-  // localizable strings of an object, the objects of its array properties and its matrix cells, and
-  // only the strings of a choice - a choice's own arrays (its nested elements) are not read, as their
-  // getters create the objects (a choice panel).
-  private static pairObjects(real: any, copy: any, res: Map<ILocalizableString, ILocalizableString>, isItemValue: boolean = false): void {
-    if (!real || !copy || typeof real.getType !== "function" || typeof copy.getType !== "function") return;
-    if (real.getType() !== copy.getType()) return;
-    Serializer.getPropertiesByObj(real).forEach((prop: JsonObjectProperty) => {
-      if (prop.isSerializable === false) return;
-      if (prop.isLocalizable && !!prop.serializationProperty) {
-        const realLocStr = real[prop.serializationProperty];
-        const copyLocStr = copy[prop.serializationProperty];
-        if (!!realLocStr && !!copyLocStr) res.set(realLocStr, copyLocStr);
-      } else if (isItemValue) {
-        return;
-      } else if (prop.type === "cells") {
-        TranslationCopiesMap.pairCells(real, copy, prop, res);
-      } else if (prop.isArray || prop.isCustom) {
-        TranslationCopiesMap.pairArrays(real[prop.name], copy[prop.name], res);
+  private static isSameType(real: any, copy: any): boolean {
+    return !!real && !!copy && typeof real.getType === "function" && typeof copy.getType === "function" &&
+      real.getType() === copy.getType();
+  }
+  private static pairObjects(real: Base, copy: any, res: Map<ILocalizableString, ILocalizableString>): void {
+    if (!TranslationCopiesMap.isSameType(real, copy)) return;
+    // The array the objects of one property are looked up in, read once per property.
+    let copyArrayProp: JsonObjectProperty;
+    let copyArray: Array<any>;
+    const getCopyArray = (prop: JsonObjectProperty): Array<any> => {
+      if (copyArrayProp !== prop) {
+        copyArrayProp = prop;
+        copyArray = Array.isArray(copy[prop.name]) ? copy[prop.name] : undefined;
+      }
+      return copyArray;
+    };
+    forEachTranslatableChild(real, {
+      onStrings: (props: Array<JsonObjectProperty>): void => TranslationCopiesMap.pairStrings(real, copy, props, res),
+      onItemValues: (prop: JsonObjectProperty, items: Array<ItemValue>): void => {
+        const copyItems = getCopyArray(prop);
+        if (!copyItems) return;
+        forEachItemValueString(items, {
+          onText: (item: ItemValue, index: number): boolean => {
+            const copyItem = copyItems[index];
+            if (!TranslationCopiesMap.isSameType(item, copyItem)) return false;
+            res.set(item.locText, copyItem.locText);
+            return true;
+          },
+          onStrings: (item: ItemValue, props: Array<JsonObjectProperty>, index: number): void =>
+            TranslationCopiesMap.pairStrings(item, copyItems[index], props, res)
+        });
+      },
+      onObject: (prop: JsonObjectProperty, obj: any, index: number): void => {
+        const copyItems = getCopyArray(prop);
+        if (!copyItems) return;
+        let copyItem = copyItems[index];
+        // A named element is looked up by its name if the arrays do not line up.
+        if (isTranslationElement(obj) && !!copyItem && copyItem.name !== obj.name) {
+          copyItem = copyItems.filter((el: any) => !!el && el.name === obj.name)[0];
+        }
+        TranslationCopiesMap.pairObjects(obj, copyItem, res);
+      },
+      onCells: (prop: JsonObjectProperty, cells: MatrixCells): void => {
+        const copyCells = <MatrixCells>copy[prop.name];
+        if (!copyCells || copyCells.isEmpty) return;
+        forEachMatrixCell(real, cells, (rowValue: any, row: ItemValue, column: any, columnIndex: number, locStr: LocalizableString) => {
+          const copyColumn = (<any>copy).columns[columnIndex];
+          const copyLocStr = !!copyColumn ? copyCells.getCellDisplayLocText(rowValue, copyColumn) : undefined;
+          if (!!copyLocStr) res.set(locStr, copyLocStr);
+        });
       }
     });
   }
-  private static pairArrays(real: any, copy: any, res: Map<ILocalizableString, ILocalizableString>): void {
-    if (!Array.isArray(real) || !Array.isArray(copy)) return;
-    if (TranslationCopiesMap.isItemValueArray(real)) {
-      real.forEach((item: any, index: number) => TranslationCopiesMap.pairObjects(item, copy[index], res, true));
-      return;
-    }
-    real.forEach((item: any, index: number) => {
-      let copyItem = copy[index];
-      // A named element is looked up by its name if the arrays do not line up.
-      const isElement = !!item && (item.isQuestion || item.isPanel || item.isPage);
-      if (isElement && !!copyItem && copyItem.name !== item.name) {
-        copyItem = copy.filter((el: any) => !!el && el.name === item.name)[0];
-      }
-      TranslationCopiesMap.pairObjects(item, copyItem, res);
-    });
-  }
-  // The test of TranslationGroup.isItemValueArray.
-  private static isItemValueArray(val: Array<any>): boolean {
-    const item = val[0];
-    return !!item && !!item.getType && !!item.setData && !!item.setLocText;
-  }
-  // The cell texts of a single matrix (the cells property): the default row and every row, by column
-  // (see TranslationGroup.createMatrixCellsGroupCore).
-  private static pairCells(real: any, copy: any, prop: JsonObjectProperty, res: Map<ILocalizableString, ILocalizableString>): void {
-    const realCells = real[prop.name];
-    const copyCells = copy[prop.name];
-    if (!realCells || !copyCells || realCells.isEmpty || !Array.isArray(real.columns) || !Array.isArray(copy.columns)) return;
-    const rows = [surveySettings.matrix.defaultRowName].concat((real.rows || []).map((row: any) => row.value));
-    real.columns.forEach((column: any, index: number) => {
-      const copyColumn = copy.columns[index];
-      if (!copyColumn) return;
-      rows.forEach((row: any) => {
-        const realLocStr = realCells.getCellDisplayLocText(row, column);
-        const copyLocStr = copyCells.getCellDisplayLocText(row, copyColumn);
-        if (!!realLocStr && !!copyLocStr) res.set(realLocStr, copyLocStr);
-      });
+  private static pairStrings(real: any, copy: any, props: Array<JsonObjectProperty>, res: Map<ILocalizableString, ILocalizableString>): void {
+    props.forEach((prop: JsonObjectProperty) => {
+      if (!prop.serializationProperty) return;
+      const realLocStr = real[prop.serializationProperty];
+      const copyLocStr = copy[prop.serializationProperty];
+      if (!!realLocStr && !!copyLocStr) res.set(realLocStr, copyLocStr);
     });
   }
 }

@@ -2,9 +2,9 @@ import {
   property, Base, propertyArray, SurveyModel, HashTable, LocalizableString, JsonObjectProperty,
   Serializer, PageModel, surveyLocalization, ILocalizableString, ItemValue, Action,
   QuestionMatrixDynamicModel,
-  Helpers, settings as surveySettings,
+  Helpers,
   MatrixCells,
-  QuestionMatrixModel, Question, QuestionPanelDynamicModel,
+  Question, QuestionPanelDynamicModel,
   DomDocumentHelper, DomWindowHelper, QuestionHtmlModel, Scope
 } from "survey-core";
 import { SurveyElementActionContainer } from "../action-container-view-model";
@@ -20,6 +20,9 @@ import {
   createTranslationCsvAction, getTranslationPanelButtonAppearance, setupTranslationButtonsPanel,
   translationActionsCaptionName, translationActionsPanelName, translationCsvActions
 } from "./translation-side-panel";
+import {
+  forEachItemValueString, forEachMatrixCell, forEachTranslatableChild, isItemValueArray, isTranslationElement
+} from "./translation-tree-walk";
 
 // The library localizes a few strings outside their localizable string: the property itself stays
 // empty and the text the survey renders comes from the error class that falls back to it (see
@@ -410,7 +413,7 @@ export class TranslationGroup extends TranslationItemBase {
     return this.isFinalNameObj ? this.name : this.fullName;
   }
   protected get isFinalNameObj(): boolean {
-    return this.obj.isQuestion || this.obj.isPage || this.obj.isPanel;
+    return isTranslationElement(this.obj);
   }
   public getItemByName(name: string): TranslationItemBase {
     for (var i = 0; i < this.itemValues.length; i++) {
@@ -485,64 +488,46 @@ export class TranslationGroup extends TranslationItemBase {
     this.items.forEach(item => item.applyEditLocale(locale));
   }
   private fillItems() {
-    if (this.isItemValueArray(this.obj)) {
+    if (isItemValueArray(this.obj)) {
       this.createItemValuesLocale();
       return;
     }
     if (!this.obj || !this.obj.getType) return;
-    var properties = this.getLocalizedProperties(this.obj);
-    for (var i = 0; i < properties.length; i++) {
-      const item = this.createTranslationItem(this.obj, properties[i]);
-      if (!!item) {
-        this.itemValues.push(item);
-      }
-    }
-    properties = this.getArrayProperties(this.obj);
-    for (var i = 0; i < properties.length; i++) {
-      var property = properties[i];
-      var value = this.obj[property.name];
-      //If ItemValue array?
-      if (this.isItemValueArray(value)) {
-        if (this.canShowProperty(property, Array.isArray(value) && value.length > 0)) {
-          this.addNewGroup(new TranslationGroup(
-            property.name,
-            value,
-            this.translation,
-            editorLocalization.getPropertyName(property.name),
-            true
-          ));
+    forEachTranslatableChild(this.obj, {
+      onStrings: (props: Array<JsonObjectProperty>): void => {
+        this.getLocalizedProperties(this.obj, props).forEach(prop => {
+          const item = this.createTranslationItem(this.obj, prop);
+          if (!!item) {
+            this.itemValues.push(item);
+          }
+        });
+      },
+      onItemValues: (prop: JsonObjectProperty, items: Array<ItemValue>): void => {
+        if (this.canShowProperty(prop, true)) {
+          this.addNewGroup(new TranslationGroup(prop.name, items, this.translation, editorLocalization.getPropertyName(prop.name), true));
         }
-      } else {
-        this.createGroups(value, property);
-      }
-    }
-    this.createMatrixCellsGroup();
-    this.sortItems();
-  }
-  private createMatrixCellsGroup(): void {
-    Serializer.getPropertiesByObj(this.obj).forEach(prop => {
-      if (prop.type === "cells" && this.canShowProperty(prop, true)) {
-        this.createMatrixCellsGroupCore(prop);
+      },
+      onObject: (prop: JsonObjectProperty, obj: Base, index: number): void => this.createGroup(obj, prop, index),
+      onCells: (prop: JsonObjectProperty, cells: MatrixCells): void => {
+        if (this.canShowProperty(prop, true)) {
+          this.createMatrixCellsGroup(prop, cells);
+        }
       }
     });
+    this.sortItems();
   }
-  private createMatrixCellsGroupCore(prop: JsonObjectProperty): void {
-    const cells = <MatrixCells>this.obj[prop.name];
+  private createMatrixCellsGroup(prop: JsonObjectProperty, cells: MatrixCells): void {
     if (cells.isEmpty) return;
-    const matrix = <QuestionMatrixModel>this.obj;
     const root = new TranslationGroup(prop.name, cells, this.translation, editorLocalization.getPropertyName(prop.name));
-    const defaultName = surveySettings.matrix.defaultRowName;
-    const rows = [{ value: defaultName, text: editorLocalization.getString("qt.default") }];
-    matrix.rows.forEach(row => rows.push({ value: row.value, text: row.text }));
-    rows.forEach(row => {
-      matrix.columns.forEach(col => {
-        const locStr = cells.getCellDisplayLocText(row.value, col);
-        if (!!locStr) {
-          const name = editorLocalization.getPropertyName(row.text, "") + ", " + editorLocalization.getPropertyName(col.title);
-          const item = new TranslationItem(name, locStr, "", this.translation, locStr);
-          root.items.push(item);
-        }
-      });
+    let rowName: string;
+    let rowNameOf: ItemValue = null;
+    forEachMatrixCell(this.obj, cells, (rowValue: any, row: ItemValue, column: any, columnIndex: number, locStr: LocalizableString) => {
+      if (rowNameOf !== row) {
+        rowNameOf = row;
+        rowName = editorLocalization.getPropertyName(!!row ? row.text : editorLocalization.getString("qt.default"), "");
+      }
+      const name = rowName + ", " + editorLocalization.getPropertyName(column.title);
+      root.items.push(new TranslationItem(name, locStr, "", this.translation, locStr));
     });
     this.addNewGroup(root);
   }
@@ -557,35 +542,17 @@ export class TranslationGroup extends TranslationItemBase {
       return a.name.localeCompare(b.name);
     });
   }
-  private getLocalizedProperties(obj: any): Array<JsonObjectProperty> {
+  // The strings of obj the tree lists, out of its translatable string properties.
+  private getLocalizedProperties(obj: any, properties: Array<JsonObjectProperty>): Array<JsonObjectProperty> {
     const res = [];
-    const properties = Serializer.getPropertiesByObj(obj);
     for (let i = 0; i < properties.length; i++) {
       const property = properties[i];
-      if (property.readOnly || !property.visible || !property.isSerializable || !property.isLocalizable) continue;
       // A string createTranslationItem drops anyway is skipped before its getter is read: the getter
       // of an empty string computes a localized default text (noneText, otherText, ...), and that was
       // most of the time it takes to build a translation tree.
       if (this.isDroppedString(obj, property)) continue;
       const isShowing = ["url", "file"].indexOf(property.type) < 0;
       if (this.canShowProperty(property, !!obj[property.name], isShowing)) {
-        res.push(property);
-      }
-    }
-    return res;
-  }
-  private getArrayProperties(obj: any): Array<JsonObjectProperty> {
-    var res = [];
-    var properties = Serializer.getPropertiesByObj(obj);
-    for (var i = 0; i < properties.length; i++) {
-      var property = properties[i];
-      if (property.isSerializable === false) continue;
-      // Only an array property can hold the elements and items of the tree: reading every other
-      // property runs its getter (and its default value lookup) for nothing. survey-core flags the
-      // arrays ("xxx[]" types, baseClassName); a custom property may be declared without the flag.
-      if (!property.isArray && !property.isCustom) continue;
-      var value = obj[property.name];
-      if (!!value && Array.isArray(value) && value.length > 0) {
         res.push(property);
       }
     }
@@ -631,32 +598,16 @@ export class TranslationGroup extends TranslationItemBase {
     }
     return "";
   }
-  private isItemValueArray(val: any) {
-    return (
-      !!val &&
-      Array.isArray(val) &&
-      val.length > 0 &&
-      !!val[0] &&
-      !!val[0]["getType"] &&
-      !!val[0]["setData"] &&
-      !!val[0]["setLocText"]
-    );
-  }
-  private createGroups(value: any, property: JsonObjectProperty) {
-    for (let i = 0; i < value.length; i++) {
-      const obj = value[i];
-      if (!!obj && obj.getType) {
-        if (!!this.translation && !!this.translation.canShowElementGroup && !this.translation.canShowElementGroup(obj)) continue;
-        let name = obj["name"];
-        let text = name;
-        if (!name) {
-          const index = "[" + i.toString() + "]";
-          name = property.name + index;
-          text = editorLocalization.getPropertyName(property.name) + index;
-        }
-        this.addNewGroup(new TranslationGroup(name, obj, this.translation, text));
-      }
+  private createGroup(obj: any, property: JsonObjectProperty, index: number): void {
+    if (!!this.translation && !!this.translation.canShowElementGroup && !this.translation.canShowElementGroup(obj)) return;
+    let name = obj["name"];
+    let text = name;
+    if (!name) {
+      const indexText = "[" + index.toString() + "]";
+      name = property.name + indexText;
+      text = editorLocalization.getPropertyName(property.name) + indexText;
     }
+    this.addNewGroup(new TranslationGroup(name, obj, this.translation, text));
   }
   private addNewGroup(group: TranslationGroup): void {
     group.setParent(this);
@@ -667,30 +618,34 @@ export class TranslationGroup extends TranslationItemBase {
   private createItemValuesLocale() {
     const inEditMode = !!this.translation?.isEditMode;
     const editLocale = this.translation?.getEditLocale();
-    for (var i = 0; i < this.obj.length; i++) {
-      var val = this.obj[i];
-      var canAdd =
-        this.showAllStrings || !val.locText.isEmpty || isNaN(val.value);
-      if (inEditMode && val.locText.getLocaleText(editLocale)) {
-        canAdd = false;
-      }
-      if (!canAdd) continue;
-      var item = new TranslationItem(
-        val.value,
-        val.locText,
-        val.value,
-        this.translation,
-        val
-      );
-      this.itemValues.push(item);
-      this.addCustomPropertiesForItemValue(this.obj[i], item);
-    }
+    let textItem: TranslationItem;
+    forEachItemValueString(this.obj, {
+      onText: (val: ItemValue): boolean => {
+        var canAdd =
+          this.showAllStrings || !val.locText.isEmpty || isNaN(val.value);
+        if (inEditMode && val.locText.getLocaleText(editLocale)) {
+          canAdd = false;
+        }
+        if (!canAdd) return false;
+        textItem = new TranslationItem(
+          val.value,
+          val.locText,
+          val.value,
+          this.translation,
+          val
+        );
+        this.itemValues.push(textItem);
+        return true;
+      },
+      onStrings: (val: ItemValue, props: Array<JsonObjectProperty>): void => this.addCustomPropertiesForItemValue(val, textItem, props)
+    });
   }
   private addCustomPropertiesForItemValue(
     itemValue: any,
-    textItem: TranslationItem
+    textItem: TranslationItem,
+    properties: Array<JsonObjectProperty>
   ) {
-    var locProperties = this.getLocalizedProperties(itemValue);
+    var locProperties = this.getLocalizedProperties(itemValue, properties);
     for (var i = 0; i < locProperties.length; i++) {
       if (locProperties[i].name == "text") continue;
       var item = this.createTranslationItem(itemValue, locProperties[i]);
