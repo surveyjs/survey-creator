@@ -104,8 +104,7 @@ test.describe("translation a11y", () => {
     await expect(titles.nth(1)).toHaveAttribute("aria-expanded", "true");
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
   });
-  // axe "button-name": the dialog close button (.sv-popup__close-button, showCloseButton) has no accessible name.
-  test.fixme("Check translation side-by-side element strings dialog", async ({ page }) => {
+  test("Check translation side-by-side element strings dialog", async ({ page }) => {
     await openSideBySide(page);
     await page.locator(".st-side-by-side__target [data-name=q2]").getByRole("button", { name: "0/3", exact: true }).click();
     const dialog = page.locator(".sv-popup.st-element-strings-dialog");
@@ -113,8 +112,7 @@ test.describe("translation a11y", () => {
     await expect(dialog.locator(".st-translation-table__cell--target textarea")).toHaveCount(3);
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
   });
-  // axe "button-name": the dialog close button (.sv-popup__close-button, showCloseButton) has no accessible name.
-  test.fixme("Check translation side-by-side Untranslated strings dialog with several pages", async ({ page }) => {
+  test("Check translation side-by-side Untranslated strings dialog with several pages", async ({ page }) => {
     await openSideBySide(page);
     await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
     const dialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
