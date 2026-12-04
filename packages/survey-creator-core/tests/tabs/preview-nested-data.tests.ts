@@ -254,6 +254,19 @@ describe("Preview results, moving elements and the JSON tab (nested data, survey
         expect(rows[2].question).toBe(ca);
       });
     });
+    ["none", "panel", "auto"].forEach(mode => {
+      test("an extra data key gets the question in a choice's panel that stores it under its value name (" + mode + ")", () => {
+        const survey = new SurveyModel({ dataNesting: mode, elements: [
+          { type: "radiogroup", name: "rg", choices: [{ value: "a", elements: [{ type: "text", name: "cb", valueName: "cv" }] }, "b"] }
+        ] });
+        survey.data = { rg: "a", cv: "inner", cb: "extra" };
+        const rows = new SurveyResultsModel(survey).resultData;
+        expect(rows.map(row => [row.name, row.question ? row.question.name : null])).toStrictEqual([
+          ["rg", "rg"], ["cv", "cb"], ["cb", null]
+        ]);
+        expect(rows[1].question).toBe(survey.getQuestionByName("cb"));
+      });
+    });
     test("a paged matrix: a record off its page has no question for its cells", () => {
       const survey = new SurveyModel({ elements: [
         { type: "text", name: "c1" },

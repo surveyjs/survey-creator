@@ -3,7 +3,7 @@ import { editorLocalization } from "../../editorLocalization";
 import { ISurveyCreatorOptions, EmptySurveyCreatorOptions, settings } from "../../creator-settings";
 import { ISurveyLogicItemOwner, SurveyLogicItem, SurveyLogicAction } from "./logic-items";
 import { SurveyLogicTypes, SurveyLogicType, ISurveyLogicType } from "./logic-types";
-import { IVariableRename, isScopedNamesSurvey } from "../../utils/data-path";
+import { IVariableRename } from "../../utils/data-path";
 import "./logic.scss";
 
 export function initLogicOperator(question: QuestionDropdownModel) {
@@ -233,7 +233,7 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
     // Nested data (survey-library #12233): one text reads different questions in different rules, so each rule
     // resolves its own variables. Where nothing nests, master's lookup by name, then by variable ({val1} lists q1),
     // stays: it also lists a question named like a page or like another question's value name.
-    if (isScopedNamesSurvey(this.survey)) {
+    if (this.survey?.hasDataNesting()) {
       const questions: Array<Question> = [];
       this.items.forEach(item => item.getUsedQuestions().forEach(q => {
         if (questions.indexOf(q) < 0) questions.push(q);

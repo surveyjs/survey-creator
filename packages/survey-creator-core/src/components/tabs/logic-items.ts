@@ -18,13 +18,29 @@ import { updateLogicExpression } from "./logic-expression";
 import { SurveyLogicType, getLogicString } from "./logic-types";
 import { wrapTextByCurlyBraces } from "../../utils/creator-utils";
 import { SurveyHelper } from "../../survey-helper";
-import { getConditionQuestionKey, getQuestionByVariableName, isInnerQuestion, isScopedNamesSurvey, IVariableRename } from "../../utils/data-path";
+import { getConditionQuestionKey, getQuestionByVariableName, isInnerQuestion, isPathPrefix, isSameDataPath, IVariableRename } from "../../utils/data-path";
 
 // What can follow a renamed name: the variable's end, a path into it, or "-total." ({matrix-total.column})
 function getRenamePostfixes(): Array<string> {
   const res = [surveyLibSettings.expressionVariableDelimiters.end, ".", "["];
   const totalsSuffix = surveyLibSettings.matrix.totalsSuffix;
   if (!!totalsSuffix) res.push(totalsSuffix + ".");
+  return res;
+}
+// Each {oldName followed by a postfix becomes {newName with that postfix, in any letter case
+function renameInText(expression: string, oldName: string, newName: string, postFixes: Array<string>): string {
+  const ob = surveyLibSettings.expressionVariableDelimiters.start;
+  let res = expression;
+  postFixes.forEach(ch => {
+    const oldSubStr = (ob + oldName + ch).toLocaleLowerCase();
+    let low = res.toLocaleLowerCase();
+    let index = low.lastIndexOf(oldSubStr);
+    while(index > -1) {
+      res = res.substring(0, index) + ob + newName + ch + res.substring(index + oldSubStr.length);
+      low = low.substring(0, index);
+      index = low.lastIndexOf(oldSubStr, index);
+    }
+  });
   return res;
 }
 
@@ -84,11 +100,9 @@ export class SurveyLogicAction {
     this.dataPathNames.forEach(propName => {
       const str: string = this.element[propName];
       if (!str || typeof str !== "string") return;
-      const lowStr = str.toLowerCase();
       for (let i = 0; i < renames.length; i++) {
-        const oldName = renames[i].oldName.toLowerCase();
-        if (lowStr === oldName || lowStr.indexOf(oldName + ".") === 0) {
-          this.element[propName] = renames[i].newName + str.substring(oldName.length);
+        if (isPathPrefix(str, renames[i].oldName, { caseInsensitive: true, isWhole: true })) {
+          this.element[propName] = renames[i].newName + str.substring(renames[i].oldName.length);
           return;
         }
       }
@@ -456,7 +470,7 @@ export class SurveyLogicItem {
       if (question.parentQuestion.isDescendantOf("matrixdropdownbase")) return ["row." + valName];
     }
     const name = getConditionQuestionKey(question);
-    if (!isScopedNamesSurvey(this.survey)) return [name];
+    if (!this.survey?.hasDataNesting()) return [name];
     const names = [name, getConditionQuestionKey(question, this.getExpressionContext())];
     return names.filter((item, index) => names.indexOf(item) === index && this.getQuestionsByVariableName(item).indexOf(question) > -1);
   }
@@ -523,11 +537,11 @@ export class SurveyLogicItem {
   // Compared by path, not by value scope: two containers on one key (an address split across two pages) share a
   // path, not a scope.
   public getExpressionContext(): Base {
-    if (this.actions.length === 0 || !isScopedNamesSurvey(this.survey)) return null;
+    if (this.actions.length === 0 || !this.survey?.hasDataNesting()) return null;
     const owners = this.actions.map(action => action.getOwnerElement());
     const [first, ...rest] = owners.map(owner => this.survey.getExpressionScopePaths(owner)[0]);
     const isAlike = (s: typeof first): boolean => s.record === first.record &&
-      (!!s.record || s.path.length === first.path.length && s.path.every((key, i) => key === first.path[i]));
+      (!!s.record || isSameDataPath(s.path, first.path));
     return rest.every(isAlike) ? owners[0] : null;
   }
   public get editText(): string {
@@ -551,7 +565,7 @@ export class SurveyLogicItem {
   // goes to isSuitableInExpression. Where nothing nests, master's text match stays: it differs from the resolution
   // ({val1} for q1, a setToName "q1.x").
   private isSuitableByQuestionFilter(filteredName: string): boolean {
-    const question = isScopedNamesSurvey(this.survey) ? <Question>this.survey.getQuestionByName(filteredName) : null;
+    const question = this.survey?.hasDataNesting() ? <Question>this.survey.getQuestionByName(filteredName) : null;
     if (!question) return this.isSuitableInExpression(filteredName) || this.isSuitableByNameInActions(filteredName);
     return this.isQuestionReadInExpression(question) || this.actions.some(action => action.isSuitableByQuestion(question));
   }
@@ -608,7 +622,7 @@ export class SurveyLogicItem {
       const renames = getRenames(action.getOwnerElement(), action.element);
       action.renameDataKeyInNames(renames);
       let res = this.expression;
-      renames.forEach(item => res = this.renameVariablePrefix(res, item.oldName, item.newName));
+      renames.forEach(item => res = renameInText(res, item.oldName, item.newName, getRenamePostfixes()));
       return res;
     });
     if (texts.every(text => text === this.expression)) return false;
@@ -631,14 +645,6 @@ export class SurveyLogicItem {
     if (!this.expression || this.actions.length === 0) return false;
     return !key || this.isStrContainsInExpression(key) || this.actions.some(action => action.hasTextInNames(key));
   }
-  private renameVariablePrefix(expression: string, oldName: string, newName: string): string {
-    const ob = surveyLibSettings.expressionVariableDelimiters.start;
-    let res = expression;
-    getRenamePostfixes().forEach(ch => {
-      res = this.renameQuestionInExpressionCore(res, res.toLocaleLowerCase(), (ob + oldName + ch).toLocaleLowerCase(), ob + newName + ch);
-    });
-    return res;
-  }
   private isSuitableByNameInActions(filteredName: string): boolean {
     return this.actions.some(action => action.isSuitableByQuestionName(filteredName));
   }
@@ -647,27 +653,11 @@ export class SurveyLogicItem {
   }
   private renameQuestionInExpression(oldName: string, newName: string, postFixes: Array<string>): void {
     if (!this.expression) return;
-    oldName = oldName.toLowerCase();
     if (!this.isStrContainsInExpression(oldName)) return;
-    const ob = surveyLibSettings.expressionVariableDelimiters.start;
-    oldName = ob + oldName;
-    newName = ob + newName;
-    let newExpression = this.expression;
-    postFixes.forEach(ch => {
-      newExpression = this.renameQuestionInExpressionCore(newExpression, newExpression.toLocaleLowerCase(), oldName + ch.toLocaleLowerCase(), newName + ch);
-    });
+    const newExpression = renameInText(this.expression, oldName, newName, postFixes);
     if (newExpression != this.expression) {
       this.applyExpression(newExpression, true);
     }
-  }
-  private renameQuestionInExpressionCore(expression: string, lowCaseExpression: string, oldSubStr: string, newSubStr: string): string {
-    var index = lowCaseExpression.lastIndexOf(oldSubStr, lowCaseExpression.length);
-    while(index > -1) {
-      expression = expression.substring(0, index) + newSubStr + expression.substring(index + oldSubStr.length);
-      lowCaseExpression = lowCaseExpression.substring(0, index);
-      index = lowCaseExpression.lastIndexOf(oldSubStr, index);
-    }
-    return expression;
   }
   private removeQuestionInExpression(name: string) {
     if (!this.expression) return;

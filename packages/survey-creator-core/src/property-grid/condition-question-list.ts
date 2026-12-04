@@ -1,7 +1,7 @@
 import { Base, Helpers, ItemValue, Question, Serializer, SurveyModel, SurveyVariablePresets } from "survey-core";
 import { ISurveyCreatorOptions, settings } from "../creator-settings";
 import { SurveyHelper } from "../survey-helper";
-import { getConditionQuestionKey, isInnerQuestion, isQuestionHidden } from "../utils/data-path";
+import { getConditionQuestionKey, isInnerQuestion, isPathPrefix, isQuestionHidden } from "../utils/data-path";
 import { isPlainRecord } from "../utils/plain-value";
 import type { ConditionEditor } from "./condition-survey";
 
@@ -142,6 +142,8 @@ export function buildConditionQuestionList(survey: SurveyModel, object: Base, pr
 export function getConditionListScope(object: Base, editor: ConditionEditor): Base {
   return !!editor ? editor.getScopeElement() : getConditionContextObject(object);
 }
+// an entry of a variable: the variable itself or a path into it ("address.m.r1", "pd[0].x")
+const entryOf = { isWhole: true, isIndex: true };
 // Nested data (survey-library #12233): an inner question's value name is no key of the survey data, so {town} is
 // not found at the root. Its entries are the variable that reaches it from the rule's owner instead ({street}
 // inside address, {address.town} elsewhere). The text shows the question's name for its own key, the last segment
@@ -150,7 +152,7 @@ function getInnerEntryNaming(question: Question, scope: Base): { valueName: stri
   const valueName = question.getValueName();
   const key = getConditionQuestionKey(question, scope);
   const ownKeyStart = key.length - valueName.length;
-  const isOwnKeyLast = valueName !== question.name && ownKeyStart >= 0 && key.substring(ownKeyStart) === valueName && (ownKeyStart === 0 || key[ownKeyStart - 1] === ".");
+  const isOwnKeyLast = valueName !== question.name && (key === valueName || key.endsWith("." + valueName));
   return { valueName: valueName, key: key, textKey: isOwnKeyLast ? key.substring(0, ownKeyStart) + question.name : key };
 }
 // survey-core lists the records of a dynamic panel or a matrix inside a nesting container by their variable from the
@@ -160,9 +162,9 @@ function renameInnerQuestionEntries(res: Array<any>, start: number, question: Qu
   const rootKey = isInnerQuestion(question) ? getConditionQuestionKey(question) : "";
   for (let i = start; i < res.length; i++) {
     const name: string = res[i].name;
-    if (!!rootKey && isEntryOf(name, rootKey)) {
+    if (!!rootKey && isPathPrefix(name, rootKey, entryOf)) {
       res[i].name = naming.key + name.substring(rootKey.length);
-    } else if (res[i].question === question && isEntryOf(name, naming.valueName)) {
+    } else if (res[i].question === question && isPathPrefix(name, naming.valueName, entryOf)) {
       res[i].name = naming.key + name.substring(naming.valueName.length);
     }
   }
@@ -170,7 +172,7 @@ function renameInnerQuestionEntries(res: Array<any>, start: number, question: Qu
 // runs after the host's onConditionQuestionsGetList: an entry the host renamed shows its name
 function getInnerEntryText(name: string, question: Question, scope: Base): string {
   const naming = getInnerEntryNaming(question, scope);
-  return isEntryOf(name, naming.key) ? naming.textKey + name.substring(naming.key.length) : name;
+  return isPathPrefix(name, naming.key, entryOf) ? naming.textKey + name.substring(naming.key.length) : name;
 }
 function getTopEntryText(name: string, question: any): string {
   const valueName = question.valueName;
@@ -196,13 +198,7 @@ function getInnerEntryTexts(res: Array<any>, options: ISurveyCreatorOptions, sco
 }
 function getRootEntryName(name: string, question: Question, scope: Base): string {
   const key = getConditionQuestionKey(question, scope);
-  return isEntryOf(name, key) ? getConditionQuestionKey(question) + name.substring(key.length) : name;
-}
-// "name" is the variable "prefix" itself or a path into it ("prefix.r1", "prefix[0].x")
-function isEntryOf(name: string, prefix: string): boolean {
-  if (typeof name !== "string" || !prefix || name.indexOf(prefix) !== 0) return false;
-  const nextCh = name[prefix.length];
-  return nextCh === undefined || nextCh === "." || nextCh === "[";
+  return isPathPrefix(name, key, entryOf) ? getConditionQuestionKey(question) + name.substring(key.length) : name;
 }
 function isItemValue(object: Base): boolean {
   return !!object && object.isDescendantOf("itemvalue");

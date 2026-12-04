@@ -63,11 +63,9 @@ function addCollapsed(survey: Survey.SurveyModel, items: any[] = [], initLvl: nu
 // page). A sub-row is never looked up by name: a matrix row or a cell can share another question's name.
 function getRowQuestion(survey: Survey.SurveyModel, data: any, isTopLevel: boolean): Survey.Question {
   if (typeof data.getQuestion === "function") return data.getQuestion();
-  // A top-level extra data key can be stored by a question getAllQuestions() does not list (one in a choice's panel):
-  // it is that question only if it stores its value under the key.
-  if (!isTopLevel || typeof data.name !== "string") return null;
-  const question = survey.getQuestionByName(data.name);
-  return !!question && question.getValueName() === data.name ? question : null;
+  // a top-level extra data key can be stored by a question getAllQuestions() does not list (one in a choice's panel);
+  // a shared key gets the first, as survey-core reports it
+  return isTopLevel && typeof data.name === "string" ? survey.getQuestionByValueName(data.name) : null;
 }
 
 export class SurveyResultsModel extends Base {

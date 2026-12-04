@@ -108,6 +108,16 @@ describe("RenameUpdater (nested data, survey-library #12233)", () => {
     byName.change(byName.survey.getPanelByName("panel1"), "name", "panelX");
     expect(byName.q("q1").visibleIf, "name in \"panel\" mode").toBe("{panelX.street} = 1 and {street} = 2");
   });
+  test("a dotted key is one key: renaming the panel \"a.b\" rewrites {a.b.x}, which then reads x under a > b", () => {
+    const { q, survey, change } = createUpdater({ dataNesting: "auto", elements: [
+      { type: "panel", name: "a", valueName: "a", elements: [
+        { type: "panel", name: "b", valueName: "b", elements: [{ type: "text", name: "x" }] }] },
+      { type: "panel", name: "p2", valueName: "a.b", elements: [{ type: "text", name: "x2", valueName: "x" }] },
+      { type: "text", name: "q1", visibleIf: "{a.b.x} = 1" }] });
+    expect(survey.getQuestionByVariable("a.b.x").question.name).toBe("x2");
+    change(survey.getAllPanels().filter(p => p.name === "p2")[0], "valueName", "zz");
+    expect(q("q1").visibleIf).toBe("{zz.x} = 1");
+  });
   test("a panel that starts or stops nesting rewrites nothing (no data-key callback)", () => {
     const starts = createUpdater(surveyJson("{street} = 1 and {panel1.street} = 2", {}, { valueName: undefined }));
     starts.change(starts.survey.getPanelByName("panel1"), "valueName", "address");

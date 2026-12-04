@@ -13,7 +13,7 @@ import { assignDefaultClasses } from "../utils/creator-utils";
 import { logicCss } from "../components/tabs/logic-theme";
 import { getLogicString } from "../components/tabs/logic-types";
 import { CreatorBase } from "../creator-base";
-import { findInnerQuestion, findQuestionByNamePath, getConditionQuestionKey, getQuestionByVariableName, isInnerQuestion } from "../utils/data-path";
+import { findInnerQuestion, findQuestionByNamePath, getConditionQuestionKey, getQuestionByVariableName, isInnerQuestion, isPathPrefix } from "../utils/data-path";
 import { ExpressionToDisplayText } from "../expressionToDisplayText";
 import { buildConditionQuestionList, getConditionContextObject } from "./condition-question-list";
 import {
@@ -538,8 +538,8 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   }
   private getQuestionNameFromPanel(name: string): string {
     if (!this.context || !name) return name;
-    const prefix = getConditionQuestionKey(this.context, this.getScopeElement()) + ".";
-    return name.indexOf(prefix) === 0 ? name.substring(prefix.length) : name;
+    const prefix = getConditionQuestionKey(this.context, this.getScopeElement());
+    return isPathPrefix(name, prefix) ? name.substring(prefix.length + 1) : name;
   }
   private getContextIndexInfo(name: string, prefix: string = ""): { index: number, name: string } {
     return SurveyHelper.getQuestionContextIndexInfo(name, prefix);

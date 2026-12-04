@@ -12,7 +12,7 @@ import { settings } from "../creator-settings";
 import { editorLocalization } from "../editorLocalization";
 import { buildConditionQuestionList, getConditionListScope, getConditionVariablePaths, getHostVariables } from "../property-grid/condition-question-list";
 import type { ConditionEditor } from "../property-grid/condition-survey";
-import { getConditionQuestionKey } from "../utils/data-path";
+import { getConditionQuestionKey, isPathPrefix } from "../utils/data-path";
 import { IExpressionSite } from "./expression-check";
 import { LintPathResolver } from "./lint-paths";
 
@@ -77,9 +77,8 @@ function describeMatrixEntry(variable: IExpressionVariable, matrix: any, cellQue
 // the way survey-core builds one for the row (QuestionMatrixModel: isMultiSelect ? "checkbox" : "radiogroup").
 function isMatrixRowEntry(matrix: any, name: string, scope: Base): boolean {
   if (!matrix || matrix.getType() !== "matrix") return false;
-  const prefix = (getConditionQuestionKey(matrix, scope) || "").toLowerCase() + ".";
-  const key = name.toLowerCase();
-  return key.indexOf(prefix) === 0 && key.length > prefix.length;
+  const prefix = getConditionQuestionKey(matrix, scope) || "";
+  return name.length > prefix.length + 1 && isPathPrefix(name, prefix, { caseInsensitive: true });
 }
 
 function describeMatrixRowEntry(variable: IExpressionVariable, matrix: any, scope: Base): void {

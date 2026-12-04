@@ -26,7 +26,7 @@ export function getConditionQuestionKey(question: Question, context?: Base): str
 // panel with valueName "street"). Questions that share a value name read one value and are not hidden.
 export function isQuestionHidden(question: Question, context: Base): boolean {
   const survey = <SurveyModel><any>question?.survey;
-  if (!context || !survey || !survey.hasDataNesting()) return false;
+  if (!context || !survey?.hasDataNesting()) return false;
   const key = getConditionQuestionKey(question, context);
   const info = survey.getQuestionByVariable(key, context);
   // nothing found: hidden only when the root reads the question by that text (not a value name no variable reads)
@@ -34,8 +34,16 @@ export function isQuestionHidden(question: Question, context: Base): boolean {
   return info.question !== question && !isSameDataPath(info.question.getDataPath(), question.getDataPath());
 }
 // key by key: a dotted valueName is one key, so ["a.b", "x"] is not ["a", "b", "x"]
-function isSameDataPath(a: Array<string>, b: Array<string>): boolean {
-  return a.length === b.length && a.every((key, i) => key === b[i]);
+export function isSameDataPath(a: Array<string>, b: Array<string>, caseInsensitive?: boolean): boolean {
+  const low = (key: string): string => caseInsensitive ? key.toLowerCase() : key;
+  return a.length === b.length && a.every((key, i) => low(key) === low(b[i]));
+}
+// name is prefix itself (isWhole) or a path into it: "prefix.x", and "prefix[0].x" with isIndex
+export function isPathPrefix(name: string, prefix: string, options: { caseInsensitive?: boolean, isWhole?: boolean, isIndex?: boolean } = {}): boolean {
+  if (typeof name !== "string" || !prefix) return false;
+  const start = options.caseInsensitive ? name.substring(0, prefix.length).toLowerCase() === prefix.toLowerCase() : name.indexOf(prefix) === 0;
+  const next = name[prefix.length];
+  return start && (next === undefined ? !!options.isWhole : next === "." || next === "[" && !!options.isIndex);
 }
 export interface IInnerQuestionInfo {
   question: Question;
@@ -78,11 +86,6 @@ export function getExpressionRecord(survey: SurveyModel, el: Base): Base {
   const first = survey.getExpressionScopePaths(el)[0];
   return !!first && !!first.record ? first.record : null;
 }
-// In "none", and while no container nests, the survey has one scope: the Creator matches and rewrites texts as on
-// master.
-export function isScopedNamesSurvey(survey: SurveyModel): boolean {
-  return !!survey && survey.hasDataNesting();
-}
 
 export interface IVariableRename {
   oldName: string;
@@ -97,7 +100,7 @@ interface IDataKeyMatch {
   tail: string;
   // the question the text reads (the element, or one inside the container) and its data path before the change
   question: Question;
-  path: string;
+  path: Array<string>;
   // the container itself: the keys of the question inside it that the text was read through
   innerKeys: number;
   // a postfix follows the question's key ({address.street-comment})
@@ -116,29 +119,30 @@ export class DataKeyRename {
   // before the change: a variable (of an expression, or an action's question name) that owner reads
   public addVariable(owner: Base, name: string): void {
     if (name.toLowerCase().indexOf(this.oldKey.toLowerCase()) < 0) return;
-    // a column total ({m-total.c1}) reads the matrix; renameVariablePrefix keeps the suffix
+    // a column total ({m-total.c1}) reads the matrix; the rename keeps the suffix
     let text = name.split(surveyLibSettings.matrix.totalsSuffix + ".").join(".");
     let info = this.survey.getQuestionByVariable(text, owner);
     let innerKeys = 0;
     if (!info && !this.element.isQuestion) {
       // the container's own value ({address}): a question inside it is read by the same text and its keys
-      const inner = (<Array<Question>>(<any>this.element).questions).filter(q => getDataPath(q).length > this.path.length)[0];
+      const inner = (<Array<Question>>(<any>this.element).questions).filter(q => q.getDataPath().length > this.path.length)[0];
       if (!inner) return;
-      const keys = getDataPath(inner).slice(this.path.length);
+      const keys = inner.getDataPath().slice(this.path.length);
       innerKeys = keys.length;
       text += "." + keys.join(".");
       info = this.survey.getQuestionByVariable(text, owner);
     }
     if (!info || info.question !== this.element && (this.element.isQuestion || !(<any>this.element).containsElement(info.question))) return;
     const head = text.substring(0, text.length - info.rest.length).split(".");
-    const keyIndex = this.path.length - 1 - (getDataPath(info.question).length - head.length);
+    const path = info.question.getDataPath();
+    const keyIndex = this.path.length - 1 - (path.length - head.length);
     const isPostfix = !!info.isComment || !!info.isUnwrapped;
     // the text does not name the key (read from inside the container), or a postfix follows it ({street-comment})
     if (keyIndex < 0 || keyIndex === head.length - 1 && isPostfix) return;
     const oldName = head.slice(0, head.length - innerKeys).join(".");
     if (this.matches.some(m => m.owner === owner && m.oldName.toLowerCase() === oldName.toLowerCase())) return;
     this.matches.push({ owner: owner, oldName: oldName, keyIndex: keyIndex, tail: text.substring(oldName.length), question: info.question,
-      path: getDataPath(info.question).join(".").toLowerCase(), innerKeys: innerKeys, isPostfix: isPostfix });
+      path: path, innerKeys: innerKeys, isPostfix: isPostfix });
   }
   // after the change: the texts to rewrite in what owner reads
   public getRenames(owner: Base): Array<IVariableRename> {
@@ -148,7 +152,7 @@ export class DataKeyRename {
       // another question holds the old key at the same place (a shared value name): the text still reads it. One
       // that a scope further out holds does not count: the text read the element before.
       const old = this.getQuestion(m.oldName + m.tail, owner);
-      if (!!old && old !== m.question && getDataPath(old).join(".").toLowerCase() === m.path) return;
+      if (!!old && old !== m.question && isSameDataPath(old.getDataPath(), m.path, true)) return;
       const newName = this.getNewName(m);
       if (newName !== m.oldName) res.push({ oldName: m.oldName, newName: newName });
     });

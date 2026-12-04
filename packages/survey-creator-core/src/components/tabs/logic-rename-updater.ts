@@ -1,7 +1,7 @@
 import { Base, Helpers as SurveyHelpers, ItemValue, MatrixDropdownColumn, PanelModelBase, Question, Serializer, SurveyModel } from "survey-core";
 import { ISurveyCreatorOptions, settings } from "../../creator-settings";
 import { ObjType, SurveyHelper } from "../../survey-helper";
-import { DataKeyRename, findQuestionByNamePath, getExpressionRecord, isScopedNamesSurvey, IVariableRename } from "../../utils/data-path";
+import { DataKeyRename, findQuestionByNamePath, getExpressionRecord, IVariableRename } from "../../utils/data-path";
 import { SurveyLogic } from "./logic";
 
 // What the updater needs from the creator. The creator builds it from closures, so its protected members stay
@@ -25,7 +25,7 @@ export class RenameUpdater {
   public onNameChanged(obj: Base, propertyName: string, oldValue: any): void {
     if (this.owner.isCreatingNewElement()) return;
     const isQuestion = this.isObjQuestion(obj);
-    if (isQuestion && isScopedNamesSurvey(this.owner.survey)) {
+    if (isQuestion && this.owner.survey?.hasDataNesting()) {
       this.updateConditionsOnQuestionKeyChanged(<Question>obj, propertyName, oldValue);
     } else if (isQuestion) {
       if (propertyName === "name" && !obj["valueName"]) {
@@ -135,7 +135,7 @@ export class RenameUpdater {
   private dataKeyRename: DataKeyRename;
   public onDataKeyChanging(el: Base, oldKey: string, newKey: string): void {
     this.dataKeyRename = undefined;
-    if (this.owner.isCreatingNewElement() || !isScopedNamesSurvey(this.owner.survey) || !settings.logic.updateExpressionsOnChanging.questionName) return;
+    if (this.owner.isCreatingNewElement() || !this.owner.survey?.hasDataNesting() || !settings.logic.updateExpressionsOnChanging.questionName) return;
     // a question of a record goes to updateLogicOnRecordKeyChanged; a panel of a template does not nest
     if (el.isQuestion ? !!getExpressionRecord(this.owner.survey, el) : !(<PanelModelBase>el).isDataNesting) return;
     const rename = new DataKeyRename(this.owner.survey, el, oldKey, newKey);
@@ -230,7 +230,7 @@ export class RenameUpdater {
   // today's rewrites above; gotoName has no other rewrite in a nesting mode (a data key change leaves it).
   private updateNamePathsOnElementNameChanged(el: Question | PanelModelBase, oldName: string): void {
     const newName = el.name;
-    if (!oldName || !newName || oldName === newName || !isScopedNamesSurvey(this.owner.survey)) return;
+    if (!oldName || !newName || oldName === newName || !this.owner.survey?.hasDataNesting()) return;
     const newPath = this.owner.survey.getElementNamePath(el);
     const oldPath = newPath.substring(0, newPath.length - newName.length) + oldName;
     const isInElement = (q: Question): boolean => !!q && (q === el || !el.isQuestion && (<PanelModelBase>el).containsElement(q));
