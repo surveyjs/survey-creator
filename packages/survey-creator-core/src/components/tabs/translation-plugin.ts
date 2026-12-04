@@ -104,7 +104,6 @@ export class TabTranslationPlugin implements ICreatorPlugin {
 
     this.filterStringsAction.visible = true;
     this.updateFilterStrigsAction(true);
-    // The CSV import/export are buttons of the side panel in both modes (see TranslationBase.getCsvActions).
 
     this.setFilterPageActionItems();
 
@@ -172,8 +171,6 @@ export class TabTranslationPlugin implements ICreatorPlugin {
       model.rebuildInstances();
       this.updateSideBySidePagesAction();
     }
-    // The CSV import/export and the translate dialog are buttons of the side panel
-    // (see TranslationSideBySide.getSettingsActions); the toolbar keeps the page and strings filters.
 
     model.onPropertyChanged.add((sender, options) => {
       if (options.name === "view") {

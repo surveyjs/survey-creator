@@ -88,6 +88,14 @@ interface ITranslationTableGroup {
   panel?: PanelModel;
 }
 
+// The "translated / total" counts. The design uses two formats on purpose (Figma, Translation page): the
+// language list items read "9 / 23", the page group headers and the form view's translate actions "0/3".
+export function formatTranslationCount(translated: number, total: number): string {
+  return translated + "/" + total;
+}
+export function formatTranslationLocaleProgress(translated: number, total: number): string {
+  return translated + " / " + total;
+}
 // The name of a page group's panel is the prefix and the page name.
 export const translationTableGroupPanelNamePrefix = "svc-translation-group-";
 // The class of the only group of a "pages" table: translation.scss hides its header bar.
@@ -429,7 +437,7 @@ export class TranslationTable {
       return;
     }
     const translated = group.rows.filter(row => !!this.owner.getTargetText(row.item, countLocale)).length;
-    group.panel.description = translated + "/" + group.rows.length;
+    group.panel.description = formatTranslationCount(translated, group.rows.length);
   }
   public updateCounts(): void {
     const countLocale = this.getCountLocale();

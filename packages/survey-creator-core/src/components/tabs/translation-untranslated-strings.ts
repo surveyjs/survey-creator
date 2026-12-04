@@ -20,7 +20,7 @@ export class TranslationUntranslatedStrings extends TranslationBase {
   protected createStringsTable(): TranslationTable {
     return new TranslationTable(this, {
       layout: "pages",
-      filter: (item: TranslationItem): boolean => !item.locString.getLocaleText(this.targetLocale || ""),
+      filter: (item: TranslationItem): boolean => !this.getTargetText(item, this.targetLocale || ""),
       sourceReadOnly: true
     });
   }

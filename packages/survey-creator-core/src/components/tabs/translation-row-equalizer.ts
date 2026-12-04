@@ -34,22 +34,20 @@ interface ITitleAction {
   // The element's wrapper in its row, for a frameless question: its line end is checked.
   lineWrapper?: HTMLElement;
 }
+// One side of a node's bounding box, 0 without a layout (no getBoundingClientRect).
+function measureRect(key: "height" | "width" | "right"): (node: HTMLElement) => number {
+  return (node: HTMLElement): number => typeof node.getBoundingClientRect === "function" ? node.getBoundingClientRect()[key] : 0;
+}
 export class TranslationRowEqualizer {
   private pairs: { [key: string]: Array<HTMLElement> } = {};
   private titleActions: Array<ITitleAction> = [];
   private observer: ResizeObserver;
   private frameHandle: any;
   private isDisposed = false;
-  // The measurement of a node's natural height; replaceable by tests that have no layout.
-  public measureHeight: (node: HTMLElement) => number = (node: HTMLElement): number => {
-    return typeof node.getBoundingClientRect === "function" ? node.getBoundingClientRect().height : 0;
-  };
-  public measureWidth: (node: HTMLElement) => number = (node: HTMLElement): number => {
-    return typeof node.getBoundingClientRect === "function" ? node.getBoundingClientRect().width : 0;
-  };
-  public measureRight: (node: HTMLElement) => number = (node: HTMLElement): number => {
-    return typeof node.getBoundingClientRect === "function" ? node.getBoundingClientRect().right : 0;
-  };
+  // The measurements of a node's natural box; each is replaceable by tests that have no layout.
+  public measureHeight: (node: HTMLElement) => number = measureRect("height");
+  public measureWidth: (node: HTMLElement) => number = measureRect("width");
+  public measureRight: (node: HTMLElement) => number = measureRect("right");
 
   public get isObserving(): boolean {
     return !!this.observer;

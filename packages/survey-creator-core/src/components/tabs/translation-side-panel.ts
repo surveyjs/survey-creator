@@ -61,8 +61,7 @@ export interface ITranslationCsvActionInfo {
   iconName: string;
 }
 // The CSV import and download commands in their two places. Each place keeps its own ids, texts and
-// icons: the ids are public (the side panel ones replace the removed toolbar actions, the dialog ones
-// stay), and a VRT snapshot shows the dialog's (translation-auto-translate-popup*.png).
+// icons: the ids are public, and a VRT snapshot shows the dialog's (translation-auto-translate-popup*.png).
 export const translationCsvActions = {
   // The "Actions" group of the side panel, both modes.
   sidePanel: {

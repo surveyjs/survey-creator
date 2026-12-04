@@ -1,6 +1,6 @@
 import { settings as libSettings, LocalizableString } from "survey-core";
 import { ComponentContainerModel } from "../components/component-container/component-container";
-import type { SurveyCreatorModel } from "../creator-base";
+import type { ISurveyCreatorOptions } from "../creator-settings";
 
 export interface IConfirmDialogOptions {
   title: string;
@@ -13,7 +13,8 @@ export interface IConfirmDialogOptions {
   onApply: () => boolean; onCancel: () => void;
 }
 
-export function showConfirmDialog(creator: SurveyCreatorModel, options: IConfirmDialogOptions) {
+// Only the creator's root element is needed: the creator, or any creator options that carry it.
+export function showConfirmDialog(creator: Pick<ISurveyCreatorOptions, "rootElement">, options: IConfirmDialogOptions) {
   const locStrTitle = new LocalizableString(undefined as any, false);
   locStrTitle.defaultValue = options.title;
   const locStrMessage = new LocalizableString(undefined as any, false);

@@ -7,7 +7,6 @@ import {
 } from "survey-core";
 import { ISurveyCreatorOptions } from "../../creator-settings";
 import { editorLocalization } from "../../editorLocalization";
-import { SurveyCreatorModel } from "../../creator-base";
 import { editableStringRendererName, isContentElement } from "../../utils/creator-utils";
 import { ITranslationDropdownOwner, translationDropdownComponentName } from "./translation-dropdown";
 import { setSurveyJSONForPropertyGrid } from "../../property-grid/index";
@@ -18,9 +17,10 @@ import { getDefaultLocaleName, isDefaultLocale } from "../../survey-helper";
 import { TranslationCopiesMap } from "./translation-copies-map";
 import { getTranslationElementByKey, getTranslationElementKey, isTranslationElement } from "./translation-tree-walk";
 import { TranslationRowEqualizer, equalizerSourceSide, equalizerTargetSide } from "./translation-row-equalizer";
-import { TranslationTable } from "./translation-table";
+import { TranslationTable, formatTranslationCount, formatTranslationLocaleProgress } from "./translation-table";
 import { TranslationUntranslatedStrings } from "./translation-untranslated-strings";
 import { TranslationDialogHost } from "./translation-dialog-host";
+import { getTranslationCreatorOptions } from "./translation-creator-options";
 import { removeTranslationSurface, setTranslationSurface } from "./translation-surface";
 import { TranslationBase, TranslationGroup, TranslationItem, runItemsMachineTranslation } from "./translation";
 import {
@@ -54,6 +54,14 @@ const focusCellMaxAttempts = 20;
 function getHtmlText(html: string, fallbackText: string): string {
   if (typeof DOMParser === "undefined") return fallbackText;
   return new DOMParser().parseFromString(html, "text/html").body.textContent || "";
+}
+// The language lists of the side panel: adds each language once, in order. The default language is never
+// added: the source list puts it first itself, and it is never a target.
+function addTranslationLocales(res: Array<string>, locales: Array<string>): Array<string> {
+  locales.forEach(loc => {
+    if (!isDefaultLocale(loc) && res.indexOf(loc) < 0) res.push(loc);
+  });
+  return res;
 }
 // survey-core workaround: the survey header has no title actions of its own (SurveyModel is not a
 // SurveyElement), but the title components of every framework render the toolbar of any title owner
@@ -289,8 +297,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const actions = this.getSettingsActions();
     return actions.translation.concat(actions.csv).filter(action => action.id === id)[0];
   }
-  // There is something to translate into: a target language that differs from the source one (the
-  // rule of the former "Translate remaining strings" toolbar action).
+  // There is something to translate into: a target language that differs from the source one.
   public get canTranslateManually(): boolean {
     const target = this.targetLocale || "";
     return !this.isEditingReadOnly && !!target && target !== (this.sourceLocale || "");
@@ -303,7 +310,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     // other than the default language falls back to nothing). Not while a request is pending.
     const source = this.sourceLocale || "";
     this.autoTranslateAllAction.enabled = this.canTranslateManually && !this.isAutoTranslating && progress.translated < progress.total &&
-      this.getUsedStringsItems().some(item => !this.isItemTranslated(item, target) && !!item.getTextToTranslateFrom(source));
+      this.getUsedStringsItems().some(item => this.isAutoTranslatable(item, source, target));
     this.translateManuallyAction.enabled = this.canTranslateManually;
     this.clearAllAction.enabled = !this.isEditingReadOnly && progress.translated > 0;
   }
@@ -335,14 +342,10 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // not a translation. The set of languages that can be translated into is wider, see
   // getTargetLocales.
   private getTranslatedLocales(): Array<string> {
-    const res: Array<string> = [];
-    if (!this.survey) return res;
-    this.survey.getUsedLocales().forEach(loc => {
-      if (isDefaultLocale(loc) || res.indexOf(loc) >= 0) return;
-      if (!!this.localeInitialVisibleCallback && !this.localeInitialVisibleCallback(loc)) return;
-      res.push(loc);
-    });
-    return res;
+    if (!this.survey) return [];
+    // The callback (the public onTranslationLocaleInitiallySelected event) is asked about the translations only.
+    const isVisible = this.localeInitialVisibleCallback;
+    return addTranslationLocales([], this.survey.getUsedLocales()).filter(loc => !isVisible || isVisible(loc));
   }
   // The whole-survey used-strings tree: the progress denominator of the language counts and the
   // source of the element indicator states. Never scoped by the grid view's page filter and
@@ -384,8 +387,9 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     }
     return this.usedLocStringsValue.has(locStr);
   }
+  // Public since v3.3.0.
   public isItemTranslated(item: TranslationItem, locale: string): boolean {
-    return !!item.locString.getLocaleText(locale);
+    return !!this.getTargetText(item, locale);
   }
   public getTranslationProgress(locale: string, items?: Array<TranslationItem>): { translated: number, total: number } {
     const usedItems = items || this.getUsedStringsItems();
@@ -426,7 +430,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const locale = this.targetLocale || "";
     if (!locale || this.isDisposed || this.isEditingReadOnly || !surveySettings.showDialog) return;
     // The alert only needs the creator's root element; the options carry it in tests as well.
-    showConfirmDialog(<SurveyCreatorModel><any>(this.creatorModel || this.options), {
+    showConfirmDialog(this.options, {
       category: "danger",
       iconName: "icon-delete-24x24",
       title: editorLocalization.getString("ed.translationClearAllTitle"),
@@ -486,8 +490,11 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const source = this.sourceLocale || "";
     const target = this.targetLocale || "";
     if (!target || source === target || !this.survey) return [];
-    return this.createUsedStringsRoot().allLocItems.filter(item =>
-      !item.getLocText(target) && !!item.getTextToTranslateFrom(source));
+    return this.createUsedStringsRoot().allLocItems.filter(item => this.isAutoTranslatable(item, source, target));
+  }
+  // A string Autotranslate all sends: no text in the target language, a text to translate from in the source one.
+  private isAutoTranslatable(item: TranslationItem, source: string, target: string): boolean {
+    return !this.isItemTranslated(item, target) && !!item.getTextToTranslateFrom(source);
   }
   private applyAutoTranslation(target: string, results: Array<{ item: TranslationItem, text: string }>): void {
     if (this.isDisposed || results.length === 0) return;
@@ -549,9 +556,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const locale = this.targetLocale || "";
     if (!locale || !this.survey) return "";
     const progress = this.getTranslationProgress(locale);
-    return editorLocalization.getString("ed.translationProgress")
-      .replace("{0}", progress.translated.toString())
-      .replace("{1}", progress.total.toString());
+    return editorLocalization.getString("ed.translationProgress")["format"](progress.translated, progress.total);
   }
   public updateTranslationProgress(): void {
     if (this.isDisposed) return;
@@ -632,11 +637,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const states: { [key: string]: { translated: number, total: number } } = {};
     const locale = this.targetLocale || "";
     const calc = (group: TranslationGroup): { translated: number, total: number } => {
-      const counts = { translated: 0, total: 0 };
-      group.locItems.forEach(item => {
-        counts.total++;
-        if (this.isItemTranslated(item, locale)) counts.translated++;
-      });
+      const counts = this.getTranslationProgress(locale, group.locItems);
       group.groups.forEach(child => {
         const childCounts = calc(child);
         if (!getTranslationElementKey(child.obj)) {
@@ -671,12 +672,12 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const state = this.getStateFromCounts(counts);
     const isProgress = state === "untranslated";
     const untranslated = isProgress ? counts.total - counts.translated : 0;
-    action.title = isProgress ? counts.translated + "/" + counts.total : "";
+    action.title = isProgress ? formatTranslationCount(counts.translated, counts.total) : "";
     action.showTitle = isProgress;
     action.iconName = isProgress ? undefined : translateActionIconName;
     action.markerIconName = state === "translated" ? translateActionDoneIconName : undefined;
     action.tooltip = isProgress
-      ? editorLocalization.getString("ed.translationStateUntranslated").replace("{0}", untranslated.toString())
+      ? editorLocalization.getString("ed.translationStateUntranslated")["format"](untranslated)
       : editorLocalization.getString(state === "translated" ? "ed.translationStateAllTranslated" : "ed.translationStateNothingToTranslate");
     action.css = "svc-translation-state svc-translation-state--" + state;
   }
@@ -703,17 +704,14 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     if (!question) return;
     const items = this.getUsedStringsItems();
     const progressTexts: { [key: string]: string } = {};
-    const choices = this.getTargetLocales()
-      // Same rule as createLocaleChoices: the language the source dropdown holds is not pickable
-      // here, unless it is the current selection.
-      .filter(loc => !excluded || loc !== excluded || loc === selected)
+    const choices = this.getPickableLocales(this.getTargetLocales(), selected, excluded)
       .map(loc => {
         const choice = new ItemValue(this.toLocaleSettingValue(loc), this.getLocaleName(loc));
         const progress = this.getTranslationProgress(loc, items);
         // Nothing translated yet - no numbers at all, "0 / 56" is noise on a language the user
         // has not started.
         if (progress.translated > 0) {
-          progressTexts[choice.value] = progress.translated + " / " + progress.total;
+          progressTexts[choice.value] = formatTranslationLocaleProgress(progress.translated, progress.total);
         }
         return choice;
       });
@@ -760,7 +758,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     if (!question || this.isDisposed) return;
     const choice = ItemValue.getItemByValue(question.choices, this.toLocaleSettingValue(locale));
     const progress = this.getTranslationProgress(locale, this.getUsedStringsItems());
-    const text = progress.translated > 0 ? progress.translated + " / " + progress.total : undefined;
+    const text = progress.translated > 0 ? formatTranslationLocaleProgress(progress.translated, progress.total) : undefined;
     // A language that has just got its first translation (or lost its last one) moves between
     // the two groups of the list, so the whole list is rebuilt then.
     if (!choice || !getTranslationLocaleProgress(choice) !== !text) {
@@ -772,8 +770,11 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // Each dropdown's list hides the language selected in the other one, except its own selection.
   // An empty locale excludes nothing: the default language is a source-only entry, and an empty
   // target is not a language at all.
+  private getPickableLocales(locales: Array<string>, selected: string, excluded: string): Array<string> {
+    return locales.filter(loc => !excluded || loc !== excluded || loc === selected);
+  }
   private createLocaleChoices(locales: Array<string>, selected: string, excluded: string): Array<ItemValue> {
-    return locales.filter(loc => !excluded || loc !== excluded || loc === selected)
+    return this.getPickableLocales(locales, selected, excluded)
       .map(loc => new ItemValue(this.toLocaleSettingValue(loc), this.getLocaleName(loc)));
   }
   // The choice list of the source dropdown - the languages that have something to translate from:
@@ -781,28 +782,15 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // selected source is kept even when it loses its last string (an undo, a CSV import), so the
   // dropdown never holds a value without a matching choice.
   private getSourceLocales(): Array<string> {
-    const res: Array<string> = [""];
-    const add = (loc: string): void => {
-      if (!isDefaultLocale(loc) && res.indexOf(loc) < 0) res.push(loc);
-    };
-    this.getTranslatedLocales().forEach(loc => add(loc));
-    add(this.sourceLocale);
-    return res;
+    return addTranslationLocales([""], this.getTranslatedLocales().concat([this.sourceLocale]));
   }
   // The choice list of the target dropdown - every language that can be translated into: the
   // supported locales plus the ones the survey already uses, so a translation can be started for
   // a language with no strings yet (unlike getTranslatedLocales). The default language is never
   // a target: it is the reference the translations are measured against.
   private getTargetLocales(): Array<string> {
-    const res: Array<string> = [];
-    const add = (loc: string): void => {
-      if (!isDefaultLocale(loc) && res.indexOf(loc) < 0) res.push(loc);
-    };
-    this.getSurveyLocales()[0].forEach((item: ItemValue) => add(item.value));
-    if (!!this.survey) {
-      this.survey.getUsedLocales().forEach(loc => add(loc));
-    }
-    return res;
+    const locales = this.getSurveyLocales()[0].map((item: ItemValue) => <string>item.value);
+    return addTranslationLocales([], !!this.survey ? locales.concat(this.survey.getUsedLocales()) : locales);
   }
   // The default locale is stored as "" on the model; the settings survey dropdowns need a
   // non-empty value for it (an empty dropdown value would render as "no selection").
@@ -1334,7 +1322,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     super.dispose();
   }
   public get maxVisibleChoices(): number {
-    const creator = this.creatorModel;
+    const creator = getTranslationCreatorOptions(this.options);
     return !!creator ? creator.maxVisibleChoices : 10;
   }
   public isChoicesCollapsed(questionName: string): boolean {
@@ -1530,7 +1518,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   }
   private setupTargetSurvey(survey: SurveyModel): void {
     this.setupRowEqualization(survey, equalizerTargetSide);
-    const creator = this.creatorModel;
+    const creator = getTranslationCreatorOptions(this.options);
     if (!!creator) {
       survey.getRendererForString = (element: Base, name: string, item?: ItemValue): string => {
         return creator.isStringInplacelyEditable(element, name, item) ? editableStringRendererName : undefined;
@@ -1693,14 +1681,8 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   public hideElementStringsDialog(): void {
     this.elementStringsDialog.hide();
   }
-  // The creator instance when the model is created by the translation plugin. The options object
-  // is checked structurally so the model stays constructible with EmptySurveyCreatorOptions in tests.
-  private get creatorModel(): any {
-    const options = <any>this.options;
-    return !!options && typeof options.isStringInplacelyEditable === "function" ? options : undefined;
-  }
   private disposeInstances(): void {
-    const creator = this.creatorModel;
+    const creator = getTranslationCreatorOptions(this.options);
     if (!!creator)creator.onStringEditorFocusedCallback = undefined;
     // The rendered rows of the disposed copies leave the DOM - no pairs, natural heights.
     this.clearLazyRowPairs();
@@ -1901,14 +1883,8 @@ export class TranslationElementStrings extends TranslationBase {
     const target = this.targetLocale || "";
     if (!target) return undefined;
     const item = this.stringsTable.rowItems.filter(rowItem =>
-      !rowItem.locString.getLocaleText(target) && (!isCounted || isCounted(rowItem.locString)))[0];
+      !this.getTargetText(rowItem, target) && (!isCounted || isCounted(rowItem.locString)))[0];
     return !!item ? item.locString : undefined;
-  }
-  // The dialogs follow one another, each with a model of its own: the id space is numbered across all
-  // of them, so a dialog that is still leaving never shares an input id with the one replacing it.
-  private static dialogSurveyCount = 0;
-  protected makeSurveyIdSpaceUnique(survey: SurveyModel): void {
-    survey.elementIdPrefix = (survey.elementIdPrefix || "") + (++TranslationElementStrings.dialogSurveyCount) + "-";
   }
   // Puts the input focus into the dialog's editor of a string: the target cell of its row.
   public focusItem(locStr: ILocalizableString): void {

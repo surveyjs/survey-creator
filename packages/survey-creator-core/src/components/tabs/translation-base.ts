@@ -16,6 +16,7 @@ import { EmptySurveyCreatorOptions, ISurveyCreatorOptions, settings } from "../.
 import { SurveyHelper, getDefaultLocaleName, isDefaultLocale } from "../../survey-helper";
 import { CreatorDomHelper } from "../../dom-helper";
 import { ITranslationTableLocales, TranslationTable } from "./translation-table";
+import { getTranslationCreatorOptions } from "./translation-creator-options";
 import {
   createTranslationCsvAction, getTranslationPanelButtonAppearance, setupTranslationButtonsPanel,
   translationActionsCaptionName, translationActionsPanelName, translationCsvActions
@@ -873,9 +874,11 @@ export class TranslationBase extends Base implements ITranslationLocales {
     return new TranslationTable(this);
   }
   @property() stringsSurvey: SurveyModel;
-  private stringsSurveyInstanceId = 0;
+  // The surveys of the tab, its dialogs and their models are numbered across all the models: a dialog
+  // that is still leaving never shares an input id with the one replacing it.
+  private static surveyInstanceCount = 0;
   protected makeSurveyIdSpaceUnique(survey: SurveyModel): void {
-    survey.elementIdPrefix = (survey.elementIdPrefix || "") + (++this.stringsSurveyInstanceId) + "-";
+    survey.elementIdPrefix = (survey.elementIdPrefix || "") + (++TranslationBase.surveyInstanceCount) + "-";
   }
   @property({ defaultValue: true }) isEmpty: boolean;
   // The edit mode (a dialog editing a single locale over a working copy of the strings) is a
@@ -963,14 +966,13 @@ export class TranslationBase extends Base implements ITranslationLocales {
     return this.readOnly || (!!this.options && !!this.options.readOnly);
   }
   private readOnlyHandlerKey: string;
-  // Follows the creator's readOnly property while the side panel buttons exist (see getActionsOnce). The
-  // options object is checked structurally: the model stays constructible with EmptySurveyCreatorOptions.
+  // Follows the creator's readOnly property while the side panel buttons exist (see getActionsOnce).
   private subscribeOnCreatorReadOnly(): void {
-    const options = <any>this.options;
-    if (!!this.readOnlyHandlerKey || !options || typeof options.registerFunctionOnPropertyValueChanged !== "function") return;
+    const creator = getTranslationCreatorOptions(this.options);
+    if (!!this.readOnlyHandlerKey || !creator) return;
     // A key per model: the key of the dialog models' handlers must not replace the tab model's one.
     this.readOnlyHandlerKey = "svc-translation-settings-actions-" + (++translationReadOnlyHandlerCounter);
-    options.registerFunctionOnPropertyValueChanged("readOnly", () => this.onEditingReadOnlyChanged(), this.readOnlyHandlerKey);
+    creator.registerFunctionOnPropertyValueChanged("readOnly", () => this.onEditingReadOnlyChanged(), this.readOnlyHandlerKey);
   }
   protected onEditingReadOnlyChanged(): void {
     this.updateCsvActions();
@@ -1134,16 +1136,21 @@ export class TranslationBase extends Base implements ITranslationLocales {
   public getTableLocales(): ITranslationTableLocales {
     const source = this.sourceLocale || "";
     if (this.useSourceTargetColumns) {
-      const target = this.targetLocale || "";
-      if (!target) return { columns: [source], source: source, targets: [] };
+      const target = this.getTargetColumnLocale();
+      if (target === undefined) return { columns: [source], source: source, targets: [] };
       return { columns: source !== target ? [source, target] : [target], source: source, targets: [target] };
     }
     const columns = this.getColumnLocales();
     return { columns: columns, source: source, targets: columns.filter(loc => loc !== source) };
   }
+  // The Target column's locale with the source/target pair; undefined while no target language is selected. The
+  // side-by-side models use "" for "no target", the machine-translation dialog can translate into the default
+  // locale (see Translation).
+  protected getTargetColumnLocale(): string {
+    return this.targetLocale || undefined;
+  }
   // The locale columns of the strings table when the source/target pair is not used. The
-  // multiple-languages mode shows its ordered selected locales (or the source and the edit locale in
-  // the machine-translation dialog).
+  // multiple-languages tab shows its ordered selected locales.
   protected getColumnLocales(): Array<string> {
     return [""];
   }
@@ -1472,7 +1479,7 @@ export class TranslationBase extends Base implements ITranslationLocales {
   }
   public dispose(): void {
     if (!!this.readOnlyHandlerKey) {
-      (<any>this.options).unRegisterFunctionOnPropertyValueChanged("readOnly", this.readOnlyHandlerKey);
+      getTranslationCreatorOptions(this.options).unRegisterFunctionOnPropertyValueChanged("readOnly", this.readOnlyHandlerKey);
       this.readOnlyHandlerKey = undefined;
     }
     this.isEmpty = true;

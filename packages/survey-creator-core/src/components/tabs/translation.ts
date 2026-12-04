@@ -14,7 +14,7 @@ import "./translation.scss";
 import { propertyGridCss } from "../../property-grid-theme/property-grid";
 import { updateMatrixRemoveAction, updateMatixActionsAppearance } from "../../utils/actions";
 import { isDefaultLocale } from "../../survey-helper";
-import { ITranslationTableLocales, TranslationTable } from "./translation-table";
+import { TranslationTable } from "./translation-table";
 import {
   TranslationBase, TranslationItem, createMachineTranslationAction,
   createStringsHeaderNavigationBar, runItemsMachineTranslation
@@ -78,10 +78,13 @@ export class Translation extends TranslationBase {
   private editLocale: string;
   private editModeValue: boolean = false;
   public getEditLocale(): string { return this.editLocale; }
+  // The machine-translation dialog: the "Translate from" locale (sourceLocale, a read-only Source
+  // column) and the edit locale (the Target column, which can be the default locale).
   public setEditMode(locale: string): void {
     this.editModeValue = true;
     this.editLocale = locale;
     this.addLocale(locale);
+    this.useSourceTargetColumns = true;
   }
   public get isEditMode(): boolean { return this.editModeValue; }
   public applyEditLocale(): void {
@@ -258,21 +261,11 @@ export class Translation extends TranslationBase {
     }, this.options as any);
   }
   // The tab: the shown locales in the languages matrix order; the default one is the Source column.
-  // The machine-translation dialog: the "Translate from" locale (the sourceLocale, a read-only
-  // Source column) and the edit locale (the Target column); the default locale has no column of
-  // its own there.
   protected getColumnLocales(): Array<string> {
-    if (this.isEditMode) {
-      const editLocale = this.getEditLocale() || "";
-      const source = this.sourceLocale || "";
-      return source !== editLocale ? [source, editLocale] : [editLocale];
-    }
     return this.getOrderedLocales(true);
   }
-  public getTableLocales(): ITranslationTableLocales {
-    const res = super.getTableLocales();
-    if (this.isEditMode) res.targets = [this.getEditLocale() || ""];
-    return res;
+  protected getTargetColumnLocale(): string {
+    return this.isEditMode ? this.getEditLocale() || "" : super.getTargetColumnLocale();
   }
   // The machine-translation dialog counts its working copy, which the AI results go into.
   public getTargetText(item: TranslationItem, locale: string): string {
@@ -303,10 +296,6 @@ export class Translation extends TranslationBase {
       if (!this.isEditMode) {
         this.updateStringsSurveyData();
       }
-    }
-    // The "Translate from" locale of the machine-translation dialog is its Source column.
-    if (name === "sourceLocale" && this.isEditMode) {
-      this.updateStringsSurveyColumnsAndData();
     }
   }
   private getMergeLocaleWithDefaultText(): string {
@@ -724,7 +713,7 @@ export class TranslationEditor {
 }
 // The CSV items of the machine-translation dialog, exported in v3.3.0 with these signatures. Nothing in
 // the creator calls them: the dialog uses createTranslationCsvAction. isInEditor picks the item's
-// responsive mode ("large" in the dialog, "small" in the former toolbar).
+// responsive mode: "large" in the dialog, "small" otherwise.
 export function createImportCSVAction(action: () => void, needSeparator: boolean, isInEditor: boolean = false): Action {
   return createTranslationCsvAction(translationCsvActions.dialog.import, action, undefined,
     { mode: isInEditor ? "large" : "small", needSeparator: needSeparator });

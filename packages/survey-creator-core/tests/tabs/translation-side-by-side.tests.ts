@@ -393,6 +393,21 @@ test("onTranslationLocaleInitiallySelected filters the source dropdown", () => {
   expect(getChoiceValues(creator, "sourceLocale")).toEqual(["default", "de"]);
 });
 
+test("onTranslationLocaleInitiallySelected is not raised for the default locale", () => {
+  const json = JSON.parse(JSON.stringify(sideBySideJSON));
+  json.pages[1].elements[0].title = { default: "Question 4", en: "Question 4 en", fr: "Question 4 fr" };
+  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
+  const locales: Array<string> = [];
+  creator.onTranslationLocaleInitiallySelected.add((sender, options) => {
+    locales.push(options.locale);
+  });
+  creator.JSON = json;
+  creator.activeTab = "translation";
+  expect(creator.survey.getUsedLocales()).toContain("en");
+  expect(locales).toContain("fr");
+  expect(locales).not.toContain("en");
+});
+
 test("no target language is selected when survey.locale equals the default locale name", () => {
   const json = JSON.parse(JSON.stringify(sideBySideJSON));
   json.locale = "en";
