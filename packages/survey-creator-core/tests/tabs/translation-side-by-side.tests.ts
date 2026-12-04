@@ -2472,6 +2472,39 @@ test("side panel: Clear all is enabled while the target language has a text; the
   expect(downloadCsv.enabled).not.toBe(false);
 });
 
+test("side panel buttons: a model subscribes to the creator's read-only state once, whichever button list it creates first", () => {
+  const creator = createSideBySideCreator(stateJSON);
+  const keys: Array<string> = [];
+  const register = creator.registerFunctionOnPropertyValueChanged;
+  creator.registerFunctionOnPropertyValueChanged = function (name: string, func: any, key: string): void {
+    if (name === "readOnly") keys.push(key);
+    register.call(this, name, func, key);
+  };
+  const settingsFirst = new TranslationSideBySide(creator.survey, creator);
+  expect(keys).toHaveLength(0);
+  settingsFirst.getSettingsActions();
+  settingsFirst.getCsvActions();
+  settingsFirst.getSettingsAction("svc-translation-clear-all");
+  expect(keys).toHaveLength(1);
+  const csvFirst = new TranslationSideBySide(creator.survey, creator);
+  csvFirst.getCsvActions();
+  csvFirst.getSettingsActions();
+  expect(keys).toHaveLength(2);
+  const multipleLanguages = new Translation(creator.survey, creator);
+  multipleLanguages.getCsvActions();
+  multipleLanguages.getCsvActions();
+  expect(keys).toHaveLength(3);
+  // A key per model: one model's subscription does not replace another's.
+  expect(keys.filter((key, index) => keys.indexOf(key) === index)).toHaveLength(3);
+  // A disposed model creates no buttons, so it does not subscribe.
+  const disposed = new TranslationSideBySide(creator.survey, creator);
+  disposed.dispose();
+  expect(disposed.getSettingsActions()).toEqual({ translation: [], csv: [] });
+  expect(disposed.getCsvActions()).toEqual([]);
+  expect(keys).toHaveLength(3);
+  [settingsFirst, csvFirst, multipleLanguages].forEach(model => model.dispose());
+});
+
 test("side panel: the CSV actions export and import every locale, as the toolbar actions did", () => {
   const creator = createSideBySideCreator(stateJSON);
   const model = getModel(creator);

@@ -20,11 +20,10 @@ import { TranslationRowEqualizer, equalizerSourceSide, equalizerTargetSide } fro
 import { TranslationTable } from "./translation-table";
 import { TranslationUntranslatedStrings } from "./translation-untranslated-strings";
 import { TranslationDialogHost } from "./translation-dialog-host";
+import { TranslationBase, TranslationGroup, TranslationItem, runItemsMachineTranslation } from "./translation";
 import {
-  TranslationBase, TranslationGroup, TranslationItem,
-  runItemsMachineTranslation, createTranslationPanelButton,
-  getTranslationActionsPanelJSON, getTranslationPanelButtonAppearance, setupTranslationButtonsPanel
-} from "./translation";
+  createTranslationPanelButton, getTranslationActionsPanelJSON, getTranslationPanelButtonAppearance, setupTranslationButtonsPanel
+} from "./translation-side-panel";
 import { escapeHtml } from "../../utils/html";
 
 // A non-breaking space: rendered instead of an empty header string of the source pane to keep
@@ -259,9 +258,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   private translateManuallyAction: Action;
   private clearAllAction: Action;
   public getSettingsActions(): { translation: Array<Action>, csv: Array<Action> } {
-    // A disposed model creates nothing: its readOnly subscription would outlive it.
-    if (this.isDisposed && !this.settingsActionsValue) return { translation: [], csv: [] };
-    if (!this.settingsActionsValue) {
+    return this.getActionsOnce(() => this.settingsActionsValue, () => {
       const create = createTranslationPanelButton;
       const panelButtonAppearance = getTranslationPanelButtonAppearance;
       this.autoTranslateAllAction = create("svc-translation-auto-translate-all", "ed.translateUsigAI",
@@ -275,11 +272,8 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
         translation: [this.autoTranslateAllAction, this.translateManuallyAction, this.clearAllAction],
         csv: this.getCsvActions()
       };
-      // The read-only state of the creator can change while the tab is open (see onEditingReadOnlyChanged).
-      this.subscribeOnCreatorReadOnly();
       this.updateSettingsActions();
-    }
-    return this.settingsActionsValue;
+    }) || { translation: [], csv: [] };
   }
   public getSettingsAction(id: string): Action {
     const actions = this.getSettingsActions();

@@ -17,8 +17,9 @@ import { isDefaultLocale } from "../../survey-helper";
 import { ITranslationTableLocales, TranslationTable } from "./translation-table";
 import {
   TranslationBase, TranslationItem, createMachineTranslationAction,
-  createStringsHeaderNavigationBar, runItemsMachineTranslation, getTranslationActionsPanelJSON
+  createStringsHeaderNavigationBar, runItemsMachineTranslation
 } from "./translation-base";
+import { createTranslationCsvAction, getTranslationActionsPanelJSON, translationCsvActions } from "./translation-side-panel";
 
 export * from "./translation-base";
 
@@ -627,12 +628,12 @@ export class TranslationEditor {
     if (this.options.getHasMachineTranslation()) {
       survey.addNavigationItem(createMachineTranslationAction(() => { this.doMachineTranslation(); }));
     }
-    const importAction = createImportCSVAction(() => { this.translation.importFromCSVFileDOM(); }, false, true);
-    importAction.css = actionCss;
-    const exportAction = createExportCSVAction(() => { this.translation.exportToCSVFileUI(); }, true);
-    exportAction.css = actionCss;
-    survey.addNavigationItem(importAction);
-    survey.addNavigationItem(exportAction);
+    const importAction = createTranslationCsvAction(translationCsvActions.dialog.import, () => { this.translation.importFromCSVFileDOM(); });
+    const exportAction = createTranslationCsvAction(translationCsvActions.dialog.export, () => { this.translation.exportToCSVFileUI(); });
+    [importAction, exportAction].forEach(action => {
+      action.css = actionCss;
+      survey.addNavigationItem(action);
+    });
   }
   private createStringsToTranslate(): Array<TranslationItem> {
     const res = new Array<TranslationItem>();
@@ -721,28 +722,13 @@ export class TranslationEditor {
     return this.translation.getLocaleName(loc);
   }
 }
+// The CSV items of the machine-translation dialog, exported in v3.3.0 with these signatures. Nothing in
+// the creator calls them: the dialog uses createTranslationCsvAction. isInEditor picks the item's
+// responsive mode ("large" in the dialog, "small" in the former toolbar).
 export function createImportCSVAction(action: () => void, needSeparator: boolean, isInEditor: boolean = false): Action {
-  return new Action({
-    id: "svc-translation-import",
-    iconName: "icon-load",
-    iconSize: "auto",
-    locTitleName: "ed.translationImportFromSCVButton",
-    locTooltipName: "ed.translationImportFromSCVButton",
-    mode: isInEditor ? "large" : "small",
-    component: "sv-action-bar-item",
-    needSeparator: needSeparator,
-    action: action
-  });
+  return createTranslationCsvAction(translationCsvActions.dialog.import, action, undefined,
+    { mode: isInEditor ? "large" : "small", needSeparator: needSeparator });
 }
 export function createExportCSVAction(action: () => void, isInEditor: boolean = false): Action {
-  return new Action({
-    id: "svc-translation-export",
-    iconName: "icon-download",
-    iconSize: "auto",
-    locTitleName: "ed.translationExportToSCVButton",
-    locTooltipName: "ed.translationExportToSCVButton",
-    mode: isInEditor ? "large" : "small",
-    component: "sv-action-bar-item",
-    action: action
-  });
+  return createTranslationCsvAction(translationCsvActions.dialog.export, action, undefined, { mode: isInEditor ? "large" : "small" });
 }

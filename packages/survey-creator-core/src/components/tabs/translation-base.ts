@@ -5,7 +5,7 @@ import {
   Helpers, settings as surveySettings,
   MatrixCells,
   QuestionMatrixModel, Question, QuestionPanelDynamicModel,
-  DomDocumentHelper, DomWindowHelper, IActionAppearance, PanelModel, QuestionHtmlModel, Scope
+  DomDocumentHelper, DomWindowHelper, QuestionHtmlModel, Scope
 } from "survey-core";
 import { SurveyElementActionContainer } from "../action-container-view-model";
 import { getActualLocaleName } from "../../utils/creator-locstrings";
@@ -16,6 +16,10 @@ import { EmptySurveyCreatorOptions, ISurveyCreatorOptions, settings } from "../.
 import { SurveyHelper, getDefaultLocaleName, isDefaultLocale } from "../../survey-helper";
 import { CreatorDomHelper } from "../../dom-helper";
 import { ITranslationTableLocales, TranslationTable } from "./translation-table";
+import {
+  createTranslationCsvAction, getTranslationPanelButtonAppearance, setupTranslationButtonsPanel,
+  translationActionsCaptionName, translationActionsPanelName, translationCsvActions
+} from "./translation-side-panel";
 
 // The library localizes a few strings outside their localizable string: the property itself stays
 // empty and the text the survey renders comes from the error class that falls back to it (see
@@ -978,19 +982,25 @@ export class TranslationBase extends Base implements ITranslationLocales {
   private csvActionsValue: Array<Action>;
   private importCsvAction: Action;
   public getCsvActions(): Array<Action> {
-    // A disposed model creates nothing: its readOnly subscription would outlive it.
-    if (this.isDisposed && !this.csvActionsValue) return [];
-    if (!this.csvActionsValue) {
+    return this.getActionsOnce(() => this.csvActionsValue, () => {
       const appearance = getTranslationPanelButtonAppearance("neutral", "secondary");
-      this.importCsvAction = createTranslationPanelButton("svc-translation-import-csv", "ed.translationImportFromSCVButton",
-        appearance, () => this.importFromCSVFileDOM(), "icon-import-24x24");
-      const downloadCsvAction = createTranslationPanelButton("svc-translation-download-csv", "ed.translationDownloadCSV",
-        appearance, () => this.exportToCSVFileUI(), "icon-download-24x24");
+      this.importCsvAction = createTranslationCsvAction(translationCsvActions.sidePanel.import, () => this.importFromCSVFileDOM(), appearance);
+      const downloadCsvAction = createTranslationCsvAction(translationCsvActions.sidePanel.download, () => this.exportToCSVFileUI(), appearance);
       this.csvActionsValue = [this.importCsvAction, downloadCsvAction];
-      this.subscribeOnCreatorReadOnly();
       this.updateCsvActions();
+    }) || [];
+  }
+  // The side panel buttons are created when a panel first asks for them: the settings survey is built
+  // in the base constructor, before a subclass sets its fields. create() sets the list getValue()
+  // reads. The first list created subscribes the model to the creator's readOnly (see
+  // onEditingReadOnlyChanged). A disposed model creates nothing, since that subscription would outlive
+  // it: getValue() stays undefined.
+  protected getActionsOnce<T>(getValue: () => T, create: () => void): T {
+    if (!getValue() && !this.isDisposed) {
+      create();
+      this.subscribeOnCreatorReadOnly();
     }
-    return this.csvActionsValue;
+    return getValue();
   }
   // The model's own flag is set once, when the tab is activated; the creator's read-only state can
   // change while the tab is open.
@@ -998,9 +1008,9 @@ export class TranslationBase extends Base implements ITranslationLocales {
     return this.readOnly || (!!this.options && !!this.options.readOnly);
   }
   private readOnlyHandlerKey: string;
-  // Follows the creator's readOnly property while the side panel buttons exist. The options object is
-  // checked structurally: the model stays constructible with EmptySurveyCreatorOptions.
-  protected subscribeOnCreatorReadOnly(): void {
+  // Follows the creator's readOnly property while the side panel buttons exist (see getActionsOnce). The
+  // options object is checked structurally: the model stays constructible with EmptySurveyCreatorOptions.
+  private subscribeOnCreatorReadOnly(): void {
     const options = <any>this.options;
     if (!!this.readOnlyHandlerKey || !options || typeof options.registerFunctionOnPropertyValueChanged !== "function") return;
     // A key per model: the key of the dialog models' handlers must not replace the tab model's one.
@@ -1530,56 +1540,6 @@ export class TranslationBase extends Base implements ITranslationLocales {
   }
 }
 
-// The side panel (the settings survey) of the Translation tab renders its buttons as the footer
-// actions of a panel: a panel is the one survey element that renders a row of actions as buttons.
-// It needs a visible element to be shown, which is the html question with the text above its buttons.
-// The "Actions" group with the CSV buttons is the same in both modes (see TranslationBase.setupCsvActionsPanel).
-export const translationActionsPanelName = "translationActions";
-export const translationActionsCaptionName = "translationActionsCaption";
-export function getTranslationActionsPanelJSON(): any {
-  return {
-    type: "panel",
-    name: translationActionsPanelName,
-    // An html question has no title, so the caption is its text.
-    elements: [{ type: "html", name: translationActionsCaptionName }]
-  };
-}
-// The look of the side panel buttons: survey-core's medium actions (48px high), stretched to the
-// panel width by translation.scss.
-export function getTranslationPanelButtonAppearance(style: "brand" | "neutral", mode: "primary" | "secondary"): IActionAppearance {
-  return { style: style, mode: mode, size: "medium" };
-}
-// A side panel button. The title is assigned from editorLocalization, which keeps it in the creator UI locale.
-export function createTranslationPanelButton(id: string, titleName: string, appearance: IActionAppearance,
-  action: () => void, iconName?: string): Action {
-  return new Action({
-    id: id,
-    title: editorLocalization.getString(titleName),
-    iconName: iconName,
-    iconSize: "auto",
-    appearance: appearance,
-    action: action
-  });
-}
-// Turns a settings survey panel into a group of stacked buttons. The texts of its html questions
-// are creator strings, shown as they are (the settings survey does not process them).
-export function setupTranslationButtonsPanel(survey: SurveyModel, panelName: string, getActions: () => Array<Action>): void {
-  const panel = <PanelModel>survey.getPanelByName(panelName);
-  if (!panel) return;
-  panel.questions.forEach((question: Question) => {
-    if (question instanceof QuestionHtmlModel) question.ignoreHtmlProgressing = true;
-  });
-  // The buttons are stacked by translation.scss: an adaptive container would measure them as a
-  // row and move the ones that do not fit into its "more" menu.
-  panel.allowAdaptiveActions = false;
-  panel.onGetFooterActionsCallback = getActions;
-  panel.onGetFooterToolbarCssCallback = (): string => "st-language-settings__buttons";
-  survey.onUpdatePanelCssClasses.add((_, options) => {
-    if (options.panel.name === panelName) {
-      options.cssClasses.panel.container += " st-language-settings__group";
-    }
-  });
-}
 let translationReadOnlyHandlerCounter = 0;
 
 // The top navigation bar of a strings survey: hosts the toolbar of the machine-translation dialog

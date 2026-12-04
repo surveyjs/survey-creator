@@ -1,5 +1,7 @@
-import { QuestionMatrixDropdownModel, SurveyModel } from "survey-core";
-import { Translation, TranslationEditor, TranslationItem } from "../../src/components/tabs/translation";
+import { Action, QuestionMatrixDropdownModel, SurveyModel } from "survey-core";
+import {
+  Translation, TranslationEditor, TranslationItem, createExportCSVAction, createImportCSVAction
+} from "../../src/components/tabs/translation";
 import "survey-core/survey.i18n";
 import { EmptySurveyCreatorOptions } from "../../src/creator-settings";
 import { CreatorTester } from "../creator-tester";
@@ -438,6 +440,45 @@ test("Implement machine translation for Creator", () => {
   const q1 = creator.survey.getQuestionByName("q1");
   expect(q1.locTitle.getLocaleText("fr")).toBe("Title fr");
   expect(q1.locDescription.getLocaleText("fr")).toBe("Desc fr");
+});
+test("Machine-translation dialog: the CSV items keep their ids, texts and icons; the v3.3.0 factories still build them", () => {
+  const creator = new CreatorTester();
+  creator.JSON = { pages: [{ name: "page1", elements: [{ type: "text", name: "q1", description: "desc" }] }] };
+  const tabTranslation = new TabTranslationPlugin(creator);
+  tabTranslation.activate();
+  const editor = tabTranslation.model.createTranslationEditor("fr");
+  const describe = (action: Action): any => ({
+    id: action.id, iconName: action.iconName, iconSize: action.iconSize, title: action.title, tooltip: action.tooltip,
+    mode: action.mode, component: action.component, needSeparator: !!action.needSeparator, appearance: action.appearance
+  });
+  const importItem = {
+    id: "svc-translation-import", iconName: "icon-load", iconSize: "auto", title: "Import from CSV", tooltip: "Import from CSV",
+    mode: "large", component: "sv-action-bar-item", needSeparator: false, appearance: {}
+  };
+  const exportItem = {
+    id: "svc-translation-export", iconName: "icon-download", iconSize: "auto", title: "Export to CSV", tooltip: "Export to CSV",
+    mode: "large", component: "sv-action-bar-item", needSeparator: false, appearance: {}
+  };
+  const bar = editor.translation.stringsSurvey.navigationBar;
+  expect(describe(bar.getActionById("svc-translation-import"))).toEqual(importItem);
+  expect(describe(bar.getActionById("svc-translation-export"))).toEqual(exportItem);
+  expect(bar.getActionById("svc-translation-import").css).toBe("svc-action-bar-item--right");
+  expect(bar.getActionById("svc-translation-export").css).toBe("svc-action-bar-item--right");
+
+  let calls = 0;
+  const callback = (): void => { calls++; };
+  expect(describe(createImportCSVAction(callback, false, true))).toEqual(importItem);
+  expect(describe(createExportCSVAction(callback, true))).toEqual(exportItem);
+  // isInEditor defaults to false: the "small" mode of the former toolbar.
+  expect(describe(createImportCSVAction(callback, true))).toEqual({ ...importItem, mode: "small", needSeparator: true });
+  expect(describe(createExportCSVAction(callback))).toEqual({ ...exportItem, mode: "small" });
+  // The constructor data keeps them too: an adaptive bar shows a copy built from it (Action.innerItem)
+  // in its "more" menu.
+  expect(describe(new Action(createImportCSVAction(callback, true)))).toEqual({ ...importItem, mode: "small", needSeparator: true });
+  expect(describe(new Action(createExportCSVAction(callback)))).toEqual({ ...exportItem, mode: "small" });
+  createImportCSVAction(callback, false).action();
+  createExportCSVAction(callback).action();
+  expect(calls).toBe(2);
 });
 test("Modify machine translation before apply, Bug#7340", () => {
   const creator = new CreatorTester();
