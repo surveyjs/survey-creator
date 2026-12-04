@@ -251,8 +251,7 @@ export class VariablePresetsEditor {
   // "panel", but "none" for a definition in "none": it has no object variable, and a panel in a
   // dynamic panel's template nests under its valueName in every other mode.
   private getDataNesting(model: SurveyVariablePresets): string {
-    const question: any = model.getVariableQuestion(model.getVariablePaths()[0]);
-    return question?.survey?.dataNesting === "none" ? "none" : "panel";
+    return model.dataNesting === "none" ? "none" : "panel";
   }
   private setupEvents(): void {
     const survey = this.editSurvey;

@@ -962,6 +962,12 @@ describe("Variable presets editor: nested values (nested data, survey-library #1
     expect(editor.presets[0].variables).toStrictEqual(variables);
     editor.dispose();
   });
+  test.each([["none", "none"], ["auto", "panel"]])("%s mode: a definition with no variable builds the form in %s mode", (mode, expected) => {
+    const definition = { dataNesting: mode, elements: [{ type: "panel", name: "empty" }] };
+    const editor = createEditor(new CreatorTester({ variablePresets: { definition: definition, presets: [] } }));
+    expect(editor.editSurvey.dataNesting).toBe(expected);
+    editor.dispose();
+  });
   test("An object variable is a panel named by its key, with its container's title; a layout panel is not on the form", () => {
     const definition = { dataNesting: "auto", elements: [
       { type: "panel", name: "layout", title: "Layout", elements: [nestedElements[0]] },
