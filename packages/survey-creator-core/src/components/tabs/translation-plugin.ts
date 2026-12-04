@@ -212,6 +212,11 @@ export class TabTranslationPlugin implements ICreatorPlugin {
     this.creator.sidebar.useMinWidth = true;
     this.updateTabControl();
   }
+  public onReadOnlyChanged(): void {
+    if (!!this.model) {
+      this.model.readOnly = this.creator.readOnly;
+    }
+  }
   public update(): void {
     if (!this.model) return;
     if (this.isSideBySide && !this.isSideBySideGrid) {

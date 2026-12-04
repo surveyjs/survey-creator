@@ -214,6 +214,8 @@ export interface ICreatorPlugin {
   dispose?: () => void;
   onDesignerSurveyPropertyChanged?: (obj: Base, propName: string) => void;
   onLocaleChanged?: () => void;
+  // Called on every registered plugin, active or not, after creator.readOnly changes.
+  onReadOnlyChanged?: () => void;
   getLicenseText?: (hasCreatorLicense: boolean, creatorKeyDateString: string) => string;
   addFooterActions?: () => void;
   model: Base;
