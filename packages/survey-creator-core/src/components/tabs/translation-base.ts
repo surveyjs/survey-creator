@@ -5,7 +5,7 @@ import {
   Helpers, settings as surveySettings,
   MatrixCells,
   QuestionMatrixModel, Question, QuestionPanelDynamicModel,
-  DomDocumentHelper, DomWindowHelper, IActionAppearance, PanelModel, QuestionHtmlModel
+  DomDocumentHelper, DomWindowHelper, IActionAppearance, PanelModel, QuestionHtmlModel, Scope
 } from "survey-core";
 import { SurveyElementActionContainer } from "../action-container-view-model";
 import { getActualLocaleName } from "../../utils/creator-locstrings";
@@ -760,7 +760,7 @@ export class TranslationBase extends Base implements ITranslationLocales {
   public setMachineTranslationFromLocale?: (locale: string) => void;
   // Suppresses the reaction on the real survey's property-change notifications while the model
   // itself is writing into it (the grid edit's own echo must not refresh/rebuild the grid).
-  protected _syncing: boolean = false;
+  protected readonly syncing = new Scope();
   private surveyValue: SurveyModel;
   private settingsSurveyValue: SurveyModel;
   private onBaseObjCreatingCallback: (obj: Base) => void;
@@ -820,10 +820,10 @@ export class TranslationBase extends Base implements ITranslationLocales {
   @property({
     onSet: (val: PageModel, target: TranslationBase) => {
       if (!!val) target.lastFilteredPageName = val.name;
-      if (!target.isPageFilterResetSuspended) target.reset();
+      if (!target.pageFilterResetSuspended.isActive) target.reset();
     }
   }) filteredPage: PageModel;
-  private isPageFilterResetSuspended = false;
+  private readonly pageFilterResetSuspended = new Scope();
   // The name of the last page the grid was scoped to: a grid that must stay scoped (see
   // canShowAllPages) goes back to it after the survey is replaced or the filter is cleared.
   private lastFilteredPageName: string = "";
@@ -850,24 +850,18 @@ export class TranslationBase extends Base implements ITranslationLocales {
     if (!!this.filteredPage && pages.indexOf(this.filteredPage) > -1) return;
     const lastPage = !!this.lastFilteredPageName ? this.survey.getPageByName(this.lastFilteredPageName) : null;
     // The caller builds the tree right after, so the filter's own rebuild is suspended.
-    this.isPageFilterResetSuspended = true;
-    try {
+    this.pageFilterResetSuspended.run(() => {
       this.filteredPage = lastPage || pages[0];
-    } finally {
-      this.isPageFilterResetSuspended = false;
-    }
+    });
   }
-  private isPageScopeIgnored = false;
+  private readonly pageScopeIgnored = new Scope();
   // A tree over the whole survey with the model's own filters, whatever page the grid is scoped to.
   protected createWholeSurveyRoot(): TranslationGroup {
-    this.isPageScopeIgnored = true;
-    try {
+    return this.pageScopeIgnored.run(() => {
       const root = new TranslationGroup("survey", this.survey, this);
       root.setAsRoot();
       return root;
-    } finally {
-      this.isPageScopeIgnored = false;
-    }
+    });
   }
   // The tree the bulk operations work on (see isPageScopeForced).
   protected getBulkOperationsRoot(): TranslationGroup {
@@ -886,12 +880,9 @@ export class TranslationBase extends Base implements ITranslationLocales {
   // onSet would rebuild the tree over the old survey (or the old filter) just before the survey
   // setter rebuilds it again.
   public setSurveyAndClearPageFilter(survey: SurveyModel): void {
-    this.isPageFilterResetSuspended = true;
-    try {
+    this.pageFilterResetSuspended.run(() => {
       this.filteredPage = null;
-    } finally {
-      this.isPageFilterResetSuspended = false;
-    }
+    });
     this.survey = survey;
   }
   // The strings survey's builder (see TranslationTable): it outlives the strings survey, which is
@@ -920,13 +911,7 @@ export class TranslationBase extends Base implements ITranslationLocales {
   // Suppresses the model's reaction on the real survey's property-change notifications
   // while fn runs bulk writes; callers rebuild/refresh the grid themselves afterwards.
   public runWithoutSurveyReaction(fn: () => void): void {
-    const wasSyncing = this._syncing;
-    this._syncing = true;
-    try {
-      fn();
-    } finally {
-      this._syncing = wasSyncing;
-    }
+    this.syncing.run(fn);
   }
 
   public makeObservable(onBaseObjCreating: (obj: Base) => void) {
@@ -1112,17 +1097,12 @@ export class TranslationBase extends Base implements ITranslationLocales {
     item.setLocText(locale, newText);
   }
   public setItemLocText(item: TranslationItem, locale: string, text: string): void {
-    this._syncing = true;
-    try {
-      this.performItemLocTextAction(item, locale, text);
-    } finally {
-      this._syncing = false;
-    }
+    this.syncing.run(() => this.performItemLocTextAction(item, locale, text));
   }
   // Called (through the plugin's onDesignerSurveyPropertyChanged hook) when the real survey changes
   // while the tab is active: the element strings dialogs write to it, and external code can too.
   public onCreatorSurveyPropertyChanged(obj: Base, propName: string): void {
-    if (this._syncing || this.isDisposed) return;
+    if (this.syncing.isActive || this.isDisposed) return;
     const locStr = this.getLocStrByName(obj, propName);
     if (!locStr) {
       // Not a localizable string - a structural change (element added/removed, etc.).
@@ -1249,7 +1229,7 @@ export class TranslationBase extends Base implements ITranslationLocales {
   }
   public canShowElementGroup(obj: Base): boolean {
     if (!this.canShowElementGroupCore(obj)) return false;
-    if (!this.isFirstPageFiltered || this.isPageScopeIgnored) return true;
+    if (!this.isFirstPageFiltered || this.pageScopeIgnored.isActive) return true;
     // The tree is rooted on the survey while the grid is scoped to the first page - every other
     // page is left out of it.
     const el = <any>obj;

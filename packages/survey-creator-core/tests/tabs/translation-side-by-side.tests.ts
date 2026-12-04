@@ -1861,6 +1861,22 @@ test("element strings dialog: a matrix edit updates the button count and mirrors
   expect(action.showTitle).toBeFalsy();
 });
 
+test("a nested string write does not end the outer runWithoutSurveyReaction early", () => {
+  const creator = createSideBySideCreator(inlineBlockJSON);
+  const model = getModel(creator);
+  const targetSurvey = model.targetSurvey;
+  const item = model.root.allLocItems
+    .filter(locItem => locItem.locString === creator.survey.getQuestionByName("q1").locTitle)[0];
+  expect(item).toBeTruthy();
+  model.runWithoutSurveyReaction(() => {
+    model.setItemLocText(item, "de", "Frage 1");
+    // Still inside the outer run: the structural change must not rebuild the panes.
+    creator.survey.pages[0].addNewQuestion("text", "q5");
+  });
+  expect(creator.survey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBe("Frage 1");
+  expect(model.targetSurvey).toBe(targetSurvey);
+});
+
 test("element strings dialog: survives a pane rebuild, closes with the target language and with its element", () => {
   const creator = createSideBySideCreator(inlineBlockJSON);
   const model = getModel(creator);

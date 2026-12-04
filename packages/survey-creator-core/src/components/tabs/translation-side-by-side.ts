@@ -3,7 +3,7 @@ import {
   ILocalizableOwner, ItemValue, LocalizableString, PageModel, PanelModel, PanelModelBase, Question,
   QuestionButtonGroupModel, QuestionDropdownModel, QuestionHtmlModel, QuestionRowModel,
   Serializer, SurveyElement, SurveyModel, property,
-  settings as surveySettings, surveyLocalization
+  Scope, settings as surveySettings, surveyLocalization
 } from "survey-core";
 import { ISurveyCreatorOptions } from "../../creator-settings";
 import { editorLocalization } from "../../editorLocalization";
@@ -107,7 +107,8 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // The bridge between the real survey strings and their copies in the two panes; the target
   // copy is the editable one.
   private copiesMap = new TranslationCopiesMap();
-  private _updatingSettingsSurvey: boolean = false;
+  // Keeps the settings survey's onValueChanged from writing back the values the model pushes into it.
+  private readonly updatingSettingsSurvey = new Scope();
   // The real survey's localizable string behind the editable string the user focused last -
   // a cell of the strings grid or an inline string editor of the form view's target pane. Used to
   // restore the selection (or at least the page) when the view changes.
@@ -186,7 +187,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       this.setupSettingsPanels(survey);
     });
     res.onValueChanged.add((sender, options) => {
-      if (this._updatingSettingsSurvey || this.isDisposed) return;
+      if (this.updatingSettingsSurvey.isActive || this.isDisposed) return;
       if (options.name === "viewMode") {
         this.view = options.value === "grid" ? "grid" : "form";
       }
@@ -311,8 +312,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   public updateSettingsSurveyValues(): void {
     const survey = this.settingsSurvey;
     if (!survey || this.isDisposed) return;
-    this._updatingSettingsSurvey = true;
-    try {
+    this.updatingSettingsSurvey.run(() => {
       const source = this.sourceLocale || "";
       const target = this.targetLocale || "";
       this.updateSourceLocaleQuestion(<QuestionDropdownModel>survey.getQuestionByName("sourceLocale"), source, target);
@@ -320,9 +320,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       const viewQuestion = survey.getQuestionByName("viewMode");
       if (!!viewQuestion) viewQuestion.value = this.view;
       this.updateTranslationProgress();
-    } finally {
-      this._updatingSettingsSurvey = false;
-    }
+    });
   }
   // The languages the survey has translations for: every locale with at least one stored string.
   // The default language is not one of them - it is what the translations are measured against,
@@ -502,13 +500,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     if (this.isSideBySideGrid) {
       this.updateStringsSurveyData();
     } else if (!!this.sourceSurvey) {
-      const wasSyncing = this._syncing;
-      this._syncing = true;
-      try {
-        results.forEach(res => this.copiesMap.mirrorIntoCopies(res.item.locString));
-      } finally {
-        this._syncing = wasSyncing;
-      }
+      this.syncing.run(() => results.forEach(res => this.copiesMap.mirrorIntoCopies(res.item.locString)));
       this.onPaneTextChanged();
     }
     // An open dialog shows the written texts too: the writes above bypass the change notifications
@@ -521,19 +513,13 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // Bulk write operations (CSV import, apply-translations, locale deletion) run through
   // runWithoutSurveyReaction and refresh the counters once via the reset that follows;
   // a single string edit refreshes them immediately.
-  private _bulkTextAction: boolean = false;
+  private readonly bulkTextAction = new Scope();
   public runWithoutSurveyReaction(fn: () => void): void {
-    const wasBulk = this._bulkTextAction;
-    this._bulkTextAction = true;
-    try {
-      super.runWithoutSurveyReaction(fn);
-    } finally {
-      this._bulkTextAction = wasBulk;
-    }
+    this.bulkTextAction.run(() => super.runWithoutSurveyReaction(fn));
   }
   public performItemLocTextAction(item: TranslationItem, locale: string, newText: string): void {
     super.performItemLocTextAction(item, locale, newText);
-    if (!this._bulkTextAction) {
+    if (!this.bulkTextAction.isActive) {
       // A default-language edit moves the denominator of every count (it can add a used string),
       // so the tree is rebuilt then. Any other edit moves the counters of the edited language
       // alone, over the tree that is already there.
@@ -760,12 +746,9 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   public refreshTargetLocaleChoices(): void {
     const question = this.targetLocaleQuestion;
     if (!question || this.isDisposed) return;
-    this._updatingSettingsSurvey = true;
-    try {
+    this.updatingSettingsSurvey.run(() => {
       this.updateTargetLocaleChoices(question, this.targetLocale || "", this.sourceLocale || "");
-    } finally {
-      this._updatingSettingsSurvey = false;
-    }
+    });
   }
   private get targetLocaleQuestion(): QuestionDropdownModel {
     const survey = this.settingsSurvey;
@@ -999,9 +982,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       this.reset();
       return;
     }
-    const wasSyncing = this._syncing;
-    this._syncing = true;
-    try {
+    this.syncing.run(() => {
       this.disposeInstances();
       if (!this.root) {
         this.reset();
@@ -1022,9 +1003,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       this.updateInstanceLocales();
       this.updateInstancePages();
       this.setupLazyRowPairs();
-    } finally {
-      this._syncing = wasSyncing;
-    }
+    });
   }
   // The real-survey element an element state key stands for. Resolved by name, so the entry
   // survives a change that replaced the object (an undo, a JSON reload).
@@ -1044,7 +1023,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // Called (through the plugin's onDesignerSurveyPropertyChanged hook) when the real survey changes:
   // the element strings dialog writes to it, and external code can too.
   public onCreatorSurveyPropertyChanged(obj: Base, propName: string): void {
-    if (this._syncing || this.isDisposed) return;
+    if (this.syncing.isActive || this.isDisposed) return;
     // The survey locale is read once, on activation, to preselect the target language - the tab
     // does not follow it afterwards, and the locale itself changes no string and no counter.
     if (obj === this.survey && propName === "locale") return;
@@ -1069,7 +1048,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       this.elementStringsModel.updateMatrixData();
     }
     // The "Untranslated strings" dialog follows a text change made elsewhere (an undo) in its cells;
-    // its own edits are filtered out by its syncing flag. A structural change closes it: its rows
+    // its own edits are filtered out by its syncing scope. A structural change closes it: its rows
     // are the strings of the survey as it was, and a rebuild would give it a survey the shown
     // dialog does not render (the element dialog closes when its element goes, for the same reason).
     if (!!this.untranslatedStringsModel) {
@@ -1109,12 +1088,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       this.rebuildInstances();
       return;
     }
-    this._syncing = true;
-    try {
-      this.copiesMap.mirrorIntoCopies(realLocStr);
-    } finally {
-      this._syncing = false;
-    }
+    this.syncing.run(() => this.copiesMap.mirrorIntoCopies(realLocStr));
     this.onPaneTextChanged();
   }
   // A text of a pane changed its length. The equalizer's observer sees a row that grows, but
@@ -1125,7 +1099,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   }
   // The target copy's onPropertyValueChangedCallback: forwards inline edits to the real survey.
   public forwardTargetChange(name: string, sender: Base): void {
-    if (this._syncing || this.isDisposed) return;
+    if (this.syncing.isActive || this.isDisposed) return;
     // The title actions of the pane elements (the translation state indicators, the block's
     // caption buttons) report through the pane survey as well, and their own texts are never
     // mapped copies - forwarding them would read as a drifted mapping below and rebuild the
@@ -1145,23 +1119,20 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const processed = this.getProcessedTranslationItemText(locale, item.locString, stored, item.context) || "";
     const current = item.locString.getLocaleText(locale) || "";
     if (processed === current) return;
-    this._syncing = true;
-    try {
+    this.syncing.run(() => {
       this.performItemLocTextAction(item, locale, processed);
       if (processed !== stored) {
         // The options hook rewrote the text - reflect the processed value back into the copies.
         this.copiesMap.mirrorIntoCopies(item.locString);
       }
       // The open dialog edits the same strings as the panes, and its usual refresh funnel
-      // (onCreatorSurveyPropertyChanged) is closed here - it bails on the _syncing flag this
+      // (onCreatorSurveyPropertyChanged) is closed here - it bails on the syncing scope this
       // method holds. So an inline editor edit of a string the dialog lists is pushed into its
       // cells from here; an edit belonging to another element leaves the dialog alone.
       if (!!this.elementStringsModel && this.elementStringsModel.hasLocString(item.locString)) {
         this.elementStringsModel.updateMatrixData();
       }
-    } finally {
-      this._syncing = false;
-    }
+    });
     this.onPaneTextChanged();
   }
   // The grid can be scoped to a single page; CSV export must still cover the whole survey,
@@ -1784,19 +1755,15 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     this.elementStateActions = {};
   }
   private updateInstanceLocales(): void {
-    const wasSyncing = this._syncing;
     // Changing the locale fires strChanged on every localizable string of the copy;
-    // the flag keeps that cascade out of forwardTargetChange.
-    this._syncing = true;
-    try {
+    // the scope keeps that cascade out of forwardTargetChange.
+    this.syncing.run(() => {
       if (!!this.sourceSurvey)this.sourceSurvey.locale = this.sourceLocale || "";
       if (!!this.targetSurvey)this.targetSurvey.locale = this.targetLocale || "";
       // A target locale change does not touch the source instance's strings, but it can change
       // whether an empty source header string keeps its row height (see setupSourceEmptySpaces).
       this.sourceEmptySpaceStrings.forEach(locStr => locStr.strChanged());
-    } finally {
-      this._syncing = wasSyncing;
-    }
+    });
     // The texts of the target pane changed their length - the pairs are re-measured.
     this.rowEqualizer.scheduleUpdate();
   }
@@ -1865,13 +1832,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // A source language change re-renders the untranslated target strings, which show its texts.
   private refreshUntranslatedTexts(): void {
     if (!this.targetSurvey) return;
-    const wasSyncing = this._syncing;
-    this._syncing = true;
-    try {
-      this.getEditableLocStrCopies().forEach(locStr => locStr.strChanged());
-    } finally {
-      this._syncing = wasSyncing;
-    }
+    this.syncing.run(() => this.getEditableLocStrCopies().forEach(locStr => locStr.strChanged()));
     this.rowEqualizer.scheduleUpdate();
   }
   // Without a target pane no copy is editable - the mapping is built with the source copy alone,
