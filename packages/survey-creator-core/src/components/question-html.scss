@@ -1,21 +1,32 @@
+@use "../variables" as *;
+
 .svc-question__content--html {
+  min-width: 0;
+  max-width: 100%;
+
   .svc-html-question {
     width: 100%;
     align-self: stretch;
     min-width: 0;
+    max-width: 100%;
     min-height: calc(var(--sjs2-base-unit-size) * 5);
+    overflow: hidden;
   }
 
-  .svc-string-editor {
+  .svc-string-editor,
+  .svc-string-editor__content {
     display: block;
     width: 100%;
     max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
 
   .svc-string-editor__input,
   .sv-string-editor,
   .sv-string-viewer {
     width: 100%;
+    max-width: 100%;
     min-width: 0;
   }
 
@@ -23,5 +34,64 @@
   .sv-string-viewer {
     display: block;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+// An empty HTML question keeps the dashed placeholder. The string editor is the text inside it.
+.svc-question__content--html:has(.sv-string-editor:empty) {
+  container-type: inline-size;
+
+  .svc-html-question {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 0;
+    border: var(--sjs2-border-width-x100, 1px) dashed var(--sjs2-color-border-basic-secondary);
+    padding: var(--sjs2-spacing-x800, 64px) var(--sjs2-spacing-x800, 64px) var(--sjs2-spacing-x600, 48px)
+      var(--sjs2-spacing-x800, 64px);
+  }
+
+  .svc-string-editor,
+  .svc-string-editor__content,
+  .svc-string-editor__input,
+  .sv-string-editor,
+  .sv-string-viewer {
+    width: auto;
+    max-width: 100%;
+    min-height: 0;
+    text-align: center;
+  }
+
+  .sv-string-editor,
+  .sv-string-viewer {
+    @include sjs2--typography--default;
+    white-space: normal;
+    color: var(--sjs2-color-fg-basic-secondary, rgba(28, 27, 32, 0.6));
+  }
+
+  .sv-string-editor[aria-placeholder]:empty:before {
+    color: inherit;
+  }
+}
+
+@container (max-width: #{$sd-panel-normal-min-width}) {
+  .svc-question__content--html:has(.sv-string-editor:empty) .svc-html-question {
+    padding: calc(var(--sjs2-base-unit-spacing) * 11) var(--sjs2-spacing-x300, 24px)
+      calc(var(--sjs2-base-unit-spacing) * 10);
+  }
+}
+
+@container (max-width: #{$sd-panel-medium-min-width}) {
+  .svc-question__content--html:has(.sv-string-editor:empty) .svc-html-question {
+    padding: calc(var(--sjs2-base-unit-spacing) * 10) var(--sjs2-spacing-x300, 24px)
+      calc(var(--sjs2-base-unit-spacing) * 10);
+
+    .svc-string-editor {
+      display: none;
+    }
   }
 }
