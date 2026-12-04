@@ -14,6 +14,7 @@ export * from "../creator-events-api";
 export * from "../variable-presets";
 export * from "../variable-presets-editor";
 export * from "../creator-base";
+export type { ICreatorRichTextEditor, IRichTextEditorHandle } from "../rich-text";
 export * from "../tabbed-menu";
 export * from "../creator-responsivity-manager";
 
@@ -57,6 +58,7 @@ export * from "../components/panel";
 export * from "../components/dropdown-choices";
 export * from "../components/question-dropdown";
 export * from "../components/question-image";
+export * from "../components/question-html";
 export * from "../components/question-rating";
 export * from "../components/item-value";
 export * from "../components/image-item-value";
