@@ -825,8 +825,8 @@ export var polishStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Pytanie do filtrowania",
-      // [Auto-translated] "Fields"
-      fields: "Dziedziny",
+      // [Auto-translated] "Filter fields"
+      fields: "Pola filtrowania",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Pokaż szybkie filtry",
       // [Auto-translated] "Show search bar"
@@ -1333,6 +1333,8 @@ export var polishStrings = {
     ruleIsNotSet: "Reguła jest nieprawidłowa",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Dodaj do wyników ankiety",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Obliczaj tylko po zakończeniu badania",
     // "Make the title and description visible"
     showTitle: "Pokaż/ukryj tytuł",
     // "Select a survey language"
@@ -3108,8 +3110,10 @@ export var polishStrings = {
       progressBarLocation: "Ustawia położenie paska postępu. Wartość \"Auto\" wyświetla pasek postępu powyżej lub poniżej nagłówka ankiety."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Wybierz macierz dynamiczną, macierz rozwijaną lub panel dynamiczny, którego wiersze lub panele filtr zawęża.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Wybierz Macierz wielokrotnego wyboru lub macierz dynamiczną, aby filtrować wiersze, albo panel dynamiczny, aby filtrować wpisy.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Gdy wybierzesz pytanie w sekcji **Pytanie do filtrowania**, Kreator ankiety dodaje jego widoczne kolumny macierzowe lub pytania panelowe jako pola filtra. Usuń pola, aby wykluczyć je z filtrowania i wyszukiwania. Możesz także dodawać pola na podstawie ukrytych kolumn lub pytań.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Ustawienie wstępne zastosowane na początku ankiety.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3235,6 +3239,8 @@ export var polishStrings = {
     calculatedValues: "Zmienne niestandardowe służą jako zmienne pośrednie lub pomocnicze używane w obliczeniach formularzy. Przyjmują dane wejściowe respondentów jako wartości źródłowe. Każda zmienna niestandardowa ma unikatową nazwę i wyrażenie, na którym jest oparta.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Wybierz, czy obliczona wartość wyrażenia ma być zapisywana wraz z wynikami ankiety.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Po wybraniu wartość pozostaje pusta, dopóki respondent nie ukończy ankiety. Pozostaw to ustawienie, jeśli wartość musi się aktualizować wraz ze zmianą odpowiedzi lub jeśli warunek, wyzwalacz lub inne wyrażenie używa jej podczas ankiety.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Wyzwalacz to zdarzenie lub warunek oparty na wyrażeniu. Gdy wyrażenie zostanie ocenione na wartość \"true\", wyzwalacz uruchamia akcję. Taka akcja może opcjonalnie mieć pytanie docelowe, na które wpływa.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

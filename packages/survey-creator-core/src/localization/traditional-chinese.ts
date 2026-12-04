@@ -825,8 +825,8 @@ export var traditionalChineseTranslation = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "篩選問題",
-      // [Auto-translated] "Fields"
-      fields: "場地",
+      // [Auto-translated] "Filter fields"
+      fields: "篩選欄位",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "顯示快速篩選",
       // [Auto-translated] "Show search bar"
@@ -1333,6 +1333,8 @@ export var traditionalChineseTranslation = {
     ruleIsNotSet: "規則不正確",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "添加到調查結果",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "僅在調查完成時計算",
     // "Make the title and description visible"
     showTitle: "顯示/隱藏 標題",
     // "Select a survey language"
@@ -3108,8 +3110,10 @@ export var traditionalChineseTranslation = {
       progressBarLocation: "設置進度條的位置。“自動”值在調查標題的上方或下方顯示進度條。"
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "選擇動態矩陣、下拉式矩陣或動態面板，其列或面板可被篩選器縮小範圍。",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "選擇多重選擇矩陣或動態矩陣以篩選其列，或選擇動態面板以篩選其條目。",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "當您在**要篩選的問題**下選擇問題時，調查建立器會將其可見的矩陣欄位或面板問題加入篩選欄位。移除欄位以排除它們在篩選與搜尋之外。您也可以根據隱藏欄位或問題新增欄位。",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "預設值在調查開始時套用。",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3235,6 +3239,8 @@ export var traditionalChineseTranslation = {
     calculatedValues: "自訂變數用作表單計算中使用的中間變數或輔助變數。他們將受訪者的輸入作為源值。每個自定義變數都有一個唯一的名稱和它所基於的表達式。",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "選擇是否希望將表達式的計算值與調查結果一起保存。",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "選取此值時，該值會保持空白，直到受訪者完成調查。如果值需要隨著答案變動而更新，或在調查期間有條件、觸發條件或其他表達式使用，請關閉此設定。",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "觸發器是基於表達式的事件或條件。一旦表達式被計算為「true」，觸發器就會觸發一個操作。這樣的操作可以選擇性地影響它的目標問題。",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

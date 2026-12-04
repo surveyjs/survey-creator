@@ -824,8 +824,8 @@ export var portugueseTranslation = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Pergunta para filtrar",
-      // [Auto-translated] "Fields"
-      fields: "Campos",
+      // [Auto-translated] "Filter fields"
+      fields: "Campos de filtro",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Mostrar filtros rápidos",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var portugueseTranslation = {
     ruleIsNotSet: "Regra está incorreta",
     // "Add to the survey results"
     includeIntoResult: "Incluir nos resultados da pesquisa",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calcule somente após a conclusão do levantamento",
     // "Make the title and description visible"
     showTitle: "Mostrar/ocultar título",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var portugueseTranslation = {
       progressBarLocation: "Define a localização da barra de progresso. O valor \"Auto\" exibe a barra de progresso acima ou abaixo do cabeçalho da pesquisa."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Selecione uma matriz dinâmica, uma matriz suspensa ou um painel dinâmico cujas linhas ou painéis o filtro reduz.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Selecione uma Matriz Multi-Seleção ou Matriz Dinâmica para filtrar suas linhas, ou um Painel Dinâmico para filtrar suas entradas.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Quando você seleciona uma pergunta em **Pergunta para filtrar**, o Survey Creator adiciona suas colunas de matriz visíveis ou perguntas de painel como campos de filtro. Remova campos para excluí-los do filtro e da busca. Você também pode adicionar campos com base em colunas ou perguntas ocultas.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "O pré-ajuste aplicado quando a pesquisa começa.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var portugueseTranslation = {
     calculatedValues: "As variáveis personalizadas servem como variáveis intermediárias ou auxiliares usadas em cálculos de formulário. Eles tomam as entradas dos respondentes como valores de origem. Cada variável personalizada tem um nome exclusivo e uma expressão na qual se baseia.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Selecione se deseja que o valor calculado da expressão seja salvo junto com os resultados do questionário.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Quando selecionado, o valor permanece vazio até que o respondente complete a pesquisa. Deixe essa configuração desligada se o valor precisar ser atualizado conforme as respostas mudam, ou se uma condição, gatilho ou outra expressão o usar durante a pesquisa.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Um gatilho é um evento ou condição baseado em uma expressão. Uma vez que a expressão é avaliada como \"verdadeira\", um gatilho desencadeia uma ação. Tal ação pode, opcionalmente, ter uma questão-alvo que afeta.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

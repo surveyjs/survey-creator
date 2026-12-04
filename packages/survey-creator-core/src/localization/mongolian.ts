@@ -824,8 +824,8 @@ export var mnStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Шүүлтүүр хийх асуулт",
-      // [Auto-translated] "Fields"
-      fields: "Талбарууд",
+      // [Auto-translated] "Filter fields"
+      fields: "Талбаруудыг шүүх",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Хурдан шүүлтүүрүүдийг харуулах",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var mnStrings = {
     ruleIsNotSet: "Дүрэм буруу байна",
     // "Add to the survey results"
     includeIntoResult: "Санал асуулгын үр дүнд оруулах",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Зөвхөн судалгаа дууссан үед тооцоолох",
     // "Make the title and description visible"
     showTitle: "Гарчиг харуулах",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var mnStrings = {
       progressBarLocation: "Явцын барын байршлыг тогтооно. \"Auto\" value нь судалгааны гарчгийн дээр эсвэл доод тал дахь явцын барыг харуулна."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Шүүлтүүр нь мөр эсвэл самбаруудыг нарийсгадаг динамик матриц, унадаг матриц эсвэл динамик самбарыг сонгоно уу.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Олон сонголтын матриц эсвэл Динамик матрицыг мөрүүдийг шүүхийн тулд сонгоно, эсвэл Динамик самбарыг сонгон бичвэрүүдийг шүүж болно.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**Шүүлтүүрт асуулт** дор асуулт сонгох үед Survey Creator нь харагдах матриц баганууд эсвэл самбарын асуултуудыг шүүлтүүрийн талбар болгон нэмдэг. Талбаруудыг шүүлтүүр болон хайлтаас хасахын тулд устгана уу. Мөн нуусан баганууд эсвэл асуултууд дээр үндэслэн талбар нэмэх боломжтой.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Судалгаа эхлэх үед хэрэгжсэн урьдчилсан тохиргоо.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var mnStrings = {
     calculatedValues: "Үйлчилгээний хувьсагчид нь форм тооцоололд хэрэглэгддэг дундын буюу туслах хувьсагчид болж үйлчилдэг. Тэд хариулагчийн оруулсан хувь нэмрийг эх сурвалжийн үнэт зүйлс гэж үздэг. Custom хувьсагч бүр өвөрмөц нэртэй, дээр нь суурилсан илэрхийлэлтэй байдаг.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Тухайн илэрхийллийн тооцоолсон үнэ цэнийг судалгааны үр дүнгийн хамт хадгалахыг хүсвэл сонгоорой.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Сонгогдсон үед утга нь судалгааг дуусгах хүртэл хоосон хэвээр үлдэнэ. Хариулт өөрчлөгдөхөд утга шинэчлэгдэх шаардлагатай бол, эсвэл судалгааны явцад нөхцөл, триггер эсвэл өөр илэрхийлэл үүнийг ашиглаж байвал энэ тохиргоог унтраасан.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Триггер гэдэг нь илэрхийлэлд тулгуурласан үйл явдал буюу нөхцөл байдлыг хэлж байгаа юм. Илэрхийлэлийг \"үнэн\" гэж үнэлсний дараа триггер үйлдэл гаргадаг. Ийм үйлдэл нь үүнд нөлөөлдөг байны асуултыг сонголтоор тавьж болно.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

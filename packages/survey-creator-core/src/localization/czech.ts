@@ -824,8 +824,8 @@ export var czStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Otázka k filtrování",
-      // [Auto-translated] "Fields"
-      fields: "Pole",
+      // [Auto-translated] "Filter fields"
+      fields: "Filtrovat pole",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Zobrazit rychlé filtry",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var czStrings = {
     ruleIsNotSet: "Pravidlo je chybné",
     // "Add to the survey results"
     includeIntoResult: "Zahrnout do výsledků průzkumu",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Vypočítat pouze po dokončení průzkumu",
     // "Make the title and description visible"
     showTitle: "Zobrazit/skrýt název",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var czStrings = {
       progressBarLocation: "Nastaví umístění indikátoru průběhu. Hodnota \"Auto\" zobrazuje indikátor průběhu nad nebo pod záhlavím průzkumu."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Vyberte dynamickou matici, rozbalovací matici nebo dynamický panel, jehož řádky nebo panely filtr zužuje.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Vyberte matici s více výběrem nebo dynamickou matici pro filtrování řádků, nebo dynamický panel pro filtrování položek.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Když vyberete otázku v části **Otázka k filtrování**, Survey Creator přidá jeho viditelné maticové sloupce nebo panelové otázky jako filtrační pole. Odeberte pole, abyste je vyloučili z filtrování a vyhledávání. Můžete také přidat pole založená na skrytých sloupcích nebo otázkách.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Přednastavení aplikované při spuštění průzkumu.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var czStrings = {
     calculatedValues: "Vlastní proměnné slouží jako mezilehlé nebo pomocné proměnné používané při výpočtech formulářů. Jako zdrojové hodnoty berou vstupy respondentů. Každá vlastní proměnná má jedinečný název a výraz, na kterém je založena.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Vyberte, zda chcete, aby byla vypočtená hodnota výrazu uložena spolu s výsledky průzkumu.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Po výběru zůstane hodnota prázdná, dokud respondent průzkum nevyplní. Toto nastavení nechte vypnuté, pokud je potřeba hodnotu aktualizovat podle změn odpovědí, nebo pokud ji během průzkumu použije podmínka, spouštěč či jiný výraz.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Aktivační událost je událost nebo podmínka, která je založena na výrazu. Jakmile je výraz vyhodnocen jako \"true\", trigger spustí akci. Taková akce může mít volitelně cílovou otázku, kterou ovlivňuje.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

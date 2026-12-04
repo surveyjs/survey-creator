@@ -824,8 +824,8 @@ export const roStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Întrebare de filtrat",
-      // [Auto-translated] "Fields"
-      fields: "Domenii",
+      // [Auto-translated] "Filter fields"
+      fields: "Câmpuri de filtrare",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Afișează filtre rapide",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export const roStrings = {
     ruleIsNotSet: "Regula este incorectă",
     // "Add to the survey results"
     includeIntoResult: "Adăugați la rezultatele chestionarului",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calculați doar la finalizarea sondajului",
     // "Make the title and description visible"
     showTitle: "Faceți titlul și descrierea vizibile",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export const roStrings = {
       progressBarLocation: "Setează locația barei de progres. Valoarea \"Auto\" afișează bara de progres deasupra sau dedesubtul antetului sondajului."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Selectați o matrice dinamică, o matrice derulantă sau un panou dinamic ale cărui rânduri sau panouri filtrul le restrânge.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Selectați o matrice multi-selectare sau o matrice dinamică pentru a filtra rândurile sale, sau un panou dinamic pentru a filtra intrările acesteia.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Când selectezi o întrebare sub **Întrebare de filtrat**, Survey Creator adaugă coloanele sale matriciale vizibile sau întrebările din panou ca câmpuri de filtrare. Elimină câmpurile pentru a le exclude din filtrare și căutare. De asemenea, puteți adăuga câmpuri bazate pe coloane sau întrebări ascunse.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Presetul aplicat la începutul sondajului.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export const roStrings = {
     calculatedValues: "Variabilele personalizate servesc drept variabile intermediare sau auxiliareutilizate în calculele formularului. Acestea iau intrările respondenților ca valori sursă. Fiecare variabilă personalizată are un nume unic și o expresie pe care se bazează.",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Selectați dacă doriți ca valoarea calculată a expresiei să fie salvată împreună cu rezultatele chestionarului.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Când este selectată, valoarea rămâne goală până când respondentul completează sondajul. Lasă această setare dezactivată dacă valoarea trebuie actualizată pe măsură ce răspunsurile se schimbă sau dacă o condiție, un declanșator sau o altă expresie o folosește în timpul sondajului.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Un declanșator este un eveniment sau o condiție bazată pe o expresie. Odată ce expresia este evaluată ca „adevărată”, declanșatorul declanșează o acțiune. O astfel de acțiune poate avea opțional o întrebare țintă pe care o afectează.",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

@@ -1190,6 +1190,14 @@ test("Check question adorner expand/collapse animation options", (): any => {
 
   settings.animationEnabled = true;
   questionAdorner.enableOnElementRerenderedEvent();
+  expect(animationOptions.isAnimationEnabled()).toBeFalsy();
+  // animation is enabled only when the adorner is rendered inside the visible creator area
+  const creatorRootElement = document.createElement("div");
+  creatorRootElement.getBoundingClientRect = () => ({ top: 0, left: 0, bottom: 500, right: 800 }) as DOMRect;
+  const visibleAdornerElement = document.createElement("div");
+  visibleAdornerElement.getBoundingClientRect = () => ({ top: 100, left: 10, bottom: 200, right: 700 }) as DOMRect;
+  creator["_rootElementValue"] = creatorRootElement;
+  questionAdorner.rootElement = visibleAdornerElement;
   expect(animationOptions.isAnimationEnabled()).toBeTruthy();
   questionAdorner.blockAnimations();
   expect(animationOptions.isAnimationEnabled()).toBeFalsy();

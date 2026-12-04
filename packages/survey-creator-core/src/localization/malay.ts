@@ -824,8 +824,8 @@ export var msStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Soalan untuk ditapis",
-      // [Auto-translated] "Fields"
-      fields: "Medan",
+      // [Auto-translated] "Filter fields"
+      fields: "Medan penapis",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Tunjukkan penapis pantas",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var msStrings = {
     ruleIsNotSet: "Peraturan tidak betul",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Tambah pada hasil tinjauan",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Kira hanya selepas selesai tinjauan",
     // "Make the title and description visible"
     showTitle: "Tunjukkan/sembunyikan tajuk",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var msStrings = {
       progressBarLocation: "Menetapkan lokasi bar kemajuan. Nilai \"Auto\" memaparkan bar kemajuan di atas atau di bawah pengepala tinjauan."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Pilih matriks dinamik, matriks lungsur bawah atau panel dinamik yang baris atau panelnya ditapis.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Pilih Multi-Select Matrix atau Dynamic Matrix untuk menapis barisnya, atau Panel Dynamic untuk menapis entri-entrinya.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Apabila anda memilih soalan di bawah **Soalan untuk ditapis**, Pencipta Tinjauan menambah lajur matriks yang kelihatan atau soalan panel sebagai medan penapis. Buang medan untuk mengecualikannya daripada penapisan dan carian. Anda juga boleh menambah medan berdasarkan lajur atau soalan tersembunyi.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Pratetap digunakan apabila tinjauan bermula.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var msStrings = {
     calculatedValues: "Pemboleh ubah tersuai berfungsi sebagai pemboleh ubah perantaraan atau tambahan yang digunakan dalam pengiraan borang. Mereka mengambil input responden sebagai nilai sumber. Setiap pemboleh ubah tersuai mempunyai nama unik dan ungkapan yang berdasarkannya.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Pilih jika anda ingin nilai terhitung ungkapan disimpan bersama-sama dengan hasil tinjauan.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Apabila dipilih, nilai kekal kosong sehingga responden melengkapkan tinjauan. Biarkan tetapan ini dimatikan jika nilai perlu dikemas kini apabila jawapan berubah, atau jika syarat, pencetus, atau ungkapan lain menggunakannya semasa tinjauan.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Pencetus ialah peristiwa atau keadaan yang berdasarkan ungkapan. Sebaik sahaja ungkapan dinilai kepada \"benar\", pencetus akan mematikan tindakan. Tindakan sedemikian secara pilihan boleh mempunyai soalan sasaran yang mempengaruhinya.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

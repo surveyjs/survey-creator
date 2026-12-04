@@ -824,8 +824,8 @@ export var turkishStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Filtrelenecek soru",
-      // [Auto-translated] "Fields"
-      fields: "Alanlar",
+      // [Auto-translated] "Filter fields"
+      fields: "Alanları filtrele",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Hızlı filtreleri göster",
       // [Auto-translated] "Show search bar"
@@ -1332,6 +1332,8 @@ export var turkishStrings = {
     ruleIsNotSet: "Kural yanlış",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Anket sonuçlarına ekle",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Sadece anket tamamlandığında hesap yapın",
     // "Make the title and description visible"
     showTitle: "Başlığı göster/gizle",
     // "Select a survey language"
@@ -3107,8 +3109,10 @@ export var turkishStrings = {
       progressBarLocation: "İlerleme çubuğunun konumunu ayarlar. \"Otomatik\" değeri, anket başlığının üstünde veya altında ilerleme çubuğunu görüntüler."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Filtrenin satır veya panelleri daralttığı dinamik bir matris, açılır matris veya dinamik panel seçin.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Satırlarını filtrelemek için Çoklu Seçim Matrisi veya Dinamik Matris seçin, girdilerini filtrelemek için ise Dinamik Panel seçin.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**Filtrelenecek soru** altında bir soru seçtiğinizde, Survey Creator görünür matris sütunlarını veya panel sorularını filtre alanları olarak ekler. Filtreleme ve arama dışında bırakmak için alanları kaldırın. Ayrıca gizli sütunlara veya sorulara dayalı alanlar da ekleyebilirsiniz.",
       // [Auto-translated] "The preset applied when the survey starts."
       defaultPreset: "Anket başladığında uygulanan ön ayar.",
       // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
@@ -3234,6 +3238,8 @@ export var turkishStrings = {
     calculatedValues: "Özelleştirilebilir değişkenler, form hesaplamalarında kullanılan ara veya yardımcı değişkenler olarak işlev görür. Yanıtlayan girdilerini kaynak değerler olarak alırlar. Her özelleştirilebilen değişkenin benzersiz bir adı ve temel aldığı bir ifadesi vardır.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "İfadenin hesaplanan değerinin anket sonuçlarıyla birlikte kaydedilmesini isteyip istemediğinizi seçin.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Seçildiğinde, değer katılımcı anketi tamamlayana kadar boş kalır. Yanıtlar değiştikçe değerin güncellenmesi gerekiyorsa veya anket sırasında bir koşul, tetikleyici ya da başka bir ifade kullanıyorsa bu ayarı kapalı bırakın.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Tetikleyici, bir ifadeyi temel alan bir olay veya koşuldur. İfade \"true\" olarak değerlendirildikten sonra, bir tetikleyici bir eylemi başlatır. Böyle bir eylemin isteğe bağlı olarak etkilediği bir hedef sorusu olabilir.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

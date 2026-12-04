@@ -853,9 +853,12 @@ export class PropertyJSONGenerator {
     const isDynamicFunc = !!dynamicFunc && typeof dynamicFunc === "function";
     if (isDynamicFunc) {
       const dType = (<any>this.obj).getDynamicType();
-      if (dType !== "question" && !Serializer.findProperty(this.obj.getType(), prop.name) &&
-        Serializer.findProperty(dType, prop.name)) {
-        titleClass = dType;
+      if (dType !== "question" && !Serializer.findProperty(this.obj.getType(), prop.name)) {
+        if (Serializer.findProperty(dType, prop.name)) {
+          titleClass = dType;
+        } else if (!!prop.classInfo) {
+          titleClass = prop.classInfo.name;
+        }
       }
     }
     return editorLocalization.getPropertyNameInEditor(titleClass, prop.name);

@@ -158,6 +158,29 @@ test("boolean displayMode property editor", () => {
   const prop = Serializer.findProperty("boolean", "displayMode");
   expect(PropertyGridEditorCollection.getEditor(prop)).toBeInstanceOf(PropertyGridEditorBooleanDisplayMode);
 });
+test("boolean column displayMode property editor, Bug#8215", () => {
+  const matrix = new QuestionMatrixDynamicModel("q1");
+  const column = matrix.addColumn("col1");
+  column.cellType = "boolean";
+  const propertyGrid = new PropertyGridModelTester(column);
+  const displayModeQuestion = <QuestionDropdownModel>propertyGrid.survey.getQuestionByName("displayMode");
+  expect(displayModeQuestion).toBeTruthy();
+  expect(displayModeQuestion.getType()).toEqual("dropdown");
+  expect(displayModeQuestion.choices.map(c => c.value)).toEqual(["segmented", "radio", "checkbox", "switch"]);
+  expect(displayModeQuestion.value).toEqual("segmented");
+
+  displayModeQuestion.value = "switch";
+  expect((<any>column).displayMode).toEqual("switch");
+  expect((<QuestionBooleanModel>column.templateQuestion).displayMode).toEqual("switch");
+  expect(column.toJSON().displayMode).toEqual("switch");
+
+  (<QuestionBooleanModel>column.templateQuestion).displayMode = "custom";
+  PropertyGridEditorCollection.clearHash();
+  const propertyGridCustom = new PropertyGridModelTester(column);
+  const displayModeQuestionCustom = <QuestionDropdownModel>propertyGridCustom.survey.getQuestionByName("displayMode");
+  expect(displayModeQuestionCustom.choices.map(c => c.value)).toEqual(["segmented", "radio", "checkbox", "switch", "custom"]);
+  expect(displayModeQuestionCustom.value).toEqual("custom");
+});
 test("dropdown property editor", () => {
   var question = new QuestionTextModel("q1");
   var propertyGrid = new PropertyGridModelTester(question);
