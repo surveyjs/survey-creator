@@ -904,11 +904,13 @@
 
   // The cells that end a line: the group border closes it. The first cell (the row text one) is
   // hidden, so the locale cells start at the 4th: the 5th, 7th, ... end their lines.
+  // The body cells count only the td elements and the String cell follows the Question cell through
+  // "~", not "+": Angular renders a hidden sv-ng-matrixdropdown-cell host element before each td.
   thead .st-table__cell--header:nth-child(3),
   .st-translation-table__cell--string,
   thead .st-table__cell--header:nth-child(2n + 5),
-  .st-translation-table__cell--source:nth-child(2n + 5),
-  .st-translation-table__cell--target:nth-child(2n + 5) {
+  .st-translation-table__cell--source:nth-child(2n + 5 of td),
+  .st-translation-table__cell--target:nth-child(2n + 5 of td) {
     border-right: none;
   }
 
@@ -917,7 +919,7 @@
     display: none;
   }
 
-  .st-translation-table__cell--continued + .st-translation-table__cell--string {
+  .st-translation-table__cell--continued ~ .st-translation-table__cell--string {
     flex-basis: 100%;
   }
 
@@ -936,8 +938,8 @@
   // one before it when the last cell ends a line (two locale cells to a line, from the 4th cell).
   .st-translation-table__cell--source.st-translation-table__cell--last:last-child,
   .st-translation-table__cell--target.st-translation-table__cell--last:last-child,
-  .st-translation-table__cell--source.st-translation-table__cell--last:nth-last-child(2):nth-child(2n + 4),
-  .st-translation-table__cell--target.st-translation-table__cell--last:nth-last-child(2):nth-child(2n + 4) {
+  .st-translation-table__cell--source.st-translation-table__cell--last:nth-last-child(2 of td):nth-child(2n + 4 of td),
+  .st-translation-table__cell--target.st-translation-table__cell--last:nth-last-child(2 of td):nth-child(2n + 4 of td) {
     border-bottom: none;
   }
 }
