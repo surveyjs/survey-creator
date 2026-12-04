@@ -19,7 +19,7 @@ export class QuestionHtmlAdornerComponent extends QuestionAdornerComponent {
   protected renderElementContent(): React.JSX.Element {
     return (
       <>
-        <div className="svc-html-question">
+        <div className="svc-html-question" id={this.htmlModel.question.renderedId}>
           {SurveyElementBase.renderLocString(this.htmlModel.question.locHtml)}
         </div>
         {this.renderCarryForwardBanner()}

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="element" class="svc-html-question">
+  <div v-if="element" class="svc-html-question" :id="element.renderedId">
     <SvComponent :is="'survey-string'" :locString="element.locHtml" />
   </div>
 </template>
