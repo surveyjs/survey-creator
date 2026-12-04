@@ -2617,6 +2617,7 @@ export class SurveyCreatorModel extends Base
       this.existingPages[options.page.id] = true;
       this.doOnPageAdded(options.page);
     });
+    survey.onDataKeyChangingCallback = (el: Base, oldKey: string, newKey: string): void => this.renameUpdater.onDataKeyChanging(el, oldKey, newKey);
 
     this.setSurvey(survey);
     this.expandCollapseManager.expandCollapseElements("loading", false);

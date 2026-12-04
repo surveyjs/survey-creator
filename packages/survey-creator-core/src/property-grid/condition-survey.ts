@@ -13,8 +13,9 @@ import { assignDefaultClasses } from "../utils/creator-utils";
 import { logicCss } from "../components/tabs/logic-theme";
 import { getLogicString } from "../components/tabs/logic-types";
 import { CreatorBase } from "../creator-base";
+import { findInnerQuestion, findQuestionByNamePath, getConditionQuestionKey, getQuestionByVariableName, isInnerQuestion, isPathPrefix } from "../utils/data-path";
 import { ExpressionToDisplayText } from "../expressionToDisplayText";
-import { buildConditionQuestionList } from "./condition-question-list";
+import { buildConditionQuestionList, getConditionContextObject } from "./condition-question-list";
 import {
   ExpressionAssistant, expressionAssistantIconName, getExpressionAssistantCreator, IExpressionAssistantInput,
   isExpressionAssistantAvailable, showExpressionAssistant,
@@ -23,6 +24,8 @@ import {
 // survey-core doesn't add the "-unwrapped" postfix (settings.expressionVariables.unwrapPostfix) into
 // question names any more - the plain {name} resolves to the unwrapped value. The postfix is still
 // supported in existing expressions, so the editor has to find a question by the postfixed name.
+// survey-core's getQuestionByVariable flags the postfix only on the question's own segment (isUnwrapped), not
+// one after a records question or a matrix ({pd[0].cb-unwrapped}, {m.r1.c1-unwrapped}), so the text is scanned.
 function removeUnwrapPostfix(name: string): string {
   const postfix = surveyCoreSettings.expressionVariables.unwrapPostfix;
   if (!name || !postfix) return name;
@@ -116,6 +119,22 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   // (the rule text a host may change) and listens to onExpressionAssistantAccepted.
   public getExpressionCheckInput: () => IExpressionAssistantInput;
   public getExpressionDisplayText: (expression: string) => string;
+  // The element the editor resolves variables in when it has no object (a Logic tab rule); nothing is written to
+  // it. The list names each question from it, so a change rebuilds the list: set it before the text.
+  private scopeElementValue: Base;
+  public get scopeElement(): Base {
+    return this.scopeElementValue;
+  }
+  public set scopeElement(val: Base) {
+    if ((val || null) === (this.scopeElementValue || null)) return;
+    this.scopeElementValue = val;
+    if (!!this.object) return;
+    this.addConditionQuestionsHash = {};
+    this.allConditionQuestions = this.createAllConditionQuestions();
+  }
+  public getScopeElement(): Base {
+    return !!this.object ? getConditionContextObject(this.object) : this.scopeElement;
+  }
   public onExpressionAssistantAccepted: (isTextEditor: boolean) => void;
   public get assistantPrompt(): Question {
     return this.editSurvey.getQuestionByName("aiPrompt");
@@ -150,7 +169,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
       getExpression: (): string => this.text || "",
       accept: (expression: string) => this.setTextFromAssistant(expression),
       getDisplayText: (expression: string): string => !!this.getExpressionDisplayText ? this.getExpressionDisplayText(expression)
-        : new ExpressionToDisplayText(this.survey, this.options).toDisplayText(expression)
+        : new ExpressionToDisplayText(this.survey, this.options, this.getScopeElement()).toDisplayText(expression)
     });
   }
   // Fills the editor with an accepted expression, routed by whether the builder can show it - also
@@ -433,12 +452,24 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   }
   private setupConditionQuestionName(item: ConditionEditorItem, panel: PanelModel) {
     const panelQuestionName = <QuestionDropdownModel>panel.getQuestionByName("questionName");
+    const questionName = this.getListedName(this.getQuestionNameToPanel(item.questionName));
     panelQuestionName.choices = this.getConditionQuestions();
     panelQuestionName.titleLocation = this.panel.panels.indexOf(panel) == 0 ? "left" : "hidden";
-    const questionName = this.getQuestionNameToPanel(item.questionName);
     if (!!this.getConditionQuestion(questionName)) {
       panelQuestionName.value = questionName;
     }
+  }
+  // A text that reaches an inner question but is not its listed name ({address.kind} inside address, written
+  // before the rule had this owner) opens on the listed entry, so saving writes {kind}. Any other unknown text stays.
+  private getListedName(name: string): string {
+    if (!name || !!this.getConditionQuestion(name)) return name;
+    const scope = this.getScopeElement();
+    const base = removeUnwrapPostfix(name);
+    const info = findInnerQuestion(this.survey, base, scope);
+    if (!info) return name;
+    const key = getConditionQuestionKey(info.question, scope);
+    // the text after the question's key keeps an unwrap postfix ({address.kind-unwrapped} gives {kind-unwrapped})
+    return !!this.addConditionQuestionsHash[key + info.rest] ? key + name.substring(base.length - info.rest.length) : name;
   }
   private setupRemoveQuestion(panel: PanelModel) {
     const dynamicPanel: QuestionPanelDynamicModel = <QuestionPanelDynamicModel>(panel.getQuestionByName("removeAction").parentQuestion);
@@ -482,17 +513,21 @@ export class ConditionEditor extends PropertyEditorSetupValue {
     if (this.textEditor.visible) return this.textEditor.value;
     return ConditionEditorItemsBuilder.itemsToExpression(this.getEditorItems());
   }
-  private getEditorItems(): Array<SurveyConditionEditorItem> {
+  private getEditorItems(): Array<ConditionEditorItem> {
     const res = [];
     for (let i = 0; i < this.panel.panels.length; i++) {
       res.push(this.createEditorItemFromPanel(this.panel.panels[i]));
     }
     return res;
   }
-  private createEditorItemFromPanel(panel: PanelModel): SurveyConditionEditorItem {
-    const item = new SurveyConditionEditorItem(this.survey);
+  private createEditorItemFromPanel(panel: PanelModel): ConditionEditorItem {
+    const listedName = panel.getQuestionByName("questionName").value;
+    // survey-core's row names its variable from the root (getExpressionVariableName), where {town} may be a top-level
+    // question's name; an inner question's entry is already the variable for the rule's owner: a plain row.
+    const isInnerEntry = isInnerQuestion(this.addConditionQuestionsHash[removeUnwrapPostfix(listedName)]);
+    const item = isInnerEntry ? new ConditionEditorItem() : new SurveyConditionEditorItem(this.survey);
     item.conjunction = panel.getQuestionByName("conjunction").value;
-    item.questionName = this.getQuestionNameFromPanel(panel.getQuestionByName("questionName").value);
+    item.questionName = this.getQuestionNameFromPanel(listedName);
     item.operator = panel.getQuestionByName("operator").value;
     item.isValueFirst = !!panel.getQuestionByName("isValueFirst").value;
     if (!!panel.getQuestionByName("questionValue")) {
@@ -503,8 +538,8 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   }
   private getQuestionNameFromPanel(name: string): string {
     if (!this.context || !name) return name;
-    const prefix = this.context.getValueName() + ".";
-    return name.replace(prefix, "");
+    const prefix = getConditionQuestionKey(this.context, this.getScopeElement());
+    return isPathPrefix(name, prefix) ? name.substring(prefix.length + 1) : name;
   }
   private getContextIndexInfo(name: string, prefix: string = ""): { index: number, name: string } {
     return SurveyHelper.getQuestionContextIndexInfo(name, prefix);
@@ -513,7 +548,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
     if (!this.context || !name) return name;
     const indexInfo = this.getContextIndexInfo(name);
     if (!indexInfo || indexInfo.index !== 0) return name;
-    return this.context.getValueName() + "." + name;
+    return getConditionQuestionKey(this.context, this.getScopeElement()) + "." + name;
   }
   private getContextFromPanels(): Question {
     if (!!this.object) return null;
@@ -526,15 +561,16 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   }
   private updateNamesOnContextChanged() {
     for (var i = 0; i < this.panel.panels.length; i++) {
-      this.panel.panels[i].getQuestionByName("questionName").choices = this.getConditionQuestions();
+      const questionName = this.panel.panels[i].getQuestionByName("questionName");
+      questionName.choices = this.getConditionQuestions();
     }
   }
   private getContextByQuestionName(name: string): Question {
     if (!name) return null;
     const indexInfo = this.getContextIndexInfo(name, ".");
     if (!indexInfo) return null;
-    name = name.substring(0, indexInfo.index);
-    return <Question>this.survey.getQuestionByValueName(name);
+    // the prefix is the context's key (getConditionQuestionKey): an inner matrix or dynamic panel by its name
+    return getQuestionByVariableName(this.survey, name.substring(0, indexInfo.index), this.getScopeElement());
   }
   private createAllConditionQuestions(): Array<ItemValue> {
     return buildConditionQuestionList(this.survey, this.object, this.propertyName, this.context, this.options, this,
@@ -546,10 +582,11 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   // The value editor of a variable has no title: the row already names it, and a calculated value
   // has no title to show anyway. It is the same rule for a host variable - its definition question
   // has a title, but the row names the variable and the value box needs no second heading.
-  private isVariableQuestion(question: Question): boolean {
+  // The row's name finds it: a field of an object variable is reached by its path ("users.tier").
+  private isVariableQuestion(question: Question, name: string): boolean {
     if (!question) return false;
     if (question === this.calculatedValueQuestion) return true;
-    return this.getHostVariableQuestion(question.getValueName()) === question;
+    return this.getHostVariableQuestion(name) === question;
   }
   private calculatedValueQuestion: Question = null;
   private getCalculatedValueQuestion(): Question {
@@ -595,7 +632,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
       newQuestion.visibleIf = "questionValueVisibleIf({panel.questionName}, {panel.operator})";
       newQuestion.title = title;
       newQuestion.description = "";
-      if (this.isVariableQuestion(question)) {
+      if (this.isVariableQuestion(question, qName)) {
         newQuestion.titleLocation = "hidden";
         if (!!newQuestion.getPropertyByName("placeholder")) {
           newQuestion.placeholder = editorLocalization.getString("ed.lg.calculatedValuePlaceholder");
@@ -641,7 +678,8 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   }
   private getConditionQuestion(name: string): Question {
     const question = <Question>this.addConditionQuestionsHash[name] || <Question>this.addConditionQuestionsHash[removeUnwrapPostfix(name)];
-    if (question && question.name !== name) {
+    // an inner question's listed name ({town} for city inside address) is no name of a top-level question
+    if (question && question.name !== name && !isInnerQuestion(question)) {
       const directQuestion = <Question>this.survey.getQuestionByName(name);
       if (directQuestion) return directQuestion;
     }
@@ -654,8 +692,9 @@ export class ConditionEditor extends PropertyEditorSetupValue {
     if (!operator) {
       operator = this.getDefaultOperatorByQuestion(question);
     }
-    if (questionName.indexOf(question.getValueName()) == 0) {
-      path = questionName.substring(question.getValueName().length);
+    const questionKey = getConditionQuestionKey(question, this.getScopeElement());
+    if (questionName.indexOf(questionKey) == 0) {
+      path = questionName.substring(questionKey.length);
     }
     const indexInfo = this.getContextIndexInfo(questionName);
     if (!!indexInfo && indexInfo.index == 0) {
@@ -670,7 +709,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
     const json = question && question.getConditionJson ? question.getConditionJson(operator, path) : null;
     if (!json) return null;
     if (!!json.choicesFromQuestion) {
-      this.updateChoicesFromQuestion(json);
+      this.updateChoicesFromQuestion(json, question);
     }
     if (json.type == "expression") {
       json.type = "text";
@@ -693,8 +732,9 @@ export class ConditionEditor extends PropertyEditorSetupValue {
       });
     }
   }
-  private updateChoicesFromQuestion(json: any): void {
-    const question = this.getConditionQuestion(json.choicesFromQuestion);
+  // the source as survey-core finds it from the question (a path of names: panel1.kind), else a listed name
+  private updateChoicesFromQuestion(json: any, owner: Question): void {
+    const question = findQuestionByNamePath(this.survey, json.choicesFromQuestion, owner) || this.getConditionQuestion(json.choicesFromQuestion);
     if (!question) return;
     delete json.choicesFromQuestion;
     const questionJSON = question.toJSON();

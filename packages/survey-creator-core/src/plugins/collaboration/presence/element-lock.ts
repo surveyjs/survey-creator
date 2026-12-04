@@ -1,7 +1,7 @@
 import { DomDocumentHelper } from "survey-core";
 import { SurveyCreatorModel, Transaction, UndoRedoArrayAction } from "survey-creator-core";
 import { getCollabString } from "../collaboration-strings";
-import { resolveLocator } from "../journal/journal-locator";
+import { findElementByName, resolveLocator } from "../journal/journal-locator";
 import { acceptClaims, ILockClaim } from "./lock-order";
 import { PresenceCapture } from "./presence-capture";
 import { IPresencePeer, PRESENCE_SELECTORS } from "./presence-state";
@@ -322,7 +322,7 @@ export class ElementLockGuard {
     const name = owner?.getAttribute("data-sv-drop-target-survey-element");
     const survey: any = this.creator.survey;
     if (!name || !survey) return null;
-    return survey.getQuestionByName?.(name) || survey.getPanelByName?.(name) || null;
+    return findElementByName(survey, name);
   }
   private lockedEditorOf(node: EventTarget | null): HTMLElement | null {
     if (!(node instanceof Element) || this.holders.size === 0) return null;
