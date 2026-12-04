@@ -48,11 +48,11 @@ svc-question {
     content: "";
     width: 100%;
     height: 100%;
-    margin-top: calc(-1 * var(--sjs2-layout-component-page-content-area-gap-vertical));
-    padding-top: var(--sjs2-layout-component-page-content-area-gap-vertical);
+    margin-bottom: calc(-1 * var(--sjs2-layout-component-page-content-area-gap-vertical));
+    padding-bottom: var(--sjs2-layout-component-page-content-area-gap-vertical);
     margin-left: calc(-1 * var(--sjs2-layout-component-page-content-area-gap-horizontal));
     padding-left: var(--sjs2-layout-component-page-content-area-gap-horizontal);
-    bottom: 0;
+    top: 0;
     right: 0;
     box-sizing: content-box;
   }
@@ -1217,7 +1217,7 @@ svc-question,
 }
 
 .svc-question__wysiwyg-toolbars {
-  --svc-wysiwyg-toolbar-gap: var(--sjs2-layout-component-page-content-area-gap-vertical);
+  --svc-wysiwyg-toolbar-gap: var(--sjs2-spacing-x100, 8px); 
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1227,7 +1227,7 @@ svc-question,
   position: absolute;
   z-index: 14;
   inset-inline: var(--sjs2-spacing-x100, 8px);
-  top: calc(100% + var(--svc-wysiwyg-toolbar-gap) / 2);
+  top: calc(100% - var(--svc-wysiwyg-toolbar-gap) / 2);
   display: none;
   pointer-events: none;
 }
