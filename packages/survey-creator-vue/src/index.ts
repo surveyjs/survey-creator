@@ -53,6 +53,7 @@ import Color from "./custom-questions/Color.vue";
 import ColorItem from "./custom-questions/ColorItem.vue";
 import File from "./custom-questions/File.vue";
 import SpinEditor from "./custom-questions/SpinEditor.vue";
+import ExpressionEditorFallback from "./custom-questions/ExpressionEditorFallback.vue";
 import { editableStringRendererName, translationLocaleItemComponentName } from "survey-creator-core";
 
 import StringEditor from "./StringEditor.vue";
@@ -140,6 +141,7 @@ function registerComponents(
   registerComponent("color-item", ColorItem);
   registerComponent("survey-fileedit", File);
   registerComponent("survey-spinedit", SpinEditor);
+  registerComponent("survey-expressionedit", ExpressionEditorFallback);
   registerComponent("survey-widget", SurveyWidget);
   registerComponent("survey-simulator", Simulator);
   registerComponent("svc-tab-preview", Test);

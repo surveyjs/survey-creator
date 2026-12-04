@@ -847,3 +847,42 @@ describe("Expression editor: review fixes", () => {
     expect(editor.validate()).toHaveLength(0);
   });
 });
+
+describe("Expression editor: review fixes of the question step", () => {
+  test("the suggestions popup is a dropdown popup: it does not cover the page", () => {
+    const creator = createCreator(fruitJson);
+    const editor = createEditor(creator, "target", "visibleIf");
+    expect(editor.suggestionsPopup.cssClass.split(" ")).toEqual(["svc-expression-editor__suggestions", "sv-dropdown-popup"]);
+    // at the caret's line: under it, or above it when there is no room
+    expect(editor.suggestionsPopup.horizontalPosition).toBe("center");
+    expect(editor.suggestionsPopup.positionMode).toBe("fixed");
+  });
+  test("Up and Down scroll the focused row into view", () => {
+    const creator = createCreator(fruitJson);
+    const editor = createEditor(creator, "target", "visibleIf");
+    typeChars(editor, "{");
+    let scrolled = 0;
+    editor.suggestionsList.scrollToFocusedItem = () => { scrolled++; };
+    editor.onKeyDown(key("ArrowDown"));
+    expect(scrolled).toBe(1);
+    editor.onKeyDown(key("ArrowUp"));
+    expect(scrolled).toBe(2);
+  });
+  test("keys of an IME composition and Shift/Ctrl/Alt/Meta+Up/Down pass to the input", () => {
+    const creator = createCreator(fruitJson);
+    const editor = createEditor(creator, "target", "visibleIf");
+    typeChars(editor, "{");
+    expect(editor.suggestionsList.focusedItem.id).toBe("variable:age");
+    expect(editor.onKeyDown({ key: "Enter", isComposing: true })).toBe(false);
+    expect(editor.onKeyDown({ key: "ArrowDown", keyCode: 229 })).toBe(false);
+    // React's synthetic event keeps isComposing on the native event
+    expect(editor.onKeyDown({ key: "Enter", nativeEvent: { isComposing: true } })).toBe(false);
+    expect(editor.onKeyDown({ key: "ArrowDown", shiftKey: true })).toBe(false);
+    expect(editor.onKeyDown({ key: "ArrowUp", ctrlKey: true })).toBe(false);
+    expect(editor.onKeyDown({ key: "ArrowDown", altKey: true })).toBe(false);
+    expect(editor.onKeyDown({ key: "ArrowDown", metaKey: true })).toBe(false);
+    expect(editor.text).toBe("{");
+    expect(editor.isSuggestionsVisible).toBe(true);
+    expect(editor.suggestionsList.focusedItem.id).toBe("variable:age");
+  });
+});

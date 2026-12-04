@@ -1,0 +1,238 @@
+// The package targets React 17, ReactDOM.render is the API to mount into a real DOM node here.
+/* eslint-disable react/no-deprecated */
+import React from "react";
+import ReactDOM from "react-dom";
+import { act, Simulate } from "react-dom/test-utils";
+import { QuestionExpressionEditModel } from "survey-creator-core";
+import { ReactQuestionFactory } from "survey-react-ui";
+import { SurveyCreator } from "../src/SurveyCreator";
+import "../src/custom-questions/ExpressionEditor";
+
+describe("Expression editor (expressionedit)", () => {
+  let container: HTMLDivElement;
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+  });
+  afterEach(() => {
+    ReactDOM.unmountComponentAtNode(container);
+    document.body.removeChild(container);
+  });
+
+  function createQuestion(propertyName: string = "visibleIf"): QuestionExpressionEditModel {
+    const creator = new SurveyCreator({});
+    creator.expressionsValidateVariables = true;
+    creator.JSON = {
+      elements: [
+        { type: "radiogroup", name: "fruit", choices: ["apple", "banana"] },
+        { type: "text", name: "age", inputType: "number" },
+        { type: "text", name: "q1" }
+      ]
+    };
+    creator.selectElement(creator.survey.getQuestionByName("q1"));
+    return creator.propertyGrid.getQuestionByName(propertyName) as QuestionExpressionEditModel;
+  }
+  function render(question: QuestionExpressionEditModel): HTMLTextAreaElement {
+    act(() => {
+      ReactDOM.render(ReactQuestionFactory.Instance.createQuestion("expressionedit", { question: question, creator: {}, isDisplayMode: false }), container);
+    });
+    return container.querySelector("textarea");
+  }
+  function type(textarea: HTMLTextAreaElement, text: string): void {
+    act(() => {
+      textarea.value = text;
+      textarea.setSelectionRange(text.length, text.length);
+      Simulate.change(textarea);
+    });
+  }
+  function keyDown(textarea: HTMLTextAreaElement, key: string): void {
+    act(() => {
+      Simulate.keyDown(textarea, { key: key });
+    });
+  }
+  // ids hold global counters: the snapshots must not depend on the tests run before
+  function html(): string {
+    return container.innerHTML.replace(/sq_\d+/g, "sq_N").replace(/sv-popup-\d+/g, "sv-popup-N").replace(/sv-action_\d+/g, "sv-action_N");
+  }
+
+  test("the closed editor", () => {
+    const question = createQuestion();
+    question.value = "{age} > 18 and iif({fruit} = 'apple', 1, 2) = 1";
+    const textarea = render(question);
+    expect(textarea.value).toBe("{age} > 18 and iif({fruit} = 'apple', 1, 2) = 1");
+    expect(textarea.getAttribute("role")).toBe("combobox");
+    expect(textarea.getAttribute("aria-expanded")).toBe("false");
+    expect(container.querySelectorAll(".svc-expression-token--variable")).toHaveLength(2);
+    const buttons = container.querySelectorAll(".svc-expression-editor__toolbar button");
+    expect(Array.from(buttons).map(b => b.getAttribute("aria-label"))).toEqual(["Insert question or variable", "Insert function"]);
+    expect(html()).toMatchSnapshot();
+  });
+  test("the editor with the suggestions open", () => {
+    const question = createQuestion();
+    const textarea = render(question);
+    act(() => {
+      textarea.focus();
+    });
+    type(textarea, "{");
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    expect(textarea.getAttribute("aria-expanded")).toBe("true");
+    expect(textarea.getAttribute("aria-controls")).toBe(question.suggestionsListId);
+    const list = container.querySelector("#" + question.suggestionsListId);
+    expect(list).toBeTruthy();
+    expect(textarea.getAttribute("aria-activedescendant")).toBe(question.suggestionsListId + "_0");
+    expect(container.querySelector("#" + question.suggestionsListId + "_0")).toBeTruthy();
+    expect(html()).toMatchSnapshot();
+  });
+  test("a problem underline", () => {
+    const question = createQuestion();
+    question.value = "{agee} > 1";
+    render(question);
+    const underlined = container.querySelectorAll(".svc-expression-editor__problem");
+    expect(Array.from(underlined).map(el => el.textContent).join("")).toBe("{agee}");
+    expect(underlined[0].getAttribute("data-problem-index")).toBe("0");
+    expect(html()).toMatchSnapshot();
+  });
+  test("a problem's fixes show while it is hovered, and a fix replaces the text", () => {
+    const question = createQuestion();
+    question.value = "{agee} > 1";
+    const textarea = render(question);
+    act(() => {
+      question.hoveredProblemIndex = 0;
+    });
+    const popup = container.querySelector(".svc-expression-editor__problem-popup");
+    expect(popup.textContent).toContain("Unknown variable");
+    // it holds buttons: a group, not a tooltip
+    expect(popup.getAttribute("role")).toBe("group");
+    expect(textarea.getAttribute("aria-describedby").split(" ")).toContain(question.problemId);
+    const fix = container.querySelector(".svc-expression-editor__fix") as HTMLButtonElement;
+    expect(fix.textContent).toBe("Did you mean age?");
+    act(() => {
+      fix.click();
+    });
+    expect(question.value).toBe("{age} > 1");
+    expect(textarea.value).toBe("{age} > 1");
+    expect(container.querySelector(".svc-expression-editor__problem")).toBeNull();
+  });
+  test("Tab from the input reaches the fixes of the problem at the caret", () => {
+    const question = createQuestion();
+    question.value = "{agee} > 1";
+    const textarea = render(question);
+    act(() => {
+      textarea.focus();
+      textarea.setSelectionRange(2, 2);
+      Simulate.select(textarea);
+    });
+    const fix = container.querySelector(".svc-expression-editor__fix") as HTMLButtonElement;
+    expect(fix).toBeTruthy();
+    act(() => {
+      Simulate.blur(textarea, { relatedTarget: fix } as any);
+    });
+    expect(container.querySelector(".svc-expression-editor__fix")).toBe(fix);
+    act(() => {
+      Simulate.blur(fix, { relatedTarget: document.body } as any);
+    });
+    expect(container.querySelector(".svc-expression-editor__problem-popup")).toBeNull();
+  });
+  test("read-only: a problem shows its message without fixes", () => {
+    const question = createQuestion();
+    question.value = "{agee} > 1";
+    question.readOnly = true;
+    render(question);
+    act(() => {
+      question.hoveredProblemIndex = 0;
+    });
+    expect(container.querySelector(".svc-expression-editor__problem-popup").textContent).toContain("Unknown variable");
+    expect(container.querySelector(".svc-expression-editor__fix")).toBeNull();
+  });
+  test("Up, Down, Enter and Esc reach the engine", () => {
+    const question = createQuestion();
+    const textarea = render(question);
+    act(() => {
+      textarea.focus();
+    });
+    type(textarea, "{");
+    const list = question.editor.suggestionsList;
+    expect(list.focusedItem.id).toBe("variable:age");
+    keyDown(textarea, "ArrowDown");
+    expect(list.focusedItem.id).toBe("variable:fruit");
+    expect(textarea.getAttribute("aria-activedescendant")).toBe(question.suggestionsListId + "_1");
+    keyDown(textarea, "ArrowUp");
+    expect(list.focusedItem.id).toBe("variable:age");
+    keyDown(textarea, "Escape");
+    expect(question.editor.isSuggestionsVisible).toBe(false);
+    act(() => {
+      question.editor.requestSuggestions();
+    });
+    keyDown(textarea, "ArrowDown");
+    keyDown(textarea, "Enter");
+    expect(question.value).toBe("{fruit}");
+    expect(textarea.value).toBe("{fruit}");
+    expect(textarea.selectionStart).toBe(7);
+  });
+  test("a key the engine does not handle is not prevented", () => {
+    const question = createQuestion();
+    const textarea = render(question);
+    let prevented = false;
+    act(() => {
+      Simulate.keyDown(textarea, { key: "a", preventDefault: () => prevented = true } as any);
+    });
+    expect(prevented).toBe(false);
+  });
+  test("an insert from the toolbar keeps the focus and puts the caret where the engine says", () => {
+    const question = createQuestion("defaultValueExpression");
+    const textarea = render(question);
+    act(() => {
+      textarea.focus();
+    });
+    type(textarea, "1 + ");
+    // the toolbar's list takes the focus while it is open
+    act(() => {
+      textarea.blur();
+    });
+    const action = question.editor.toolbar.getActionById("expression-insert-function");
+    const list = action.popupModel.contentComponentData.model;
+    act(() => {
+      action.popupModel.show();
+    });
+    const iif = list.actions.filter(a => a.title === "iif")[0];
+    act(() => {
+      list.onItemClick(iif);
+    });
+    expect(question.value).toBe("1 + iif()");
+    expect(textarea.value).toBe("1 + iif()");
+    expect(document.activeElement).toBe(textarea);
+    expect(textarea.selectionStart).toBe(question.editor.selectionStart);
+    expect(textarea.selectionStart).toBe(8);
+  });
+  test("a value set from outside updates the textarea", () => {
+    const question = createQuestion();
+    const textarea = render(question);
+    act(() => {
+      question.value = "{fruit} = 'apple'";
+    });
+    expect(textarea.value).toBe("{fruit} = 'apple'");
+    expect(container.querySelectorAll(".svc-expression-token--string")).toHaveLength(1);
+  });
+  test("an invalid value set after rendering shows its underline", () => {
+    const question = createQuestion();
+    render(question);
+    // outside act(): React 17 renders each change at once, as it does for a change from outside a React event
+    question.value = "{agee} > 1";
+    expect(Array.from(container.querySelectorAll(".svc-expression-editor__problem")).map(el => el.textContent).join("")).toBe("{agee}");
+  });
+  test("without a property grid owner it renders a plain textarea", () => {
+    const question = new QuestionExpressionEditModel("q");
+    act(() => {
+      ReactDOM.render(ReactQuestionFactory.Instance.createQuestion("expressionedit", { question: question, creator: {}, isDisplayMode: false }), container);
+    });
+    expect(container.querySelector("textarea")).toBeTruthy();
+    expect(container.querySelector(".svc-expression-editor")).toBeNull();
+  });
+  test("read-only: no toolbar", () => {
+    const question = createQuestion();
+    question.readOnly = true;
+    render(question);
+    expect(container.querySelector(".svc-expression-editor__toolbar")).toBeNull();
+    expect(container.querySelector(".svc-expression-editor--with-toolbar")).toBeNull();
+  });
+});

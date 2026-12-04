@@ -11,6 +11,7 @@ import { ExpressionToDisplayText } from "../expressionToDisplayText";
 import { createExpressionAssistantTitleAction, getExpressionAssistantCreator } from "../expression-assistant/expression-assistant";
 import { createFilterExpressionFeature } from "../expression-assistant/filter-expression-feature";
 import { validateExpressionText } from "../expression-editor/expression-validation";
+import { QuestionExpressionEditModel } from "../custom-questions/question-expression-edit";
 
 export class PropertyGridEditorExpression extends PropertyGridEditor {
   public fit(prop: JsonObjectProperty): boolean {
@@ -22,7 +23,7 @@ export class PropertyGridEditorExpression extends PropertyGridEditor {
     options: ISurveyCreatorOptions
   ): any {
     return {
-      type: "comment",
+      type: "expressionedit",
       allowClear: false,
       rows: 2
     };
@@ -53,6 +54,9 @@ export class PropertyGridEditorExpression extends PropertyGridEditor {
     if (!!action) options.actions.push(action);
   }
   public onCreated(obj: Base, question: Question, prop: JsonObjectProperty, options: ISurveyCreatorOptions): void {
+    if (question instanceof QuestionExpressionEditModel) {
+      question.setEditorOwner(obj, prop.name, prop.type === "condition", options);
+    }
     question.valueToDataCallback = (val: any): any => {
       return this.processExpression(val, true);
     };
@@ -113,7 +117,7 @@ export class PropertyGridEditorCondition extends PropertyGridEditorExpression {
     options: ISurveyCreatorOptions
   ): any {
     return {
-      type: "comment",
+      type: "expressionedit",
       allowClear: false,
       rows: 2,
     };

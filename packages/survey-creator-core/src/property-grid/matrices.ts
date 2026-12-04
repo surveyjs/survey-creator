@@ -433,7 +433,7 @@ export abstract class PropertyGridEditorMatrix extends PropertyGridEditor {
       this.filterPropertyNames(propNames, options)
     );
     for (var i = 0; i < res.length; i++) {
-      if (res[i].cellType == "comment") {
+      if (res[i].cellType == "comment" || res[i].cellType == "expressionedit") {
         res[i].cellType = "text";
       }
     }

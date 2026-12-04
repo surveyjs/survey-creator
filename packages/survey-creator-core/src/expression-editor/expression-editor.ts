@@ -78,6 +78,9 @@ export interface IExpressionEditorKeyEvent {
   metaKey?: boolean;
   altKey?: boolean;
   shiftKey?: boolean;
+  isComposing?: boolean;
+  keyCode?: number;
+  nativeEvent?: { isComposing?: boolean };
 }
 
 export interface IExpressionInsertOptions {
@@ -184,6 +187,13 @@ export class ExpressionEditorModel extends Base {
     }
     this.updateSuggestionsOnTyping(this.getTypedText(oldText, oldCaret, text, this.selectionStart));
   }
+  // A text set from outside (the question's value): no suggestions for it, the caret at its end
+  public resetText(text: string): void {
+    this.closeSuggestions();
+    this.dismissedKey = undefined;
+    this.textValue = text || "";
+    this.setCaretCore(this.textValue.length);
+  }
   public setCaret(start: number, end?: number): void {
     this.setCaretCore(start, end);
     this.updateSuggestionsOnCaret();
@@ -242,10 +252,24 @@ export class ExpressionEditorModel extends Base {
   public get suggestionsPopup(): PopupModel {
     if (!this.suggestionsPopupValue) {
       this.suggestionsPopupValue = new PopupModel("sv-list", { model: this.suggestionsList }, {
-        showPointer: false, cssClass: "svc-expression-editor__suggestions"
+        // sv-dropdown-popup: the popup's root takes no room, so it does not cover the page with a click-outside layer
+        showPointer: false, cssClass: "svc-expression-editor__suggestions sv-dropdown-popup",
+        // the renderers make the caret's line the target: "center" with the fixed mode opens the list at the
+        // caret, under the line or above it when there is no room, and narrows it at the window's edge
+        horizontalPosition: "center"
       });
-      // the textarea keeps the focus while the list is open
+      this.suggestionsPopupValue.positionMode = "fixed";
+      // the textarea keeps the focus while the list is open: neither the list nor the popup takes it
       this.suggestionsPopupValue.isFocusedContent = false;
+      this.suggestionsPopupValue.isFocusedContainer = false;
+      // A hide ends after its animation, and PopupModel.onHiding then refreshes the list, which drops
+      // its focused row. When the list has opened again by then (" " closed it, "{" opened it), the
+      // new list keeps its focused row.
+      const popup = this.suggestionsPopupValue;
+      const onHiding = popup.onHiding;
+      popup.onHiding = () => {
+        if (!popup.isVisible) onHiding.call(popup);
+      };
       this.suggestionsPopupValue.onVisibilityChanged.add((_, options: { isVisible: boolean }) => {
         // hidden from outside (a click elsewhere): the suggestions end
         if (!options.isVisible && !this.isHidingForNoItems)this.closeSuggestions();
@@ -320,6 +344,8 @@ export class ExpressionEditorModel extends Base {
     const list = this.suggestionsList;
     list.setItems(items.map(item => <IAction>{ id: item.id, title: item.title, data: item }));
     list.flushUpdates();
+    // the rows' ids are for aria-activedescendant: a name or a value may hold a space, an index may not
+    if (!!list.elementId) list.actions.forEach((action, index) => action.elementId = list.elementId + "_" + index);
     if (!this.isSuggestionsVisible)this.suggestionsPopup.show();
     list.focusedItem = list.actions[0];
     return true;
@@ -799,7 +825,8 @@ export class ExpressionEditorModel extends Base {
     let entries: Array<ISuggestionEntry> = [];
     const toActions = (items: Array<IExpressionSuggestion>): Array<IAction> => items.map(item => <IAction>{ id: item.id, title: item.title, data: item });
     const action = createDropdownActionModel({
-      id: id, iconName: iconName, iconSize: "auto", title: getLocString(titleName), showTitle: false, visible: !this.readOnly
+      id: id, iconName: iconName, iconSize: "auto", title: getLocString(titleName), ariaLabel: getLocString(titleName), showTitle: false,
+      visible: !this.readOnly
     }, {
       items: [],
       searchEnabled: true,
@@ -838,6 +865,8 @@ export class ExpressionEditorModel extends Base {
   // Keyboard: returns true when the key is handled, so the renderer prevents its default action
   public onKeyDown(event: IExpressionEditorKeyEvent): boolean {
     if (this.readOnly || !event) return false;
+    // an IME composition owns its keys (Enter confirms a candidate, the arrows pick one)
+    if (event.isComposing || event.keyCode === 229 || !!event.nativeEvent && event.nativeEvent.isComposing) return false;
     const key = event.key;
     if ((key === " " || key === "Spacebar") && (event.ctrlKey || event.metaKey) && !event.altKey) {
       this.requestSuggestions();
@@ -847,10 +876,13 @@ export class ExpressionEditorModel extends Base {
     const list = this.suggestionsList;
     switch(key) {
       case "ArrowDown":
-        list.focusNextVisibleItem();
-        return true;
       case "ArrowUp":
-        list.focusPrevVisibleItem();
+        // Shift+Arrow selects text
+        if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return false;
+        if (key === "ArrowDown") list.focusNextVisibleItem();
+        else list.focusPrevVisibleItem();
+        // the focus stays in the input: the list does not scroll by itself
+        list.scrollToFocusedItem();
         return true;
       case "Enter":
       case "Tab":
