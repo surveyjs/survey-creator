@@ -1332,6 +1332,8 @@ export var hebrewStrings = {
     ruleIsNotSet: "הכלל אינו נקבע",
     // "Add to the survey results"
     includeIntoResult: "כלול בתוצאות הסקר",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "חשב רק עם סיום הסקר",
     // "Make the title and description visible"
     showTitle: "הצג את הכותרת",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var hebrewStrings = {
     calculatedValues: "משתנים מותאמים אישית משמשים כמשתני ביניים או משתני עזר המשמשים בחישובי טפסים. הם לוקחים תשומות משיבים כערכי מקור. לכל משתנה מותאם אישית יש שם ייחודי וביטוי שעליו הוא מבוסס.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "בחר אם ברצונך לשמור את הערך המחושב של הביטוי יחד עם תוצאות הסקר.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "כאשר נבחר, הערך נשאר ריק עד שהמשיב מסיים את הסקר. השאר הגדרה זו כבוי אם הערך צריך להתעדכן ככל שהתשובות משתנות, או אם תנאי, טריגר או ביטוי אחר משתמשים בו במהלך הסקר.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "גורם מפעיל הוא אירוע או תנאי המבוסס על ביטוי. לאחר הערכת הביטוי כ- \"true\", גורם מפעיל מגדיר פעולה. לפעולה כזו יכולה להיות שאלת יעד שהיא משפיעה עליה.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

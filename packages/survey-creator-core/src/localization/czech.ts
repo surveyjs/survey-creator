@@ -1332,6 +1332,8 @@ export var czStrings = {
     ruleIsNotSet: "Pravidlo je chybné",
     // "Add to the survey results"
     includeIntoResult: "Zahrnout do výsledků průzkumu",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Vypočítat pouze po dokončení průzkumu",
     // "Make the title and description visible"
     showTitle: "Zobrazit/skrýt název",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var czStrings = {
     calculatedValues: "Vlastní proměnné slouží jako mezilehlé nebo pomocné proměnné používané při výpočtech formulářů. Jako zdrojové hodnoty berou vstupy respondentů. Každá vlastní proměnná má jedinečný název a výraz, na kterém je založena.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Vyberte, zda chcete, aby byla vypočtená hodnota výrazu uložena spolu s výsledky průzkumu.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Po výběru zůstane hodnota prázdná, dokud respondent průzkum nevyplní. Toto nastavení nechte vypnuté, pokud je potřeba hodnotu aktualizovat podle změn odpovědí, nebo pokud ji během průzkumu použije podmínka, spouštěč či jiný výraz.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Aktivační událost je událost nebo podmínka, která je založena na výrazu. Jakmile je výraz vyhodnocen jako \"true\", trigger spustí akci. Taková akce může mít volitelně cílovou otázku, kterou ovlivňuje.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

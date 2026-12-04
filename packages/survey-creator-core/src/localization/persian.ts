@@ -1332,6 +1332,8 @@ export var persianStrings = {
     ruleIsNotSet: "قانون نادرست است",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "به نتایج نظرسنجی اضافه کنید",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "فقط پس از اتمام نظرسنجی محاسبه کنید",
     // "Make the title and description visible"
     showTitle: "نمایش/پنهان کردن عنوان",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var persianStrings = {
     calculatedValues: "متغیرهای سفارشی به عنوان متغیرهای متوسط یا کمکی مورد استفاده در محاسبات فرم عمل می کنند. انها ورودی های پاسخ دهنده را به عنوان مقادیر منبع می گیرند. هر متغیر سفارشی دارای یک نام منحصر به فرد و یک عبارت است که بر اساس ان است.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "اگر میخواهید مقدار محاسبهشده عبارت همراه با نتایج نظرسنجی ذخیره شود ، برگزینید.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "وقتی انتخاب شود، مقدار تا زمانی که پاسخ دهنده نظرسنجی را کامل نکند، خالی باقی می ماند. اگر مقدار نیاز به به روزرسانی با تغییر پاسخ ها دارد یا اگر شرط، محرک یا عبارت دیگری در طول نظرسنجی از آن استفاده می کند، این تنظیم را فعال نگه دارید.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Trigger یک رویداد یا شرایطی است که بر اساس یک عبارت است. هنگامی که عبارت به \"درست\" ارزیابی می شود، یک ماشه یک عمل را تنظیم می کند. چنین اقدامی می تواند به صورت اختیاری یک سوال هدف داشته باشد که بر ان تاثیر می گذارد.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

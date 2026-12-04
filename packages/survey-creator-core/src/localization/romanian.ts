@@ -1332,6 +1332,8 @@ export const roStrings = {
     ruleIsNotSet: "Regula este incorectă",
     // "Add to the survey results"
     includeIntoResult: "Adăugați la rezultatele chestionarului",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calculați doar la finalizarea sondajului",
     // "Make the title and description visible"
     showTitle: "Faceți titlul și descrierea vizibile",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export const roStrings = {
     calculatedValues: "Variabilele personalizate servesc drept variabile intermediare sau auxiliareutilizate în calculele formularului. Acestea iau intrările respondenților ca valori sursă. Fiecare variabilă personalizată are un nume unic și o expresie pe care se bazează.",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Selectați dacă doriți ca valoarea calculată a expresiei să fie salvată împreună cu rezultatele chestionarului.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Când este selectată, valoarea rămâne goală până când respondentul completează sondajul. Lasă această setare dezactivată dacă valoarea trebuie actualizată pe măsură ce răspunsurile se schimbă sau dacă o condiție, un declanșator sau o altă expresie o folosește în timpul sondajului.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Un declanșator este un eveniment sau o condiție bazată pe o expresie. Odată ce expresia este evaluată ca „adevărată”, declanșatorul declanșează o acțiune. O astfel de acțiune poate avea opțional o întrebare țintă pe care o afectează.",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

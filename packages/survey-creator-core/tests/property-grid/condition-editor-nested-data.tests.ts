@@ -885,7 +885,7 @@ describe("renames rewrite names and paths (nested data, survey-library #12233)",
     json.dataNesting = "none";
     json.elements.splice(1, 1);
     checkRename(json, { street: ["{q1} = 1", "{q1new} = 1"], y2: ["{q1} = 3", "{q1new} = 3"] },
-      creator => creator.getAllQuestions().filter(q => q.name === "q1")[0].name = "q1new", true);
+      creator => creator.survey.getAllQuestions(false, false, true).filter(q => q.name === "q1")[0].name = "q1new", true);
   });
   test("panel1's valueName -> addr: {address.street} inside a panel with its own address key stays", () => {
     checkRename({ dataNesting: "auto", elements: [addressPanel(),

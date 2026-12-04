@@ -1332,6 +1332,8 @@ export var huStrings = {
     ruleIsNotSet: "A szabály helytelen",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Hozzáadás a felmérés eredményeihez",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Csak a felmérés befejezésekor számoljon",
     // "Make the title and description visible"
     showTitle: "Cím mutatása/elrejtése",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var huStrings = {
     calculatedValues: "Az egyéni változók köztes vagy kiegészítő változókként szolgálnak az űrlapszámításokban. A válaszadó bemeneteit forrásértékként veszik fel. Minden egyéni változónak egyedi neve és egy kifejezése van, amelyen alapul.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Válassza ezt a lehetőséget, ha a kifejezés számított értékét a felmérés eredményeivel együtt szeretné menteni.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Kiválasztva az érték üres marad, amíg a válaszadó be nem fejezi a felmérést. Hagyja ezt a beállítást kikapcsolva, ha az értéket frissíteni kell a válaszok változásával, vagy ha egy feltétel, trigger vagy más kifejezés használja a felmérés során.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Az eseményindító egy kifejezésen alapuló esemény vagy feltétel. Miután a kifejezés \"true\" (igaz) értékre lett kiértékelve, az eseményindító elindít egy műveletet. Egy ilyen műveletnek opcionálisan lehet egy célkérdése, amelyet érint.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

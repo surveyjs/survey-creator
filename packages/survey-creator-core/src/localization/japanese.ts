@@ -1332,6 +1332,8 @@ export var jaStrings = {
     ruleIsNotSet: "ルールが正しくありません",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "アンケート結果に追加する",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "調査完了時のみ計算",
     // "Make the title and description visible"
     showTitle: "タイトルの表示/非表示",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var jaStrings = {
     calculatedValues: "カスタム変数は、フォーム計算で使用される中間変数または補助変数として機能します。回答者の入力をソース値として受け取ります。各カスタム変数には、一意の名前と基になる式があります。",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "式の計算値をアンケート結果とともに保存する場合に選択します。",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "選択すると、回答者がアンケートを完了するまでその値は空のままです。回答の変化に応じて値を更新する必要がある場合や、調査中に条件、トリガー、その他の式が使用する場合は、この設定をオフにしてください。",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "トリガーは、式に基づくイベントまたは条件です。式が \"true\" と評価されると、トリガーによってアクションが開始されます。このようなアクションには、必要に応じて、影響するターゲットの質問を含めることができます。",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

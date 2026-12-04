@@ -1333,6 +1333,8 @@ export var traditionalChineseTranslation = {
     ruleIsNotSet: "規則不正確",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "添加到調查結果",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "僅在調查完成時計算",
     // "Make the title and description visible"
     showTitle: "顯示/隱藏 標題",
     // "Select a survey language"
@@ -3237,6 +3239,8 @@ export var traditionalChineseTranslation = {
     calculatedValues: "自訂變數用作表單計算中使用的中間變數或輔助變數。他們將受訪者的輸入作為源值。每個自定義變數都有一個唯一的名稱和它所基於的表達式。",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "選擇是否希望將表達式的計算值與調查結果一起保存。",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "選取此值時，該值會保持空白，直到受訪者完成調查。如果值需要隨著答案變動而更新，或在調查期間有條件、觸發條件或其他表達式使用，請關閉此設定。",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "觸發器是基於表達式的事件或條件。一旦表達式被計算為「true」，觸發器就會觸發一個操作。這樣的操作可以選擇性地影響它的目標問題。",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

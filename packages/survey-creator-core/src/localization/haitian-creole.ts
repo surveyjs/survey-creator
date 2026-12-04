@@ -1332,6 +1332,8 @@ export var htStrings = {
     ruleIsNotSet: "Règ pa kòrèk",
     // "Add to the survey results"
     includeIntoResult: "Ajoute nan rezilta sondaj yo",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Kalkile sèlman lè sondaj la fini",
     // "Make the title and description visible"
     showTitle: "Fè tit la ak deskripsyon vizib",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var htStrings = {
     calculatedValues: "Varyab koutim sèvi kòm varyab entèmedyè oswa oksilyè yo itilize nan kalkil fòm. Yo pran entrées repond kòm valè sous. Chak varyab koutim gen yon non inik ak yon ekspresyon li baze sou.",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Chwazi si ou vle valè kalkile ekspresyon an sove ansanm ak rezilta sondaj la.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Lè li chwazi, valè a rete vid jiskaske moun k ap reponn lan fini sondaj la. Kite anviwònman sa a etenn si valè a bezwen mete ajou lè repons yo chanje, oswa si yon kondisyon, deklanche, oswa lòt ekspresyon itilize li pandan sondaj la.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Yon deklanche se yon evènman oswa kondisyon ki baze sou yon ekspresyon. Yon fwa ke ekspresyon an evalye a \"vrè\", yon deklanche deklanche yon aksyon. Yon aksyon sa yo ka opsyonèlman gen yon kesyon sib li afekte.",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

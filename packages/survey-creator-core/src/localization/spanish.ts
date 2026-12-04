@@ -1332,6 +1332,8 @@ export var spanishTranslation = {
     ruleIsNotSet: "La regla no es correcta",
     // "Add to the survey results"
     includeIntoResult: "Incluir en los resultados de la encuesta",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calcular solo al completar la encuesta",
     // "Make the title and description visible"
     showTitle: "Mostrar / Ocultar Título",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var spanishTranslation = {
     calculatedValues: "Las variables personalizadas sirven como variables intermedias o auxiliares que se utilizan en los cálculos de formularios. Toman las entradas de los encuestados como valores de origen. Cada variable personalizada tiene un nombre único y una expresión en la que se basa.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Seleccione si desea que el valor calculado de la expresión se guarde junto con los resultados de la encuesta.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Cuando se selecciona, el valor permanece vacío hasta que el encuestado complete la encuesta. Deja desactivada esta configuración si el valor necesita actualizarse a medida que cambian las respuestas, o si una condición, disparador u otra expresión lo utiliza durante la encuesta.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Un desencadenador es un evento o condición que se basa en una expresión. Una vez que la expresión se evalúa como \"verdadera\", un desencadenador desencadena una acción. Opcionalmente, una acción de este tipo puede tener una pregunta de destino a la que afecta.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

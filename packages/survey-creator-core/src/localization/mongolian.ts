@@ -1332,6 +1332,8 @@ export var mnStrings = {
     ruleIsNotSet: "Дүрэм буруу байна",
     // "Add to the survey results"
     includeIntoResult: "Санал асуулгын үр дүнд оруулах",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Зөвхөн судалгаа дууссан үед тооцоолох",
     // "Make the title and description visible"
     showTitle: "Гарчиг харуулах",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var mnStrings = {
     calculatedValues: "Үйлчилгээний хувьсагчид нь форм тооцоололд хэрэглэгддэг дундын буюу туслах хувьсагчид болж үйлчилдэг. Тэд хариулагчийн оруулсан хувь нэмрийг эх сурвалжийн үнэт зүйлс гэж үздэг. Custom хувьсагч бүр өвөрмөц нэртэй, дээр нь суурилсан илэрхийлэлтэй байдаг.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Тухайн илэрхийллийн тооцоолсон үнэ цэнийг судалгааны үр дүнгийн хамт хадгалахыг хүсвэл сонгоорой.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Сонгогдсон үед утга нь судалгааг дуусгах хүртэл хоосон хэвээр үлдэнэ. Хариулт өөрчлөгдөхөд утга шинэчлэгдэх шаардлагатай бол, эсвэл судалгааны явцад нөхцөл, триггер эсвэл өөр илэрхийлэл үүнийг ашиглаж байвал энэ тохиргоог унтраасан.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Триггер гэдэг нь илэрхийлэлд тулгуурласан үйл явдал буюу нөхцөл байдлыг хэлж байгаа юм. Илэрхийлэлийг \"үнэн\" гэж үнэлсний дараа триггер үйлдэл гаргадаг. Ийм үйлдэл нь үүнд нөлөөлдөг байны асуултыг сонголтоор тавьж болно.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

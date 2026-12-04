@@ -1332,6 +1332,8 @@ export var turkishStrings = {
     ruleIsNotSet: "Kural yanlış",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Anket sonuçlarına ekle",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Sadece anket tamamlandığında hesap yapın",
     // "Make the title and description visible"
     showTitle: "Başlığı göster/gizle",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var turkishStrings = {
     calculatedValues: "Özelleştirilebilir değişkenler, form hesaplamalarında kullanılan ara veya yardımcı değişkenler olarak işlev görür. Yanıtlayan girdilerini kaynak değerler olarak alırlar. Her özelleştirilebilen değişkenin benzersiz bir adı ve temel aldığı bir ifadesi vardır.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "İfadenin hesaplanan değerinin anket sonuçlarıyla birlikte kaydedilmesini isteyip istemediğinizi seçin.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Seçildiğinde, değer katılımcı anketi tamamlayana kadar boş kalır. Yanıtlar değiştikçe değerin güncellenmesi gerekiyorsa veya anket sırasında bir koşul, tetikleyici ya da başka bir ifade kullanıyorsa bu ayarı kapalı bırakın.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Tetikleyici, bir ifadeyi temel alan bir olay veya koşuldur. İfade \"true\" olarak değerlendirildikten sonra, bir tetikleyici bir eylemi başlatır. Böyle bir eylemin isteğe bağlı olarak etkilediği bir hedef sorusu olabilir.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

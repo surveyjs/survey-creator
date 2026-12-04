@@ -1332,6 +1332,8 @@ export var frenchTranslation = {
     ruleIsNotSet: "La règle est incorrecte",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Ajouter aux résultats de l’enquête",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calculer uniquement à l’issue de l’arpentage",
     // "Make the title and description visible"
     showTitle: "Afficher/masquer le titre",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var frenchTranslation = {
     calculatedValues: "Les variables personnalisées servent de variables intermédiaires ou auxiliaires utilisées dans les calculs de formulaire. Ils prennent les données des répondants comme valeurs sources. Chaque variable personnalisée a un nom unique et une expression sur laquelle elle est basée.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Sélectionnez cette option si vous souhaitez que la valeur calculée de l’expression soit enregistrée avec les résultats de l’enquête.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Lorsqu’elle est sélectionnée, la valeur reste vide jusqu’à ce que le répondant ait terminé le sondage. Laissez ce paramètre désactivé si la valeur doit être mise à jour au fur et à mesure qu’une réponse change, ou si une condition, un déclencheur ou une autre expression l’utilise pendant l’enquête.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Un déclencheur est un événement ou une condition qui est basé sur une expression. Une fois que l’expression est évaluée à « true », un déclencheur déclenche une action. Une telle action peut éventuellement avoir une question cible qu’elle affecte.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

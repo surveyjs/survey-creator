@@ -2147,6 +2147,30 @@ test("Specialized file question used as a cell type shows the wrapped question p
     ComponentCollection.Instance.clear();
   }
 });
+test("Specialized file question used as a cell type keeps the wrapped question property title", () => {
+  ComponentCollection.Instance.add({
+    name: "imageupload",
+    inheritBaseProps: true,
+    questionJSON: { type: "file", acceptedTypes: "image/*" }
+  });
+  matrixDropdownColumnTypes["file"] = {};
+  matrixDropdownColumnTypes["imageupload"] = {};
+  try {
+    const matrix = new QuestionMatrixDynamicModel("q1");
+    const fileColumn = matrix.addColumn("fileCol");
+    fileColumn.cellType = "file";
+    const imageColumn = matrix.addColumn("imageCol");
+    imageColumn.cellType = "imageupload";
+    const fileTitle = new PropertyGridModelTester(fileColumn).survey.getQuestionByName("confirmDelete").title;
+    const imageTitle = new PropertyGridModelTester(imageColumn).survey.getQuestionByName("confirmDelete").title;
+    expect(fileTitle).toBe("Confirm file deletion");
+    expect(imageTitle).toBe(fileTitle);
+  } finally {
+    delete matrixDropdownColumnTypes["file"];
+    delete matrixDropdownColumnTypes["imageupload"];
+    ComponentCollection.Instance.clear();
+  }
+});
 test("Specialized dropdown question used as a cell type: selecting the column doesn't throw, carry-forward properties visibility", () => {
   ComponentCollection.Instance.add({ name: "country", title: "Country", defaultQuestionTitle: "Country", inheritBaseProps: true,
     questionJSON: { type: "dropdown", placeholder: "Select a country...", choices: ["France", "Germany", "Italy", "Spain"] } });

@@ -1332,6 +1332,8 @@ export var grStrings = {
     ruleIsNotSet: "Ο κανόνας είναι λανθασμένος",
     // "Add to the survey results"
     includeIntoResult: "Προσθήκη στα αποτελέσματα έρευνας",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Υπολογισμός μόνο κατά την ολοκλήρωση της έρευνας",
     // "Make the title and description visible"
     showTitle: "Εμφάνιση τίτλου και περιγραφής",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var grStrings = {
     calculatedValues: "Οι προσαρμοσμένες μεταβλητές χρησιμεύουν ως ενδιάμεσες ή βοηθητικές μεταβλητές που χρησιμοποιούνται σε υπολογισμούς φόρμας. Παίρνουν τις τιμές εισόδου του συμμετέχοντα ως πηγές τιμών. Κάθε προσαρμοσμένη μεταβλητή έχει ένα μοναδικό όνομα και μια έκφραση στην οποία βασίζεται.",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Επιλέξτε αν θέλετε η υπολογισμένη τιμή της έκφρασης να αποθηκευτεί μαζί με τα αποτελέσματα της έρευνας.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Όταν επιλεγεί, η τιμή παραμένει κενή μέχρι ο ερωτώμενος να ολοκληρώσει την έρευνα. Αφήστε αυτή τη ρύθμιση απενεργοποιημένη αν η τιμή χρειάζεται να ενημερώνεται καθώς αλλάζουν οι απαντήσεις ή αν κάποια συνθήκη, trigger ή άλλη έκφραση τη χρησιμοποιεί κατά τη διάρκεια της έρευνας.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Ένας ενεργοποιητής είναι ένα γεγονός ή συνθήκη που βασίζεται σε μια έκφραση. Μόλις η έκφραση αξιολογηθεί σε \"αληθές\", ο ενεργοποιητής προκαλεί μια ενέργεια. Μια τέτοια ενέργεια μπορεί προαιρετικά να έχει μια στόχο ερώτηση την οποία επηρεάζει.",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

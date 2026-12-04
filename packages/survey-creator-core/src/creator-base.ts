@@ -2,8 +2,8 @@ import {
   Base, SurveyModel, ListModel, Question, PanelModel, PageModel, PopupModel, property, IElement, Serializer,
   JsonObjectProperty, ActionContainer, AdaptiveActionContainer, IAction, Action, IPanel, SurveyElement, ItemValue,
   QuestionSelectBase, QuestionRowModel, LocalizableString, ILocalizableString, ILocalizableOwner, PopupBaseViewModel,
-  EventBase, hasLicense, slk, glc, getEmbeddedLicense, settings as SurveySettings, Event, Helpers as SurveyHelpers, MatrixDropdownColumn, JsonObject,
-  ISurveyElement, PanelModelBase, surveyLocalization, QuestionMatrixDropdownModelBase, ITheme, Helpers,
+  EventBase, hasLicense, slk, glc, getEmbeddedLicense, settings as SurveySettings, Event, MatrixDropdownColumn, JsonObject,
+  ISurveyElement, surveyLocalization, QuestionMatrixDropdownModelBase, ITheme, Helpers,
   chooseFiles, createDropdownActionModel,
   toCssClasses,
   SvgRegistry,
@@ -29,7 +29,6 @@ import type { ISurveyOptions } from "survey-core";
 import { ICreatorPlugin, ISurveyCreatorOptions, settings, ICollectionItemAllowOperations, ITabOptions } from "./creator-settings";
 import { editorLocalization, setupLocale, applyCreatorUiLocaleToPopup } from "./editorLocalization";
 import { SurveyJSON5 } from "./json5";
-import { DataKeyRename, findQuestionByNamePath, getExpressionRecord, isScopedNamesSurvey, IVariableRename } from "./utils/data-path";
 import { DragDropChoices } from "survey-core";
 import { IsTouch } from "survey-core";
 import { QuestionConverter } from "./questionconverter";
@@ -47,6 +46,8 @@ import { TabJsonEditorMonacoPlugin } from "./components/tabs/json-editor-monaco"
 import { TabJsonEditorTextareaPlugin } from "./components/tabs/json-editor-textarea";
 import { TabTestPlugin } from "./components/tabs/test-plugin";
 import { SurveyLogic } from "./components/tabs/logic";
+import { RenameUpdater } from "./components/tabs/logic-rename-updater";
+import { ElementNameGenerator } from "./element-name-generator";
 import { TabTranslationPlugin } from "./components/tabs/translation-plugin";
 import { TabLogicPlugin } from "./components/tabs/logic-plugin";
 import { defaultCss, Notifier } from "survey-core";
@@ -618,9 +619,7 @@ export class SurveyCreatorModel extends Base
   public dragDropChoices: DragDropChoices;
 
   private selectedElementValue: Base;
-  private newQuestions: Array<any> = [];
-  private newPanels: Array<any> = [];
-  private newQuestionChangedNames: {};
+  private nameGenerator: ElementNameGenerator = this.createNameGenerator();
   private selectionHistoryControllerValue: SelectionHistory;
 
   private saveSurveyFuncValue: (
@@ -2283,7 +2282,7 @@ export class SurveyCreatorModel extends Base
     return page;
   }
   private addNewPageIntoSurvey(): PageModel {
-    const name: string = SurveyHelper.getNewPageName(this.survey.pages);
+    const name: string = this.nameGenerator.getNewPageName();
     return this.survey.addNewPage(name);
   }
   public getTabsInfo(): any {
@@ -2559,68 +2558,13 @@ export class SurveyCreatorModel extends Base
     this.releasePropertyDefaults(survey);
   }
   private updateAddingSurvey(survey: SurveyModel): void {
-    this.updateAddingPages(survey);
-    this.updateAddingPanels(survey);
-    this.updateAddingQuestions(survey);
-    this.updateAddingCalculatedValules(survey);
+    this.nameGenerator.updateAddingSurvey(survey);
     this.updateAddingArrays(survey);
-  }
-  private updateAddingPages(survey: SurveyModel): void {
-    this.updateAddingElements(survey, survey.pages, this.survey.pages,
-      (el: SurveyElement, allElements: Array<SurveyElement>): void => {
-        el.name = SurveyHelper.getNewPageName(allElements);
-      });
-  }
-  private updateAddingExistingElements(): Array<SurveyElement> {
-    return [].concat(this.survey.getAllQuestions(false, true)).concat(this.survey.getAllPanels());
-  }
-  private updateAddingPanels(survey: SurveyModel): void {
-    this.updateAddingElements(survey, <any>survey.getAllPanels(), this.updateAddingExistingElements(),
-      (el: SurveyElement, allElements: Array<SurveyElement>): void => {
-        el.name = SurveyHelper.getNewPanelName(allElements);
-      });
-  }
-  private updateAddingQuestions(survey: SurveyModel): void {
-    const logic = new SurveyLogic(survey, this);
-    this.updateAddingElements(survey, survey.getAllQuestions(false, true), this.updateAddingExistingElements(),
-      (el: SurveyElement, allElements: Array<SurveyElement>): void => {
-        const oldName = el.name;
-        el.name = SurveyHelper.getNewQuestionName(allElements);
-        logic.renameQuestion(oldName, el.name);
-      });
-  }
-  private updateAddingCalculatedValules(survey: SurveyModel): void {
-    const logic = new SurveyLogic(survey, this);
-    this.updateAddingElements(survey, <any>survey.calculatedValues, <any>this.survey.calculatedValues,
-      (el: SurveyElement, allElements: Array<SurveyElement>): void => {
-        const oldName = el.name;
-        el.name = SurveyHelper.getNewName(allElements, "var");
-        logic.renameQuestion(oldName, el.name);
-      });
   }
   private updateAddingArrays(survey: SurveyModel): void {
     survey.triggers.forEach(item => this.survey.triggers.push(item));
     survey.completedHtmlOnCondition.forEach(item => this.survey.completedHtmlOnCondition.push(item));
     survey.calculatedValues.forEach(item => this.survey.calculatedValues.push(item));
-  }
-  private updateAddingElements(survey: SurveyModel, changingElements: Array<SurveyElement>,
-    existingElements: Array<SurveyElement>, onChange: (element: SurveyElement, allElements: Array<SurveyElement>) => void): void {
-    const elementsToChange = [];
-    const hash = {};
-    existingElements.forEach(el => {
-      if (!!el.name) {
-        hash[el.name] = el;
-      }
-    });
-    changingElements.forEach(el => {
-      if (!!el.name && !!hash[el.name]) {
-        elementsToChange.push(el);
-      }
-    });
-    const allElements = existingElements.concat(changingElements);
-    elementsToChange.forEach(el => {
-      onChange(el, allElements);
-    });
   }
   private addSurveyPages(survey: SurveyModel, indexPage?: number): void {
     if (indexPage === undefined || indexPage >= this.survey.pages.length) {
@@ -2673,7 +2617,7 @@ export class SurveyCreatorModel extends Base
       this.existingPages[options.page.id] = true;
       this.doOnPageAdded(options.page);
     });
-    survey.onDataKeyChangingCallback = (el: Base, oldKey: string, newKey: string): void => this.onDataKeyChanging(el, oldKey, newKey);
+    survey.onDataKeyChangingCallback = (el: Base, oldKey: string, newKey: string): void => this.renameUpdater.onDataKeyChanging(el, oldKey, newKey);
 
     this.setSurvey(survey);
     this.expandCollapseManager.expandCollapseElements("loading", false);
@@ -2838,245 +2782,23 @@ export class SurveyCreatorModel extends Base
     }
   }
   public updateConditionsOnNameChanged(obj: Base, propertyName: string, oldValue: any): void {
-    if (this.isCreatingNewElement) return;
-    const isQuestion = this.isObjQuestion(obj);
-    if (isQuestion && isScopedNamesSurvey(this.survey)) {
-      this.updateConditionsOnQuestionKeyChanged(<Question>obj, propertyName, oldValue);
-    } else if (isQuestion) {
-      if (propertyName === "name" && !obj["valueName"]) {
-        this.updateLogicOnQuestionNameChanged(oldValue, obj["name"]);
-      }
-      if (propertyName === "valueName") {
-        const oldName = !!oldValue ? oldValue : obj["name"];
-        const newName = !!obj["valueName"] ? obj["valueName"] : obj["name"];
-        this.updateLogicOnQuestionNameChanged(oldName, newName);
-      }
-    }
-    if (isQuestion && propertyName === "name" && obj.isDescendantOf("selectbase")) {
-      this.updateChoicesFromQuestionOnColumnNameChanged(oldValue, obj["name"]);
-    }
-    // A question a Filter Control can filter (survey-core finds the target by the same duck typing)
-    if (isQuestion && propertyName === "name" && typeof obj["setControlFilter"] === "function") {
-      this.updateFilterTargetOnQuestionNameChanged(oldValue, obj["name"]);
-    }
-    if (propertyName === "name" && obj.isDescendantOf("matrixdropdowncolumn")) {
-      this.updateLogicOnColumnNameChanged(obj, oldValue, obj["name"]);
-    }
-    if ((propertyName === "name" || propertyName === "valueName") && obj instanceof PanelModelBase) {
-      this.updateConditionsOnContainerKeyChanged(obj, propertyName, oldValue);
-    }
-    if (propertyName === "name" && (isQuestion || obj instanceof PanelModelBase)) {
-      this.updateNamePathsOnElementNameChanged(<any>obj, oldValue);
-    }
-    // A Filter Control's fields entry names a field of its target by its key (valueName || name), a nested one
-    // by its path ({address.city}): a changed key keeps its entries, in the same undo step.
-    if ((propertyName === "name" || propertyName === "valueName") && (obj.isDescendantOf("matrixdropdowncolumn") || this.isObjQuestion(obj))) {
-      this.updateFilterFieldsOnKeyChanged(obj, propertyName, oldValue);
-    }
-    // A Filter Control's fields entries are of its target question: a new one gets the entries of its visible
-    // fields, in the same undo step - not a rename of the target (updateFilterTargetOnQuestionNameChanged), not
-    // undo or redo, which bring the entries back with the step. Fields left out are written first, as the old
-    // target's visible fields, outside the undo history: undo brings back that list (survey-library spec G).
-    if (propertyName === "targetQuestion" && obj.isDescendantOf("filter") && oldValue !== obj["targetQuestion"] &&
-      !this.isRenamingFilterTarget && !this.isProcessingUndoRedo) {
-      this.replaceFilterFields(obj, oldValue);
-    }
-    // A Filter Control's defaultPreset names a preset: a renamed default preset stays the default one,
-    // in the same undo step as the rename.
-    if (propertyName === "name" && obj.getType() === "filterpreset") {
-      const owner = obj["presetOwner"];
-      if (!!oldValue && !!owner && owner["defaultPreset"] === oldValue) {
-        owner["defaultPreset"] = obj["name"];
-      }
-    }
+    this.renameUpdater.onNameChanged(obj, propertyName, oldValue);
   }
-  // Nested data (survey-library #12233): a variable reads a data key, so a rename rewrites only when the data key
-  // changes (a name change of a question with a valueName rewrites nothing), and only the variables that read the
-  // question before the change: {street} that read another street keeps its text. A survey where nothing nests
-  // keeps master's text rewrite.
-  private updateConditionsOnQuestionKeyChanged(question: Question, propertyName: string, oldValue: any): void {
-    let oldKey: string;
-    if (propertyName === "name" && !question.valueName) {
-      oldKey = oldValue;
-    } else if (propertyName === "valueName") {
-      oldKey = oldValue || question.name;
-    } else return;
-    this.updateLogicOnDataKeyChanged(question, oldKey, question.getValueName());
-  }
-  private updateLogicOnRecordKeyChanged(question: Question, record: Base, oldKey: string): void {
-    // a detail panel's question has no data path at design time: its key is its value name in the row
-    const dataPath = question.getDataPath();
-    const newPath = dataPath.length > 0 ? dataPath : [question.getValueName()];
-    const prefix = record.isDescendantOf("paneldynamic") ? "panel." : "row.";
-    const renames: Array<IVariableRename> = [{
-      oldName: prefix + newPath.slice(0, newPath.length - 1).concat([oldKey]).join("."),
-      newName: prefix + newPath.join(".")
-    }];
-    this.renameLogicVariables((owner, element) => getExpressionRecord(this.survey, element) === record ? renames : [], oldKey);
-  }
-  // A container's key is its valueName, or its name in a by-name dataNesting mode. A key that stays the same (a
-  // panel with a valueName renamed), or a container that starts or stops nesting, rewrites nothing.
-  private updateConditionsOnContainerKeyChanged(panel: PanelModelBase, propertyName: string, oldValue: any): void {
-    const oldKey = propertyName === "name" ? panel.getDataNestingKeyFor(panel.valueName, oldValue) : panel.getDataNestingKeyFor(oldValue, panel.name);
-    const newKey = panel.getDataNestingKeyFor(panel.valueName, panel.name);
-    if (!panel.isDataNesting) return;
-    this.updateLogicOnDataKeyChanged(panel, oldKey, newKey);
-  }
-  // The variables that read an element are found before its data key changes (also on undo and redo): after the
-  // change they resolve to something else. A callback with no change after it (the set threw) leaves them until the
-  // next callback.
-  private dataKeyRename: DataKeyRename;
-  private onDataKeyChanging(el: Base, oldKey: string, newKey: string): void {
-    this.dataKeyRename = undefined;
-    if (this.isCreatingNewElement || !isScopedNamesSurvey(this.survey) || !settings.logic.updateExpressionsOnChanging.questionName) return;
-    // a question of a record goes to updateLogicOnRecordKeyChanged; a panel of a template does not nest
-    if (el.isQuestion ? !!getExpressionRecord(this.survey, el) : !(<PanelModelBase>el).isDataNesting) return;
-    const rename = new DataKeyRename(this.survey, el, oldKey, newKey);
-    this.getSurveyLogicForUpdate().forEachVariable(oldKey, (owner, name) => rename.addVariable(owner, name));
-    this.dataKeyRename = rename;
-  }
-  private updateLogicOnDataKeyChanged(el: Question | PanelModelBase, oldKey: string, newKey: string): void {
-    const rename = this.dataKeyRename;
-    this.dataKeyRename = undefined;
-    if (!oldKey || !newKey || oldKey === newKey || !settings.logic.updateExpressionsOnChanging.questionName) return;
-    const record = el.isQuestion ? getExpressionRecord(this.survey, el) : null;
-    if (!!record) {
-      this.updateLogicOnRecordKeyChanged(<Question>el, record, oldKey);
-    } else if (!!rename && rename.element === el && rename.oldKey === String(oldKey) && rename.newKey === String(newKey)) {
-      // the callback's keys are strings; a numeric valueName from JSON comes here as a number
-      this.renameLogicVariables(owner => rename.getRenames(owner), rename.oldKey);
-    }
-  }
-  private renameLogicVariables(getRenames: (owner: Base, element: Base) => Array<IVariableRename>, oldKey: string): void {
-    this.surveyLogicRenaming = true;
-    const isSplit = this.getSurveyLogicForUpdate().renameVariables(getRenames, oldKey);
-    this.surveyLogicRenaming = false;
-    if (isSplit) {
-      this.surveyLogicForUpdate = undefined;
-    }
-  }
-  private surveyLogicForUpdate: SurveyLogic;
-  private surveyLogicRenaming: boolean;
-  private getSurveyLogicForUpdate(): SurveyLogic {
-    if (!!this.surveyLogicForUpdate && this.surveyLogicForUpdate.survey !== this.survey) {
-      this.surveyLogicForUpdate = undefined;
-    }
-    if (!this.surveyLogicForUpdate) {
-      this.surveyLogicForUpdate = this.createSurveyLogicForUpdate();
-    }
-    return this.surveyLogicForUpdate;
-  }
-  private clearSurveyLogicForUpdate(obj: Base, propertyName: string, value: any): void {
-    if (this.surveyLogicRenaming || !this.surveyLogicForUpdate || !obj || !propertyName) return;
-    if (this.needClearSurveyLogicForUpdate(obj, propertyName, value)) {
-      this.surveyLogicForUpdate = undefined;
-    }
-  }
-  private needClearSurveyLogicForUpdate(obj: Base, propertyName: string, value: any): boolean {
-    if (Array.isArray(value)) {
-      return true;
-    }
-    const prop = Serializer.findProperty(obj.getType(), propertyName);
-    return !!prop && ["expression", "condition", "questionvalue", "question"].indexOf(prop.type) > -1;
-  }
-  private updateSurveyLogicValues(obj: Base, propertyName: string, oldValue: any): void {
-    if (!obj || !propertyName || SurveyHelpers.isValueEmpty(oldValue)) return;
-    if (propertyName === "value" && obj.isDescendantOf("itemvalue")) {
-      this.updateSurveyLogicItemValue(<ItemValue>obj, oldValue);
-    }
-  }
-  private updateSurveyLogicItemValue(item: ItemValue, oldValue: any): void {
-    if (!item.locOwner || !settings.logic.updateExpressionsOnChanging.choiceValue) return;
-    if (["choices", "rateValues", "columns", "rows"].indexOf(item.ownerPropertyName) < 0) return;
-    this.surveyLogicRenaming = true;
-    const logicUpdater = this.getSurveyLogicForUpdate();
-    if (item.ownerPropertyName === "rows") {
-      logicUpdater.renameRowValue(item, oldValue);
-    } else {
-      logicUpdater.renameItemValue(item, oldValue);
-    }
-    this.surveyLogicRenaming = false;
+  private renameUpdater: RenameUpdater = this.createRenameUpdater();
+  private createRenameUpdater(): RenameUpdater {
+    const creator = this;
+    return new RenameUpdater({
+      get survey(): SurveyModel { return creator.survey; },
+      creatorOptions: creator,
+      getAllQuestions: (): Array<Question> => creator.nameGenerator.getAllQuestions(),
+      isCreatingNewElement: (): boolean => creator.isCreatingNewElement,
+      isProcessingUndoRedo: (): boolean => creator.isProcessingUndoRedo,
+      runWithoutUndoRedo: (func: () => void): void => creator.runWithoutUndoRedo(func),
+      createSurveyLogic: (): SurveyLogic => creator.createSurveyLogicForUpdate()
+    });
   }
   protected createSurveyLogicForUpdate(): SurveyLogic {
     return new SurveyLogic(this.survey, this);
-  }
-  private updateLogicOnQuestionNameChanged(oldName: string, newName: string) {
-    if (oldName === newName || !settings.logic.updateExpressionsOnChanging.questionName) return;
-    this.surveyLogicRenaming = true;
-    this.getSurveyLogicForUpdate().renameQuestion(oldName, newName);
-    this.surveyLogicRenaming = false;
-  }
-  private updateLogicOnColumnNameChanged(column: Base, oldName: string, newName: string) {
-    if (!oldName || oldName === newName || !settings.logic.updateExpressionsOnChanging.columnName) return;
-    this.surveyLogicRenaming = true;
-    this.getSurveyLogicForUpdate().renameColumn(<MatrixDropdownColumn>column, oldName);
-    this.surveyLogicRenaming = false;
-  }
-  private updateChoicesFromQuestionOnColumnNameChanged(oldName: string, newName: string) {
-    const questions = this.getAllQuestions();
-    questions.forEach(q => {
-      if (q.choicesFromQuestion === oldName) {
-        q.choicesFromQuestion = newName;
-      }
-    });
-  }
-  // Nested data (survey-library #12233): choicesFromQuestion, a Filter Control's targetQuestion and a skip trigger's gotoName
-  // store a path of names (panel1.kind). A renamed element rewrites the paths from the survey that went through it:
-  // the old text finds nothing now and the new one finds a question in it. A bare choicesFromQuestion or targetQuestion keeps
-  // today's rewrites above; gotoName has no other rewrite in a nesting mode (a data key change leaves it).
-  private updateNamePathsOnElementNameChanged(el: Question | PanelModelBase, oldName: string): void {
-    const newName = el.name;
-    if (!oldName || !newName || oldName === newName || !isScopedNamesSurvey(this.survey)) return;
-    const newPath = this.survey.getElementNamePath(el);
-    const oldPath = newPath.substring(0, newPath.length - newName.length) + oldName;
-    const isInElement = (q: Question): boolean => !!q && (q === el || !el.isQuestion && (<PanelModelBase>el).containsElement(q));
-    const getNewText = (text: string, find: (text: string) => Question): string => {
-      if (typeof text !== "string" || text !== oldPath && text.indexOf(oldPath + ".") !== 0 || !!find(text)) return undefined;
-      const res = newPath + text.substring(oldPath.length);
-      return isInElement(find(res)) ? res : undefined;
-    };
-    // The same target under its new path: its fields entries stay (see replaceFilterFields)
-    this.isRenamingFilterTarget = true;
-    try {
-      this.getAllQuestions().forEach(q => {
-        ["choicesFromQuestion", "targetQuestion"].forEach(propName => {
-          if (propName === "targetQuestion" && !q.isDescendantOf("filter") || q[propName] === oldName) return;
-          const text = getNewText(q[propName], name => findQuestionByNamePath(this.survey, name, q));
-          if (!!text) q[propName] = text;
-        });
-      });
-    } finally {
-      this.isRenamingFilterTarget = false;
-    }
-    this.survey.triggers.forEach(trigger => {
-      if (trigger.getType() !== "skiptrigger") return;
-      const text = getNewText(trigger["gotoName"], name => this.survey.getQuestionByName(name));
-      if (!!text) trigger["gotoName"] = text;
-    });
-  }
-  private isRenamingFilterTarget: boolean = false;
-  private updateFilterTargetOnQuestionNameChanged(oldName: string, newName: string) {
-    if (!oldName || oldName === newName) return;
-    this.isRenamingFilterTarget = true;
-    try {
-      this.getAllQuestions().forEach(q => {
-        if (q.isDescendantOf("filter") && q["targetQuestion"] === oldName) {
-          q["targetQuestion"] = newName;
-        }
-      });
-    } finally {
-      this.isRenamingFilterTarget = false;
-    }
-  }
-  private replaceFilterFields(filter: any, oldTarget: string): void {
-    if (!filter.isFieldsDefined && !!oldTarget) {
-      this.runWithoutUndoRedo(() => { filter.fields = this.getFilterFieldEntries(filter, oldTarget); });
-    }
-    filter.fields = !!filter.targetQuestion ? this.getFilterFieldEntries(filter, filter.targetQuestion) : [];
-  }
-  // An entry per visible field of the target, named by its valueName: definitions the setter makes entries of.
-  private getFilterFieldEntries(filter: any, target: string): Array<any> {
-    return filter.getTargetFilterFields(target, true).map((field: any): any => ({ name: field.valueName }));
   }
   private runWithoutUndoRedo(func: () => void): void {
     const ctrl = this.undoRedoController;
@@ -3087,36 +2809,6 @@ export class SurveyCreatorModel extends Base
     } finally {
       if (!!ctrl) ctrl.ignoreChanges = ignore;
     }
-  }
-  private updateFilterFieldsOnKeyChanged(obj: Base, propertyName: string, oldValue: any): void {
-    const valueName = obj["valueName"];
-    if (propertyName === "name" && !!valueName) return;
-    const name = obj["name"];
-    const oldKey = propertyName === "name" ? oldValue : (oldValue || name);
-    const newKey = propertyName === "name" ? name : (valueName || name);
-    if (!oldKey || !newKey || oldKey === newKey) return;
-    const question = obj.isDescendantOf("matrixdropdowncolumn") ? obj["templateQuestion"] : obj;
-    this.getAllQuestions().forEach((filter: any) => {
-      if (!filter.isDescendantOf("filter") || !filter.isFieldsDefined) return;
-      const owns = filter.getTargetFilterFields().some((field: any): boolean => this.isFilterFieldOf(field.templateQuestion, question));
-      if (!owns) return;
-      filter.fields.forEach((entry: any) => {
-        if (entry.name === oldKey) {
-          entry.name = newKey;
-        } else if (!!entry.name && entry.name.indexOf(oldKey + ".") === 0) {
-          entry.name = newKey + entry.name.substring(oldKey.length);
-        }
-      });
-    });
-  }
-  // Whether a field of a target is the question renamed or lies in it (an item of a renamed Multiple Textboxes).
-  private isFilterFieldOf(fieldQuestion: any, question: any): boolean {
-    let q = fieldQuestion;
-    while(!!q) {
-      if (q === question) return true;
-      q = q.parentQuestion;
-    }
-    return false;
   }
   public isObjQuestion(obj: Base): boolean {
     return this.isObjThisType(obj, "question");
@@ -3142,7 +2834,7 @@ export class SurveyCreatorModel extends Base
   @ignoreUndoRedo()
   private doOnQuestionAdded(question: Question, parentPanel: any) {
     this.isCreatingNewElement = true;
-    question.name = this.generateUniqueName(question, question.name);
+    question.name = this.nameGenerator.generateUniqueName(question, question.name);
     this.isCreatingNewElement = false;
     var page = this.getPageByElement(question);
     if (!page) return;
@@ -3491,8 +3183,7 @@ export class SurveyCreatorModel extends Base
     this.autoSaveEnabled && this.doAutoSave();
   }
   public notifySurveyPropertyChanged(options: any): void {
-    this.clearSurveyLogicForUpdate(options.target, options.name, options.newValue);
-    this.updateSurveyLogicValues(options.target, options.name, options.oldValue);
+    this.renameUpdater.onPropertyChanged(options.target, options.name, options.newValue, options.oldValue);
     const plugin = this.currentPlugin;
     if (!!plugin && !!plugin.onDesignerSurveyPropertyChanged) {
       plugin.onDesignerSurveyPropertyChanged(options.target, options.name);
@@ -3694,92 +3385,7 @@ export class SurveyCreatorModel extends Base
   }
 
   public setNewNames(element: ISurveyElement) {
-    this.newQuestions = [];
-    this.newPanels = [];
-    this.newQuestionChangedNames = {};
-    this.setNewNamesCore(element);
-    this.updateNewElementExpressions(element);
-  }
-  private updateNewElementExpressions(element: ISurveyElement) {
-    if (Object.keys(this.newQuestionChangedNames).length === 0) return;
-    const survey = this.createSurvey({}, "updateNewElementExpressions", undefined, (survey: SurveyModel): void => {
-      survey.setDesignMode(true);
-      if (element.isPage) {
-        survey.addPage(<PageModel>element);
-      } else {
-        survey.addNewPage("p1");
-        survey.pages[0].addElement(<IElement>element);
-      }
-    });
-    const logic = new SurveyLogic(survey);
-    for (let key in this.newQuestionChangedNames) {
-      logic.renameQuestion(key, this.newQuestionChangedNames[key]);
-    }
-    survey.getAllQuestions(false, true).forEach(q => {
-      const valName = q["valueName"];
-      if (valName && this.newQuestionChangedNames[valName]) {
-        q["valueName"] = this.newQuestionChangedNames[valName];
-      }
-    });
-  }
-
-  protected getAllQuestions(includeNewItems: boolean = true): Array<any> {
-    return this.getAllElements(false, includeNewItems);
-  }
-  protected getAllPanels(includeNewItems: boolean = true): Array<any> {
-    return this.getAllElements(true, includeNewItems);
-  }
-  private getAllElements(isPanel: boolean, includeNewItems: boolean): Array<any> {
-    const els = SurveyHelper.getAllElements(this.survey, isPanel);
-    if (includeNewItems) {
-      SurveyHelper.addElements(this.newPanels, isPanel, els);
-      SurveyHelper.addElements(this.newQuestions, isPanel, els);
-    }
-    const res = [];
-    els.forEach(el => {
-      if (SurveyHelper.isPanelOrQuestion(el)) {
-        res.push(el);
-      }
-    });
-    return res;
-  }
-  protected getNewName(type: string, isPanel?: boolean): string {
-    if (type == "page") return SurveyHelper.getNewPageName(this.survey.pages);
-    if (isPanel) return this.getNewPanelName();
-    return this.getNewQuestionName();
-  }
-  protected getNewQuestionName(): string {
-    return SurveyHelper.getNewQuestionName(this.getAllQuestions().concat(this.getAllPanels()));
-  }
-  protected getNewPanelName(): string {
-    return SurveyHelper.getNewPanelName(this.getAllPanels().concat(this.getAllQuestions()));
-  }
-
-  protected setNewNamesCore(element: ISurveyElement) {
-    var elType = element["getType"]();
-    var newName = this.getNewName(elType, element.isPanel);
-    if (newName != element.name) {
-      if (element.isQuestion) {
-        this.newQuestionChangedNames[element.name] = newName;
-      }
-      element.name = newName;
-    }
-    if (element.isPanel || element.isPage) {
-      if (element.isPanel) {
-        this.newPanels.push(element);
-      }
-      var panel = <PanelModelBase>(<any>element);
-      panel.elements.forEach(el => this.setNewNamesCore(el));
-    } else {
-      this.newQuestions.push(element);
-      //Nested elements: a dynamic panel template, a matrix detail panel or questions inside choices.
-      //Columns and multiple text items are filtered out - they are not questions/panels and keep their names.
-      SurveyHelper.getElements(element).forEach(el => {
-        if (SurveyHelper.isPanelOrQuestion(el)) {
-          this.setNewNamesCore(el);
-        }
-      });
-    }
+    this.nameGenerator.setNewNames(element);
   }
   // The element loads before it is added to the designer survey: with the survey's own property defaults, an explicit
   // value equal to the global default is kept
@@ -3790,19 +3396,7 @@ export class SurveyCreatorModel extends Base
   public createNewElement(json: any): IElement {
     const newElement = Serializer.createClass(json["type"]);
     new JsonObject().toObject(json, newElement, this.getNewElementLoadOptions());
-    let needNewName = true;
-    if (!!json.name) {
-      if (newElement.isPage) {
-        needNewName = !!this.survey.getPageByName(newElement.name);
-      } else {
-        if (newElement.isPanel) {
-          needNewName = this.getAllPanels(false).some(p => p.name === newElement.name);
-        } else {
-          needNewName = this.getAllQuestions(false).some(q => q.name === newElement.name);
-        }
-      }
-    }
-    if (needNewName) {
+    if (this.nameGenerator.needsNewName(json, newElement)) {
       this.setNewNames(newElement);
     }
     return newElement;
@@ -3947,19 +3541,7 @@ export class SurveyCreatorModel extends Base
     this.deleteObjectCore(obj);
   }
   protected updateConditionsOnRemove(obj: any) {
-    if (!settings.logic.updateExpressionsOnDeleting.question) return;
-    var objType = SurveyHelper.getObjectType(obj);
-    var questions;
-    if (objType == ObjType.Question) {
-      questions = [obj];
-    } else {
-      var questions = obj.questions;
-    }
-    if (!questions) return;
-    var logic = new SurveyLogic(<any>this.survey, <any>this);
-    for (var i = 0; i < questions.length; i++) {
-      logic.removeQuestion(questions[i].getValueName());
-    }
+    this.renameUpdater.onRemoved(obj);
   }
   private checkOnElementDeleting(obj: any): boolean {
     const options = {
@@ -4527,61 +4109,23 @@ export class SurveyCreatorModel extends Base
     var hasError = false;
     if (SurveyHelper.getObjectType(obj) === ObjType.Column) {
       hasError = !!(<any>obj).colOwner
-        ? !this.isNameUniqueInArray((<any>obj).colOwner.columns, obj, value)
+        ? !this.nameGenerator.isNameUniqueInArray((<any>obj).colOwner.columns, obj, value)
         : false;
     } else {
-      hasError = this.generateUniqueName(obj, value) !== value;
+      hasError = this.nameGenerator.generateUniqueName(obj, value) !== value;
     }
 
     return hasError ? this.getLocString("pe.propertyNameIsNotUnique") : null;
   }
-  protected generateUniqueName(el: Base, newName: string): string {
-    const options = { element: el, name: newName, isDone: true };
-    const list = [];
-    do {
-      this.generateUniqueNameCore(options);
-      if (!options.isDone && list.indexOf(options.name) > -1) {
-        options.name = this.checkForUniqueName(el, options.name);
-        break;
-      }
-      list.push(options.name);
-    } while(!options.isDone);
-    return options.name;
-  }
-  protected generateUniqueNameCore(options: any): void {
-    options.name = this.checkForUniqueName(options.element, options.name);
-    const evnOptions = { element: options.element, name: options.name };
-    this.onGenerateNewName.fire(this, evnOptions);
-    if (options.name !== evnOptions.name) {
-      options.name = evnOptions.name;
-      options.name = this.checkForUniqueName(options.element, options.name);
-      options.isDone = options.name === evnOptions.name;
-    }
-  }
-  private checkForUniqueName(el: Base, newName: string): string {
-    while(!this.isNameUnique(el, newName, false)) {
-      newName = SurveyHelper.generateNewName(newName);
-    }
-    return newName;
-  }
-  protected isNameUnique(el: Base, newName: string, includeNewItems: boolean = true): boolean {
-    if (!this.isNameUniqueInArray(this.survey.pages, el, newName)) return false;
-    if (!this.isNameUniqueInArray(this.getAllPanels(includeNewItems), el, newName))
-      return false;
-    return this.isNameUniqueInArray(this.getAllQuestions(includeNewItems), el, newName);
-  }
-  private isNameUniqueInArray(
-    elements: Array<any>,
-    el: Base,
-    newName: string
-  ): boolean {
-    if (!Array.isArray(elements)) return true;
-    newName = newName.trim().toLowerCase();
-    for (var i = 0; i < elements.length; i++) {
-      if (elements[i] != el && elements[i].name.toLowerCase() == newName)
-        return false;
-    }
-    return true;
+  private createNameGenerator(): ElementNameGenerator {
+    const creator = this;
+    return new ElementNameGenerator({
+      get survey(): SurveyModel { return creator.survey; },
+      creatorOptions: creator,
+      fireGenerateNewName: (options: { element: Base, name: string }): void => creator.onGenerateNewName.fire(creator, options),
+      createSurvey: (json: any, reason: string, callback: (survey: SurveyModel) => void): SurveyModel =>
+        creator.createSurvey(json, reason, undefined, callback)
+    });
   }
   protected doPropertyGridChanged() { }
 

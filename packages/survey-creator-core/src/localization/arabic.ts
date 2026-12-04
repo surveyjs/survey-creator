@@ -1332,6 +1332,8 @@ export var arStrings = {
     ruleIsNotSet: "القاعدة غير صحيحة",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "أضف إلى نتائج الاستطلاع",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "الحساب فقط عند اكتمال المسح",
     // "Make the title and description visible"
     showTitle: "إظهار/إخفاء العنوان",
     // "Select a survey language"
@@ -3236,6 +3238,8 @@ export var arStrings = {
     calculatedValues: "تعمل المتغيرات المخصصة كمتغيرات وسيطة أو مساعدة تستخدم في حسابات النماذج. يأخذون مدخلات المستجيبين كقيم مصدر. كل متغير مخصص له اسم فريد وتعبير يعتمد عليه.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "حدد ما إذا كنت ترغب في حفظ القيمة المحسوبة للتعبير مع نتائج الاستطلاع.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "عند تحديدها، تبقى القيمة فارغة حتى يكمل المستجيب الاستبيان. اترك هذا الإعداد مغلقا إذا كانت القيمة بحاجة إلى تحديث مع تغير الإجابات، أو إذا استخدمها شرط أو محفز أو تعبير آخر أثناء الاستبيان.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "المشغل هو حدث أو شرط يستند إلى تعبير. بمجرد تقييم التعبير إلى \"صواب\" ، يطلق المشغل إجراء. يمكن أن يكون لمثل هذا الإجراء اختياريا سؤال مستهدف يؤثر عليه.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
