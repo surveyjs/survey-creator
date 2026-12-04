@@ -1302,12 +1302,13 @@ svc-question,
   --svc-wysiwyg-toolbar-gap: var(--sjs2-layout-component-panel-content-area-gap-vertical);
 }
 
-.svc-question__content--radiogroup > .svc-question__footer,
-.svc-question__content--dropdown > .svc-question__footer {
+// These beat .svc-question__adorner > div > .svc-question__footer (one element, two classes).
+.svc-question__adorner > .svc-question__content--radiogroup > .svc-question__footer,
+.svc-question__adorner > .svc-question__content--dropdown > .svc-question__footer {
   --svc-wysiwyg-choice-box: var(--sjs2-size-component-radio-box);
 }
 
-.svc-question__content--ranking > .svc-question__footer {
+.svc-question__adorner > .svc-question__content--ranking > .svc-question__footer {
   --svc-ranking-index-size: calc(
     var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)
   );

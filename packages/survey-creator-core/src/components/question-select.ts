@@ -174,7 +174,7 @@ export class QuestionSelectAdornerViewModel extends QuestionAdornerViewModel {
     if (this.wysiwygMode && this.showsAddItemToolbar()) {
       if (!current) {
         container.setItems([this.createAddOptionItemAction()]);
-      } else {
+      } else if (!this.isRankingQuestion()) {
         current.title = this.creator.getLocString("pe.newItem");
       }
       return;
@@ -184,7 +184,40 @@ export class QuestionSelectAdornerViewModel extends QuestionAdornerViewModel {
     container.setItems([]);
     actions.forEach(action => action.dispose());
   }
+  private isRankingQuestion(): boolean {
+    const element = this.surveyElement;
+    return !!element && element.isDescendantOf("ranking");
+  }
+  private createRankingAddItemAction(): Action {
+    return new Action({
+      id: "addOptionItem",
+      iconName: "icon-add_16x16",
+      iconSize: "auto",
+      showTitle: true,
+      visibleIndex: 0,
+      enabled: true,
+      innerCss: "svc-item-value-controls__button svc-item-value-controls__add",
+      appearance: { size: "x-small", style: "brand", mode: "tertiary" },
+      title: new ComputedUpdater(() => this.getRankingAddItemTitle()) as unknown as string,
+      visible: new ComputedUpdater(() => {
+        const question = <QuestionSelectBase>this.surveyElement;
+        return this.wysiwygMode && !!question && this.canAddChoice(question);
+      }) as unknown as boolean,
+      action: () => {
+        const question = <QuestionSelectBase>this.surveyElement;
+        if (!question || !this.canAddChoice(question)) return;
+        this.creator.createNewItemValue(question);
+      }
+    });
+  }
+  // Same text as the new row outside WYSIWYG: the next "Item N".
+  private getRankingAddItemTitle(): string {
+    const question = <QuestionSelectBase>this.surveyElement;
+    if (!question) return "";
+    return this.getNextChoiceTitle(question);
+  }
   private createAddOptionItemAction(): Action {
+    if (this.isRankingQuestion()) return this.createRankingAddItemAction();
     const action = this.createDropdownModel({
       actionData: {
         id: "addOptionItem",

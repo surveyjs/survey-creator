@@ -2406,15 +2406,14 @@ test("WYSIWYG ranking Add item follows the choice footer", (): any => {
   const addItem = adorner.addItemActionContainer.getActionById("addOptionItem");
   expect(addItem).toBeTruthy();
   expect(addItem.visible).toBe(true);
+  expect(addItem.popupModel).toBeFalsy();
+  expect(addItem.title).toBe("Item 1");
   expect(question.visibleChoices).not.toContain(question.newItem);
 
-  addItem.popupModel.isVisible = true;
-  const list = addItem.popupModel.contentComponentData.model;
-  const choice = list.actions.filter((action) => action.id === "choice")[0];
-  expect(choice).toBeTruthy();
-  expect(list.actions.filter((action) => action.id === "none").length).toBe(0);
-  list.onItemClick(choice);
+  addItem.action();
   expect(question.choices.length).toBe(3);
+  expect(question.choices[2].value).toBe("Item 1");
+  expect(addItem.title).toBe("Item 2");
 });
 test("WYSIWYG Add item stays out of the dropdown footer", (): any => {
   const creator = new CreatorTester();
