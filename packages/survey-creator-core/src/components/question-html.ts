@@ -26,4 +26,9 @@ export class QuestionHtmlAdornerViewModel extends QuestionAdornerViewModel {
   protected getIsEmptyElement(): boolean {
     return false;
   }
+
+  // The design surface renders .svc-html-question. That is the element the collapse animation shrinks.
+  protected getAnimatedElement(): HTMLElement {
+    return this.rootElement?.querySelector(":scope .svc-html-question") as HTMLElement;
+  }
 }

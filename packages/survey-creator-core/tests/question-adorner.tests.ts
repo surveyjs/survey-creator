@@ -2143,3 +2143,33 @@ test("HTML question adorner edits the html property in place", (): any => {
   adorner.dispose();
   expect((<any>question.locHtml).placeholder).toBeUndefined();
 });
+test("HTML question adorner animates the html editor on collapse", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "html", name: "q1", html: "<b>Hi</b>" }] };
+  const question = <QuestionHtmlModel>creator.survey.getQuestionByName("q1");
+  const adorner = new QuestionHtmlAdornerViewModel(creator, question, <any>undefined);
+  const animationOptions = adorner["getExpandCollapseAnimationOptions"]();
+  const rootElement = document.createElement("div");
+  const adornerContentElement = document.createElement("div");
+  adornerContentElement.className = "svc-question__content";
+  const htmlElement = document.createElement("div");
+  htmlElement.className = "svc-html-question";
+  const actionsElement = document.createElement("div");
+  actionsElement.className = "svc-question__content-actions";
+  adornerContentElement.appendChild(htmlElement);
+  adornerContentElement.appendChild(actionsElement);
+  rootElement.appendChild(adornerContentElement);
+  adorner.rootElement = rootElement;
+
+  expect(animationOptions.getAnimatedElement()).toBe(htmlElement);
+  expect(adorner["getInnerAnimatedElements"]()).toContain(htmlElement);
+
+  const leaveClass = "svc-question--leave";
+  const leaveOptions = animationOptions.getLeaveOptions && animationOptions.getLeaveOptions();
+  leaveOptions?.onBeforeRunAnimation && leaveOptions.onBeforeRunAnimation(htmlElement);
+  expect(htmlElement.classList.contains(leaveClass)).toBeTruthy();
+  expect(htmlElement.style.getPropertyValue("--animation-height-to")).toBe("0px");
+  leaveOptions?.onAfterRunAnimation && leaveOptions.onAfterRunAnimation(htmlElement);
+  expect(htmlElement.classList.contains(leaveClass)).toBeFalsy();
+  expect(htmlElement.style.getPropertyValue("--animation-height-to")).toBe("");
+});

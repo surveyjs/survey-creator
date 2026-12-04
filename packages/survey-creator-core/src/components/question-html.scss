@@ -10,7 +10,6 @@
     min-width: 0;
     max-width: 100%;
     min-height: calc(var(--sjs2-base-unit-size) * 5);
-    overflow: hidden;
   }
 
   .svc-string-editor,
@@ -39,7 +38,8 @@
 }
 
 // An empty HTML question keeps the dashed placeholder. The string editor is the text inside it.
-.svc-question__content--html:has(.sv-string-editor:empty) {
+// Skip the collapsed card: its display:flex would override the collapse hide rule.
+.svc-question__content--html:not(.svc-question__content--collapsed):has(.sv-string-editor:empty) {
   container-type: inline-size;
 
   .svc-html-question {
@@ -79,14 +79,14 @@
 }
 
 @container (max-width: #{$sd-panel-normal-min-width}) {
-  .svc-question__content--html:has(.sv-string-editor:empty) .svc-html-question {
+  .svc-question__content--html:not(.svc-question__content--collapsed):has(.sv-string-editor:empty) .svc-html-question {
     padding: calc(var(--sjs2-base-unit-spacing) * 11) var(--sjs2-spacing-x300, 24px)
       calc(var(--sjs2-base-unit-spacing) * 10);
   }
 }
 
 @container (max-width: #{$sd-panel-medium-min-width}) {
-  .svc-question__content--html:has(.sv-string-editor:empty) .svc-html-question {
+  .svc-question__content--html:not(.svc-question__content--collapsed):has(.sv-string-editor:empty) .svc-html-question {
     padding: calc(var(--sjs2-base-unit-spacing) * 10) var(--sjs2-spacing-x300, 24px)
       calc(var(--sjs2-base-unit-spacing) * 10);
 
@@ -94,4 +94,12 @@
       display: none;
     }
   }
+}
+
+// Wins over the empty-state display:flex so a collapsed HTML question shows only its title.
+.svc-question__adorner--collapsed .svc-question__content--html.svc-question__content--collapsed:has(.sv-string-editor:empty) .svc-html-question {
+  display: none;
+  border: none;
+  padding: 0;
+  min-height: 0;
 }
