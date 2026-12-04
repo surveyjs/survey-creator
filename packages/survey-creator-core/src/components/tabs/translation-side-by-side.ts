@@ -21,6 +21,7 @@ import { TranslationRowEqualizer, equalizerSourceSide, equalizerTargetSide } fro
 import { TranslationTable } from "./translation-table";
 import { TranslationUntranslatedStrings } from "./translation-untranslated-strings";
 import { TranslationDialogHost } from "./translation-dialog-host";
+import { removeTranslationSurface, setTranslationSurface } from "./translation-surface";
 import { TranslationBase, TranslationGroup, TranslationItem, runItemsMachineTranslation } from "./translation";
 import {
   createTranslationPanelButton, getTranslationActionsPanelJSON, getTranslationPanelButtonAppearance, setupTranslationButtonsPanel
@@ -53,6 +54,14 @@ const focusCellMaxAttempts = 20;
 function getHtmlText(html: string, fallbackText: string): string {
   if (typeof DOMParser === "undefined") return fallbackText;
   return new DOMParser().parseFromString(html, "text/html").body.textContent || "";
+}
+// survey-core workaround: the survey header has no title actions of its own (SurveyModel is not a
+// SurveyElement), but the title components of every framework render the toolbar of any title owner
+// whose hasTitleActions is set: the pane survey gets those members directly.
+function setSurveyTitleToolbar(survey: SurveyModel, toolbar: AdaptiveActionContainer): void {
+  Object.defineProperty(survey, "hasTitleActions", { get: (): boolean => true, configurable: true });
+  Object.defineProperty(survey, "hasVisibleTitleActions", { get: (): boolean => true, configurable: true });
+  survey.getTitleToolbar = (): AdaptiveActionContainer => toolbar;
 }
 
 // The list item of the target language dropdown: the language name and, at the right edge, how
@@ -1377,7 +1386,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       this.showSurveyHeaderOnFirstPageOnly(survey);
       // Marks the pane for the string editor: choice edits always go into the locale text,
       // never into the choice value (creator.inplaceEditChoiceValues does not apply here).
-      (<any>survey).isTranslationSurface = true;
+      setTranslationSurface(survey, {});
       this.setupTitlePlaceholders(survey);
       // Both panes flatten dropdown/tagbox choices - identical layout keeps the rows of the
       // two panes aligned; the source pane stays read-only through its string renderer.
@@ -1404,6 +1413,8 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // survey property is visible (see renderedHasTitle/renderedHasDescription/renderedHasLogo).
   // Route those checks through a page-driven flag; it is read via getPropertyValue, so the
   // UI bindings of every framework re-evaluate the header when the flag changes.
+  // survey-core workaround: a design-mode survey has no option to hide its header parts, so the
+  // instance's isPropertyVisible is overridden.
   private showSurveyHeaderOnFirstPageOnly(survey: SurveyModel): void {
     const headerProperties = ["title", "description", "logo"];
     const basePropertyVisible = survey.isPropertyVisible.bind(survey);
@@ -1541,7 +1552,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       this.forwardTargetChange(name, sender);
     };
     // Read by the string editor of a translation surface: it renders an untranslated string muted.
-    (<any>survey).isUntranslatedString = (locStr: ILocalizableString): boolean => this.isTargetStringUntranslated(locStr);
+    setTranslationSurface(survey, { isUntranslatedString: (locStr: ILocalizableString): boolean => this.isTargetStringUntranslated(locStr) });
     survey.onGetQuestionTitleActions.add((_, options) => {
       if (isContentElement(options.question)) return;
       options.actions.push(this.createTranslateAction("svc-translate-question",
@@ -1590,9 +1601,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     }
     return action;
   }
-  // The survey header has no title-actions support of its own (SurveyModel is not a
-  // SurveyElement), so the target pane instance gets the title toolbar contract members
-  // directly; the title UI components of every framework read them off the element.
+  // The translate action of the survey title (see setSurveyTitleToolbar).
   private surveyTitleToolbar: AdaptiveActionContainer;
   private addSurveyTitleTranslateAction(survey: SurveyModel): void {
     const toolbar = new AdaptiveActionContainer();
@@ -1605,9 +1614,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       () => this.showSurveyStringsDialog(), survey)]);
     toolbar.flushUpdates();
     this.surveyTitleToolbar = toolbar;
-    Object.defineProperty(survey, "hasTitleActions", { get: (): boolean => true, configurable: true });
-    Object.defineProperty(survey, "hasVisibleTitleActions", { get: (): boolean => true, configurable: true });
-    survey.getTitleToolbar = (): AdaptiveActionContainer => toolbar;
+    setSurveyTitleToolbar(survey, toolbar);
   }
   // The translate title action of a target-pane element opens a dialog with a strings matrix
   // built over the real survey's element, so the edits go through the regular translation item
@@ -1707,7 +1714,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       survey.getRendererForString = undefined;
       survey.getRendererContextForString = undefined;
       survey.onPropertyValueChangedCallback = undefined;
-      (<any>survey).isUntranslatedString = undefined;
+      removeTranslationSurface(survey);
       survey.dispose();
     });
     this.sourceSurvey = undefined;

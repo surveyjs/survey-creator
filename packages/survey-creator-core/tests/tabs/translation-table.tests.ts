@@ -1,10 +1,10 @@
 import { QuestionCommentModel, QuestionMatrixDropdownModel, SurveyModel } from "survey-core";
-import { Translation, TranslationItem } from "../../src/components/tabs/translation";
+import { Translation } from "../../src/components/tabs/translation";
 import { TranslationSideBySide } from "../../src/components/tabs/translation-side-by-side";
 import { TabTranslationPlugin } from "../../src/components/tabs/translation-plugin";
 import { getDefaultLocaleName } from "../../src/survey-helper";
 import { translationTableQuestionColumnName, translationTableStringColumnName } from "../../src/components/tabs/translation-table";
-import { getLocaleColumnNames, getLocaleColumnTitles } from "./translation-table-helper";
+import { getLocaleColumnNames, getLocaleColumnTitles, getRowItem, isSourceColumn } from "./translation-table-helper";
 import { CreatorTester } from "../creator-tester";
 import "survey-core/survey.i18n";
 
@@ -24,7 +24,7 @@ const json = {
 
 function findMatrix(survey: SurveyModel, contextName: string, itemName: string): QuestionMatrixDropdownModel {
   return <QuestionMatrixDropdownModel>survey.getAllQuestions().filter((matrix: any) => {
-    const item = <TranslationItem>(matrix.rows[0] && matrix.rows[0]["translationData"]);
+    const item = getRowItem(matrix);
     return !!item && item.name === itemName && !!item.context && item.context.name === contextName;
   })[0];
 }
@@ -45,10 +45,12 @@ describe("TranslationTable", () => {
     const translation = new Translation(survey);
     translation.reset();
     const oldSurvey = translation.stringsSurvey;
+    // Found before the rebuild: the table knows the strings of its current survey only.
+    const oldMatrix = findMatrix(oldSurvey, "q1", "title");
     translation.reset();
     expect(translation.stringsSurvey).not.toBe(oldSurvey);
     const locTitle = survey.getQuestionByName("q1").locTitle;
-    getCell(findMatrix(oldSurvey, "q1", "title"), getDefaultLocaleName()).value = "Old survey";
+    getCell(oldMatrix, getDefaultLocaleName()).value = "Old survey";
     expect(locTitle.getLocaleText("")).toBe("Question 1");
     getCell(findMatrix(translation.stringsSurvey, "q1", "title"), getDefaultLocaleName()).value = "New survey";
     expect(locTitle.getLocaleText("")).toBe("New survey");
@@ -115,14 +117,16 @@ describe("TranslationTable: html cells", () => {
     return model;
   }
   function findMatrixByLocString(survey: SurveyModel, locString: any): QuestionMatrixDropdownModel {
-    return <QuestionMatrixDropdownModel>survey.getAllQuestions().filter((matrix: any) =>
-      !!matrix.rows[0] && !!matrix.rows[0]["translationData"] && matrix.rows[0]["translationData"].locString === locString)[0];
+    return <QuestionMatrixDropdownModel>survey.getAllQuestions().filter((matrix: any) => {
+      const item = getRowItem(matrix);
+      return !!item && item.locString === locString;
+    })[0];
   }
   function getHtml(matrix: QuestionMatrixDropdownModel, columnName: string): string {
     return (<any>getCell(matrix, columnName)).html;
   }
   function getSourceColumnName(matrix: QuestionMatrixDropdownModel): string {
-    return matrix.columns.filter(column => column["translationIsSource"])[0].name;
+    return matrix.columns.filter(isSourceColumn)[0].name;
   }
   test("html cells: the grid view escapes the Question and String cells; the editable Source cell keeps the text", () => {
     const model = createHtmlGrid();

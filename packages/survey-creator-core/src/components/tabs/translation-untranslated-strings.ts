@@ -6,8 +6,8 @@ import { TranslationTable } from "./translation-table";
 
 // The model of the side-by-side "Untranslated strings" dialog (the side panel's Translate manually):
 // the whole survey's used strings that have no text in the target language when the dialog opens,
-// grouped by page in the grid view's table. The rows stay when they get translated: they are taken
-// once (freezeRows). The Source column is plain text, as in the machine-translation dialog of the
+// grouped by page in the grid view's table. The rows stay when they get translated: the table takes
+// the rows of a filter once. The Source column is plain text, as in the machine-translation dialog of the
 // multiple-languages mode. Its cells write into the real survey at once (there is no apply step), so
 // the tab model follows every edit through its usual real-survey change notification.
 export class TranslationUntranslatedStrings extends TranslationBase {
@@ -21,7 +21,6 @@ export class TranslationUntranslatedStrings extends TranslationBase {
     return new TranslationTable(this, {
       layout: "pages",
       filter: (item: TranslationItem): boolean => !item.locString.getLocaleText(this.targetLocale || ""),
-      freezeRows: true,
       sourceReadOnly: true
     });
   }

@@ -6,7 +6,7 @@ import {
 import { treeOnceBaseline } from "./translation-tree-once-baseline";
 import {
   findStringMatrix, getGroupPanel, getLocaleCell, getLocaleCells, getLocaleColumnNames, getLocaleColumns, getLocaleColumnTitles,
-  getQuestionCellHtml, getStringMatrices, getStringMatrix, getStringMatrixNames
+  getQuestionCellHtml, getRowItem, getStringMatrices, getStringMatrix, getStringMatrixNames
 } from "./translation-table-helper";
 import { TabTranslationPlugin } from "../../src/components/tabs/translation-plugin";
 import { EmptySurveyCreatorOptions, settings } from "../../src/creator-settings";
@@ -251,7 +251,7 @@ test("stringsSurvey - one question in survey", () => {
   });
   expect(getLocaleCell(question1Props, "fr").getType()).toEqual("comment");
   expect(getLocaleCell(question1Props, "fr").value).toEqual("quéstion 1"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
-  const translationItem: TranslationItem = question1Props.rows[0]["translationData"];
+  const translationItem: TranslationItem = getRowItem(question1Props);
   expect(translationItem.getLocText("fr")).toEqual("quéstion 1"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
   getLocaleCell(question1Props, "fr").value = "changed fr";
   expect(translationItem.getLocText("fr")).toEqual("changed fr");
@@ -2960,7 +2960,7 @@ function getTranslationTabModel(creator: CreatorTester): Translation {
 // The matrix showing the given translation item (one item per matrix, matched by owner object name).
 function findStringsMatrix(model: Translation, contextName: string, itemName: string): QuestionMatrixDropdownModel {
   return <QuestionMatrixDropdownModel>model.stringsSurvey.getAllQuestions().filter((matrix: any) => {
-    const item = <TranslationItem>(matrix.rows[0] && matrix.rows[0]["translationData"]);
+    const item = getRowItem(matrix);
     return !!item && item.name === itemName && !!item.context && item.context.name === contextName;
   })[0];
 }
@@ -3254,9 +3254,9 @@ describe("Translation tab: no \"All Pages\" on a large survey", () => {
     return !!selected ? selected.id : undefined;
   };
   const getStringsMatrixFor = (model: any, locStr: any): QuestionMatrixDropdownModel =>
-    model.stringsSurvey.getAllQuestions().filter((q: any) => q.rows[0]["translationData"].locString === locStr)[0];
+    model.stringsSurvey.getAllQuestions().filter((q: any) => getRowItem(q).locString === locStr)[0];
   const getStringsOwnerNames = (model: any): Array<string> =>
-    model.stringsSurvey.getAllQuestions().map((q: any) => q.rows[0]["translationData"].context.name);
+    model.stringsSurvey.getAllQuestions().map((q: any) => getRowItem(q).context.name);
 
   test("above the limit the tab opens on the first page, built once, with no \"All Pages\" item", () => {
     const creator = createCreator();
@@ -3569,7 +3569,7 @@ describe("Translation tab: collapsible page panels", () => {
   test("a cell edit in a collapsed page is written and the page stays collapsed", () => {
     const creator = createCreator();
     const matrix = <QuestionMatrixDropdownModel>getTranslationModel(creator).stringsSurvey.getAllQuestions()
-      .filter((q: QuestionMatrixDropdownModel) => q.rows[0]["translationData"].context.name === "q3")[0];
+      .filter((q: QuestionMatrixDropdownModel) => getRowItem(q).context.name === "q3")[0];
     getLocaleCell(matrix, "default").value = "New title";
     expect(creator.survey.getQuestionByName("q3").title).toBe("New title");
     expect(getPagePanel(creator, "page2").state).toBe("collapsed");

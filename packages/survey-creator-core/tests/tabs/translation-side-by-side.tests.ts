@@ -16,6 +16,7 @@ import {
   countRootBuilds, createTreeOnceCreator, getSideBySideSnapshot, getTranslationModel, getTranslationPlugin, getTreeOnceJSON
 } from "./translation-tree-once-helper";
 import { treeOnceBaseline } from "./translation-tree-once-baseline";
+import { getGroupCountText, getGroupNames, getRowItem, isGroupExpanded } from "./translation-table-helper";
 import "survey-core/survey.i18n";
 
 const defaultStringRenderer = LocalizableString.defaultRenderer;
@@ -699,7 +700,7 @@ function getStringsFilter(model: TranslationSideBySide): QuestionButtonGroupMode
 }
 // The row of the matrix bound to a real string.
 function getStringsRow(model: TranslationSideBySide, locStr: any): any {
-  const matrix = getStringsMatrices(model).filter(m => m.rows[0]["translationData"].locString === locStr)[0];
+  const matrix = getStringsMatrices(model).filter(m => getRowItem(m).locString === locStr)[0];
   return !!matrix ? matrix.visibleRows[0] : undefined;
 }
 // The cells of a row: the String column (an html cell), the source column, and the target one as
@@ -812,7 +813,7 @@ test("element strings dialog: the Used Strings / All Strings switch is a button 
   const allMatrices = getStringsMatrices(model);
   expect(allMatrices.length).toBeGreaterThan(usedCount);
   expect(allMatrices.filter(matrix => matrix.showHeader)).toEqual([allMatrices[0]]);
-  expect(allMatrices.every(matrix => !!matrix.rows[0]["translationData"])).toBeTruthy();
+  expect(allMatrices.every(matrix => !!getRowItem(matrix))).toBeTruthy();
   // Switching back.
   filter.value = "used";
   expect(grid.showAllElementStrings).toBeFalsy();
@@ -2417,7 +2418,7 @@ test("side panel: Autotranslate all from a non-default source language, in the g
   expect(creator.survey.getQuestionByName("q1").locTitle.getLocaleText("fr")).toBe("fr: Frage 1");
   // The grid's cells show the written texts.
   const matrix = <QuestionMatrixDropdownModel>model.stringsSurvey.getAllQuestions()
-    .filter((q: any) => Array.isArray(q.rows) && q.rows.length > 0 && q.rows[0]["translationData"].locString === creator.survey.getQuestionByName("q1").locTitle)[0];
+    .filter((q: any) => Array.isArray(q.rows) && q.rows.length > 0 && getRowItem(q).locString === creator.survey.getQuestionByName("q1").locTitle)[0];
   expect(matrix.value[matrix.rows[0].value].fr).toBe("fr: Frage 1");
 });
 
@@ -2562,10 +2563,10 @@ test("side panel: Clear all shows the danger alert, clears only the target langu
 
 // The "Untranslated strings" dialog, opened by Translate manually.
 function getDialogMatrices(survey: any): Array<QuestionMatrixDropdownModel> {
-  return survey.getAllQuestions().filter((q: any) => Array.isArray(q.rows) && q.rows.length > 0 && !!q.rows[0]["translationData"]);
+  return survey.getAllQuestions().filter((q: any) => Array.isArray(q.rows) && q.rows.length > 0 && !!getRowItem(q));
 }
 function getDialogLocStrings(survey: any): Array<any> {
-  return getDialogMatrices(survey).map(matrix => matrix.rows[0]["translationData"].locString);
+  return getDialogMatrices(survey).map(matrix => getRowItem(matrix).locString);
 }
 
 test("Untranslated strings dialog: the survey-widget over the table, its title, close button and a single Done", () => {
@@ -2607,10 +2608,10 @@ test("Untranslated strings dialog: exactly the untranslated strings, which stay 
     expect(expected).toContain(real.getQuestionByName("q2").locTitle);
     expect(expected).not.toContain(real.getQuestionByName("q1").locTitle);
     // The groups start collapsed, except the first one that has rows.
-    expect(dialogModel.stringsTable.pageNames).toEqual(["page1"]);
-    expect(dialogModel.stringsTable.isGroupExpanded("page1")).toBeTruthy();
+    expect(getGroupNames(dialogModel)).toEqual(["page1"]);
+    expect(isGroupExpanded(dialogModel, "page1")).toBeTruthy();
     const matrices = getDialogMatrices(survey);
-    const q2Matrix = matrices.filter(m => m.rows[0]["translationData"].locString === real.getQuestionByName("q2").locTitle)[0];
+    const q2Matrix = matrices.filter(m => getRowItem(m).locString === real.getQuestionByName("q2").locTitle)[0];
     const cells = q2Matrix.visibleRows[0].cells;
     // Question, String, Source (plain text) and Target (the only editor).
     expect(cells.map(cell => cell.question.getType())).toEqual(["html", "html", "html", "comment"]);
@@ -2621,7 +2622,7 @@ test("Untranslated strings dialog: exactly the untranslated strings, which stay 
     cells[3].question.value = "Frage 2";
     expect(real.getQuestionByName("q2").locTitle.getLocaleText("de")).toBe("Frage 2");
     expect(getDialogLocStrings(survey)).toContain(real.getQuestionByName("q2").locTitle);
-    expect(dialogModel.stringsTable.getGroupCountText("page1")).toBe("1/" + expected.length);
+    expect(getGroupCountText(dialogModel, "page1")).toBe("1/" + expected.length);
     expect(model.targetSurvey.getQuestionByName("q2").locTitle.renderedHtml).toBe("Frage 2");
     expect(model.getElementTranslationState(model.targetSurvey.getQuestionByName("q2"))).toBe("translated");
     expect(getProgressText(creator)).toBe(model.getTranslationProgress("de").translated + " of " + model.getTranslationProgress("de").total + " strings translated");
@@ -2648,10 +2649,10 @@ test("Untranslated strings dialog: the first group with rows is the expanded one
   const model = getModel(creator);
   model.filteredPage = creator.survey.getPageByName("page3");
   model.showUntranslatedStringsDialog();
-  const table = model.untranslatedStringsModel.stringsTable;
-  expect(table.pageNames).toEqual(["page2", "page3"]);
-  expect(table.isGroupExpanded("page2")).toBeTruthy();
-  expect(table.isGroupExpanded("page3")).toBeFalsy();
+  const dialogModel = model.untranslatedStringsModel;
+  expect(getGroupNames(dialogModel)).toEqual(["page2", "page3"]);
+  expect(isGroupExpanded(dialogModel, "page2")).toBeTruthy();
+  expect(isGroupExpanded(dialogModel, "page3")).toBeFalsy();
   model.hideUntranslatedStringsDialog();
   expect(model.untranslatedStringsModel).toBeFalsy();
 });
@@ -2769,7 +2770,7 @@ test("Untranslated strings dialog: an undo while it is open reaches its cells", 
     model.showUntranslatedStringsDialog();
     const survey = model.untranslatedStringsModel.stringsSurvey;
     const q2Title = creator.survey.getQuestionByName("q2").locTitle;
-    const matrix = getDialogMatrices(survey).filter(m => m.rows[0]["translationData"].locString === q2Title)[0];
+    const matrix = getDialogMatrices(survey).filter(m => getRowItem(m).locString === q2Title)[0];
     matrix.visibleRows[0].cells[3].question.value = "Frage 2";
     expect(q2Title.getLocaleText("de")).toBe("Frage 2");
     creator.undo();

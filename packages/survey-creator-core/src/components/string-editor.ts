@@ -7,7 +7,8 @@ import { select } from "../utils/html-element-utils";
 import { ItemValueWrapperViewModel } from "./item-value";
 import { QuestionAdornerViewModel } from "./question";
 import { QuestionRatingAdornerViewModel } from "./question-rating";
-import { DomDocumentHelper, DomWindowHelper } from "survey-core";
+import { DomDocumentHelper, DomWindowHelper, SurveyModel } from "survey-core";
+import { getTranslationSurface, ITranslationSurface } from "./tabs/translation-surface";
 
 export abstract class StringItemsNavigatorBase {
   constructor(protected question: any) { }
@@ -544,25 +545,27 @@ export class StringEditorViewModelBase extends Base {
   // True for a string of a translation side-by-side pane copy: an edit there is always a
   // locale-text edit, never a choice-value one, whatever creator.inplaceEditChoiceValues says.
   private get isTranslationSurfaceString(): boolean {
-    const owner = <any>this.locString.owner;
-    const survey = !!owner && !!owner.locOwner ? owner.locOwner.survey : undefined;
-    return !!survey && !!survey.isTranslationSurface;
+    return !!this.getTranslationSurface();
   }
   // True for a string of the translation side-by-side target pane that has no text in the
   // language being translated into: the pane shows the source text in its place, muted.
   private get isUntranslatedString(): boolean {
-    return this.canBeUntranslated && !!this.getOwnerSurvey().isUntranslatedString(this.locString);
+    return this.canBeUntranslated && this.getTranslationSurface().isUntranslatedString(this.locString);
   }
   private get canBeUntranslated(): boolean {
-    const survey = this.getOwnerSurvey();
-    return !!survey && !!survey.isTranslationSurface && typeof survey.isUntranslatedString === "function";
+    const surface = this.getTranslationSurface();
+    return !!surface && !!surface.isUntranslatedString;
   }
-  private getOwnerSurvey(): any {
+  // The translation surface the string is shown on: the survey of its owner (the survey itself, the
+  // question of a choice, or an element).
+  private getTranslationSurface(): ITranslationSurface {
     const owner = <any>this.locString.owner;
     if (!owner) return undefined;
-    if (owner.isSurvey) return owner;
-    if (!!owner.locOwner) return owner.locOwner.survey;
-    return owner.survey;
+    let survey: SurveyModel;
+    if (owner.isSurvey) survey = owner;
+    else if (!!owner.locOwner) survey = owner.locOwner.survey;
+    else survey = owner.survey;
+    return getTranslationSurface(survey);
   }
   private setValueIntoLocStr(clearedText: any, target: HTMLElement): void {
     if (this.isInplaceForEditValues) {

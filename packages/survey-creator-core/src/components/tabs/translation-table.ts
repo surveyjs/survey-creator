@@ -45,11 +45,11 @@ export interface ITranslationTableLocales {
 export interface ITranslationTableOptions {
   // "pages" by default, see the layouts above.
   layout?: "pages" | "element";
-  // Only the items it accepts get a row. The group counts are counted over the rows.
+  // Only the items it accepts get a row. The rows are taken once, when the table is built for the
+  // first time: an item that stops passing the filter after an edit keeps its row, also over a
+  // rebuild (a reset) and a refill: an "element" table given a filter would keep its first rows over
+  // the Used/All strings switch. The group counts are counted over the rows.
   filter?: (item: TranslationItem) => boolean;
-  // The rows are taken once, when the table is built for the first time: an item that stops passing
-  // the filter after an edit keeps its row. Without it, such a row is dropped right after the edit.
-  freezeRows?: boolean;
   // The Source column is plain text (an html cell): it is not focusable and Tab skips it.
   sourceReadOnly?: boolean;
 }
@@ -88,7 +88,8 @@ interface ITranslationTableGroup {
   panel?: PanelModel;
 }
 
-const groupPanelNamePrefix = "svc-translation-group-";
+// The name of a page group's panel is the prefix and the page name.
+export const translationTableGroupPanelNamePrefix = "svc-translation-group-";
 // The class of the only group of a "pages" table: translation.scss hides its header bar.
 export const translationSingleGroupCss = "st-translation-group--single";
 
@@ -102,10 +103,23 @@ interface ITranslationTableLocaleColumn {
   title: string;
 }
 
+// The table of each table survey, for getRowItem.
+const tablesBySurvey = new WeakMap<SurveyModel, TranslationTable>();
+
 export class TranslationTable {
+  // The string a string matrix of a table survey shows: for code that has the table survey only
+  // (the collaboration plugin, through the survey instance events). The table's current survey only:
+  // a rebuild (a reset) detaches the old survey, whose matrices answer undefined then.
+  public static getRowItem(matrix: Question): TranslationItem {
+    const table = !!matrix ? tablesBySurvey.get(<SurveyModel>matrix.survey) : undefined;
+    const row = !!table ? table.getRowByMatrix(matrix) : undefined;
+    return !!row ? row.item : undefined;
+  }
   private surveyValue: SurveyModel;
   private groups: Array<ITranslationTableGroup> = [];
   private rowsByMatrixName: { [name: string]: ITranslationTableRow } = {};
+  // The locale columns of the string matrices by column name (see getLocaleColumns).
+  private localeColumnsByName: { [name: string]: ITranslationTableLocaleColumn } = {};
   // The matrices whose cells exist: survey-core creates them when a matrix is rendered, so the
   // matrices of a collapsed page have none until it is expanded (see updateCells).
   private matricesWithCells: Set<string> = new Set<string>();
@@ -152,6 +166,7 @@ export class TranslationTable {
   private setupSurvey(survey: SurveyModel, root: TranslationGroup): void {
     this.detachSurvey();
     this.surveyValue = survey;
+    tablesBySurvey.set(survey, this);
     survey.css.root += " " + translationTableRootCss + " " + translationTableRootCss + "--" + this.layout;
     survey.onMatrixCellCreated.add(this.onMatrixCellCreated);
     survey.onMatrixCellValueChanging.add(this.onMatrixCellValueChanging);
@@ -179,11 +194,13 @@ export class TranslationTable {
     survey.onUpdatePanelCssClasses.remove(this.onUpdatePanelCssClasses);
     survey.onUpdateQuestionCssClasses.remove(this.onUpdateQuestionCssClasses);
     survey.onAfterRenderSurvey.remove(this.onAfterRenderSurvey);
+    if (tablesBySurvey.get(survey) === this) tablesBySurvey.delete(survey);
     this.pendingScrollPageName = undefined;
     this.surveyValue = undefined;
     this.groups = [];
     this.isSingleGroupValue = false;
     this.rowsByMatrixName = {};
+    this.localeColumnsByName = {};
   }
 
   // --- the matrices ----------------------------------------------------------------------------
@@ -199,20 +216,17 @@ export class TranslationTable {
     container.addQuestion(matrix);
     // The row title is hidden, but it is the cells' accessible name: the String column's text, with the
     // group path ("col1: Choices: A"), in the layouts that have one.
-    const itemValue = new ItemValue(row.item.name, row.text || row.item.text);
-    itemValue["translationData"] = row.item;
-    matrix.rows.push(itemValue);
+    matrix.rows.push(new ItemValue(row.item.name, row.text || row.item.text));
     return matrix;
   }
+  // The value of a string matrix: its only row, named after the string.
   private getMatrixData(matrix: QuestionMatrixDropdownModel): any {
     const res = {};
-    matrix.rows.forEach(itemValue => {
-      const item: TranslationItem = itemValue["translationData"];
-      const value = item.toJSON();
-      if (!Helpers.isValueEmpty(value)) {
-        res[itemValue.value] = value;
-      }
-    });
+    const item = this.rowsByMatrixName[matrix.name].item;
+    const value = item.toJSON();
+    if (!Helpers.isValueEmpty(value)) {
+      res[item.name] = value;
+    }
     return res;
   }
   // The values of the string matrices. The values of the other questions an owner adds to the survey
@@ -319,9 +333,9 @@ export class TranslationTable {
     this.markRows(res);
     return res;
   }
-  // Freezes the rows of the first build (see the freezeRows option).
+  // Freezes the rows of the first build (see the filter option).
   private freezeRows(): void {
-    if (!this.options.freezeRows || !!this.frozenLocStrings) return;
+    if (!this.options.filter || !!this.frozenLocStrings) return;
     const set = new Set<any>();
     this.groups.forEach(group => group.rows.forEach(row => set.add(row.item.locString)));
     this.frozenLocStrings = set;
@@ -345,7 +359,7 @@ export class TranslationTable {
   public refill(root: TranslationGroup): void {
     const survey = this.surveyValue;
     if (!survey || this.layout !== "element") return;
-    this.groups.forEach(group => this.clearGroupRows(group));
+    this.clearGroupRows();
     this.groups = this.createGroups(root);
     this.groups.forEach(group => this.addGroup(survey.pages[0], group));
   }
@@ -355,7 +369,7 @@ export class TranslationTable {
       return;
     }
     const panel = <PanelModel>Serializer.createClass("panel");
-    panel.name = groupPanelNamePrefix + group.name;
+    panel.name = translationTableGroupPanelNamePrefix + group.name;
     page.addElement(panel);
     // A text of its own, not processed by the table survey (a page title can hold placeholders).
     panel.locTitle.onGetTextCallback = (): string => group.title;
@@ -365,16 +379,15 @@ export class TranslationTable {
     this.addRowMatrices(panel, group);
     this.updateGroupCount(group);
   }
-  private clearGroupRows(group: ITranslationTableGroup): void {
-    const container: PanelModelBase = group.panel || (!!this.surveyValue ? this.surveyValue.pages[0] : undefined);
-    if (!container) return;
-    [].concat(container.elements).forEach((el: any) => {
-      if (!!group.panel || !!this.rowsByMatrixName[el.name]) {
-        container.removeElement(el);
-        delete this.rowsByMatrixName[el.name];
-        this.matricesWithCells.delete(el.name);
-        el.dispose();
-      }
+  // The string matrices of the "element" layout's group: the page's other elements are the owner's.
+  private clearGroupRows(): void {
+    const page = this.surveyValue.pages[0];
+    [].concat(page.elements).forEach((el: any) => {
+      if (!this.rowsByMatrixName[el.name]) return;
+      page.removeElement(el);
+      delete this.rowsByMatrixName[el.name];
+      this.matricesWithCells.delete(el.name);
+      el.dispose();
     });
   }
   private addRowMatrices(container: PanelModelBase, group: ITranslationTableGroup): void {
@@ -384,7 +397,7 @@ export class TranslationTable {
       // The header row of the group is the header of its first row's table.
       matrix.showHeader = !!row.isGroupFirst;
       this.addColumns(matrix, localeColumns);
-      // Rows added after the survey was built (a live filter took a row away) get their values here.
+      // The rows of a refill come after the survey was built: they get their values here.
       if (!this.surveyValue.isLoadingFromJson) matrix.value = this.getMatrixData(matrix);
     });
   }
@@ -395,33 +408,9 @@ export class TranslationTable {
   public get isSingleGroup(): boolean {
     return this.isSingleGroupValue;
   }
-  public get pageNames(): Array<string> {
-    return this.groups.map(group => group.name);
-  }
-  private getGroup(pageName: string): ITranslationTableGroup {
-    return this.groups.filter(group => group.name === pageName)[0];
-  }
-  public getGroupPanel(pageName: string): PanelModel {
-    const group = this.getGroup(pageName);
+  private getGroupPanel(pageName: string): PanelModel {
+    const group = this.groups.filter(gr => gr.name === pageName)[0];
     return !!group ? group.panel : undefined;
-  }
-  public isGroupExpanded(pageName: string): boolean {
-    const panel = this.getGroupPanel(pageName);
-    return !!panel && panel.state !== "collapsed";
-  }
-  // The only group is not collapsible: it keeps its "default" state (no toggle on the hidden title).
-  public expandGroup(pageName: string): void {
-    const panel = this.getGroupPanel(pageName);
-    if (!!panel && !this.isSingleGroup) panel.expand();
-  }
-  public collapseGroup(pageName: string): void {
-    const panel = this.getGroupPanel(pageName);
-    if (!!panel && !this.isSingleGroup) panel.collapse();
-  }
-  // The "{translated}/{total}" of a group's rows, rendered as the panel description next to the title.
-  public getGroupCountText(pageName: string): string {
-    const group = this.getGroup(pageName);
-    return !!group && !!group.panel ? group.panel.description : "";
   }
   // The locale the counts measure: the single target when the table shows exactly two languages, the
   // source and one target (or the target alone, when it is the source language too). Undefined when
@@ -432,6 +421,7 @@ export class TranslationTable {
     if (locales.targets.length !== 1 || locales.columns.indexOf(locales.source) < 0) return undefined;
     return locales.targets[0];
   }
+  // The "{translated}/{total}" of a group's rows, rendered as the panel description next to the title.
   private updateGroupCount(group: ITranslationTableGroup, countLocale: string = this.getCountLocale()): void {
     if (!group.panel) return;
     if (countLocale === undefined) {
@@ -458,9 +448,6 @@ export class TranslationTable {
       return;
     }
     this.pendingScrollPageName = pageName;
-  }
-  public get pendingScrollGroupName(): string {
-    return this.pendingScrollPageName;
   }
   // The survey's root element is assigned after this event, so it is passed to the scroll.
   private onAfterRenderSurvey = (_: SurveyModel, options: any): void => {
@@ -504,11 +491,7 @@ export class TranslationTable {
     this.isExpandedPagesTouched = false;
   }
   private setupPagePanel(panel: PanelModel, pageName: string): void {
-    // survey-core draws a plus/minus here; the design has the creator's chevron, down when collapsed.
-    Object.defineProperty(panel, "titleExpandableSvgIconName", {
-      get: (): string => panel.isExpanded ? "icon-chevronup-24x24" : "icon-chevrondown-24x24",
-      configurable: true
-    });
+    setChevronExpandIcon(panel);
     // The only group is not collapsible ("default": no toggle, the content is rendered), whatever
     // state is stored for its page. The stored state is kept for a later build with more groups.
     if (this.isSingleGroup) {
@@ -537,16 +520,23 @@ export class TranslationTable {
 
   // --- columns and cells -----------------------------------------------------------------------
 
-  // The owner's locale columns with their roles (see ITranslationTableLocales) and titles.
+  // The owner's locale columns with their roles (see ITranslationTableLocales) and titles. They are
+  // kept by column name for the cells: the columns of every string matrix follow the last call.
   private getLocaleColumns(): Array<ITranslationTableLocaleColumn> {
     const locales = this.owner.getTableLocales();
     const sourceTitle = editorLocalization.getString("ed.translationSource");
     const targetTitle = editorLocalization.getString("ed.translationTarget");
-    return locales.columns.map(locale => {
+    const res = locales.columns.map(locale => {
       const isSource = locales.targets.indexOf(locale) < 0;
       const title = (isSource ? sourceTitle : targetTitle) + this.owner.getLocaleName(locale);
       return { name: this.owner.getLocaleColumnName(locale), locale: locale, isSource: isSource, title: title };
     });
+    this.localeColumnsByName = {};
+    res.forEach(info => this.localeColumnsByName[info.name] = info);
+    return res;
+  }
+  private getLocaleColumn(column: any): ITranslationTableLocaleColumn {
+    return !!column ? this.localeColumnsByName[column.name] : undefined;
   }
   // The Question and String columns, then the locale columns.
   private addColumns(matrix: QuestionMatrixDropdownModel, localeColumns: Array<ITranslationTableLocaleColumn>): void {
@@ -556,25 +546,12 @@ export class TranslationTable {
     matrix.columns.push(this.createTextColumn(translationTableStringColumnName, "ed.translationColumnString", stringColumnWidth));
     localeColumns.forEach(info => {
       const column = matrix.addColumn(info.name, info.title);
-      column["translationIsSource"] = info.isSource;
-      column["translationLocale"] = info.locale;
       if (info.isSource && this.options.sourceReadOnly) column.cellType = "html";
     });
   }
   private createTextColumn(name: string, titleName: string, width: string): MatrixDropdownColumn {
-    // A column without a matrix builds its template question for settings.matrix.defaultCellType
-    // ("dropdown", with all of its properties), then a second one for "html". Every string matrix gets
-    // two such columns, so the default is "html" while the column is created: one template only.
-    const defaultCellType = surveySettings.matrix.defaultCellType;
-    surveySettings.matrix.defaultCellType = "html";
-    let column: MatrixDropdownColumn;
-    try {
-      column = new MatrixDropdownColumn(name);
-    } finally {
-      surveySettings.matrix.defaultCellType = defaultCellType;
-    }
+    const column = createHtmlColumn(name);
     column.title = editorLocalization.getString(titleName);
-    column.cellType = "html";
     column.width = width;
     return column;
   }
@@ -627,8 +604,9 @@ export class TranslationTable {
     } else {
       // A read-only Source cell has no placeholder: a string that stores no text of its own (a choice
       // shown by its value, a question by its name) shows the text it is displayed by instead.
-      const locale = column["translationLocale"];
-      text = row.item.getSourceText(locale) || row.item.getTextToTranslateFrom(locale);
+      const info = this.getLocaleColumn(column);
+      if (!info) return;
+      text = row.item.getSourceText(info.locale) || row.item.getTextToTranslateFrom(info.locale);
     }
     (<any>cellQuestion).html = escapeHtmlMultiline(text, false);
   }
@@ -671,20 +649,10 @@ export class TranslationTable {
         cell.question.placeholder = this.owner.getStringsCellPlaceholder(row.item, cell.column.name);
       }
     });
-    this.onCellValueChanged(row);
-  };
-  // A cell edit moves the count of its group and, with a live filter, can take the row away.
-  private onCellValueChanged(row: ITranslationTableRow): void {
+    // The edit moves the count of the row's group.
     const group = this.groups.filter(gr => gr.rows.indexOf(row) > -1)[0];
-    if (!group) return;
-    if (!!this.options.filter && !this.frozenLocStrings && !this.options.filter(row.item)) {
-      group.rows = group.rows.filter(r => r !== row);
-      this.markRows(group.rows);
-      this.clearGroupRows(group);
-      this.addRowMatrices(group.panel || this.surveyValue.pages[0], group);
-    }
-    this.updateGroupCount(group);
-  }
+    if (!!group)this.updateGroupCount(group);
+  };
   // Classes of the data cells: the column, the emulated Question span (no bottom border inside an
   // element's rows, an empty cell after its first row) and the last row of a group (the group's own
   // border closes the table).
@@ -701,7 +669,8 @@ export class TranslationTable {
     } else if (name === translationTableStringColumnName) {
       css += " st-translation-table__cell--string";
     } else {
-      css += options.column["translationIsSource"] ? " st-translation-table__cell--source" : " st-translation-table__cell--target";
+      const info = this.getLocaleColumn(options.column);
+      css += !!info && info.isSource ? " st-translation-table__cell--source" : " st-translation-table__cell--target";
     }
     if (row.isGroupLast) css += " st-translation-table__cell--last";
     options.css = (options.css || "") + " " + css;
@@ -718,7 +687,7 @@ export class TranslationTable {
     options.cssClasses.mainRoot += css;
   };
   private onUpdatePanelCssClasses = (_: SurveyModel, options: any): void => {
-    if ((options.panel.name || "").indexOf(groupPanelNamePrefix) !== 0) return;
+    if ((options.panel.name || "").indexOf(translationTableGroupPanelNamePrefix) !== 0) return;
     options.cssClasses.panel.container += " st-translation-group";
     if (this.isSingleGroup) options.cssClasses.panel.container += " " + translationSingleGroupCss;
   };
@@ -726,10 +695,6 @@ export class TranslationTable {
     const res: Array<TranslationItem> = [];
     this.groups.forEach(group => group.rows.forEach(row => res.push(row.item)));
     return res;
-  }
-  public getGroupItems(pageName: string): Array<TranslationItem> {
-    const group = this.getGroup(pageName);
-    return !!group ? group.rows.map(row => row.item) : [];
   }
   // The string a cell of the table survey edits (the question is the cell's).
   public getCellItem(cellQuestion: Question): TranslationItem {
@@ -744,7 +709,10 @@ export class TranslationTable {
     this.forEachMatrix((matrix, row) => {
       if (!!res || row.item.locString !== locStr) return;
       const cells = matrix.visibleRows[0].cells;
-      const target = cells.filter(cell => cell.column["translationIsSource"] === false)[0];
+      const target = cells.filter(cell => {
+        const info = this.getLocaleColumn(cell.column);
+        return !!info && !info.isSource;
+      })[0];
       res = (target || cells[cells.length - 1]).question;
     });
     return res;
@@ -753,4 +721,31 @@ export class TranslationTable {
     const question = this.getTargetCellQuestion(locStr);
     if (!!question) question.focus();
   }
+}
+
+// survey-core workarounds: survey-core has no supported way for these yet.
+
+// The page groups show the creator's chevron, down when collapsed; survey-core draws a plus/minus and
+// has no per-survey or per-panel option for this icon (settings.customIcons is global).
+function setChevronExpandIcon(panel: PanelModel): void {
+  Object.defineProperty(panel, "titleExpandableSvgIconName", {
+    get: (): string => panel.isExpanded ? "icon-chevronup-24x24" : "icon-chevrondown-24x24",
+    configurable: true
+  });
+}
+// A column with cellType "html", built with one template question. A column without a matrix builds
+// its template for settings.matrix.defaultCellType ("dropdown", with all of its properties), then a
+// second one when cellType is set; the constructor takes no cell type. Every string matrix gets two
+// such columns, so the global default is "html" while the column is created.
+function createHtmlColumn(name: string): MatrixDropdownColumn {
+  const defaultCellType = surveySettings.matrix.defaultCellType;
+  surveySettings.matrix.defaultCellType = "html";
+  let column: MatrixDropdownColumn;
+  try {
+    column = new MatrixDropdownColumn(name);
+  } finally {
+    surveySettings.matrix.defaultCellType = defaultCellType;
+  }
+  column.cellType = "html";
+  return column;
 }

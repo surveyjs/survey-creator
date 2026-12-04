@@ -5,8 +5,8 @@ import { TabTranslationPlugin } from "../../src/components/tabs/translation-plug
 import { getDefaultLocaleName } from "../../src/survey-helper";
 import { CreatorTester } from "../creator-tester";
 import {
-  findStringMatrix, getGroupPanel, getLocaleCell, getLocaleColumnNames, getLocaleColumnTitles, getLocaleColumns,
-  getQuestionCellHtml, getStringCellHtml, getStringMatrices
+  findStringMatrix, getGroupCountText, getGroupNames, getGroupPanel, getLocaleCell, getLocaleColumnNames, getLocaleColumnTitles,
+  getLocaleColumns, getQuestionCellHtml, getStringCellHtml, getStringMatrices, isGroupExpanded
 } from "./translation-table-helper";
 import "survey-core/survey.i18n";
 
@@ -54,7 +54,7 @@ function getCellClasses(matrix: QuestionMatrixDropdownModel): Array<string> {
   return row.cells.map((cell: any) => cell.className);
 }
 function getCountTexts(model: Translation): Array<string> {
-  return ["page1", "page2"].map(name => model.stringsTable.getGroupCountText(name));
+  return ["page1", "page2"].map(name => getGroupCountText(model, name));
 }
 
 describe("multiple-languages table", () => {
@@ -100,19 +100,19 @@ describe("multiple-languages table", () => {
   test("multiple-languages table: the survey strings are in the first page group", () => {
     const creator = createCreator();
     const model = getModel(creator);
-    expect(model.stringsTable.pageNames).toEqual(["page1", "page2"]);
+    expect(getGroupNames(model)).toEqual(["page1", "page2"]);
     const first = getStringMatrices(model)[0];
     expect(first.parent).toBe(getGroupPanel(model, "page1"));
     expect(getQuestionCellHtml(first)).toBe("survey");
     expect(getStringCellHtml(first)).toBe("Survey title");
     // The page filter scoped to the first page.
     model.filteredPage = creator.survey.pages[0];
-    expect(model.stringsTable.pageNames).toEqual(["page1"]);
+    expect(getGroupNames(model)).toEqual(["page1"]);
     expect(getQuestionCellHtml(getStringMatrices(model)[0])).toBe("survey");
     // A survey without pages: its strings make a group of their own, named after the survey.
     const noPages = createCreator({}, { title: "Only a title" });
     const noPagesModel = getModel(noPages);
-    expect(noPagesModel.stringsTable.pageNames).toEqual([""]);
+    expect(getGroupNames(noPagesModel)).toEqual([""]);
     expect(getGroupPanel(noPagesModel, "").title).toBe("Only a title");
     expect(getStringCellHtml(getStringMatrices(noPagesModel)[0])).toBe("Survey title");
   });
@@ -157,7 +157,12 @@ describe("multiple-languages table", () => {
     model.addLocale("es");
     const def = getDefaultLocaleName();
     const matrix = (): QuestionMatrixDropdownModel => getTitleMatrix(creator, "q1");
-    const roles = (): Array<string> => getLocaleColumns(matrix()).map(column => column.name + ":" + (column["translationIsSource"] ? "source" : "target"));
+    // The role the cells get (their class); the locale cells follow the empty, Question and String cells.
+    const roles = (): Array<string> => {
+      const classes = getCellClasses(matrix());
+      return getLocaleColumns(matrix()).map((column, index) =>
+        column.name + ":" + (classes[3 + index].indexOf("st-translation-table__cell--source") > -1 ? "source" : "target"));
+    };
     expect(matrix().columns.map(column => column.name)).toEqual(["svc-translation-question", "svc-translation-string", def, "de", "fr", "es"]);
     expect(getLocaleColumnTitles(matrix())).toEqual(["Source: Default (English)", "Target: Deutsch", "Target: Français", "Target: Español"]); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
     expect(roles()).toEqual([def + ":source", "de:target", "fr:target", "es:target"]);
@@ -241,7 +246,7 @@ describe("multiple-languages table: the machine-translation dialog", () => {
     expect((<QuestionCommentModel>getLocaleCell(matrix, "de")).placeholder).toBe("Question 3 fr");
     expect(fromAction.title).toBe("Français"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
     // The count is still over the edit locale.
-    expect(editor.translation.stringsTable.getGroupCountText("page2")).toBe("0/1");
+    expect(getGroupCountText(editor.translation, "page2")).toBe("0/1");
   });
   test("multiple-languages table: a rebuilt dialog survey keeps the chosen \"Translate from\" on its toolbar", () => {
     const { editor } = createEditor();
@@ -272,11 +277,11 @@ describe("multiple-languages table: the machine-translation dialog", () => {
   });
   test("multiple-languages table: the dialog counts its working copy, Apply writes the real survey", () => {
     const { creator, editor } = createEditor();
-    const table = editor.translation.stringsTable;
+    const counts = (): Array<string> => [getGroupCountText(editor.translation, "page1"), getGroupCountText(editor.translation, "page2")];
     // page1: the survey title, the page title and q2 (q1 has a German title already).
-    expect([table.getGroupCountText("page1"), table.getGroupCountText("page2")]).toEqual(["0/3", "0/1"]);
+    expect(counts()).toEqual(["0/3", "0/1"]);
     editor.doMachineTranslation();
-    expect([table.getGroupCountText("page1"), table.getGroupCountText("page2")]).toEqual(["3/3", "1/1"]);
+    expect(counts()).toEqual(["3/3", "1/1"]);
     // The results are in the working copy, not in the survey yet.
     const q2 = creator.survey.getQuestionByName("q2");
     expect(q2.locTitle.getLocaleText("de")).toBeFalsy();
@@ -295,10 +300,10 @@ describe("multiple-languages table: single page group", () => {
 
   test("multiple-languages table: single page group: a one-page survey has the class, a two-page one has not", () => {
     const model = getModel(createCreator({}, onePageJSON));
-    expect(model.stringsTable.pageNames).toEqual(["page1"]);
+    expect(getGroupNames(model)).toEqual(["page1"]);
     expect(isSingle(model, "page1")).toBe(true);
     expect(getGroupPanel(model, "page1").state).toBe("default");
-    expect(model.stringsTable.isGroupExpanded("page1")).toBe(true);
+    expect(isGroupExpanded(model, "page1")).toBe(true);
     const twoPages = getModel(createCreator());
     expect(isSingle(twoPages, "page1")).toBe(false);
     expect(getGroupPanel(twoPages, "page1").state).toBe("expanded");
@@ -312,13 +317,13 @@ describe("multiple-languages table: single page group", () => {
   test("multiple-languages table: single page group: the machine-translation dialog on a one-page survey", () => {
     const creator = createCreator({}, onePageJSON);
     const editor = getModel(creator).createTranslationEditor("de");
-    expect(editor.translation.stringsTable.pageNames).toEqual(["page1"]);
+    expect(getGroupNames(editor.translation)).toEqual(["page1"]);
     expect(isSingle(editor.translation, "page1")).toBe(true);
-    expect(editor.translation.stringsTable.isGroupExpanded("page1")).toBe(true);
+    expect(isGroupExpanded(editor.translation, "page1")).toBe(true);
     // Two pages: the dialog keeps its group headers.
     const twoPages = createCreator();
     const twoPagesEditor = getModel(twoPages).createTranslationEditor("de");
-    expect(twoPagesEditor.translation.stringsTable.pageNames).toEqual(["page1", "page2"]);
+    expect(getGroupNames(twoPagesEditor.translation)).toEqual(["page1", "page2"]);
     expect(isSingle(twoPagesEditor.translation, "page1")).toBe(false);
   });
 });

@@ -1,4 +1,5 @@
 import { Serializer, surveyLocalization } from "survey-core";
+import { TranslationTable } from "survey-creator-core";
 import { IJournalPropertyChangedPayload, IJournalRecord, JournalOp } from "./journal-record";
 import { resolveLocator, splitPointer } from "./journal-locator";
 
@@ -91,14 +92,11 @@ function softUpdateStringsSurveyData(model: any): void {
   }
   try {
     survey.getAllQuestions().forEach((matrix: any) => {
-      // Each row's ItemValue carries its TranslationItem (see the translation
-      // strings table's getMatrixData); toJSON() keys are the column names
-      // ("default" or the locale code).
-      const itemByRow: { [rowValue: string]: any } = {};
-      (matrix.rows ?? []).forEach((iv: any) => { itemByRow[iv.value] = iv["translationData"]; });
+      // A string matrix shows one TranslationItem (the strings table gives
+      // it); toJSON() keys are the column names ("default" or the locale code).
+      const item = TranslationTable.getRowItem(matrix);
+      if (!item) return;
       (matrix.visibleRows ?? []).forEach((row: any) => {
-        const item = itemByRow[row.rowName];
-        if (!item || typeof item.toJSON !== "function") return;
         let json = item.toJSON();
         if (typeof json === "string") json = { default: json };
         if (!json) json = {};
