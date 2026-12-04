@@ -1,4 +1,4 @@
-import { Base, ConditionsParser, JsonObjectProperty, Operand, Question, ExpressionErrorType } from "survey-core";
+import { Base, ConditionsParser, JsonObjectProperty, Operand, Question } from "survey-core";
 import {
   PropertyGridEditorCollection,
   IPropertyEditorSetup,
@@ -7,10 +7,10 @@ import {
 } from "./index";
 import { ConditionEditor } from "./condition-survey";
 import { ISurveyCreatorOptions } from "../creator-settings";
-import { getLocString } from "../editorLocalization";
 import { ExpressionToDisplayText } from "../expressionToDisplayText";
 import { createExpressionAssistantTitleAction, getExpressionAssistantCreator } from "../expression-assistant/expression-assistant";
 import { createFilterExpressionFeature } from "../expression-assistant/filter-expression-feature";
+import { validateExpressionText } from "../expression-editor/expression-validation";
 
 export class PropertyGridEditorExpression extends PropertyGridEditor {
   public fit(prop: JsonObjectProperty): boolean {
@@ -28,42 +28,8 @@ export class PropertyGridEditorExpression extends PropertyGridEditor {
     };
   }
   public validateValue(obj: Base, question: Question, prop: JsonObjectProperty, val: any, options: ISurveyCreatorOptions): string {
-
-    if (!val || !options.expressionsValidateSyntax) return "";
-    const result = obj.validateExpression(prop.name, val, {
-      variables: options.expressionsValidateVariables,
-      functions: options.expressionsValidateFunctions,
-      semantics: options.expressionsValidateSemantics
-    });
-
-    if (result) {
-
-      const errors = result.errors.reduce((acc, error) => {
-        if (!acc[error.errorType]) { acc[error.errorType] = []; }
-        acc[error.errorType].push(error);
-        return acc;
-      }, {});
-
-      if (errors[ExpressionErrorType.SyntaxError]) {
-        return getLocString("ed.expressionSyntaxError");
-      }
-
-      if (errors[ExpressionErrorType.SemanticError]) {
-        return getLocString("ed.expressionSemanticsError");
-      }
-
-      if (errors[ExpressionErrorType.UnknownFunction]) {
-        const functionNames = errors[ExpressionErrorType.UnknownFunction].map((e) => e.functionName).filter((e, i, a) => a.indexOf(e) === i);
-        return getLocString("ed.expressionUnknownFunction" + (functionNames.length > 1 ? "s" : ""))["format"](functionNames.join(", "));
-      }
-
-      if (errors[ExpressionErrorType.UnknownVariable]) {
-        const variableNames = errors[ExpressionErrorType.UnknownVariable].map((e) => e.variableName).filter((e, i, a) => a.indexOf(e) === i);
-        return getLocString("ed.expressionUnknownVariable" + (variableNames.length > 1 ? "s" : ""))["format"](variableNames.join(", "));
-      }
-    }
-
-    return "";
+    const res = validateExpressionText(obj, prop.name, val, options);
+    return !!res ? res.message : "";
   }
   public onAfterSetValue(obj: Base, question: Question, prop: JsonObjectProperty, options: ISurveyCreatorOptions): void {
     question.textUpdateMode = question.isEmpty() ? "onBlur" : "onTyping";
