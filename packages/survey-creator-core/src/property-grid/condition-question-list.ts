@@ -99,7 +99,8 @@ export function buildConditionQuestionList(survey: SurveyModel, object: Base, pr
       if (isQuestionHidden(question, scope)) continue;
       const questionContext = contextObject ? contextObject : (!context || context === question);
       if (settings.logic.includeComplexQuestions && question.isContainer) {
-        res.push({ question: question, name: question.name, text: question.title });
+        const name = isInnerQuestion(question) ? getConditionQuestionKey(question, scope) : question.name;
+        res.push({ question: question, name: name, text: question.title });
       }
       const start = res.length;
       question.addConditionObjectsByContext(res, questionContext);
@@ -152,13 +153,18 @@ function getInnerEntryNaming(question: Question, scope: Base): { valueName: stri
   const isOwnKeyLast = valueName !== question.name && ownKeyStart >= 0 && key.substring(ownKeyStart) === valueName && (ownKeyStart === 0 || key[ownKeyStart - 1] === ".");
   return { valueName: valueName, key: key, textKey: isOwnKeyLast ? key.substring(0, ownKeyStart) + question.name : key };
 }
+// survey-core lists the records of a dynamic panel or a matrix inside a nesting container by their variable from the
+// root ({address.pd[0].x}); every other entry by the value name. Both start the text that reaches them from scope.
 function renameInnerQuestionEntries(res: Array<any>, start: number, question: Question, scope: Base): void {
   const naming = getInnerEntryNaming(question, scope);
-  if (naming.valueName === naming.key) return;
+  const rootKey = isInnerQuestion(question) ? getConditionQuestionKey(question) : "";
   for (let i = start; i < res.length; i++) {
     const name: string = res[i].name;
-    if (res[i].question !== question || !isEntryOf(name, naming.valueName)) continue;
-    res[i].name = naming.key + name.substring(naming.valueName.length);
+    if (!!rootKey && isEntryOf(name, rootKey)) {
+      res[i].name = naming.key + name.substring(rootKey.length);
+    } else if (res[i].question === question && isEntryOf(name, naming.valueName)) {
+      res[i].name = naming.key + name.substring(naming.valueName.length);
+    }
   }
 }
 // runs after the host's onConditionQuestionsGetList: an entry the host renamed shows its name

@@ -1399,7 +1399,6 @@ describe("The nested-data findings are told in the words of the creator (nested 
     }, "reference/unknown");
     expect(text).toBe("\"addr.street\" is not found - no question, panel, page, calculated value, or variable with" +
       " that name exists. \"addr\" is the valueName of a panel or page that stores no object: the survey's" +
-      " dataNesting is \"none\", or the panel is inside a dynamic panel, a matrix detail panel, or a composite" +
-      " question, which keep their records flat. In expression: {addr.street} = 1");
+      " dataNesting is \"none\". In expression: {addr.street} = 1");
   });
 });

@@ -16,8 +16,7 @@ const panelJson = (extra?: any): any => Object.assign({
 const valueNameHelp = "The questions inside this panel or page store their values in an object under this key in survey results." +
   " If you leave it empty, their values are stored with the values of the enclosing panel or page (or at the top level), unless" +
   " the survey's \"Store panel and page values in objects\" setting nests every panel or page under its name. When that setting" +
-  " is \"Never (flat data)\", the key is kept but ignored. The key is not available inside a dynamic panel, a matrix detail" +
-  " section, or a composite question, whose entries keep flat data.";
+  " is \"Never (flat data)\", the key is kept but ignored, except inside a composite question, where it always nests.";
 
 const dataNestingHelp = "Specifies which panels and pages store their questions' values in an object." +
   " \"Panels and pages with a data key\" nests only the panels and pages whose data key is set. \"Every panel\"," +

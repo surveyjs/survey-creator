@@ -1,6 +1,7 @@
-import { ActionContainer, Base, SurveyModel, Question, QuestionDropdownModel, QuestionMatrixDynamicModel, PopupDropdownViewModel, settings } from "survey-core";
+import { ActionContainer, Base, ComponentCollection, SurveyModel, Question, QuestionDropdownModel, QuestionMatrixDynamicModel, PopupDropdownViewModel, Serializer, settings } from "survey-core";
 import { ConditionEditor } from "../../src/property-grid/condition-survey";
-import { EmptySurveyCreatorOptions } from "../../src/creator-settings";
+import { PropertyGridEditorCondition } from "../../src/property-grid/condition";
+import { EmptySurveyCreatorOptions, settings as creatorSettings } from "../../src/creator-settings";
 import { SurveyLogic } from "../../src/components/tabs/logic";
 import { SurveyLogicUI } from "../../src/components/tabs/logic-ui";
 import { TabLogicPlugin } from "../../src/components/tabs/logic-plugin";
@@ -1627,5 +1628,160 @@ describe("condition editor: nested host variables (nested data, survey-library #
     const noNesting = Object.assign({}, definition);
     delete noNesting.dataNesting;
     expect(hostNames(createCreator({ definition: noNesting }))).toEqual(["name", "role", "tier"]);
+  });
+});
+
+describe("condition editor: records with nesting (nested data, survey-library #12233)", () => {
+  // A dynamic panel's template and a matrix's detail panel hold a panel with valueName "address": a record stores
+  // its questions under that key. A dynamic panel and a matrix inside the root's address container.
+  const recordsJson = (dataNesting: string = "auto"): any => ({
+    dataNesting: dataNesting,
+    elements: [
+      { type: "paneldynamic", name: "pd", panelCount: 1, templateElements: [
+        { type: "text", name: "t1" },
+        { type: "panel", name: "ap", valueName: "address", elements: [{ type: "dropdown", name: "street", choices: ["S", "S2"] }] }] },
+      { type: "matrixdropdown", name: "m", rows: ["r1"], columns: [{ name: "c1" }], detailPanelMode: "underRow", detailElements: [
+        { type: "panel", name: "dp", valueName: "address", elements: [{ type: "dropdown", name: "zip", choices: ["Z", "Z2"] }] },
+        { type: "text", name: "d1" }] },
+      { type: "text", name: "q1" },
+      { type: "panel", name: "outer", valueName: "address", elements: [
+        { type: "text", name: "t0" },
+        { type: "paneldynamic", name: "pd2", panelCount: 1, templateElements: [
+          { type: "dropdown", name: "x", choices: ["X", "X2"] }, { type: "text", name: "tq", visibleIf: "{t0} = 'a'" }] },
+        { type: "matrixdropdown", name: "m2", rows: ["r1"], columns: [{ name: "c1" }] }] }
+    ]
+  });
+  const recordsData = { pd: [{ address: { street: "S" } }], m: { r1: { address: { zip: "Z" } } }, address: { pd2: [{ x: "X" }] } };
+  const findQuestion = (survey: SurveyModel, name: string): Question => survey.getAllQuestions(false, true).filter(q => q.name === name)[0];
+  const templateQuestion = (survey: SurveyModel, records: string, name: string): Question => {
+    const question: any = findQuestion(survey, records);
+    return (question.template || question.detailPanel).getQuestionByName(name);
+  };
+  const filterNames = (names: Array<string>, part: string): Array<string> => names.filter(name => name.indexOf(part) > -1);
+
+  test("the lists give the data paths of record questions inside nesting panels", () => {
+    const survey = new SurveyModel(recordsJson());
+    const fromRoot = getListNames(survey, survey.getQuestionByName("q1"));
+    expect(filterNames(fromRoot, "street")).toEqual(["pd[0].address.street"]);
+    expect(filterNames(fromRoot, "zip")).toEqual(["m.r1.address.zip"]);
+    expect(filterNames(fromRoot, "pd2")).toEqual(["address.pd2[0].tq", "address.pd2[0].x"]);
+    expect(filterNames(fromRoot, "m2")).toEqual(["address.m2.r1.c1"]);
+    expect(filterNames(getListNames(survey, templateQuestion(survey, "pd", "t1")), "street")).toEqual(["panel.street", "pd[0].address.street"]);
+    expect(filterNames(getListNames(survey, templateQuestion(survey, "m", "d1")), "zip")).toEqual(["m.r1.address.zip", "row.address.zip"]);
+    // inside the address container the records are listed by the text that reaches them from there
+    const fromContainer = getListNames(survey, findQuestion(survey, "t0"));
+    expect(filterNames(fromContainer, "pd2")).toEqual(["pd2[0].tq", "pd2[0].x"]);
+    expect(filterNames(fromContainer, "m2")).toEqual(["m2.r1.c1"]);
+  });
+  test("each listed text reads its value at runtime, and the linter reports nothing for it", () => {
+    const json = recordsJson();
+    json.elements[2].visibleIf = "{pd[0].address.street} = 'S' and {m.r1.address.zip} = 'Z' and {address.pd2[0].x} = 'X'";
+    json.elements[3].elements[0].visibleIf = "{pd2[0].x} = 'X' and {m2.r1.c1} empty";
+    json.elements[0].templateElements[0].visibleIf = "{panel.street} = 'S'";
+    json.elements[1].detailElements[1].visibleIf = "{row.address.zip} = 'Z'";
+    expect(lintFindings(json)).toHaveLength(0);
+    const survey = new SurveyModel(json);
+    const t0 = findQuestion(survey, "t0");
+    expect(survey.getQuestionByName("q1").isVisible).toBe(false);
+    expect(t0.isVisible).toBe(false);
+    survey.data = recordsData;
+    expect(survey.getQuestionByName("q1").isVisible).toBe(true);
+    expect(t0.isVisible).toBe(true);
+    expect((<any>survey.getQuestionByName("pd")).panels[0].getQuestionByName("t1").isVisible).toBe(true);
+    const row = (<any>survey.getQuestionByName("m")).visibleRows[0];
+    row.showDetailPanel();
+    expect(row.detailPanel.getQuestionByName("d1").isVisible).toBe(true);
+  });
+  test("a row on each text opens on its entry and round-trips", () => {
+    const survey = new SurveyModel(recordsJson());
+    const q1 = survey.getQuestionByName("q1");
+    const text = "{pd[0].address.street} = 'S' and {m.r1.address.zip} = 'Z' and {address.pd2[0].x} = 'X'";
+    q1.visibleIf = text;
+    const editor = new ConditionEditor(survey, q1, new EmptySurveyCreatorOptions(), "visibleIf");
+    expect(editor.panel.panels.map(panel => panel.getQuestionByName("questionName").value)).toEqual(
+      ["pd[0].address.street", "m.r1.address.zip", "address.pd2[0].x"]);
+    // each row edits its own question's value: the choices of street, zip and x
+    expect(editor.panel.panels.map(panel => (<QuestionDropdownModel>panel.getQuestionByName("questionValue")).choices.map(c => c.value).join(","))).toEqual(
+      ["S,S2", "Z,Z2", "X,X2"]);
+    expect(editor.isReady).toBe(true);
+    expect(editor.text).toBe(text);
+    getRow(editor, 0).getQuestionByName("questionValue").value = "S2";
+    expect(editor.apply()).toBe(true);
+    expect(q1.visibleIf).toBe("{pd[0].address.street} = 'S2' and {m.r1.address.zip} = 'Z' and {address.pd2[0].x} = 'X'");
+
+    const contextTexts: Array<[Question, string, string]> = [
+      [templateQuestion(survey, "pd", "t1"), "{panel.street} = 'S'", "panel.street"],
+      [templateQuestion(survey, "m", "d1"), "{row.address.zip} = 'Z'", "row.address.zip"],
+      [findQuestion(survey, "t0"), "{pd2[0].x} = 'X'", "pd2[0].x"]
+    ];
+    contextTexts.forEach(([question, expression, entry]) => {
+      question.visibleIf = expression;
+      const contextEditor = new ConditionEditor(survey, question, new EmptySurveyCreatorOptions(), "visibleIf");
+      expect(getRow(contextEditor).getQuestionByName("questionName").value, entry).toBe(entry);
+      expect(contextEditor.text, entry).toBe(expression);
+    });
+  });
+  test("includeComplexQuestions lists an inner dynamic panel and matrix by their keys, a top-level one by its name", () => {
+    const survey = new SurveyModel(recordsJson());
+    creatorSettings.logic.includeComplexQuestions = true;
+    try {
+      const names = getListNames(survey, survey.getQuestionByName("q1"));
+      expect(names.filter(name => ["pd", "m", "address.pd2", "address.m2", "pd2", "m2"].indexOf(name) > -1)).toEqual(
+        ["address.m2", "address.pd2", "m", "pd"]);
+      const fromContainer = getListNames(survey, findQuestion(survey, "t0"));
+      expect(fromContainer.filter(name => ["address.pd2", "address.m2", "pd2", "m2"].indexOf(name) > -1)).toEqual(["m2", "pd2"]);
+    } finally {
+      creatorSettings.logic.includeComplexQuestions = false;
+    }
+  });
+  test("a dotted valueName is one key: x under \"a.b\" and x under a > b are told apart", () => {
+    const survey = new SurveyModel({ dataNesting: "auto", elements: [
+      { type: "panel", name: "pDot", valueName: "a.b", elements: [{ type: "text", name: "x" }, { type: "text", name: "z" }] },
+      { type: "panel", name: "pA", valueName: "a", elements: [
+        { type: "panel", name: "pB", valueName: "b", elements: [{ type: "dropdown", name: "x", choices: [1, 2] }] }] }] });
+    const [dottedX, innerX] = survey.getAllQuestions().filter(q => q.name === "x");
+    expect(dottedX.getDataPath()).toEqual(["a.b", "x"]);
+    expect(innerX.getDataPath()).toEqual(["a", "b", "x"]);
+    // inside the dotted panel {x} reads its own x: the other x is not offered under that text
+    const z = survey.getAllQuestions().filter(q => q.name === "z")[0];
+    const editor = new ConditionEditor(survey, z, new EmptySurveyCreatorOptions(), "visibleIf");
+    expect(editor.allConditionQuestions.filter(item => item.value === "x")).toHaveLength(1);
+    const row = getRow(editor);
+    row.getQuestionByName("questionName").value = "x";
+    expect(row.getQuestionByName("questionValue").getType()).toBe("text");
+  });
+  test("the property grid opens a template question's {t0} of its container as a row on t0", () => {
+    const survey = new SurveyModel(recordsJson());
+    const tq = templateQuestion(survey, "pd2", "tq");
+    const editor = <ConditionEditor>new PropertyGridEditorCondition().createPropertyEditorSetup(tq,
+      Serializer.findProperty("text", "visibleIf"), null, new EmptySurveyCreatorOptions());
+    expect(editor.panel.panels).toHaveLength(1);
+    expect(getRow(editor).getQuestionByName("questionName").value).toBe("t0");
+    expect(getRow(editor).getQuestionByName("questionValue").value).toBe("a");
+    expect(editor.text).toBe("{t0} = 'a'");
+  });
+  test("\"none\": the lists as before", () => {
+    const survey = new SurveyModel(recordsJson("none"));
+    const fromRoot = getListNames(survey, survey.getQuestionByName("q1"));
+    expect(filterNames(fromRoot, "street")).toEqual(["pd[0].street"]);
+    expect(filterNames(fromRoot, "zip")).toEqual(["m.r1.zip"]);
+    expect(filterNames(fromRoot, "pd2")).toEqual(["pd2[0].tq", "pd2[0].x"]);
+    expect(filterNames(fromRoot, "m2")).toEqual(["m2.r1.c1"]);
+    expect(filterNames(getListNames(survey, templateQuestion(survey, "pd", "t1")), "street")).toEqual(["panel.street", "pd[0].street"]);
+    expect(filterNames(getListNames(survey, templateQuestion(survey, "m", "d1")), "zip")).toEqual(["m.r1.zip", "row.zip"]);
+  });
+  test("a composite's question inside a nesting panel is listed by the composite's name and its own, and that text reads it", () => {
+    ComponentCollection.Instance.add({ name: "boxed", elementsJSON: [
+      { type: "panel", name: "box", valueName: "bx", elements: [{ type: "text", name: "w" }] }] });
+    try {
+      const survey = new SurveyModel({ dataNesting: "auto", elements: [{ type: "boxed", name: "c" }, { type: "text", name: "q9", visibleIf: "{c.w} = 'W'" }] });
+      expect(filterNames(getListNames(survey, survey.getQuestionByName("q9")), "c.")).toEqual(["c.w"]);
+      survey.data = { c: { bx: { w: "W" } } };
+      expect(survey.getQuestionByName("q9").isVisible).toBe(true);
+      survey.data = { c: { bx: { w: "V" } } };
+      expect(survey.getQuestionByName("q9").isVisible).toBe(false);
+    } finally {
+      ComponentCollection.Instance.clear();
+    }
   });
 });

@@ -1574,7 +1574,7 @@ export var enStrings = {
   },
   pehelp: {
     panelbase: {
-      valueName: "The questions inside this panel or page store their values in an object under this key in survey results. If you leave it empty, their values are stored with the values of the enclosing panel or page (or at the top level), unless the survey's \"Store panel and page values in objects\" setting nests every panel or page under its name. When that setting is \"Never (flat data)\", the key is kept but ignored. The key is not available inside a dynamic panel, a matrix detail section, or a composite question, whose entries keep flat data."
+      valueName: "The questions inside this panel or page store their values in an object under this key in survey results. If you leave it empty, their values are stored with the values of the enclosing panel or page (or at the top level), unless the survey's \"Store panel and page values in objects\" setting nests every panel or page under its name. When that setting is \"Never (flat data)\", the key is kept but ignored, except inside a composite question, where it always nests."
     },
     panel: {
       name: "A panel ID that is not visible to respondents.",
@@ -2398,7 +2398,7 @@ export var enStrings = {
       inArrayFilterScope: "\"{0}\" is not available inside an inArray filter, which runs against the item and then the survey.",
       matrixColumn: "\"{0}\" is a column of this matrix - reference it with the row prefix.",
       panelQuestion: "\"{0}\" is a question of this dynamic panel - reference it with the panel prefix.",
-      containerKeyNotNesting: "\"{0}\" is the valueName of a panel or page that stores no object: the survey's dataNesting is \"none\", or the panel is inside a dynamic panel, a matrix detail panel, or a composite question, which keep their records flat.",
+      containerKeyNotNesting: "\"{0}\" is the valueName of a panel or page that stores no object: the survey's dataNesting is \"none\".",
     },
     // Prose the linter reports as a "suggestion" instead of an identifier
     suggestions: {

@@ -31,7 +31,11 @@ export function isQuestionHidden(question: Question, context: Base): boolean {
   const info = survey.getQuestionByVariable(key, context);
   // nothing found: hidden only when the root reads the question by that text (not a value name no variable reads)
   if (!info) return survey.getQuestionByVariable(key)?.question === question;
-  return info.question !== question && info.question.getDataPath().join(".") !== question.getDataPath().join(".");
+  return info.question !== question && !isSameDataPath(info.question.getDataPath(), question.getDataPath());
+}
+// key by key: a dotted valueName is one key, so ["a.b", "x"] is not ["a", "b", "x"]
+function isSameDataPath(a: Array<string>, b: Array<string>): boolean {
+  return a.length === b.length && a.every((key, i) => key === b[i]);
 }
 export interface IInnerQuestionInfo {
   question: Question;
