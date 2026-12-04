@@ -1,8 +1,7 @@
-import { Base, Helpers, ItemValue, Question, Serializer, SurveyModel, SurveyVariablePresets } from "survey-core";
+import { Base, Helpers, isPlainObject, ItemValue, Question, Serializer, SurveyModel, SurveyVariablePresets } from "survey-core";
 import { ISurveyCreatorOptions, settings } from "../creator-settings";
 import { SurveyHelper } from "../survey-helper";
 import { getConditionQuestionKey, isInnerQuestion, isPathPrefix, isQuestionHidden } from "../utils/data-path";
-import { isPlainRecord } from "../utils/plain-value";
 import type { ConditionEditor } from "./condition-survey";
 
 // Lives apart from condition-survey.ts: the expression assistant reads these, and condition-survey.ts
@@ -55,7 +54,7 @@ function getPresetVariables(model: SurveyVariablePresets, byPaths: boolean): Arr
   return res;
 }
 function getValuePaths(path: string, value: any, parents: Array<any>): Array<string> {
-  const keys = isPlainRecord(value) && parents.indexOf(value) < 0 ? Object.keys(value).filter(key => !!key && key.indexOf(".") < 0) : [];
+  const keys = isPlainObject(value) && parents.indexOf(value) < 0 ? Object.keys(value).filter(key => !!key && key.indexOf(".") < 0) : [];
   if (keys.length === 0) return [path];
   const res: Array<string> = [];
   keys.forEach(key => getValuePaths(path + "." + key, value[key], parents.concat([value])).forEach(name => res.push(name)));

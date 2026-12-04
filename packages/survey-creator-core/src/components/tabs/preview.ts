@@ -1,5 +1,5 @@
 import { SurveySimulatorModel } from "../simulator";
-import { Base, propertyArray, property, PageModel, SurveyModel, Action, IAction, ActionContainer, ComputedUpdater, defaultCss, createDropdownActionModel, surveyLocalization, ITheme, LocalizableString, toCssClasses, IDialogOptions, settings as surveySettings, Helpers, ListModel } from "survey-core";
+import { Base, propertyArray, property, PageModel, SurveyModel, Action, IAction, ActionContainer, ComputedUpdater, defaultCss, createDropdownActionModel, surveyLocalization, ITheme, LocalizableString, toCssClasses, IDialogOptions, settings as surveySettings, Helpers, ListModel, copyPlainValue } from "survey-core";
 import { SurveyCreatorModel } from "../../creator-base";
 import { editorLocalization, getLocString } from "../../editorLocalization";
 import { notShortCircuitAnd } from "../../utils/utils";
@@ -7,7 +7,6 @@ import { createPageSelectorLocTitle } from "../../utils/actions";
 import { findSuitableTheme, isThemeEmpty } from "./theme-model";
 import { VariablePresetsManager } from "../../variable-presets";
 import { VariablesViewerModel } from "../variables-viewer/variables-viewer";
-import { copyPlainValue } from "../../utils/plain-value";
 
 export class PreviewViewModel extends Base {
   public enableInvisiblePages: boolean = true;
