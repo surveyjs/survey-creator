@@ -1,23 +1,22 @@
 import {
-  Action, AdaptiveActionContainer, Base, DomDocumentHelper, EventBase, IActionAppearance, ILocalizableString,
-  ILocalizableOwner, ItemValue, LocalizableString, PageModel, PanelModel, PanelModelBase, Question,
-  QuestionButtonGroupModel, QuestionDropdownModel, QuestionHtmlModel, QuestionRowModel,
-  Serializer, SurveyElement, SurveyModel, property,
+  Action, AdaptiveActionContainer, Base, EventBase, IActionAppearance, ILocalizableString,
+  ItemValue, LocalizableString, PageModel, PanelModel, Question,
+  QuestionDropdownModel, QuestionHtmlModel, SurveyModel, property,
   Scope, settings as surveySettings, surveyLocalization
 } from "survey-core";
 import { ISurveyCreatorOptions } from "../../creator-settings";
 import { editorLocalization } from "../../editorLocalization";
 import { editableStringRendererName, isContentElement } from "../../utils/creator-utils";
-import { ITranslationDropdownOwner, translationDropdownComponentName } from "./translation-dropdown";
+import { ITranslationDropdownOwner } from "./translation-dropdown";
 import { setSurveyJSONForPropertyGrid } from "../../property-grid/index";
 import { propertyGridCss } from "../../property-grid-theme/property-grid";
 import { StringEditorConnector } from "../string-editor";
 import { showConfirmDialog } from "../../utils/confirm-dialog";
 import { getDefaultLocaleName, isDefaultLocale } from "../../survey-helper";
 import { TranslationCopiesMap } from "./translation-copies-map";
-import { getTranslationElementByKey, getTranslationElementKey, isTranslationElement } from "./translation-tree-walk";
-import { TranslationRowEqualizer, equalizerSourceSide, equalizerTargetSide } from "./translation-row-equalizer";
-import { TranslationTable, formatTranslationCount, formatTranslationLocaleProgress } from "./translation-table";
+import { getTranslationElementByKey, getTranslationElementKey } from "./translation-tree-walk";
+import { TranslationRowEqualizer } from "./translation-row-equalizer";
+import { formatTranslationCount } from "./translation-table";
 import { TranslationUntranslatedStrings } from "./translation-untranslated-strings";
 import { TranslationDialogHost } from "./translation-dialog-host";
 import { getTranslationCreatorOptions } from "./translation-creator-options";
@@ -27,34 +26,14 @@ import {
   createTranslationPanelButton, getTranslationActionsPanelJSON, getTranslationPanelButtonAppearance, setupTranslationButtonsPanel
 } from "./translation-side-panel";
 import { escapeHtml } from "../../utils/html";
+import { TranslationElementStrings } from "./translation-element-strings";
+import { SideBySideProgress } from "./translation-side-by-side-progress";
+import { SideBySidePanes, panelHasTranslatableStrings } from "./translation-side-by-side-panes";
 
-// A non-breaking space: rendered instead of an empty header string of the source pane to keep
-// the row one text line high (see setupSourceEmptySpaces).
-const emptySpaceText = "\u00A0";
+// The package entry exports this module with export *: the element strings dialog's model and its
+// switch name moved to a file of their own and stay public through here.
+export { TranslationElementStrings, translationStringsFilterName } from "./translation-element-strings";
 
-// The key of the isNeedRender subscriptions that pair the lazily rendered rows of the two
-// panes (see TranslationSideBySide.setupLazyRowPairs).
-const lazyRowPairKey = "svc-translation-lazy-rows";
-
-// The Used Strings / All Strings button group of the element strings dialog and its values.
-export const translationStringsFilterName = "svc-translation-strings-filter";
-const translationStringsFilterUsed = "used";
-const translationStringsFilterAll = "all";
-
-// How long the strings dialog keeps trying to put the focus into the editor it was asked to open
-// (see TranslationElementStrings.focusItem): a rendered dialog serves the request at once, and a
-// slow one within a few frames - after a second of waiting the string is not being rendered at all.
-const focusCellAttemptDelay = 50;
-const focusCellMaxAttempts = 20;
-
-// The text of an html string, for a place that renders plain text only (the element strings dialog
-// title). Parsed into an inert document: nothing in it loads or runs. Without DOMParser (no DOM, so
-// nothing is rendered) it is the given fallback text: markup is never stripped by a regular
-// expression, which leaves fragments of nested or broken tags behind.
-function getHtmlText(html: string, fallbackText: string): string {
-  if (typeof DOMParser === "undefined") return fallbackText;
-  return new DOMParser().parseFromString(html, "text/html").body.textContent || "";
-}
 // The language lists of the side panel: adds each language once, in order. The default language is never
 // added: the source list puts it first itself, and it is never a target.
 function addTranslationLocales(res: Array<string>, locales: Array<string>): Array<string> {
@@ -134,10 +113,28 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // choice lists, keyed by the question name - the panes must expand/collapse together.
   private choicesCollapsedState: { [questionName: string]: boolean } = {};
   public onChoicesCollapsedChanged = new EventBase<Base, any>();
-  // Keeps the paired rows of the two panes the same height (see setupRowEqualization).
+  // Keeps the paired rows of the two panes the same height (see SideBySidePanes.setupRowEqualization).
   public readonly rowEqualizer = new TranslationRowEqualizer();
-  // The rows of the two survey copies paired for the lazy rendering (see setupLazyRowPairs).
-  private lazyRowPairs: Array<Array<QuestionRowModel>> = [];
+  // The counts: the used-strings tree, the language progress and the per-element counts.
+  private readonly progress = new SideBySideProgress({
+    createUsedStringsRoot: (): TranslationGroup => this.createUsedStringsRoot(),
+    isItemTranslated: (item: TranslationItem, locale: string): boolean => this.isItemTranslated(item, locale)
+  });
+  // How the two survey copies are built and what keeps them aligned: the row equalizer's nodes, the
+  // lazy row pairs and the scroll mirroring. The copies themselves are sourceSurvey / targetSurvey.
+  // After rowEqualizer: the panes read it.
+  private readonly panes = new SideBySidePanes({
+    createSurvey: (reason: string, onCreated: (survey: SurveyModel) => void): SurveyModel =>
+      this.options.createSurvey({}, reason, this, (survey: SurveyModel): void => {
+        this.makeSurveyIdSpaceUnique(survey);
+        onCreated(survey);
+      }),
+    dropdownOwner: this,
+    rowEqualizer: this.rowEqualizer,
+    isScrollMirrorEnabled: (): boolean => this.isScrollMirrorEnabled,
+    setupSourceSurvey: (survey: SurveyModel): void => this.setupSourceSurvey(survey),
+    setupTargetSurvey: (survey: SurveyModel): void => this.setupTargetSurvey(survey)
+  });
 
   constructor(survey: SurveyModel, options: ISurveyCreatorOptions = null, view: "form" | "grid" = "form",
     orientation: "horizontal" | "vertical" = "horizontal") {
@@ -347,61 +344,23 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const isVisible = this.localeInitialVisibleCallback;
     return addTranslationLocales([], this.survey.getUsedLocales()).filter(loc => !isVisible || isVisible(loc));
   }
-  // The whole-survey used-strings tree: the progress denominator of the language counts and the
-  // source of the element indicator states. Never scoped by the grid view's page filter and
-  // independent of the view's strings filter.
-  //
-  // Building it instantiates a TranslationGroup per object and a TranslationItem per string of
-  // the survey, so it is kept between edits - every text edit refreshes both the counts and the
-  // indicators, and rebuilding it twice per keystroke is what a large survey feels. It is dropped
-  // by every full counts refresh (resetTranslationCounters, so also by a reset) and by a
-  // structural change of the survey (see onCreatorSurveyPropertyChanged). A text edit keeps it:
-  // a string that has no text in any language yet is not in the tree, so its first translation
-  // moves no counter until the next full refresh.
-  private usedStringsRootValue: TranslationGroup;
-  private usedStringsItemsValue: Array<TranslationItem>;
-  private usedLocStringsValue: Set<ILocalizableString>;
-  private resetUsedStringsCache(): void {
-    this.usedStringsRootValue = undefined;
-    this.usedStringsItemsValue = undefined;
-    this.usedLocStringsValue = undefined;
-  }
+  // The whole-survey used-strings tree, cached between text edits (see SideBySideProgress).
   protected getUsedStringsRoot(): TranslationGroup {
-    if (!this.usedStringsRootValue) {
-      this.usedStringsRootValue = this.createUsedStringsRoot();
-    }
-    return this.usedStringsRootValue;
+    return this.progress.getUsedStringsRoot();
   }
   public getUsedStringsItems(): Array<TranslationItem> {
-    if (!this.usedStringsItemsValue) {
-      this.usedStringsItemsValue = this.getUsedStringsRoot().allLocItems;
-    }
-    return this.usedStringsItemsValue;
-  }
-  // Whether a real-survey string is one of the used strings - one the counts are measured over.
-  private isUsedLocString(locStr: ILocalizableString): boolean {
-    if (!this.usedLocStringsValue) {
-      const res = new Set<ILocalizableString>();
-      this.getUsedStringsItems().forEach(item => res.add(item.locString));
-      this.usedLocStringsValue = res;
-    }
-    return this.usedLocStringsValue.has(locStr);
+    return this.progress.getUsedStringsItems();
   }
   // Public since v3.3.0.
   public isItemTranslated(item: TranslationItem, locale: string): boolean {
     return !!this.getTargetText(item, locale);
   }
   public getTranslationProgress(locale: string, items?: Array<TranslationItem>): { translated: number, total: number } {
-    const usedItems = items || this.getUsedStringsItems();
-    let translated = 0;
-    usedItems.forEach(item => {
-      if (this.isItemTranslated(item, locale)) translated++;
-    });
-    return { translated: translated, total: usedItems.length };
+    return this.progress.getTranslationProgress(locale, items);
   }
   // The full refresh: the used strings may differ from the cached tree, so it is dropped first.
   public resetTranslationCounters(): void {
-    this.resetUsedStringsCache();
+    this.progress.resetUsedStringsCache();
     this.updateTranslationCounters();
   }
   // Everything counted over the used strings: the per-language counters of the target dropdown
@@ -485,7 +444,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   }
   // The used strings of the whole survey with a text to translate from and none in the target
   // language: the ones the progress text counts as not translated. Collected over a fresh tree -
-  // the cached one is kept over text edits (see getUsedStringsRoot).
+  // the cached one is kept over text edits (see SideBySideProgress.getUsedStringsRoot).
   public getStringsToAutoTranslate(): Array<TranslationItem> {
     const source = this.sourceLocale || "";
     const target = this.targetLocale || "";
@@ -595,64 +554,28 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // only through its strings dialog (matrix column choices, validators, survey-level
   // strings), but not the nested elements, which show indicators of their own. Counts are keyed
   // by the element type and name, so a pane copy and its real-survey element resolve to the
-  // same entry.
-  private elementCounts: { [key: string]: { translated: number, total: number } } = {};
+  // same entry (see SideBySideProgress.computeElementCounts).
   private elementStateActions: { [key: string]: Action } = {};
   public getElementTranslationState(element: Base): TranslationElementState {
-    return this.getStateFromCounts(this.getElementCounts(element));
+    return this.getStateFromCounts(this.progress.getElementCounts(element));
   }
   // The number the button shows: the strings of the element that have no target text yet.
   public getElementUntranslatedCount(element: Base): number {
-    const counts = this.getElementCounts(element);
+    const counts = this.progress.getElementCounts(element);
     return !!counts ? counts.total - counts.translated : 0;
-  }
-  private getElementCounts(element: Base): { translated: number, total: number } {
-    const key = getTranslationElementKey(element);
-    return !!key ? this.elementCounts[key] : undefined;
   }
   public updateElementTranslationStates(): void {
     if (this.isDisposed || this.isSideBySideGrid || !this.survey) return;
     // The indicators live on the target pane's title actions - with no target language there is
     // no pane to carry them and no language to measure the strings against.
     if (!this.targetLocale) {
-      this.elementCounts = {};
+      this.progress.clearElementCounts();
       return;
     }
-    this.elementCounts = this.computeElementCounts();
+    this.progress.updateElementCounts(this.targetLocale);
     for (const key in this.elementStateActions) {
       this.applyElementStateToAction(this.elementStateActions[key], key);
     }
-  }
-  // Every used string counts - exactly the ones the element's strings block lists and the ones
-  // the survey progress is measured against. A string without a stored text of its own is one
-  // of them when it has a text to translate from anyway: a choice with no text is displayed
-  // (and translated) by its value, a question with no title by its name; the used-strings tree
-  // keeps those and drops the rest (see TranslationGroup.createTranslationItem and
-  // createItemValuesLocale). Counting less here would leave the progress text counting strings in
-  // elements whose button says there is nothing to translate.
-  // An element's state covers exactly the strings its block edits: its own strings plus the
-  // non-element groups below it (matrix column choices, validators, ...). Nested pages, panels
-  // and questions carry indicators of their own, so their counts do not roll up into the parent.
-  private computeElementCounts(): { [key: string]: { translated: number, total: number } } {
-    const states: { [key: string]: { translated: number, total: number } } = {};
-    const locale = this.targetLocale || "";
-    const calc = (group: TranslationGroup): { translated: number, total: number } => {
-      const counts = this.getTranslationProgress(locale, group.locItems);
-      group.groups.forEach(child => {
-        const childCounts = calc(child);
-        if (!getTranslationElementKey(child.obj)) {
-          counts.translated += childCounts.translated;
-          counts.total += childCounts.total;
-        }
-      });
-      const key = getTranslationElementKey(group.obj);
-      if (!!key) {
-        states[key] = counts;
-      }
-      return counts;
-    };
-    calc(this.getUsedStringsRoot());
-    return states;
   }
   private getStateFromCounts(counts: { translated: number, total: number }): TranslationElementState {
     if (!counts || counts.total === 0) return "none";
@@ -668,7 +591,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // It renders without a visible title in two of the three states, so the tooltip is also its
   // accessible name - it follows the state.
   private applyElementStateToAction(action: Action, key: string): void {
-    const counts = this.elementCounts[key];
+    const counts = this.progress.getElementCountsByKey(key);
     const state = this.getStateFromCounts(counts);
     const isProgress = state === "untranslated";
     const untranslated = isProgress ? counts.total - counts.translated : 0;
@@ -707,11 +630,9 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const choices = this.getPickableLocales(this.getTargetLocales(), selected, excluded)
       .map(loc => {
         const choice = new ItemValue(this.toLocaleSettingValue(loc), this.getLocaleName(loc));
-        const progress = this.getTranslationProgress(loc, items);
-        // Nothing translated yet - no numbers at all, "0 / 56" is noise on a language the user
-        // has not started.
-        if (progress.translated > 0) {
-          progressTexts[choice.value] = formatTranslationLocaleProgress(progress.translated, progress.total);
+        const text = this.progress.getLocaleProgressText(loc, items);
+        if (!!text) {
+          progressTexts[choice.value] = text;
         }
         return choice;
       });
@@ -757,8 +678,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const question = this.targetLocaleQuestion;
     if (!question || this.isDisposed) return;
     const choice = ItemValue.getItemByValue(question.choices, this.toLocaleSettingValue(locale));
-    const progress = this.getTranslationProgress(locale, this.getUsedStringsItems());
-    const text = progress.translated > 0 ? formatTranslationLocaleProgress(progress.translated, progress.total) : undefined;
+    const text = this.progress.getLocaleProgressText(locale, this.getUsedStringsItems());
     // A language that has just got its first translation (or lost its last one) moves between
     // the two groups of the list, so the whole list is rebuilt then.
     if (!choice || !getTranslationLocaleProgress(choice) !== !text) {
@@ -845,7 +765,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       this.rowEqualizer.scheduleUpdate();
     }
     if (name === "orientation") {
-      this.updateScrollMirror();
+      this.panes.updateScrollMirror();
     }
   }
   // Rebuilds the editing surface after a view change: the grid view builds the strings grid
@@ -978,18 +898,18 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       // time - compute them before the title actions are set up.
       this.updateElementTranslationStates();
       const json = this.survey.toJSON();
-      this.sourceSurvey = this.createInstance(json, "translation_source");
+      this.sourceSurvey = this.panes.createInstance(json, "translation_source");
       // With no target language selected there is nothing to edit: the target pane is not
       // rendered, so its copy is not created either and the source pane is the whole surface.
       if (!!this.targetLocale) {
-        this.targetSurvey = this.createInstance(json, "translation_target");
-        this.setupSourceEmptySpaces();
+        this.targetSurvey = this.panes.createInstance(json, "translation_target");
+        this.panes.setupSourceEmptySpaces(this.sourceSurvey, this.targetSurvey);
       }
       this.buildMappings();
       this.setupUntranslatedTexts();
       this.updateInstanceLocales();
       this.updateInstancePages();
-      this.setupLazyRowPairs();
+      this.panes.setupLazyRowPairs(this.sourceSurvey, this.targetSurvey);
     });
   }
   // The real-survey element an element state key stands for. Resolved by name, so the entry
@@ -1010,7 +930,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     // structural change computes the indicator states of the fresh copies on its way (see
     // rebuildInstances).
     if (!this.getLocStrByName(obj, propName)) {
-      this.resetUsedStringsCache();
+      this.progress.resetUsedStringsCache();
     }
     this.onCreatorSurveyPropertyChangedCore(obj, propName);
     // Any real-survey change can move the counters, and a structural one their denominator.
@@ -1145,180 +1065,23 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // the panes share one scroll container (see translation.scss) and do not scroll on their
   // own, so no listener is attached there.
   public setSourceScrollElement(element: HTMLElement): void {
-    this.setScrollElement(0, element);
+    this.panes.setScrollElement(0, element);
   }
   public setTargetScrollElement(element: HTMLElement): void {
-    this.setScrollElement(1, element);
+    this.panes.setScrollElement(1, element);
   }
-  private scrollElements: Array<HTMLElement> = [undefined, undefined];
-  private scrollHandlers: Array<() => void> = [undefined, undefined];
   public get isScrollMirrorEnabled(): boolean {
     return this.orientation === "vertical";
   }
-  private setScrollElement(index: number, element: HTMLElement): void {
-    const prev = this.scrollElements[index];
-    if (prev === element) return;
-    this.detachScrollHandler(index);
-    this.scrollElements[index] = element || undefined;
-    this.attachScrollHandler(index);
-  }
-  private attachScrollHandler(index: number): void {
-    const element = this.scrollElements[index];
-    if (!element || !this.isScrollMirrorEnabled || !!this.scrollHandlers[index]) return;
-    const handler = (): void => this.syncScroll(index);
-    this.scrollHandlers[index] = handler;
-    element.addEventListener("scroll", handler);
-  }
-  private detachScrollHandler(index: number): void {
-    const element = this.scrollElements[index];
-    const handler = this.scrollHandlers[index];
-    if (!!element && !!handler) element.removeEventListener("scroll", handler);
-    this.scrollHandlers[index] = undefined;
-  }
-  // An orientation change: the mirror follows it on the elements already registered.
-  private updateScrollMirror(): void {
-    [0, 1].forEach(index => {
-      this.detachScrollHandler(index);
-      this.attachScrollHandler(index);
-    });
-  }
-  // Mirrors scrollTop into the other pane. The mirrored pane's echo scroll event finds the
-  // values already equal and stops, so no re-entrancy flag is needed.
-  private syncScroll(index: number): void {
-    const from = this.scrollElements[index];
-    const to = this.scrollElements[1 - index];
-    if (!from || !to || to.scrollTop === from.scrollTop) return;
-    to.scrollTop = from.scrollTop;
-  }
-  // The rows of the two panes are equalized pair by pair: a question root, and the title and
-  // description rows of the survey header, of a page and of a panel. Containers (pages, panels,
-  // the rows of the flow layout) are never equalized - padding a panel and its children would
-  // double-pad; leaf rows only, the parent heights follow. The nodes come from the surveys' own
-  // render hooks and are paired by the element name / row name, which are the same in both
-  // copies - and a row rendered on one side only (a panel without a title row) has no pair.
-  private setupRowEqualization(survey: SurveyModel, side: number): void {
-    const isTarget = side === equalizerTargetSide;
-    survey.onAfterRenderQuestion.add((_, options) => {
-      if (isContentElement(options.question)) return;
-      this.rowEqualizer.setNode(getTranslationElementKey(options.question), side, options.htmlElement);
-      if (isTarget)this.setTitleActionNodes(options.htmlElement);
-    });
-    const setSurveyHeaderNodes = (root: HTMLElement): void => {
-      this.setHeaderRowNodes(getTranslationElementKey(survey), side, root, ".sd-title", ".sd-description", undefined);
-      if (isTarget)this.setTitleActionNodes(root);
-    };
-    survey.onAfterRenderHeader.add((_, options) => setSurveyHeaderNodes(options.htmlElement));
-    survey.onAfterRenderPage.add((_, options) => {
-      this.setHeaderRowNodes(getTranslationElementKey(options.page), side, options.htmlElement, ".sd-page__title", ".sd-page__description", ".sd-page");
-      if (isTarget)this.setTitleActionNodes(options.htmlElement);
-      // The survey header shows on the first page only and is rebuilt when that page comes back, but
-      // the renderers report it once, when it mounts (React, Vue): its new rows are found from the page.
-      const surveyRoot = !!options.htmlElement && typeof options.htmlElement.closest === "function"
-        ? options.htmlElement.closest(".sd-root-modern") : null;
-      const header = !!surveyRoot ? <HTMLElement>surveyRoot.querySelector(".sd-container-modern__title") : null;
-      if (!!header) setSurveyHeaderNodes(header);
-    });
-    survey.onAfterRenderPanel.add((_, options) => {
-      if (isContentElement(options.panel)) return;
-      this.setHeaderRowNodes(getTranslationElementKey(options.panel), side, options.htmlElement, ".sd-panel__title", ".sd-panel__description", ".sd-panel");
-      if (isTarget)this.setTitleActionNodes(options.htmlElement);
-    });
-  }
-  // The translate actions of a rendered target-pane element, each with the header that holds its
-  // title and the description (see TranslationRowEqualizer.setTitleAction). Only the element's own
-  // actions: a panel or a page root also holds those of the elements inside it, which their own
-  // render hooks register. The survey header root holds no element at all.
-  // A frameless question inside a panel (no frame of its own) also passes its wrapper in the row: its
-  // action moves out into the panel's padding only when the question ends its line.
-  private setTitleActionNodes(root: HTMLElement): void {
-    if (!root || typeof root.querySelectorAll !== "function") return;
-    const actions = root.querySelectorAll(".svc-translation-state");
-    for (let i = 0; i < actions.length; i++) {
-      const action = <HTMLElement>actions[i];
-      const owner = <HTMLElement>action.closest(".sd-element, .sd-page");
-      if (!!owner && owner !== root) continue;
-      const header = <HTMLElement>action.closest(".sd-element__header, .sd-page__header, .sd-header__text");
-      if (!header) continue;
-      const isFrameless = !!owner && owner.classList.contains("sd-element--nested") && !owner.classList.contains("sd-element--nested-with-borders");
-      const wrapper = isFrameless ? <HTMLElement>owner.closest(".sd-element-wrapper") : undefined;
-      this.rowEqualizer.setTitleAction(action, header, wrapper || undefined);
-    }
-  }
-  private setHeaderRowNodes(key: string, side: number, root: HTMLElement, titleSelector: string,
-    descriptionSelector: string, containerSelector: string): void {
-    if (!root || typeof root.querySelectorAll !== "function") return;
-    const title = this.findOwnRowNode(root, titleSelector, containerSelector);
-    const description = this.findOwnRowNode(root, descriptionSelector, containerSelector);
-    if (!!title)this.rowEqualizer.setNode(key + ":title", side, title);
-    if (!!description)this.rowEqualizer.setNode(key + ":description", side, description);
-  }
-  // The row of the container itself, not of a nested one (a panel inside a panel).
-  private findOwnRowNode(root: HTMLElement, selector: string, containerSelector: string): HTMLElement {
-    const nodes = root.querySelectorAll(selector);
-    for (let i = 0; i < nodes.length; i++) {
-      const node = <HTMLElement>nodes[i];
-      if (!containerSelector || typeof node.closest !== "function" || node.closest(containerSelector) === root) return node;
-    }
-    return undefined;
-  }
-  // The lazy rendering decides row by row whether a row is rendered or still a skeleton, from
-  // the row's own position - and a skeleton has no question root to pair, so a row rendered in
-  // one pane facing a skeleton in the other is a mismatch the equalizer cannot see. The rows of
-  // the two copies are paired here (the same JSON, the same row set) and a row that renders
-  // makes its counterpart render too.
-  private setupLazyRowPairs(): void {
-    this.clearLazyRowPairs();
-    const source = this.sourceSurvey;
-    const target = this.targetSurvey;
-    if (!source || !target) return;
-    const pairRows = (sourceContainer: PanelModelBase, targetContainer: PanelModelBase): void => {
-      const sourceRows = sourceContainer.rows;
-      const targetRows = targetContainer.rows;
-      const count = Math.min(sourceRows.length, targetRows.length);
-      for (let i = 0; i < count; i++) {
-        this.pairLazyRows(sourceRows[i], targetRows[i]);
-      }
-    };
-    source.pages.forEach(page => {
-      const targetPage = target.getPageByName(page.name);
-      if (!!targetPage) pairRows(page, targetPage);
-    });
-    source.getAllPanels().forEach(panelObj => {
-      const panel = <PanelModel>panelObj;
-      if (isContentElement(panel)) return;
-      const targetPanel = <PanelModel>target.getPanelByName(panel.name);
-      if (!!targetPanel) pairRows(panel, targetPanel);
-    });
-  }
-  private pairLazyRows(sourceRow: QuestionRowModel, targetRow: QuestionRowModel): void {
-    const link = (from: QuestionRowModel, to: QuestionRowModel): void => {
-      from.registerFunctionOnPropertyValueChanged("isNeedRender", () => {
-        if (from.isNeedRender && !to.isNeedRender) to.isNeedRender = true;
-      }, lazyRowPairKey);
-    };
-    link(sourceRow, targetRow);
-    link(targetRow, sourceRow);
-    if (sourceRow.isNeedRender !== targetRow.isNeedRender) {
-      sourceRow.isNeedRender = true;
-      targetRow.isNeedRender = true;
-    }
-    this.lazyRowPairs.push([sourceRow, targetRow]);
-  }
-  private clearLazyRowPairs(): void {
-    this.lazyRowPairs.forEach(pair => pair.forEach(row => {
-      row.unRegisterFunctionOnPropertyValueChanged("isNeedRender", lazyRowPairKey);
-    }));
-    this.lazyRowPairs = [];
-  }
   public dispose(): void {
-    this.setSourceScrollElement(undefined);
-    this.setTargetScrollElement(undefined);
+    // Detaches the scroll listeners of the panes.
+    this.panes.dispose();
     this.rowEqualizer.dispose();
     this.hideElementStringsDialog();
     this.hideUntranslatedStringsDialog();
     this.disposeInstances();
     this.selectedLocString = undefined;
-    this.resetUsedStringsCache();
+    this.progress.dispose();
     super.dispose();
   }
   public get maxVisibleChoices(): number {
@@ -1335,178 +1098,9 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     // A collapsed list is a shorter row (see onPaneTextChanged).
     this.rowEqualizer.scheduleUpdate();
   }
-  // Dropdown/tagbox choices live in a popup that never opens in design mode, so the panes
-  // flatten them into a rendered list; matrix cells and other template content are excluded -
-  // their strings are copies that must not be edited (see showQuestionStringsDialog).
-  private isFlattenedChoicesQuestion(element: any): boolean {
-    return element instanceof Question && !isContentElement(element) &&
-      (element.isDescendantOf("dropdown") || element.isDescendantOf("tagbox"));
-  }
-  private createInstance(json: any, reason: string): SurveyModel {
-    // Loaded the way the designer survey is (creator.initSurveyWithJSON): in design mode from the
-    // start. A survey switched to design mode after the load first-renders every page (survey-core's
-    // setDesignMode notifies the nested questions), and its load runs the expressions.
-    return this.options.createSurvey({}, reason, this, (survey: SurveyModel): void => {
-      this.makeSurveyIdSpaceUnique(survey);
-      survey.setDesignMode(true);
-      survey.lazyRenderEnabled = true;
-      // A select question in design mode adds the designer's placeholder choices (a new choice,
-      // None, Refuse, Don't know, Other) that the panes do not translate: only the choices the JSON
-      // shows are listed.
-      survey.onQuestionCreated.add((_, options) => {
-        const question = <any>options.question;
-        if (typeof question.setCanShowOptionItemCallback === "function") {
-          question.setCanShowOptionItemCallback((): boolean => false);
-        }
-      });
-      survey.setJsonObject(json);
-      // The panes are page-driven by the page dropdown; the runtime navigation UI
-      // (navigation bar, progress bar, TOC) is not shown.
-      survey.showNavigationButtons = false;
-      survey.showProgressBar = false;
-      survey.showTOC = false;
-      // The advanced header is a visual cover whose cells shrink-wrap the title, leaving
-      // no room for the survey translate action next to it. The panes always render the
-      // basic header - the cover design is not what is being translated.
-      survey.headerView = "basic";
-      // The survey header (title, description, logo) is survey-level content, not page
-      // content - the panes show it above the first page only instead of on every page.
-      this.showSurveyHeaderOnFirstPageOnly(survey);
-      // Marks the pane for the string editor: choice edits always go into the locale text,
-      // never into the choice value (creator.inplaceEditChoiceValues does not apply here).
-      setTranslationSurface(survey, {});
-      this.setupTitlePlaceholders(survey);
-      // Both panes flatten dropdown/tagbox choices - identical layout keeps the rows of the
-      // two panes aligned; the source pane stays read-only through its string renderer.
-      survey.onElementWrapperComponentName.add((_, opt) => {
-        if (opt.wrapperName === "content-component" && this.isFlattenedChoicesQuestion(opt.element)) {
-          opt.componentName = translationDropdownComponentName;
-        }
-      });
-      // The content wrapper's data comes through the "component" request in every framework
-      // (see ReactSurveyElementsWrapper.wrapQuestionContent and its Vue/Angular equivalents).
-      survey.onElementWrapperComponentData.add((_, opt) => {
-        if (opt.wrapperName === "component" && this.isFlattenedChoicesQuestion(opt.element)) {
-          opt.data = { translation: this };
-        }
-      });
-      this.restoreRunnerElementStyles(survey);
-      // Runs before onSurveyInstanceCreated, so its handlers can override what the panes set up
-      // (getRendererForString and the like), as they can for the designer survey.
-      if (reason === "translation_source")this.setupSourceSurvey(survey);
-      if (reason === "translation_target")this.setupTargetSurvey(survey);
-    });
-  }
-  // The panes are design-mode surveys, so the header parts render whenever the corresponding
-  // survey property is visible (see renderedHasTitle/renderedHasDescription/renderedHasLogo).
-  // Route those checks through a page-driven flag; it is read via getPropertyValue, so the
-  // UI bindings of every framework re-evaluate the header when the flag changes.
-  // survey-core workaround: a design-mode survey has no option to hide its header parts, so the
-  // instance's isPropertyVisible is overridden.
-  private showSurveyHeaderOnFirstPageOnly(survey: SurveyModel): void {
-    const headerProperties = ["title", "description", "logo"];
-    const basePropertyVisible = survey.isPropertyVisible.bind(survey);
-    survey.isPropertyVisible = (propName: string): boolean => {
-      if (headerProperties.indexOf(propName) >= 0 && !survey.getPropertyValue("showSurveyHeader")) return false;
-      // The logo is an image, not an inline-editable string (its per-locale URL is edited
-      // through the survey strings dialog), and in design mode an empty logo would even
-      // render as a src-less placeholder image. The panes never show it: this keeps the
-      // full title row for the title text and its translate action, which sits at the
-      // pane's right edge as in the page/question title rows.
-      if (propName === "logo") return false;
-      return basePropertyVisible(propName);
-    };
-    const updateFlag = (): void => {
-      survey.setPropertyValue("showSurveyHeader", survey.pages.indexOf(survey.currentPage) <= 0);
-    };
-    updateFlag();
-    survey.onCurrentPageChanged.add(updateFlag);
-  }
-  // Empty titles must still host the translate actions. The survey and page title rows always
-  // render in design mode, so they only get a placeholder text (shown by the target pane's
-  // string editor). A panel renders its title row only when the title has a text: a panel with
-  // translatable strings (a title in another locale or a description) gets the row forced in
-  // both panes to keep them aligned; a panel without any strings is left alone - no row,
-  // no placeholder and no translate action.
-  private setupTitlePlaceholders(survey: SurveyModel): void {
-    (<any>survey.locTitle).placeholder = "pe.surveyTitlePlaceholder";
-    survey.pages.forEach(page => {
-      (<any>page.locTitle).placeholder = "pe.pageTitlePlaceholder";
-    });
-    survey.getAllPanels().forEach(panelObj => {
-      const panel = <PanelModel>panelObj;
-      if (!this.panelHasTranslatableStrings(panel)) return;
-      (<any>panel.locTitle).placeholder = "pe.panelTitlePlaceholder";
-      if (!panel.hasTitle) {
-        panel.setPropertyValue("hasTextInTitle", true);
-      }
-    });
-  }
-  private panelHasTranslatableStrings(panel: PanelModel): boolean {
-    return !panel.locTitle.isEmpty || !panel.locDescription.isEmpty;
-  }
-  // The target pane keeps a visible header row even for an empty string: an empty title shows
-  // the placeholder in its string editor, a description shows the target-locale text when one
-  // is stored. The source pane renders plain strings, so the same rows would collapse to zero
-  // height and pull the panes out of vertical alignment - an empty source header string renders
-  // a blank space instead while its target counterpart has content. Covers the survey, the
-  // pages and the panels whose title row is forced (see setupTitlePlaceholders).
-  private sourceEmptySpaceStrings: Array<LocalizableString> = [];
-  private setupSourceEmptySpaces(): void {
-    this.sourceEmptySpaceStrings = [];
-    // Nothing to align to when the target pane is not rendered (no target language).
-    if (!this.sourceSurvey || !this.targetSurvey) return;
-    const addEmptySpace = (source: ILocalizableString, target: ILocalizableString): void => {
-      const locStr = <LocalizableString>source;
-      locStr.onGetTextCallback = (text: string): string => {
-        if (!!text) return text;
-        const targetHasContent = !!(<any>target).placeholder || !!(<LocalizableString>target).pureText;
-        return targetHasContent ? emptySpaceText : "";
-      };
-      this.sourceEmptySpaceStrings.push(locStr);
-    };
-    addEmptySpace(this.sourceSurvey.locTitle, this.targetSurvey.locTitle);
-    addEmptySpace(this.sourceSurvey.locDescription, this.targetSurvey.locDescription);
-    this.sourceSurvey.pages.forEach(page => {
-      const targetPage = this.targetSurvey.getPageByName(page.name);
-      if (!targetPage) return;
-      addEmptySpace(page.locTitle, targetPage.locTitle);
-      addEmptySpace(page.locDescription, targetPage.locDescription);
-    });
-    this.sourceSurvey.getAllPanels().forEach(panelObj => {
-      const panel = <PanelModel>panelObj;
-      // Only panels with a title row: a panel without translatable strings renders no row in
-      // either pane, and a blank space would force one (hasTitle checks the rendered text).
-      if (!(<any>panel.locTitle).placeholder) return;
-      const targetPanel = <PanelModel>this.targetSurvey.getPanelByName(panel.name);
-      if (!targetPanel) return;
-      addEmptySpace(panel.locTitle, targetPanel.locTitle);
-      addEmptySpace(panel.locDescription, targetPanel.locDescription);
-    });
-  }
-  // Design-mode surveys get neither the "with frame" nor the "nested" css classes: the designer
-  // draws its own question boxes over frameless elements, and the default theme keeps all
-  // element spacing on these classes. The panes render without the designer surface, so the
-  // runtime classes are restored here - otherwise elements would be flat, without paddings.
-  private restoreRunnerElementStyles(survey: SurveyModel): void {
-    const appendRunnerClass = (element: any, cssClasses: any, rootName: string): void => {
-      const parent = element.parent;
-      const hasFrame = !!parent && (parent.isPage || parent.showPanelAsPage);
-      const runnerClass = hasFrame ? cssClasses.withFrame : cssClasses.nested;
-      if (!!runnerClass && !!cssClasses[rootName]) {
-        cssClasses[rootName] += " " + runnerClass;
-      }
-    };
-    survey.onUpdateQuestionCssClasses.add((sender, options) => {
-      appendRunnerClass(options.question, options.cssClasses, "mainRoot");
-    });
-    survey.onUpdatePanelCssClasses.add((sender, options) => {
-      // The panel event passes the full classes structure, the panel's own classes are inside.
-      appendRunnerClass(options.panel, options.cssClasses.panel, "container");
-    });
-  }
+  // The last step of the pane creation (see SideBySidePanes.createInstance), after the row equalizer
+  // is wired to the pane.
   private setupSourceSurvey(survey: SurveyModel): void {
-    this.setupRowEqualization(survey, equalizerSourceSide);
     // No renderer at all: suppresses the built-in design-mode string editor, the source pane is read-only.
     survey.getRendererForString = (): string => undefined;
     // The target pane and the page dropdown follow a source page change through the
@@ -1517,7 +1111,6 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     });
   }
   private setupTargetSurvey(survey: SurveyModel): void {
-    this.setupRowEqualization(survey, equalizerTargetSide);
     const creator = getTranslationCreatorOptions(this.options);
     if (!!creator) {
       survey.getRendererForString = (element: Base, name: string, item?: ItemValue): string => {
@@ -1552,7 +1145,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     });
     survey.onGetPanelTitleActions.add((_, options) => {
       if (isContentElement(options.panel)) return;
-      if (!this.panelHasTranslatableStrings(options.panel)) return;
+      if (!panelHasTranslatableStrings(options.panel)) return;
       options.actions.push(this.createTranslateAction("svc-translate-panel",
         () => this.showPanelStringsDialog(options.panel), options.panel));
     });
@@ -1676,7 +1269,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     // The first string the element's translate action counts as untranslated: the used strings, as
     // in its count - in the All Strings mode the first empty row can be a string with nothing to
     // translate from.
-    this.focusElementStringsItem(model.getFirstUntranslatedLocString(locStr => this.isUsedLocString(locStr)));
+    this.focusElementStringsItem(model.getFirstUntranslatedLocString(locStr => this.progress.isUsedLocString(locStr)));
   }
   public hideElementStringsDialog(): void {
     this.elementStringsDialog.hide();
@@ -1685,7 +1278,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const creator = getTranslationCreatorOptions(this.options);
     if (!!creator)creator.onStringEditorFocusedCallback = undefined;
     // The rendered rows of the disposed copies leave the DOM - no pairs, natural heights.
-    this.clearLazyRowPairs();
+    this.panes.clearLazyRowPairs();
     this.rowEqualizer.clear();
     if (!!this.surveyTitleToolbar) {
       this.surveyTitleToolbar.dispose();
@@ -1701,7 +1294,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     });
     this.sourceSurvey = undefined;
     this.targetSurvey = undefined;
-    this.sourceEmptySpaceStrings = [];
+    this.panes.clearSourceEmptySpaces();
     this.copiesMap.clear();
     this.choicesCollapsedState = {};
     this.elementStateActions = {};
@@ -1713,8 +1306,8 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       if (!!this.sourceSurvey)this.sourceSurvey.locale = this.sourceLocale || "";
       if (!!this.targetSurvey)this.targetSurvey.locale = this.targetLocale || "";
       // A target locale change does not touch the source instance's strings, but it can change
-      // whether an empty source header string keeps its row height (see setupSourceEmptySpaces).
-      this.sourceEmptySpaceStrings.forEach(locStr => locStr.strChanged());
+      // whether an empty source header string keeps its row height (see SideBySidePanes.setupSourceEmptySpaces).
+      this.panes.refreshSourceEmptySpaces();
     });
     // The texts of the target pane changed their length - the pairs are re-measured.
     this.rowEqualizer.scheduleUpdate();
@@ -1774,7 +1367,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     if (!target || !this.targetSurvey) return false;
     const item = this.copiesMap.getItemByEditableCopy(locStr);
     if (!item || !!locStr.getLocaleText(target)) return false;
-    return this.isUsedLocString(item.locString) || !!this.getUntranslatedSourceText(<LocalizableString>locStr);
+    return this.progress.isUsedLocString(item.locString) || !!this.getUntranslatedSourceText(<LocalizableString>locStr);
   }
   // The mapped strings of the target pane that render a text (an ILocalizableString can also be
   // a LocalizableStrings, a list of texts such as a question's dataList).
@@ -1791,250 +1384,5 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // so the real survey's changes still mirror into it.
   private buildMappings(): void {
     this.copiesMap.build(this.root, this.targetSurvey || null, this.sourceSurvey);
-  }
-}
-
-// The model of the element strings dialog: a translation scoped to a single element of the real
-// survey (the survey itself, a page, a panel or a question). Its survey is the grid view's table in
-// the "element" layout (String / Source / Target, no groups), with the Used Strings / All Strings
-// switch above the rows. The rows bind to the real localizable strings (a column's choices are the
-// column templateQuestion's own items), never to the pane copies, and the cells write at once.
-export class TranslationElementStrings extends TranslationBase {
-  constructor(survey: SurveyModel, private elementValue: Base, options: ISurveyCreatorOptions = null) {
-    super(survey, options, true);
-  }
-  public get element(): Base {
-    return this.elementValue;
-  }
-  // The title of the element the dialog edits, in the language it is translated from (not the edited
-  // survey's current language, which is the target one), then in the default language, as the
-  // survey shows a missing translation. Without a title: the element's name, or the survey's type name.
-  public get elementTitle(): string {
-    const element = <any>this.element;
-    const locTitle: LocalizableString = element.locTitle;
-    const text = !!locTitle ? locTitle.getLocaleText(this.sourceLocale || "") || locTitle.getLocaleText("") : "";
-    if (!!text) return text;
-    return element === <any>this.survey ? editorLocalization.getString("ed.surveyTypeName") : element.name;
-  }
-  // The dialog title. A popup title is plain text, so a title the application renders as markdown
-  // (through the markdown event of the edited survey) shows the text of that markup, not its syntax.
-  public get elementTitleText(): string {
-    const text = this.elementTitle;
-    const html = (<ILocalizableOwner><any>this.element).getMarkdownHtml(text, "title");
-    return !!html ? getHtmlText(html, text) : text;
-  }
-  // Set by the owner - the all/used strings choice is kept for the next element.
-  public onShowAllStringsChanged: (value: boolean) => void;
-  protected createStringsTable(): TranslationTable {
-    return new TranslationTable(this, { layout: "element" });
-  }
-  // The dialog's survey, built once by buildDialogSurvey. The strings survey of the base class is
-  // never built for this model (see hasStringsSurveyUI): a shown dialog keeps rendering the survey it
-  // was opened with, so the filter switch rebuilds the rows inside it (see reset).
-  private dialogSurveyValue: SurveyModel;
-  public get dialogSurvey(): SurveyModel {
-    return this.dialogSurveyValue;
-  }
-  protected get hasStringsSurveyUI(): boolean {
-    return false;
-  }
-  // onSurveyInstanceCreated gets the reason (and so the area) the dialog has always had.
-  public buildDialogSurvey(): SurveyModel {
-    if (!this.dialogSurveyValue && !this.isDisposed) {
-      this.dialogSurveyValue = this.stringsTable.createSurvey(this.root, (survey: SurveyModel): void => {
-        // A dialog holds a few strings: every row renders at once, so a string can get the focus.
-        survey.lazyRenderEnabled = false;
-        survey.pages[0].addElement(this.createStringsFilterQuestion(), 0);
-        survey.onValueChanged.add(this.onDialogSurveyValueChanged);
-      }, undefined, "translation_element_strings");
-    }
-    return this.dialogSurveyValue;
-  }
-  // The Used Strings / All Strings switch: a button group, which is a radio group for the keyboard.
-  // An element with no stored strings shows all of them and cannot switch back: the used-strings list
-  // is empty there (see TranslationSideBySide.createElementStringsModel). The choice is disabled by
-  // its enableIf, because survey-core enables every choice without one when it runs the conditions.
-  private createStringsFilterQuestion(): QuestionButtonGroupModel {
-    const question = <QuestionButtonGroupModel>Serializer.createClass("buttongroup");
-    question.name = translationStringsFilterName;
-    // The title is not shown, but it is the group's accessible name (a hidden title falls back to the name).
-    question.title = editorLocalization.getString("ed.translationStringsFilter");
-    question.titleLocation = "hidden";
-    // A mode is always chosen: in a narrow dialog the switch renders as a dropdown, which could be cleared.
-    question.allowClear = false;
-    const used = new ItemValue(translationStringsFilterUsed, editorLocalization.getString("ed.translationUsedStrings"));
-    if (!this.hasUsedStrings) used.enableIf = "false";
-    const all = new ItemValue(translationStringsFilterAll, editorLocalization.getString("ed.translationShowAllStrings"));
-    question.choices = [used, all];
-    question.value = this.showAllElementStrings ? translationStringsFilterAll : translationStringsFilterUsed;
-    return question;
-  }
-  public get stringsFilterQuestion(): QuestionButtonGroupModel {
-    const survey = this.dialogSurveyValue;
-    return !!survey ? <QuestionButtonGroupModel>survey.getQuestionByName(translationStringsFilterName) : undefined;
-  }
-  private onDialogSurveyValueChanged = (_: SurveyModel, options: any): void => {
-    if (options.name !== translationStringsFilterName || this.isDisposed) return;
-    this.showAllElementStrings = options.value === translationStringsFilterAll;
-  };
-  // The first row whose target has no text of its own, among the strings isCounted accepts: the dialog
-  // puts the focus there when it opens.
-  public getFirstUntranslatedLocString(isCounted?: (locStr: ILocalizableString) => boolean): ILocalizableString {
-    const target = this.targetLocale || "";
-    if (!target) return undefined;
-    const item = this.stringsTable.rowItems.filter(rowItem =>
-      !this.getTargetText(rowItem, target) && (!isCounted || isCounted(rowItem.locString)))[0];
-    return !!item ? item.locString : undefined;
-  }
-  // Puts the input focus into the dialog's editor of a string: the target cell of its row.
-  public focusItem(locStr: ILocalizableString): void {
-    const question = this.getItemCellQuestion(locStr);
-    if (!question || this.isDisposed) return;
-    // The cell is usually not in the DOM yet: the model is created and focused in one step, and
-    // the dialog renders it afterwards. The request is kept until the input has the focus - every
-    // framework whose matrix cells report themselves as rendered (react/vue/angular, see their
-    // MatrixDropdownCell components) tries it again as soon as the cell is there, and the
-    // retries below cover the ones that report nothing and a cell that renders later still.
-    if (this.focusCell !== question) {
-      this.stopFocusCell();
-      this.focusCell = question;
-      question.onAfterRenderElement.add(this.onFocusCellRendered);
-    }
-    this.focusCellAttempts = focusCellMaxAttempts;
-    this.focusCellInput();
-  }
-  // The id of the input of the dialog's editor of a string.
-  public getItemInputId(locStr: ILocalizableString): string {
-    const question = this.getItemCellQuestion(locStr);
-    return !!question ? question.inputId : undefined;
-  }
-  // The cell whose input is still owed the focus, and what is left of the waiting for it.
-  private focusCell: Question;
-  private focusCellAttempts: number = 0;
-  private focusCellTimer: any;
-  private onFocusCellRendered = (sender: any): void => {
-    if (sender === this.focusCell) {
-      this.focusCellInput();
-    }
-  };
-  private focusCellInput(): void {
-    const question = this.focusCell;
-    if (!question || this.isDisposed) return;
-    question.focusInputElement(false);
-    // Served, or given up on: a cell that never renders must not keep the timer alive.
-    if (this.isFocusCellFocused() || this.focusCellAttempts-- <= 0) {
-      this.stopFocusCell();
-      return;
-    }
-    if (!this.focusCellTimer) {
-      this.focusCellTimer = setTimeout(() => {
-        this.focusCellTimer = undefined;
-        this.focusCellInput();
-      }, focusCellAttemptDelay);
-    }
-  }
-  private isFocusCellFocused(): boolean {
-    const question = this.focusCell;
-    if (!question) return false;
-    const root: any = (<any>question.survey)?.rootElement?.getRootNode() || DomDocumentHelper.getDocument();
-    const active = !!root ? root.activeElement : undefined;
-    return !!active && active.id === question.inputId;
-  }
-  private stopFocusCell(): void {
-    if (!!this.focusCellTimer) {
-      clearTimeout(this.focusCellTimer);
-      this.focusCellTimer = undefined;
-    }
-    if (!this.focusCell) return;
-    this.focusCell.onAfterRenderElement.remove(this.onFocusCellRendered);
-    this.focusCell = undefined;
-  }
-  private getItemCellQuestion(locStr: ILocalizableString): Question {
-    return !!locStr && !!this.dialogSurveyValue ? this.stringsTable.getTargetCellQuestion(locStr) : undefined;
-  }
-  protected getRootTranslationObj(): { obj: Base, name: string } {
-    return { obj: this.elementValue, name: (<any>this.elementValue).name || "survey" };
-  }
-  // The survey/page/panel dialogs cover only the element's own strings - the nested survey
-  // elements carry translate actions of their own. The question dialog keeps its whole
-  // subtree (column choices, template elements): those strings cannot be reached elsewhere.
-  public canShowElementGroupCore(obj: Base): boolean {
-    if ((<any>this.elementValue).isQuestion) return true;
-    return !isTranslationElement(obj);
-  }
-  // Cleared when the element has no stored strings and the dialog fell back to the
-  // all-strings mode (see createElementStringsModel).
-  public hasUsedStrings: boolean = true;
-  // The all/used strings filter of the element dialogs - deliberately not the base
-  // showAllStrings, which is the strings grid's own reactive filter (the tab toolbar drives it,
-  // and its onSet resets the model behind the caller's back). This one belongs to the element
-  // dialogs alone: it is a plain field, it applies the change itself in one step, and its
-  // value is handed to the owner to open the next element's dialog with.
-  private showAllElementStringsValue: boolean = false;
-  public get showAllElementStrings(): boolean {
-    return this.showAllElementStringsValue;
-  }
-  public set showAllElementStrings(val: boolean) {
-    if (this.showAllElementStringsValue === val) return;
-    // The owner is told first: it stores the choice, and the next element's dialog opens in the
-    // mode the user has just chosen.
-    if (!!this.onShowAllStringsChanged)this.onShowAllStringsChanged(val);
-    this.applyShowAllElementStrings(val);
-  }
-  // The empty-element fallback (see createElementStringsModel): the same switch without the
-  // storing - it is not a choice the user made.
-  public forceShowAllElementStrings(): void {
-    this.hasUsedStrings = false;
-    this.applyShowAllElementStrings(true);
-  }
-  private applyShowAllElementStrings(val: boolean): void {
-    this.showAllElementStringsValue = val;
-    // The tree filter is read off the base property (see TranslationGroup.showAllStrings), so
-    // it follows - set directly, because its reactive onSet would reset the model a second time.
-    this.setPropertyValueDirectly("showAllStrings", val);
-    // Before the first reset there is no tree and no survey to rebuild yet.
-    if (!!this.root) {
-      this.reset();
-    }
-    // A switch made through the model, not by the button group, shows on the button group too. Its
-    // value change comes back to the setter above, which finds nothing to do.
-    const question = this.stringsFilterQuestion;
-    if (!!question) question.value = val ? translationStringsFilterAll : translationStringsFilterUsed;
-  }
-  // The all/used strings switch rebuilds the tree; the rows of the shown survey follow it.
-  public reset(alwaysReset: boolean = true): void {
-    super.reset(alwaysReset);
-    if (!!this.dialogSurveyValue) {
-      this.stopFocusCell();
-      this.stringsTable.refill(this.root);
-    }
-  }
-  // A real-survey string edited elsewhere (Autotranslate all, undo/redo, the panes) shows up in the
-  // cells right away - the dialog and the panes edit the same strings.
-  public updateMatrixData(): void {
-    this.updateStringsSurveyData();
-  }
-  // A locale switch does not rebuild the panes (as long as a target language stays selected), so the
-  // open dialog follows it here: the table rebuilds its locale columns on either change (see
-  // TranslationBase.onPropertyValueChanged). The rows are the element's strings and belong to no
-  // language.
-  public updateLocales(sourceLocale: string, targetLocale: string): void {
-    if (this.isDisposed) return;
-    this.sourceLocale = sourceLocale;
-    this.targetLocale = targetLocale;
-  }
-  // Whether the dialog covers the string - the owner asks before it treats an unmapped string change
-  // as a structural one (see onCreatorSurveyPropertyChangedCore).
-  public hasLocString(locStr: ILocalizableString): boolean {
-    if (!locStr || !this.root) return false;
-    return this.root.allLocItems.some(item => item.locString === locStr);
-  }
-  public dispose(): void {
-    this.stopFocusCell();
-    const survey = this.dialogSurveyValue;
-    this.dialogSurveyValue = undefined;
-    if (!!survey) survey.onValueChanged.remove(this.onDialogSurveyValueChanged);
-    super.dispose();
-    if (!!survey) survey.dispose();
   }
 }
