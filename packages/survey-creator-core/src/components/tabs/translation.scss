@@ -1,5 +1,8 @@
 @use "../../variables" as *;
 
+// The line of the tab: the pane and panel borders, the table frame and the cell lines.
+$st-border: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-secondary);
+
 .svc-tab-translation {
   width: 100%;
   height: 100%;
@@ -80,7 +83,7 @@
   flex-shrink: 0;
   flex-grow: 0;
   width: 450px;
-  border-left: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-secondary);
+  border-left: $st-border;
 }
 
 // .st-property-panel .spg-panel__content .spg-row {
@@ -92,20 +95,173 @@
 // }
 
 // The side-by-side language settings survey: its page is a property grid category
-// (see createSettingsSurvey), so its rows keep the row spacing of the designer's property
-// grid categories. Without it the title-less progress link sits right against the target
-// language dropdown - the other questions get their air from the padding of their titles.
+// (see createSettingsSurvey). The design puts 24px between its blocks: the view switcher, the
+// two language dropdowns, the progress text with its buttons, and the Actions group.
 .st-language-settings__content {
-  row-gap: var(--sjs2-spacing-x200);
+  row-gap: var(--sjs2-spacing-x300);
   column-gap: var(--sjs2-spacing-x200);
 }
 
-.st-strings-header {
-  .st-table__cell {
-    background: none;
-    background-color: var(--sjs2-color-bg-basic-secondary);
+// The two button groups of the side panel (see TranslationSideBySide.setupSettingsPanels): a
+// title-less panel whose only element is the text above its buttons, and whose footer actions are
+// the buttons. The panel is a layout box here, not a property grid category.
+.st-language-settings__group {
+  width: 100%;
+
+  .spg-panel__content {
+    padding: 0;
+    row-gap: 0;
+    box-shadow: none;
+  }
+}
+// The progress text ("11 of 27 strings translated"): plain text, empty without a target language.
+.st-language-settings__progress {
+  @include sjs2--typography--default-strong;
+  color: var(--sjs2-color-fg-basic-primary);
+  padding: var(--sjs2-spacing-x100) 0;
+
+  &:empty {
+    display: none;
+  }
+}
+// The "Actions" caption: the look of the editor captions above it ("Source language").
+.st-language-settings__caption {
+  @include sjs2--typography--default;
+  color: var(--sjs2-color-fg-basic-secondary);
+  padding: var(--sjs2-spacing-x100) 0;
+}
+// The buttons: survey-core's medium actions (48px), one per line across the panel.
+.st-language-settings__buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sjs2-spacing-x150);
+  margin: 0;
+  padding: 0;
+  width: 100%;
+
+  .sd-action-bar__item,
+  .sd-action-bar__item-content {
+    display: flex;
+    width: 100%;
+  }
+  .sd-action {
+    flex-grow: 1;
+    min-width: 0;
+  }
+}
+// 12px between the progress text and the first button, none without the text.
+.st-language-settings__group:has(.st-language-settings__progress:not(:empty)) .st-language-settings__buttons {
+  margin-top: var(--sjs2-spacing-x150);
+}
+
+// The "Untranslated strings" dialog (Translate manually) and the element strings dialog: the grid
+// view's table in a survey of its own (see TranslationUntranslatedStrings, TranslationElementStrings),
+// between the fixed title row and the footer.
+.st-untranslated-strings-dialog,
+.st-element-strings-dialog {
+  // The table survey: the grid view pads its root, the dialog content has a padding of its own.
+  .st-root-modern,
+  .sd-root-modern,
+  .sd-container-modern,
+  .sd-body,
+  .sd-body__page,
+  .sd-page {
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .sd-page__content {
+    padding: 0;
+  }
+
+  .st-root-modern.st-translation-table {
+    padding: 0;
     height: auto;
   }
+
+  .st-translation-table .sd-page__row:last-child .st-translation-group {
+    margin-bottom: 0;
+  }
+}
+// The modal dialogs of the tab that show a strings table: Untranslated strings, the element strings
+// dialog and the machine-translation dialog.
+.sv-popup--modal-popup.svc-property-editor {
+  // The width goes on the content: the popup writes an inline "width: auto" on its container.
+  &.st-untranslated-strings-dialog,
+  &.st-element-strings-dialog {
+    & > .sv-popup__container {
+      .sd-body,
+      .sv-components-column--expandable {
+        min-width: 0;
+      }
+
+      & > .sv-popup__body-content {
+        width: min(calc(var(--sjs2-base-unit-size) * 120), calc(100vw - var(--sjs2-spacing-x800)));
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        max-height: calc(100vh - var(--sjs2-spacing-x800));
+        padding: var(--sjs2-spacing-x300) var(--sjs2-spacing-x300) 0;
+        gap: var(--sjs2-spacing-x300);
+      }
+
+      .sv-popup__scrolling-content {
+        overflow-y: auto;
+      }
+
+      .sv-popup__body-footer {
+        margin: 0 calc(-1 * var(--sjs2-spacing-x300));
+        padding: var(--sjs2-spacing-x300);
+      }
+    }
+  }
+
+  // The table scrolls inside: it takes the height the title and the footer leave.
+  &.st-untranslated-strings-dialog,
+  &.st-element-strings-dialog,
+  &.st-machine-translation-dialog {
+    & > .sv-popup__container .sv-popup__scrolling-content {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+  }
+
+  // The survey-wide dialogs (Untranslated strings, machine translation) are never taller than the
+  // overlay (its padding keeps the margins around the dialog).
+  // With several page groups the dialog takes that full height: the overlay centres a dialog, so a
+  // dialog sized by its content would move its title, footer and the clicked group header whenever a
+  // group is collapsed or expanded. The only group of a table (no header, not collapsible, see
+  // TranslationTable.isSingleGroup) cannot change the height, so that dialog is sized by its content.
+  &.st-untranslated-strings-dialog,
+  &.st-machine-translation-dialog {
+    & > .sv-popup__container {
+      max-height: 100%;
+    }
+
+    &:has(.st-translation-group:not(.st-translation-group--single)) > .sv-popup__container {
+      align-self: stretch;
+    }
+
+    & > .sv-popup__container > .sv-popup__body-content {
+      max-height: none;
+    }
+  }
+
+  // The "Untranslated strings" dialog separates its footer from the table by a line across the dialog;
+  // the element strings dialog has none.
+  &.st-untranslated-strings-dialog > .sv-popup__container .sv-popup__body-footer {
+    border-top: $st-border;
+  }
+}
+
+// The element strings dialog: the Used Strings / All Strings switch spans the dialog, 40px above the
+// table.
+.st-element-strings-dialog .st-translation-table--element .sv-button-group {
+  margin-bottom: var(--sjs2-spacing-x500);
 }
 
 .st-root-modern {
@@ -116,25 +272,18 @@
   background-color: var(--sjs2-color-bg-basic-secondary);
 }
 
-.st-title.st-panel__title,
 .st-table__cell.st-table__cell--header {
   @include sjs2--typography--small-strong;
   text-align: left;
-}
-
-.st-table__cell.st-table__cell--header {
   color: var(--sjs2-color-fg-basic-primary-muted);
-}
-
-.st-title.st-panel__title {
-  margin: 0;
-  color: var(--sjs2-color-fg-basic-primary-muted);
-  background-color: var(--sjs2-color-component-formbox-design-bg);
-  border-bottom: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-secondary);
-  padding: var(--sjs2-spacing-x100) var(--sjs2-spacing-x300);
 }
 
 .st-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+
   tr {
     display: flex;
     align-items: stretch;
@@ -146,33 +295,8 @@
   flex: 1 1;
   box-sizing: border-box;
   background-color: var(--sjs2-color-bg-basic-primary);
-  border-bottom: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-secondary);
+  border-bottom: $st-border;
   padding: var(--sjs2-spacing-x100) 0;
-}
-
-td.st-table__cell:first-of-type {
-  @include sjs2--typography--default-strong;
-  color: var(--sjs2-color-fg-basic-primary);
-  max-width: 300px;
-  padding-right: var(--sjs2-spacing-x300);
-
-  span {
-    display: inline-block;
-    padding-left: var(--sjs2-spacing-x300);
-  }
-}
-
-.st-panel-indent .st-table__cell:first-of-type {
-  span {
-    padding-left: var(--sjs2-spacing-x600);
-  }
-}
-
-.st-table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0;
 }
 
 .st-formbox__input {
@@ -226,7 +350,7 @@ td.st-table__cell:first-of-type {
 .st-body__footer {
   box-sizing: border-box;
   padding: var(--sjs2-spacing-x200) var(--sjs2-spacing-x200) var(--sjs2-spacing-x200) var(--sjs2-spacing-x300);
-  border-bottom: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-secondary);
+  border-bottom: $st-border;
   background: var(--sjs2-color-bg-basic-primary);
 }
 .st-translation-dialog .st-strings-wrapper {
@@ -273,8 +397,12 @@ td.st-table__cell:first-of-type {
   min-height: 100%;
 }
 
+// The box model is set here, not inherited from the page: a page-wide "* { box-sizing: border-box }"
+// (Tailwind, Bootstrap) would count the source pane's border in its half, leaving its content 1px
+// narrower than the target's - the paired rows would wrap differently - and both panes on half pixels.
 .st-side-by-side__source,
 .st-side-by-side__target {
+  box-sizing: content-box;
   flex: 1 1 50%;
   width: 50%;
   min-width: 0;
@@ -283,7 +411,7 @@ td.st-table__cell:first-of-type {
 }
 
 .st-side-by-side__source {
-  border-right: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-secondary);
+  border-right: $st-border;
 }
 
 // No target language selected: the target pane is not rendered and the source pane, read-only,
@@ -317,7 +445,7 @@ td.st-table__cell:first-of-type {
 
   .st-side-by-side__source {
     border-right: none;
-    border-bottom: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-secondary);
+    border-bottom: $st-border;
   }
 
   &.st-side-by-side--no-target {
@@ -382,99 +510,111 @@ td.st-table__cell:first-of-type {
   }
 }
 
-// The per-element translation state of the target pane, shown by the translate title action
-// itself: the number of untranslated strings (nothing when there are none) and a chevron
-// pointing at the state of its inline strings block (see applyElementStateToAction). Nothing
-// to translate and all translated look the same - both mean "nothing for you here". The svg
-// selector outweighs the theme's action-icon fill rules.
-@mixin translationStateColor($color) {
-  --sd-action-title-color: #{$color};
-  --sd-action-hover-title-color: #{$color};
-  --sd-action-icon-color: #{$color};
-
-  svg use {
-    fill: $color;
-  }
-
-  .sd-action__title {
-    color: $color;
-  }
-}
-
+// The per-element translate action of the target pane, which shows the element's translation
+// state itself (see applyElementStateToAction): the language icon alone (nothing to translate),
+// the progress "translated/total" (no icon), or the language icon followed by a check (all
+// translated). Its look is the tertiary-surface action appearance - a white button with the
+// trigger ring - in every state. The check is the action's marker icon, which the action
+// renderers draw after the title at its natural size.
 .svc-translation-state {
-  @include translationStateColor(var(--sjs2-color-fg-basic-primary-muted));
+  .sd-action__icon ~ .sv-svg-icon {
+    flex-shrink: 0;
+    width: var(--sjs2-size-x200);
+    height: var(--sjs2-size-x200);
 
-  &.svc-translation-state--untranslated {
-    @include translationStateColor(var(--sjs2-color-fg-warning-primary));
-  }
-
-  // The open block: the chevron points up and the button stands out from both other states.
-  &.svc-translation-state--expanded {
-    @include translationStateColor(var(--sjs2-color-fg-brand-primary));
-
-    svg {
-      transform: rotate(180deg);
+    use {
+      fill: var(--sd-action-icon-color);
     }
   }
 }
 
-// The element strings dialog: the strings matrix of one element, in a survey of its own (see
-// createStringsHostSurvey). It is the dialog's content, not a survey the user fills in, so the
-// runtime survey's own frame and paddings are dropped.
-.st-element-strings-dialog {
-  .sd-root-modern,
-  .sd-container-modern,
-  .sd-body,
-  .sd-body__page,
-  .sd-page {
-    background: transparent;
+// The action sits at the top right of its element: the title wraps 24px before it instead of
+// running under it. The action is taller than a title line, so it overhangs the line by the same
+// amount above and below, which keeps the line height, and moves out into the side padding of its
+// frame - 16px from the top and the right edge of the frame (the frame's padding is 24px at the
+// top and 40px at the sides).
+// A frame is a card: a top-level question or panel, and a panel or dynamic panel inside a panel,
+// which has a border of its own. Its content keeps the same 40px from the frame's edge, so the
+// questions inside a panel move out by the same amount and their actions end on the line of the
+// panel's own action - one column of actions per frame, at every depth.
+.st-side-by-side__target {
+  --st-title-action-gap: var(--sjs2-spacing-x300);
+  --st-title-action-overhang: var(--sjs2-spacing-x300);
+
+  .sv-title-actions {
+    align-items: flex-start;
+  }
+
+  .sv-title-actions .sd-action-bar:has(> .svc-translation-state) {
+    // The title shrinks and wraps, the action bar does not: survey-core's title bar shrinks 9 times
+    // faster than the title (flex: 1 9 auto), and in a narrow pane the action ran into the gap.
+    flex-shrink: 0;
+    margin-top: calc(-1 * var(--sjs2-spacing-x100));
+    margin-bottom: calc(-1 * var(--sjs2-spacing-x100));
+    // Logical sides: in a right-to-left target language the action sits at the left.
+    margin-inline-end: calc(-1 * var(--st-title-action-overhang));
+    margin-inline-start: var(--st-title-action-gap);
+  }
+
+  // A frameless question that shares its line of a row with the next element ends beside it, inside
+  // the panel's content: its action keeps to the question's own edge. Whether it does is measured
+  // (TranslationRowEqualizer sets the variable on its header), since the row wraps in a narrow pane.
+  // A title on the left ends at the input, which starts right after it.
+  .sd-question__header--location--left {
+    --st-title-action-overhang: 0px;
+  }
+
+  // A description under a title with an action keeps the title's 24px from the action, on every
+  // line: it ends where the action column starts. The width is the rendered action's
+  // (--st-title-action-width, published on the header by TranslationRowEqualizer); without an
+  // action the variable is not set, the padding is invalid and falls back to none.
+  .sd-question__header .sd-question__description,
+  .sd-panel__header .sd-panel__description,
+  .sd-page__header .sd-page__description,
+  .sd-header__text .sd-description {
+    padding-inline-end: calc(var(--st-title-action-width) + var(--st-title-action-gap) - var(--st-title-action-overhang));
+  }
+}
+
+// The survey header of both panes lies on the pane background, as the page and its questions
+// do, with the survey's top padding above it and the content edges of the page below it. The
+// runner's basic header is a band of its own (a background and a brand-coloured underline).
+.st-side-by-side {
+  .sd-title.sd-container-modern__title {
+    background-color: var(--sjs2-color-component-survey-header-default-bg);
     box-shadow: none;
-    padding: 0;
-    margin: 0;
-    max-width: none;
-  }
-
-  .sd-page__content {
-    padding: 0;
+    padding: var(--sjs2-layout-component-survey-box-padding-top) var(--sjs2-layout-component-survey-header-padding-horizontal) 0;
   }
 }
 
-// The dialog's own width. Its matrix holds a source and a target editor next to the string
-// names, so it needs far more room than the property editor dialogs this one is styled as -
-// their min-width is what the extra classes here are for (see .svc-property-editor in
-// property-grid.scss, whose selector is just as specific). All the width goes to the editors:
-// the string names keep their share of it (see stringsRowTitleWidthPercent). Capped by the
-// viewport, so a narrow screen scrolls the table instead of the page.
-.sv-popup--modal-popup.svc-property-editor.st-element-strings-dialog .sv-popup__container {
-  .sd-body,
-  .sv-components-column--expandable {
-    min-width: min(calc(var(--sjs2-base-unit-size) * 106), 80vw);
-  }
-}
+// A target-pane string with no translation shows the source text in the placeholder colour of
+// its place (see TranslationSideBySide.isTargetStringUntranslated). Typing a translation over it
+// writes the target language, and the string turns into a regular one.
+.st-side-by-side__target {
+  --st-untranslated-color: var(--sjs2-color-fg-basic-secondary);
 
-// The strings matrix of the dialog: its title row is the caption row, and its title actions are
-// the caption's buttons (auto-translate, all/used strings).
-.st-element-strings {
-  // The caption row names the element the dialog edits; its buttons end the row, at the
-  // dialog's right edge.
-  .sd-action-title-bar {
-    margin-left: auto;
-  }
+  // The place, and the component token of its placeholder colour:
+  // --sjs2-color-component-<token>-placeholder.
+  $places: (
+    ".sd-question__title": "question-default-title",
+    ".sd-question__description": "question-default-description",
+    ".sd-panel__title": "panel-default-title",
+    ".sd-panel__description": "panel-default-description",
+    ".sd-page__title": "page-default-title",
+    ".sd-page__description": "page-default-description",
+    ".sd-header__text .sd-title": "survey-header-default-title",
+    ".sd-header__text .sd-description": "survey-header-default-description"
+  );
 
-  // The language headers start where their editors do, as the grid view's header row does -
-  // the runtime matrix centers its column titles.
-  .sd-table__cell--header {
-    text-align: left;
+  @each $selector, $token in $places {
+    #{$selector} {
+      --st-untranslated-color: var(--sjs2-color-component-#{$token}-placeholder);
+    }
   }
 
-  // The first column: the name of the string a row edits, next to the two locale editors
-  // (see createStringsMatrix). A property name is not a text the user reads through - it stays
-  // at the muted weight of a label and wraps instead of stretching the column.
-  .sd-table__cell--row-text {
-    font-size: var(--sjs2-font-size-s, 12px);
-    line-height: var(--sjs2-line-height-s, 16px);
-    color: var(--sjs2-color-fg-basic-primary-muted);
-    overflow-wrap: anywhere;
+  // While it is being edited, the text is the one being typed - the regular colour.
+  .svc-string-editor--untranslated:not(:focus-within) .sv-string-editor {
+    color: var(--st-untranslated-color);
   }
 }
 
@@ -516,4 +656,326 @@ td.st-table__cell:first-of-type {
   margin-left: auto;
   flex-shrink: 0;
   color: var(--sjs2-color-fg-basic-primary-muted);
+}
+
+// On the selected item's brand background the count takes the colour of the language name there.
+.sd-selectlist__item--selected .svc-translation-locale-item__progress {
+  color: var(--sjs2-color-fg-brand-on-primary);
+}
+
+// The source and target language lists: the count (or the name) ends at the drop item's own
+// inline-end padding, the same 12px as at the start. Every other creator popup list keeps the
+// wider padding of logic.scss.
+.svc-creator-popup.svc-translation-locale-popup .sd-selectlist__item-body {
+  padding-inline-end: var(--sjs2-layout-component-drop-item-box-padding-right);
+}
+
+// The grouped strings table of the grid view, in both modes (see TranslationTable): a survey whose
+// page groups are collapsible panels and whose string rows are one-row matrices with the Question,
+// String, Source and Target columns. The grid view is white (README question 7).
+.st-root-modern.st-translation-table {
+  // The whole tab area, not only the rows: the tab's own background is the form view's.
+  height: 100%;
+  background-color: var(--sjs2-color-bg-basic-primary);
+  padding: var(--sjs2-spacing-x300);
+  box-sizing: border-box;
+
+  .st-page {
+    padding: 0;
+    margin: 0;
+  }
+
+  .st-row {
+    margin: 0;
+  }
+}
+
+.st-translation-table {
+  .st-translation-group {
+    margin: 0 0 var(--sjs2-spacing-x300);
+  }
+
+  // The group header bar: the chevron, the page title and "{translated}/{total}".
+  .st-translation-group > .sd-panel__header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sjs2-spacing-x150);
+    box-sizing: border-box;
+    height: var(--sjs2-size-x600);
+    padding: var(--sjs2-spacing-x150) var(--sjs2-spacing-x200);
+    background-color: var(--sjs2-color-bg-basic-tertiary);
+    border-radius: var(--sjs2-radius-x150);
+    overflow: hidden;
+  }
+
+  .st-translation-group.sd-element--expanded > .sd-panel__header {
+    border-radius: var(--sjs2-radius-x150) var(--sjs2-radius-x150) 0 0;
+  }
+
+  .st-translation-group > .sd-panel__header > .st-title.st-panel__title {
+    @include sjs2--typography--default-strong;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sjs2-spacing-x100);
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--sjs2-color-fg-basic-primary);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  // The chevron of a collapsible page group (see TranslationTable.setupPagePanel).
+  .st-panel__title-expandable-svg-container {
+    display: flex;
+    flex-shrink: 0;
+    width: var(--sjs2-size-x300);
+    height: var(--sjs2-size-x300);
+  }
+
+  .st-panel__title-expandable-svg {
+    width: var(--sjs2-size-x300);
+    height: var(--sjs2-size-x300);
+    fill: var(--sjs2-color-fg-basic-primary);
+  }
+
+  .st-translation-group > .sd-panel__header > .st-panel__description {
+    @include sjs2--typography--default-strong;
+    margin: 0;
+    padding: 0;
+    color: var(--sjs2-color-fg-basic-primary-muted);
+    white-space: nowrap;
+  }
+
+  // The table under an expanded header: its own border on three sides and the bottom radius.
+  .st-translation-group .st-panel__content {
+    padding: 0;
+    border: $st-border;
+    border-top: none;
+    border-radius: 0 0 var(--sjs2-radius-x150) var(--sjs2-radius-x150);
+    overflow: hidden;
+    background-color: var(--sjs2-color-bg-basic-primary);
+  }
+
+  // The only group of the table (TranslationTable.isSingleGroup, Figma 6959:15258): no header bar,
+  // and the table has its frame on four sides. The header row's top corners are clipped by the
+  // radius. The hidden title still names the content region (aria-labelledby).
+  .st-translation-group--single > .sd-panel__header {
+    display: none;
+  }
+
+  .st-translation-group--single .st-panel__content {
+    border-top: $st-border;
+    border-radius: var(--sjs2-radius-x150);
+  }
+
+  .st-question,
+  .st-table-wrapper {
+    margin: 0;
+    padding: 0;
+  }
+
+  // The row text column of a matrixdropdown is not one of the table's columns: the String column
+  // is an html cell of its own (the row text cell and its empty header cell are always rendered).
+  .st-table__cell--row-text,
+  thead .st-table__cell.sd-table__cell--empty {
+    display: none;
+  }
+
+  .st-table__cell {
+    @include sjs2--typography--default;
+    flex: 1 1 0;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: var(--sjs2-spacing-x150) var(--sjs2-spacing-x200);
+    color: var(--sjs2-color-fg-basic-primary);
+    background-color: var(--sjs2-color-bg-basic-primary);
+    border-bottom: $st-border;
+    border-right: $st-border;
+    word-break: break-word;
+
+    &:last-child {
+      border-right: none;
+    }
+  }
+
+  // The header row: 48px of text and padding plus its bottom border.
+  thead .st-table__cell.st-table__cell--header {
+    @include sjs2--typography--default-strong;
+    color: var(--sjs2-color-fg-basic-primary);
+    min-height: calc(var(--sjs2-size-x600) + var(--sjs2-border-width-x100));
+  }
+
+  // The emulated row span of the Question column: no border inside an element's rows.
+  .st-translation-table__cell--span {
+    border-bottom-color: transparent;
+  }
+
+  // The group's own border closes the table.
+  .st-translation-table__cell--last {
+    border-bottom: none;
+  }
+
+  // The Question and String cells (and a read-only Source): plain text in the cells' typography.
+  .sd-html {
+    @include sjs2--typography--default;
+    padding: 0;
+    margin: 0;
+    color: var(--sjs2-color-fg-basic-primary);
+  }
+
+  // The comment cells look like plain text until they are edited.
+  .st-formbox__input {
+    @include sjs2--typography--default;
+    width: 100%;
+    color: var(--sjs2-color-fg-basic-primary);
+    background: transparent;
+    // The cells grow to their text (autoGrow), so they never scroll. A scrollbar would also break
+    // the growing: survey-core measures the text with the overflow hidden, then writes the overflow it
+    // read before back as an inline style - this value. With the textarea's default "auto" instead, the
+    // scrollbar that appears narrows the textarea, the text rewraps to one more line and its last line
+    // is cut.
+    overflow-y: hidden;
+
+    // An untranslated target shows its source text as the placeholder, muted.
+    &::placeholder {
+      color: var(--sjs2-color-fg-basic-secondary);
+      opacity: 1;
+    }
+  }
+
+  .st-translation-table__cell--source:focus-within,
+  .st-translation-table__cell--target:focus-within {
+    box-shadow: inset 0 0 0 var(--sjs2-border-width-x200) var(--sjs2-color-utility-shadow-surface-focused);
+  }
+}
+
+// The column widths. The data cells carry the class of their column (see onUpdateMatrixCellCss).
+// survey-core gives a header cell no class of its column, and onUpdateMatrixCellCss does not run for
+// it, so a header cell is addressed by its place among the shown header cells: in the "pages" layout
+// Question, String, then the locale columns; in the "element" layout String, then the locale columns.
+// The hidden empty header cell of the row text is not counted.
+$st-header-cell: ".st-table__cell--header:not(.sd-table__cell--empty)";
+// The locale cells of a row: the Source and the Target ones.
+$st-locale-cell: ".st-translation-table__cell--source, .st-translation-table__cell--target";
+// The SCSS owns the widths and the model sets none: the cells are flex items, so their flex basis
+// decides the width, and the mobile view below gives the columns widths of its own.
+$st-question-column-width: 130px;
+$st-string-column-width: 200px;
+$st-element-string-column-width: 180px;
+
+// The declarations of a column: its data cells, then its header cell (the $header-th shown one) in a
+// rule of its own - a browser without ":nth-child(An+B of S)" drops that rule only, not the data cells'.
+@mixin st-column($header-th, $cell) {
+  #{$cell} {
+    @content;
+  }
+
+  thead :nth-child(#{$header-th} of #{$st-header-cell}) {
+    @content;
+  }
+}
+
+.st-translation-table--pages {
+  @include st-column(1, ".st-translation-table__cell--question") {
+    flex: 0 0 $st-question-column-width;
+  }
+
+  @include st-column(2, ".st-translation-table__cell--string") {
+    flex: 0 0 $st-string-column-width;
+  }
+}
+
+// The "pages" layout in the mobile view (the dialogs open as a 375px overlay there; Figma has no
+// mobile design of the table). The Question and String columns alone are 330px wide, so the locale
+// cells would get no room at all. A row wraps into two lines instead: Question and String, then the
+// locale cells, each half of the width (several Target columns of the multiple-languages table wrap
+// again, two to a line). The header row wraps the same way, so the columns stay aligned.
+.svc-creator--mobile .st-translation-table--pages,
+.sv-popup--modal-overlay .st-translation-table--pages {
+  tr {
+    flex-wrap: wrap;
+  }
+
+  @include st-column(1, ".st-translation-table__cell--question") {
+    flex: 0 0 50%;
+  }
+
+  @include st-column(2, ".st-translation-table__cell--string") {
+    flex: 1 1 50%;
+  }
+
+  @include st-column("n + 3", $st-locale-cell) {
+    flex: 1 1 0;
+    min-width: 50%;
+  }
+
+  // The cells that end a line: the group border closes it. They are the String cell and every second
+  // locale cell, counted among the cells of their kind: the hidden row text cell comes first, and
+  // Angular renders a hidden sv-ng-matrixdropdown-cell host element before each td (that is also why
+  // the String cell follows the Question cell through "~", not "+").
+  @include st-column(2, ".st-translation-table__cell--string") {
+    border-right: none;
+  }
+
+  thead :nth-child(2n + 4 of #{$st-header-cell}),
+  :nth-child(2n of #{$st-locale-cell}) {
+    border-right: none;
+  }
+
+  // The rows after an element's first one: no empty Question cell, the String cell takes the line.
+  .st-translation-table__cell--question.st-translation-table__cell--continued {
+    display: none;
+  }
+
+  .st-translation-table__cell--continued ~ .st-translation-table__cell--string {
+    flex-basis: 100%;
+  }
+
+  // The first line always separates from the locale cells under it: no emulated Question span, and
+  // the last row of a group keeps the line under its Question and String cells.
+  .st-translation-table__cell--question,
+  .st-translation-table__cell--string {
+    border-bottom-color: var(--sjs2-color-border-basic-secondary);
+  }
+
+  .st-translation-table__cell--last {
+    border-bottom: $st-border;
+  }
+
+  // Only the last line of the group's last row is closed by the group border: the last locale cell,
+  // and the one before it when it starts the line (two locale cells to a line).
+  .st-translation-table__cell--last:nth-last-child(1 of #{$st-locale-cell}),
+  .st-translation-table__cell--last:nth-last-child(2 of #{$st-locale-cell}):nth-child(2n + 1 of #{$st-locale-cell}) {
+    border-bottom: none;
+  }
+}
+
+// The "element" layout (the element strings dialog): a narrower String column, and no group panel,
+// so the first and the last string matrix draw the table border (see onUpdateQuestionCssClasses).
+.st-translation-table--element {
+  @include st-column(1, ".st-translation-table__cell--string") {
+    flex: 0 0 $st-element-string-column-width;
+  }
+
+  .st-translation-table__row {
+    border-left: $st-border;
+    border-right: $st-border;
+    overflow: hidden;
+  }
+
+  .st-translation-table__row--first {
+    border-top: $st-border;
+    border-top-left-radius: var(--sjs2-radius-x150);
+    border-top-right-radius: var(--sjs2-radius-x150);
+  }
+
+  .st-translation-table__row--last {
+    border-bottom: $st-border;
+    border-bottom-left-radius: var(--sjs2-radius-x150);
+    border-bottom-right-radius: var(--sjs2-radius-x150);
+  }
 }

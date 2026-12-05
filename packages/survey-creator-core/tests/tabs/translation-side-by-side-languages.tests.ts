@@ -1,8 +1,10 @@
-import { ItemValue, QuestionDropdownModel, settings as surveySettings } from "survey-core";
-import { TranslationSideBySide, getTranslationLocaleProgress } from "../../src/components/tabs/translation-side-by-side";
-import { TabTranslationPlugin } from "../../src/components/tabs/translation-plugin";
-import { QuestionLinkValueModel } from "../../src/components/link-value";
+import { ItemValue, QuestionDropdownModel } from "survey-core";
+import { getTranslationLocaleProgress } from "../../src/components/tabs/translation-side-by-side";
 import { CreatorTester } from "../creator-tester";
+import {
+  createSideBySideFormCreator, createSideBySideGridCreator, getProgressText, getSettingsAction, getSettingsQuestion,
+  getSideBySideModel, getTargetProgress, withFakeDialog
+} from "./translation-test-kit";
 import "survey-core/survey.i18n";
 
 const languagesJSON = {
@@ -18,48 +20,28 @@ const languagesJSON = {
   ]
 };
 
-function createSideBySideCreator(json: any = languagesJSON, view?: "form" | "grid"): CreatorTester {
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
-  if (!!view) {
-    creator.translationSideBySideView = view;
-  }
-  // The survey takes ownership of the loaded JSON object, so pass a copy to keep tests independent.
-  creator.JSON = JSON.parse(JSON.stringify(json));
-  creator.activeTab = "translation";
-  return creator;
-}
-function getModel(creator: CreatorTester): TranslationSideBySide {
-  return <TranslationSideBySide>(<TabTranslationPlugin>creator.getPlugin("translation")).model;
+function createSideBySideCreator(json: any = languagesJSON): CreatorTester {
+  return createSideBySideFormCreator(json);
 }
 function getTargetDropdown(creator: CreatorTester): QuestionDropdownModel {
-  return <QuestionDropdownModel>getModel(creator).settingsSurvey.getQuestionByName("targetLocale");
+  return getSettingsQuestion(creator, "targetLocale");
 }
 function getSourceDropdown(creator: CreatorTester): QuestionDropdownModel {
-  return <QuestionDropdownModel>getModel(creator).settingsSurvey.getQuestionByName("sourceLocale");
+  return getSettingsQuestion(creator, "sourceLocale");
 }
-function getProgressQuestion(creator: CreatorTester): QuestionLinkValueModel {
-  return <QuestionLinkValueModel>getModel(creator).settingsSurvey.getQuestionByName("translationProgress");
-}
-// The share of the survey translated into a language, as the target dropdown list shows it -
-// absent for a language nothing is translated into.
-function getTargetProgress(creator: CreatorTester, locale: string): string {
-  const choice = getTargetDropdown(creator).choices.filter((item: ItemValue) => item.value === locale)[0];
-  return !!choice ? getTranslationLocaleProgress(choice) : undefined;
+// The Clear all button below the progress text.
+function canClearAll(creator: CreatorTester): boolean {
+  return getSettingsAction(creator, "svc-translation-clear-all").enabled;
 }
 function getChoiceValues(question: QuestionDropdownModel): Array<any> {
   return question.choices.map((item: ItemValue) => item.value);
 }
-function mockConfirmDialog(run: () => void): void {
-  const originalCallback = surveySettings.confirmActionAsync;
-  surveySettings.confirmActionAsync = (text, callback) => {
-    callback(true);
-    return true;
-  };
-  try {
+// Clear all asks through a danger alert (showConfirmDialog), confirmed here.
+function confirmDialogs(run: () => void): void {
+  withFakeDialog(dialogs => {
     run();
-  } finally {
-    surveySettings.confirmActionAsync = originalCallback;
-  }
+    dialogs.forEach(dialog => dialog.options.onApply());
+  });
 }
 
 test("translation languages: the ones the survey stores strings for, never a language without them", () => {
@@ -72,7 +54,7 @@ test("translation languages: the ones the survey stores strings for, never a lan
   // Picking a language without stored strings makes it the target, but not a translation the
   // survey has: no counter of its own, and nothing to translate from.
   getTargetDropdown(creator).value = "fr";
-  expect(getModel(creator).targetLocale).toBe("fr");
+  expect(getSideBySideModel(creator).targetLocale).toBe("fr");
   expect(getTargetProgress(creator, "fr")).toBeFalsy();
   expect(getChoiceValues(getSourceDropdown(creator))).toEqual(["default", "de"]);
 });
@@ -82,7 +64,7 @@ test("the default language is never a translation language, whatever the survey 
     const json = JSON.parse(JSON.stringify(languagesJSON));
     json.locale = locale;
     const creator = createSideBySideCreator(json);
-    getModel(creator).targetLocale = "it";
+    getSideBySideModel(creator).targetLocale = "it";
     // It is the reference the translations are measured against: it is offered as a source
     // (as "default"), never as a target and never with a counter of its own.
     expect(getChoiceValues(getSourceDropdown(creator))).toEqual(["default", "de"]);
@@ -91,38 +73,37 @@ test("the default language is never a translation language, whatever the survey 
   });
 });
 
-test("a survey without translations: no counters, and the progress link appears with the target language", () => {
+test("a survey without translations: no counters, and the progress text appears with the target language", () => {
   const creator = createSideBySideCreator({
     pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: "Question 1" }] }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(getChoiceValues(getSourceDropdown(creator))).toEqual(["default"]);
   expect(getTargetDropdown(creator).choices.every((item: ItemValue) => !getTranslationLocaleProgress(item))).toBeTruthy();
-  // No language is being translated - the progress link says nothing.
+  // No language is being translated - the progress text says nothing.
   expect(model.targetLocale || "").toBe("");
-  expect(getProgressQuestion(creator).visible).toBeFalsy();
+  expect(getProgressText(creator)).toBe("");
   // Targeting a language shows the progress of a translation that has not started yet.
   model.targetLocale = "de";
-  expect(getProgressQuestion(creator).visible).toBeTruthy();
-  expect(getProgressQuestion(creator).value).toBe(0);
-  // Nothing is stored for the language - there is nothing the clear button could drop.
-  expect(getProgressQuestion(creator).showClear).toBeFalsy();
+  expect(getProgressText(creator)).toBe("0 of 1 strings translated");
+  // Nothing is stored for the language - there is nothing Clear all could drop.
+  expect(canClearAll(creator)).toBeFalsy();
   expect(getTargetProgress(creator, "de")).toBeFalsy();
   // The first stored string makes it a translation the survey has.
   model.targetSurvey.getQuestionByName("q1").locTitle.text = "Frage 1";
-  expect(getProgressQuestion(creator).value).toBe(1);
-  expect(getProgressQuestion(creator).showClear).toBeTruthy();
+  expect(getProgressText(creator)).toBe("1 of 1 strings translated");
+  expect(canClearAll(creator)).toBeTruthy();
   expect(getTargetProgress(creator, "de")).toBe("1 / 1");
   // And clearing the language's strings takes it back to where it started.
-  mockConfirmDialog(() => model.clearTargetLocaleStrings());
-  expect(getProgressQuestion(creator).value).toBe(0);
-  expect(getProgressQuestion(creator).showClear).toBeFalsy();
+  confirmDialogs(() => model.clearTargetLocaleStrings());
+  expect(getProgressText(creator)).toBe("0 of 1 strings translated");
+  expect(canClearAll(creator)).toBeFalsy();
   expect(getTargetProgress(creator, "de")).toBeFalsy();
 });
 
 test("a language joins the translations with its first stored string and leaves them when it is cleared", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.targetLocale = "fr";
   expect(getTargetProgress(creator, "fr")).toBeFalsy();
   model.targetSurvey.getQuestionByName("q2").locTitle.text = "Question 2 fr";
@@ -139,15 +120,14 @@ test("a language joins the translations with its first stored string and leaves 
 
 test("counts update immediately on an inline edit and follow a CSV import", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
-  const progress = getProgressQuestion(creator);
-  expect(progress.value).toBe(1);
+  const model = getSideBySideModel(creator);
+  expect(getProgressText(creator)).toBe("1 of 2 strings translated");
   expect(getTargetProgress(creator, "de")).toBe("1 / 2");
   model.targetSurvey.getQuestionByName("q2").locTitle.text = "Frage 2";
-  expect(progress.value).toBe(2);
+  expect(getProgressText(creator)).toBe("2 of 2 strings translated");
   expect(getTargetProgress(creator, "de")).toBe("2 / 2");
   model.targetSurvey.getQuestionByName("q2").locTitle.text = "";
-  expect(progress.value).toBe(1);
+  expect(getProgressText(creator)).toBe("1 of 2 strings translated");
   expect(getTargetProgress(creator, "de")).toBe("1 / 2");
   // A bulk write refreshes the counts once, through the reset that follows it.
   model.importFromNestedArray([
@@ -167,19 +147,42 @@ const twoPagesJSON = {
 };
 
 test("grid view: counts ignore the page scope and clearing the language covers the whole survey", () => {
-  const creator = createSideBySideCreator(twoPagesJSON, "grid");
-  const model = getModel(creator);
+  const creator = createSideBySideGridCreator(twoPagesJSON);
+  const model = getSideBySideModel(creator);
   expect(model.isSideBySideGrid).toBeTruthy();
   model.filteredPage = creator.survey.pages[0];
   // The denominator is the whole survey, never the grid's page scope.
-  const progress = getProgressQuestion(creator);
-  expect(progress.value).toBe(2);
-  expect(progress.linkValueText).toBe("2 of 2 strings translated");
+  expect(getProgressText(creator)).toBe("2 of 2 strings translated");
   expect(getTargetProgress(creator, "de")).toBe("2 / 2");
   // And so is the deletion.
-  mockConfirmDialog(() => progress.doClearClick());
+  confirmDialogs(() => model.getSettingsAction("svc-translation-clear-all").action());
   expect(creator.survey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBeFalsy();
   expect(creator.survey.getQuestionByName("q2").locTitle.getLocaleText("de")).toBeFalsy();
-  expect(getProgressQuestion(creator).value).toBe(0);
+  expect(getProgressText(creator)).toBe("0 of 2 strings translated");
   expect(getTargetProgress(creator, "de")).toBeFalsy();
+});
+
+test("grid view: Clear all and the CSV download cover the whole survey but skip the strings the visibility callback hides", () => {
+  const creator = createSideBySideGridCreator(twoPagesJSON, tester => tester.onTranslationStringVisibility.add((_, options) => {
+    if ((<any>options.obj).name === "q2" && options.propertyName === "title") options.visible = false;
+  }));
+  const model = getSideBySideModel(creator);
+  model.filteredPage = creator.survey.pages[1];
+  const csv = model.exportToCSV();
+  expect(csv).toContain("survey.page1.q1.title");
+  expect(csv).not.toContain("q2.title");
+  // Scoped to the page of the hidden string: q1 is cleared although the grid does not show it.
+  confirmDialogs(() => model.getSettingsAction("svc-translation-clear-all").action());
+  expect(creator.survey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBeFalsy();
+  expect(creator.survey.getQuestionByName("q2").locTitle.getLocaleText("de")).toBe("F2");
+});
+
+test("grid view: the CSV download lists the strings without a text while the grid shows used strings only", () => {
+  const creator = createSideBySideGridCreator(twoPagesJSON);
+  const model = getSideBySideModel(creator);
+  expect(model.showAllStrings).toBeFalsy();
+  expect(model.filteredPage).toBeFalsy();
+  // The survey description has no text in any language: the grid leaves it out, the CSV does not.
+  expect(model.root.locItems.map(item => item.name)).not.toContain("description");
+  expect(model.exportToCSV()).toContain("survey.description");
 });

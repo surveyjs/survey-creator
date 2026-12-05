@@ -414,6 +414,6 @@ Use the Page Filter to filter strings by a specific page. You can also use the U
 
 ### How to: Import or export translation strings to CSV
 
-Click the **Import to CSV** or **Export to CSV** button on the Toolbar:
+Click **Import from CSV** or **Download as CSV** in the **Actions** group of the Language Settings sidebar:
 
-<img src="images/survey-creator-translation-tab-import-export.png" alt="Survey Creator - Filter strings in the Translation tab" width="1544" height="541">
+<img src="images/survey-creator-translation-tab-import-export.png" alt="Survey Creator - Import or export translation strings in the Translation tab" width="1544" height="541">
