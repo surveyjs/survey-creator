@@ -89,6 +89,7 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
   componentWillUnmount(): void {
     super.componentWillUnmount();
     this.question.onEditorTextUpdated.remove(this.onTextUpdated);
+    this.question.onEditorRemoved();
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
     if (this.resizeFrame !== undefined) cancelAnimationFrame(this.resizeFrame);

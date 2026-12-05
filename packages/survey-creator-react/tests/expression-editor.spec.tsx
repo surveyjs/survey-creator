@@ -3,8 +3,8 @@
 import React from "react";
 import ReactDOM from "react-dom";
 import { act, Simulate } from "react-dom/test-utils";
-import { QuestionExpressionEditModel } from "survey-creator-core";
-import { ReactQuestionFactory } from "survey-react-ui";
+import { QuestionExpressionEditModel, SurveyLogicUI } from "survey-creator-core";
+import { ReactQuestionFactory, Survey } from "survey-react-ui";
 import { SurveyCreator } from "../src/SurveyCreator";
 import "../src/custom-questions/ExpressionEditor";
 
@@ -234,5 +234,42 @@ describe("Expression editor (expressionedit)", () => {
     render(question);
     expect(container.querySelector(".svc-expression-editor__toolbar")).toBeNull();
     expect(container.querySelector(".svc-expression-editor--with-toolbar")).toBeNull();
+  });
+  test("the Logic tab's text mode renders the expression editor in the rule's survey", () => {
+    const creator = new SurveyCreator({});
+    creator.JSON = {
+      elements: [
+        { type: "text", name: "age", inputType: "number" },
+        { type: "text", name: "q2", visibleIf: "{age} + 1 > 20" }
+      ]
+    };
+    const logic = new SurveyLogicUI(creator.survey, creator);
+    logic.editItem(logic.items[0]);
+    const editor = logic.expressionEditor;
+    act(() => {
+      ReactDOM.render(<Survey model={editor.editSurvey}></Survey>, container);
+    });
+    const textarea = container.querySelector(".svc-logic-question-text-editor .svc-expression-editor__input") as HTMLTextAreaElement;
+    expect(textarea).toBeTruthy();
+    expect(textarea.value).toBe("{age} + 1 > 20");
+    expect(container.querySelector(".svc-logic-question-text-editor .svc-expression-editor__toolbar")).toBeTruthy();
+    type(textarea, "{age} + 2 > 20");
+    expect(editor.text).toBe("{age} + 2 > 20");
+    act(() => {
+      editor.editSurvey.readOnly = true;
+    });
+    expect(container.querySelector(".svc-logic-question-text-editor .svc-expression-editor__toolbar")).toBeNull();
+  });
+  test("an editor removed while focused is not focused any more", () => {
+    const question = createQuestion();
+    const textarea = render(question);
+    act(() => {
+      Simulate.focus(textarea);
+    });
+    expect(question.isEditorFocused).toBe(true);
+    act(() => {
+      ReactDOM.unmountComponentAtNode(container);
+    });
+    expect(question.isEditorFocused).toBe(false);
   });
 });

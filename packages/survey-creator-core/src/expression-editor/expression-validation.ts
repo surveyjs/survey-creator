@@ -1,4 +1,4 @@
-import { Base, ExpressionErrorType } from "survey-core";
+import { Base, ExpressionErrorType, ExpressionRunner, IExpressionValidationOptions, Serializer } from "survey-core";
 import { ISurveyCreatorOptions } from "../creator-settings";
 import { getLocString } from "../editorLocalization";
 
@@ -13,14 +13,20 @@ export interface IExpressionValidationSummary {
 // The check behind the property grid's expression editors (PropertyGridEditorExpression.validateValue)
 // and the expression editor's problems. Returns undefined when the text has no error or the
 // expressionsValidateSyntax option is off.
-export function validateExpressionText(obj: Base, propertyName: string, text: string, options: ISurveyCreatorOptions): IExpressionValidationSummary {
+// isCondition: the text is a condition though obj has no condition property of that name (a Logic tab
+// rule checked against the survey), so it gets the checks of a condition too
+export function validateExpressionText(obj: Base, propertyName: string, text: string, options: ISurveyCreatorOptions, isCondition?: boolean): IExpressionValidationSummary {
   if (!text || !obj || !options || !options.expressionsValidateSyntax) return undefined;
-  const result = obj.validateExpression(propertyName, text, {
+  const validationOptions: IExpressionValidationOptions = {
     variables: options.expressionsValidateVariables,
     functions: options.expressionsValidateFunctions,
     semantics: options.expressionsValidateSemantics
-  });
-  if (!result) return undefined;
+  };
+  const prop = !!propertyName ? Serializer.findProperty(obj.getType(), propertyName) : undefined;
+  const result = isCondition && (!prop || prop.type !== "condition")
+    ? { errors: new ExpressionRunner(text).validate(obj.getValueGetterContext(), validationOptions, true) }
+    : obj.validateExpression(propertyName, text, validationOptions);
+  if (!result || result.errors.length === 0) return undefined;
   const errors = result.errors.reduce((acc, error) => {
     if (!acc[error.errorType]) { acc[error.errorType] = []; }
     acc[error.errorType].push(error);

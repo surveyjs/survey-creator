@@ -41,7 +41,9 @@ const mirrorStyleProps = [
 
 export class QuestionExpressionEditModel extends QuestionCommentModel {
   private editorValue: ExpressionEditorModel;
-  private editorOwner: IExpressionEditorOwner;
+  // Set before the engine is created (setEditorOwner, or the condition editor, whose owner's object
+  // follows the edited rule)
+  public editorOwner: IExpressionEditorOwner;
   private isSettingValueFromEditor: boolean = false;
   // the text the engine's problems were found for
   private problemsText: string;
@@ -141,12 +143,14 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     const problems = editor.problems;
     return this.problemsText === editor.text ? problems : [];
   }
-  // the hovered problem, or the one at the caret while the input has the focus
+  // the hovered problem, or the one at the caret while the input has the focus and no list is open:
+  // a text being typed has a problem at its end, and the list is what to look at then
   public get activeProblem(): IExpressionProblem {
     const problems = this.visibleProblems;
     if (this.hoveredProblemIndex > -1 && this.hoveredProblemIndex < problems.length) return problems[this.hoveredProblemIndex];
-    if (!this.isEditorFocused) return undefined;
-    const caret = this.editor.selectionStart;
+    const editor = this.editor;
+    if (!editor || !this.isEditorFocused || editor.isSuggestionsVisible) return undefined;
+    const caret = editor.selectionStart;
     return problems.filter(p => p.start <= caret && caret <= p.end)[0];
   }
   public get activeProblemIndex(): number {
@@ -201,6 +205,14 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     this.isEditorFocused = isInProblemPopup(event?.relatedTarget);
     if (!!this.editorValue)this.editorValue.closeSuggestions();
   }
+  // The renderer calls it when its input leaves the page: a removed input gets no blur, and a rule
+  // editor of the Logic tab is shown again later with the same question
+  public onEditorRemoved(): void {
+    if (this.isDisposed) return;
+    this.isEditorFocused = false;
+    this.hoveredProblemIndex = -1;
+    if (!!this.editorValue)this.editorValue.closeSuggestions();
+  }
   // The renderer calls it when the focus leaves an element of the problem's box
   public onProblemBlur(event: any): void {
     if (!isInProblemPopup(event?.relatedTarget))this.isEditorFocused = false;
@@ -232,11 +244,17 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     const minHeight = (this.rows || 1) * lineHeight + extra;
     const maxHeight = this.maxRows * lineHeight + extra;
     const scrollTop = element.scrollTop;
+    // The textarea is shrunk to measure its content. The parent keeps its height meanwhile, so the page
+    // or the popup around it doesn't get shorter and lose its scroll position.
+    const parent = element.parentElement;
+    const parentMinHeight = !!parent ? parent.style.minHeight : undefined;
+    if (!!parent) parent.style.minHeight = element.offsetHeight + "px";
     element.style.height = minHeight + "px";
     // scrollHeight holds the padding, not the border
     const contentHeight = element.scrollHeight + (isBorderBox ? border : -padding);
     element.style.height = Math.min(maxHeight, Math.max(minHeight, contentHeight)) + "px";
     element.style.overflowY = contentHeight > maxHeight + 0.5 ? "auto" : "hidden";
+    if (!!parent) parent.style.minHeight = parentMinHeight;
     element.scrollTop = scrollTop;
   }
 

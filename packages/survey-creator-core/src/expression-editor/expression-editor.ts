@@ -342,11 +342,17 @@ export class ExpressionEditorModel extends Base {
       return false;
     }
     const list = this.suggestionsList;
+    const prevCount = list.actions.length;
     list.setItems(items.map(item => <IAction>{ id: item.id, title: item.title, data: item }));
     list.flushUpdates();
     // the rows' ids are for aria-activedescendant: a name or a value may hold a space, an index may not
     if (!!list.elementId) list.actions.forEach((action, index) => action.elementId = list.elementId + "_" + index);
-    if (!this.isSuggestionsVisible)this.suggestionsPopup.show();
+    if (!this.isSuggestionsVisible) {
+      this.suggestionsPopup.show();
+    } else if (prevCount !== list.actions.length) {
+      // a list that had to be shorter where it opened keeps that height: it is measured again
+      this.suggestionsPopup.recalculatePositionAfterRender(true);
+    }
     list.focusedItem = list.actions[0];
     return true;
   }
@@ -740,7 +746,7 @@ export class ExpressionEditorModel extends Base {
   }
   private createProblems(text: string): Array<IExpressionProblem> {
     const owner = this.owner;
-    const summary = validateExpressionText(owner.obj, owner.propertyName, text, owner.options);
+    const summary = validateExpressionText(owner.obj, owner.propertyName, text, owner.options, owner.isCondition);
     if (!summary) return [];
     if (summary.errorType === ExpressionErrorType.SyntaxError) {
       const range = this.getSyntaxErrorRange();

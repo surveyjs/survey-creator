@@ -392,6 +392,22 @@ describe("Expression editor: suggestions", () => {
 });
 
 describe("Expression editor: when the list opens", () => {
+  test("the open list is measured again when its rows change, not on every key", () => {
+    const creator = createCreator(fruitJson);
+    const editor = createEditor(creator, "target", "visibleIf");
+    const calls: Array<boolean> = [];
+    editor.suggestionsPopup.recalculatePositionAfterRender = (isResetHeight: boolean) => { calls.push(isResetHeight); };
+    typeChars(editor, "{");
+    expect(editor.suggestionsList.actions.length).toBe(5);
+    // the popup measures itself when it opens
+    expect(calls).toEqual([]);
+    typeChars(editor, "a");
+    // fewer rows: a list placed where it had to be shorter gets its height again
+    expect(editor.suggestionsList.actions.length).toBeLessThan(5);
+    expect(calls).toEqual([true]);
+    typeChars(editor, "g");
+    expect(calls).toEqual([true]);
+  });
   test("after {, after two identifier characters, after an operator that takes values", () => {
     const creator = createCreator(fruitJson);
     const editor = createEditor(creator, "target", "visibleIf");
