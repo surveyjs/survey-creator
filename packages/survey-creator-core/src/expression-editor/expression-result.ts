@@ -1,10 +1,12 @@
 import {
-  Base, ConditionRunner, ExpressionRunner, FunctionFactory, Helpers, ItemValue, MatrixDropdownColumn, SurveyModel
+  Base, ConditionRunner, ExpressionRunner, FunctionFactory, Helpers, ItemValue, MatrixDropdownColumn, SurveyModel,
+  VariableGetterContext, settings as surveySettings
 } from "survey-core";
 import { getLocString } from "../editorLocalization";
 import { isItemConditionSite } from "../expression-assistant/expression-context";
 
-// The answers an expression's result is computed with: the data and the variables of a survey
+// The answers an expression's result is computed with: the data and the variables of a survey, its
+// calculated values among the variables
 export interface IExpressionResultData {
   data: { [name: string]: any };
   variables: { [name: string]: any };
@@ -12,11 +14,7 @@ export interface IExpressionResultData {
 
 export function getExpressionResultData(survey: SurveyModel): IExpressionResultData {
   const variables: { [name: string]: any } = {};
-  // calculated values are variables the copy computes itself
-  const calculated = survey.calculatedValues.map(item => (item.name || "").toLowerCase());
-  survey.getVariableNames().forEach(name => {
-    if (calculated.indexOf((name || "").toLowerCase()) < 0) variables[name] = Helpers.getUnbindValue(survey.getVariable(name));
-  });
+  survey.getVariableNames().forEach(name => variables[name] = Helpers.getUnbindValue(survey.getVariable(name)));
   return { data: Helpers.getUnbindValue(survey.data), variables: variables };
 }
 
@@ -27,19 +25,18 @@ export interface IExpressionResult {
   value?: any;
 }
 
-// Properties that load something when a running survey is created: the copy must not. The survey's
-// own are at the root; choicesByUrl is on questions and columns.
-const loadingSurveyProperties = ["surveyId", "surveyPostId"];
-const elementArrayProperties = ["pages", "elements", "templateElements", "detailElements", "columns"];
 const maxValueLength = 100;
 
-// A throwaway running copy of the edited survey with the answers loaded. The expression runs in it
-// with the context the runtime gives the edited object: the designer survey never sees the run.
-// Creating the copy runs the survey's own expressions, as Preview does: a warning or an async call
-// of theirs happens then too.
+// Runs the expression outside any survey, on the answers as plain values: the answers of the last
+// Preview run, or the default answers the designer survey holds in design mode (default values and
+// their expressions, calculated values). The names the runtime gives the edited object's context
+// ({row}, {panel}, {item}, ...) hold the values of the first row, panel or item. The cost does not
+// grow with the survey's elements, and the designer survey never sees the run.
+// Not available outside a survey: what is read through a question rather than a value
+// (displayValue('q1'), sumInArray('m', 'col'), {q1-unwrapped}, {self.title}), and in the default
+// answers the values of expression questions, which run only in a running survey.
 export class ExpressionResultSurvey {
-  private survey: SurveyModel;
-  private error: boolean = false;
+  private values: { [name: string]: any };
 
   constructor(private designSurvey: SurveyModel, private answers: IExpressionResultData) {
   }
@@ -53,45 +50,24 @@ export class ExpressionResultSurvey {
       // survey-core warns in the console about an unknown function it runs
       if ((runner.getFunctionNames() || []).some(name => !FunctionFactory.Instance.hasFunction(name))) return { kind: "error" };
       if (runner.isAsync) return { kind: "async" };
-      // no copy (the survey's own expressions threw): no line, the expression is not to blame
-      const survey = this.getSurvey();
-      if (!survey) return undefined;
-      const target = findInCopy(survey, obj);
-      const context = getRunContext(survey, target, obj, propertyName) || survey.getValueGetterContext();
-      const properties: any = survey.getFilteredProperties();
-      if (!!target && target.isQuestion) properties.question = target;
-      return { kind: "value", value: runner.runContext(context, properties) };
+      const values = this.getValues();
+      // the context names first, then the answers
+      const value = runner.runValues(getContextValues(values, obj, propertyName), { context: new VariableGetterContext(values) });
+      return { kind: "value", value: value };
     } catch{
       return { kind: "error" };
     }
   }
-  private getSurvey(): SurveyModel {
-    if (!this.survey && !this.error) {
-      try {
-        const json = this.designSurvey.toJSON();
-        removeProperties(json);
-        const survey = new SurveyModel(json);
-        this.survey = survey;
-        survey.locale = this.designSurvey.locale;
-        if (!!this.answers) {
-          const variables = this.answers.variables || {};
-          Object.keys(variables).forEach(name => survey.setVariable(name, Helpers.getUnbindValue(variables[name])));
-          survey.data = Helpers.getUnbindValue(this.answers.data || {});
-        }
-      } catch{
-        // a function of the survey's own expressions threw while the copy was created
-        this.error = true;
-        this.disposeSurvey();
-      }
+  // The data and the variables in one object, read once per focus: a variable goes first, as in a survey
+  private getValues(): { [name: string]: any } {
+    if (!this.values) {
+      const answers = this.answers || getExpressionResultData(this.designSurvey);
+      this.values = Object.assign({}, Helpers.getUnbindValue(answers.data || {}), Helpers.getUnbindValue(answers.variables || {}));
     }
-    return this.survey;
+    return this.values;
   }
   public dispose(): void {
-    this.disposeSurvey();
-  }
-  private disposeSurvey(): void {
-    if (!!this.survey)this.survey.dispose();
-    this.survey = undefined;
+    this.values = undefined;
   }
 }
 
@@ -123,58 +99,100 @@ function formatValue(value: any): string {
   return cutText(res);
 }
 function cutText(text: string): string {
-  return text.length > maxValueLength ? text.substring(0, maxValueLength) + "\u2026" : text;
+  return text.length > maxValueLength ? text.substring(0, maxValueLength) + String.fromCharCode(0x2026) : text;
 }
 
-function removeProperties(json: any): void {
-  if (!json) return;
-  loadingSurveyProperties.forEach(name => delete json[name]);
-  removeChoicesByUrl(json);
-}
-function removeChoicesByUrl(json: any): void {
-  if (!json || typeof json !== "object") return;
-  delete json.choicesByUrl;
-  elementArrayProperties.forEach(name => {
-    if (Array.isArray(json[name])) json[name].forEach((item: any) => removeChoicesByUrl(item));
-  });
-}
-
-// The object of the copy that stands where obj stands in the designer survey
-function findInCopy(survey: SurveyModel, obj: any): any {
-  if (!obj) return undefined;
-  if (obj.isSurvey) return survey;
-  if (obj instanceof ItemValue) {
-    const owner: any = obj.locOwner;
-    const prop = obj.ownerPropertyName;
-    const copyOwner = findInCopy(survey, owner);
-    if (!copyOwner || !prop || !Array.isArray(owner[prop]) || !Array.isArray(copyOwner[prop])) return undefined;
-    return copyOwner[prop][owner[prop].indexOf(obj)];
-  }
+// The context names the runtime gives obj's property, with the values of the first row, panel or item:
+// a matrix runs its row expressions with each row, a dynamic panel its template ones with each panel, a
+// question its item conditions with each item, as getDesignRowContext does in the designer.
+function getContextValues(values: any, obj: any, propertyName: string): { [name: string]: any } {
+  if (!obj) return {};
+  if (obj instanceof ItemValue) return getItemValues(obj.value);
+  const name = (propertyName || "").toLowerCase();
+  const isItemCondition = isItemConditionSite(obj, propertyName);
   if (obj instanceof MatrixDropdownColumn) {
-    const matrix = findInCopy(survey, obj.colOwner);
-    return !!matrix && !!matrix.getColumnByName ? matrix.getColumnByName(obj.name) : undefined;
-  }
-  if (obj.isPage) return survey.getPageByName(obj.name);
-  if (obj.isQuestion || obj.isPanel) {
-    const detailMatrix = getDetailPanelMatrix(obj);
-    if (!!detailMatrix) {
-      // an element of a matrix's detail panel: the template one, it runs with the first row
-      const matrix = findInCopy(survey, detailMatrix);
-      return !!matrix && !!matrix.detailPanel ? matrix.detailPanel.getQuestionByName(obj.name) || matrix.detailPanel.getElementByName(obj.name) : undefined;
+    const matrix: any = obj.colOwner;
+    if (!matrix) return {};
+    if (name === "totalexpression") return { [surveySettings.expressionVariables.row]: getTotals(values, matrix) };
+    if (isItemCondition) {
+      // the column's choices are its cells' choices; a column without its own shows the matrix's
+      const choices: any = Array.isArray((<any>obj).choices) && (<any>obj).choices.length > 0 ? (<any>obj).choices : matrix.choices;
+      return Array.isArray(choices) && choices.length > 0 ? getItemValues(choices[0].value) : {};
     }
-    const parentQuestion = obj.parentQuestion;
-    if (!!parentQuestion) {
-      // a template element of a dynamic panel: the one in the first panel
-      const host = findInCopy(survey, parentQuestion);
-      if (!host || host.getType() !== "paneldynamic") return undefined;
-      const panel = host.panels[0] || host.template;
-      return !!panel ? panel.getQuestionByName(obj.name) || panel.getElementByName(obj.name) : undefined;
-    }
-    return obj.isQuestion ? survey.getQuestionByName(obj.name) : survey.getPanelByName(obj.name);
+    return getRowValues(values, matrix);
   }
-  // a validator runs with its question
-  if (!!obj.errorOwner) return findInCopy(survey, obj.errorOwner);
-  return undefined;
+  const detailMatrix = getDetailPanelMatrix(obj);
+  if (!!detailMatrix) return getRowValues(values, detailMatrix);
+  if (obj.isDescendantOf && obj.isDescendantOf("matrixdropdownbase")) {
+    if (name === "rowsvisibleif") return getRowValues(values, obj);
+    if (name === "columnsvisibleif") return obj.columns.length > 0 ? getItemValues(obj.columns[0].name) : {};
+  }
+  if (isItemCondition) {
+    const items = getConditionItems(obj, name);
+    if (items.length > 0) return getItemValues(items[0].value);
+  }
+  if (obj.getType && obj.getType() === "paneldynamic" && name.indexOf("template") === 0) return getPanelValues(values, obj);
+  const parentQuestion = obj.parentQuestion;
+  if (!!parentQuestion && parentQuestion.getType() === "paneldynamic") return getPanelValues(values, parentQuestion);
+  return {};
+}
+function getItemValues(value: any): { [name: string]: any } {
+  const vars = surveySettings.expressionVariables;
+  return { [vars.item]: value, [vars.choice]: value };
+}
+// survey-core counts rowIndex from 1 and panelIndex from 0
+function getRowValues(values: any, matrix: any): { [name: string]: any } {
+  const vars = surveySettings.expressionVariables;
+  const res: { [name: string]: any } = { [vars.rowIndex]: 1, [vars.visibleRowIndex]: 1 };
+  const value = getValue(values, matrix.getValueName());
+  if (matrix.getType() === "matrixdropdown") {
+    const row: ItemValue = matrix.rows[0];
+    res[vars.row] = !!row && !!value && typeof value === "object" ? getValue(value, String(row.value)) || {} : {};
+    if (!!row) {
+      res[vars.item] = res[vars.rowName] = res[vars.rowValue] = row.value;
+      res[vars.rowTitle] = row.text;
+    }
+  } else {
+    res[vars.row] = Array.isArray(value) && !!value[0] ? value[0] : {};
+  }
+  return res;
+}
+function getPanelValues(values: any, panelDynamic: any): { [name: string]: any } {
+  const vars = surveySettings.expressionVariables;
+  const value = getValue(values, panelDynamic.getValueName());
+  return { [vars.panel]: Array.isArray(value) && !!value[0] ? value[0] : {}, [vars.panelIndex]: 0, [vars.visiblePanelIndex]: 0 };
+}
+// The total row: the one a running survey stored, or computed from the rows by the columns' totalType
+function getTotals(values: any, matrix: any): { [name: string]: any } {
+  const stored = getValue(values, matrix.getValueName() + surveySettings.matrix.totalsSuffix);
+  if (!!stored && typeof stored === "object") return stored;
+  const value = getValue(values, matrix.getValueName());
+  const rows: Array<any> = Array.isArray(value) ? value : (!!value && typeof value === "object" ? Object.keys(value).map(key => value[key]) : []);
+  const res: { [name: string]: any } = {};
+  matrix.columns.forEach((column: MatrixDropdownColumn) => {
+    const type = column.totalType;
+    if (!type || type === "none") return;
+    const cells = rows.map(row => !!row && typeof row === "object" ? row[column.name] : undefined).filter(v => !Helpers.isValueEmpty(v));
+    if (type === "count") {
+      res[column.name] = cells.length;
+      return;
+    }
+    const numbers = cells.map(v => Number(v)).filter(v => !isNaN(v));
+    if (numbers.length === 0) return;
+    if (type === "sum") res[column.name] = numbers.reduce((a, b) => a + b, 0);
+    if (type === "avg") res[column.name] = numbers.reduce((a, b) => a + b, 0) / numbers.length;
+    if (type === "min") res[column.name] = Math.min(...numbers);
+    if (type === "max") res[column.name] = Math.max(...numbers);
+  });
+  return res;
+}
+// Names are case-insensitive, as in a survey
+function getValue(values: any, name: string): any {
+  if (!values || !name) return undefined;
+  if (values[name] !== undefined) return values[name];
+  const lower = name.toLowerCase();
+  const key = Object.keys(values).filter(k => k.toLowerCase() === lower)[0];
+  return key !== undefined ? values[key] : undefined;
 }
 
 // The matrix whose detail panel holds el, as expression-context's getExpressionCheckInput finds it
@@ -187,46 +205,6 @@ function getDetailPanelMatrix(el: any): any {
     el = parent;
   }
   return undefined;
-}
-
-// The context the runtime runs the property with. A matrix runs its row expressions with each row, a
-// dynamic panel its template ones with each panel, a question its item conditions with each item: the
-// first one stands for them all, as getDesignRowContext does in the designer.
-function getRunContext(survey: SurveyModel, target: any, obj: any, propertyName: string): any {
-  if (!target) return undefined;
-  const name = (propertyName || "").toLowerCase();
-  const isItemCondition = !(obj instanceof ItemValue) && isItemConditionSite(obj, propertyName);
-  if (target instanceof MatrixDropdownColumn) {
-    const matrix: any = target.colOwner;
-    if (!matrix) return undefined;
-    if (name === "totalexpression") return matrix.visibleTotalRow?.getValueGetterContext();
-    if (isItemCondition) {
-      // the column's choices are its cells' choices
-      const row = matrix.visibleRows?.[0];
-      const cell: any = !!row ? row.getQuestionByColumnName(target.name) : undefined;
-      const item = !!cell && Array.isArray(cell.choices) ? cell.choices[0] : undefined;
-      if (!!item) return item.getValueGetterContext();
-    }
-    return matrix.getDesignRowContext();
-  }
-  const detailMatrix = getDetailPanelMatrix(obj);
-  if (!!detailMatrix) {
-    const matrix: any = findInCopy(survey, detailMatrix);
-    return !!matrix ? matrix.getDesignRowContext() : undefined;
-  }
-  if (target.isDescendantOf && target.isDescendantOf("matrixdropdownbase")) {
-    if (name === "rowsvisibleif") return target.getDesignRowContext();
-    if (name === "columnsvisibleif") return target.columns[0]?.getValueGetterContext();
-  }
-  if (isItemCondition) {
-    const items = getConditionItems(target, name);
-    if (items.length > 0) return items[0].getValueGetterContext();
-  }
-  if (target.getType && target.getType() === "paneldynamic" && name.indexOf("template") === 0) {
-    const panel = target.panels[0];
-    if (!!panel && !!panel.data && !!panel.data.getValueGetterContext) return panel.data.getValueGetterContext();
-  }
-  return target.getValueGetterContext();
 }
 
 function getConditionItems(question: any, name: string): Array<ItemValue> {

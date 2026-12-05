@@ -82,6 +82,22 @@ describe("expression editor: the result in the suggestions", () => {
     expect(editor.resultText).toBe("Result with default answers: 5");
     editor.dispose();
   });
+  test("calculated values: computed by the designer survey for the default answers, by Preview for its data", () => {
+    const creator = new CreatorTester();
+    creator.JSON = {
+      calculatedValues: [{ name: "double", expression: "{age} * 2" }],
+      elements: [{ type: "text", name: "age", inputType: "number", defaultValue: 5 }, { type: "text", name: "q1" }]
+    };
+    const editor = createEditor(creator, creator.survey.getQuestionByName("q1"), "defaultValueExpression");
+    openWith(editor, "{double} + 1 ");
+    expect(editor.resultText).toBe("Result with default answers: 11");
+    editor.dispose();
+    runPreview(creator, { age: 30 });
+    const previewEditor = createEditor(creator, creator.survey.getQuestionByName("q1"), "defaultValueExpression");
+    openWith(previewEditor, "{double} + 1 ");
+    expect(previewEditor.resultText).toBe("Result: 61");
+    previewEditor.dispose();
+  });
   test("a matrix column's condition runs with the first row", () => {
     const creator = createCreator();
     const matrix = <QuestionMatrixDynamicModel>creator.survey.getQuestionByName("m");
@@ -141,23 +157,25 @@ describe("expression editor: the result in the suggestions", () => {
     check(matrix.getColumnByName("size"), "choicesVisibleIf", "{item} = 's' ", "true");
     check(matrix.detailPanel.getQuestionByName("note"), "defaultValueExpression", "{row.price} ", "10");
   });
-  test("one survey copy per focus, kept while the lists open and close as the user types", () => {
+  test("the survey isn't copied; its answers are read once per focus", () => {
     const creator = createCreator();
     const editor = createEditor(creator, creator.survey.getQuestionByName("q1"), "defaultValueExpression");
     const toJSON = vi.spyOn(creator.survey, "toJSON");
+    const reads = vi.spyOn(creator.survey, "getVariableNames");
     openWith(editor, "age ");
     editor.closeSuggestions();
     openWith(editor, "age + agent ");
     editor.closeSuggestions();
     expect(editor.resultText).toBeFalsy();
-    expect(toJSON).toHaveBeenCalledTimes(1);
+    expect(reads).toHaveBeenCalledTimes(1);
     // the input is focused again: the survey may have changed since
     editor.invalidateLists();
     openWith(editor, "age ");
-    expect(toJSON).toHaveBeenCalledTimes(2);
+    expect(reads).toHaveBeenCalledTimes(2);
     editor.releaseResultSurvey();
     openWith(editor, "age + 1 ");
-    expect(toJSON).toHaveBeenCalledTimes(3);
+    expect(reads).toHaveBeenCalledTimes(3);
+    expect(toJSON).not.toHaveBeenCalled();
     editor.dispose();
   });
   test("a pending run is dropped on dispose, read-only and a hide from outside", () => {
@@ -182,17 +200,21 @@ describe("expression editor: the result in the suggestions", () => {
     vi.advanceTimersByTime(1000);
     expect(runs).toHaveBeenCalledTimes(3);
   });
-  test("a survey whose own expressions throw shows no line; long values are cut; nested data keeps its keys", () => {
+  test("the survey's own expressions don't run; long values are cut; nested data keeps its keys", () => {
+    const ownRun = vi.fn();
     FunctionFactory.Instance.register("throwOwnFunc", () => {
+      ownRun();
       throw new Error("failed");
     });
     try {
       const creator = new CreatorTester();
       creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "expression", name: "e1", expression: "throwOwnFunc()" }] };
+      ownRun.mockClear();
       const editor = createEditor(creator, creator.survey.getQuestionByName("q1"), "defaultValueExpression");
       openWith(editor, "1 + 1 ");
       expect(editor.isSuggestionsVisible).toBe(true);
-      expect(editor.resultText).toBeFalsy();
+      expect(editor.resultText).toBe("Result with default answers: 2");
+      expect(ownRun).not.toHaveBeenCalled();
       editor.dispose();
     } finally {
       FunctionFactory.Instance.unregister("throwOwnFunc");
@@ -256,15 +278,17 @@ describe("expression editor: the result in the suggestions", () => {
     const variables = survey.getVariableNames().slice();
     const matrix = <QuestionMatrixDynamicModel>survey.getQuestionByName("m");
     const editor = createEditor(creator, matrix.getColumnByName("qty"), "defaultValueExpression");
-    // a function that writes to the survey it runs in writes to the copy
+    // the expression runs outside any survey: a function gets none to write to
+    const surveys: Array<any> = [];
     FunctionFactory.Instance.register("writeResultFunc", function () {
-      this.survey.setValue("q1", "changed");
-      this.survey.setVariable("written", 1);
+      surveys.push(this.survey);
+      if (!!this.survey)this.survey.setValue("q1", "changed");
       return 1;
     });
     try {
       openWith(editor, "writeResultFunc() + {row.price} ");
       expect(editor.resultText).toBe("Result: 11");
+      expect(surveys).toEqual([undefined]);
     } finally {
       FunctionFactory.Instance.unregister("writeResultFunc");
     }
