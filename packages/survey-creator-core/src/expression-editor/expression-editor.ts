@@ -1019,6 +1019,8 @@ function getNearestNames(name: string, candidates: Array<string>): Array<string>
   return found.sort((a, b) => a.distance - b.distance).slice(0, maxFixCount).map(f => f.name);
 }
 
+// survey-core's string literals know only the \' and \" escapes; any other backslash is a literal
+// character, so backslashes must not be escaped (a\b would read back as a\\b)
 function quoteValue(value: any): string {
   if (typeof value === "number" || typeof value === "boolean") return String(value);
   return "'" + String(value).replace(/'/g, "\\'") + "'";

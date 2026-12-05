@@ -26,7 +26,7 @@ function createEditor(creator: CreatorTester, questionName: string, propertyName
 // "|" in the text marks the caret
 function type(editor: ExpressionEditorModel, textWithCaret: string): void {
   const caret = textWithCaret.indexOf("|");
-  editor.setText(textWithCaret.replace("|", ""), caret);
+  editor.setText(textWithCaret.slice(0, caret) + textWithCaret.slice(caret + 1), caret);
 }
 // types the text one character at a time at the end of the current text
 function typeChars(editor: ExpressionEditorModel, chars: string): void {
