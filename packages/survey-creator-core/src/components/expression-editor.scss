@@ -1,0 +1,241 @@
+@use "../variables" as *;
+
+// The expression editor: a transparent textarea over a mirror that draws the tokens and the problems.
+// The mirror copies the textarea's metrics at runtime (QuestionExpressionEditModel.updateMirror).
+.svc-expression-editor {
+  // two buttons and the toolbar's padding: the input keeps this much free on its right
+  --ctr-expression-editor-toolbar-width: calc(2 * var(--sjs2-size-x500, 40px) + 2 * var(--sjs2-spacing-x050, 4px));
+  position: relative;
+  align-items: stretch;
+}
+
+.svc-expression-editor__field {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.svc-expression-editor__mirror {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  border-style: solid;
+  border-color: transparent;
+  color: var(--sjs2-color-component-input-default-value);
+}
+
+.svc-expression-editor__input {
+  position: relative;
+  display: block;
+  color: transparent;
+  caret-color: var(--sjs2-color-component-input-default-value);
+  background: transparent;
+  resize: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+
+  &::selection {
+    color: transparent;
+  }
+}
+
+.svc-expression-editor--with-toolbar .svc-expression-editor__input {
+  padding-inline-end: calc(var(--sjs2-layout-component-input-medium-content-padding-horizontal) + var(--ctr-expression-editor-toolbar-width));
+}
+
+// an empty inline: unlike an inline-block, it adds no place to wrap the line, so the mirror wraps where the textarea does
+.svc-expression-editor__caret {
+  display: inline;
+}
+
+.svc-expression-token--variable {
+  color: var(--ctr-expression-editor-token-variable-color, var(--sjs-code-blue-500, #326fcaff));
+}
+
+.svc-expression-token--function {
+  color: var(--ctr-expression-editor-token-function-color, var(--sjs-code-purple-500, #c22fa2ff));
+}
+
+.svc-expression-token--operator,
+.svc-expression-token--keyword {
+  color: var(--ctr-expression-editor-token-operator-color, var(--sjs-code-yellow-500, #f58d06ff));
+}
+
+.svc-expression-token--string {
+  color: var(--ctr-expression-editor-token-string-color, var(--sjs-code-green-500, #08997cff));
+}
+
+.svc-expression-token--number {
+  color: var(--ctr-expression-editor-token-number-color, var(--sjs-code-red-500, #f41b50ff));
+}
+
+.svc-expression-token--bracket,
+.svc-expression-token--punctuation {
+  color: var(--ctr-expression-editor-token-punctuation-color, var(--sjs-code-gray-500, #8a8a8aff));
+}
+
+.svc-expression-editor__problem {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--ctr-expression-editor-problem-color, var(--sjs2-color-bg-alert-primary, #e50a3e));
+  text-decoration-skip-ink: none;
+  text-underline-offset: 2px;
+}
+
+// the floating toolbar: on the top-right edge, over the padding the input keeps free for it
+.svc-expression-editor__toolbar {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  z-index: 2;
+  display: flex;
+  padding: var(--sjs2-spacing-x050, 4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity $creator-transition-duration;
+
+  .sd-action-bar {
+    width: auto;
+    gap: 0;
+  }
+}
+
+.svc-expression-editor:hover,
+.svc-expression-editor:focus-within {
+  .svc-expression-editor__toolbar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+// moved to the caret by updateCaretAnchor: the suggestions open under it, the signature hint above it
+.svc-expression-editor__anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+// the suggestions' target: a point at the bottom of the caret's line. The list opens to its right
+// and below it (horizontalPosition "right" places a popup beside its target, top-aligned).
+// the caret's line: the list opens under it, or above it when there is no room
+.svc-expression-editor__popup-target {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+}
+
+.svc-expression-editor__signature {
+  @include sjs2--typography--default-code;
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: var(--sjs2-spacing-x050, 4px) var(--sjs2-spacing-x100, 8px);
+  border-radius: var(--sjs2-radius-x100, 4px);
+  background: var(--sjs2-color-bg-basic-primary, #fff);
+  color: var(--sjs2-color-fg-basic-secondary, #00000091);
+  box-shadow: var(--sjs2-shadow-medium, 0 2px 6px rgba(0, 0, 0, 0.15));
+}
+
+.svc-expression-editor__signature-current {
+  font-weight: var(--sjs2-typography-font-weight-strong, 600);
+  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+}
+
+.svc-expression-editor__problem-popup {
+  @include sjs2--typography--small;
+  position: absolute;
+  // below the wavy underline, not over it
+  margin-top: var(--sjs2-spacing-x100, 8px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sjs2-spacing-x050, 4px);
+  max-width: 320px;
+  padding: var(--sjs2-spacing-x100, 8px);
+  border-radius: var(--sjs2-radius-x100, 4px);
+  background: var(--sjs2-color-bg-basic-primary, #fff);
+  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+  box-shadow: var(--sjs2-shadow-medium, 0 2px 6px rgba(0, 0, 0, 0.15));
+
+  // covers the gap above the box: the pointer moving from the underline to a fix stays on the box
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: var(--sjs2-spacing-x100, 8px);
+  }
+}
+
+.svc-expression-editor__fix {
+  @include sjs2--typography--small;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--sjs2-color-fg-brand-primary, #19b394);
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+// the suggestions: the title, its detail dimmed after it, the focused row's description under the list
+.svc-expression-editor__suggestions {
+  .sv-popup__container {
+    max-width: 480px;
+  }
+}
+
+.svc-expression-editor__suggestion {
+  display: flex;
+  gap: var(--sjs2-spacing-x100, 8px);
+  min-width: 0;
+}
+
+.svc-expression-editor__suggestion-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.6;
+}
+
+.svc-expression-editor__suggestion-description {
+  @include sjs2--typography--small;
+  max-width: 440px;
+  padding: var(--sjs2-spacing-x100, 8px) var(--sjs2-spacing-x200, 16px);
+  border-top: var(--sjs2-border-width-x100, 1px) solid var(--sjs2-color-border-basic-secondary, #dcdcdc);
+  color: var(--sjs2-color-fg-basic-secondary, #00000091);
+}
+
+// the expression's result: a line under the list, not a row of it. It takes the list's width and
+// wraps instead of widening the popup, so the popup can still narrow at the window's edge.
+.svc-expression-editor__result {
+  @include sjs2--typography--small;
+  contain: inline-size;
+  max-width: 440px;
+  overflow-wrap: anywhere;
+  padding: var(--sjs2-spacing-x100, 8px) var(--sjs2-spacing-x200, 16px);
+  border-top: var(--sjs2-border-width-x100, 1px) solid var(--sjs2-color-border-basic-secondary, #dcdcdc);
+  color: var(--sjs2-color-fg-basic-secondary, #00000091);
+}

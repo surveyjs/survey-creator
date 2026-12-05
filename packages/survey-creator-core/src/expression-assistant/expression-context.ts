@@ -26,6 +26,12 @@ export const creatorInternalFunctions: Array<string> = [
 // Item-level conditions run once per item of the owner, with {item} set.
 const itemConditionProperties = ["choicesvisibleif", "choicesenableif", "rowsvisibleif", "columnsvisibleif"];
 
+// Whether an expression of obj runs with {item} set: an item value's own conditions and the item
+// conditions of its owner. The expression editor offers {item} by the same rule.
+export function isItemConditionSite(obj: Base, propertyName: string): boolean {
+  return obj instanceof ItemValue || itemConditionProperties.indexOf((propertyName || "").toLowerCase()) > -1;
+}
+
 function isArrayContainer(question: any): boolean {
   return !!question && typeof question.isDescendantOf === "function" &&
     (question.isDescendantOf("matrixdropdownbase") || question.isDescendantOf("paneldynamic"));
@@ -44,8 +50,8 @@ function getEntryContainer(question: any): Question {
 // A matrix condition entry ("items[0].quantity", "budget.row1.quantity", "row.quantity") carries the
 // matrix as its question; the entry holds one cell, so it is described by its column's cell question
 // (or the detail panel question) instead.
-function getMatrixEntryCellQuestion(matrix: any, name: string): Question {
-  if (!matrix.isDescendantOf("matrixdropdownbase")) return undefined;
+export function getMatrixEntryCellQuestion(matrix: any, name: string): Question {
+  if (!matrix || typeof matrix.isDescendantOf !== "function" || !matrix.isDescendantOf("matrixdropdownbase")) return undefined;
   if (name.toLowerCase() === (matrix.getValueName() || "").toLowerCase()) return undefined;
   const key = name.toLowerCase();
   const rowElements: Array<any> = [].concat(matrix.columns);
@@ -109,7 +115,7 @@ function getScopeFrames(site: IExpressionSite): Array<{ kind: "item" | "panel" |
   const res: Array<{ kind: "item" | "panel" | "row", question?: any }> = [];
   if (!site || !site.obj) return res;
   const obj: any = site.obj;
-  if (obj instanceof ItemValue || itemConditionProperties.indexOf((site.propertyName || "").toLowerCase()) > -1) {
+  if (isItemConditionSite(obj, site.propertyName)) {
     res.push({ kind: "item" });
   }
   // templateVisibleIf & co. sit on the dynamic panel and run inside its template

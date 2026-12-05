@@ -1,0 +1,472 @@
+import { QuestionTextModel, Serializer, SurveyTriggerRunExpression } from "survey-core";
+import { CreatorTester } from "../creator-tester";
+import { settings } from "../../src/creator-settings";
+import { QuestionExpressionEditModel } from "../../src/custom-questions/question-expression-edit";
+import { PropertyGridEditorExpression } from "../../src/property-grid/condition";
+import { PropertyGridModelTester } from "../property-grid/property-grid.base";
+import { editorLocalization } from "../../src/editorLocalization";
+
+export * from "../../src/property-grid/condition-survey";
+
+const zeroWidthSpace = String.fromCharCode(0x200b);
+const json = {
+  elements: [
+    { type: "radiogroup", name: "fruit", choices: ["apple", "banana"] },
+    { type: "text", name: "age", inputType: "number" },
+    { type: "text", name: "q1" }
+  ]
+};
+function createCreator(): CreatorTester {
+  const creator = new CreatorTester();
+  creator.expressionsValidateVariables = true;
+  creator.JSON = json;
+  return creator;
+}
+// rendered: what the React renderer does, it creates the engine when it renders the question
+function getEditorQuestion(creator: CreatorTester, questionName: string, propertyName: string, rendered: boolean = true): QuestionExpressionEditModel {
+  creator.selectQuestionByName(questionName);
+  const question = <QuestionExpressionEditModel>creator.propertyGrid.getQuestionByName(propertyName);
+  if (rendered) question.editor;
+  return question;
+}
+// what the renderer passes to the question on input
+function input(question: QuestionExpressionEditModel, text: string, caret?: number): void {
+  const pos = caret === undefined ? text.length : caret;
+  question.onInput({ target: { value: text, selectionStart: pos, selectionEnd: pos } });
+}
+function createElement(contentHeight: number): any {
+  const element: any = {
+    style: { height: "", overflowY: "" },
+    scrollTop: 0,
+    // at least the client height: the height without the borders (2px)
+    get scrollHeight() { return Math.max(contentHeight, (parseFloat(element.style.height) || 0) - 2); }
+  };
+  return element;
+}
+const computedStyle = (): any => ({
+  lineHeight: "20px", paddingTop: "4px", paddingBottom: "4px", borderTopWidth: "1px", borderBottomWidth: "1px", boxSizing: "border-box"
+});
+
+describe("expressionedit question", () => {
+  test("expression and condition properties create expressionedit", () => {
+    const question = new QuestionTextModel("q1");
+    const propertyGrid = new PropertyGridModelTester(question);
+    const condition = <QuestionExpressionEditModel>propertyGrid.survey.getQuestionByName("visibleIf");
+    const expression = <QuestionExpressionEditModel>propertyGrid.survey.getQuestionByName("defaultValueExpression");
+    expect(condition.getType()).toBe("expressionedit");
+    expect(expression.getType()).toBe("expressionedit");
+    expect(condition instanceof QuestionExpressionEditModel).toBeTruthy();
+    expect(condition.rows).toBe(2);
+    expect(condition.autoGrow).toBe(true);
+    expect(condition.allowResize).toBe(false);
+    expect(condition.renderedAutoGrow).toBe(true);
+    expect(condition.renderedAllowResize).toBe(false);
+    expect(condition.editor.owner.obj).toBe(question);
+    expect(condition.editor.owner.propertyName).toBe("visibleIf");
+    expect(condition.editor.owner.isCondition).toBe(true);
+    expect(expression.editor.owner.isCondition).toBe(false);
+  });
+  test("the class is registered with comment as its parent", () => {
+    expect(Serializer.findClass("expressionedit").parentName).toBe("comment");
+    const question = <QuestionExpressionEditModel>Serializer.createClass("expressionedit", { name: "q" });
+    expect(question.getType()).toBe("expressionedit");
+    expect(question.isDescendantOf("comment")).toBe(true);
+    expect(question.autoGrow).toBe(true);
+    expect(question.allowResize).toBe(false);
+  });
+  test("the engine is created when it is first needed, and only with an owner", () => {
+    const question = new QuestionExpressionEditModel("q");
+    expect(question.editor).toBeUndefined();
+    const creator = createCreator();
+    const pgQuestion = getEditorQuestion(creator, "q1", "visibleIf", false);
+    expect(pgQuestion["editorValue"]).toBeUndefined();
+    const editor = pgQuestion.editor;
+    expect(editor).toBeTruthy();
+    expect(pgQuestion.editor).toBe(editor);
+    expect(editor.owner.survey).toBe(creator.survey);
+  });
+  test("the engine starts with the value, and typing goes to the engine", () => {
+    const creator = createCreator();
+    creator.survey.getQuestionByName("q1").visibleIf = "{age} > 1";
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    expect(question.editor.text).toBe("{age} > 1");
+    expect(question.editor.isSuggestionsVisible).toBe(false);
+    input(question, "{age} > 1 and {");
+    expect(question.editor.text).toBe("{age} > 1 and {");
+    expect(question.editorText).toBe("{age} > 1 and {");
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    expect(question.editor.problems).toHaveLength(0);
+  });
+  test("validation messages are unchanged", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const editor = new PropertyGridEditorExpression();
+    const q1 = creator.survey.getQuestionByName("q1");
+    const prop = Serializer.findProperty("question", "visibleIf");
+    question.value = "{unknown} = 1";
+    expect(question.errors).toHaveLength(1);
+    expect(question.errors[0].text).toBe(editor.validateValue(q1, question, prop, "{unknown} = 1", creator));
+    expect(question.errors[0].text).toBe(editorLocalization.getString("ed.expressionUnknownVariable")["format"]("unknown"));
+    question.value = "{age} = ";
+    expect(question.errors).toHaveLength(1);
+    expect(question.errors[0].text).toBe(editorLocalization.getString("ed.expressionSyntaxError"));
+    question.value = "{age} = 1";
+    expect(question.errors).toHaveLength(0);
+  });
+  test("the \\n escape round-trip", () => {
+    const creator = createCreator();
+    const q1 = creator.survey.getQuestionByName("q1");
+    q1.defaultValueExpression = "'a\nb'";
+    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
+    expect(question.value).toBe("'a\\nb'");
+    expect(question.editor.text).toBe("'a\\nb'");
+    question.editor.setCaret(7);
+    question.editor.insert(" + 'c\\td'");
+    expect(q1.defaultValueExpression).toBe("'a\nb' + 'c\td'");
+    expect(question.value).toBe("'a\\nb' + 'c\\td'");
+    expect(question.editor.text).toBe("'a\\nb' + 'c\\td'");
+  });
+  test("an insert writes the value once and makes one undo step, whatever textUpdateMode is", () => {
+    const creator = createCreator();
+    const q1 = creator.survey.getQuestionByName("q1");
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    expect(question.textUpdateMode).toBe("onBlur");
+    let changes = 0;
+    q1.registerFunctionOnPropertyValueChanged("visibleIf", () => changes++, "test");
+    input(question, "{age}");
+    expect(q1.visibleIf).toBeFalsy();
+    question.editor.insert(" > 18");
+    expect(changes).toBe(1);
+    expect(q1.visibleIf).toBe("{age} > 18");
+    expect(question.value).toBe("{age} > 18");
+    expect(question.editor.text).toBe("{age} > 18");
+    creator.undo();
+    expect(q1.visibleIf).toBeFalsy();
+    expect(question.value).toBeFalsy();
+    expect(question.editor.text).toBe("");
+  });
+  test("an insert asks the renderer to focus and put the caret where the engine says", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const log: Array<any> = [];
+    question.onEditorTextUpdated.add((_, options) => log.push(options));
+    input(question, "iif");
+    question.editor.acceptSuggestion(question.editor.getSuggestions().items.filter(item => item.title === "iif")[0]);
+    expect(log).toEqual([{ text: "iif()", selectionStart: 4, selectionEnd: 4, focus: true }]);
+  });
+  test("an outside value change resets the engine", () => {
+    const creator = createCreator();
+    const q1 = creator.survey.getQuestionByName("q1");
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const log: Array<any> = [];
+    question.onEditorTextUpdated.add((_, options) => log.push(options));
+    input(question, "{");
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    q1.visibleIf = "{fruit} = 'apple'";
+    expect(question.value).toBe("{fruit} = 'apple'");
+    expect(question.editor.text).toBe("{fruit} = 'apple'");
+    expect(question.editor.selectionStart).toBe(17);
+    expect(question.editor.isSuggestionsVisible).toBe(false);
+    expect(question.editorText).toBe("{fruit} = 'apple'");
+    expect(log).toEqual([{ text: "{fruit} = 'apple'", selectionStart: 17, selectionEnd: 17, focus: false }]);
+    question.value = "{age} > 1";
+    expect(question.editor.text).toBe("{age} > 1");
+  });
+  test("typing in onTyping mode does not reset the engine", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    question.textUpdateMode = "onTyping";
+    let resets = 0;
+    question.onEditorTextUpdated.add(() => resets++);
+    input(question, "{ag", 3);
+    expect(question.value).toBe("{ag");
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    expect(resets).toBe(0);
+  });
+  test("problems follow the committed value", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    question.value = "{agee} > 1";
+    expect(question.visibleProblems).toHaveLength(1);
+    expect(question.visibleProblems[0].start).toBe(0);
+    expect(question.visibleProblems[0].end).toBe(6);
+    expect(question.visibleProblems[0].fixes.map(f => f.text)).toEqual(["{age} > 1"]);
+    // with an error the value follows the typing (onTyping): the ranges move with the text
+    expect(question.textUpdateMode).toBe("onTyping");
+    input(question, "x{agee} > 1", 1);
+    expect(question.visibleProblems.map(p => [p.start, p.end])).toEqual([[1, 7]]);
+    // typed but not committed (onBlur): the old ranges no longer fit the text
+    question.value = "{age} > 1";
+    expect(question.textUpdateMode).toBe("onBlur");
+    input(question, "{agee} > 1", 5);
+    expect(question.value).toBe("{age} > 1");
+    question.editor.validate();
+    expect(question.visibleProblems).toHaveLength(0);
+    question.applyFix({ title: "", text: "{age} > 1" });
+    expect(question.value).toBe("{age} > 1");
+    expect(question.visibleProblems).toHaveLength(0);
+  });
+  test("the active problem: hovered first, then the one at the caret while focused", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    question.value = "{agee} > 1 or {fruitt} = 1";
+    expect(question.visibleProblems).toHaveLength(2);
+    question.editor.setCaret(2);
+    expect(question.activeProblem).toBeUndefined();
+    question.onFocus({});
+    expect(question.activeProblem).toBe(question.visibleProblems[0]);
+    question.editor.setCaret(9);
+    expect(question.activeProblem).toBeUndefined();
+    question.hoveredProblemIndex = 1;
+    expect(question.activeProblem).toBe(question.visibleProblems[1]);
+    question.hoveredProblemIndex = -1;
+    question.onBlur({ target: { value: question.value } });
+    expect(question.activeProblem).toBeUndefined();
+  });
+  test("read-only means no toolbar and no suggestions", () => {
+    const creator = createCreator();
+    creator.logicAllowTextEditExpressions = false;
+    const condition = getEditorQuestion(creator, "q1", "visibleIf");
+    expect(condition.isInputReadOnly).toBe(true);
+    expect(condition.editor.readOnly).toBe(true);
+    expect(condition.editor.toolbar.actions.every(a => !a.visible)).toBe(true);
+    input(condition, "{");
+    expect(condition.editor.isSuggestionsVisible).toBe(false);
+    expect(condition.editor.getSuggestions()).toBeUndefined();
+    expect(condition.hasToolbar).toBe(false);
+    const expression = <QuestionExpressionEditModel>creator.propertyGrid.getQuestionByName("defaultValueExpression");
+    expect(expression.editor.readOnly).toBe(false);
+    expect(expression.hasToolbar).toBe(true);
+    expect(expression.editor.toolbar.actions.map(a => a.ariaLabel)).toEqual(["Insert question or variable", "Insert function"]);
+    expression.readOnly = true;
+    expect(expression.editor.readOnly).toBe(true);
+    expect(expression.hasToolbar).toBe(false);
+    expression.readOnly = false;
+    expect(expression.editor.readOnly).toBe(false);
+  });
+  test("keys go to the engine first", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    input(question, "{");
+    let prevented = 0;
+    const event = (key: string): any => ({ key: key, preventDefault: () => prevented++, stopPropagation: () => { } });
+    expect(question.onEditorKeyDown(event("ArrowDown"))).toBe(true);
+    expect(prevented).toBe(1);
+    expect(question.editor.suggestionsList.focusedItem.id).toBe("variable:fruit");
+    expect(question.onEditorKeyDown(event("Enter"))).toBe(true);
+    expect(prevented).toBe(2);
+    expect(question.value).toBe("{fruit}");
+    expect(question.onEditorKeyDown(event("a"))).toBe(false);
+    expect(prevented).toBe(2);
+  });
+  test("blur closes the suggestions, focus drops the cached lists", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    question.onFocus({});
+    expect(question.isEditorFocused).toBe(true);
+    input(question, "{");
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    // the textarea keeps the focus while the list is open
+    expect(question.editor.suggestionsPopup.isFocusedContent).toBe(false);
+    expect(question.editor.suggestionsPopup.isFocusedContainer).toBe(false);
+    question.onBlur({ target: { value: "{" } });
+    expect(question.isEditorFocused).toBe(false);
+    expect(question.editor.isSuggestionsVisible).toBe(false);
+  });
+  test("a hide that ends after the list opened again keeps the new list's focused row", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    input(question, "{age} an");
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    input(question, "{age} and ");
+    expect(question.editor.isSuggestionsVisible).toBe(false);
+    input(question, "{age} and {");
+    const list = question.editor.suggestionsList;
+    expect(list.focusedItem.id).toBe("variable:age");
+    // the end of the first hide's animation
+    question.editor.suggestionsPopup.onHiding();
+    expect(list.focusedItem.id).toBe("variable:age");
+    question.editor.closeSuggestions();
+    question.editor.suggestionsPopup.onHiding();
+    expect(list.focusedItem).toBeUndefined();
+  });
+  test("the caret is passed to the engine only when it moves", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    input(question, "{");
+    question.onEditorKeyDown(<any>{ key: "ArrowDown", preventDefault: () => { } });
+    expect(question.editor.suggestionsList.focusedItem.id).toBe("variable:fruit");
+    // keyup after ArrowDown: the caret did not move, the focused row stays
+    question.onEditorCaretChanged(1, 1);
+    expect(question.editor.suggestionsList.focusedItem.id).toBe("variable:fruit");
+    input(question, "{} > 1", 1);
+    question.onEditorCaretChanged(6, 6);
+    expect(question.editor.selectionStart).toBe(6);
+    expect(question.editor.isSuggestionsVisible).toBe(false);
+  });
+  test("the expressionEditorMaxRows setting is honored by the model", () => {
+    expect(settings.propertyGrid.expressionEditorMaxRows).toBe(10);
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    expect(question.maxRows).toBe(10);
+    // 1 line of content: never below rows (2)
+    let element = createElement(28);
+    question.fitHeight(element, computedStyle);
+    expect(element.style.height).toBe("50px");
+    expect(element.style.overflowY).toBe("hidden");
+    // 5 lines
+    element = createElement(108);
+    question.fitHeight(element, computedStyle);
+    expect(element.style.height).toBe("110px");
+    expect(element.style.overflowY).toBe("hidden");
+    // 30 lines: stops at 10 and scrolls
+    element = createElement(608);
+    question.fitHeight(element, computedStyle);
+    expect(element.style.height).toBe("210px");
+    expect(element.style.overflowY).toBe("auto");
+    const old = settings.propertyGrid.expressionEditorMaxRows;
+    try {
+      settings.propertyGrid.expressionEditorMaxRows = 4;
+      expect(question.maxRows).toBe(4);
+      element = createElement(608);
+      question.fitHeight(element, computedStyle);
+      expect(element.style.height).toBe("90px");
+      // never below rows
+      settings.propertyGrid.expressionEditorMaxRows = 1;
+      expect(question.maxRows).toBe(2);
+    } finally {
+      settings.propertyGrid.expressionEditorMaxRows = old;
+    }
+    question.autoGrow = false;
+    element = createElement(608);
+    question.fitHeight(element, computedStyle);
+    expect(element.style.height).toBe("");
+  });
+  test("mirror segments: tokens, problems and the caret marker", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    question.value = "{agee} > 1";
+    question.editor.setCaret(3);
+    const segments = question.getMirrorSegments();
+    expect(segments.map(s => s.text).join("")).toBe("{agee} > 1" + zeroWidthSpace);
+    expect(segments.map(s => [s.text, s.type, s.problemIndex, !!s.isCaret])).toEqual([
+      ["{ag", "variable", 0, false],
+      ["", undefined, undefined, true],
+      ["ee}", "variable", 0, false],
+      [" ", "whitespace", undefined, false],
+      [">", "operator", undefined, false],
+      [" ", "whitespace", undefined, false],
+      ["1", "number", undefined, false],
+      [zeroWidthSpace, undefined, undefined, false]
+    ]);
+    expect(segments[0].cssClass).toBe("svc-expression-token svc-expression-token--variable svc-expression-editor__problem");
+  });
+  test("the signature hint marks the current parameter", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
+    input(question, "iif({age} > 1, ");
+    expect(question.signatureHint).toBeUndefined();
+    question.onFocus({});
+    const hint = question.signatureHint;
+    expect(hint.parts.map(p => p.text).join("")).toBe(question.editor.getSignatureHelp().signature);
+    expect(hint.parts.filter(p => p.isCurrent).map(p => p.text)).toEqual([hint.parts.filter(p => p.isCurrent)[0].text]);
+    expect(hint.parts.filter(p => p.isCurrent)[0].text.indexOf(question.editor.getSignatureHelp().parameters[1].name)).toBe(0);
+    input(question, "{age} > 1");
+    expect(question.signatureHint).toBeUndefined();
+  });
+  test("a11y: list and row ids, aria-expanded, aria-activedescendant and aria-describedby", () => {
+    const creator = createCreator();
+    creator.JSON = { elements: [{ type: "text", name: "my question" }, { type: "text", name: "other question" }, { type: "text", name: "q1" }] };
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    expect(question.ariaExpanded).toBe("false");
+    expect(question.ariaActiveDescendant).toBeUndefined();
+    input(question, "{");
+    expect(question.ariaExpanded).toBe("true");
+    expect(question.suggestionsListId).toBe(question.inputId + "_suggestions");
+    expect(question.editor.suggestionsList.elementId).toBe(question.suggestionsListId);
+    const ids = question.editor.suggestionsList.actions.map(a => a.elementId);
+    expect(ids[0]).toBe(question.suggestionsListId + "_0");
+    expect(ids.every(id => id.indexOf(" ") < 0)).toBe(true);
+    expect(question.ariaActiveDescendant).toBe(ids[0]);
+    question.onEditorKeyDown(<any>{ key: "ArrowDown", preventDefault: () => { } });
+    expect(question.ariaActiveDescendant).toBe(ids[1]);
+    question.onFocus({});
+    input(question, "iif(");
+    expect(question.editorAriaDescribedBy.split(" ").indexOf(question.signatureHintId)).toBeGreaterThan(-1);
+  });
+  test("a trigger's runExpression gets the edited survey", () => {
+    const creator = createCreator();
+    creator.JSON = { elements: [{ type: "text", name: "q1" }], triggers: [{ type: "runexpression", expression: "{q1} = 1" }] };
+    const trigger = <SurveyTriggerRunExpression>creator.survey.triggers[0];
+    const propertyGrid = new PropertyGridModelTester(trigger, creator);
+    const question = <QuestionExpressionEditModel>propertyGrid.survey.getQuestionByName("runExpression");
+    expect(question.getType()).toBe("expressionedit");
+    expect(question.editor.owner.survey).toBe(creator.survey);
+    expect(question.editor.owner.obj).toBe(trigger);
+  });
+  test("an expression column of a matrix editor stays a text cell", () => {
+    const creator = createCreator();
+    creator.JSON = { elements: [{ type: "text", name: "q1" }], calculatedValues: [{ name: "var1", expression: "{q1} + 1" }] };
+    const propertyGrid = new PropertyGridModelTester(creator.survey, creator);
+    const matrix: any = propertyGrid.survey.getQuestionByName("calculatedValues");
+    expect(matrix).toBeTruthy();
+    const column = matrix.getColumnByName("expression");
+    expect(column).toBeTruthy();
+    expect(column.cellType).toBe("text");
+  });
+  test("a value the host changes while an insert writes it goes back to the engine", () => {
+    const creator = createCreator();
+    creator.onPropertyValueChanging.add((_, options) => {
+      if (options.propertyName === "visibleIf" && typeof options.newValue === "string") options.newValue = options.newValue.replace("{agee}", "{age}");
+    });
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const events: Array<any> = [];
+    question.onEditorTextUpdated.add((_, options) => events.push(options));
+    question.editor.insert("{agee} > 1");
+    expect(creator.survey.getQuestionByName("q1").visibleIf).toBe("{age} > 1");
+    expect(question.value).toBe("{age} > 1");
+    expect(question.editor.text).toBe("{age} > 1");
+    expect(question.editorText).toBe("{age} > 1");
+    expect(events).toHaveLength(1);
+    expect(events[0].text).toBe("{age} > 1");
+    expect(events[0].focus).toBe(true);
+    expect(question.visibleProblems).toHaveLength(0);
+  });
+  test("without a rendered engine, typing, the caret and keys do not create it (the Angular and Vue fallbacks)", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf", false);
+    question.onFocus({});
+    input(question, "{");
+    question.onEditorCaretChanged(1);
+    question.onEditorKeyDown({ key: "ArrowDown" });
+    // the textarea's blur commits the text (onBlur mode)
+    question.textAreaModel.onTextAreaBlur({ target: { value: "{age}" } });
+    expect(question["editorValue"]).toBeUndefined();
+    expect(question.value).toBe("{age}");
+  });
+  test("the focus moving from the input to a problem's fix keeps the problem open", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    question.value = "{agee} > 1";
+    question.onFocus({});
+    question.editor.setCaret(2);
+    expect(question.activeProblem).toBe(question.visibleProblems[0]);
+    const fixButton = { closest: (selector: string) => selector === ".svc-expression-editor__problem-popup" ? {} : null };
+    const outside = { closest: () => null };
+    question.onBlur({ target: { value: question.value }, relatedTarget: fixButton });
+    expect(question.isEditorFocused).toBe(true);
+    expect(question.activeProblem).toBe(question.visibleProblems[0]);
+    // from one fix to the next
+    question.onProblemBlur({ relatedTarget: fixButton });
+    expect(question.activeProblem).toBe(question.visibleProblems[0]);
+    question.onProblemBlur({ relatedTarget: outside });
+    expect(question.isEditorFocused).toBe(false);
+    expect(question.activeProblem).toBeUndefined();
+    question.onFocus({});
+    question.onBlur({ target: { value: question.value }, relatedTarget: outside });
+    expect(question.isEditorFocused).toBe(false);
+    question.onFocus({});
+    question.onBlur({ target: { value: question.value } });
+    expect(question.isEditorFocused).toBe(false);
+  });
+});

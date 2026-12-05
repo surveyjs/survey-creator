@@ -312,7 +312,8 @@ export class LogicItemEditor extends PropertyEditorSetupValue {
     }
     const parentName = question.parent?.name;
     if (selectorsNames.indexOf(question.name) < 0 && (parentName === "triggerEditorPanel" || parentName === "setValueIfPanel")) {
-      const qType = question.getType();
+      // the expression editor is a comment for the styles
+      const qType = question.getType() === "expressionedit" ? "comment" : question.getType();
       assignDefaultClasses(cssClasses, qType);
       if (!defaultCss[qType] && propertyGridCss[qType]) {
         copyCssClasses(cssClasses, propertyGridCss.question);

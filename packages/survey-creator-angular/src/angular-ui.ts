@@ -76,6 +76,7 @@ export * from "./header/logo-image.component";
 export * from "./tabs/json/json-error-item.component";
 
 export * from "./custom-questions/spin-editor.component";
+import "./custom-questions/expression-edit-fallback";
 export * from "./custom-questions/spin-editor-button.component";
 export * from "./custom-questions/swatch.component";
 export * from "./custom-questions/color-item.component";

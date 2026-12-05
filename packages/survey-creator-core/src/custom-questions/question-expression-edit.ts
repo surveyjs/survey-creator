@@ -1,0 +1,445 @@
+import { Base, DomDocumentHelper, EventBase, QuestionCommentModel, QuestionFactory, Serializer, SurveyModel, property } from "survey-core";
+import { ISurveyCreatorOptions, settings } from "../creator-settings";
+import { ExpressionEditorModel, IExpressionEditorOwner, IExpressionProblem, IExpressionProblemFix } from "../expression-editor/expression-editor";
+import { ExpressionTokenType } from "../expression-editor/expression-tokens";
+import "../components/expression-editor.scss";
+
+export interface IExpressionEditTextUpdatedEvent {
+  text: string;
+  selectionStart: number;
+  selectionEnd: number;
+  // true after an insert, a fix or an accepted suggestion: the renderer focuses the input and sets the caret
+  focus: boolean;
+}
+
+export interface IExpressionEditSegment {
+  text: string;
+  type?: ExpressionTokenType;
+  problemIndex?: number;
+  // the zero-width marker the renderer measures the caret position with
+  isCaret?: boolean;
+  cssClass?: string;
+}
+
+export interface IExpressionEditSignatureHint {
+  parts: Array<{ text: string, isCurrent?: boolean }>;
+  description?: string;
+}
+
+const caretClass = "svc-expression-editor__caret";
+const zeroWidthSpace = String.fromCharCode(0x200b);
+const problemClass = "svc-expression-editor__problem";
+const problemPopupClass = "svc-expression-editor__problem-popup";
+function isInProblemPopup(element: any): boolean {
+  return !!element && typeof element.closest === "function" && !!element.closest("." + problemPopupClass);
+}
+const mirrorStyleProps = [
+  "boxSizing", "fontFamily", "fontSize", "fontWeight", "fontStyle", "fontVariant", "fontStretch", "letterSpacing", "wordSpacing",
+  "lineHeight", "textTransform", "textIndent", "tabSize", "whiteSpace", "wordBreak", "overflowWrap",
+  "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth"
+];
+
+export class QuestionExpressionEditModel extends QuestionCommentModel {
+  private editorValue: ExpressionEditorModel;
+  // Set before the engine is created (setEditorOwner, or the condition editor, whose owner's object
+  // follows the edited rule)
+  public editorOwner: IExpressionEditorOwner;
+  private isSettingValueFromEditor: boolean = false;
+  // the text the engine's problems were found for
+  private problemsText: string;
+
+  public onEditorTextUpdated: EventBase<QuestionExpressionEditModel, IExpressionEditTextUpdatedEvent> =
+    this.addEvent<QuestionExpressionEditModel, IExpressionEditTextUpdatedEvent>();
+
+  // the engine's text: the renderers redraw the mirror when it changes
+  @property({ defaultValue: "" }) editorText: string;
+  @property({ defaultValue: false }) isEditorFocused: boolean;
+  @property({ defaultValue: -1 }) hoveredProblemIndex: number;
+
+  constructor(name: string) {
+    super(name);
+    this.autoGrow = true;
+    this.allowResize = false;
+    this.registerFunctionOnPropertyValueChanged("forceIsInputReadOnly", () => this.updateEditorReadOnly());
+  }
+  public getType(): string {
+    return "expressionedit";
+  }
+  protected getCssType(): string {
+    return "comment";
+  }
+
+  // The property grid calls it in onCreated. The engine is created when it is first needed.
+  public setEditorOwner(obj: Base, propertyName: string, isCondition: boolean, options: ISurveyCreatorOptions): void {
+    const survey: SurveyModel = (<any>obj)?.getSurvey?.() || (<any>options)?.survey;
+    this.editorOwner = { survey: survey, obj: obj, propertyName: propertyName, isCondition: isCondition, options: options };
+  }
+  public get editor(): ExpressionEditorModel {
+    if (!this.editorValue && !!this.editorOwner && !this.isDisposed) {
+      const editor = new ExpressionEditorModel(this.editorOwner);
+      this.editorValue = editor;
+      editor.readOnly = this.isInputReadOnly;
+      editor.suggestionsList.elementId = this.suggestionsListId;
+      // a row shows its detail dimmed after the title; the list shows the focused row's description under it
+      editor.suggestionsList.itemComponent = "svc-expression-editor-suggestion";
+      editor.suggestionsPopup.contentComponentName = "svc-expression-editor-suggestions";
+      editor.suggestionsPopup.contentComponentData = { model: editor.suggestionsList, question: this };
+      editor.resetText(this.getEditorValueText());
+      editor.onTextChanged.add((_, options) => this.onEngineTextChanged(options));
+      this.updateProblems();
+      this.editorText = editor.text;
+    }
+    return this.editorValue;
+  }
+  private getEditorValueText(): string {
+    const val = this.value;
+    return val === undefined || val === null ? "" : String(val);
+  }
+  // an insert, a fix or an accepted suggestion: the value is written right away, one undo step
+  private onEngineTextChanged(options: { text: string, selectionStart: number, selectionEnd: number }): void {
+    this.isSettingValueFromEditor = true;
+    try {
+      this.value = options.text;
+    } finally {
+      this.isSettingValueFromEditor = false;
+    }
+    // the host may change the value on its way (onPropertyValueChanging): the engine takes what was stored
+    const text = this.getEditorValueText();
+    if (this.editor.text !== text)this.editor.resetText(text);
+    // the problems first: a renderer redraws on editorText and must see the new ones
+    this.updateProblems();
+    this.editorText = this.editor.text;
+    this.onEditorTextUpdated.fire(this, {
+      text: this.editor.text, selectionStart: this.editor.selectionStart, selectionEnd: this.editor.selectionEnd, focus: true
+    });
+  }
+  protected setQuestionValue(newValue: any, updateIsAnswered: boolean = true): void {
+    super.setQuestionValue(newValue, updateIsAnswered);
+    const editor = this.editorValue;
+    if (!editor || this.isSettingValueFromEditor) return;
+    const text = this.getEditorValueText();
+    if (editor.text === text) {
+      this.updateProblems();
+      return;
+    }
+    // a value set from outside: AI accept, undo, the condition popup
+    editor.resetText(text);
+    this.updateProblems();
+    this.editorText = editor.text;
+    this.onEditorTextUpdated.fire(this, { text: editor.text, selectionStart: editor.selectionStart, selectionEnd: editor.selectionEnd, focus: false });
+  }
+  private updateProblems(): void {
+    const editor = this.editorValue;
+    if (!editor) return;
+    // the value differs from the text while the user types in onBlur mode: nothing to validate yet
+    if (editor.text !== this.getEditorValueText()) return;
+    editor.validate();
+    this.problemsText = editor.text;
+  }
+  public get visibleProblems(): Array<IExpressionProblem> {
+    const editor = this.editor;
+    if (!editor) return [];
+    // read before the check, so a renderer tracking the properties it reads redraws when they change
+    const problems = editor.problems;
+    return this.problemsText === editor.text ? problems : [];
+  }
+  // the hovered problem, or the one at the caret while the input has the focus and no list is open:
+  // a text being typed has a problem at its end, and the list is what to look at then
+  public get activeProblem(): IExpressionProblem {
+    const problems = this.visibleProblems;
+    if (this.hoveredProblemIndex > -1 && this.hoveredProblemIndex < problems.length) return problems[this.hoveredProblemIndex];
+    const editor = this.editor;
+    if (!editor || !this.isEditorFocused || editor.isSuggestionsVisible) return undefined;
+    const caret = editor.selectionStart;
+    return problems.filter(p => p.start <= caret && caret <= p.end)[0];
+  }
+  public get activeProblemIndex(): number {
+    return this.visibleProblems.indexOf(this.activeProblem);
+  }
+  public applyFix(fix: IExpressionProblemFix): void {
+    if (!!this.editor)this.editor.applyFix(fix);
+  }
+
+  // Input, caret and keys use the engine only when a renderer has created it: the plain textarea
+  // fallbacks (Angular, Vue) must not build lists for a popup nobody shows
+  public onInput(event: any): void {
+    const editor = this.editorValue;
+    const target = event?.target;
+    if (!!editor && !!target) {
+      editor.setText(target.value, target.selectionStart);
+      this.editorText = editor.text;
+    }
+    super.onInput(event);
+  }
+  // keyup, mouseup and select: the caret may have moved
+  public onEditorCaretChanged(start: number, end?: number): void {
+    const editor = this.editorValue;
+    if (!editor) return;
+    if (end === undefined) end = start;
+    if (editor.selectionStart === start && editor.selectionEnd === end) return;
+    editor.setCaret(start, end);
+  }
+  // returns true when the engine handles the key: the renderer has its default action prevented here
+  public onEditorKeyDown(event: any): boolean {
+    const editor = this.editorValue;
+    if (!!editor && editor.onKeyDown(event)) {
+      event.preventDefault?.();
+      event.stopPropagation?.();
+      return true;
+    }
+    this.onKeyDown(event);
+    return false;
+  }
+  public onFocus(event: any): void {
+    super.onFocus(event);
+    this.isEditorFocused = true;
+    // the survey may have changed since the last focus
+    if (!!this.editorValue) {
+      this.editorValue.invalidateLists();
+      this.updateProblems();
+    }
+  }
+  protected onBlurCore(event: any): void {
+    super.onBlurCore(event);
+    // Tab to a fix of the problem at the caret: the problem stays open until the focus leaves its box
+    this.isEditorFocused = isInProblemPopup(event?.relatedTarget);
+    if (!!this.editorValue) {
+      this.editorValue.closeSuggestions();
+      this.editorValue.releaseResultSurvey();
+    }
+  }
+  // The renderer calls it when its input leaves the page: a removed input gets no blur, and a rule
+  // editor of the Logic tab is shown again later with the same question
+  public onEditorRemoved(): void {
+    if (this.isDisposed) return;
+    this.isEditorFocused = false;
+    this.hoveredProblemIndex = -1;
+    if (!!this.editorValue) {
+      this.editorValue.closeSuggestions();
+      this.editorValue.releaseResultSurvey();
+    }
+  }
+  // The renderer calls it when the focus leaves an element of the problem's box
+  public onProblemBlur(event: any): void {
+    if (!isInProblemPopup(event?.relatedTarget))this.isEditorFocused = false;
+  }
+  protected onReadOnlyChanged(): void {
+    super.onReadOnlyChanged();
+    this.updateEditorReadOnly();
+  }
+  private updateEditorReadOnly(): void {
+    if (!!this.editorValue)this.editorValue.readOnly = this.isInputReadOnly;
+  }
+  public get hasToolbar(): boolean {
+    return !!this.editor && !this.editor.readOnly;
+  }
+
+  // Auto-grow: never below rows, scrolls past maxRows
+  public get maxRows(): number {
+    return Math.max(this.rows || 1, settings.propertyGrid.expressionEditorMaxRows || 0);
+  }
+  public fitHeight(element: HTMLElement, getComputedStyle?: (el: Element) => any): void {
+    if (!element || !this.renderedAutoGrow) return;
+    const style = !!getComputedStyle ? getComputedStyle(element) : DomDocumentHelper.getComputedStyle(element);
+    const lineHeight = parseFloat(style.lineHeight);
+    if (!lineHeight) return;
+    const padding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+    const border = (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
+    const isBorderBox = style.boxSizing === "border-box";
+    const extra = isBorderBox ? padding + border : 0;
+    const minHeight = (this.rows || 1) * lineHeight + extra;
+    const maxHeight = this.maxRows * lineHeight + extra;
+    const scrollTop = element.scrollTop;
+    // The textarea is shrunk to measure its content. The parent keeps its height meanwhile, so the page
+    // or the popup around it doesn't get shorter and lose its scroll position.
+    const parent = element.parentElement;
+    const parentMinHeight = !!parent ? parent.style.minHeight : undefined;
+    if (!!parent) parent.style.minHeight = element.offsetHeight + "px";
+    element.style.height = minHeight + "px";
+    // scrollHeight holds the padding, not the border
+    const contentHeight = element.scrollHeight + (isBorderBox ? border : -padding);
+    element.style.height = Math.min(maxHeight, Math.max(minHeight, contentHeight)) + "px";
+    element.style.overflowY = contentHeight > maxHeight + 0.5 ? "auto" : "hidden";
+    if (!!parent) parent.style.minHeight = parentMinHeight;
+    element.scrollTop = scrollTop;
+  }
+
+  // The mirror behind the transparent textarea: token spans, problem underlines and the caret marker
+  public getMirrorSegments(): Array<IExpressionEditSegment> {
+    const editor = this.editor;
+    if (!editor) return [];
+    const text = editor.text;
+    const tokens = editor.tokens;
+    const problems = this.visibleProblems;
+    const caret = editor.selectionStart;
+    const bounds: Array<number> = [0, text.length];
+    tokens.forEach(t => bounds.push(t.start, t.end));
+    problems.forEach(p => bounds.push(p.start, p.end));
+    bounds.push(caret);
+    bounds.sort((a, b) => a - b);
+    const points = bounds.filter((b, i) => (i === 0 || b !== bounds[i - 1]) && b >= 0 && b <= text.length);
+    const res: Array<IExpressionEditSegment> = [];
+    let tokenIndex = 0;
+    for (let i = 0; i < points.length; i++) {
+      const start = points[i];
+      if (start === caret) res.push({ text: "", isCaret: true, cssClass: caretClass });
+      if (i === points.length - 1) break;
+      const end = points[i + 1];
+      while(tokenIndex < tokens.length && tokens[tokenIndex].end <= start) tokenIndex++;
+      const token = tokens[tokenIndex];
+      const segment: IExpressionEditSegment = { text: text.substring(start, end) };
+      if (!!token && token.start <= start) segment.type = token.type;
+      const problemIndex = problems.findIndex(p => p.start <= start && end <= p.end);
+      if (problemIndex > -1) segment.problemIndex = problemIndex;
+      segment.cssClass = this.getSegmentCss(segment);
+      res.push(segment);
+    }
+    // a trailing line break takes a line in the textarea: the mirror needs a character there
+    res.push({ text: zeroWidthSpace });
+    return res;
+  }
+  private getSegmentCss(segment: IExpressionEditSegment): string {
+    const classes: Array<string> = [];
+    if (!!segment.type) classes.push("svc-expression-token", "svc-expression-token--" + segment.type);
+    if (segment.problemIndex !== undefined) classes.push(problemClass);
+    return classes.length > 0 ? classes.join(" ") : undefined;
+  }
+
+  // The function call the caret is in, with the current parameter marked
+  public get signatureHint(): IExpressionEditSignatureHint {
+    const editor = this.editor;
+    if (!editor || !this.isEditorFocused || editor.readOnly) return undefined;
+    const help = editor.getSignatureHelp();
+    if (!help) return undefined;
+    const params = help.parameters.map(p => (p.isRest ? "..." : "") + p.name + (p.optional ? "?" : "") + (!!p.type ? ": " + p.type : ""));
+    const prefix = help.name + "(";
+    const body = params.join(", ");
+    let suffix = ")";
+    if (help.signature.indexOf(prefix + body + ")") === 0) suffix = help.signature.substring(prefix.length + body.length);
+    const parts: Array<{ text: string, isCurrent?: boolean }> = [{ text: prefix }];
+    params.forEach((param, index) => {
+      if (index > 0) parts.push({ text: ", " });
+      parts.push(index === help.parameterIndex ? { text: param, isCurrent: true } : { text: param });
+    });
+    parts.push({ text: suffix });
+    const res: IExpressionEditSignatureHint = { parts: parts };
+    if (!!help.description) res.description = help.description;
+    return res;
+  }
+
+  // A11y
+  public get suggestionsListId(): string {
+    return this.inputId + "_suggestions";
+  }
+  public get signatureHintId(): string {
+    return this.inputId + "_signature";
+  }
+  public get problemId(): string {
+    return this.inputId + "_problem";
+  }
+  public get ariaExpanded(): "true" | "false" {
+    return !!this.editorValue && this.editorValue.isSuggestionsVisible ? "true" : "false";
+  }
+  public get ariaActiveDescendant(): string {
+    const editor = this.editorValue;
+    if (!editor || !editor.isSuggestionsVisible) return undefined;
+    const item = editor.suggestionsList.focusedItem;
+    return !!item ? item.elementId : undefined;
+  }
+  public get editorAriaDescribedBy(): string {
+    const ids: Array<string> = [];
+    if (!!this.a11y_input_ariaDescribedBy) ids.push(this.a11y_input_ariaDescribedBy);
+    if (!!this.signatureHint) ids.push(this.signatureHintId);
+    if (!!this.activeProblem) ids.push(this.problemId);
+    return ids.length > 0 ? ids.join(" ") : undefined;
+  }
+
+  // DOM helpers the renderers share. The mirror copies the textarea's metrics, so the text in both
+  // wraps at the same places.
+  public updateMirror(textarea: HTMLTextAreaElement, mirror: HTMLElement): void {
+    if (!textarea || !mirror) return;
+    const style: any = DomDocumentHelper.getComputedStyle(textarea);
+    if (!style) return;
+    const mirrorStyle: any = mirror.style;
+    mirrorStyleProps.forEach(name => mirrorStyle[name] = style[name]);
+    const borders = (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0);
+    const scrollbarWidth = Math.max(0, textarea.offsetWidth - textarea.clientWidth - borders);
+    if (scrollbarWidth > 0) mirrorStyle.paddingRight = (parseFloat(style.paddingRight) || 0) + scrollbarWidth + "px";
+    this.syncMirrorScroll(textarea, mirror);
+  }
+  public syncMirrorScroll(textarea: HTMLTextAreaElement, mirror: HTMLElement): void {
+    if (!textarea || !mirror) return;
+    mirror.scrollTop = textarea.scrollTop;
+    mirror.scrollLeft = textarea.scrollLeft;
+  }
+  // Moves the anchor of the suggestions and the signature hint to the caret marker
+  public updateCaretAnchor(mirror: HTMLElement, anchor: HTMLElement): void {
+    if (!mirror || !anchor) return;
+    const marker = <HTMLElement>mirror.querySelector("." + caretClass);
+    if (!marker) return;
+    // the rects already take the mirror's scroll into account
+    const mirrorRect = mirror.getBoundingClientRect();
+    const rect = marker.getBoundingClientRect();
+    const style: any = DomDocumentHelper.getComputedStyle(mirror);
+    const lineHeight = parseFloat(style?.lineHeight) || rect.height;
+    // an empty inline box is as tall as the font, centered in its line: half the leading is above it
+    const lineTop = rect.top - mirrorRect.top - (lineHeight - rect.height) / 2;
+    anchor.style.left = mirror.offsetLeft + rect.left - mirrorRect.left + "px";
+    anchor.style.top = mirror.offsetTop + lineTop + "px";
+    anchor.style.height = lineHeight + "px";
+    // the signature hint starts at the caret and stays inside the field
+    const hint = <HTMLElement>anchor.querySelector(".svc-expression-editor__signature");
+    const field = <HTMLElement>anchor.offsetParent;
+    if (!!hint && !!field && !!field.clientWidth) {
+      hint.style.maxWidth = field.clientWidth + "px";
+      const overflow = anchor.offsetLeft + hint.offsetWidth - field.clientWidth;
+      hint.style.left = (overflow > 0 ? -Math.min(overflow, anchor.offsetLeft) : 0) + "px";
+    }
+  }
+  // The problem under the pointer, from the underlined spans of the mirror
+  public updateHoveredProblem(mirror: HTMLElement, clientX: number, clientY: number): void {
+    let index = -1;
+    if (!!mirror) {
+      const spans = mirror.querySelectorAll("[data-problem-index]");
+      for (let i = 0; i < spans.length && index < 0; i++) {
+        const rects = spans[i].getClientRects();
+        for (let k = 0; k < rects.length; k++) {
+          const r = rects[k];
+          if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+            index = parseInt(spans[i].getAttribute("data-problem-index"));
+            break;
+          }
+        }
+      }
+    }
+    this.hoveredProblemIndex = index;
+  }
+  // Puts the problem's message under the first line of its underline
+  public updateProblemAnchor(mirror: HTMLElement, element: HTMLElement): void {
+    if (!mirror || !element) return;
+    const span = <HTMLElement>mirror.querySelector("[data-problem-index=\"" + this.activeProblemIndex + "\"]");
+    if (!span) return;
+    // a wrapped span has a rect per line: offsetTop/offsetHeight would cover all of them
+    const rect = span.getClientRects()[0];
+    if (!rect) return;
+    const mirrorRect = mirror.getBoundingClientRect();
+    element.style.left = mirror.offsetLeft + rect.left - mirrorRect.left + "px";
+    element.style.top = mirror.offsetTop + rect.bottom - mirrorRect.top + "px";
+  }
+
+  public dispose(): void {
+    if (!!this.editorValue)this.editorValue.dispose();
+    this.editorValue = undefined;
+    super.dispose();
+  }
+}
+
+Serializer.addClass("expressionedit", [
+  { name: "rows:number", default: 2 },
+  { name: "autoGrow:boolean", default: true },
+  { name: "allowResize:boolean", default: false }
+], () => new QuestionExpressionEditModel(""), "comment");
+
+QuestionFactory.Instance.registerQuestion("expressionedit", name => {
+  return new QuestionExpressionEditModel(name);
+}, false);
