@@ -27,8 +27,6 @@ export const translationTableQuestionColumnName = "svc-translation-question";
 export const translationTableStringColumnName = "svc-translation-string";
 // The class of the table survey's root: the table styles in translation.scss are scoped to it.
 export const translationTableRootCss = "st-translation-table";
-const questionColumnWidth = "130px";
-const stringColumnWidth = "200px";
 
 // The locale columns of the table and their roles, given by the owner (TranslationBase.getTableLocales).
 export interface ITranslationTableLocales {
@@ -546,21 +544,22 @@ export class TranslationTable {
   private getLocaleColumn(column: any): ITranslationTableLocaleColumn {
     return !!column ? this.localeColumnsByName[column.name] : undefined;
   }
-  // The Question and String columns, then the locale columns.
+  // The Question and String columns, then the locale columns. The columns have no width: translation.scss
+  // sizes them, also in the mobile view - the data cells by their classes (see onUpdateMatrixCellCss),
+  // the header cells by their position.
   private addColumns(matrix: QuestionMatrixDropdownModel, localeColumns: Array<ITranslationTableLocaleColumn>): void {
     if (this.layout === "pages") {
-      matrix.columns.push(this.createTextColumn(translationTableQuestionColumnName, "ed.translationColumnQuestion", questionColumnWidth));
+      matrix.columns.push(this.createTextColumn(translationTableQuestionColumnName, "ed.translationColumnQuestion"));
     }
-    matrix.columns.push(this.createTextColumn(translationTableStringColumnName, "ed.translationColumnString", stringColumnWidth));
+    matrix.columns.push(this.createTextColumn(translationTableStringColumnName, "ed.translationColumnString"));
     localeColumns.forEach(info => {
       const column = matrix.addColumn(info.name, info.title);
       if (info.isSource && this.options.sourceReadOnly) column.cellType = "html";
     });
   }
-  private createTextColumn(name: string, titleName: string, width: string): MatrixDropdownColumn {
+  private createTextColumn(name: string, titleName: string): MatrixDropdownColumn {
     const column = createHtmlColumn(name);
     column.title = editorLocalization.getString(titleName);
-    column.width = width;
     return column;
   }
   // The columns and the counts follow the languages (the owner calls it when they change).

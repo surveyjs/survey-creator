@@ -81,6 +81,15 @@ describe("multiple-languages table", () => {
     expect(classes[5]).toContain("st-translation-table__cell--target");
     expect(classes[4]).toBe(gridClasses[4]);
   });
+  test("multiple-languages table: the columns have no width, translation.scss sizes them", () => {
+    const creator = createCreator();
+    // A group's first row: its table has the header row.
+    const matrix = getStringMatrices(getModel(creator)).filter(m => m.showHeader)[0];
+    expect(matrix.columns.map(column => column.width)).toEqual(["", "", "", "", ""]);
+    // The header cells get no inline width either, and the table no "columns auto width" class.
+    expect(matrix.renderedTable.headerRow.cells.map((cell: any) => cell.width || "")).toEqual(["", "", "", "", "", ""]);
+    expect(matrix.getTableCss()).not.toContain("columnsautowidth");
+  });
   test("multiple-languages table: there is no header survey", () => {
     const reasons: Array<string> = [];
     const creator = new CreatorTester({ showTranslationTab: true });

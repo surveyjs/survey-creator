@@ -229,6 +229,9 @@ export var translationCss = {
   matrixdropdown: {
     mainRoot: "st-question st-row__question st-scrollable",
     root: "st-table",
+    // The string matrices have no column widths (translation.scss sizes the columns), which would give
+    // their tables survey-core's "columns auto width" class: it is for the sd-table__cell cells.
+    columnsAutoWidth: "",
     tableWrapper: "st-table-wrapper",
     noHeader: "st-table--no-header",
     cell: "st-table__cell",
