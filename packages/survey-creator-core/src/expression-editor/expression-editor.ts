@@ -914,6 +914,8 @@ export class ExpressionEditorModel extends Base {
     }, <any>this.owner.options);
     const list: ListModel = action.popupModel.contentComponentData.model;
     list.forceShowFilter = true;
+    // the popup was created with the list empty, so without the search box: it focuses the search box on show
+    action.popupModel.isFocusedContent = true;
     action.popupModel.onVisibilityChanged.add((_, options: { isVisible: boolean }) => {
       if (options.isVisible) {
         this.closeSuggestions();

@@ -697,6 +697,18 @@ describe("Expression editor: toolbar", () => {
     expect(editor.selectionStart).toBe(21);
     expect(variableAction.popupModel.isVisible).toBe(false);
   });
+  test("a click on an action opens its list with the focus in the search box", () => {
+    const creator = createCreator(fruitJson);
+    const editor = createEditor(creator, "target", "visibleIf");
+    editor.toolbar.actions.forEach(action => {
+      action.action(action, true);
+      const popup = action.popupModel;
+      expect(popup.isVisible, action.id).toBe(true);
+      expect(popup.contentComponentData.model.showFilter, action.id).toBe(true);
+      expect(popup.isFocusedContent, action.id).toBe(true);
+      popup.hide();
+    });
+  });
   test("the function action inserts a function with the caret inside and replaces the selection", () => {
     const creator = createCreator(fruitJson);
     const editor = createEditor(creator, "target", "visibleIf");
