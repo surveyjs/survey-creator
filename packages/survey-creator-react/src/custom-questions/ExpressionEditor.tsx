@@ -271,16 +271,18 @@ interface ISuggestionsProps {
   question: QuestionExpressionEditModel;
 }
 
-// The list, and the focused row's description under it
+// The list, the focused row's description under it, and the expression's result
 export class ExpressionEditorSuggestions extends SurveyElementBase<ISuggestionsProps, any> {
   protected renderElement(): React.JSX.Element {
     const list = this.props.model;
     const focused = list.focusedItem;
     const description = !!focused && !!focused.data ? (focused.data as IExpressionSuggestion).description : undefined;
+    const result = this.props.question?.editor?.resultText;
     return (
       <>
         <List model={list}></List>
         {!!description ? <div className="svc-expression-editor__suggestion-description">{description}</div> : null}
+        {!!result ? <div className="svc-expression-editor__result">{result}</div> : null}
       </>
     );
   }

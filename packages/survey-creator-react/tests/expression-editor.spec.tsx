@@ -67,6 +67,52 @@ describe("Expression editor (expressionedit)", () => {
     expect(Array.from(buttons).map(b => b.getAttribute("aria-label"))).toEqual(["Insert question or variable", "Insert function"]);
     expect(html()).toMatchSnapshot();
   });
+  test("the open suggestions show the expression's result under the list", () => {
+    const question = createQuestion("defaultValueExpression");
+    const textarea = render(question);
+    act(() => {
+      textarea.focus();
+    });
+    type(textarea, "1 + 2 ");
+    act(() => {
+      Simulate.keyDown(textarea, { key: " ", ctrlKey: true });
+    });
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    const result = container.querySelector(".svc-expression-editor__result");
+    expect(result).toBeTruthy();
+    expect(result.textContent).toBe("Result with default answers: 3");
+    // the line is not a row of the list
+    expect(result.closest("[role='listbox']")).toBeFalsy();
+    keyDown(textarea, "Escape");
+    expect(question.editor.isSuggestionsVisible).toBe(false);
+    expect(container.querySelector(".svc-expression-editor__result")).toBeFalsy();
+  });
+  test("the result line follows the text once it settles", () => {
+    jest.useFakeTimers();
+    try {
+      const question = createQuestion("defaultValueExpression");
+      const textarea = render(question);
+      act(() => {
+        textarea.focus();
+      });
+      type(textarea, "{age} + a");
+      act(() => {
+        Simulate.keyDown(textarea, { key: " ", ctrlKey: true });
+      });
+      const first = container.querySelector(".svc-expression-editor__result").textContent;
+      type(textarea, "{age} + ag");
+      expect(question.editor.isSuggestionsVisible).toBe(true);
+      expect(container.querySelector(".svc-expression-editor__result").textContent).toBe(first);
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+      const second = container.querySelector(".svc-expression-editor__result").textContent;
+      expect(second).toBe(question.editor.resultText);
+      expect(second).not.toBe(first);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
   test("the editor with the suggestions open", () => {
     const question = createQuestion();
     const textarea = render(question);

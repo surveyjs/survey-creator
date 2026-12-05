@@ -6,6 +6,7 @@ import { editorLocalization, getLocString } from "../../editorLocalization";
 import { simulatorDevices } from "../simulator";
 import { TestSurveyTabViewModel } from "./test";
 import { VariablePresetsManager } from "../../variable-presets";
+import { getExpressionResultData, IExpressionResultData } from "../../expression-editor/expression-result";
 
 export class TabTestPlugin implements ICreatorPlugin {
   // The active variable preset (issue #7982). It lives with the plugin and not with the view model
@@ -22,6 +23,9 @@ export class TabTestPlugin implements ICreatorPlugin {
   private prevPageAction: Action;
   private nextPageAction: Action;
   private simulatorTheme: any = surveyCss[defaultThemeName];
+  // The answers of the last run, kept when the tab closes: the expression editor shows an expression's
+  // result with them. A new designer survey (another JSON) drops them.
+  private lastRunData: IExpressionResultData;
 
   public static iconName = "icon-preview";
 
@@ -97,6 +101,7 @@ export class TabTestPlugin implements ICreatorPlugin {
     this.variablePresets = new VariablePresetsManager(creator);
     this.setPreviewTheme(this.creator.previewTheme);
     this.createActions().forEach(action => creator.toolbar.actions.push(action));
+    creator.onDesignerSurveyCreated.add(() => this.lastRunData = undefined);
   }
   public dispose(): void {
     this.variablePresets.dispose();
@@ -134,6 +139,7 @@ export class TabTestPlugin implements ICreatorPlugin {
     if (this.model) {
       this._previewDevice = this.model.simulator.device;
       this.simulatorTheme = this.model.simulator.survey.css;
+      this.keepRunData();
       this.model.onSurveyCreatedCallback = undefined;
       this.model.dispose();
       this.model = undefined;
@@ -142,6 +148,15 @@ export class TabTestPlugin implements ICreatorPlugin {
     this.testAgainAction.visible = false;
     this.invisibleToggleAction && (this.invisibleToggleAction.visible = false);
     return true;
+  }
+  // Not public API: the expression editor reads it through creator.getPlugin("test")
+  private getPreviewData(): IExpressionResultData {
+    if (!!this.model)this.keepRunData();
+    return this.lastRunData;
+  }
+  private keepRunData(): void {
+    const survey = this.model?.survey;
+    if (!!survey)this.lastRunData = getExpressionResultData(survey);
   }
   public createActions(): Array<Action> {
     const items: Array<Action> = [];

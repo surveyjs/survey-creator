@@ -203,7 +203,10 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     super.onBlurCore(event);
     // Tab to a fix of the problem at the caret: the problem stays open until the focus leaves its box
     this.isEditorFocused = isInProblemPopup(event?.relatedTarget);
-    if (!!this.editorValue)this.editorValue.closeSuggestions();
+    if (!!this.editorValue) {
+      this.editorValue.closeSuggestions();
+      this.editorValue.releaseResultSurvey();
+    }
   }
   // The renderer calls it when its input leaves the page: a removed input gets no blur, and a rule
   // editor of the Logic tab is shown again later with the same question
@@ -211,7 +214,10 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     if (this.isDisposed) return;
     this.isEditorFocused = false;
     this.hoveredProblemIndex = -1;
-    if (!!this.editorValue)this.editorValue.closeSuggestions();
+    if (!!this.editorValue) {
+      this.editorValue.closeSuggestions();
+      this.editorValue.releaseResultSurvey();
+    }
   }
   // The renderer calls it when the focus leaves an element of the problem's box
   public onProblemBlur(event: any): void {

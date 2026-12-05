@@ -227,3 +227,15 @@
   border-top: var(--sjs2-border-width-x100, 1px) solid var(--sjs2-color-border-basic-secondary, #dcdcdc);
   color: var(--sjs2-color-fg-basic-secondary, #00000091);
 }
+
+// the expression's result: a line under the list, not a row of it. It takes the list's width and
+// wraps instead of widening the popup, so the popup can still narrow at the window's edge.
+.svc-expression-editor__result {
+  @include sjs2--typography--small;
+  contain: inline-size;
+  max-width: 440px;
+  overflow-wrap: anywhere;
+  padding: var(--sjs2-spacing-x100, 8px) var(--sjs2-spacing-x200, 16px);
+  border-top: var(--sjs2-border-width-x100, 1px) solid var(--sjs2-color-border-basic-secondary, #dcdcdc);
+  color: var(--sjs2-color-fg-basic-secondary, #00000091);
+}
