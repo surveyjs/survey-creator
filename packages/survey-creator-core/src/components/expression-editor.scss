@@ -38,8 +38,13 @@
   white-space: pre-wrap;
   overflow-wrap: break-word;
 
+  // the selected text stays hidden: the mirror under it draws the tokens. A ::selection that sets
+  // only color drops the browser's highlight, so the background is set too; it is translucent,
+  // or it would cover the mirror's text.
   &::selection {
     color: transparent;
+    background-color: rgba(0, 120, 215, 0.35);
+    background-color: color-mix(in srgb, Highlight 35%, transparent);
   }
 }
 
