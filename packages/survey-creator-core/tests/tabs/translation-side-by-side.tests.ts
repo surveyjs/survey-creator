@@ -1,7 +1,7 @@
 import {
   AdaptiveActionContainer, Base, ItemValue, ListModel, QuestionButtonGroupModel, QuestionCheckboxModel, QuestionCommentModel,
-  LocalizableString, PopupModalManager, QuestionDropdownModel, QuestionMatrixDropdownModel, QuestionTextModel, settings as surveySettings,
-  surveyLocalization
+  LocalizableString, PopupModalManager, QuestionDropdownModel, QuestionMatrixDropdownModel, QuestionTextModel, SurveyModel,
+  settings as surveySettings, surveyLocalization
 } from "survey-core";
 import {
   TranslationSideBySide, getTranslationLocaleProgress, translationLocaleItemComponentName
@@ -9,14 +9,17 @@ import {
 import { editorLocalization } from "../../src/editorLocalization";
 import { Translation, TranslationBase, TranslationEditor } from "../../src/components/tabs/translation";
 import { TranslationDropdownViewModel, translationDropdownComponentName } from "../../src/components/tabs/translation-dropdown";
-import { TabTranslationPlugin } from "../../src/components/tabs/translation-plugin";
 import { StringEditorViewModelBase } from "../../src/components/string-editor";
 import { CreatorTester } from "../creator-tester";
-import {
-  countRootBuilds, createTreeOnceCreator, getSideBySideSnapshot, getTranslationModel, getTranslationPlugin, getTreeOnceJSON
-} from "./translation-tree-once-helper";
+import { countRootBuilds, createTreeOnceCreator, getSideBySideSnapshot, getTreeOnceJSON } from "./translation-tree-once-helper";
 import { treeOnceBaseline } from "./translation-tree-once-baseline";
-import { getGroupCountText, getGroupNames, getRowItem, isGroupExpanded } from "./translation-table-helper";
+import {
+  IFakeDialog, blurWith, createSideBySideFormCreator, createSideBySideGridCreator, createTranslationCreator, findStringMatrix,
+  getConfirmDialogContent, getGroupCountText, getGroupNames, getLocaleCell, getLocaleColumnTitles, getProgressText, getRowItem,
+  getSettingsAction, getSettingsQuestion, getSideBySideModel, getSourceCell, getStringCellHtml, getStringMatrices, getTargetCell,
+  getTargetProgress, getTranslationModel, getTranslationPlugin, isGroupExpanded, translationModeOptions, withFakeDialog,
+  withFakeResizeObserver
+} from "./translation-test-kit";
 import "survey-core/survey.i18n";
 
 const defaultStringRenderer = LocalizableString.defaultRenderer;
@@ -44,18 +47,12 @@ const sideBySideJSON = {
   ]
 };
 
-function createSideBySideCreator(json: any = sideBySideJSON): CreatorTester {
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
-  // The survey takes ownership of the loaded JSON object, so pass a copy to keep tests independent.
-  creator.JSON = JSON.parse(JSON.stringify(json));
-  creator.activeTab = "translation";
-  return creator;
+function createSideBySideCreator(json: any = sideBySideJSON, beforeActivate?: (creator: CreatorTester) => void): CreatorTester {
+  return createSideBySideFormCreator(json, beforeActivate);
 }
-function getPlugin(creator: CreatorTester): TabTranslationPlugin {
-  return <TabTranslationPlugin>creator.getPlugin("translation");
-}
-function getModel(creator: CreatorTester): TranslationSideBySide {
-  return <TranslationSideBySide>getPlugin(creator).model;
+// The form view with the panes one above the other.
+function createVerticalCreator(json: any = sideBySideJSON): CreatorTester {
+  return createTranslationCreator(Object.assign({ translationFormViewOrientation: "vertical" }, translationModeOptions["sideBySide form"]), json);
 }
 function getListItems(creator: CreatorTester, actionId: string): Array<any> {
   const action = creator.toolbar.getActionById(actionId);
@@ -65,16 +62,13 @@ function getSelectedListItem(creator: CreatorTester, actionId: string): any {
   const action = creator.toolbar.getActionById(actionId);
   return (<ListModel>action.data).selectedItem;
 }
-function getSettingsQuestion(creator: CreatorTester, name: string): QuestionDropdownModel {
-  return <QuestionDropdownModel>getModel(creator).settingsSurvey.getQuestionByName(name);
-}
 function getChoiceValues(creator: CreatorTester, name: string): Array<any> {
   return getSettingsQuestion(creator, name).choices.map((item: ItemValue) => item.value);
 }
 
 test("activate creates side-by-side model, no strings surveys, settings shown in the property grid", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model).toBeTruthy();
   expect(model.isSideBySide).toBeTruthy();
   expect(model.stringsSurvey).toBeFalsy();
@@ -108,7 +102,7 @@ test("pages dropdown: no 'All Pages', real pages only, first page preselected; s
 
 test("instances are design-mode copies with correct locales/page", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model.sourceSurvey).toBeTruthy();
   expect(model.targetSurvey).toBeTruthy();
   expect(model.sourceSurvey.isDesignMode).toBeTruthy();
@@ -126,7 +120,7 @@ test("instances are design-mode copies with correct locales/page", () => {
 test("start page preselected when firstPageIsStartPage is true", () => {
   const json = { ...sideBySideJSON, firstPageIsStartPage: true };
   const creator = createSideBySideCreator(json);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model.selectedPageName).toBe("page1");
   expect(model.sourceSurvey.currentPage.name).toBe("page1");
   expect(model.targetSurvey.currentPage.name).toBe("page1");
@@ -147,7 +141,7 @@ test("instances restore the runtime frame/nested css classes suppressed in desig
     ]
   };
   const creator = createSideBySideCreator(json);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   [model.sourceSurvey, model.targetSurvey].forEach(survey => {
     expect(survey.getQuestionByName("q1").cssRoot).toContain("sd-element--with-frame");
     const panel = survey.getPanelByName("panel1");
@@ -159,7 +153,7 @@ test("instances restore the runtime frame/nested css classes suppressed in desig
 
 test("renderers: target getRendererForString is 'svc-string-editor', source is undefined", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const srcQuestion = model.sourceSurvey.getQuestionByName("q1");
   const targetQuestion = model.targetSurvey.getQuestionByName("q1");
   expect(model.sourceSurvey.getRendererForString(srcQuestion, "title", undefined)).toBeFalsy();
@@ -167,9 +161,8 @@ test("renderers: target getRendererForString is 'svc-string-editor', source is u
 });
 
 test("renderers: onSurveyInstanceCreated handlers override the string renderers of the panes", () => {
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
   const areas: Array<string> = [];
-  creator.onSurveyInstanceCreated.add((_, options) => {
+  const creator = createSideBySideCreator(sideBySideJSON, tester => tester.onSurveyInstanceCreated.add((_, options) => {
     if (options.area === "translation-tab:target-survey") {
       areas.push(options.area);
       options.survey.getRendererForString = (): string => "custom-target-editor";
@@ -179,10 +172,8 @@ test("renderers: onSurveyInstanceCreated handlers override the string renderers 
       areas.push(options.area);
       options.survey.getRendererForString = (): string => "custom-source-renderer";
     }
-  });
-  creator.JSON = JSON.parse(JSON.stringify(sideBySideJSON));
-  creator.activeTab = "translation";
-  const model = getModel(creator);
+  }));
+  const model = getSideBySideModel(creator);
   expect(areas).toEqual(["translation-tab:source-survey", "translation-tab:target-survey"]);
   const srcQuestion = model.sourceSurvey.getQuestionByName("q1");
   const targetQuestion = model.targetSurvey.getQuestionByName("q1");
@@ -193,7 +184,7 @@ test("renderers: onSurveyInstanceCreated handlers override the string renderers 
 
 test("editing target copy writes target locale into creator.survey", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const targetQuestion = model.targetSurvey.getQuestionByName("q1");
   targetQuestion.locTitle.text = "Frage 1 neu";
   const realQuestion = creator.survey.getQuestionByName("q1");
@@ -203,7 +194,7 @@ test("editing target copy writes target locale into creator.survey", () => {
 
 test("an external localizable string change re-syncs the copy", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const targetQuestion = model.targetSurvey.getQuestionByName("q1");
   const realQuestion = creator.survey.getQuestionByName("q1");
   realQuestion.locTitle.setLocaleText("de", "Frage 1 neu");
@@ -213,7 +204,7 @@ test("an external localizable string change re-syncs the copy", () => {
 
 test("choice item and matrix column titles sync by path mapping", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const targetCheckbox = <QuestionCheckboxModel>model.targetSurvey.getQuestionByName("q2");
   const targetItem = <ItemValue>targetCheckbox.choices[0];
   targetItem.locText.text = "Element 1";
@@ -230,7 +221,7 @@ test("choice item and matrix column titles sync by path mapping", () => {
 
 test("changing targetLocale switches copy locale without recreating instances; edits land in the new locale", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const targetSurvey = model.targetSurvey;
   model.targetLocale = "fr";
   expect(model.targetSurvey).toBe(targetSurvey);
@@ -245,7 +236,7 @@ test("changing targetLocale switches copy locale without recreating instances; e
 
 test("the survey locale is not written by a target change and not followed when it changes", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(creator.survey.locale).toBe("de");
   // Every way of retargeting leaves the survey locale alone.
   model.targetLocale = "fr";
@@ -270,10 +261,10 @@ test("the survey locale is not written by a target change and not followed when 
 
 test("the target locale is taken from survey.locale on every activation", () => {
   const creator = createSideBySideCreator();
-  getModel(creator).targetLocale = "fr";
+  getSideBySideModel(creator).targetLocale = "fr";
   creator.activeTab = "designer";
   creator.activeTab = "translation";
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   // The survey locale is the only source of the initial target - the previous choice is not stored.
   expect(model.targetLocale).toBe("de");
   expect(model.targetSurvey.locale).toBe("de");
@@ -286,14 +277,14 @@ test("activating the tab does not modify the survey locale, no undo step is crea
   const json = JSON.parse(JSON.stringify(sideBySideJSON));
   json.locale = "en";
   const enCreator = createSideBySideCreator(json);
-  expect(getModel(enCreator).targetLocale || "").toBe("");
+  expect(getSideBySideModel(enCreator).targetLocale || "").toBe("");
   expect(enCreator.survey.locale || "").toBe("");
   expect(enCreator.undoRedoManager.canUndo()).toBeFalsy();
 });
 
 test("settings survey locale dropdowns exclude each other's selection", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model.sourceLocale || "").toBe("");
   expect(model.targetLocale).toBe("de");
   const sourceValues = getChoiceValues(creator, "sourceLocale");
@@ -307,7 +298,7 @@ test("settings survey locale dropdowns exclude each other's selection", () => {
 
 test("settings survey dropdowns drive the source and target locales", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   getSettingsQuestion(creator, "targetLocale").value = "fr";
   expect(model.targetLocale).toBe("fr");
   expect(model.targetSurvey.locale).toBe("fr");
@@ -325,7 +316,7 @@ test("target locale defaults to survey.locale, not to the first locale in the li
   json.locale = "fr";
   json.pages[0].elements[0].title.fr = "Question 1 fr";
   const creator = createSideBySideCreator(json);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model.targetLocale).toBe("fr");
   expect(model.targetSurvey.locale).toBe("fr");
   expect(getSettingsQuestion(creator, "targetLocale").value).toBe("fr");
@@ -335,7 +326,7 @@ test("no target language is selected when survey.locale is empty: no target pane
   const json = JSON.parse(JSON.stringify(sideBySideJSON));
   delete json.locale;
   const creator = createSideBySideCreator(json);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model.sourceLocale || "").toBe("");
   expect(model.targetLocale || "").toBe("");
   // The default language is not a translation target - nothing is selected instead.
@@ -352,7 +343,7 @@ test("the source dropdown lists the survey's languages only, the target dropdown
   // An explicit default-locale text: it is the default language, not a language of its own.
   json.pages[0].elements[0].title.en = "Question 1 en";
   const creator = createSideBySideCreator(json);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.targetLocale = "fr";
   expect(getChoiceValues(creator, "sourceLocale")).toEqual(["default", "de"]);
   const targetValues = getChoiceValues(creator, "targetLocale");
@@ -368,7 +359,7 @@ test("the source dropdown lists the survey's languages only, the target dropdown
 
 test("the selected source language stays in the list after it loses its last string", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.targetLocale = "it";
   model.sourceLocale = "de";
   expect(getChoiceValues(creator, "sourceLocale")).toEqual(["default", "de"]);
@@ -382,13 +373,10 @@ test("the selected source language stays in the list after it loses its last str
 test("onTranslationLocaleInitiallySelected filters the source dropdown", () => {
   const json = JSON.parse(JSON.stringify(sideBySideJSON));
   json.pages[1].elements[0].title = { default: "Question 4", fr: "Question 4 fr" };
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
-  creator.onTranslationLocaleInitiallySelected.add((sender, options) => {
+  const creator = createSideBySideCreator(json, tester => tester.onTranslationLocaleInitiallySelected.add((sender, options) => {
     options.isSelected = options.locale !== "fr";
-  });
-  creator.JSON = json;
-  creator.activeTab = "translation";
-  const model = getModel(creator);
+  }));
+  const model = getSideBySideModel(creator);
   model.targetLocale = "it";
   expect(getChoiceValues(creator, "sourceLocale")).toEqual(["default", "de"]);
 });
@@ -396,13 +384,10 @@ test("onTranslationLocaleInitiallySelected filters the source dropdown", () => {
 test("onTranslationLocaleInitiallySelected is not raised for the default locale", () => {
   const json = JSON.parse(JSON.stringify(sideBySideJSON));
   json.pages[1].elements[0].title = { default: "Question 4", en: "Question 4 en", fr: "Question 4 fr" };
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
   const locales: Array<string> = [];
-  creator.onTranslationLocaleInitiallySelected.add((sender, options) => {
+  const creator = createSideBySideCreator(json, tester => tester.onTranslationLocaleInitiallySelected.add((sender, options) => {
     locales.push(options.locale);
-  });
-  creator.JSON = json;
-  creator.activeTab = "translation";
+  }));
   expect(creator.survey.getUsedLocales()).toContain("en");
   expect(locales).toContain("fr");
   expect(locales).not.toContain("en");
@@ -412,14 +397,14 @@ test("no target language is selected when survey.locale equals the default local
   const json = JSON.parse(JSON.stringify(sideBySideJSON));
   json.locale = "en";
   const creator = createSideBySideCreator(json);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model.targetLocale || "").toBe("");
   expect(model.targetSurvey).toBeFalsy();
 });
 
 test("clearing and re-selecting the target language drops and restores the target pane", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const sourceSurvey = model.sourceSurvey;
   expect(model.targetSurvey).toBeTruthy();
 
@@ -445,7 +430,7 @@ test("clearing and re-selecting the target language drops and restores the targe
 
 test("an external structural change rebuilds instances", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const oldTarget = model.targetSurvey;
   const question = creator.survey.getQuestionByName("q1");
   question.delete();
@@ -459,7 +444,7 @@ test("onTranslationItemChanging applies to forwarded edits", () => {
   creator.onTranslationItemChanging.add((sender, options) => {
     options.newText = options.newText + "!";
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const targetQuestion = model.targetSurvey.getQuestionByName("q1");
   targetQuestion.locTitle.text = "Frage 1 neu";
   const realQuestion = creator.survey.getQuestionByName("q1");
@@ -469,10 +454,8 @@ test("onTranslationItemChanging applies to forwarded edits", () => {
 
 test("source and target panes keep their scrollbars in sync", () => {
   // The vertical arrangement: each pane has a scrollbar of its own, mirrored by the model.
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide", translationFormViewOrientation: "vertical" });
-  creator.JSON = JSON.parse(JSON.stringify(sideBySideJSON));
-  creator.activeTab = "translation";
-  const model = getModel(creator);
+  const creator = createVerticalCreator();
+  const model = getSideBySideModel(creator);
   expect(model.orientation).toBe("vertical");
   expect(model.isScrollMirrorEnabled).toBe(true);
   const source = document.createElement("div");
@@ -518,7 +501,7 @@ test("navigation bar, progress bar and TOC are not shown on the panes", () => {
   json.showProgressBar = true;
   json.showTOC = true;
   const creator = createSideBySideCreator(json);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   [model.sourceSurvey, model.targetSurvey].forEach(survey => {
     expect(survey.isNavigationButtonsShowing).toBe("none");
     expect(survey.showProgressBar).toBeFalsy();
@@ -528,7 +511,7 @@ test("navigation bar, progress bar and TOC are not shown on the panes", () => {
 
 test("nav caption properties are mapped: target edits write the target locale, JSON round-trips", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const target = model.targetSurvey;
   navCaptionProps.forEach(name => {
     (<any>target).getLocalizableString(name).text = name + "-de";
@@ -543,7 +526,7 @@ test("nav caption properties are mapped: target edits write the target locale, J
 
 test("changing the source pane page syncs the target pane and the page dropdown", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.sourceSurvey.currentPage = model.sourceSurvey.getPageByName("page2");
   expect(model.selectedPageName).toBe("page2");
   expect(model.targetSurvey.currentPage.name).toBe("page2");
@@ -555,7 +538,7 @@ test("changing the source pane page syncs the target pane and the page dropdown"
 
 test("survey header (title, description) is shown on the first page only", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   [model.sourceSurvey, model.targetSurvey].forEach(survey => {
     expect(survey.renderedHasHeader).toBeTruthy();
     expect(survey.renderedHasTitle).toBeTruthy();
@@ -577,11 +560,11 @@ test("survey header (title, description) is shown on the first page only", () =>
 
 test("deactivate detaches copies", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const targetSurvey = model.targetSurvey;
   const targetQuestion = <QuestionTextModel>targetSurvey.getQuestionByName("q1");
   creator.activeTab = "designer";
-  expect(getPlugin(creator).model).toBeFalsy();
+  expect(getTranslationPlugin(creator).model).toBeFalsy();
   expect(() => {
     targetQuestion.locTitle.text = "after deactivate";
   }).not.toThrow();
@@ -615,7 +598,7 @@ const dropdownChoicesJSON = {
 
 test("flattened choices wrapper: dropdown and tagbox in both panes, other questions and matrix cell content excluded", () => {
   const creator = createSideBySideCreator(dropdownChoicesJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   [model.sourceSurvey, model.targetSurvey].forEach(survey => {
     const q5 = survey.getQuestionByName("q5");
     expect(survey.getQuestionContentWrapperComponentName(q5)).toBe(translationDropdownComponentName);
@@ -638,7 +621,7 @@ test("form view panes show the elements a condition hides and the choices of the
       { type: "panel", name: "p1", visibleIf: "{q1} = 'b'", elements: [{ type: "text", name: "q3" }] }
     ]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   [model.sourceSurvey, model.targetSurvey].forEach(survey => {
     // Every row of the page is shown: the copies run no conditions.
     expect(survey.pages[0].visibleRows.map(row => row.elements.map(el => el.name).join(","))).toEqual(["q1", "q2", "p1"]);
@@ -648,7 +631,7 @@ test("form view panes show the elements a condition hides and the choices of the
 
 test("TranslationDropdownViewModel: item components, collapse behavior and shared collapse state between the panes", () => {
   const creator = createSideBySideCreator(dropdownChoicesJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const targetQ5 = <QuestionDropdownModel>model.targetSurvey.getQuestionByName("q5");
   const sourceQ5 = <QuestionDropdownModel>model.sourceSurvey.getQuestionByName("q5");
   const targetVM = new TranslationDropdownViewModel(targetQ5, model);
@@ -681,7 +664,7 @@ test("TranslationDropdownViewModel: item components, collapse behavior and share
 
 test("dropdown choice strings: editable in the target pane only, edits forward to the real survey", () => {
   const creator = createSideBySideCreator(dropdownChoicesJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const targetQ5 = <QuestionDropdownModel>model.targetSurvey.getQuestionByName("q5");
   const sourceQ5 = <QuestionDropdownModel>model.sourceSurvey.getQuestionByName("q5");
   expect((<any>targetQ5.choices[0].locText).renderAs).toBe("svc-string-editor");
@@ -695,7 +678,7 @@ test("dropdown choice strings: editable in the target pane only, edits forward t
 test("inplaceEditChoiceValues does not apply to the pane copies' choice strings", () => {
   const creator = createSideBySideCreator(dropdownChoicesJSON);
   creator.inplaceEditChoiceValues = true;
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const paneChoice = (<QuestionDropdownModel>model.targetSurvey.getQuestionByName("q5")).choices[0];
   const paneEditor = new StringEditorViewModelBase(<any>paneChoice.locText, creator);
   expect((<any>paneEditor).isInplaceForEditValues).toBeFalsy();
@@ -705,36 +688,31 @@ test("inplaceEditChoiceValues does not apply to the pane copies' choice strings"
 });
 
 // The open dialog's survey is the grid view's table in the "element" layout: the Used / All Strings
-// switch, then a one-row matrix per string (String / Source / Target).
+// switch, then a one-row matrix per string (String / Source / Target). A cell is read by its column
+// (getStringCellHtml, getSourceCell, getTargetCell).
 function getStringsMatrices(model: TranslationSideBySide): Array<QuestionMatrixDropdownModel> {
-  const survey = model.elementStringsSurvey;
-  return !!survey ? <Array<QuestionMatrixDropdownModel>>survey.getAllQuestions().filter(q => q.getType() === "matrixdropdown") : [];
+  return getStringMatrices(model.elementStringsSurvey);
 }
 function getStringsFilter(model: TranslationSideBySide): QuestionButtonGroupModel {
   return model.elementStringsModel.stringsFilterQuestion;
 }
-// The row of the matrix bound to a real string.
-function getStringsRow(model: TranslationSideBySide, locStr: any): any {
-  const matrix = getStringsMatrices(model).filter(m => getRowItem(m).locString === locStr)[0];
-  return !!matrix ? matrix.visibleRows[0] : undefined;
-}
-// The cells of a row: the String column (an html cell), the source column, and the target one as
-// the last cell (the only locale column when the two languages are the same).
-function getStringCellText(row: any): string {
-  return row.cells[0].question.html;
-}
-function getSourceCell(row: any): any {
-  return row.cells[1].question;
-}
-function getTargetCell(row: any): any {
-  return row.cells[row.cells.length - 1].question;
+// The matrix of the open dialog bound to a real string.
+function getStringsMatrix(model: TranslationSideBySide, locStr: any): QuestionMatrixDropdownModel {
+  return findStringMatrix(model.elementStringsSurvey, locStr);
 }
 
-test("element strings dialog: the table over the real question in a survey of its own, three columns, edits that mirror into the panes", () => {
+// The element strings dialog over the real q3 matrix of dropdownChoicesJSON, and the text of its
+// column's first choice: a string reachable through the dialog only.
+function showMatrixStringsDialog(): { creator: CreatorTester, model: TranslationSideBySide, realMatrix: QuestionMatrixDropdownModel, realChoiceLocText: any } {
   const creator = createSideBySideCreator(dropdownChoicesJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const realMatrix = <QuestionMatrixDropdownModel>creator.survey.getQuestionByName("q3");
   model.showElementStringsDialog(realMatrix);
+  const realChoiceLocText = (<any>realMatrix.columns[0]).templateQuestion.choices[0].locText;
+  return { creator, model, realMatrix, realChoiceLocText };
+}
+test("element strings dialog: the table over the real question in a survey of its own, the element layout", () => {
+  const { model } = showMatrixStringsDialog();
   const grid = model.elementStringsModel;
   expect(grid.showAllElementStrings).toBeFalsy();
   // Not the strings survey of the base class: the dialog's survey is its own, the 02 table in the
@@ -747,26 +725,34 @@ test("element strings dialog: the table over the real question in a survey of it
   // The switch, then a one-row matrix per string; no page groups.
   expect(survey.getAllPanels()).toHaveLength(0);
   expect(survey.getAllQuestions()[0].getType()).toBe("buttongroup");
+  expect(getStringsMatrices(model).length).toBe(survey.getAllQuestions().length - 1);
+});
+test("element strings dialog: three columns, String / Source / Target, under one header row", () => {
+  const { model } = showMatrixStringsDialog();
   const matrices = getStringsMatrices(model);
-  expect(matrices.length).toBe(survey.getAllQuestions().length - 1);
-  // String / Source / Target - no Question column - under one header row, the first matrix's.
+  // No Question column; the header row is the first matrix's.
   expect(matrices[0].columns.map(column => column.name)).toEqual(["svc-translation-string", "default", "de"]);
   expect(matrices[0].columns.map(column => column.title))
     .toEqual(["String", "Source: Default (English)", "Target: Deutsch"]); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
   expect(matrices.filter(matrix => matrix.showHeader)).toEqual([matrices[0]]);
+});
+test("element strings dialog: a matrix column's choices are rows named with the path, with an editable source cell", () => {
+  const { model, realChoiceLocText } = showMatrixStringsDialog();
   // The column choices are reachable through the dialog only - they are rows of the table,
   // named with the path to the string.
-  const realChoiceLocText = (<any>realMatrix.columns[0]).templateQuestion.choices[0].locText;
-  const choiceRow = getStringsRow(model, realChoiceLocText);
-  expect(choiceRow).toBeTruthy();
-  expect(getStringCellText(choiceRow)).toContain("Choices");
+  const choiceMatrix = getStringsMatrix(model, realChoiceLocText);
+  expect(choiceMatrix).toBeTruthy();
+  expect(getStringCellHtml(choiceMatrix)).toContain("Choices");
   // The source cell holds the source-locale text of the same string, and it is editable, as
   // the grid view's source column is.
-  const sourceCell = getSourceCell(choiceRow);
+  const sourceCell = getSourceCell(choiceMatrix);
   expect(sourceCell.value).toBe("AA");
   expect(sourceCell.isInputReadOnly).toBeFalsy();
+});
+test("element strings dialog: the target cell is a runtime editor whose edits mirror into the panes", () => {
+  const { model, realChoiceLocText } = showMatrixStringsDialog();
   // The cell is a plain runtime editor - the dialog's survey is not a design-mode one.
-  const targetCell = getTargetCell(choiceRow);
+  const targetCell = getTargetCell(getStringsMatrix(model, realChoiceLocText));
   expect(targetCell.isInputReadOnly).toBeFalsy();
   expect(targetCell.isDisabledAttr).toBeFalsy();
   // The text area passes the flag to the rendered element in every framework.
@@ -779,7 +765,7 @@ test("element strings dialog: the table over the real question in a survey of it
 
 test("question strings title action: present on every target pane question, absent in the source pane", () => {
   const creator = createSideBySideCreator(dropdownChoicesJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const actionsOf = (survey: any, name: string) =>
     survey.getQuestionByName(name).getTitleActions().filter((action: any) => action.id === "svc-translate-question");
   expect(actionsOf(model.targetSurvey, "q3")).toHaveLength(1);
@@ -797,7 +783,7 @@ test("question strings title action: present on every target pane question, abse
 
 test("element strings dialog: the Used Strings / All Strings switch is a button group over the remembered filter", () => {
   const creator = createSideBySideCreator(dropdownChoicesJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showElementStringsDialog(creator.survey.getQuestionByName("q5"));
   const grid = model.elementStringsModel;
   // Used Strings is the default mode.
@@ -828,7 +814,8 @@ test("element strings dialog: the Used Strings / All Strings switch is a button 
   const allMatrices = getStringsMatrices(model);
   expect(allMatrices.length).toBeGreaterThan(usedCount);
   expect(allMatrices.filter(matrix => matrix.showHeader)).toEqual([allMatrices[0]]);
-  expect(allMatrices.every(matrix => !!getRowItem(matrix))).toBeTruthy();
+  // Every question but the switch is a string row.
+  expect(allMatrices.length).toBe(survey.getAllQuestions().length - 1);
   // Switching back.
   filter.value = "used";
   expect(grid.showAllElementStrings).toBeFalsy();
@@ -845,40 +832,40 @@ test("element strings dialog: the Used Strings / All Strings switch is a button 
   expect(getStringsFilter(model).value).toBe("all");
   creator.activeTab = "designer";
   creator.activeTab = "translation";
-  expect(getModel(creator).showAllElementStrings).toBeTruthy();
+  expect(getSideBySideModel(creator).showAllElementStrings).toBeTruthy();
 });
 
 test("element strings dialog: the used/all strings switch keeps the cell placeholders", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
   const realQ1 = creator.survey.getQuestionByName("q1");
   // Reading a row creates its cells, as an open dialog does.
-  const titleRow = getStringsRow(model, realQ1.locTitle);
+  const titleRow = getStringsMatrix(model, realQ1.locTitle);
   expect(getSourceCell(titleRow).placeholder).toBe("q1");
   expect(getTargetCell(titleRow).placeholder).toBe("Question 1");
   model.elementStringsModel.showAllElementStrings = true;
   // The switch replaces the rows: the cells of the fresh ones get their placeholder and the
   // string's own editor settings.
-  const allTitleRow = getStringsRow(model, realQ1.locTitle);
+  const allTitleRow = getStringsMatrix(model, realQ1.locTitle);
   expect(getSourceCell(allTitleRow).placeholder).toBe("q1");
   expect(getTargetCell(allTitleRow).placeholder).toBe("Question 1");
   // A single-line string keeps its one-row editor as well.
   expect(getTargetCell(allTitleRow).rows).toBe(1);
   // ... and so do the rows of every switch that follows.
   model.elementStringsModel.showAllElementStrings = false;
-  const usedTitleRow = getStringsRow(model, realQ1.locTitle);
+  const usedTitleRow = getStringsMatrix(model, realQ1.locTitle);
   expect(getSourceCell(usedTitleRow).placeholder).toBe("q1");
   expect(getTargetCell(usedTitleRow).placeholder).toBe("Question 1");
   model.elementStringsModel.showAllElementStrings = true;
-  const allTitleRowAgain = getStringsRow(model, realQ1.locTitle);
+  const allTitleRowAgain = getStringsMatrix(model, realQ1.locTitle);
   expect(getSourceCell(allTitleRowAgain).placeholder).toBe("q1");
   expect(getTargetCell(allTitleRowAgain).placeholder).toBe("Question 1");
 });
 
 test("element strings dialog: the empty-element fallback selects All Strings, disables Used Strings and is not stored", () => {
   const creator = createSideBySideCreator(containersJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   // page2 has no stored strings - its dialog shows all of them and cannot switch back.
   model.showPageStringsDialog(model.targetSurvey.getPageByName("page2"));
   expect(model.elementStringsModel.showAllElementStrings).toBeTruthy();
@@ -887,7 +874,7 @@ test("element strings dialog: the empty-element fallback selects All Strings, di
   expect(filter.choices[0].isEnabled).toBeFalsy();
   expect(filter.choices[1].isEnabled).toBeTruthy();
   // Still disabled after the conditions run again (a value change runs them).
-  getTargetCell(getStringsRow(model, creator.survey.pages[1].locTitle)).value = "Seite 2";
+  getTargetCell(getStringsMatrix(model, creator.survey.pages[1].locTitle)).value = "Seite 2";
   expect(filter.choices[0].isEnabled).toBeFalsy();
   expect(model.showAllElementStrings).toBeFalsy();
   // The next element opens in the used-strings mode the user never left.
@@ -916,7 +903,7 @@ const containersJSON = {
 
 test("survey, page and panel translate actions: target pane only, a panel without strings is ignored", () => {
   const creator = createSideBySideCreator(containersJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const pageActions = (survey: any, name: string) =>
     survey.getPageByName(name).getTitleActions().filter((action: any) => action.id === "svc-translate-page");
   expect(pageActions(model.targetSurvey, "page1")).toHaveLength(1);
@@ -944,7 +931,7 @@ test("survey, page and panel translate actions: target pane only, a panel withou
 
 test("title placeholders: survey and pages always, a panel only when it has translatable strings", () => {
   const creator = createSideBySideCreator(containersJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect((<any>model.targetSurvey.locTitle).placeholder).toBe("pe.surveyTitlePlaceholder");
   expect((<any>model.sourceSurvey.locTitle).placeholder).toBe("pe.surveyTitlePlaceholder");
   expect((<any>model.targetSurvey.getPageByName("page2").locTitle).placeholder).toBe("pe.pageTitlePlaceholder");
@@ -965,7 +952,7 @@ const emptySpace = "\u00A0";
 
 test("source pane renders an empty space for empty survey and page titles to keep the panes aligned", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   // The target pane shows a placeholder editor under an empty title; the plain-rendered source
   // pane keeps the row height with a blank space. The stored values stay empty.
   expect(model.sourceSurvey.locTitle.renderedHtml).toBe(emptySpace);
@@ -981,7 +968,7 @@ test("source pane renders an empty space for empty survey and page titles to kee
 
 test("source pane renders an empty space for a description stored only in the target locale", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model.sourceSurvey.locDescription.renderedHtml).toBe("");
   creator.survey.locDescription.setLocaleText("de", "Umfragebeschreibung");
   // The real survey change mirrors into the pane copies; the source language has no text of its
@@ -1000,7 +987,7 @@ test("source pane empty space for titles with a text: shown as-is, no blank spac
   json.title = "Survey title";
   json.pages[0].title = "Page 1 title";
   const creator = createSideBySideCreator(json);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model.sourceSurvey.locTitle.renderedHtml).toBe("Survey title");
   expect(model.sourceSurvey.pages[0].locTitle.renderedHtml).toBe("Page 1 title");
 });
@@ -1009,7 +996,7 @@ test("panes always render the basic survey header", () => {
   const json = JSON.parse(JSON.stringify(sideBySideJSON));
   json.headerView = "advanced";
   const creator = createSideBySideCreator(json);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   // The advanced header cover shrink-wraps the title, leaving no room for the survey
   // translate action; the real survey keeps its header view.
   expect(model.sourceSurvey.findLayoutElement("advanced-header")).toBeFalsy();
@@ -1019,7 +1006,7 @@ test("panes always render the basic survey header", () => {
 
 test("panes never render the survey logo", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   // Without a logo the design-mode survey would still render it as the designer's
   // placeholder area - a broken src-less image in the panes.
   expect(model.sourceSurvey.renderedHasLogo).toBeFalsy();
@@ -1030,14 +1017,14 @@ test("panes never render the survey logo", () => {
   const json = JSON.parse(JSON.stringify(sideBySideJSON));
   json.logo = "https://example.com/logo.png";
   const creatorWithLogo = createSideBySideCreator(json);
-  const modelWithLogo = getModel(creatorWithLogo);
+  const modelWithLogo = getSideBySideModel(creatorWithLogo);
   expect(modelWithLogo.sourceSurvey.renderedHasLogo).toBeFalsy();
   expect(modelWithLogo.targetSurvey.renderedHasLogo).toBeFalsy();
 });
 
 test("element strings models: survey/page/panel grids cover own strings only, without nested elements", () => {
   const creator = createSideBySideCreator(containersJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const surveyGrid = model.createElementStringsModel(creator.survey);
   expect(surveyGrid.root.groups).toHaveLength(0);
   expect(surveyGrid.root.locItems.map(item => item.name)).toContain("title");
@@ -1064,9 +1051,9 @@ test("element strings models: survey/page/panel grids cover own strings only, wi
 
 test("element strings dialog: survey strings edits mirror into the panes", () => {
   const creator = createSideBySideCreator(containersJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showSurveyStringsDialog();
-  const titleRow = getStringsRow(model, creator.survey.locTitle);
+  const titleRow = getStringsMatrix(model, creator.survey.locTitle);
   expect(titleRow).toBeTruthy();
   getTargetCell(titleRow).value = "Umfragetitel neu";
   expect(creator.survey.locTitle.getLocaleText("de")).toBe("Umfragetitel neu");
@@ -1102,7 +1089,7 @@ function getStateAction(element: any): any {
 
 test("element state indicator: question states for translated / untranslated / no strings", () => {
   const creator = createSideBySideCreator(stateJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const target = model.targetSurvey;
   expect(model.getElementTranslationState(target.getQuestionByName("q1"))).toBe("translated");
   expect(model.getElementTranslationState(target.getQuestionByName("q2"))).toBe("untranslated");
@@ -1112,11 +1099,11 @@ test("element state indicator: question states for translated / untranslated / n
   expect(model.getElementUntranslatedCount(target.getQuestionByName("q3"))).toBe(1);
   // The real-survey elements resolve to the same states as the pane copies.
   expect(model.getElementTranslationState(creator.survey.getQuestionByName("q2"))).toBe("untranslated");
-  // The button carries the css modifier, the state tooltip and - in the untranslated state
-  // only - the progress "translated/total" instead of an icon. The translated state adds a check
-  // after the language icon.
+  expect(model.getElementUntranslatedCount(target.getQuestionByName("q2"))).toBe(1);
+  // An element translated from the start: the action is created in the translated look (the look
+  // after a state change: "the three action states" below). Its title is empty; one that becomes
+  // translated has no title at all.
   const translatedAction = getStateAction(target.getQuestionByName("q1"));
-  expect(translatedAction).toBeTruthy();
   expect(translatedAction.id).toBe("svc-translate-question");
   expect(translatedAction.iconName).toBe("icon-language");
   expect(translatedAction.markerIconName).toBe("icon-check-16x16");
@@ -1124,28 +1111,6 @@ test("element state indicator: question states for translated / untranslated / n
   expect(translatedAction.tooltip).toBe("All strings are translated");
   expect(translatedAction.showTitle).toBeFalsy();
   expect(translatedAction.title).toBe("");
-  const untranslatedAction = getStateAction(target.getQuestionByName("q2"));
-  expect(untranslatedAction.iconName).toBeFalsy();
-  expect(untranslatedAction.markerIconName).toBeFalsy();
-  expect(untranslatedAction.css).toContain("svc-translation-state--untranslated");
-  expect(untranslatedAction.tooltip).toBe("1 strings are not translated");
-  expect(untranslatedAction.showTitle).toBeTruthy();
-  expect(untranslatedAction.title).toBe("0/1");
-  expect(model.getElementUntranslatedCount(target.getQuestionByName("q2"))).toBe(1);
-  // "Nothing to translate" is the state of an element without strings of its own - a page with
-  // neither a title nor a description (a question always has its title, name fallback included).
-  const noneModel = getModel(createSideBySideCreator({
-    locale: "de",
-    pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } }] }]
-  }));
-  const nonePage = noneModel.targetSurvey.getPageByName("page1");
-  const noneAction = getStateAction(nonePage);
-  expect(noneAction.css).toContain("svc-translation-state--none");
-  expect(noneAction.tooltip).toBe("No strings to translate");
-  expect(noneAction.showTitle).toBeFalsy();
-  expect(noneAction.iconName).toBe("icon-language");
-  expect(noneAction.markerIconName).toBeFalsy();
-  expect(noneModel.getElementUntranslatedCount(nonePage)).toBe(0);
   // The state is carried by the target pane's actions only.
   expect(getStateAction(target.getPageByName("page1"))).toBeTruthy();
   expect(getStateAction(model.sourceSurvey.getQuestionByName("q1"))).toBeFalsy();
@@ -1165,7 +1130,7 @@ test("element state indicator: the untranslated count survives a shrinking title
       ]
     }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.targetLocale = "de";
   const question = model.targetSurvey.getQuestionByName("q2");
   // The title and the two choice texts.
@@ -1190,7 +1155,7 @@ test("element state indicator: choices without a text of their own count - they 
       }]
     }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.targetLocale = "de";
   const question = model.targetSurvey.getQuestionByName("preferredContact");
   // The title and the three choices - the rows the element strings dialog lists.
@@ -1229,7 +1194,7 @@ test("element state indicator: dialog-only strings count - untranslated matrix c
       }
     ]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   // Every visible string is translated; the column choice text "AA" is reachable only through
   // the strings dialog and still blocks the "all translated" state.
   expect(model.getElementTranslationState(model.targetSurvey.getQuestionByName("m1"))).toBe("untranslated");
@@ -1242,7 +1207,7 @@ test("element state indicator: dialog-only strings count - untranslated matrix c
 
 test("element state indicator: page and survey states cover their own strings, not the nested questions", () => {
   const creator = createSideBySideCreator(stateJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const target = model.targetSurvey;
   // page1's own title is untranslated, page2's is translated - the question states never
   // roll up: every question shows an indicator of its own.
@@ -1271,7 +1236,7 @@ test("element state indicator: a target locale switch refreshes the indicators a
     completedHtml: { default: "Thank you", de: "Danke" },
     pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } }] }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const target = model.targetSurvey;
   const surveyAction = target.getTitleToolbar().getActionById("svc-translate-survey");
   expect(surveyAction.css).toContain("svc-translation-state--translated");
@@ -1293,7 +1258,7 @@ test("element state indicator: survey state includes nested survey-level strings
     completedHtmlOnCondition: [{ expression: "{q1} = 1", html: "Special thanks" }],
     pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: "Question 1" }] }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   // The nested condition html is untranslated - the survey shows the warning although
   // completedHtml itself is translated; the untranslated q1 plays no role.
   expect(model.getElementTranslationState(model.targetSurvey)).toBe("untranslated");
@@ -1312,7 +1277,7 @@ test("element state indicator: page state includes its own non-title strings, e.
       elements: [{ type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } }]
     }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   // The untranslated navigationTitle keeps the page warning although the title is translated.
   expect(model.getElementTranslationState(model.targetSurvey.getPageByName("page1"))).toBe("untranslated");
   creator.survey.pages[0].locNavigationTitle.setLocaleText("de", "Nav 1 de");
@@ -1321,7 +1286,7 @@ test("element state indicator: page state includes its own non-title strings, e.
 
 test("element state indicator: transitions on typing and target locale switch", () => {
   const creator = createSideBySideCreator(stateJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const target = model.targetSurvey;
   const questionAction = getStateAction(target.getQuestionByName("q2"));
   const pageAction = getStateAction(target.getPageByName("page1"));
@@ -1348,7 +1313,7 @@ test("element state indicator: transitions on typing and target locale switch", 
 
 test("element state indicator: no target language, no states and no indicator actions", () => {
   const creator = createSideBySideCreator(stateJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const question = model.targetSurvey.getQuestionByName("q2");
   expect(model.getElementTranslationState(question)).toBe("untranslated");
   model.targetLocale = "";
@@ -1370,15 +1335,18 @@ test("element state indicator: the three action states - the language icon, tran
       }]
     }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const target = model.targetSurvey;
-  // Nothing to translate: the page has neither a title nor a description.
+  // Nothing to translate: the state of an element without strings of its own - a page with
+  // neither a title nor a description (a question always has its title, name fallback included).
   const noneAction = getStateAction(target.getPageByName("page1"));
   expect(noneAction.css).toBe("svc-translation-state svc-translation-state--none");
   expect(noneAction.iconName).toBe("icon-language");
   expect(noneAction.markerIconName).toBeFalsy();
   expect(noneAction.title).toBeFalsy();
   expect(noneAction.showTitle).toBeFalsy();
+  expect(noneAction.tooltip).toBe("No strings to translate");
+  expect(model.getElementUntranslatedCount(target.getPageByName("page1"))).toBe(0);
   // Some strings are untranslated: the progress, translated of total, and no icon at all.
   const question = target.getQuestionByName("q1");
   const action = getStateAction(question);
@@ -1435,7 +1403,7 @@ test("untranslated target strings are muted: a title, a description and a choice
       ]
     }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const target = model.targetSurvey;
   const q1 = target.getQuestionByName("q1");
   const q2 = <QuestionDropdownModel>target.getQuestionByName("q2");
@@ -1489,7 +1457,7 @@ test("untranslated target strings: the editor's view model reports the muted loo
     locale: "de",
     pages: [{ name: "page1", elements: [{ type: "radiogroup", name: "q2", choices: [{ value: "a", text: "Apple" }] }] }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const apple = ItemValue.getItemByValue((<QuestionDropdownModel>model.targetSurvey.getQuestionByName("q2")).choices, "a");
   const realApple = ItemValue.getItemByValue((<QuestionDropdownModel>creator.survey.getQuestionByName("q2")).choices, "a");
   // A rendered inline editor of the target pane. A renderer that re-renders on the view model's
@@ -1547,7 +1515,7 @@ test("untranslated target strings show the source-language text when the source 
       }]
     }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.sourceLocale = "fr";
   model.targetLocale = "de";
   const target = model.targetSurvey;
@@ -1568,11 +1536,11 @@ test("untranslated target strings show the source-language text when the source 
   // Focusing and leaving the untranslated string without typing stores nothing.
   const real = <QuestionDropdownModel>creator.survey.getQuestionByName("q1");
   const editor = new StringEditorViewModelBase(<any>q1.locTitle, creator);
-  editor.onBlur({ target: { innerText: "Question 1 fr", textContent: "Question 1 fr", innerHTML: "Question 1 fr" } });
+  blurWith(editor, "Question 1 fr");
   expect(real.locTitle.getLocaleText("de")).toBe("");
   expect(q1.locTitle.getLocaleText("de")).toBe("");
   // Typing writes the target language.
-  editor.onBlur({ target: { innerText: "Frage 1", textContent: "Frage 1", innerHTML: "Frage 1" } });
+  blurWith(editor, "Frage 1");
   expect(real.locTitle.getLocaleText("de")).toBe("Frage 1");
   expect(real.locTitle.getLocaleText("fr")).toBe("Question 1 fr");
   expect(q1.locTitle.renderedHtml).toBe("Frage 1");
@@ -1597,7 +1565,7 @@ test("untranslated target strings: a source text added by a text edit is muted a
       }]
     }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.sourceLocale = "fr";
   model.targetLocale = "de";
   const real = <QuestionDropdownModel>creator.survey.getQuestionByName("q1");
@@ -1608,8 +1576,7 @@ test("untranslated target strings: a source text added by a text edit is muted a
   expect(paneOther.renderedHtml).toBe("Autre chose");
   expect(model.isTargetStringUntranslated(paneOther)).toBeTruthy();
   expect(getPaneEditorCss(creator, paneOther)).toContain("svc-string-editor--untranslated");
-  new StringEditorViewModelBase(<any>paneOther, creator)
-    .onBlur({ target: { innerText: "Autre chose", textContent: "Autre chose", innerHTML: "Autre chose" } });
+  blurWith(new StringEditorViewModelBase(<any>paneOther, creator), "Autre chose");
   expect(real.locOtherText.getLocaleText("de")).toBe("");
   // A regional target shows the text of its root language, as the survey does.
   model.targetLocale = "pt-br";
@@ -1637,10 +1604,10 @@ const autoTranslateJSON = {
 };
 
 test("element strings dialog: no auto-translate, even with a machine-translation handler", () => {
-  withDialog(dialogs => {
+  withFakeDialog(dialogs => {
     const creator = createSideBySideCreator(autoTranslateJSON);
     creator.onMachineTranslate.add((_, options) => { options.callback(options.strings.map(str => "de: " + str)); });
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
     const grid = <any>model.elementStringsModel;
     // The side panel's Autotranslate all covers the whole survey; the dialog has no button of its own.
@@ -1672,27 +1639,10 @@ const inlineBlockJSON = {
   ]
 };
 
-// The dialog options the model passes to settings.showDialog, captured instead of shown.
-// A dialog stand-in (see createFakePopup).
-function withDialog(fn: (dialogs: Array<any>) => void): void {
-  const origin = surveySettings.showDialog;
-  const dialogs: Array<any> = [];
-  surveySettings.showDialog = (options: any): any => {
-    const popup = createFakePopup(options);
-    dialogs.push(popup);
-    return popup;
-  };
-  try {
-    fn(dialogs);
-  } finally {
-    surveySettings.showDialog = origin;
-  }
-}
-
 test("element strings dialog: a modal with the element title, a close button and a single Done", () => {
-  withDialog(dialogs => {
+  withFakeDialog(dialogs => {
     const creator = createSideBySideCreator(inlineBlockJSON);
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
     expect(dialogs).toHaveLength(1);
     const options = dialogs[0].options;
@@ -1726,9 +1676,9 @@ test("element strings dialog: a modal with the element title, a close button and
 });
 
 test("element strings dialog: opening another element closes the dialog that is up", () => {
-  withDialog(dialogs => {
+  withFakeDialog(dialogs => {
     const creator = createSideBySideCreator(inlineBlockJSON);
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
     const firstModel = model.elementStringsModel;
     model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q4"));
@@ -1798,7 +1748,7 @@ function withRenderedDialogs(isMobileView: boolean, fn: (creator: CreatorTester,
 test("dialogs give the focus back to the control that opened them when they close", () => {
   [false, true].forEach(isMobileView => {
     withRenderedDialogs(isMobileView, (creator, opener, render, close, getPopup) => {
-      const model = getModel(creator);
+      const model = getSideBySideModel(creator);
       // The element strings dialog: the popup gives the focus back to the cell, which goes away.
       opener.focus();
       model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
@@ -1808,7 +1758,7 @@ test("dialogs give the focus back to the control that opened them when they clos
       expect(model.elementStringsModel).toBeFalsy();
       expect(document.activeElement).toBe(opener);
       // The Untranslated strings dialog (Translate manually): the popup gives it back itself.
-      getPanelAction(creator, "svc-translation-translate-manually").action();
+      getSettingsAction(creator, "svc-translation-translate-manually").action();
       render(false);
       close();
       expect(model.untranslatedStringsModel).toBeFalsy();
@@ -1825,7 +1775,7 @@ test("dialogs give the focus back to the control that opened them when they clos
 });
 test("dialogs closed by their owner, or opened by a control that has gone, give no focus back", () => {
   withRenderedDialogs(true, (creator, opener, render, close) => {
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     // Hidden through the API.
     opener.focus();
     model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
@@ -1846,7 +1796,7 @@ test("dialogs closed by their owner, or opened by a control that has gone, give 
 
 test("element strings dialog: the count of the element button is recomputed on closing", () => {
   const creator = createSideBySideCreator(inlineBlockJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const action = getStateAction(model.targetSurvey.getQuestionByName("q1"));
   expect(action.title).toBe("0/1");
   expect(action.iconName).toBeFalsy();
@@ -1862,7 +1812,7 @@ test("element strings dialog: the count of the element button is recomputed on c
 
 test("element strings dialog: a matrix edit updates the button count and mirrors into the target pane", () => {
   const creator = createSideBySideCreator(inlineBlockJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const action = getStateAction(model.targetSurvey.getQuestionByName("q1"));
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
   const item = model.elementStringsModel.root.allLocItems
@@ -1879,7 +1829,7 @@ test("element strings dialog: a matrix edit updates the button count and mirrors
 
 test("a nested string write does not end the outer runWithoutSurveyReaction early", () => {
   const creator = createSideBySideCreator(inlineBlockJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const targetSurvey = model.targetSurvey;
   const item = model.root.allLocItems
     .filter(locItem => locItem.locString === creator.survey.getQuestionByName("q1").locTitle)[0];
@@ -1895,7 +1845,7 @@ test("a nested string write does not end the outer runWithoutSurveyReaction earl
 
 test("element strings dialog: survives a pane rebuild, closes with the target language and with its element", () => {
   const creator = createSideBySideCreator(inlineBlockJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
   const stringsModel = model.elementStringsModel;
   // A structural change of the real survey rebuilds the panes - the dialog is over the real
@@ -1920,7 +1870,7 @@ test("element strings dialog: survives a pane rebuild, closes with the target la
 
 test("element strings dialog: a dialog-only string edited in the table does not rebuild the panes", () => {
   const creator = createSideBySideCreator(dropdownChoicesJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const realMatrix = <QuestionMatrixDropdownModel>creator.survey.getQuestionByName("q3");
   model.showElementStringsDialog(realMatrix);
   const survey = model.elementStringsSurvey;
@@ -1928,7 +1878,7 @@ test("element strings dialog: a dialog-only string edited in the table does not 
   const realChoiceLocText = (<any>realMatrix.columns[0]).templateQuestion.choices[0].locText;
   // The column choice is not rendered by the panes, so it is not a mapped string - and it is
   // still a text change, not a structural one: the panes stay, and so does the open dialog.
-  getTargetCell(getStringsRow(model, realChoiceLocText)).value = "AA-de";
+  getTargetCell(getStringsMatrix(model, realChoiceLocText)).value = "AA-de";
   expect(model.targetSurvey).toBe(targetPane);
   expect(model.elementStringsModel).toBeTruthy();
   expect(model.elementStringsSurvey).toBe(survey);
@@ -1936,7 +1886,7 @@ test("element strings dialog: a dialog-only string edited in the table does not 
 
 test("form view CSV export includes all used locale columns", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model.view).toBe("form");
   const rows = model.exportToCSV().split("\n");
   const header = rows[0].split(",");
@@ -1951,7 +1901,7 @@ test("form view CSV export includes all used locale columns", () => {
 
 test("grid view CSV export covers the whole survey even when the grid is scoped to a page", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.view = "grid";
   model.filteredPage = creator.survey.getPageByName("page2");
   const csv = model.exportToCSV();
@@ -1970,7 +1920,7 @@ test("every child model gets the parent's visibility callback, read-only state a
   ];
   children.forEach(child => {
     const creator = createSideBySideCreator();
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     model.translationStringVisibilityCallback = (obj: Base, propertyName: string, visible: boolean): boolean => visible;
     model.localeInitialVisibleCallback = (locale: string): boolean => locale !== "fr";
     model.readOnly = true;
@@ -1984,7 +1934,7 @@ test("every child model gets the parent's visibility callback, read-only state a
 
 test("side-by-side model carries no multiple-languages machinery", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model instanceof TranslationBase).toBeTruthy();
   expect(model instanceof Translation).toBeFalsy();
   // No locales matrix, no add-language dropdown - the languages live in the side-by-side settings survey.
@@ -2000,7 +1950,7 @@ test("side-by-side model carries no multiple-languages machinery", () => {
 
 test("element strings dialog: the switch follows the creator UI locale, not the target language", () => {
   const creator = createSideBySideCreator(inlineBlockJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const choiceTexts = (): Array<string> => getStringsFilter(model).choices.map(choice => choice.locText.renderedHtml);
   // The target language has creator strings of its own - that is what a text resolved in the
   // language being translated into would show.
@@ -2030,16 +1980,16 @@ test("element strings dialog: the switch follows the creator UI locale, not the 
 
 test("element strings dialog: an inline editor edit lands in the open table", () => {
   const creator = createSideBySideCreator(inlineBlockJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
   const survey = model.elementStringsSurvey;
   const realQ1 = creator.survey.getQuestionByName("q1");
-  expect(getTargetCell(getStringsRow(model, realQ1.locTitle)).value).toBeFalsy();
+  expect(getTargetCell(getStringsMatrix(model, realQ1.locTitle)).value).toBeFalsy();
   // The inline editor of the target pane writes into the copy, which forwards the text to the
   // real survey - the funnel that refreshes the dialog is closed on that path.
   model.targetSurvey.getQuestionByName("q1").locTitle.text = "Frage 1";
   expect(realQ1.locTitle.getLocaleText("de")).toBe("Frage 1");
-  expect(getTargetCell(getStringsRow(model, realQ1.locTitle)).value).toBe("Frage 1");
+  expect(getTargetCell(getStringsMatrix(model, realQ1.locTitle)).value).toBe("Frage 1");
   // An edit of another element leaves the open dialog alone.
   const data = JSON.stringify(survey.data);
   model.targetSurvey.getQuestionByName("q2").locTitle.text = "Frage 2";
@@ -2054,14 +2004,14 @@ test("element strings dialog: an inline editor edit lands in the open table", ()
 
 test("element strings dialog: the cells open with the stored target texts", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
   const realQ1 = creator.survey.getQuestionByName("q1");
-  expect(getTargetCell(getStringsRow(model, realQ1.locTitle)).value).toBe("Frage 1");
-  const emptyRow = getStringsRow(model, creator.survey.getQuestionByName("q4").locTitle);
+  expect(getTargetCell(getStringsMatrix(model, realQ1.locTitle)).value).toBe("Frage 1");
+  const emptyRow = getStringsMatrix(model, creator.survey.getQuestionByName("q4").locTitle);
   expect(emptyRow).toBeFalsy();
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q4"));
-  const q4Row = getStringsRow(model, creator.survey.getQuestionByName("q4").locTitle);
+  const q4Row = getStringsMatrix(model, creator.survey.getQuestionByName("q4").locTitle);
   // An untranslated target shows the source text, muted: it is the cell placeholder.
   expect(getTargetCell(q4Row).value).toBeFalsy();
   expect(getTargetCell(q4Row).placeholder).toBe("Question 4");
@@ -2071,12 +2021,12 @@ test("element strings dialog: the cells open with the stored target texts", () =
 
 test("element strings dialog: the String column names the string, the source column holds its source text", () => {
   const creator = createSideBySideCreator(inlineBlockJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
-  const row = getStringsRow(model, creator.survey.getQuestionByName("q1").locTitle);
+  const row = getStringsMatrix(model, creator.survey.getQuestionByName("q1").locTitle);
   expect(row).toBeTruthy();
   // A plain property name, as the grid view's rows carry - the source text is a cell of its own.
-  expect(getStringCellText(row)).toBe("Question title");
+  expect(getStringCellHtml(row)).toBe("Question title");
   expect(getSourceCell(row).value).toBe("Question 1");
   // The cell's accessible name is the row title, as in any matrix.
   expect(getTargetCell(row).a11y_input_ariaLabel).toContain("Question title");
@@ -2087,21 +2037,21 @@ test("element strings dialog: a string the source language has nothing for keeps
     locale: "de",
     pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: "<b>Q1</b>" }] }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
   const realQ1 = creator.survey.getQuestionByName("q1");
   // The source text is a cell value, never markup - it is not turned into html anywhere.
-  expect(getSourceCell(getStringsRow(model, realQ1.locTitle)).value).toBe("<b>Q1</b>");
+  expect(getSourceCell(getStringsMatrix(model, realQ1.locTitle)).value).toBe("<b>Q1</b>");
   model.elementStringsModel.showAllElementStrings = true;
-  const descriptionRow = getStringsRow(model, realQ1.locDescription);
+  const descriptionRow = getStringsMatrix(model, realQ1.locDescription);
   expect(descriptionRow).toBeTruthy();
-  expect(getStringCellText(descriptionRow)).toBe("Question description");
+  expect(getStringCellHtml(descriptionRow)).toBe("Question description");
   expect(getSourceCell(descriptionRow).value).toBeFalsy();
 });
 
 test("element strings dialog: the open table follows a locale switch", () => {
   const creator = createSideBySideCreator(inlineBlockJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const realQ1 = creator.survey.getQuestionByName("q1");
   realQ1.locTitle.setLocaleText("fr", "Question 1 fr");
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
@@ -2113,29 +2063,23 @@ test("element strings dialog: the open table follows a locale switch", () => {
   expect(model.elementStringsModel).toBeTruthy();
   expect(model.elementStringsSurvey).toBe(survey);
   expect(columnNames()).toEqual(["svc-translation-string", "default", "fr"]);
-  expect(getTargetCell(getStringsRow(model, realQ1.locTitle)).value).toBe("Question 1 fr");
+  expect(getTargetCell(getStringsMatrix(model, realQ1.locTitle)).value).toBe("Question 1 fr");
   // The source language is a column of its own, so a source switch rebuilds the columns too.
   model.sourceLocale = "fr";
   model.targetLocale = "de";
   expect(columnNames()).toEqual(["svc-translation-string", "fr", "de"]);
-  const columns = getStringsMatrices(model)[0].columns;
-  expect(columns[1].title).toBe("Source: Français"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
-  expect(columns[2].title).toBe("Target: Deutsch"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
-  expect(getSourceCell(getStringsRow(model, realQ1.locTitle)).value).toBe("Question 1 fr");
+  expect(getLocaleColumnTitles(getStringsMatrices(model)[0])).toEqual(["Source: Français", "Target: Deutsch"]); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
+  expect(getSourceCell(getStringsMatrix(model, realQ1.locTitle)).value).toBe("Question 1 fr");
 });
 
 // The target language dropdown of the settings survey and its precomputed counters.
 function getTargetChoices(creator: CreatorTester): Array<any> {
   return getSettingsQuestion(creator, "targetLocale").choices;
 }
-function getTargetProgress(creator: CreatorTester, locale: string): string {
-  const choice = getTargetChoices(creator).filter((item: ItemValue) => item.value === locale)[0];
-  return !!choice ? getTranslationLocaleProgress(choice) : undefined;
-}
 
 test("target language dropdown: every choice carries the translated/total counts of its language", () => {
   const creator = createSideBySideCreator(stateJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const total = model.getUsedStringsItems().length;
   expect(total).toBeGreaterThan(0);
   const deProgress = model.getTranslationProgress("de");
@@ -2165,7 +2109,7 @@ test("language dropdowns: both popups carry the class of the language lists", ()
 
 test("target language dropdown: the languages with translations come first, each group alphabetically", () => {
   const creator = createSideBySideCreator(stateJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   creator.survey.getQuestionByName("q2").locTitle.setLocaleText("es", "Pregunta 2");
   model.refreshTargetLocaleChoices();
   const choices = getTargetChoices(creator);
@@ -2182,7 +2126,7 @@ test("target language dropdown: the languages with translations come first, each
 
 test("target language dropdown: the counts follow the edits, so the list is current when it opens", () => {
   const creator = createSideBySideCreator(stateJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const total = model.getUsedStringsItems().length;
   const before = model.getTranslationProgress("de").translated;
   expect(getTargetProgress(creator, "de")).toBe(before + " / " + total);
@@ -2210,16 +2154,16 @@ test("element strings dialog: a string the library localizes itself shows its so
     locale: "de",
     pages: [{ name: "page1", elements: [{ type: "boolean", name: "b1" }] }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("b1"));
   // labelTrue stores nothing in any locale, so it is one of the "all strings" rows.
   model.elementStringsModel.showAllElementStrings = true;
   const realB1 = <any>creator.survey.getQuestionByName("b1");
-  const row = getStringsRow(model, realB1.locLabelTrue);
+  const row = getStringsMatrix(model, realB1.locLabelTrue);
   expect(row).toBeTruthy();
   // The String column names the string by its property, as every row does...
   const labelTrueName = editorLocalization.getPropertyNameInEditor("boolean", "labelTrue");
-  expect(getStringCellText(row)).toBe(labelTrueName);
+  expect(getStringCellHtml(row)).toBe(labelTrueName);
   // ... the source column offers the text the library gives the string (stored nowhere, so it
   // is a placeholder, exactly as it is in the grid view) ...
   expect(getSourceCell(row).value).toBeFalsy();
@@ -2230,7 +2174,7 @@ test("element strings dialog: a string the library localizes itself shows its so
   // The source column follows the source language, as it does for a stored text.
   realB1.locLabelTrue.setLocaleText("fr", "Oui");
   model.sourceLocale = "fr";
-  expect(getSourceCell(getStringsRow(model, realB1.locLabelTrue)).value).toBe("Oui");
+  expect(getSourceCell(getStringsMatrix(model, realB1.locLabelTrue)).value).toBe("Oui");
 });
 
 test("element strings dialog: every row is named by its property, on a question, a page, a panel and the survey", () => {
@@ -2241,9 +2185,9 @@ test("element strings dialog: every row is named by its property, on a question,
       elements: [{ type: "panel", name: "panel1", elements: [{ type: "boolean", name: "b1" }] }]
     }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   // The String cell of every row of the open dialog - the name of the string it edits.
-  const getRowNames = (): Array<string> => getStringsMatrices(model).map(matrix => getStringCellText(matrix.visibleRows[0]));
+  const getRowNames = (): Array<string> => getStringsMatrices(model).map(matrix => getStringCellHtml(matrix));
   const survey = creator.survey;
   const panel = survey.getPanelByName("panel1");
   // The strings the library localizes itself are the "all strings" ones - an element shows them
@@ -2271,37 +2215,10 @@ test("element strings dialog: every row is named by its property, on a question,
 
 // The side panel below the language dropdowns: the progress text, the Autotranslate all / Translate
 // manually / Clear all buttons and the CSV actions. The buttons are the footer actions of two panels.
-function getProgressText(creator: CreatorTester): string {
-  return (<any>getModel(creator).settingsSurvey.getQuestionByName("translationProgress")).html;
-}
-function getPanelAction(creator: CreatorTester, id: string): any {
-  return getModel(creator).getSettingsAction(id);
-}
-// A dialog stand-in: what showDialog returns, with survey-core's footer actions ([cancel, apply]).
-function createFakePopup(options: any): any {
-  const actions: Array<any> = [{ id: "cancel", title: "Cancel" }, { id: "apply", title: "Apply" }];
-  return {
-    options: options,
-    locale: "",
-    footerToolbar: { actions: actions, getActionById: (id: string): any => actions.filter(action => action.id === id)[0] },
-    model: { hide: (): void => { if (!!options.onHide) options.onHide(); } }
-  };
-}
-// The texts of a showConfirmDialog alert: the icon, then the title and the message.
-function getAlertContent(popup: any): { iconName: string, iconClass: string, title: string, message: string } {
-  const elements = popup.options.data.model.elements;
-  const texts = elements[1].componentData.model.elements;
-  return {
-    iconName: elements[0].componentData.iconName,
-    iconClass: elements[0].componentData.className,
-    title: texts[0].componentData.locStr.textOrHtml,
-    message: texts[1].componentData.locStr.textOrHtml
-  };
-}
 
 test("side panel: the progress text is plain text with the target language counts, and empty without a target language", () => {
   const creator = createSideBySideCreator(stateJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const question = model.settingsSurvey.getQuestionByName("translationProgress");
   const progress = model.getTranslationProgress("de");
   expect(progress.translated).toBeGreaterThan(0);
@@ -2323,7 +2240,7 @@ test("side panel: the progress text is plain text with the target language count
 
 test("side panel: the progress text follows every edit", () => {
   const creator = createSideBySideCreator(stateJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const total = model.getTranslationProgress("de").total;
   const before = model.getTranslationProgress("de").translated;
   // An inline editor edit of the target pane...
@@ -2334,39 +2251,33 @@ test("side panel: the progress text follows every edit", () => {
   expect(getProgressText(creator)).toBe((before + 2) + " of " + total + " strings translated");
 });
 
+// The Actions group (the CSV buttons) is tested in every mode in translation-table-modes.tests.ts.
 test("side panel: the panels, the buttons and their look", () => {
   const creator = createSideBySideCreator(stateJSON);
-  const survey = getModel(creator).settingsSurvey;
+  const survey = getSideBySideModel(creator).settingsSurvey;
   expect(survey.getAllQuestions().map(q => q.name)).toEqual(["viewMode", "sourceLocale", "targetLocale", "translationProgress", "translationActionsCaption"]);
   expect(survey.getQuestionByName("viewMode").title).toBe("View");
   expect((<any>survey.getQuestionByName("viewMode")).choices.map((item: ItemValue) => item.text)).toEqual(["Form", "Grid"]);
-  expect((<any>survey.getQuestionByName("translationActionsCaption")).html).toBe("Actions");
   const buttons = (<any>survey.getPanelByName("translationButtons")).getFooterToolbar();
-  const csv = (<any>survey.getPanelByName("translationActions")).getFooterToolbar();
   expect(buttons.actions.map((action: any) => action.id)).toEqual(["svc-translation-auto-translate-all", "svc-translation-translate-manually", "svc-translation-clear-all"]);
-  expect(csv.actions.map((action: any) => action.id)).toEqual(["svc-translation-import-csv", "svc-translation-download-csv"]);
   // Stacked by css, never measured into a "more" menu.
   expect(buttons instanceof AdaptiveActionContainer).toBeFalsy();
   expect(buttons.actions.map((action: any) => action.title)).toEqual(["Auto-translate All", "Translate manually", "Clear all"]);
-  expect(csv.actions.map((action: any) => action.title)).toEqual(["Import from CSV", "Download as CSV"]);
-  expect(csv.actions.map((action: any) => action.iconName)).toEqual(["icon-import-24x24", "icon-download-24x24"]);
   // survey-core's medium actions: primary, brand secondary, neutral secondary.
-  const css = (id: string): string => getPanelAction(creator, id).getActionBarItemCss();
+  const css = (id: string): string => getSettingsAction(creator, id).getActionBarItemCss();
   expect(css("svc-translation-auto-translate-all")).toContain("sd-action--brand sd-action--primary sd-action--medium");
   expect(css("svc-translation-translate-manually")).toContain("sd-action--brand sd-action--secondary sd-action--medium");
   expect(css("svc-translation-clear-all")).toContain("sd-action--neutral sd-action--secondary sd-action--medium");
-  expect(css("svc-translation-import-csv")).toContain("sd-action--neutral sd-action--secondary sd-action--medium");
 });
 
 test("side panel: Autotranslate all is shown with a machine-translation handler only, and enabled while something is left to translate", () => {
   const creator = createSideBySideCreator(stateJSON);
-  expect(getPanelAction(creator, "svc-translation-auto-translate-all").visible).toBeFalsy();
-  const mtCreator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
-  mtCreator.onMachineTranslate.add((_, options) => { options.callback(options.strings.map(str => "de: " + str)); });
-  mtCreator.JSON = JSON.parse(JSON.stringify(stateJSON));
-  mtCreator.activeTab = "translation";
-  const model = getModel(mtCreator);
-  const action = getPanelAction(mtCreator, "svc-translation-auto-translate-all");
+  expect(getSettingsAction(creator, "svc-translation-auto-translate-all").visible).toBeFalsy();
+  const mtCreator = createSideBySideCreator(stateJSON, tester => tester.onMachineTranslate.add((_, options) => {
+    options.callback(options.strings.map(str => "de: " + str));
+  }));
+  const model = getSideBySideModel(mtCreator);
+  const action = getSettingsAction(mtCreator, "svc-translation-auto-translate-all");
   expect(action.visible).toBeTruthy();
   expect(action.enabled).toBeTruthy();
   // No target language selected.
@@ -2381,17 +2292,14 @@ test("side panel: Autotranslate all is shown with a machine-translation handler 
 });
 
 test("side panel: Autotranslate all sends the untranslated used strings from the source language and writes them in one undo step", () => {
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
   const calls: Array<any> = [];
-  creator.onMachineTranslate.add((_, options) => {
+  const creator = createSideBySideCreator(stateJSON, tester => tester.onMachineTranslate.add((_, options) => {
     calls.push({ from: options.fromLocale, to: options.toLocale, strings: [].concat(options.strings) });
     options.callback(options.strings.map(str => "de: " + str));
-  });
-  creator.JSON = JSON.parse(JSON.stringify(stateJSON));
-  creator.activeTab = "translation";
-  const model = getModel(creator);
+  }));
+  const model = getSideBySideModel(creator);
   const total = model.getTranslationProgress("de").total;
-  getPanelAction(creator, "svc-translation-auto-translate-all").action();
+  getSettingsAction(creator, "svc-translation-auto-translate-all").action();
   expect(calls).toHaveLength(1);
   expect(calls[0].from).toBe("en");
   expect(calls[0].to).toBe("de");
@@ -2414,33 +2322,28 @@ test("side panel: Autotranslate all sends the untranslated used strings from the
 });
 
 test("side panel: Autotranslate all from a non-default source language, in the grid view", () => {
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
-  creator.translationSideBySideView = "grid";
   const calls: Array<any> = [];
-  creator.onMachineTranslate.add((_, options) => {
+  const creator = createSideBySideGridCreator(stateJSON, tester => tester.onMachineTranslate.add((_, options) => {
     calls.push({ from: options.fromLocale, to: options.toLocale, strings: [].concat(options.strings) });
     options.callback(options.strings.map(str => "fr: " + str));
-  });
-  creator.JSON = JSON.parse(JSON.stringify(stateJSON));
-  creator.activeTab = "translation";
-  const model = getModel(creator);
+  }));
+  const model = getSideBySideModel(creator);
   model.targetLocale = "fr";
   model.sourceLocale = "de";
-  getPanelAction(creator, "svc-translation-auto-translate-all").action();
+  getSettingsAction(creator, "svc-translation-auto-translate-all").action();
   expect(calls[0].from).toBe("de");
   expect(calls[0].to).toBe("fr");
   expect(calls[0].strings.indexOf("Frage 1")).toBeGreaterThan(-1);
   expect(creator.survey.getQuestionByName("q1").locTitle.getLocaleText("fr")).toBe("fr: Frage 1");
   // The grid's cells show the written texts.
-  const matrix = <QuestionMatrixDropdownModel>model.stringsSurvey.getAllQuestions()
-    .filter((q: any) => Array.isArray(q.rows) && q.rows.length > 0 && getRowItem(q).locString === creator.survey.getQuestionByName("q1").locTitle)[0];
-  expect(matrix.value[matrix.rows[0].value].fr).toBe("fr: Frage 1");
+  const matrix = findStringMatrix(model, creator.survey.getQuestionByName("q1").locTitle);
+  expect(getLocaleCell(matrix, "fr").value).toBe("fr: Frage 1");
 });
 
 test("side panel: Translate manually is enabled while there is a target language other than the source one", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
-  const action = getPanelAction(creator, "svc-translation-translate-manually");
+  const model = getSideBySideModel(creator);
+  const action = getSettingsAction(creator, "svc-translation-translate-manually");
   expect(action.visible).toBeTruthy();
   expect(model.targetLocale).toBe("de");
   expect(action.enabled).toBeTruthy();
@@ -2459,18 +2362,18 @@ test("side panel: Translate manually is enabled while there is a target language
   // Re-activation creates a new model with buttons of its own.
   creator.activeTab = "designer";
   creator.activeTab = "translation";
-  const newModel = getModel(creator);
+  const newModel = getSideBySideModel(creator);
   expect(newModel).not.toBe(model);
   newModel.targetLocale = "";
-  expect(getPanelAction(creator, "svc-translation-translate-manually").enabled).toBeFalsy();
+  expect(getSettingsAction(creator, "svc-translation-translate-manually").enabled).toBeFalsy();
 });
 
-test("side panel: Clear all is enabled while the target language has a text; the CSV actions follow the read-only state", () => {
+test("side panel: Clear all is enabled while the target language has a text, and disabled in read-only mode", () => {
   const creator = createSideBySideCreator({
     pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: "Question 1" }] }]
   });
-  const model = getModel(creator);
-  const clearAll = getPanelAction(creator, "svc-translation-clear-all");
+  const model = getSideBySideModel(creator);
+  const clearAll = getSettingsAction(creator, "svc-translation-clear-all");
   // No target language.
   expect(clearAll.enabled).toBeFalsy();
   model.targetLocale = "de";
@@ -2478,14 +2381,8 @@ test("side panel: Clear all is enabled while the target language has a text; the
   expect(clearAll.enabled).toBeFalsy();
   model.targetSurvey.getQuestionByName("q1").locTitle.text = "Frage 1";
   expect(clearAll.enabled).toBeTruthy();
-  const importCsv = getPanelAction(creator, "svc-translation-import-csv");
-  const downloadCsv = getPanelAction(creator, "svc-translation-download-csv");
-  expect(importCsv.enabled).toBeTruthy();
-  expect(downloadCsv.enabled).not.toBe(false);
   creator.readOnly = true;
   expect(clearAll.enabled).toBeFalsy();
-  expect(importCsv.enabled).toBeFalsy();
-  expect(downloadCsv.enabled).not.toBe(false);
 });
 
 test("side panel buttons: a model subscribes to the creator's read-only state once, whichever button list it creates first", () => {
@@ -2521,31 +2418,18 @@ test("side panel buttons: a model subscribes to the creator's read-only state on
   [settingsFirst, csvFirst, multipleLanguages].forEach(model => model.dispose());
 });
 
-test("side panel: the CSV actions export and import every locale, as the toolbar actions did", () => {
-  const creator = createSideBySideCreator(stateJSON);
-  const model = getModel(creator);
-  let exported = false;
-  let imported = false;
-  model.exportToCSVFileUI = (): void => { exported = true; };
-  model.importFromCSVFileDOM = (): void => { imported = true; };
-  getPanelAction(creator, "svc-translation-download-csv").action();
-  getPanelAction(creator, "svc-translation-import-csv").action();
-  expect(exported).toBeTruthy();
-  expect(imported).toBeTruthy();
-});
-
 test("side panel: Clear all shows the danger alert, clears only the target language on apply and nothing on cancel", () => {
-  withDialog(dialogs => {
+  withFakeDialog(dialogs => {
     const json = JSON.parse(JSON.stringify(stateJSON));
     json.pages[0].elements[0].title.fr = "Question 1 fr";
     const creator = createSideBySideCreator(json);
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     const q1 = creator.survey.getQuestionByName("q1");
     const translated = model.getTranslationProgress("de").translated;
     expect(translated).toBeGreaterThan(0);
-    getPanelAction(creator, "svc-translation-clear-all").action();
+    getSettingsAction(creator, "svc-translation-clear-all").action();
     expect(dialogs).toHaveLength(1);
-    const alert = getAlertContent(dialogs[0]);
+    const alert = getConfirmDialogContent(dialogs[0]);
     expect(alert.iconName).toBe("icon-delete-24x24");
     expect(alert.iconClass).toContain("svc-creator-confirm-dialog__icon--danger");
     expect(alert.title).toBe("Clear all translations?");
@@ -2561,7 +2445,7 @@ test("side panel: Clear all shows the danger alert, clears only the target langu
     expect(q1.locTitle.getLocaleText("de")).toBe("Frage 1");
     expect(model.getTranslationProgress("de").translated).toBe(translated);
     // Applied - the German strings are gone, the French ones stay, and German is still the target.
-    getPanelAction(creator, "svc-translation-clear-all").action();
+    getSettingsAction(creator, "svc-translation-clear-all").action();
     expect(dialogs[1].options.onApply()).toBeTruthy();
     expect(q1.locTitle.getLocaleText("de")).toBeFalsy();
     expect(creator.survey.getPageByName("page2").locTitle.getLocaleText("de")).toBeFalsy();
@@ -2569,7 +2453,7 @@ test("side panel: Clear all shows the danger alert, clears only the target langu
     expect(model.targetLocale).toBe("de");
     expect(model.targetSurvey).toBeTruthy();
     expect(getProgressText(creator)).toBe("0 of " + model.getTranslationProgress("de").total + " strings translated");
-    expect(getPanelAction(creator, "svc-translation-clear-all").enabled).toBeFalsy();
+    expect(getSettingsAction(creator, "svc-translation-clear-all").enabled).toBeFalsy();
     // One undo brings the German strings back.
     creator.undo();
     expect(q1.locTitle.getLocaleText("de")).toBe("Frage 1");
@@ -2577,18 +2461,15 @@ test("side panel: Clear all shows the danger alert, clears only the target langu
 });
 
 // The "Untranslated strings" dialog, opened by Translate manually.
-function getDialogMatrices(survey: any): Array<QuestionMatrixDropdownModel> {
-  return survey.getAllQuestions().filter((q: any) => Array.isArray(q.rows) && q.rows.length > 0 && !!getRowItem(q));
-}
-function getDialogLocStrings(survey: any): Array<any> {
-  return getDialogMatrices(survey).map(matrix => getRowItem(matrix).locString);
+function getDialogLocStrings(survey: SurveyModel): Array<any> {
+  return getStringMatrices(survey).map(matrix => getRowItem(matrix).locString);
 }
 
 test("Untranslated strings dialog: the survey-widget over the table, its title, close button and a single Done", () => {
-  withDialog(dialogs => {
+  withFakeDialog(dialogs => {
     const creator = createSideBySideCreator(stateJSON);
-    const model = getModel(creator);
-    getPanelAction(creator, "svc-translation-translate-manually").action();
+    const model = getSideBySideModel(creator);
+    getSettingsAction(creator, "svc-translation-translate-manually").action();
     expect(dialogs).toHaveLength(1);
     const options = dialogs[0].options;
     expect(options.componentName).toBe("survey-widget");
@@ -2609,32 +2490,45 @@ test("Untranslated strings dialog: the survey-widget over the table, its title, 
   });
 });
 
-test("Untranslated strings dialog: exactly the untranslated strings, which stay after editing; read-only Source", () => {
-  withDialog(dialogs => {
+// The strings the old dialog listed: the used strings without a German text, on every page.
+function getUntranslatedLocStrings(model: TranslationSideBySide): Array<any> {
+  return model.getUsedStringsItems().filter(item => !item.locString.getLocaleText("de")).map(item => item.locString);
+}
+test("Untranslated strings dialog: exactly the untranslated strings, in the first group, expanded", () => {
+  const creator = createSideBySideCreator(stateJSON);
+  const model = getSideBySideModel(creator);
+  model.showUntranslatedStringsDialog();
+  const dialogModel = model.untranslatedStringsModel;
+  const expected = getUntranslatedLocStrings(model);
+  expect(dialogModel.stringsTable.rowItems.map(item => item.locString)).toEqual(expected);
+  expect(expected).toContain(creator.survey.getQuestionByName("q2").locTitle);
+  expect(expected).not.toContain(creator.survey.getQuestionByName("q1").locTitle);
+  // The groups start collapsed, except the first one that has rows.
+  expect(getGroupNames(dialogModel)).toEqual(["page1"]);
+  expect(isGroupExpanded(dialogModel, "page1")).toBeTruthy();
+  model.hideUntranslatedStringsDialog();
+});
+test("Untranslated strings dialog: a read-only Source cell, and a Target cell that shows the source text, muted", () => {
+  const creator = createSideBySideCreator(stateJSON);
+  const model = getSideBySideModel(creator);
+  model.showUntranslatedStringsDialog();
+  const q2Matrix = findStringMatrix(model.untranslatedStringsModel.stringsSurvey, creator.survey.getQuestionByName("q2").locTitle);
+  // Question, String, Source (plain text) and Target (the only editor).
+  expect(q2Matrix.visibleRows[0].cells.map(cell => cell.question.getType())).toEqual(["html", "html", "html", "comment"]);
+  expect(getSourceCell(q2Matrix).html).toBe("Question 2");
+  expect((<QuestionCommentModel>getTargetCell(q2Matrix)).placeholder).toBe("Question 2");
+  model.hideUntranslatedStringsDialog();
+});
+test("Untranslated strings dialog: an edit is written at once; the row stays, the panes and the counts follow", () => {
+  withFakeDialog(dialogs => {
     const creator = createSideBySideCreator(stateJSON);
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     model.showUntranslatedStringsDialog();
     const dialogModel = model.untranslatedStringsModel;
     const survey = dialogModel.stringsSurvey;
     const real = creator.survey;
-    // The strings the old dialog listed: the used strings without a German text, on every page.
-    const expected = model.getUsedStringsItems().filter(item => !item.locString.getLocaleText("de")).map(item => item.locString);
-    expect(dialogModel.stringsTable.rowItems.map(item => item.locString)).toEqual(expected);
-    expect(expected).toContain(real.getQuestionByName("q2").locTitle);
-    expect(expected).not.toContain(real.getQuestionByName("q1").locTitle);
-    // The groups start collapsed, except the first one that has rows.
-    expect(getGroupNames(dialogModel)).toEqual(["page1"]);
-    expect(isGroupExpanded(dialogModel, "page1")).toBeTruthy();
-    const matrices = getDialogMatrices(survey);
-    const q2Matrix = matrices.filter(m => getRowItem(m).locString === real.getQuestionByName("q2").locTitle)[0];
-    const cells = q2Matrix.visibleRows[0].cells;
-    // Question, String, Source (plain text) and Target (the only editor).
-    expect(cells.map(cell => cell.question.getType())).toEqual(["html", "html", "html", "comment"]);
-    expect((<any>cells[2].question).html).toBe("Question 2");
-    // The untranslated target shows the source text, muted.
-    expect((<QuestionCommentModel>cells[3].question).placeholder).toBe("Question 2");
-    // An edit is written at once; the row stays, the panes and the counts follow.
-    cells[3].question.value = "Frage 2";
+    const expected = getUntranslatedLocStrings(model);
+    getTargetCell(findStringMatrix(survey, real.getQuestionByName("q2").locTitle)).value = "Frage 2";
     expect(real.getQuestionByName("q2").locTitle.getLocaleText("de")).toBe("Frage 2");
     expect(getDialogLocStrings(survey)).toContain(real.getQuestionByName("q2").locTitle);
     expect(getGroupCountText(dialogModel, "page1")).toBe("1/" + expected.length);
@@ -2647,6 +2541,20 @@ test("Untranslated strings dialog: exactly the untranslated strings, which stay 
     expect(model.getElementTranslationState(model.targetSurvey.getQuestionByName("q2"))).toBe("translated");
   });
 });
+// Shared with the machine-translation dialog of the multiple-languages mode on purpose (the
+// breaking-changes issue documents the area of both dialogs).
+test("Untranslated strings dialog: its survey is created in the \"translation-tab:table-popup-editor\" area", () => {
+  const areas: Array<{ area: string, survey: SurveyModel }> = [];
+  const creator = createSideBySideCreator(stateJSON, tester => tester.onSurveyInstanceCreated.add((_, options) => {
+    areas.push({ area: options.area, survey: options.survey });
+  }));
+  const model = getSideBySideModel(creator);
+  areas.splice(0, areas.length);
+  model.showUntranslatedStringsDialog();
+  const survey = model.untranslatedStringsModel.stringsSurvey;
+  expect(areas.filter(item => item.survey === survey).map(item => item.area)).toEqual(["translation-tab:table-popup-editor"]);
+  model.hideUntranslatedStringsDialog();
+});
 
 test("Untranslated strings dialog: the first group with rows is the expanded one; a page scope of the grid does not narrow it", () => {
   const json = {
@@ -2657,11 +2565,8 @@ test("Untranslated strings dialog: the first group with rows is the expanded one
       { name: "page3", elements: [{ type: "text", name: "q3", title: "Q3" }] }
     ]
   };
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
-  creator.translationSideBySideView = "grid";
-  creator.JSON = json;
-  creator.activeTab = "translation";
-  const model = getModel(creator);
+  const creator = createSideBySideGridCreator(json);
+  const model = getSideBySideModel(creator);
   model.filteredPage = creator.survey.getPageByName("page3");
   model.showUntranslatedStringsDialog();
   const dialogModel = model.untranslatedStringsModel;
@@ -2677,10 +2582,10 @@ test("Untranslated strings dialog: a fully translated survey says so; a locale s
     locale: "de",
     pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: { default: "Q1", de: "F1" } }] }]
   });
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showUntranslatedStringsDialog();
   const survey = model.untranslatedStringsModel.stringsSurvey;
-  expect(getDialogMatrices(survey)).toHaveLength(0);
+  expect(getStringMatrices(survey)).toHaveLength(0);
   expect((<any>survey.getQuestionByName("svc-translation-no-strings")).html).toBe("No strings to translate. Please change the filter.");
   model.targetLocale = "fr";
   expect(model.untranslatedStringsModel).toBeFalsy();
@@ -2708,7 +2613,7 @@ test("Untranslated strings dialog: the same strings the multiple-languages dialo
     ]
   };
   const creator = createSideBySideCreator(json);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showUntranslatedStringsDialog();
   const editor = new TranslationEditor(creator.survey, "de", creator, model.translationStringVisibilityCallback, model);
   try {
@@ -2724,9 +2629,9 @@ test("Untranslated strings dialog: the same strings the multiple-languages dialo
 });
 
 test("Untranslated strings dialog: closes when the survey changes its structure or is replaced", () => {
-  withDialog(dialogs => {
+  withFakeDialog(dialogs => {
     const creator = createSideBySideCreator(stateJSON);
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     model.showUntranslatedStringsDialog();
     // A text change elsewhere keeps it open.
     creator.survey.getQuestionByName("q2").locTitle.setLocaleText("de", "Frage 2");
@@ -2746,13 +2651,10 @@ test("Untranslated strings dialog: closes when the survey changes its structure 
 });
 
 test("side panel: Autotranslate all is disabled when there is nothing it could send, and while a request is pending", () => {
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
   const requests: Array<any> = [];
-  creator.onMachineTranslate.add((_, options) => { requests.push(options); });
-  creator.JSON = JSON.parse(JSON.stringify(stateJSON));
-  creator.activeTab = "translation";
-  const model = getModel(creator);
-  const action = getPanelAction(creator, "svc-translation-auto-translate-all");
+  const creator = createSideBySideCreator(stateJSON, tester => tester.onMachineTranslate.add((_, options) => { requests.push(options); }));
+  const model = getSideBySideModel(creator);
+  const action = getSettingsAction(creator, "svc-translation-auto-translate-all");
   // A source language the survey has no texts in: nothing to translate from.
   model.targetLocale = "fr";
   model.sourceLocale = "es";
@@ -2779,34 +2681,30 @@ test("side panel: Autotranslate all is disabled when there is nothing it could s
 });
 
 test("Untranslated strings dialog: an undo while it is open reaches its cells", () => {
-  withDialog(() => {
+  withFakeDialog(() => {
     const creator = createSideBySideCreator(stateJSON);
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     model.showUntranslatedStringsDialog();
     const survey = model.untranslatedStringsModel.stringsSurvey;
     const q2Title = creator.survey.getQuestionByName("q2").locTitle;
-    const matrix = getDialogMatrices(survey).filter(m => getRowItem(m).locString === q2Title)[0];
-    matrix.visibleRows[0].cells[3].question.value = "Frage 2";
+    const matrix = findStringMatrix(survey, q2Title);
+    getTargetCell(matrix).value = "Frage 2";
     expect(q2Title.getLocaleText("de")).toBe("Frage 2");
     creator.undo();
     expect(q2Title.getLocaleText("de")).toBeFalsy();
-    expect(matrix.value[matrix.rows[0].value]?.de).toBeFalsy();
+    expect(getTargetCell(matrix).value).toBeFalsy();
     model.hideUntranslatedStringsDialog();
   });
 });
 
 test("orientation: the panes are arranged horizontally by default and vertically on demand", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model.orientation).toBe("horizontal");
   expect(model.sideBySideRootCss).toBe("st-side-by-side");
 
-  const verticalCreator = new CreatorTester({
-    showTranslationTab: true, translationMode: "sideBySide", translationFormViewOrientation: "vertical"
-  });
-  verticalCreator.JSON = JSON.parse(JSON.stringify(sideBySideJSON));
-  verticalCreator.activeTab = "translation";
-  const verticalModel = getModel(verticalCreator);
+  const verticalCreator = createVerticalCreator();
+  const verticalModel = getSideBySideModel(verticalCreator);
   expect(verticalModel.orientation).toBe("vertical");
   expect(verticalModel.sideBySideRootCss).toBe("st-side-by-side st-side-by-side--vertical");
   // No target language - the source pane takes the whole surface in both arrangements.
@@ -2817,7 +2715,7 @@ test("orientation: the panes are arranged horizontally by default and vertically
 
 test("horizontal orientation attaches no scroll mirror; the vertical one does", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   expect(model.orientation).toBe("horizontal");
   expect(model.isScrollMirrorEnabled).toBe(false);
   const source = document.createElement("div");
@@ -2898,7 +2796,7 @@ function renderPane(survey: any): void {
 }
 function createRowPairsCreator(): CreatorTester {
   const creator = createSideBySideCreator(rowPairsJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   renderPane(model.sourceSurvey);
   renderPane(model.targetSurvey);
   return creator;
@@ -2906,7 +2804,7 @@ function createRowPairsCreator(): CreatorTester {
 
 test("row pairing: every question and the header rows rendered on both sides are paired", () => {
   const creator = createRowPairsCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const equalizer = model.rowEqualizer;
   ["q1", "q2", "q3", "q4", "q5", "q6", "q7"].forEach(name => {
     expect(equalizer.hasPair("question:" + name)).toBe(true);
@@ -2928,7 +2826,7 @@ test("row pairing: every question and the header rows rendered on both sides are
 
 test("row pairing: the survey header rows are paired on the first page only", () => {
   const creator = createSideBySideCreator(rowPairsJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.selectedPageName = "page2";
   renderPane(model.sourceSurvey);
   renderPane(model.targetSurvey);
@@ -2940,7 +2838,7 @@ test("row pairing: the survey header rows are paired on the first page only", ()
 
 test("row equalization: both roots get the larger natural height, shrink back, drop gone nodes, clear on dispose", () => {
   const creator = createRowPairsCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const equalizer = model.rowEqualizer;
   // jsdom has no layout and no ResizeObserver - the natural heights are faked per node.
   expect(equalizer.isObserving).toBe(false);
@@ -3028,7 +2926,7 @@ const titleActionWidthName = "--st-title-action-width";
 
 test("title action width: the target pane publishes each translate action's width on its header, before the rows are measured", () => {
   const creator = createRowPairsCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const equalizer = model.rowEqualizer;
   const widths = new Map<HTMLElement, number>();
   equalizer.measureWidth = (node: HTMLElement): number => widths.get(node) || 0;
@@ -3091,33 +2989,22 @@ test("title action width: the target pane publishes each translate action's widt
 });
 
 test("title action width: the equalizer's observer watches the actions, so a state change re-publishes the width", () => {
-  const observed: Array<HTMLElement> = [];
-  const unobserved: Array<HTMLElement> = [];
-  class FakeResizeObserver {
-    constructor(public callback: () => void) { }
-    observe(node: HTMLElement): void { observed.push(node); }
-    unobserve(node: HTMLElement): void { unobserved.push(node); }
-    disconnect(): void { }
-  }
-  (<any>globalThis).ResizeObserver = FakeResizeObserver;
-  try {
+  withFakeResizeObserver(log => {
     const creator = createRowPairsCreator();
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     const targetQ1 = createTitleRowRoot("sd-element sd-question", true);
     model.targetSurvey.afterRenderQuestion(model.targetSurvey.getQuestionByName("q1"), targetQ1.root);
-    expect(observed.indexOf(targetQ1.action)).toBeGreaterThanOrEqual(0);
+    expect(log.observed.indexOf(targetQ1.action)).toBeGreaterThanOrEqual(0);
     creator.activeTab = "designer";
-    expect(unobserved.indexOf(targetQ1.action)).toBeGreaterThanOrEqual(0);
-  } finally {
-    delete (<any>globalThis).ResizeObserver;
-  }
+    expect(log.unobserved.indexOf(targetQ1.action)).toBeGreaterThanOrEqual(0);
+  });
 });
 
 const titleActionOverhangName = "--st-title-action-overhang";
 
 test("title action overhang: a frameless question that does not end its line keeps its action inside", () => {
   const creator = createRowPairsCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const equalizer = model.rowEqualizer;
   equalizer.measureWidth = (): number => 53;
   // A panel row with two frameless questions: the row and its two wrappers.
@@ -3157,7 +3044,7 @@ test("title action overhang: a frameless question that does not end its line kee
 
 test("title action width: a page render registers the survey header again - it is rebuilt when the first page comes back", () => {
   const creator = createRowPairsCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const equalizer = model.rowEqualizer;
   equalizer.measureWidth = (): number => 53;
   // The renderers report the survey header once, when it mounts; a page switch rebuilds its DOM
@@ -3186,37 +3073,24 @@ test("row equalization: the observer is optional, and used when the environment 
   // jsdom: no ResizeObserver - the model builds without throwing and works on explicit updates
   // (the test above). With a ResizeObserver every paired node is observed by the one instance,
   // and dispose() disconnects it.
-  const observed: Array<HTMLElement> = [];
-  const unobserved: Array<HTMLElement> = [];
-  let instances = 0;
-  let disconnected = 0;
-  class FakeResizeObserver {
-    constructor(public callback: () => void) { instances++; }
-    observe(node: HTMLElement): void { observed.push(node); }
-    unobserve(node: HTMLElement): void { unobserved.push(node); }
-    disconnect(): void { disconnected++; }
-  }
-  (<any>globalThis).ResizeObserver = FakeResizeObserver;
-  try {
+  withFakeResizeObserver(log => {
     const creator = createRowPairsCreator();
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     const equalizer = model.rowEqualizer;
     expect(equalizer.isObserving).toBe(true);
-    expect(instances).toBe(1);
-    expect(observed.indexOf(equalizer.getNode("question:q1", 0))).toBeGreaterThanOrEqual(0);
-    expect(observed.indexOf(equalizer.getNode("question:q1", 1))).toBeGreaterThanOrEqual(0);
+    expect(log.instances).toBe(1);
+    expect(log.observed.indexOf(equalizer.getNode("question:q1", 0))).toBeGreaterThanOrEqual(0);
+    expect(log.observed.indexOf(equalizer.getNode("question:q1", 1))).toBeGreaterThanOrEqual(0);
     const sourceQ1 = equalizer.getNode("question:q1", 0);
     creator.activeTab = "designer";
-    expect(unobserved.indexOf(sourceQ1)).toBeGreaterThanOrEqual(0);
-    expect(disconnected).toBe(1);
-  } finally {
-    delete (<any>globalThis).ResizeObserver;
-  }
+    expect(log.unobserved.indexOf(sourceQ1)).toBeGreaterThanOrEqual(0);
+    expect(log.disconnected).toBe(1);
+  });
 });
 
 test("row equalization: clearing the target language drops the pairs and the source rows return to their natural heights", () => {
   const creator = createRowPairsCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const equalizer = model.rowEqualizer;
   equalizer.measureHeight = (node: HTMLElement): number => (<any>node).naturalHeight || 0;
   const sourceQ1 = equalizer.getNode("question:q1", 0);
@@ -3246,7 +3120,7 @@ test("row equalization: clearing the target language drops the pairs and the sou
 
 test("lazy rendering: a row that renders in one pane makes its counterpart render too", () => {
   const creator = createSideBySideCreator(rowPairsJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const sourceRows = model.sourceSurvey.pages[0].rows;
   const targetRows = model.targetSurvey.pages[0].rows;
   expect(sourceRows.length).toBe(targetRows.length);
@@ -3288,8 +3162,13 @@ test("lazy rendering: a row that renders in one pane makes its counterpart rende
   creator.activeTab = "designer";
 });
 test("pages dropdown renders page titles with markdown, as the preview tab page selector does", () => {
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
-  creator.onSurveyInstanceSetupHandlers.add((sender, options) => {
+  const json = {
+    pages: [
+      { name: "page1", title: "<i>Page 1</i>", elements: [{ type: "text", name: "q1" }] },
+      { name: "page2", title: "<i>Page 2</i>", elements: [{ type: "text", name: "q2" }] }
+    ]
+  };
+  const creator = createSideBySideCreator(json, tester => tester.onSurveyInstanceSetupHandlers.add((sender, options) => {
     if (options.area === "designer-tab") {
       options.survey.onTextMarkdown.add((_, mdOptions) => {
         if (mdOptions.text.indexOf("<i>") > -1) {
@@ -3297,53 +3176,35 @@ test("pages dropdown renders page titles with markdown, as the preview tab page 
         }
       });
     }
-  });
-  creator.JSON = {
-    pages: [
-      { name: "page1", title: "<i>Page 1</i>", elements: [{ type: "text", name: "q1" }] },
-      { name: "page2", title: "<i>Page 2</i>", elements: [{ type: "text", name: "q2" }] }
-    ]
-  };
-  creator.activeTab = "translation";
+  }));
   const filterPageAction = creator.toolbar.getActionById("svc-translation-filter-page");
   const items = getListItems(creator, "svc-translation-filter-page");
   expect(items.map(item => item.locTitle?.textOrHtml)).toEqual(["<i>Page 1</i>#markup", "<i>Page 2</i>#markup"]);
   expect(filterPageAction.locTitle?.textOrHtml).toBe("<i>Page 1</i>#markup");
-  getModel(creator).selectedPageName = "page2";
+  getSideBySideModel(creator).selectedPageName = "page2";
   expect(filterPageAction.locTitle?.textOrHtml).toBe("<i>Page 2</i>#markup");
 });
 
 test("pages dropdown shows page titles, it does not edit them: no inplace string editor", () => {
-  const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
-  creator.JSON = {
+  const creator = createSideBySideCreator({
     pages: [
       { name: "page1", title: "Page 1", elements: [{ type: "text", name: "q1" }] },
       { name: "page2", title: "Page 2", elements: [{ type: "text", name: "q2" }] }
     ]
-  };
-  creator.activeTab = "translation";
+  });
   const filterPageAction = creator.toolbar.getActionById("svc-translation-filter-page");
   const items = getListItems(creator, "svc-translation-filter-page");
   // The pages belong to the designer survey, which renders its own strings with the inplace
   // editor - the editor replaces the rendered markdown with the source text once focused.
   expect(items.map(item => item.locTitle?.renderAs)).toEqual([defaultStringRenderer, defaultStringRenderer]);
   expect(filterPageAction.locTitle?.renderAs).toBe(defaultStringRenderer);
-  getModel(creator).selectedPageName = "page2";
+  getSideBySideModel(creator).selectedPageName = "page2";
   expect(filterPageAction.locTitle?.renderAs).toBe(defaultStringRenderer);
 });
 
 test("element strings dialog: the title is the element title; a markdown title shows the text of its markup", () => {
-  withDialog(dialogs => {
-    const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
-    creator.onSurveyInstanceSetupHandlers.add((sender, options) => {
-      if (options.area === "designer-tab") {
-        options.survey.onTextMarkdown.add((_, mdOptions) => {
-          if (mdOptions.text.indexOf("**") < 0) return;
-          mdOptions.html = mdOptions.text.replace(/\*\*(.*?)\*\*/g, "<b>$1</b>") + "<img src=\"x\">";
-        });
-      }
-    });
-    creator.JSON = {
+  withFakeDialog(dialogs => {
+    const json = {
       locale: "de",
       title: "Survey title",
       pages: [{
@@ -3351,8 +3212,15 @@ test("element strings dialog: the title is the element title; a markdown title s
         elements: [{ type: "text", name: "q1", title: "Question **1** & more" }, { type: "text", name: "q2" }]
       }]
     };
-    creator.activeTab = "translation";
-    const model = getModel(creator);
+    const creator = createSideBySideCreator(json, tester => tester.onSurveyInstanceSetupHandlers.add((sender, options) => {
+      if (options.area === "designer-tab") {
+        options.survey.onTextMarkdown.add((_, mdOptions) => {
+          if (mdOptions.text.indexOf("**") < 0) return;
+          mdOptions.html = mdOptions.text.replace(/\*\*(.*?)\*\*/g, "<b>$1</b>") + "<img src=\"x\">";
+        });
+      }
+    }));
+    const model = getSideBySideModel(creator);
     const getTitle = (element: any): string => {
       model.showElementStringsDialog(element);
       const title = dialogs[dialogs.length - 1].options.title;
@@ -3369,18 +3237,16 @@ test("element strings dialog: the title is the element title; a markdown title s
   });
 });
 test("element strings dialog: without DOMParser the title is the element title text, markup is not stripped by hand", () => {
-  withDialog(dialogs => {
-    const creator = new CreatorTester({ showTranslationTab: true, translationMode: "sideBySide" });
-    creator.onSurveyInstanceSetupHandlers.add((sender, options) => {
+  withFakeDialog(dialogs => {
+    const json = { locale: "de", elements: [{ type: "text", name: "q1", title: "Question 1 < 2" }] };
+    const creator = createSideBySideCreator(json, tester => tester.onSurveyInstanceSetupHandlers.add((sender, options) => {
       if (options.area === "designer-tab") {
         options.survey.onTextMarkdown.add((_, mdOptions) => {
           mdOptions.html = "<scr<script>ipt>" + mdOptions.text + "</script>";
         });
       }
-    });
-    creator.JSON = { locale: "de", elements: [{ type: "text", name: "q1", title: "Question 1 < 2" }] };
-    creator.activeTab = "translation";
-    const model = getModel(creator);
+    }));
+    const model = getSideBySideModel(creator);
     vi.stubGlobal("DOMParser", undefined);
     try {
       model.showElementStringsDialog(creator.survey.getQuestionByName("q1"));
@@ -3393,9 +3259,9 @@ test("element strings dialog: without DOMParser the title is the element title t
 });
 
 test("element strings dialog: the title is in the source language, not in the target one the survey shows", () => {
-  withDialog(dialogs => {
+  withFakeDialog(dialogs => {
     const creator = createSideBySideCreator();
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     const realQ1 = creator.survey.getQuestionByName("q1");
     realQ1.locTitle.setLocaleText("fr", "Question 1 fr");
     // The edited survey is in the target language ("Frage 1").
@@ -3416,17 +3282,17 @@ test("element strings dialog: the title is in the source language, not in the ta
 
 test("element strings dialog: a Source cell edit writes the source locale", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
   const realQ1 = creator.survey.getQuestionByName("q1");
-  getSourceCell(getStringsRow(model, realQ1.locTitle)).value = "Question 1 new";
+  getSourceCell(getStringsMatrix(model, realQ1.locTitle)).value = "Question 1 new";
   expect(realQ1.locTitle.getLocaleText("")).toBe("Question 1 new");
   expect(realQ1.locTitle.getLocaleText("de")).toBe("Frage 1");
   expect(model.sourceSurvey.getQuestionByName("q1").locTitle.getLocaleText("")).toBe("Question 1 new");
 });
 
 test("element strings dialog: the focus goes to the first untranslated target cell", () => {
-  withDialog(dialogs => {
+  withFakeDialog(dialogs => {
     const creator = createSideBySideCreator({
       locale: "de",
       pages: [{
@@ -3439,12 +3305,12 @@ test("element strings dialog: the focus goes to the first untranslated target ce
         }, { type: "text", name: "q2", title: { default: "Question 2", de: "Frage 2" } }]
       }]
     });
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     const realQ1 = creator.survey.getQuestionByName("q1");
     model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
     // The title is translated, the description is the first string that is not.
     expect(model.elementStringsModel.getFirstUntranslatedLocString()).toBe(realQ1.locDescription);
-    const cell = getTargetCell(getStringsRow(model, realQ1.locDescription));
+    const cell = getTargetCell(getStringsMatrix(model, realQ1.locDescription));
     // The dialog's own initial focus is aimed at the cell's input (it would take the focus from the
     // cell otherwise, see focusElementStringsItem).
     expect(dialogs[0].model.focusFirstInputSelector).toBe("[id=\"" + cell.inputId + "\"]");
@@ -3456,7 +3322,7 @@ test("element strings dialog: the focus goes to the first untranslated target ce
 });
 
 test("element strings dialog: in the All Strings mode the focus goes to the first untranslated string the count measures", () => {
-  withDialog(dialogs => {
+  withFakeDialog(dialogs => {
     const creator = createSideBySideCreator({
       locale: "de",
       pages: [{
@@ -3464,21 +3330,21 @@ test("element strings dialog: in the All Strings mode the focus goes to the firs
         elements: [{ type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" }, placeholder: "Placeholder 1" }]
       }]
     });
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     model.showAllElementStrings = true;
     const realQ1 = creator.survey.getQuestionByName("q1");
     model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
     expect(model.elementStringsModel.showAllElementStrings).toBeTruthy();
     // The empty description comes first, but it has nothing to translate: the placeholder does.
-    expect(getStringsRow(model, realQ1.locDescription)).toBeTruthy();
-    const cell = getTargetCell(getStringsRow(model, (<any>realQ1).locPlaceholder));
+    expect(getStringsMatrix(model, realQ1.locDescription)).toBeTruthy();
+    const cell = getTargetCell(getStringsMatrix(model, (<any>realQ1).locPlaceholder));
     expect(dialogs[0].model.focusFirstInputSelector).toBe("[id=\"" + cell.inputId + "\"]");
   });
 });
 
 test("element strings dialog: the switch cannot be cleared and has an accessible name", () => {
   const creator = createSideBySideCreator(containersJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   // page2 stores no strings: All Strings, and Used Strings disabled.
   model.showPageStringsDialog(model.targetSurvey.getPageByName("page2"));
   const filter = getStringsFilter(model);
@@ -3490,78 +3356,61 @@ test("element strings dialog: the switch cannot be cleared and has an accessible
 
 test("element strings dialog: a nested string's cells are named with the group path", () => {
   const creator = createSideBySideCreator(dropdownChoicesJSON);
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const realMatrix = <QuestionMatrixDropdownModel>creator.survey.getQuestionByName("q3");
   model.showElementStringsDialog(realMatrix);
   const realChoiceLocText = (<any>realMatrix.columns[0]).templateQuestion.choices[0].locText;
-  const row = getStringsRow(model, realChoiceLocText);
-  const name = getStringCellText(row);
+  const row = getStringsMatrix(model, realChoiceLocText);
+  const name = getStringCellHtml(row);
   expect(name).toContain("Choices");
   expect(getTargetCell(row).a11y_input_ariaLabel).toContain(name);
 });
 
 test("element strings dialog: successive dialogs do not share element ids", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   const realQ1 = creator.survey.getQuestionByName("q1");
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
-  const firstId = getTargetCell(getStringsRow(model, realQ1.locTitle)).inputId;
+  const firstId = getTargetCell(getStringsMatrix(model, realQ1.locTitle)).inputId;
   model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
-  const secondId = getTargetCell(getStringsRow(model, realQ1.locTitle)).inputId;
+  const secondId = getTargetCell(getStringsMatrix(model, realQ1.locTitle)).inputId;
   expect(secondId).not.toBe(firstId);
 });
 
 test("element strings dialog: a custom dialog without an apply action keeps its footer and the library locale", () => {
-  const origin = surveySettings.showDialog;
-  const actions: Array<any> = [{ id: "close", title: "Close" }];
-  surveySettings.showDialog = (options: any): any => ({
-    options: options, locale: "",
-    footerToolbar: { actions: actions, getActionById: (): any => undefined },
-    model: { hide: (): void => { if (!!options.onHide) options.onHide(); } }
-  });
-  try {
+  withFakeDialog(dialogs => {
     const creator = createSideBySideCreator();
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     const locale = surveyLocalization.currentLocale;
     model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"));
     expect(model.elementStringsModel).toBeTruthy();
-    expect(actions.map(action => action.id)).toEqual(["close"]);
+    expect(dialogs[0].footerToolbar.actions.map(action => action.id)).toEqual(["close"]);
     expect(surveyLocalization.currentLocale).toBe(locale);
-  } finally {
-    surveySettings.showDialog = origin;
-  }
+  }, [{ id: "close", title: "Close" }]);
 });
 
 // A custom settings.showDialog whose footer has no "apply" action, opened while the library's
 // current locale is not the default one. The dialog must open, keep its own footer and give the
 // library locale back.
-function withCustomDialogWithoutApply(fn: (actions: Array<any>) => void): void {
-  const origin = surveySettings.showDialog;
+function withCustomDialogWithoutApply(fn: (dialogs: Array<IFakeDialog>) => void): void {
   const prevLocale = surveyLocalization.currentLocale;
-  const actions: Array<any> = [{ id: "close", title: "Close" }, { id: "help", title: "Help" }];
-  surveySettings.showDialog = (options: any): any => ({
-    options: options, locale: "",
-    footerToolbar: { actions: actions, getActionById: (): any => undefined },
-    model: { hide: (): void => { if (!!options.onHide) options.onHide(); } }
-  });
   surveyLocalization.currentLocale = "fr";
   try {
-    fn(actions);
+    withFakeDialog(fn, [{ id: "close", title: "Close" }, { id: "help", title: "Help" }]);
   } finally {
-    surveySettings.showDialog = origin;
     surveyLocalization.currentLocale = prevLocale;
   }
 }
 
 test("Untranslated strings dialog: a custom dialog without an apply action opens, keeps its footer and the library locale", () => {
-  withCustomDialogWithoutApply(actions => {
+  withCustomDialogWithoutApply(dialogs => {
     const creator = createSideBySideCreator(stateJSON);
-    const model = getModel(creator);
-    expect(() => getPanelAction(creator, "svc-translation-translate-manually").action()).not.toThrow();
+    const model = getSideBySideModel(creator);
+    expect(() => getSettingsAction(creator, "svc-translation-translate-manually").action()).not.toThrow();
     expect(model.untranslatedStringsModel).toBeTruthy();
     expect(surveyLocalization.currentLocale).toBe("fr");
-    expect(actions.map(action => action.id)).toEqual(["close", "help"]);
-    expect(actions.map(action => action.title)).toEqual(["Close", "Help"]);
+    expect(dialogs[0].footerToolbar.actions.map(action => action.id)).toEqual(["close", "help"]);
+    expect(dialogs[0].footerToolbar.actions.map(action => action.title)).toEqual(["Close", "Help"]);
   });
 });
 
@@ -3569,7 +3418,7 @@ test("Untranslated strings dialog: a custom dialog that throws gives the library
   withCustomDialogWithoutApply(() => {
     surveySettings.showDialog = (): any => { throw new Error("custom dialog failed"); };
     const creator = createSideBySideCreator(stateJSON);
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     expect(() => model.showUntranslatedStringsDialog()).toThrow("custom dialog failed");
     expect(surveyLocalization.currentLocale).toBe("fr");
   });
@@ -3577,7 +3426,7 @@ test("Untranslated strings dialog: a custom dialog that throws gives the library
 
 test("element strings dialog: the model is the open one when its survey is created", () => {
   const creator = createSideBySideCreator();
-  const model = getModel(creator);
+  const model = getSideBySideModel(creator);
   let openModel: any = null;
   creator.onSurveyInstanceCreated.add((_, options) => {
     if (options.reason === "translation_element_strings") openModel = model.elementStringsModel;
@@ -3588,14 +3437,14 @@ test("element strings dialog: the model is the open one when its survey is creat
 });
 
 test("element strings dialog: a custom dialog without an apply action opens, keeps its footer and a non-default library locale", () => {
-  withCustomDialogWithoutApply(actions => {
+  withCustomDialogWithoutApply(dialogs => {
     const creator = createSideBySideCreator();
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     expect(() => model.showQuestionStringsDialog(model.targetSurvey.getQuestionByName("q1"))).not.toThrow();
     expect(model.elementStringsModel).toBeTruthy();
     expect(surveyLocalization.currentLocale).toBe("fr");
-    expect(actions.map(action => action.id)).toEqual(["close", "help"]);
-    expect(actions.map(action => action.title)).toEqual(["Close", "Help"]);
+    expect(dialogs[0].footerToolbar.actions.map(action => action.id)).toEqual(["close", "help"]);
+    expect(dialogs[0].footerToolbar.actions.map(action => action.title)).toEqual(["Close", "Help"]);
   });
 });
 
@@ -3684,7 +3533,7 @@ describe("Translation tree is built once: side-by-side", () => {
   test("grid view with the side panel shown: a structural change builds one used-strings tree", () => {
     const creator = create(gridOptions);
     // The side panel asks for its buttons when it renders; from then on they follow the counts.
-    getModel(creator).getSettingsActions();
+    getSideBySideModel(creator).getSettingsActions();
     const counts: any = {};
     // A page added while the grid view shows (an undo, the creator API): the grid is rebuilt once.
     counts.pageAddedOnGrid = countRootBuilds(creator, () => { creator.survey.addNewPage("page3"); });
@@ -3693,7 +3542,7 @@ describe("Translation tree is built once: side-by-side", () => {
     creator.survey.addNewPage("page4");
     counts.backOnGrid = countRootBuilds(creator, () => {
       creator.activeTab = "translation";
-      getModel(creator).getSettingsActions();
+      getSideBySideModel(creator).getSettingsActions();
     });
     // Before the change, pageAddedOnGrid built the used-strings tree twice: once for the side panel
     // buttons in the middle of the reset, and again by the counters refresh that ends it.
@@ -3738,7 +3587,7 @@ describe("Translation tree is built once: side-by-side", () => {
   test("form view after update(): target pane edits reach the survey, survey edits reach the copies", () => {
     const creator = create(formOptions);
     creator.JSON = getTreeOnceJSON("de");
-    const model = getModel(creator);
+    const model = getSideBySideModel(creator);
     model.targetSurvey.getQuestionByName("q2").locTitle.text = "Frage 2";
     expect(creator.survey.getQuestionByName("q2").locTitle.getLocaleText("de")).toBe("Frage 2");
     creator.survey.getQuestionByName("q1").locTitle.setLocaleText("de", "Frage 1 neu");

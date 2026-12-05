@@ -1,7 +1,7 @@
 import { CreatorTester } from "../tests/creator-tester";
 import { getCanvasElement, IPresencePeer, IPresencePeerEntry, IPresenceState, mapOffset, presenceColorSlot, PresenceOverlay } from "../src/plugins/collaboration/presence";
 import { CollaborationPlugin } from "../src/plugins/collaboration";
-import { getLocaleCell, getRowItem } from "../tests/tabs/translation-table-helper";
+import { findStringMatrixByContext, getLocaleCell, getTranslationModel } from "../tests/tabs/translation-test-kit";
 
 const initialJSON = {
   pages: [
@@ -880,11 +880,8 @@ function createTranslationCreator(): { creator: CreatorTester, plugin: Collabora
   const plugin = new CollaborationPlugin(creator, { bar: false });
   creator.addPlugin("collaboration", plugin);
   creator.makeNewViewActive("translation");
-  const stringsSurvey = (<any>creator.getPlugin("translation")).model.stringsSurvey;
-  const matrix = stringsSurvey.getAllQuestions().find((q: any) => {
-    const item = getRowItem(q);
-    return item && item.name === "title" && item.context?.name === "q1";
-  });
+  const stringsSurvey = getTranslationModel(creator).stringsSurvey;
+  const matrix = findStringMatrixByContext(stringsSurvey, "q1", "title");
   return { creator, plugin, matrix, stringsSurvey };
 }
 

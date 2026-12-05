@@ -1,8 +1,8 @@
 import { ItemValue, QuestionDropdownModel } from "survey-core";
 import { TranslationBase, TranslationGroup } from "../../src/components/tabs/translation";
 import { TranslationSideBySide, getTranslationLocaleProgress } from "../../src/components/tabs/translation-side-by-side";
-import { TabTranslationPlugin } from "../../src/components/tabs/translation-plugin";
 import { CreatorTester } from "../creator-tester";
+import { getTranslationModel } from "./translation-test-kit";
 
 // Shared by the "translation tree is built once" tests of the default and side-by-side modes:
 // the survey they run on, normalized snapshots of the model state (no object identities and no
@@ -53,12 +53,8 @@ export function createTreeOnceCreator(options: any = {}, activate: boolean = tru
   if (activate) creator.activeTab = "translation";
   return creator;
 }
-export function getTranslationPlugin(creator: CreatorTester): TabTranslationPlugin {
-  return <TabTranslationPlugin>creator.getPlugin("translation");
-}
-export function getTranslationModel(creator: CreatorTester): TranslationBase {
-  return getTranslationPlugin(creator).model;
-}
+// Moved to the toolkit; re-exported for the tests that import them from here.
+export { getTranslationModel, getTranslationPlugin } from "./translation-test-kit";
 
 // One line per group: its full name, then its items with their stored texts (if any).
 export function getTreeSnapshot(root: TranslationGroup): Array<string> {

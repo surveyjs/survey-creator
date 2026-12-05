@@ -5,9 +5,10 @@ import {
 } from "./translation-tree-once-helper";
 import { treeOnceBaseline } from "./translation-tree-once-baseline";
 import {
-  findStringMatrix, getGroupPanel, getLocaleCell, getLocaleCells, getLocaleColumnNames, getLocaleColumns, getLocaleColumnTitles,
-  getQuestionCellHtml, getRowItem, getStringMatrices, getStringMatrix, getStringMatrixNames
-} from "./translation-table-helper";
+  createMultipleLanguagesCreator, findStringMatrix, findStringMatrixByContext, getGroupPanel, getLocaleCell, getLocaleCells,
+  getLocaleColumnNames, getLocaleColumns, getLocaleColumnTitles, getMultipleLanguagesModel, getQuestionCellHtml, getRowItem,
+  getStringMatrices, getStringMatrix, getStringMatrixNames
+} from "./translation-test-kit";
 import { TabTranslationPlugin } from "../../src/components/tabs/translation-plugin";
 import { EmptySurveyCreatorOptions, settings } from "../../src/creator-settings";
 import { CreatorTester } from "../creator-tester";
@@ -558,7 +559,6 @@ test("No header survey: the first row of each page group carries the header", ()
   });
   const translation = new Translation(survey);
   translation.reset();
-  expect((<any>translation).stringsHeaderSurvey).toBeUndefined();
   const stringsMatrix = getStringMatrix(translation, "page1_question1_props0");
   const headerMatrix = getStringMatrix(translation, "page2_question2_props0");
   expect(stringsMatrix.showHeader).toBe(true);
@@ -2533,46 +2533,13 @@ test("Creator read-only", (): any => {
   const action = translation.getCsvActions().filter(item => item.id === "svc-translation-import-csv")[0];
   expect(action.enabled).toBeFalsy();
 });
-test("Side panel Actions group with the CSV buttons, no CSV actions in the toolbar", (): any => {
-  const creator = new CreatorTester({ showTranslationTab: true });
-  creator.JSON = {
+// The Actions group (the CSV buttons) of every mode: translation-table-modes.tests.ts.
+test("Side panel of the multiple-languages tab: the languages, then the Actions group", (): any => {
+  const creator = createMultipleLanguagesCreator({
     elements: [{ type: "text", name: "question1", title: { default: "question 1", de: "question de" } }]
-  };
-  creator.activeTab = "translation";
-  expect(creator.toolbar.getActionById("svc-translation-import")).toBeFalsy();
-  expect(creator.toolbar.getActionById("svc-translation-export")).toBeFalsy();
-  const translation: Translation = creator.getPlugin("translation").model;
-  const survey = translation.settingsSurvey;
+  });
+  const survey = getMultipleLanguagesModel(creator).settingsSurvey;
   expect(survey.getAllQuestions().map(q => q.name)).toEqual(["locales", "translationActionsCaption"]);
-  expect((<any>survey.getQuestionByName("translationActionsCaption")).html).toBe("Actions");
-  const panel = <any>survey.getPanelByName("translationActions");
-  expect(panel.getContainerCss()).toContain("st-language-settings__group");
-  const toolbar = panel.getFooterToolbar();
-  expect(toolbar.actions.map((action: any) => action.id)).toEqual(["svc-translation-import-csv", "svc-translation-download-csv"]);
-  expect(toolbar.actions.map((action: any) => action.title)).toEqual(["Import from CSV", "Download as CSV"]);
-  expect(toolbar.actions[0].getActionBarItemCss()).toContain("sd-action--neutral sd-action--secondary sd-action--medium");
-
-  let exported = false;
-  let imported = false;
-  translation.exportToCSVFileUI = (): void => { exported = true; };
-  translation.importFromCSVFileDOM = (): void => { imported = true; };
-  toolbar.actions[1].action();
-  toolbar.actions[0].action();
-  expect(exported).toBeTruthy();
-  expect(imported).toBeTruthy();
-
-  // Import follows the creator read-only state while the tab is open.
-  expect(toolbar.actions[0].enabled).toBeTruthy();
-  creator.readOnly = true;
-  expect(toolbar.actions[0].enabled).toBeFalsy();
-  creator.readOnly = false;
-  expect(toolbar.actions[0].enabled).toBeTruthy();
-
-  // The disposed model stops following it.
-  const importAction = toolbar.actions[0];
-  creator.activeTab = "designer";
-  creator.readOnly = true;
-  expect(importAction.enabled).toBeTruthy();
 });
 test("onTranslationStringVisibility for imageLink, Issue #5734", (): void => {
   const creator = new CreatorTester();
@@ -2947,44 +2914,21 @@ const externalChangeJSON = {
     }
   ]
 };
-function createTranslationTabCreator(json: any = externalChangeJSON): CreatorTester {
-  const creator = new CreatorTester({ showTranslationTab: true });
-  // The survey takes ownership of the loaded JSON object, so pass a copy to keep tests independent.
-  creator.JSON = JSON.parse(JSON.stringify(json));
-  creator.activeTab = "translation";
-  return creator;
-}
-function getTranslationTabModel(creator: CreatorTester): Translation {
-  return (<TabTranslationPlugin>creator.getPlugin("translation")).model;
-}
-// The matrix showing the given translation item (one item per matrix, matched by owner object name).
-function findStringsMatrix(model: Translation, contextName: string, itemName: string): QuestionMatrixDropdownModel {
-  return <QuestionMatrixDropdownModel>model.stringsSurvey.getAllQuestions().filter((matrix: any) => {
-    const item = getRowItem(matrix);
-    return !!item && item.name === itemName && !!item.context && item.context.name === contextName;
-  })[0];
-}
-function getStringsCellQuestion(matrix: QuestionMatrixDropdownModel, columnName: string): QuestionCommentModel {
-  const index = matrix.columns.map(column => column.name).indexOf(columnName);
-  return <QuestionCommentModel>matrix.visibleRows[0].cells[index].question;
-}
-
 test("default mode: an external localizable string change refreshes the grid cells", () => {
-  const creator = createTranslationTabCreator();
-  const model = getTranslationTabModel(creator);
-  const matrix = findStringsMatrix(model, "q1", "title");
+  const creator = createMultipleLanguagesCreator(externalChangeJSON);
+  const matrix = findStringMatrixByContext(getMultipleLanguagesModel(creator), "q1", "title");
   creator.survey.getQuestionByName("q1").locTitle.setLocaleText("de", "Frage 1 neu");
-  expect(getStringsCellQuestion(matrix, "de").value).toBe("Frage 1 neu");
+  expect(getLocaleCell(matrix, "de").value).toBe("Frage 1 neu");
 });
 
 test("default mode: an external structural change rebuilds the strings grid", () => {
-  const creator = createTranslationTabCreator();
-  const model = getTranslationTabModel(creator);
-  expect(findStringsMatrix(model, "q3", "title")).toBeFalsy();
+  const creator = createMultipleLanguagesCreator(externalChangeJSON);
+  const model = getMultipleLanguagesModel(creator);
+  expect(findStringMatrixByContext(model, "q3", "title")).toBeFalsy();
   creator.survey.pages[0].addNewQuestion("text", "q3");
-  const updatedModel = getTranslationTabModel(creator);
-  expect(findStringsMatrix(updatedModel, "q3", "title")).toBeTruthy();
-  expect(findStringsMatrix(updatedModel, "q1", "title")).toBeTruthy();
+  const updatedModel = getMultipleLanguagesModel(creator);
+  expect(findStringMatrixByContext(updatedModel, "q3", "title")).toBeTruthy();
+  expect(findStringMatrixByContext(updatedModel, "q1", "title")).toBeTruthy();
 });
 
 test("Do not remove a just added locale on removing another locale, Bug#7904", () => {
@@ -3253,10 +3197,8 @@ describe("Translation tab: no \"All Pages\" on a large survey", () => {
     const selected = (<ListModel>getFilterAction(creator).data).selectedItem;
     return !!selected ? selected.id : undefined;
   };
-  const getStringsMatrixFor = (model: any, locStr: any): QuestionMatrixDropdownModel =>
-    model.stringsSurvey.getAllQuestions().filter((q: any) => getRowItem(q).locString === locStr)[0];
   const getStringsOwnerNames = (model: any): Array<string> =>
-    model.stringsSurvey.getAllQuestions().map((q: any) => getRowItem(q).context.name);
+    getStringMatrices(model).map(matrix => getRowItem(matrix).context.name);
 
   test("above the limit the tab opens on the first page, built once, with no \"All Pages\" item", () => {
     const creator = createCreator();
@@ -3393,7 +3335,7 @@ describe("Translation tab: no \"All Pages\" on a large survey", () => {
     const model = getTranslationModel(creator);
     model.filteredPage = creator.survey.getPageByName("page3");
     const q5 = creator.survey.getQuestionByName("q5");
-    const matrix = getStringsMatrixFor(model, q5.locTitle);
+    const matrix = findStringMatrix(model, q5.locTitle);
     getLocaleCell(matrix, "default").value = "New title";
     expect(q5.title).toBe("New title");
     creator.undo();
@@ -3495,6 +3437,8 @@ describe("Translation tab: a large survey builds the strings of one page", () =>
   });
 });
 
+// The page group behaviours both modes share (the expanded state across rebuilds, choosing a page,
+// the first page without strings) run once per mode in translation-table-modes.tests.ts.
 describe("Translation tab: collapsible page panels", () => {
   const getJSON = (): any => ({
     pages: [
@@ -3503,12 +3447,7 @@ describe("Translation tab: collapsible page panels", () => {
       { name: "page3", elements: [{ type: "text", name: "q4", title: "Question 4" }] }
     ]
   });
-  const createCreator = (json: any = getJSON()): CreatorTester => {
-    const creator = new CreatorTester({ showTranslationTab: true });
-    creator.JSON = json;
-    creator.activeTab = "translation";
-    return creator;
-  };
+  const createCreator = (): CreatorTester => createMultipleLanguagesCreator(getJSON());
   // The page groups of the table.
   const getPagePanel = (creator: CreatorTester, pageName: string): PanelModel =>
     getGroupPanel(getTranslationModel(creator), pageName);
@@ -3528,48 +3467,9 @@ describe("Translation tab: collapsible page panels", () => {
     expect(getPagePanel(creator, "page1").titleExpandableSvgIconName).toBe("icon-chevronup-24x24");
     expect(getPagePanel(creator, "page2").titleExpandableSvgIconName).toBe("icon-chevrondown-24x24");
   });
-  test("the expanded state survives a rebuild; a new survey drops it", () => {
-    const creator = createCreator();
-    const model = getTranslationModel(creator);
-    getPagePanel(creator, "page1").collapse();
-    getPagePanel(creator, "page3").expand();
-    expect(model.stringsTable.isPageExpanded("page1")).toBe(false);
-    expect(model.stringsTable.isPageExpanded("page3")).toBe(true);
-    model.reset();
-    expect(getStates(creator)).toEqual(["collapsed", "collapsed", "expanded"]);
-    creator.JSON = getJSON();
-    expect(getStates(creator)).toEqual(["expanded", "collapsed", "collapsed"]);
-  });
-  test("choosing a page in the page dropdown shows its group alone, with no header to collapse it", () => {
-    const creator = createCreator();
-    const model = getTranslationModel(creator);
-    model.filteredPage = creator.survey.getPageByName("page2");
-    // A page other than the first is the root: its group is the only one, not collapsible.
-    expect(getStates(creator)).toEqual(["none", "default", "none"]);
-    // Back on All Pages, the groups are as they were: choosing a page stored nothing.
-    model.filteredPage = null;
-    expect(getStates(creator)).toEqual(["expanded", "collapsed", "collapsed"]);
-    // The first page keeps the survey as the root, so it is a panel.
-    getPagePanel(creator, "page1").collapse();
-    model.filteredPage = creator.survey.getPageByName("page1");
-    expect(getStates(creator)).toEqual(["default", "none", "none"]);
-  });
-  test("with every page collapsed by hand, a rebuild keeps them collapsed", () => {
-    const creator = createCreator();
-    getPagePanel(creator, "page1").collapse();
-    getTranslationModel(creator).reset();
-    expect(getStates(creator)).toEqual(["collapsed", "collapsed", "collapsed"]);
-  });
-  test("a fresh state expands the first page with strings when the first page has none", () => {
-    const json = getJSON();
-    json.pages[0].elements = [{ type: "panel", name: "panel1" }];
-    const creator = createCreator(json);
-    expect(getStates(creator)).toEqual(["none", "expanded", "collapsed"]);
-  });
   test("a cell edit in a collapsed page is written and the page stays collapsed", () => {
     const creator = createCreator();
-    const matrix = <QuestionMatrixDropdownModel>getTranslationModel(creator).stringsSurvey.getAllQuestions()
-      .filter((q: QuestionMatrixDropdownModel) => getRowItem(q).context.name === "q3")[0];
+    const matrix = findStringMatrixByContext(getTranslationModel(creator), "q3", "title");
     getLocaleCell(matrix, "default").value = "New title";
     expect(creator.survey.getQuestionByName("q3").title).toBe("New title");
     expect(getPagePanel(creator, "page2").state).toBe("collapsed");

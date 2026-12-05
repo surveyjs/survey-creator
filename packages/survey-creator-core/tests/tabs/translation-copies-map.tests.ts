@@ -1,4 +1,4 @@
-import { QuestionCheckboxModel, Serializer, SurveyModel } from "survey-core";
+import { ChoiceItem, QuestionCheckboxModel, Serializer, SurveyModel } from "survey-core";
 import { TranslationGroup } from "../../src/components/tabs/translation-base";
 import { TranslationCopiesMap } from "../../src/components/tabs/translation-copies-map";
 import { getTranslationElementByKey, getTranslationElementKey, isTranslationElement } from "../../src/components/tabs/translation-tree-walk";
@@ -158,8 +158,9 @@ test("build reads only the strings of a choice: no choice panel is created in th
   const map = createMap(real, target);
   expect(map.getEditableCopy(getChoiceLocText(real))).toBe(getChoiceLocText(target));
   [real, target].forEach(survey => {
-    (<QuestionCheckboxModel>survey.getQuestionByName("q2")).choices.forEach((choice: any) => {
-      expect(choice.panelValue).toBeFalsy();
+    (<QuestionCheckboxModel>survey.getQuestionByName("q2")).choices.forEach((choice: ChoiceItem) => {
+      // isPanelCreated, not panel: the panel getter creates the panel this test checks is never created.
+      expect(choice.isPanelCreated).toBe(false);
     });
   });
 });
