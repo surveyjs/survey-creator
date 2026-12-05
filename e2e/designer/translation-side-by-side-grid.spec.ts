@@ -1,47 +1,21 @@
-import { url, test, expect, setJSON, setCreatorProp, getJSON, getTabbedMenuItemByText, getBarItemByTitle, getListItemByText } from "../helper";
+import { url, test, expect, getJSON, getBarItemByTitle, getListItemByText } from "../helper";
+import {
+  twoPagesJson as json, openTranslation, openLocaleDropdown, typeIntoStringEditor, getGroup, getGroupTitle, getStringRow,
+  getSourceCell, getTargetCell, getUntranslatedDialog, clickDone, waitForDialogOpened
+} from "./translation-helper";
 
 const title = "Translation tab - side by side grid";
 
-const json = {
-  locale: "de",
-  pages: [
-    {
-      name: "page1",
-      elements: [
-        { type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } },
-        { type: "checkbox", name: "q2", choices: ["Item 1", "Item 2"] }
-      ]
-    },
-    {
-      name: "page2",
-      elements: [{ type: "text", name: "q4", title: "Question 4" }]
-    }
-  ]
-};
-
 async function openGridTranslation(page, sourceJson: any = json) {
-  await setJSON(page, sourceJson);
-  await setCreatorProp(page, "translationMode", "sideBySide");
-  await setCreatorProp(page, "translationSideBySideView", "grid");
-  await getTabbedMenuItemByText(page, "Translation").click();
-  await expect(page.locator(".st-strings")).toBeVisible();
-}
-// A page group: a collapsible panel with the page title and the "{translated}/{total}" count.
-function getGroup(page, pageName: string) {
-  return page.locator(".st-translation-group").filter({ has: page.locator(".st-panel__title", { hasText: pageName }) });
-}
-function getGroupTitle(page, pageName: string) {
-  return getGroup(page, pageName).locator(".st-panel__title");
+  await openTranslation(page, sourceJson, { view: "grid" });
 }
 // Every translation item is a one-row matrix; the q1 title row is the first "Question title" row.
 function getTitleRow(page) {
-  return page.locator(".st-strings tbody tr", { hasText: "Question title" }).first();
+  return getStringRow(page.locator(".st-strings"), "Question title");
 }
 // The Target cell of a grid row, found by the text of its String cell.
-function getTargetCell(page, stringText: string) {
-  return page.locator(".st-strings tbody tr")
-    .filter({ has: page.locator(".st-translation-table__cell--string", { hasText: stringText }) }).first()
-    .locator(".st-translation-table__cell--target textarea");
+function getRowTarget(page, stringText: string) {
+  return getTargetCell(getStringRow(page.locator(".st-strings"), stringText));
 }
 // The Form / Grid button group of the side panel.
 async function switchView(page, viewName: "Form" | "Grid") {
@@ -52,7 +26,7 @@ function getTargetLanguageValue(page) {
   return page.locator(".svc-side-bar .spg-question[data-name=targetLocale] .sd-dropdown__input .sv-string-viewer");
 }
 async function selectTargetLanguage(page, name: string) {
-  await page.locator(".sd-dropdown__input").filter({ has: page.getByRole("combobox", { name: "Target language" }) }).click();
+  await openLocaleDropdown(page, "Target language");
   await page.getByRole("option", { name: name }).click();
   await expect(page.locator(".svc-side-bar").getByRole("combobox", { name: "Target language" })).toHaveValue(name);
 }
@@ -85,8 +59,8 @@ test.describe(title, () => {
     const titleRow = getTitleRow(page);
     await expect(titleRow.locator(".st-translation-table__cell--question")).toHaveText("q1");
     await expect(titleRow.locator(".st-translation-table__cell--string")).toHaveText("Question title");
-    const sourceCell = titleRow.locator("textarea").nth(0);
-    const targetCell = titleRow.locator("textarea").nth(1);
+    const sourceCell = getSourceCell(titleRow);
+    const targetCell = getTargetCell(titleRow);
     await expect(sourceCell).toHaveValue("Question 1");
     await expect(sourceCell).toBeEditable();
     await expect(targetCell).toHaveValue("Frage 1");
@@ -105,8 +79,7 @@ test.describe(title, () => {
     expect(rowWidths).toEqual(widths);
 
     // An untranslated target shows the source text, muted.
-    const choiceRow = getGroup(page, "page1").locator("tbody tr", { hasText: "Item 1" }).first();
-    await expect(choiceRow.locator("textarea").nth(1)).toHaveAttribute("placeholder", "Item 1");
+    await expect(getTargetCell(getStringRow(getGroup(page, "page1"), "Choices: Item 1"))).toHaveAttribute("placeholder", "Item 1");
 
     // The all/used strings filter in the toolbar; the page dropdown defaults to "All Pages".
     // The language dropdowns live in the property grid.
@@ -135,7 +108,7 @@ test.describe(title, () => {
     await group2Title.click();
     await expect(group2Title).toHaveAttribute("aria-expanded", "true");
     await expect(getGroup(page, "page2").locator("tbody tr")).toHaveCount(1);
-    await expect(getGroup(page, "page2").locator("textarea").nth(0)).toHaveValue("Question 4");
+    await expect(getSourceCell(getGroup(page, "page2"))).toHaveValue("Question 4");
     await group2Title.click();
     await expect(group2Title).toHaveAttribute("aria-expanded", "false");
     await expect(getGroup(page, "page2").locator("table")).toHaveCount(0);
@@ -147,19 +120,19 @@ test.describe(title, () => {
     await expect(getGroup(page, "page1").locator("table")).toHaveCount(0);
     await page.keyboard.press("Space");
     await expect(group1Title).toHaveAttribute("aria-expanded", "true");
-    await expect(getTitleRow(page).locator("textarea").nth(1)).toHaveValue("Frage 1");
+    await expect(getTargetCell(getTitleRow(page))).toHaveValue("Frage 1");
   });
 
   test("editing a target cell updates the JSON translation and the group count", async ({ page }) => {
     await openGridTranslation(page);
-    const targetCell = getTitleRow(page).locator("textarea").nth(1);
+    const targetCell = getTargetCell(getTitleRow(page));
     await targetCell.fill("Frage 1 neu");
     await page.keyboard.press("Tab");
     const resultJson = await getJSON(page);
     expect(resultJson.pages[0].elements[0].title.de).toEqual("Frage 1 neu");
     expect(resultJson.pages[0].elements[0].title.default).toEqual("Question 1");
 
-    const q2Target = getGroup(page, "page1").locator("tbody tr", { hasText: "q2" }).locator("textarea").nth(1);
+    const q2Target = getTargetCell(getGroup(page, "page1").locator("tbody tr", { hasText: "q2" }));
     await q2Target.fill("Frage 2");
     await page.keyboard.press("Tab");
     await expect(getGroup(page, "page1").locator(".st-panel__description")).toHaveText("2/4");
@@ -170,8 +143,8 @@ test.describe(title, () => {
   test("Tab moves through the source and target cells, row by row", async ({ page }) => {
     await openGridTranslation(page);
     const group = getGroup(page, "page1");
-    const sources = group.locator(".st-translation-table__cell--source textarea");
-    const targets = group.locator(".st-translation-table__cell--target textarea");
+    const sources = getSourceCell(group);
+    const targets = getTargetCell(group);
     await expect(targets).toHaveCount(4);
     await targets.nth(0).focus();
     for (let i = 1; i < 4; i++) {
@@ -184,15 +157,10 @@ test.describe(title, () => {
 
   test("view switcher: the property grid button group switches between the grid and the form views", async ({ page }) => {
     await openGridTranslation(page);
-    const viewSwitcher = page.locator(".svc-side-bar .spg-question[data-name=viewMode]");
-    await expect(viewSwitcher).toBeVisible();
+    await expect(page.locator(".svc-side-bar .spg-question[data-name=viewMode]")).toBeVisible();
     // The standard-width property grid fits the button group, so the views are
     // plain buttons - no compact dropdown rendering.
-    const switchView = async (viewName: string) => {
-      await viewSwitcher.getByText(viewName, { exact: true }).click();
-    };
-
-    await switchView("Form");
+    await switchView(page, "Form");
     await expect(page.locator(".st-side-by-side__source")).toBeVisible();
     await expect(page.locator(".st-side-by-side__target")).toBeVisible();
     await expect(page.locator(".st-strings")).toHaveCount(0);
@@ -201,8 +169,7 @@ test.describe(title, () => {
     await expect(sidebar.locator(".spg-question[data-name=sourceLocale]")).toContainText("Default (English)");
     await expect(sidebar.locator(".spg-question[data-name=targetLocale]")).toContainText("Deutsch");
 
-    await switchView("Grid");
-    await expect(page.locator(".st-strings")).toBeVisible();
+    await switchView(page, "Grid");
     await expect(page.locator(".st-side-by-side__source")).toHaveCount(0);
   });
 
@@ -216,15 +183,15 @@ test.describe(title, () => {
     // No target language: nothing to count, and an empty description is not rendered.
     await expect(getGroup(page, "page1").locator(".st-panel__description")).toHaveCount(0);
     const titleRow = getTitleRow(page);
-    await expect(titleRow.locator("textarea")).toHaveCount(1);
-    await expect(titleRow.locator("textarea").nth(0)).toHaveValue("Question 1");
+    await expect(getTargetCell(titleRow)).toHaveCount(0);
+    await expect(getSourceCell(titleRow)).toHaveValue("Question 1");
 
     // Selecting a language restores the two-column layout with the stored translation.
-    await page.locator(".sd-dropdown__input").filter({ has: page.getByRole("combobox", { name: "Target language" }) }).click();
+    await openLocaleDropdown(page, "Target language");
     await page.getByRole("option", { name: "Deutsch" }).click();
     await expect(headerColumns).toHaveCount(4);
     await expect(headerColumns.nth(3)).toContainText("Target: Deutsch");
-    await expect(getTitleRow(page).locator("textarea").nth(1)).toHaveValue("Frage 1");
+    await expect(getTargetCell(getTitleRow(page))).toHaveValue("Frage 1");
   });
 
   test("page dropdown: a page shows its group alone, with no header; All Pages shows every group", async ({ page }) => {
@@ -235,7 +202,7 @@ test.describe(title, () => {
     await expect(page.locator(".st-translation-group")).toHaveCount(1);
     await expect(page.locator(".st-translation-group--single")).toHaveCount(1);
     await expect(getGroup(page, "page2").locator(".sd-panel__header")).toBeHidden();
-    await expect(getTitleRow(page).locator("textarea").nth(0)).toHaveValue("Question 4");
+    await expect(getSourceCell(getTitleRow(page))).toHaveValue("Question 4");
     await getBarItemByTitle(page, "page2").click();
     await getListItemByText(page, "All Pages").click();
     await expect(page.locator(".st-translation-group")).toHaveCount(2);
@@ -243,7 +210,7 @@ test.describe(title, () => {
     // Choosing page2 stored nothing: the groups are as they were on All Pages.
     await expect(getGroupTitle(page, "page1")).toHaveAttribute("aria-expanded", "true");
     await expect(getGroupTitle(page, "page2")).toHaveAttribute("aria-expanded", "false");
-    await expect(getTitleRow(page).locator("textarea").nth(0)).toHaveValue("Question 1");
+    await expect(getSourceCell(getTitleRow(page))).toHaveValue("Question 1");
   });
 
   test("the side panel follows the grid: a cell edit moves the progress, Clear all empties the cells, Translate manually edits a cell", async ({ page }) => {
@@ -261,11 +228,11 @@ test.describe(title, () => {
     await expect(progress).toHaveText("0 of 5 strings translated");
     await expect(clearAll).toBeDisabled();
 
-    await getTitleRow(page).locator("textarea").nth(1).fill("Frage 1");
+    await getTargetCell(getTitleRow(page)).fill("Frage 1");
     await page.keyboard.press("Tab");
     await expect(progress).toHaveText("1 of 5 strings translated");
     await expect(clearAll).toBeEnabled();
-    await getTargetCell(page, "Choices: Item 1").fill("Element 1");
+    await getRowTarget(page, "Choices: Item 1").fill("Element 1");
     await page.keyboard.press("Tab");
     await expect(progress).toHaveText("2 of 5 strings translated");
     await expect(getGroup(page, "page1").locator(".st-panel__description")).toHaveText("2/4");
@@ -273,8 +240,8 @@ test.describe(title, () => {
     // Clear all from the grid view.
     await clearAll.click();
     await page.locator(".svc-creator-confirm-dialog").getByRole("button", { name: "Clear" }).click();
-    await expect(getTitleRow(page).locator("textarea").nth(1)).toHaveValue("");
-    await expect(getTargetCell(page, "Choices: Item 1")).toHaveValue("");
+    await expect(getTargetCell(getTitleRow(page))).toHaveValue("");
+    await expect(getRowTarget(page, "Choices: Item 1")).toHaveValue("");
     await expect(getGroup(page, "page1").locator(".st-panel__description")).toHaveText("0/4");
     await expect(getGroup(page, "page2").locator(".st-panel__description")).toHaveText("0/1");
     await expect(progress).toHaveText("0 of 5 strings translated");
@@ -285,42 +252,33 @@ test.describe(title, () => {
 
     // Translate manually from the grid view: the untranslated strings of the whole survey.
     await sidebar.getByRole("button", { name: "Translate manually" }).click();
-    const dialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
-    // The dialog moves the focus to its first input 100 ms after it shows, and fill() types into
-    // whatever has the focus then: the opening animation (0.25 s) ends after that timer.
-    await expect(dialog).toBeVisible();
-    await expect(dialog).not.toHaveClass(/sv-popup--enter/);
-    await expect(dialog.locator(":focus")).toHaveCount(1);
+    const dialog = getUntranslatedDialog(page);
+    await waitForDialogOpened(dialog);
     await expect(dialog.locator(".st-translation-group .st-panel__title")).toHaveText(["page1", "page2"]);
     const dialogStrings = dialog.locator(".st-translation-table__cell--string");
     await expect(dialogStrings).toHaveText(["Question title", "Question title", "Choices: Item 1", "Choices: Item 2"]);
-    await dialog.locator("tr").filter({ has: page.locator(".st-translation-table__cell--string", { hasText: "Choices: Item 2" }) })
-      .locator(".st-translation-table__cell--target textarea").fill("Element 2");
+    await getTargetCell(getStringRow(dialog, "Choices: Item 2")).fill("Element 2");
     await page.keyboard.press("Tab");
-    await dialog.locator(".sv-popup__body-footer").getByRole("button", { name: "Done" }).click();
-    await expect(dialog).toHaveCount(0);
-    await expect(getTargetCell(page, "Choices: Item 2")).toHaveValue("Element 2");
+    await clickDone(dialog);
+    await expect(getRowTarget(page, "Choices: Item 2")).toHaveValue("Element 2");
     await expect(getGroup(page, "page1").locator(".st-panel__description")).toHaveText("1/4");
     await expect(progress).toHaveText("1 of 5 strings translated");
   });
 
   test("switching views keeps the edits: a grid edit shows in the form view, a form view edit shows in the grid", async ({ page }) => {
     await openGridTranslation(page);
-    await getTitleRow(page).locator("textarea").nth(1).fill("Frage 1 Raster");
+    await getTargetCell(getTitleRow(page)).fill("Frage 1 Raster");
     await page.keyboard.press("Tab");
 
     await switchView(page, "Form");
     const target = page.locator(".st-side-by-side__target");
     await expect(target.locator(".sv-string-editor").getByText("Frage 1 Raster")).toBeVisible();
     const choice = target.locator("[data-name=q2] .svc-string-editor").filter({ hasText: "Item 1" }).locator(".sv-string-editor");
-    await choice.click();
-    await page.keyboard.press("Control+a");
-    await page.keyboard.type("Element 1");
-    await page.keyboard.press("Control+Enter");
+    await typeIntoStringEditor(page, choice, "Element 1");
 
     await switchView(page, "Grid");
-    await expect(getTitleRow(page).locator("textarea").nth(1)).toHaveValue("Frage 1 Raster");
-    await expect(getTargetCell(page, "Choices: Item 1")).toHaveValue("Element 1");
+    await expect(getTargetCell(getTitleRow(page))).toHaveValue("Frage 1 Raster");
+    await expect(getRowTarget(page, "Choices: Item 1")).toHaveValue("Element 1");
     await expect(getGroup(page, "page1").locator(".st-panel__description")).toHaveText("2/4");
   });
 

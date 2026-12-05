@@ -1,6 +1,9 @@
-import { test, expect, type Locator, type Page } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { injectAxe, checkA11y } from "axe-playwright";
-import { axeOptions, creatorTabTranslationName, getTabbedMenuItemByText, setJSON, url } from "./helper";
+import { axeOptions, creatorTabTranslationName, getTabbedMenuItemByText, url } from "./helper";
+import {
+  openTranslation, setMachineTranslationHandler, getElementStringsDialog, getUntranslatedDialog, waitForDialogShown
+} from "../e2e/designer/translation-helper";
 
 // Two pages, German target: q1 is translated, q2 (title and two choices) is not, q3 partly (1/2);
 // the pages have no titles, so their actions have nothing to translate.
@@ -19,17 +22,7 @@ const sideBySideJSON = {
   ]
 };
 async function openSideBySide(page: Page, view: "form" | "grid" = "form") {
-  await setJSON(page, sideBySideJSON);
-  await page.evaluate((view) => {
-    (window as any).creator.translationMode = "sideBySide";
-    (window as any).creator.translationSideBySideView = view;
-  }, view);
-  await getTabbedMenuItemByText(page, creatorTabTranslationName).click();
-}
-// A dialog is checked once its opening animation is over.
-async function waitForPopup(popup: Locator) {
-  await expect(popup).toBeVisible();
-  await expect(popup).not.toHaveClass(/sv-popup--enter/);
+  await openTranslation(page, sideBySideJSON, { view });
 }
 
 test.describe("translation a11y", () => {
@@ -43,7 +36,7 @@ test.describe("translation a11y", () => {
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
   });
   test("Check translation tab with multiple languages", async ({ page }) => {
-    await setJSON(page, {
+    await openTranslation(page, {
       elements: [
         {
           type: "text",
@@ -54,29 +47,21 @@ test.describe("translation a11y", () => {
           }
         }
       ]
-    });
-    await getTabbedMenuItemByText(page, creatorTabTranslationName).click();
+    }, { mode: "multipleLanguages" });
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
   });
   test("Check translation side-by-side grid view with a single page group", async ({ page }) => {
     // One page group: no header bar and no expand/collapse toggle; its region is named by the page title.
-    await setJSON(page, {
+    await openTranslation(page, {
       locale: "de",
       pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: { default: "testEN", de: "testDE" } }] }]
-    });
-    await page.evaluate(() => {
-      (window as any).creator.translationMode = "sideBySide";
-      (window as any).creator.translationSideBySideView = "grid";
-    });
-    await getTabbedMenuItemByText(page, creatorTabTranslationName).click();
+    }, { view: "grid" });
     await page.locator(".st-translation-group--single").waitFor();
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
   });
   test("Check translation side-by-side form view with every translate action state and the side panel buttons", async ({ page }) => {
     // A machine-translation handler, so the side panel shows Auto-translate All too.
-    await page.evaluate(() => {
-      (window as any).creator.onMachineTranslate.add(() => { });
-    });
+    await setMachineTranslationHandler(page);
     await openSideBySide(page);
     const target = page.locator(".st-side-by-side__target");
     // Every translate action is a button named by its state, in each of the three states.
@@ -107,16 +92,16 @@ test.describe("translation a11y", () => {
   test("Check translation side-by-side element strings dialog", async ({ page }) => {
     await openSideBySide(page);
     await page.locator(".st-side-by-side__target [data-name=q2]").getByRole("button", { name: "0/3", exact: true }).click();
-    const dialog = page.locator(".sv-popup.st-element-strings-dialog");
-    await waitForPopup(dialog);
+    const dialog = getElementStringsDialog(page);
+    await waitForDialogShown(dialog);
     await expect(dialog.locator(".st-translation-table__cell--target textarea")).toHaveCount(3);
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
   });
   test("Check translation side-by-side Untranslated strings dialog with several pages", async ({ page }) => {
     await openSideBySide(page);
     await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
-    const dialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
-    await waitForPopup(dialog);
+    const dialog = getUntranslatedDialog(page);
+    await waitForDialogShown(dialog);
     await expect(dialog.locator(".st-translation-group")).toHaveCount(2);
     await expect(dialog.locator(".st-translation-group .st-panel__title").first()).toHaveAttribute("aria-expanded", "true");
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
@@ -125,7 +110,7 @@ test.describe("translation a11y", () => {
     await openSideBySide(page);
     await page.locator(".svc-side-bar").getByRole("button", { name: "Clear all" }).click();
     const alert = page.locator(".sv-popup.svc-creator-confirm-dialog");
-    await waitForPopup(alert);
+    await waitForDialogShown(alert);
     await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations?");
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
   });

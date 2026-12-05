@@ -1,5 +1,10 @@
 import type { Locator, Page } from "@playwright/test";
-import { test, expect, url, getTabbedMenuItemByText, getBarItemByTitle, setJSON, setCreatorProp, getListItemByText, compareScreenshot, hideContentBehindPopup, showContentBehindPopup, loadCreatorLocales, resetFocusToBody } from "./helper";
+import { test, expect, url, getTabbedMenuItemByText, getListItemByText, compareScreenshot, hideContentBehindPopup, showContentBehindPopup, loadCreatorLocales, resetFocusToBody } from "./helper";
+import {
+  openTranslation, setMachineTranslationHandler, openLocaleDropdown, getStringRow, getTargetCell, waitForTableRows,
+  getElementStringsDialog, getUntranslatedDialog, clickDone, waitForDialogOpened, waitForDialogFocusGiven,
+  getDialogGeometry, expectFullHeight, expectContentSized
+} from "../e2e/designer/translation-helper";
 
 const title = "Translation tab Screenshot";
 
@@ -26,8 +31,9 @@ const formViewJSON = {
     ]
   }]
 };
-// Two pages, German target: page1 has 1 of 4 strings translated, page2 none of 1.
-const twoPagesJSON = {
+// Two pages, German target: page1 has 1 of 4 strings translated, page2 none of 1. The helper's
+// twoPagesJson, except that q2 has a title of its own (the baselines show it).
+const twoPagesTitledJSON = {
   locale: "de",
   pages: [
     {
@@ -41,48 +47,20 @@ const twoPagesJSON = {
   ]
 };
 
-async function openSideBySide(page: Page, json: any, options: { [name: string]: any } = {}) {
-  await setJSON(page, json);
-  await setCreatorProp(page, "translationMode", "sideBySide");
-  for (const name of Object.keys(options)) {
-    await setCreatorProp(page, name, options[name]);
-  }
-  await getTabbedMenuItemByText(page, "Translation").click();
-}
-// A machine-translation handler: the side panel shows Auto-translate All only with one. No test
-// clicks the button, so it is never called.
-async function addMachineTranslationHandler(page: Page) {
-  await page.evaluate(() => {
-    (window as any).creator.onMachineTranslate.add(() => { });
-  });
-}
 // Off the page, so the pointer hovers nothing: (0, 0) is on the Designer tab, which has a hover style.
 async function movePointerAway(page: Page) {
   await page.mouse.move(-1, -1);
 }
 // A dialog is ready for a screenshot when its opening animation (a slide up) is over and nothing in it
-// has the focus, so no focus ring shows. The popup focuses its first input 100 ms after it shows; the
-// element strings dialog also focuses its first untranslated cell itself, before that. The overlay of
-// the mobile view has no animation to wait for. So once the focus is inside, it is taken away until it
-// has stayed away for 200 ms. The pointer goes away as well, so it hovers nothing.
+// has the focus, so no focus ring shows. The popup focuses its first input (or the cell it aims at)
+// 100 ms after it shows, and the element strings dialog focuses its first untranslated cell itself
+// before that; nothing moves the focus after the popup's timer. So once the timer has run, the focus
+// is taken away. The pointer goes away as well, so it hovers nothing.
 async function waitForDialog(page: Page, dialog: Locator) {
-  await expect(dialog).toBeVisible();
-  await expect(dialog).not.toHaveClass(/sv-popup--enter/);
-  await expect(dialog.locator(":focus")).toHaveCount(1);
-  await page.waitForFunction(() => {
-    const w = window as any;
-    const root = w.creator.rootElement.getRootNode();
-    const active = root.activeElement as HTMLElement;
-    const now = Date.now();
-    if (!!active && active !== document.body && !!active.closest(".sv-popup")) {
-      active.blur();
-      w.__dialogBlurredAt = now;
-    }
-    if (w.__dialogBlurredAt === undefined) w.__dialogBlurredAt = now;
-    if (now - w.__dialogBlurredAt < 200) return false;
-    delete w.__dialogBlurredAt;
-    return true;
-  }, undefined, { polling: 20 });
+  await waitForDialogOpened(dialog);
+  await waitForDialogFocusGiven(page);
+  await resetFocusToBody(page);
+  await expect(dialog.locator(":focus")).toHaveCount(0);
   await movePointerAway(page);
 }
 // The alert moves the focus to its first footer button 100 ms after it shows (before that the focus is
@@ -97,8 +75,7 @@ async function waitForAlert(page: Page, alert: Locator) {
 }
 async function closeDialog(page: Page, dialog: Locator) {
   await showContentBehindPopup(page);
-  await dialog.locator(".sv-popup__body-footer").getByRole("button", { name: "Done" }).click();
-  await expect(dialog).toHaveCount(0);
+  await clickDone(dialog);
 }
 
 // Side-by-side mode, Italian target: a panel with a two-line description, a question in it with a
@@ -132,9 +109,8 @@ test.describe(title, () => {
 
   test("strings view", { tag: "@fresh-page" }, async ({ page }) => {
     await page.setViewportSize({ width: 2560, height: 1440 });
-    // the empty cells of the ru column show the creator ru placeholder
     await loadCreatorLocales(page);
-    await setJSON(page, {
+    await openTranslation(page, {
       showQuestionNumbers: true,
       "logoPosition": "right",
       "pages": [
@@ -171,40 +147,37 @@ test.describe(title, () => {
           ]
         }
       ]
-    });
-
+    }, { mode: "multipleLanguages" });
+    // The empty cells of the ru column show the source text, muted.
     const stringsView = page.locator(".svc-creator-tab__content.svc-translation-tab");
-
-    await getTabbedMenuItemByText(page, "Translation").click();
+    await waitForTableRows(stringsView);
     await compareScreenshot(page, stringsView, "translation-tab.png");
 
     await page.setViewportSize({ width: 800, height: 1440 });
+    await waitForTableRows(stringsView);
     await compareScreenshot(page, stringsView, "translation-tab-small-screen.png");
 
     await page.setViewportSize({ width: 2560, height: 1440 });
     await page.getByRole("button", { name: "Used Strings Only" }).click();
     await getListItemByText(page, "All Strings").click();
+    await waitForTableRows(stringsView);
     await compareScreenshot(page, stringsView, "translation-tab-show-all-strings.png", { maxDiffPixels: 50 });
   });
 
   test("side by side: the target language dropdown with a selected language", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await setJSON(page, sideBySideJSON);
-    await setCreatorProp(page, "translationMode", "sideBySide");
-    await getTabbedMenuItemByText(page, "Translation").click();
-    await page.locator(".sd-dropdown__input").filter({ has: page.getByRole("combobox", { name: "Target language" }) }).click();
+    await openTranslation(page, sideBySideJSON);
+    await openLocaleDropdown(page, "Target language");
     const list = page.locator(".sv-popup.svc-translation-locale-popup .sv-popup__container").filter({ visible: true });
     await expect(list.locator(".sd-selectlist__item--selected")).toBeVisible();
     // The pointer would hover an item.
-    await page.mouse.move(0, 0);
+    await movePointerAway(page);
     await compareScreenshot(page, list, "translation-side-by-side-target-language-dropdown.png");
   });
 
   test("side by side: a panel with nested questions and two-line descriptions", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1600 });
-    await setJSON(page, sideBySideJSON);
-    await setCreatorProp(page, "translationMode", "sideBySide");
-    await getTabbedMenuItemByText(page, "Translation").click();
+    await openTranslation(page, sideBySideJSON);
     const panel = page.locator(".st-side-by-side__target .sd-panel").first();
     await expect(panel.locator(".svc-translation-state")).toHaveCount(4);
     await panel.scrollIntoViewIfNeeded();
@@ -213,7 +186,7 @@ test.describe(title, () => {
 
   test("side by side: the grid view of a single page has no group header", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await setJSON(page, {
+    await openTranslation(page, {
       locale: "fr",
       title: { default: "Help Us Improve Your Experience", fr: "Aidez-nous à améliorer votre expérience" }, // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
       description: "Tell us what works well and what we could do better.",
@@ -224,20 +197,18 @@ test.describe(title, () => {
           { type: "comment", name: "improvements-required", title: "What can we do to make your experience more satisfying?" }
         ]
       }]
-    });
-    await setCreatorProp(page, "translationMode", "sideBySide");
-    await setCreatorProp(page, "translationSideBySideView", "grid");
-    await getTabbedMenuItemByText(page, "Translation").click();
+    }, { view: "grid" });
     const table = page.locator(".st-translation-table").filter({ visible: true });
     await expect(table.locator(".st-translation-group--single")).toBeVisible();
-    await page.mouse.move(0, 0);
+    await waitForTableRows(table);
+    await movePointerAway(page);
     await compareScreenshot(page, table, "translation-side-by-side-grid-single-page.png");
   });
 
   test("side by side: the form view with every translate action state, and the side panel", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1100 });
-    await addMachineTranslationHandler(page);
-    await openSideBySide(page, formViewJSON);
+    await setMachineTranslationHandler(page);
+    await openTranslation(page, formViewJSON);
     const target = page.locator(".st-side-by-side__target");
     await expect(target.locator(".sd-header__text .svc-translation-state--translated")).toBeVisible();
     await expect(target.locator(".sd-page__title .svc-translation-state--none")).toBeVisible();
@@ -256,8 +227,8 @@ test.describe(title, () => {
 
   test("side by side: the Clear all alert, then the side panel with nothing translated", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await addMachineTranslationHandler(page);
-    await openSideBySide(page, formViewJSON);
+    await setMachineTranslationHandler(page);
+    await openTranslation(page, formViewJSON);
     const sidebar = page.locator(".svc-side-bar");
     const progress = sidebar.locator(".st-language-settings__progress");
     await expect(progress).toHaveText("6 of 9 strings translated");
@@ -279,7 +250,7 @@ test.describe(title, () => {
 
   test("side by side: the element strings dialog with a translated and an untranslated target cell", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openSideBySide(page, {
+    await openTranslation(page, {
       locale: "fr",
       pages: [{
         name: "page1",
@@ -291,14 +262,14 @@ test.describe(title, () => {
       }]
     });
     await page.locator(".st-side-by-side__target [data-name=q1] .svc-translation-state--untranslated").click();
-    const dialog = page.locator(".sv-popup.st-element-strings-dialog");
+    const dialog = getElementStringsDialog(page);
     await expect(dialog.locator(".sv-popup__body-header")).toHaveText("Which of the following features do you value the most?");
     await expect(dialog.getByRole("radio", { name: "Used Strings" })).toBeChecked();
-    const targets = dialog.locator(".st-translation-table__cell--target textarea");
-    await expect(targets).toHaveCount(2);
-    await expect(targets.nth(0)).toHaveValue("Quelles fonctionnalités appréciez-vous le plus ?"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
-    await expect(targets.nth(1)).toHaveValue("");
-    await expect(targets.nth(1)).toHaveAttribute("placeholder", "Please select no more than three features.");
+    await expect(getTargetCell(dialog)).toHaveCount(2);
+    await expect(getTargetCell(getStringRow(dialog, "Question title"))).toHaveValue("Quelles fonctionnalités appréciez-vous le plus ?"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
+    const descriptionCell = getTargetCell(getStringRow(dialog, "Question description"));
+    await expect(descriptionCell).toHaveValue("");
+    await expect(descriptionCell).toHaveAttribute("placeholder", "Please select no more than three features.");
     await waitForDialog(page, dialog);
     await hideContentBehindPopup(page);
     await compareScreenshot(page, dialog.locator(".sv-popup__container"), "translation-side-by-side-element-dialog.png");
@@ -307,20 +278,15 @@ test.describe(title, () => {
 
   test("side by side: the Untranslated strings dialog of a single page is sized by its content", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openSideBySide(page, formViewJSON);
+    await openTranslation(page, formViewJSON);
     await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
-    const dialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
+    const dialog = getUntranslatedDialog(page);
     await expect(dialog.locator(".st-translation-group--single")).toHaveCount(1);
-    await expect(dialog.locator(".st-translation-table__cell--target textarea")).toHaveCount(3);
+    await expect(getTargetCell(dialog)).toHaveCount(3);
     await waitForDialog(page, dialog);
-    // Sized by its content: well under the full height (the overlay inside its padding), and nothing
-    // scrolls inside it.
-    const overlay = await dialog.evaluate((el: HTMLElement) => {
-      const style = getComputedStyle(el);
-      return el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-    });
+    // Sized by its content, and nothing scrolls inside it.
+    expectContentSized(await getDialogGeometry(dialog));
     const container = dialog.locator(".sv-popup__container");
-    expect((await container.boundingBox())!.height).toBeLessThan(overlay - 100);
     expect(await dialog.locator(".sv-popup__scrolling-content").evaluate((el: HTMLElement) => el.scrollHeight <= el.clientHeight)).toBe(true);
     await hideContentBehindPopup(page);
     await compareScreenshot(page, container, "translation-side-by-side-untranslated-dialog-single-page.png");
@@ -329,22 +295,17 @@ test.describe(title, () => {
 
   test("side by side: the Untranslated strings dialog of several pages takes the full height, one group collapsed", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openSideBySide(page, twoPagesJSON);
+    await openTranslation(page, twoPagesTitledJSON);
     await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
-    const dialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
+    const dialog = getUntranslatedDialog(page);
     const groupTitles = dialog.locator(".st-translation-group .st-panel__title");
     await expect(groupTitles).toHaveCount(2);
     await expect(groupTitles.nth(0)).toHaveAttribute("aria-expanded", "true");
     await expect(groupTitles.nth(1)).toHaveAttribute("aria-expanded", "false");
-    await expect(dialog.locator(".st-translation-table__cell--target textarea")).toHaveCount(3);
+    await expect(getTargetCell(dialog)).toHaveCount(3);
     await waitForDialog(page, dialog);
-    // The full height: the container fills the overlay inside its padding.
-    const overlay = await dialog.evaluate((el: HTMLElement) => {
-      const style = getComputedStyle(el);
-      return el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-    });
+    expectFullHeight(await getDialogGeometry(dialog));
     const container = dialog.locator(".sv-popup__container");
-    expect(Math.round((await container.boundingBox())!.height)).toBe(Math.round(overlay));
     await hideContentBehindPopup(page);
     await compareScreenshot(page, container, "translation-side-by-side-untranslated-dialog-pages.png");
     await closeDialog(page, dialog);
@@ -352,7 +313,7 @@ test.describe(title, () => {
 
   test("side by side: the grid view of several pages, one group expanded and one collapsed", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 600 });
-    await openSideBySide(page, twoPagesJSON, { translationSideBySideView: "grid" });
+    await openTranslation(page, twoPagesTitledJSON, { view: "grid" });
     const table = page.locator(".st-translation-table").filter({ visible: true });
     const groups = table.locator(".st-translation-group");
     await expect(groups).toHaveCount(2);
@@ -360,18 +321,20 @@ test.describe(title, () => {
     await expect(groups.nth(1).locator(".st-panel__title")).toHaveAttribute("aria-expanded", "false");
     await expect(groups.nth(0).locator(".st-panel__description")).toHaveText("1/4");
     await expect(groups.nth(1).locator(".st-panel__description")).toHaveText("0/1");
+    await waitForTableRows(table);
     await movePointerAway(page);
     await compareScreenshot(page, table, "translation-side-by-side-grid-groups.png");
   });
 
   test("side by side: the grid view with a focused target cell", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openSideBySide(page, twoPagesJSON, { translationSideBySideView: "grid" });
+    await openTranslation(page, twoPagesTitledJSON, { view: "grid" });
     // The first row of q2: its Question cell spans the choice rows under it.
+    await waitForTableRows(page);
     const row = page.locator(".st-strings tbody tr")
       .filter({ has: page.locator(".st-translation-table__cell--question", { hasText: "q2" }) }).first();
     await expect(row.locator(".st-translation-table__cell--string")).toHaveText("Question title");
-    const cell = row.locator(".st-translation-table__cell--target textarea");
+    const cell = getTargetCell(row);
     await cell.focus();
     await expect(cell).toBeFocused();
     await movePointerAway(page);
@@ -381,7 +344,7 @@ test.describe(title, () => {
 
   test("side by side: the vertical orientation", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openSideBySide(page, twoPagesJSON, { translationFormViewOrientation: "vertical" });
+    await openTranslation(page, twoPagesTitledJSON, { orientation: "vertical" });
     const content = page.locator(".st-side-by-side");
     await expect(content).toHaveClass(/st-side-by-side--vertical/);
     await expect(page.locator(".st-side-by-side__target [data-name=q2] .svc-translation-state--untranslated")).toHaveText("0/3");
@@ -393,7 +356,7 @@ test.describe(title, () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     // The language of the e2e test "translate actions: a right-to-left target language ...".
     const description = "A description that is long enough to wrap onto a second line in the pane, and then onto a third one.";
-    await openSideBySide(page, {
+    await openTranslation(page, {
       title: "Customer Experience Survey",
       description,
       pages: [{
@@ -403,8 +366,7 @@ test.describe(title, () => {
           elements: [{ type: "text", name: "q1", title: "Company name", description }]
         }]
       }]
-    });
-    await page.evaluate(() => { (window as any).creator.getPlugin("translation").model.targetLocale = "ar"; });
+    }, { targetLocale: "ar" });
     const target = page.locator(".st-side-by-side__target");
     await expect(target.locator(".svc-translation-state")).toHaveCount(4);
     await expect.poll(() => target.locator(".svc-translation-state").first().evaluate(el => getComputedStyle(el).direction)).toBe("rtl");
@@ -422,7 +384,7 @@ test.describe(title, () => {
     await page.setViewportSize({ width: 1440, height: 1500 });
     const choices: Array<any> = [{ value: "a", text: { default: "AA", de: "AA de" } }];
     for (let i = 2; i <= 12; i++) choices.push("Item " + i);
-    await openSideBySide(page, {
+    await openTranslation(page, {
       locale: "de",
       pages: [{
         name: "page1",
@@ -450,7 +412,7 @@ test.describe(title, () => {
 
   test("side by side: empty survey and page titles show placeholders with translate actions", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 700 });
-    await openSideBySide(page, {
+    await openTranslation(page, {
       locale: "de",
       description: "Survey description",
       pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } }] }]
@@ -466,21 +428,16 @@ test.describe(title, () => {
 
   test("side by side: the mobile view, and the element strings dialog as an overlay", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openSideBySide(page, twoPagesJSON);
-    await expect(page.locator(".st-side-by-side__target")).toBeVisible();
-    // The phone size of mobile-view.spec.ts. The mobile tab bar offers the Designer and the Preview
-    // only, so the tab is opened at the desktop width first.
-    await page.setViewportSize({ width: 375, height: 900 });
-    await expect.poll(() => page.evaluate(() => (window as any).creator.isMobileView)).toBe(true);
+    await openTranslation(page, twoPagesTitledJSON, { mobile: true });
     await expect(page.locator(".svc-side-bar")).toBeHidden();
     await expect(page.locator(".st-side-by-side__target [data-name=q2] .svc-translation-state--untranslated")).toHaveText("0/3");
     await movePointerAway(page);
     await compareScreenshot(page, ".svc-creator", "translation-side-by-side-mobile.png");
 
     await page.locator(".st-side-by-side__target [data-name=q2] .svc-translation-state").click();
-    const dialog = page.locator(".sv-popup.st-element-strings-dialog");
+    const dialog = getElementStringsDialog(page);
     await expect(dialog).toHaveClass(/sv-popup--modal-overlay/);
-    await expect(dialog.locator(".st-translation-table__cell--target textarea")).toHaveCount(3);
+    await expect(getTargetCell(dialog)).toHaveCount(3);
     await waitForDialog(page, dialog);
     await hideContentBehindPopup(page);
     await compareScreenshot(page, dialog.locator(".sv-popup__container"), "translation-side-by-side-mobile-dialog.png");
@@ -489,16 +446,13 @@ test.describe(title, () => {
 
   test("side by side: the mobile view, the Untranslated strings dialog wraps each row into two lines", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openSideBySide(page, twoPagesJSON);
-    await expect(page.locator(".st-side-by-side__target")).toBeVisible();
-    await page.setViewportSize({ width: 375, height: 900 });
-    await expect.poll(() => page.evaluate(() => (window as any).creator.isMobileView)).toBe(true);
+    await openTranslation(page, twoPagesTitledJSON, { mobile: true });
     // The tab adds no button for the side panel in the mobile view: it is opened through the API.
     await page.evaluate(() => (window as any).creator.sidebar.expandSidebar());
     await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
-    const dialog = page.locator(".sv-popup.st-untranslated-strings-dialog");
+    const dialog = getUntranslatedDialog(page);
     await expect(dialog).toHaveClass(/sv-popup--modal-overlay/);
-    await expect(dialog.locator(".st-translation-table__cell--target textarea").first()).toBeVisible();
+    await expect(getTargetCell(dialog).first()).toBeVisible();
     await waitForDialog(page, dialog);
     await hideContentBehindPopup(page);
     await compareScreenshot(page, dialog.locator(".sv-popup__container"), "translation-side-by-side-mobile-untranslated-strings-dialog.png");
@@ -507,7 +461,7 @@ test.describe(title, () => {
 
   test("multiple languages: the mobile view wraps each row of the strings table, two locale columns to a line", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await setJSON(page, {
+    await openTranslation(page, {
       pages: [{
         name: "page1",
         elements: [
@@ -515,9 +469,7 @@ test.describe(title, () => {
           { type: "checkbox", name: "q2", title: "Question 2", choices: ["Item 1", { value: "Item 2", text: { default: "Item 2", de: "Element 2" } }] }
         ]
       }]
-    });
-    await setCreatorProp(page, "translationMode", "multipleLanguages");
-    await getTabbedMenuItemByText(page, "Translation").click();
+    }, { mode: "multipleLanguages" });
     const table = page.locator(".st-translation-table--pages");
     await expect(table.locator("thead .st-table__cell--header").filter({ hasText: "Target: Fran" })).toBeVisible();
     await page.setViewportSize({ width: 375, height: 900 });
@@ -532,6 +484,7 @@ test.describe(title, () => {
     });
     await expect(page.locator(".svc-side-bar")).toBeHidden();
     await expect(table.locator("thead .st-table__cell--header").filter({ hasText: "Target: Fran" })).toBeVisible();
+    await waitForTableRows(table);
     await movePointerAway(page);
     await compareScreenshot(page, table.locator(".st-translation-group").first(), "translation-multiple-languages-mobile.png");
   });
@@ -548,10 +501,8 @@ test.describe(title, () => {
 
   test("tranlation property grid + onMachineTranslate", async ({ page }) => {
     await page.setViewportSize({ width: 2560, height: 1440 });
-    await page.evaluate(() => {
-      (window as any).creator.onMachineTranslate.add((sender, options) => { });
-    });
-    await setJSON(page, {
+    await setMachineTranslationHandler(page);
+    await openTranslation(page, {
       showQuestionNumbers: true,
       "logoPosition": "right",
       "pages": [
@@ -575,20 +526,19 @@ test.describe(title, () => {
           ]
         }
       ]
-    });
+    }, { mode: "multipleLanguages" });
     const translationDialog = page.locator(".st-translation-dialog .sv-popup__body-content");
-    await getTabbedMenuItemByText(page, "Translation").click();
     await page.locator(".spg-title .sd-action").first().click();
     await page.locator("span", { hasText: "Català" }).click(); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
-    await page.locator("button[title='Auto-translate All']").last().click();
+    await page.locator(".spg-question[data-name=locales] .spg-table__row").filter({ hasText: "Català" }).getByRole("button", { name: "Auto-translate All" }).click(); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
     await compareScreenshot(page, translationDialog, "translation-auto-translate-popup.png");
     await showContentBehindPopup(page);
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(translationDialog.filter({ visible: true })).toHaveCount(0);
-    await page.locator("textarea").nth(1).type("translated");
+    await getTargetCell(getStringRow(page, "Question title")).pressSequentially("translated");
     await page.locator(".spg-title .sd-action").first().click();
     await page.locator("span", { hasText: "Dansk" }).click();
-    await page.locator("button[title='Auto-translate All']").last().click();
+    await page.locator(".spg-question[data-name=locales] .spg-table__row").filter({ hasText: "Dansk" }).getByRole("button", { name: "Auto-translate All" }).click();
     await compareScreenshot(page, translationDialog, "translation-auto-translate-popup-enabled-dropdown.png");
     await showContentBehindPopup(page);
     await page.setViewportSize({ width: 1000, height: 1440 });

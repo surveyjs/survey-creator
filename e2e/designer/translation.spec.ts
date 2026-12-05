@@ -1,37 +1,15 @@
-import { url, test, expect, setJSON, getJSON, getTabbedMenuItemByText, getBarItemByTitle, getListItemByText } from "../helper";
+import { url, test, expect, getJSON, getBarItemByTitle, getListItemByText } from "../helper";
+import {
+  twoPagesJson, openTranslation, setMachineTranslationHandler, getGroup, getGroupTitle, getStringRow, getSourceCell, getTargetCell,
+  getMachineTranslationDialog, getUntranslatedDialog, clickDone, getDialogGeometry, expectFullHeight, expectContentSized
+} from "./translation-helper";
 
 const title = "Translation tab";
 
-// Two pages, German for one string: the tab shows the default language (the Source column) and
+// The multiple-languages mode: the strings table shows the default language (the Source column) and
 // Deutsch (the Target column).
-const twoPagesJson = {
-  pages: [
-    {
-      name: "page1",
-      elements: [
-        { type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } },
-        { type: "checkbox", name: "q2", choices: ["Item 1", "Item 2"] }
-      ]
-    },
-    { name: "page2", elements: [{ type: "text", name: "q4", title: "Question 4" }] }
-  ]
-};
 async function openMultipleLanguagesTab(page, json: any = twoPagesJson) {
-  await page.goto(url);
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await setJSON(page, json);
-  await getTabbedMenuItemByText(page, "Translation").click();
-  await expect(page.locator(".st-strings")).toBeVisible();
-}
-// A page group of the strings table: a collapsible panel with the page title and, with a single
-// Target column, the "{translated}/{total}" count.
-function getGroup(page, pageName: string) {
-  return page.locator(".st-translation-group").filter({ has: page.locator(".st-panel__title", { hasText: pageName }) });
-}
-// A string's row, found by the text of its String cell.
-function getRow(page, stringText: string) {
-  return page.locator(".st-strings tbody tr")
-    .filter({ has: page.locator(".st-translation-table__cell--string", { hasText: stringText }) }).first();
+  await openTranslation(page, json, { mode: "multipleLanguages" });
 }
 // The colour an empty cell shows its placeholder in, the cell's own text colour and the muted token.
 async function getPlaceholderColors(textarea) {
@@ -45,36 +23,50 @@ async function getPlaceholderColors(textarea) {
   });
 }
 
-// Opens the machine-translation dialog of the Deutsch strings from a fresh page.
-async function openMachineTranslationDialog(page, pages: Array<any>) {
-  await page.goto(url);
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.evaluate(() => {
-    (window as any).creator.onMachineTranslate.add(() => { });
-  });
-  await setJSON(page, { locale: "de", pages });
-  await getTabbedMenuItemByText(page, "Translation").click();
-  await page.locator("button[title='Auto-translate All']").last().click();
-  return page.locator(".sv-popup.st-machine-translation-dialog");
-}
-// The box of a dialog and the room the overlay leaves for it (inside its padding), measured once the
-// opening animation (a slide up) is over.
-async function getDialogGeometry(dialog) {
-  await expect(dialog).toBeVisible();
-  await expect(dialog).not.toHaveClass(/sv-popup--enter/);
-  const overlay = await dialog.evaluate((el: HTMLElement) => {
-    const style = getComputedStyle(el);
-    return { top: parseFloat(style.paddingTop), height: el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) };
-  });
-  const box = (await dialog.locator(".sv-popup__container").boundingBox())!;
-  return { overlay, box };
-}
+// The dialogs that show the strings table of the whole survey, one group per page: the full height
+// with several pages, sized by the content with a single page. The machine-translation dialog of the
+// multiple-languages mode (opened by a language's Auto-translate All; it needs a machine-translation
+// handler) and the Untranslated strings dialog of the side-by-side mode (opened by Translate manually).
+const surveyStringsDialogs = [
+  {
+    name: "the machine-translation dialog",
+    getDialog: getMachineTranslationDialog,
+    // What scrolls when the table is taller than the dialog: the popup's content.
+    scroller: ".sv-popup__scrolling-content",
+    // Before the tab opens.
+    prepare: (page) => setMachineTranslationHandler(page),
+    open: async (page, pages: Array<any>) => {
+      await openTranslation(page, { locale: "de", pages }, { mode: "multipleLanguages" });
+      // The action of the last language in the Languages list: Deutsch when the survey has German
+      // strings, otherwise the default language, the only one.
+      await page.locator(".spg-question[data-name=locales] .spg-table__row").last().getByRole("button", { name: "Auto-translate All" }).click();
+    },
+    close: async (dialog) => {
+      await dialog.locator(".sv-popup__body-footer").getByRole("button", { name: "Cancel" }).click();
+      await expect(dialog).toHaveCount(0);
+    }
+  },
+  {
+    name: "the Untranslated strings dialog",
+    getDialog: getUntranslatedDialog,
+    // The table itself, under the dialog's own header.
+    scroller: ".st-root-modern.st-translation-table",
+    prepare: async (_page) => { },
+    open: async (page, pages: Array<any>) => {
+      await openTranslation(page, { locale: "de", pages });
+      await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    },
+    close: clickDone
+  }
+];
 
 test.describe(title, () => {
-  test("add language", async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
     await page.goto(url);
     await page.setViewportSize({ width: 1920, height: 1080 });
+  });
 
+  test("add language", async ({ page }) => {
     // The table of the grid view: the header row is the first row of the page group, and the locale
     // columns are the Source and Target ones (the Question and String columns come first).
     const localeCells = ".st-translation-table__cell--source, .st-translation-table__cell--target";
@@ -97,9 +89,7 @@ test.describe(title, () => {
         }
       ]
     };
-    await setJSON(page, json);
-
-    await getTabbedMenuItemByText(page, "Translation").click();
+    await openMultipleLanguagesTab(page, json);
 
     await expect(languageHeaderColumnSelector).toHaveCount(1);
     await expect(languageHeaderColumnSelector.nth(0)).toHaveText("Source: Default (English)");
@@ -137,22 +127,21 @@ test.describe(title, () => {
     await openMultipleLanguagesTab(page);
     const count = getGroup(page, "page1").locator(".st-panel__description");
     await expect(count).toHaveText("1/4");
-    const item1Target = getRow(page, "Choices: Item 1").locator(".st-translation-table__cell--target textarea");
+    const item1Target = getTargetCell(getStringRow(page, "Choices: Item 1"));
     await item1Target.fill("Element 1");
     await page.keyboard.press("Tab");
     await expect(count).toHaveText("2/4");
     expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual({ value: "Item 1", text: { de: "Element 1" } });
 
     // An untranslated Target cell shows the source text, muted.
-    const item2Target = getRow(page, "Choices: Item 2").locator(".st-translation-table__cell--target textarea");
+    const item2Target = getTargetCell(getStringRow(page, "Choices: Item 2"));
     await expect(item2Target).toHaveValue("");
     await expect(item2Target).toHaveAttribute("placeholder", "Item 2");
     let colors = await getPlaceholderColors(item2Target);
     expect(colors.placeholder).toBe(colors.muted);
     expect(colors.placeholder).not.toBe(colors.text);
     // q2 has no title of its own: its empty Source cell shows the name, muted as well.
-    const q2Source = getGroup(page, "page1").locator("tbody tr").filter({ hasText: "q2" }).first()
-      .locator(".st-translation-table__cell--source textarea");
+    const q2Source = getSourceCell(getGroup(page, "page1").locator("tbody tr").filter({ hasText: "q2" }).first());
     await expect(q2Source).toHaveValue("");
     await expect(q2Source).toHaveAttribute("placeholder", "q2");
     colors = await getPlaceholderColors(q2Source);
@@ -163,7 +152,7 @@ test.describe(title, () => {
     await openMultipleLanguagesTab(page);
     const header = getGroup(page, "page1").locator("thead th");
     const count = getGroup(page, "page1").locator(".st-panel__description");
-    const titleRow = getRow(page, "Question title");
+    const titleRow = getStringRow(page, "Question title");
     await expect(header).toHaveText(["Question", "String", "Source: Default (English)", "Target: Deutsch"]);
     // A single Target column: the group shows its count.
     await expect(count).toHaveText("1/4");
@@ -175,7 +164,7 @@ test.describe(title, () => {
     await expect(titleRow.locator(".st-translation-table__cell--target")).toHaveCount(2);
     // Two Target columns: no count.
     await expect(count).toHaveCount(0);
-    await titleRow.locator(".st-translation-table__cell--target textarea").nth(1).fill("Question 1 fr");
+    await getTargetCell(titleRow).nth(1).fill("Question 1 fr");
     await page.keyboard.press("Tab");
     expect((await getJSON(page)).pages[0].elements[0].title).toEqual({ default: "Question 1", de: "Frage 1", fr: "Question 1 fr" });
 
@@ -216,51 +205,44 @@ test.describe(title, () => {
     await getListItemByText(page, "All Pages").click();
     await expect(page.locator(".st-translation-group")).toHaveCount(2);
     await expect(page.locator(".st-translation-group--single")).toHaveCount(0);
-    await expect(getGroup(page, "page1").locator(".st-panel__title")).toHaveAttribute("aria-expanded", "true");
-    await expect(getGroup(page, "page2").locator(".st-panel__title")).toHaveAttribute("aria-expanded", "false");
+    await expect(getGroupTitle(page, "page1")).toHaveAttribute("aria-expanded", "true");
+    await expect(getGroupTitle(page, "page2")).toHaveAttribute("aria-expanded", "false");
   });
 
-  test("the machine-translation dialog: the full height with several pages, kept when a group collapses or expands", async ({ page }) => {
-    const dialog = await openMachineTranslationDialog(page, [
-      {
-        name: "page1",
-        elements: [
-          { type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } },
-          { type: "checkbox", name: "q2", choices: ["Item 1", "Item 2"] }
-        ]
-      },
-      { name: "page2", elements: [{ type: "text", name: "q4", title: "Question 4" }] }
-    ]);
-    const { overlay, box } = await getDialogGeometry(dialog);
-    expect(Math.round(box.y)).toBe(Math.round(overlay.top));
-    expect(Math.round(box.height)).toBe(Math.round(overlay.height));
+  for (const item of surveyStringsDialogs) {
+    test(`${item.name}: the full height with several pages, kept when a group collapses or expands`, async ({ page }) => {
+      await item.prepare(page);
+      await item.open(page, twoPagesJson.pages);
+      const dialog = item.getDialog(page);
+      const geometry = await getDialogGeometry(dialog);
+      expectFullHeight(geometry);
 
-    const container = dialog.locator(".sv-popup__container");
-    const groupTitle = dialog.locator(".st-translation-group .st-panel__title").first();
-    await expect(groupTitle).toHaveAttribute("aria-expanded", "true");
-    await groupTitle.click();
-    await expect(groupTitle).toHaveAttribute("aria-expanded", "false");
-    expect(await container.boundingBox()).toEqual(box);
-    await groupTitle.click();
-    await expect(groupTitle).toHaveAttribute("aria-expanded", "true");
-    expect(await container.boundingBox()).toEqual(box);
-  });
+      const container = dialog.locator(".sv-popup__container");
+      const groupTitle = dialog.locator(".st-translation-group .st-panel__title").first();
+      await expect(groupTitle).toHaveAttribute("aria-expanded", "true");
+      await groupTitle.click();
+      await expect(groupTitle).toHaveAttribute("aria-expanded", "false");
+      expect(await container.boundingBox()).toEqual(geometry.box);
+      await groupTitle.click();
+      await expect(groupTitle).toHaveAttribute("aria-expanded", "true");
+      expect(await container.boundingBox()).toEqual(geometry.box);
+    });
 
-  test("the machine-translation dialog: sized by its content with a single page, up to the full height", async ({ page }) => {
-    let dialog = await openMachineTranslationDialog(page, [
-      { name: "page1", elements: [{ type: "checkbox", name: "q1", choices: ["Item 1", "Item 2"] }] }
-    ]);
-    await expect(dialog.locator(".st-translation-group--single")).toHaveCount(1);
-    const short = await getDialogGeometry(dialog);
-    expect(short.box.height).toBeLessThan(short.overlay.height * 0.75);
-    expect(short.box.y).toBeGreaterThan(short.overlay.top);
+    test(`${item.name}: sized by its content with a single page, up to the full height`, async ({ page }) => {
+      await item.prepare(page);
+      const dialog = item.getDialog(page);
+      await item.open(page, [{ name: "page1", elements: [{ type: "checkbox", name: "q1", choices: ["Item 1", "Item 2"] }] }]);
+      await expect(dialog.locator(".st-translation-group--single")).toHaveCount(1);
+      expectContentSized(await getDialogGeometry(dialog));
+      await item.close(dialog);
 
-    const elements: Array<any> = [];
-    for (let i = 1; i <= 40; i++) elements.push({ type: "text", name: "q" + i });
-    dialog = await openMachineTranslationDialog(page, [{ name: "page1", elements }]);
-    await expect(dialog.locator(".st-translation-group--single")).toHaveCount(1);
-    const long = await getDialogGeometry(dialog);
-    expect(Math.round(long.box.y)).toBe(Math.round(long.overlay.top));
-    expect(Math.round(long.box.height)).toBe(Math.round(long.overlay.height));
-  });
+      const elements: Array<any> = [];
+      for (let i = 1; i <= 40; i++) elements.push({ type: "text", name: "q" + i });
+      await item.open(page, [{ name: "page1", elements }]);
+      await expect(dialog.locator(".st-translation-group--single")).toHaveCount(1);
+      expectFullHeight(await getDialogGeometry(dialog));
+      // The table scrolls inside the dialog.
+      expect(await dialog.locator(item.scroller).evaluate((el: HTMLElement) => el.scrollHeight > el.clientHeight)).toBe(true);
+    });
+  }
 });
