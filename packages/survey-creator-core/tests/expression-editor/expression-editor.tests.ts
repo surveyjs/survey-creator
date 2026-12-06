@@ -663,18 +663,6 @@ describe("Expression editor: problems", () => {
     editor.applyFix(fix);
     expect(editor.text).toBe("iif({age} > 1, 1, 2) + iif(1, 2, 3)");
   });
-  test("an unknown name with nothing close gets no fix; up to three fixes", () => {
-    const creator = createCreator({ elements: [{ type: "text", name: "qa1" }, { type: "text", name: "qa2" }, { type: "text", name: "qa3" }, { type: "text", name: "qa4" }, { type: "text", name: "target" }] });
-    creator.expressionsValidateVariables = true;
-    const editor = createEditor(creator, "target", "visibleIf");
-    editor.setText("{qa} = 1", 0);
-    editor.validate();
-    expect(editor.problems[0].fixes).toHaveLength(3);
-    editor.setText("{completelyDifferent} = 1", 0);
-    editor.validate();
-    expect(editor.problems).toHaveLength(1);
-    expect(editor.problems[0].fixes).toHaveLength(0);
-  });
   test("a semantic error marks the whole text", () => {
     const creator = createCreator(fruitJson);
     const editor = createEditor(creator, "target", "visibleIf");
@@ -707,6 +695,93 @@ describe("Expression editor: problems", () => {
     expect(validate("{a} = 1 or {b} = 2")).toBe("Unknown variables: \"a, b\".");
     creator.expressionsValidateSyntax = false;
     expect(validate("{fruit} = = 1")).toBe("");
+  });
+});
+
+// The names and the rewriting come from survey-core's ExpressionNameFixer, tested in survey-library.
+// These check only what the editor hands it: the candidates of the site, the count and the settings.
+describe("Expression editor: Did you mean fixes", () => {
+  function fixTexts(editor: ExpressionEditorModel, index: number = 0): Array<string> {
+    return editor.problems[index].fixes.map(f => f.text);
+  }
+  test("a column condition gets {row.*} names, and the rest of the text stays", () => {
+    const creator = createCreator({ elements: [{ type: "text", name: "q1" },
+      { type: "matrixdynamic", name: "m", columns: [{ name: "col1" }, { name: "col2" }] }] });
+    creator.expressionsValidateVariables = true;
+    const column = (<any>creator.survey.getQuestionByName("m")).columns[1];
+    const editor = new ExpressionEditorModel(createOwner(creator.survey, column, "visibleIf", creator));
+    editor.setText("{row.colx} = 1 and {q1} = 'a b'", 0);
+    editor.validate();
+    expect(editor.problems).toHaveLength(1);
+    expect(editor.problems[0].fixes.map(f => f.title)).toEqual([editorLocalization.getString("ed.expressionDidYouMean")["format"]("row.col1")]);
+    expect(fixTexts(editor)).toEqual(["{row.col1} = 1 and {q1} = 'a b'"]);
+  });
+  test("a dynamic panel's template question gets {panel.*} names", () => {
+    const creator = createCreator({ elements: [{ type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "name1" }, { type: "text", name: "t2" }] }] });
+    creator.expressionsValidateVariables = true;
+    const t2 = (<any>creator.survey.getQuestionByName("pd")).template.getQuestionByName("t2");
+    const editor = new ExpressionEditorModel(createOwner(creator.survey, t2, "visibleIf", creator));
+    editor.setText("{panel.namex} notempty", 0);
+    editor.validate();
+    expect(editor.problems).toHaveLength(1);
+    expect(fixTexts(editor)).toEqual(["{panel.name1} notempty"]);
+  });
+  test("a function typo gets the function", () => {
+    const creator = createCreator(fruitJson);
+    const editor = createEditor(creator, "target", "defaultValueExpression");
+    editor.setText("iff({age} > 1, 1, 2)", 0);
+    editor.validate();
+    expect(fixTexts(editor)).toContain("iif({age} > 1, 1, 2)");
+  });
+  test("two unknown names each get their own fixes", () => {
+    const creator = createCreator(fruitJson);
+    creator.expressionsValidateVariables = true;
+    const editor = createEditor(creator, "target", "visibleIf");
+    editor.setText("{frut} = 'apple' and {agee} > 1", 0);
+    editor.validate();
+    expect(editor.problems.map(p => editor.text.substring(p.start, p.end))).toEqual(["{frut}", "{agee}"]);
+    expect(fixTexts(editor, 0)).toEqual(["{fruit} = 'apple' and {agee} > 1"]);
+    // "agree" is one edit away too
+    expect(fixTexts(editor, 1)).toContain("{frut} = 'apple' and {age} > 1");
+  });
+  test("up to three fixes", () => {
+    const creator = createCreator({ elements: [{ type: "text", name: "qa1" }, { type: "text", name: "qa2" }, { type: "text", name: "qa3" }, { type: "text", name: "qa4" }, { type: "text", name: "target" }] });
+    creator.expressionsValidateVariables = true;
+    const editor = createEditor(creator, "target", "visibleIf");
+    editor.setText("{qa} = 1", 0);
+    editor.validate();
+    expect(editor.problems[0].fixes).toHaveLength(3);
+  });
+  test("a read-only editor gets no fixes", () => {
+    const creator = createCreator(fruitJson);
+    creator.expressionsValidateVariables = true;
+    const editor = createEditor(creator, "target", "visibleIf");
+    editor.setText("{frut} = 'apple'", 0);
+    editor.validate();
+    expect(fixTexts(editor)).toEqual(["{fruit} = 'apple'"]);
+    editor.readOnly = true;
+    expect(editor.problems).toHaveLength(1);
+    expect(fixTexts(editor)).toEqual([]);
+    editor.setText("{frut} = 'banana'", 0);
+    editor.validate();
+    expect(editor.problems).toHaveLength(1);
+    expect(fixTexts(editor)).toEqual([]);
+    editor.readOnly = false;
+    expect(fixTexts(editor)).toEqual(["{fruit} = 'banana'"]);
+  });
+  test("custom delimiters round-trip", () => {
+    surveySettings.expressionVariableDelimiters = { start: "{{", end: "}}" };
+    try {
+      const creator = createCreator(fruitJson);
+      creator.expressionsValidateVariables = true;
+      const editor = createEditor(creator, "target", "visibleIf");
+      editor.setText("{{frut}} = 'apple' and {{age}} > 1", 0);
+      editor.validate();
+      expect(editor.problems).toHaveLength(1);
+      expect(fixTexts(editor)).toEqual(["{{fruit}} = 'apple' and {{age}} > 1"]);
+    } finally {
+      surveySettings.expressionVariableDelimiters = { start: "{", end: "}" };
+    }
   });
 });
 

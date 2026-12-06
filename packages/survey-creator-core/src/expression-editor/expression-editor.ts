@@ -2,13 +2,13 @@ import {
   Action, ActionContainer, Base, ConditionsParser, EventBase, ExpressionErrorType, FunctionFactory, IAction, IFunctionParameter,
   IFunctionRegistration, ListModel, PopupModel, Question, Scope, SurveyModel, createDropdownActionModel, getConditionOperatorNames,
   getExpressionFunctions, getExpressionOperators, getExpressionScopePrefix, isQuestionTypeInList, property,
-  IExpressionContextOperator
+  IExpressionContextOperator, settings as surveySettings
 } from "survey-core";
+import { ExpressionNameFixer } from "survey-core/linter";
 import { ISurveyCreatorOptions } from "../creator-settings";
 import { editorLocalization, getLocString } from "../editorLocalization";
 import { buildConditionQuestionList } from "../property-grid/condition-question-list";
 import { creatorInternalFunctions, getCellChoices, getMatrixEntryCellQuestion, isItemConditionSite } from "../expression-assistant/expression-context";
-import { levenshteinDistance } from "../utils/utils";
 import {
   getExpressionOperatorSpellings, getTokenVariableName, getVariableDelimiters, IExpressionOperatorSpellings, IExpressionToken,
   isClosedString, isClosedVariable, isWordChar, tokenizeExpression
@@ -164,7 +164,10 @@ export class ExpressionEditorModel extends Base {
 
   @property({ defaultValue: 0 }) selectionStart: number;
   @property({ defaultValue: 0 }) selectionEnd: number;
-  @property({ defaultValue: false, onSet: (val: boolean, target: ExpressionEditorModel) => target.onReadOnlyChanged() }) readOnly: boolean;
+  @property({ defaultValue: false, onSet: (val: boolean, target: ExpressionEditorModel) => {
+    target.onReadOnlyChanged();
+    target.revalidate();
+  } }) readOnly: boolean;
   @property({ defaultValue: [] }) problems: Array<IExpressionProblem>;
   // the line under the open suggestions: the expression's result
   @property() resultText: string;
@@ -815,6 +818,12 @@ export class ExpressionEditorModel extends Base {
     this.problems = problems;
     return problems;
   }
+  // The fixes depend on readOnly: problems found before it changed are found again
+  private revalidate(): void {
+    if (this.validatedText === undefined) return;
+    this.validatedText = undefined;
+    this.validate();
+  }
   private createProblems(text: string): Array<IExpressionProblem> {
     const owner = this.owner;
     const summary = validateExpressionText(owner.obj, owner.propertyName, text, owner.options, owner.isCondition);
@@ -837,7 +846,7 @@ export class ExpressionEditorModel extends Base {
       const tokens = this.tokens.filter(t => isFunction ? t.type === "function" && t.text === key
         : t.type === "variable" && getTokenVariableName(t).toLowerCase() === key);
       const message = getLocString(isFunction ? "ed.expressionUnknownFunction" : "ed.expressionUnknownVariable")["format"](name);
-      const fixes = this.getNameFixes(name, tokens, isFunction);
+      const fixes = this.getNameFixes(name, isFunction);
       if (tokens.length === 0) {
         res.push({ start: 0, end: text.length, message: message, fixes: fixes });
       }
@@ -859,20 +868,21 @@ export class ExpressionEditorModel extends Base {
     const prev = this.getPrevSignificant(pos);
     return { start: !!prev ? prev.start : 0, end: text.length };
   }
-  private getNameFixes(name: string, tokens: Array<IExpressionToken>, isFunction: boolean): Array<IExpressionProblemFix> {
-    if (tokens.length === 0) return [];
-    const candidates = isFunction ? this.getFunctionEntries().map(e => e.item.title)
-      : this.getVariableEntries().map(e => e.item.id.substring("variable:".length));
+  // The names and the rewriting are survey-core's, shared with the JSON tab's linter. The editor
+  // picks the candidates: the names it suggests at this site.
+  private getNameFixes(name: string, isFunction: boolean): Array<IExpressionProblemFix> {
+    if (this.readOnly) return [];
+    const text = this.textValue;
     const delimiters = getVariableDelimiters();
-    return getNearestNames(name, candidates).map(candidate => {
-      let text = this.textValue;
-      for (let i = tokens.length - 1; i >= 0; i--) {
-        const t = tokens[i];
-        const replacement = isFunction ? candidate : delimiters.start + candidate + delimiters.end;
-        text = text.substring(0, t.start) + replacement + text.substring(t.end);
-      }
-      return { title: getLocString("ed.expressionDidYouMean")["format"](candidate), text: text };
+    const fixer = new ExpressionNameFixer({
+      expressionVariableStartDelimiter: delimiters.start,
+      expressionVariableEndDelimiter: delimiters.end,
+      expressionDisableConversionChar: surveySettings.expressionDisableConversionChar
     });
+    const fixes = isFunction
+      ? fixer.fixFunction(text, name, this.getFunctionEntries().map(e => e.item.title), maxFixCount)
+      : fixer.fixReference(text, name, this.getVariableEntries().map(e => e.item.id.substring("variable:".length)), maxFixCount);
+    return fixes.map(fix => ({ title: getLocString("ed.expressionDidYouMean")["format"](fix.name), text: fix.text }));
   }
   public applyFix(fix: IExpressionProblemFix): void {
     if (!fix || this.readOnly) return;
@@ -1009,21 +1019,6 @@ function filterEntries(entries: Array<ISuggestionEntry>, filter: string): Array<
     else if (keys.some(k => k.indexOf(text) > 0)) contained.push(entries[i].item);
   }
   return prefixed.concat(contained).slice(0, maxSuggestionCount);
-}
-
-// Up to maxFixCount names within an edit distance that grows with the name's length, nearest first
-function getNearestNames(name: string, candidates: Array<string>): Array<string> {
-  const key = (name || "").toLowerCase();
-  if (!key) return [];
-  const maxDistance = Math.max(1, Math.min(3, Math.floor(key.length / 3)));
-  const found: Array<{ name: string, distance: number }> = [];
-  candidates.forEach(candidate => {
-    if (!candidate || candidate === name || found.some(f => f.name === candidate)) return;
-    // a name that differs only in case (IIF for iif) is the nearest
-    const distance = levenshteinDistance(key, candidate.toLowerCase());
-    if (distance <= maxDistance) found.push({ name: candidate, distance: distance });
-  });
-  return found.sort((a, b) => a.distance - b.distance).slice(0, maxFixCount).map(f => f.name);
 }
 
 // survey-core's string literals know only the \' and \" escapes; any other backslash is a literal
