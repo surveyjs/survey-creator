@@ -45,8 +45,13 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   // follows the edited rule)
   public editorOwner: IExpressionEditorOwner;
   private settingValueFromEditor = new Scope();
+  // a text change in progress: the active problem and the signature hint are found once, at its end,
+  // not while the caret has moved and the problems are not checked yet
+  private changingEditorText = new Scope();
   // the text the engine's problems were found for
   private problemsText: string;
+  // where updateCaretAnchor put the anchor last: the open list moves only when the anchor did
+  private caretAnchorPosition: string;
 
   public onEditorTextUpdated: EventBase<QuestionExpressionEditModel, IExpressionEditTextUpdatedEvent> =
     this.addEvent<QuestionExpressionEditModel, IExpressionEditTextUpdatedEvent>();
@@ -55,12 +60,19 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   @property({ defaultValue: "" }) editorText: string;
   @property({ defaultValue: false }) isEditorFocused: boolean;
   @property({ defaultValue: -1 }) hoveredProblemIndex: number;
+  // The hovered problem, or the one at the caret while the input has the focus and no list is open:
+  // a text being typed has a problem at its end, and the list is what to look at then.
+  // Kept up to date by updateEditorState, so a renderer redraws when it changes, not on every key.
+  @property() activeProblem: IExpressionProblem;
+  // The function call the caret is in, with the current parameter marked; kept as activeProblem is
+  @property() signatureHint: IExpressionEditSignatureHint;
 
   constructor(name: string) {
     super(name);
     this.autoGrow = true;
     this.allowResize = false;
     this.registerFunctionOnPropertyValueChanged("forceIsInputReadOnly", () => this.updateEditorReadOnly());
+    this.registerPropertyChangedHandlers(["editorText", "isEditorFocused", "hoveredProblemIndex"], () => this.updateEditorState());
   }
   public getType(): string {
     return "expressionedit";
@@ -69,12 +81,15 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     return "comment";
   }
 
-  // The property grid calls it in onCreated. The engine is created when it is first needed.
+  // The property grid calls it in onCreated. The engine is created later, by ensureEditor.
   public setEditorOwner(obj: Base, propertyName: string, isCondition: boolean, options: ISurveyCreatorOptions): void {
     const survey: SurveyModel = (<any>obj)?.getSurvey?.() || (<any>options)?.survey;
     this.editorOwner = { survey: survey, obj: obj, propertyName: propertyName, isCondition: isCondition, options: options };
   }
-  public get editor(): ExpressionEditorModel {
+  // The one place the engine is created: a renderer that shows it calls this. Every other member reads
+  // the engine as it is and does nothing without it, so the plain textarea fallbacks (Angular, Vue)
+  // never build lists for a popup nobody shows.
+  public ensureEditor(): ExpressionEditorModel {
     if (!this.editorValue && !!this.editorOwner && !this.isDisposed) {
       const editor = new ExpressionEditorModel(this.editorOwner);
       this.editorValue = editor;
@@ -84,11 +99,17 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
       editor.suggestionsList.itemComponent = "svc-expression-editor-suggestion";
       editor.suggestionsPopup.contentComponentName = "svc-expression-editor-suggestions";
       editor.suggestionsPopup.contentComponentData = { model: editor.suggestionsList, question: this };
+      editor.suggestionsPopup.onVisibilityChanged.add(() => this.updateEditorState());
+      // the problems and read-only change through updateProblems and updateEditorReadOnly, which update the state
+      editor.registerPropertyChangedHandlers(["selectionStart"], () => this.updateEditorState());
       editor.resetText(this.getEditorValueText());
       editor.onTextChanged.add((_, options) => this.onEngineTextChanged(options));
       this.updateProblems();
       this.editorText = editor.text;
     }
+    return this.editorValue;
+  }
+  public get editor(): ExpressionEditorModel {
     return this.editorValue;
   }
   private getEditorValueText(): string {
@@ -100,12 +121,9 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     this.settingValueFromEditor.run(() => this.value = options.text);
     // the host may change the value on its way (onPropertyValueChanging): the engine takes what was stored
     const text = this.getEditorValueText();
-    if (this.editor.text !== text)this.editor.resetText(text);
-    // the problems first: a renderer redraws on editorText and must see the new ones
-    this.updateProblems();
-    this.editorText = this.editor.text;
-    this.onEditorTextUpdated.fire(this, {
-      text: this.editor.text, selectionStart: this.editor.selectionStart, selectionEnd: this.editor.selectionEnd, focus: true
+    this.changeEditorText(() => {
+      if (this.editorValue.text !== text)this.editorValue.resetText(text);
+      this.syncEditorText(true);
     });
   }
   protected setQuestionValue(newValue: any, updateIsAnswered: boolean = true): void {
@@ -118,10 +136,18 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
       return;
     }
     // a value set from outside: AI accept, undo, the condition popup
-    editor.resetText(text);
+    this.changeEditorText(() => {
+      editor.resetText(text);
+      this.syncEditorText(false);
+    });
+  }
+  // The engine's text changed as a whole: focus is true when the renderer focuses the input and sets the caret
+  private syncEditorText(focus: boolean): void {
+    const editor = this.editorValue;
+    // the problems first: a renderer redraws on editorText and must see the new ones
     this.updateProblems();
     this.editorText = editor.text;
-    this.onEditorTextUpdated.fire(this, { text: editor.text, selectionStart: editor.selectionStart, selectionEnd: editor.selectionEnd, focus: false });
+    this.onEditorTextUpdated.fire(this, { text: editor.text, selectionStart: editor.selectionStart, selectionEnd: editor.selectionEnd, focus: focus });
   }
   private updateProblems(): void {
     const editor = this.editorValue;
@@ -130,41 +156,76 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     if (editor.text !== this.getEditorValueText()) return;
     editor.validate();
     this.problemsText = editor.text;
+    this.updateEditorState();
   }
   public get visibleProblems(): Array<IExpressionProblem> {
-    const editor = this.editor;
+    const editor = this.editorValue;
     if (!editor) return [];
     // read before the check, so a renderer tracking the properties it reads redraws when they change
     const problems = editor.problems;
     return this.problemsText === editor.text ? problems : [];
   }
-  // the hovered problem, or the one at the caret while the input has the focus and no list is open:
-  // a text being typed has a problem at its end, and the list is what to look at then
-  public get activeProblem(): IExpressionProblem {
+  public get activeProblemIndex(): number {
+    return this.visibleProblems.indexOf(this.activeProblem);
+  }
+  // The fixes a renderer shows for the active problem: none when the input is read-only
+  public get activeProblemFixes(): Array<IExpressionProblemFix> {
+    const problem = this.activeProblem;
+    const editor = this.editorValue;
+    return !!problem && !!editor && !editor.readOnly ? problem.fixes : [];
+  }
+  public applyFix(fix: IExpressionProblemFix): void {
+    if (!!this.editorValue)this.editorValue.applyFix(fix);
+  }
+  // Called on every change the active problem and the signature hint depend on: the engine's caret,
+  // problems, read-only and list visibility, and the question's text, focus and hovered problem
+  private updateEditorState(): void {
+    if (this.changingEditorText.isActive) return;
+    this.activeProblem = this.findActiveProblem();
+    this.signatureHint = this.findSignatureHint();
+  }
+  private changeEditorText(func: () => void): void {
+    this.changingEditorText.run(func);
+    this.updateEditorState();
+  }
+  private findActiveProblem(): IExpressionProblem {
     const problems = this.visibleProblems;
     if (this.hoveredProblemIndex > -1 && this.hoveredProblemIndex < problems.length) return problems[this.hoveredProblemIndex];
-    const editor = this.editor;
+    const editor = this.editorValue;
     if (!editor || !this.isEditorFocused || editor.isSuggestionsVisible) return undefined;
     const caret = editor.selectionStart;
     return problems.filter(p => p.start <= caret && caret <= p.end)[0];
   }
-  public get activeProblemIndex(): number {
-    return this.visibleProblems.indexOf(this.activeProblem);
-  }
-  public applyFix(fix: IExpressionProblemFix): void {
-    if (!!this.editor)this.editor.applyFix(fix);
+  private findSignatureHint(): IExpressionEditSignatureHint {
+    const editor = this.editorValue;
+    if (!editor || !this.isEditorFocused || editor.readOnly) return undefined;
+    const help = editor.getSignatureHelp();
+    if (!help) return undefined;
+    const parts: Array<{ text: string, isCurrent?: boolean }> = [{ text: help.name + "(" }];
+    help.parameterTexts.forEach((param, index) => {
+      if (index > 0) parts.push({ text: ", " });
+      parts.push(index === help.parameterIndex ? { text: param, isCurrent: true } : { text: param });
+    });
+    parts.push({ text: ")" + (!!help.returnType ? ": " + help.returnType : "") });
+    const res: IExpressionEditSignatureHint = { parts: parts };
+    if (!!help.description) res.description = help.description;
+    return res;
   }
 
-  // Input, caret and keys use the engine only when a renderer has created it: the plain textarea
-  // fallbacks (Angular, Vue) must not build lists for a popup nobody shows
+  // Input, caret and keys use the engine only when a renderer has created it (ensureEditor)
   public onInput(event: any): void {
     const editor = this.editorValue;
     const target = event?.target;
-    if (!!editor && !!target) {
+    if (!editor || !target) {
+      super.onInput(event);
+      return;
+    }
+    // onTyping mode: super.onInput writes the value, and the problems are found for the new text
+    this.changeEditorText(() => {
       editor.setText(target.value, target.selectionStart);
       this.editorText = editor.text;
-    }
-    super.onInput(event);
+      super.onInput(event);
+    });
   }
   // keyup, mouseup and select: the caret may have moved
   public onEditorCaretChanged(start: number, end?: number): void {
@@ -198,10 +259,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     super.onBlurCore(event);
     // Tab to a fix of the problem at the caret: the problem stays open until the focus leaves its box
     this.isEditorFocused = isInProblemPopup(event?.relatedTarget);
-    if (!!this.editorValue) {
-      this.editorValue.closeSuggestions();
-      this.editorValue.releaseResultSurvey();
-    }
+    this.endEditorSession();
   }
   // The renderer calls it when its input leaves the page: a removed input gets no blur, and a rule
   // editor of the Logic tab is shown again later with the same question
@@ -209,10 +267,13 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     if (this.isDisposed) return;
     this.isEditorFocused = false;
     this.hoveredProblemIndex = -1;
-    if (!!this.editorValue) {
-      this.editorValue.closeSuggestions();
-      this.editorValue.releaseResultSurvey();
-    }
+    this.endEditorSession();
+  }
+  // The input is left: the suggestions close and the answers read for the result go
+  private endEditorSession(): void {
+    if (!this.editorValue) return;
+    this.editorValue.closeSuggestions();
+    this.editorValue.releaseResultValues();
   }
   // The renderer calls it when the focus leaves an element of the problem's box
   public onProblemBlur(event: any): void {
@@ -223,10 +284,13 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     this.updateEditorReadOnly();
   }
   private updateEditorReadOnly(): void {
-    if (!!this.editorValue)this.editorValue.readOnly = this.isInputReadOnly;
+    if (!this.editorValue) return;
+    this.editorValue.readOnly = this.isInputReadOnly;
+    // the engine has found its problems again, maybe equal to the old ones and with no change event
+    this.updateEditorState();
   }
   public get hasToolbar(): boolean {
-    return !!this.editor && !this.editor.readOnly;
+    return !!this.editorValue && !this.editorValue.readOnly;
   }
 
   // Auto-grow: never below rows, scrolls past maxRows
@@ -261,7 +325,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
 
   // The mirror behind the transparent textarea: token spans, problem underlines and the caret marker
   public getMirrorSegments(): Array<IExpressionEditSegment> {
-    const editor = this.editor;
+    const editor = this.editorValue;
     if (!editor) return [];
     const text = editor.text;
     const tokens = editor.tokens;
@@ -298,23 +362,6 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     if (!!segment.type) classes.push("svc-expression-token", "svc-expression-token--" + segment.type);
     if (segment.problemIndex !== undefined) classes.push(problemClass);
     return classes.length > 0 ? classes.join(" ") : undefined;
-  }
-
-  // The function call the caret is in, with the current parameter marked
-  public get signatureHint(): IExpressionEditSignatureHint {
-    const editor = this.editor;
-    if (!editor || !this.isEditorFocused || editor.readOnly) return undefined;
-    const help = editor.getSignatureHelp();
-    if (!help) return undefined;
-    const parts: Array<{ text: string, isCurrent?: boolean }> = [{ text: help.name + "(" }];
-    help.parameterTexts.forEach((param, index) => {
-      if (index > 0) parts.push({ text: ", " });
-      parts.push(index === help.parameterIndex ? { text: param, isCurrent: true } : { text: param });
-    });
-    parts.push({ text: ")" + (!!help.returnType ? ": " + help.returnType : "") });
-    const res: IExpressionEditSignatureHint = { parts: parts };
-    if (!!help.description) res.description = help.description;
-    return res;
   }
 
   // A11y
@@ -362,7 +409,8 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     mirror.scrollTop = textarea.scrollTop;
     mirror.scrollLeft = textarea.scrollLeft;
   }
-  // Moves the anchor of the suggestions and the signature hint to the caret marker
+  // Moves the anchor of the suggestions and the signature hint to the caret marker. The caret went to
+  // another line or the text scrolled: the open list follows it.
   public updateCaretAnchor(mirror: HTMLElement, anchor: HTMLElement): void {
     if (!mirror || !anchor) return;
     const marker = <HTMLElement>mirror.querySelector("." + caretClass);
@@ -377,6 +425,10 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     anchor.style.left = mirror.offsetLeft + rect.left - mirrorRect.left + "px";
     anchor.style.top = mirror.offsetTop + lineTop + "px";
     anchor.style.height = lineHeight + "px";
+    const position = anchor.style.left + "," + anchor.style.top;
+    const editor = this.editorValue;
+    if (position !== this.caretAnchorPosition && !!editor && editor.isSuggestionsVisible) editor.suggestionsPopup.recalculatePosition(false);
+    this.caretAnchorPosition = position;
     // the signature hint starts at the caret and stays inside the field
     const hint = <HTMLElement>anchor.querySelector(".svc-expression-editor__signature");
     const field = <HTMLElement>anchor.offsetParent;

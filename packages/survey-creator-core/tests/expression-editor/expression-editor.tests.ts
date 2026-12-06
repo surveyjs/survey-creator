@@ -834,22 +834,54 @@ describe("Expression editor: toolbar", () => {
   });
   test("the actions are hidden when the editor is read-only", () => {
     const creator = createCreator(fruitJson);
-    let editor = createEditor(creator, "target", "visibleIf");
+    const editor = createEditor(creator, "target", "visibleIf");
     expect(editor.readOnly).toBe(false);
     expect(editor.toolbar.actions.every(a => a.visible)).toBe(true);
     editor.readOnly = true;
     expect(editor.toolbar.actions.every(a => !a.visible)).toBe(true);
     editor.readOnly = false;
     expect(editor.toolbar.actions.every(a => a.visible)).toBe(true);
+  });
+  // the host (the question) sets it: QuestionExpressionEditModel's tests check the rule
+  test("readOnly is false until the host sets it, whatever the options say", () => {
+    const creator = createCreator(fruitJson);
     creator.logicAllowTextEditExpressions = false;
-    editor = createEditor(creator, "target", "visibleIf");
-    expect(editor.readOnly).toBe(true);
-    expect(editor.toolbar.actions.every(a => !a.visible)).toBe(true);
-    editor = createEditor(creator, "target", "defaultValueExpression");
-    expect(editor.readOnly).toBe(false);
     creator.readOnly = true;
-    editor = createEditor(creator, "target", "defaultValueExpression");
-    expect(editor.readOnly).toBe(true);
+    expect(createEditor(creator, "target", "visibleIf").readOnly).toBe(false);
+    expect(createEditor(creator, "target", "defaultValueExpression").readOnly).toBe(false);
+  });
+  test("no suggestion has a detail equal to its title", () => {
+    const creator = createCreator({
+      elements: [
+        { type: "radiogroup", name: "fruit", title: "fruit", choices: [{ value: "x", text: "'x'" }, { value: 1, text: "1" }, { value: "apple", text: "Apple" }, "banana"] },
+        { type: "text", name: "age", title: "Age" },
+        { type: "boolean", name: "agree" },
+        { type: "text", name: "target" }
+      ]
+    });
+    creator.useElementTitles = true;
+    const editor = createEditor(creator, "target", "visibleIf");
+    const items: Array<{ title: string, detail?: string }> = [];
+    const collect = (text: string): void => {
+      type(editor, text);
+      const res = editor.getSuggestions();
+      expect(res, text).toBeTruthy();
+      items.push(...res.items);
+    };
+    collect("{|");
+    collect("{fruit} |");
+    collect("{fruit} = |");
+    collect("{agree} = |");
+    collect("{fruit} anyof [|");
+    editor.toolbar.actions.forEach(action => {
+      action.action();
+      items.push(...action.popupModel.contentComponentData.model.actions.map((a: any) => a.data));
+      action.popupModel.hide();
+    });
+    // every function, operator and keyword: the list shows the first ones
+    items.push(...editor["getIdentifierEntries"]().map((e: any) => e.item));
+    expect(items.some(item => !!item.detail)).toBe(true);
+    expect(items.filter(item => item.detail === item.title).map(item => item.title)).toEqual([]);
   });
 });
 

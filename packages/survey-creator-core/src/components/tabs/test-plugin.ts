@@ -6,7 +6,7 @@ import { editorLocalization, getLocString } from "../../editorLocalization";
 import { simulatorDevices } from "../simulator";
 import { TestSurveyTabViewModel } from "./test";
 import { VariablePresetsManager } from "../../variable-presets";
-import { getExpressionResultData, IExpressionResultData } from "../../expression-editor/expression-result";
+import { getExpressionResultData, IExpressionResultData } from "../../utils/survey-data";
 
 export class TabTestPlugin implements ICreatorPlugin {
   // The active variable preset (issue #7982). It lives with the plugin and not with the view model
@@ -101,9 +101,13 @@ export class TabTestPlugin implements ICreatorPlugin {
     this.variablePresets = new VariablePresetsManager(creator);
     this.setPreviewTheme(this.creator.previewTheme);
     this.createActions().forEach(action => creator.toolbar.actions.push(action));
-    creator.onDesignerSurveyCreated.add(() => this.lastRunData = undefined);
+    creator.onDesignerSurveyCreated.add(this.onDesignerSurveyCreated);
   }
+  private onDesignerSurveyCreated = (): void => {
+    this.lastRunData = undefined;
+  };
   public dispose(): void {
+    this.creator.onDesignerSurveyCreated.remove(this.onDesignerSurveyCreated);
     this.variablePresets.dispose();
   }
   public activate(): void {
@@ -149,8 +153,9 @@ export class TabTestPlugin implements ICreatorPlugin {
     this.invisibleToggleAction && (this.invisibleToggleAction.visible = false);
     return true;
   }
-  // Not public API: the expression editor reads it through creator.getPlugin("test")
-  private getPreviewData(): IExpressionResultData {
+  // Not for hosts: the expression editor reads the answers of the last run through it. Its data
+  // types live in utils/survey-data, which entries/index.ts doesn't export.
+  public getPreviewDataForExpressionEditor(): IExpressionResultData {
     if (!!this.model)this.keepRunData();
     return this.lastRunData;
   }

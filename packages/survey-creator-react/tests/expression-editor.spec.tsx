@@ -4,9 +4,9 @@ import React from "react";
 import ReactDOM from "react-dom";
 import { act, Simulate } from "react-dom/test-utils";
 import { QuestionExpressionEditModel, SurveyLogicUI } from "survey-creator-core";
-import { ReactQuestionFactory, Survey } from "survey-react-ui";
+import { Popup, ReactQuestionFactory, Survey, SurveyActionBar } from "survey-react-ui";
 import { SurveyCreator } from "../src/SurveyCreator";
-import "../src/custom-questions/ExpressionEditor";
+import { ExpressionEditorMirror, SurveyQuestionExpressionEdit } from "../src/custom-questions/ExpressionEditor";
 
 describe("Expression editor (expressionedit)", () => {
   let container: HTMLDivElement;
@@ -128,6 +128,48 @@ describe("Expression editor (expressionedit)", () => {
     expect(textarea.getAttribute("aria-activedescendant")).toBe(question.suggestionsListId + "_0");
     expect(container.querySelector("#" + question.suggestionsListId + "_0")).toBeTruthy();
     expect(html()).toMatchSnapshot();
+  });
+  test("typing re-renders the mirror, not the editor, its toolbar or its popup", () => {
+    const question = createQuestion();
+    question.value = "{age} > 1";
+    const textarea = render(question);
+    act(() => {
+      textarea.focus();
+    });
+    const renders = (type: any) => jest.spyOn(type.prototype, "renderElement");
+    const editor = renders(SurveyQuestionExpressionEdit);
+    const mirror = renders(ExpressionEditorMirror);
+    const toolbar = renders(SurveyActionBar);
+    const popup = renders(Popup);
+    type(textarea, "{age} > 12");
+    type(textarea, "{age} > 123");
+    expect(container.querySelector(".svc-expression-editor__mirror").textContent).toContain("{age} > 123");
+    expect(mirror).toHaveBeenCalledTimes(2);
+    expect(editor).not.toHaveBeenCalled();
+    expect(toolbar).not.toHaveBeenCalled();
+    expect(popup).not.toHaveBeenCalled();
+    jest.restoreAllMocks();
+  });
+  test("typing shows and moves the signature hint, and a problem at the caret in onTyping mode", () => {
+    const question = createQuestion("defaultValueExpression");
+    question.textUpdateMode = "onTyping";
+    const textarea = render(question);
+    act(() => {
+      textarea.focus();
+    });
+    type(textarea, "iif(");
+    const current = () => container.querySelector(".svc-expression-editor__signature-current")?.textContent;
+    expect(container.querySelector(".svc-expression-editor__signature")).toBeTruthy();
+    expect(current()).toContain("condition");
+    expect(textarea.getAttribute("aria-describedby").split(" ")).toContain(question.signatureHintId);
+    type(textarea, "iif(1, ");
+    expect(current()).toContain("valueIfTrue");
+    type(textarea, "1 >");
+    expect(container.querySelector(".svc-expression-editor__signature")).toBeNull();
+    expect(question.editor.isSuggestionsVisible).toBe(false);
+    expect(container.querySelector(".svc-expression-editor__problem-popup").textContent).toContain("Syntax error");
+    type(textarea, "1 > 2");
+    expect(container.querySelector(".svc-expression-editor__problem-popup")).toBeNull();
   });
   test("a problem underline", () => {
     const question = createQuestion();

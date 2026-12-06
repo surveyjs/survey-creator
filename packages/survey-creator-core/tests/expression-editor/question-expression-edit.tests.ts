@@ -26,7 +26,7 @@ function createCreator(): CreatorTester {
 function getEditorQuestion(creator: CreatorTester, questionName: string, propertyName: string, rendered: boolean = true): QuestionExpressionEditModel {
   creator.selectQuestionByName(questionName);
   const question = <QuestionExpressionEditModel>creator.propertyGrid.getQuestionByName(propertyName);
-  if (rendered) question.editor;
+  if (rendered) question.ensureEditor();
   return question;
 }
 // what the renderer passes to the question on input
@@ -61,6 +61,8 @@ describe("expressionedit question", () => {
     expect(condition.allowResize).toBe(false);
     expect(condition.renderedAutoGrow).toBe(true);
     expect(condition.renderedAllowResize).toBe(false);
+    condition.ensureEditor();
+    expression.ensureEditor();
     expect(condition.editor.owner.obj).toBe(question);
     expect(condition.editor.owner.propertyName).toBe("visibleIf");
     expect(condition.editor.owner.isCondition).toBe(true);
@@ -74,15 +76,21 @@ describe("expressionedit question", () => {
     expect(question.autoGrow).toBe(true);
     expect(question.allowResize).toBe(false);
   });
-  test("the engine is created when it is first needed, and only with an owner", () => {
+  test("the engine is created by ensureEditor only, and only with an owner", () => {
     const question = new QuestionExpressionEditModel("q");
+    expect(question.ensureEditor()).toBeUndefined();
     expect(question.editor).toBeUndefined();
     const creator = createCreator();
     const pgQuestion = getEditorQuestion(creator, "q1", "visibleIf", false);
-    expect(pgQuestion["editorValue"]).toBeUndefined();
-    const editor = pgQuestion.editor;
+    expect(pgQuestion.editor).toBeUndefined();
+    expect(pgQuestion.visibleProblems).toEqual([]);
+    expect(pgQuestion.getMirrorSegments()).toEqual([]);
+    expect(pgQuestion.hasToolbar).toBe(false);
+    expect(pgQuestion.editor).toBeUndefined();
+    const editor = pgQuestion.ensureEditor();
     expect(editor).toBeTruthy();
     expect(pgQuestion.editor).toBe(editor);
+    expect(pgQuestion.ensureEditor()).toBe(editor);
     expect(editor.owner.survey).toBe(creator.survey);
   });
   test("the engine starts with the value, and typing goes to the engine", () => {
@@ -235,6 +243,7 @@ describe("expressionedit question", () => {
     expect(condition.editor.getSuggestions()).toBeUndefined();
     expect(condition.hasToolbar).toBe(false);
     const expression = <QuestionExpressionEditModel>creator.propertyGrid.getQuestionByName("defaultValueExpression");
+    expression.ensureEditor();
     expect(expression.editor.readOnly).toBe(false);
     expect(expression.hasToolbar).toBe(true);
     expect(expression.editor.toolbar.actions.map(a => a.ariaLabel)).toEqual(["Insert question or variable", "Insert function"]);
@@ -401,6 +410,7 @@ describe("expressionedit question", () => {
     const propertyGrid = new PropertyGridModelTester(trigger, creator);
     const question = <QuestionExpressionEditModel>propertyGrid.survey.getQuestionByName("runExpression");
     expect(question.getType()).toBe("expressionedit");
+    question.ensureEditor();
     expect(question.editor.owner.survey).toBe(creator.survey);
     expect(question.editor.owner.obj).toBe(trigger);
   });
@@ -443,6 +453,117 @@ describe("expressionedit question", () => {
     question.textAreaModel.onTextAreaBlur({ target: { value: "{age}" } });
     expect(question["editorValue"]).toBeUndefined();
     expect(question.value).toBe("{age}");
+  });
+  test("the caret anchor moving repositions the open list, only when it moved", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const mirror = document.createElement("div");
+    const marker = document.createElement("span");
+    marker.className = "svc-expression-editor__caret";
+    mirror.appendChild(marker);
+    const anchor = document.createElement("div");
+    let left = 10;
+    marker.getBoundingClientRect = () => <any>{ left: left, right: left, top: 0, bottom: 20, height: 20, width: 0 };
+    const recalc = vi.spyOn(question.editor.suggestionsPopup, "recalculatePosition");
+    question.updateCaretAnchor(mirror, anchor);
+    expect(recalc).not.toHaveBeenCalled();
+    input(question, "{");
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    question.updateCaretAnchor(mirror, anchor);
+    expect(recalc).not.toHaveBeenCalled();
+    left = 30;
+    question.updateCaretAnchor(mirror, anchor);
+    expect(recalc).toHaveBeenCalledTimes(1);
+    expect(recalc).toHaveBeenCalledWith(false);
+    question.updateCaretAnchor(mirror, anchor);
+    expect(recalc).toHaveBeenCalledTimes(1);
+    question.editor.closeSuggestions();
+    left = 50;
+    question.updateCaretAnchor(mirror, anchor);
+    expect(recalc).toHaveBeenCalledTimes(1);
+  });
+  test("the active problem's fixes, none when read-only", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    question.value = "{agee} > 1";
+    expect(question.activeProblemFixes).toEqual([]);
+    question.onFocus({});
+    question.editor.setCaret(2);
+    expect(question.activeProblemFixes.map(fix => fix.text)).toEqual(["{age} > 1"]);
+    question.readOnly = true;
+    expect(question.activeProblem).toBeTruthy();
+    expect(question.activeProblemFixes).toEqual([]);
+    question.readOnly = false;
+    expect(question.activeProblemFixes.map(fix => fix.text)).toEqual(["{age} > 1"]);
+  });
+  test("the active problem and the signature hint are reactive, and typing alone doesn't change them", () => {
+    const creator = createCreator();
+    creator.survey.getQuestionByName("q1").defaultValueExpression = "{agee} + 1";
+    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
+    const changes: Array<string> = [];
+    ["activeProblem", "signatureHint"].forEach(name => question.registerFunctionOnPropertyValueChanged(name, () => changes.push(name), "test"));
+    question.onFocus({});
+    question.onEditorCaretChanged(2);
+    expect(changes).toEqual(["activeProblem"]);
+    expect(question.activeProblem).toBe(question.visibleProblems[0]);
+    changes.length = 0;
+    input(question, "{agee} + 1 + 2");
+    expect(question.activeProblem).toBeUndefined();
+    changes.length = 0;
+    input(question, "{agee} + 1 + 23");
+    expect(changes).toEqual([]);
+    input(question, "{agee} + 1 + iif(");
+    expect(changes).toEqual(["signatureHint"]);
+    expect(question.signatureHint.parts[0].text).toBe("iif(");
+    changes.length = 0;
+    input(question, "{agee} + 1 + iif(1");
+    expect(changes).toEqual([]);
+    // the caret goes to the next parameter
+    input(question, "{agee} + 1 + iif(1, 2");
+    expect(changes).toEqual(["signatureHint"]);
+    expect(question.signatureHint.parts.filter(p => p.isCurrent)[0].text.indexOf("valueIfTrue")).toBe(0);
+  });
+  test("the active problem follows a read-only change whose problems are the same", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    question.value = "{age} >";
+    question.onFocus({});
+    question.onEditorCaretChanged(7);
+    expect(question.activeProblemIndex).toBe(0);
+    question.readOnly = true;
+    expect(question.activeProblemIndex).toBe(0);
+    question.readOnly = false;
+    expect(question.activeProblemIndex).toBe(0);
+    question.forceIsInputReadOnly = true;
+    expect(question.activeProblemIndex).toBe(0);
+  });
+  test("a key typed in onTyping mode changes the active problem once", () => {
+    const creator = createCreator();
+    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
+    // the property grid switches to it while the value has errors
+    question.textUpdateMode = "onTyping";
+    question.onFocus({});
+    input(question, "{age} >");
+    const changes: Array<string> = [];
+    question.registerFunctionOnPropertyValueChanged("activeProblem", () => {
+      const p = question.activeProblem;
+      changes.push(!!p ? p.start + "-" + p.end : "none");
+    }, "test");
+    input(question, "{age} > ");
+    expect(changes).toEqual(["6-8"]);
+    changes.length = 0;
+    input(question, "{age} > 1");
+    expect(changes).toEqual(["none"]);
+  });
+  test("the host's read-only rule: logicAllowTextEditExpressions for conditions, creator.readOnly for every property", () => {
+    let creator = createCreator();
+    creator.logicAllowTextEditExpressions = false;
+    expect(getEditorQuestion(creator, "q1", "visibleIf").editor.readOnly).toBe(true);
+    expect(getEditorQuestion(creator, "q1", "defaultValueExpression").editor.readOnly).toBe(false);
+    creator = createCreator();
+    creator.readOnly = true;
+    expect(getEditorQuestion(creator, "q1", "defaultValueExpression").editor.readOnly).toBe(true);
+    expect(getEditorQuestion(creator, "q1", "visibleIf").editor.readOnly).toBe(true);
   });
   test("the focus moving from the input to a problem's fix keeps the problem open", () => {
     const creator = createCreator();

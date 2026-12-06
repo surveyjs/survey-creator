@@ -49,12 +49,12 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
   private problemRef: React.RefObject<HTMLDivElement> = React.createRef();
   private resizeObserver: ResizeObserver;
   private resizeFrame: number;
-  private anchorPosition: string;
   private initialValue: string;
 
   constructor(props: any) {
     super(props);
-    this.initialValue = !!this.question.editor ? this.question.editor.text : "";
+    const editor = this.question.ensureEditor();
+    this.initialValue = !!editor ? editor.text : "";
   }
   protected get question(): QuestionExpressionEditModel {
     return this.questionBase as QuestionExpressionEditModel;
@@ -109,20 +109,13 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
     this.question.fitHeight(this.textareaRef.current);
     this.question.syncMirrorScroll(this.textareaRef.current, this.mirrorRef.current);
   }
-  // the mirror is rendered: move the suggestions and the signature hint to the caret
+  // the mirror is rendered: the suggestions, the signature hint and the problem follow the text
   private onMirrorRendered = (): void => {
     this.question.syncMirrorScroll(this.textareaRef.current, this.mirrorRef.current);
-    const anchor = this.anchorRef.current;
-    this.question.updateCaretAnchor(this.mirrorRef.current, anchor);
-    if (!anchor) return;
-    // the caret went to another line or the text scrolled: the open list follows it
-    const position = anchor.style.left + "," + anchor.style.top;
-    const popup = this.question.editor?.suggestionsPopup;
-    if (position !== this.anchorPosition && !!popup && popup.isVisible) popup.recalculatePosition(false);
-    this.anchorPosition = position;
+    this.updateAnchors();
   };
   private updateAnchors(): void {
-    this.onMirrorRendered();
+    this.question.updateCaretAnchor(this.mirrorRef.current, this.anchorRef.current);
     this.question.updateProblemAnchor(this.mirrorRef.current, this.problemRef.current);
   }
   private onInput = (event: React.ChangeEvent<HTMLTextAreaElement>): void => {
@@ -165,7 +158,6 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
     if (!editor) return ReactElementFactory.Instance.createElement("sv-text-area", { viewModel: question.textAreaModel });
     const textAreaModel = question.textAreaModel;
     const classes = textAreaModel.getCssClasses();
-    question.editorText;
     const rootClass = classes.root + " svc-expression-editor" + (question.hasToolbar ? " svc-expression-editor--with-toolbar" : "");
     return (
       <div className={rootClass} onMouseMove={this.onMouseMove} onMouseLeave={this.onMouseLeave}>
@@ -237,7 +229,7 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
       <div className="svc-expression-editor__problem-popup" id={question.problemId} ref={this.problemRef} role="group"
         onMouseDown={this.preventFocusLoss} onBlur={this.onProblemBlur}>
         <div className="svc-expression-editor__problem-message">{problem.message}</div>
-        {question.editor.readOnly ? null : problem.fixes.map((fix, index) =>
+        {question.activeProblemFixes.map((fix, index) =>
           <button key={index} type="button" className="svc-expression-editor__fix" onClick={() => question.applyFix(fix)}>{fix.title}</button>
         )}
       </div>
@@ -256,7 +248,7 @@ export class ExpressionEditorSuggestion extends SurveyElementBase<ISuggestionPro
     const item = this.props.item;
     if (!item) return null;
     const suggestion: IExpressionSuggestion = item.data;
-    const detail = !!suggestion && !!suggestion.detail && suggestion.detail !== suggestion.title ? suggestion.detail : undefined;
+    const detail = !!suggestion ? suggestion.detail : undefined;
     return (
       <span className="svc-expression-editor__suggestion">
         <span className="svc-expression-editor__suggestion-title">{item.title}</span>

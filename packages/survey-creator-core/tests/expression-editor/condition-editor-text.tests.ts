@@ -35,8 +35,11 @@ function variableIds(question: QuestionExpressionEditModel): Array<string> {
   const suggestions = question.editor.getSuggestions();
   return !!suggestions ? suggestions.items.map(item => item.id).filter(id => id.indexOf("variable:") === 0) : [];
 }
+// rendered: the renderer creates the engine
 function textEditorOf(editor: ConditionEditor): QuestionExpressionEditModel {
-  return <QuestionExpressionEditModel><any>editor.textEditor;
+  const question = <QuestionExpressionEditModel><any>editor.textEditor;
+  question.ensureEditor();
+  return question;
 }
 function getColumn(creator: CreatorTester, name: string): MatrixDropdownColumn {
   return (<QuestionMatrixDynamicModel>creator.survey.getQuestionByName("m")).getColumnByName(name);
@@ -112,7 +115,6 @@ describe("the condition editor's text editor", () => {
     expect(logic.expressionEditor.context).toBeFalsy();
     logic.toggleExpressionEditorIsFastEntry();
     const question = textEditorOf(logic.expressionEditor);
-    question.editor;
     expect(question.editor.owner.obj).toBe(getColumn(creator, "c4"));
     input(question, "{row.");
     expect(variableIds(question)).toEqual(["variable:row.c1", "variable:row.c2", "variable:row.c3"]);
@@ -210,7 +212,6 @@ describe("the condition editor's text editor", () => {
     const logic = editRule(creator, "{q1} = 1");
     const editor = logic.expressionEditor;
     const question = textEditorOf(editor);
-    question.editor;
     let accepted: boolean;
     editor.onExpressionAssistantAccepted = (isTextEditor: boolean) => accepted = isTextEditor;
     editor.setTextFromAssistant("{q1} + 2 > 4");
@@ -271,8 +272,6 @@ describe("the condition editor's text editor", () => {
     const creator = createCreator();
     const logic = editRule(creator, "{q1} + 1 > 2");
     const question = textEditorOf(logic.expressionEditor);
-    // rendered: the renderer creates the engine
-    question.editor;
     question.onFocus({});
     input(question, "{q11} > 2 or ");
     // the text ends with an operator: a syntax error at the caret
@@ -289,7 +288,6 @@ describe("the condition editor's text editor", () => {
     const creator = createCreator();
     const logic = editRule(creator, "{q1} + 1 > 2");
     const question = textEditorOf(logic.expressionEditor);
-    question.editor;
     question.onFocus({});
     input(question, "{q1} > 2 or ");
     input(question, "{q1} > 2 or {");

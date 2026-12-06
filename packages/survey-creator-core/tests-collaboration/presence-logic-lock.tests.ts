@@ -148,6 +148,8 @@ test("logic lock: a viewer of a held rule gets a read-only expression editor in 
     const model = await openRule(creator, RULE1);
     model.toggleExpressionEditorIsFastEntry();
     const question = model.expressionEditor.textEditor;
+    // rendered: the renderer creates the engine
+    question.ensureEditor();
     expect(question.visible).toBe(true);
     expect(question.getType()).toBe("expressionedit");
     expect(question.editor.readOnly).toBe(true);

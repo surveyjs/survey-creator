@@ -14,7 +14,9 @@ import {
   isClosedString, isClosedVariable, isWordChar, tokenizeExpression
 } from "./expression-tokens";
 import { validateExpressionText } from "./expression-validation";
-import { ExpressionResultSurvey, IExpressionResultData, formatExpressionResult } from "./expression-result";
+import { ExpressionResultEvaluator, formatExpressionResult } from "./expression-result";
+import { IExpressionResultData } from "../utils/survey-data";
+import type { TabTestPlugin } from "../components/tabs/test-plugin";
 
 export interface IExpressionEditorOwner {
   // the edited survey (creator.survey), not the property grid survey
@@ -153,9 +155,9 @@ export class ExpressionEditorModel extends Base {
   private suggestionsListValue: ListModel<Action>;
   private suggestionsPopupValue: PopupModel;
   private toolbarValue: ActionContainer;
-  // the survey copy the result runs in: kept from the first run until the input loses the focus, so
-  // the lists opening as the user types reuse it
-  private resultSurvey: ExpressionResultSurvey;
+  // runs the result on the survey's answers, read on the first run and kept until the input loses the
+  // focus, so the lists opening as the user types reuse them
+  private resultEvaluator: ExpressionResultEvaluator;
   private resultForText: string;
   private resultTimer: ReturnType<typeof setTimeout>;
 
@@ -172,10 +174,9 @@ export class ExpressionEditorModel extends Base {
   // the line under the open suggestions: the expression's result
   @property() resultText: string;
 
+  // readOnly is the host's: the question sets it from its isInputReadOnly
   constructor(public owner: IExpressionEditorOwner) {
     super();
-    const options = owner.options;
-    this.readOnly = !!options && (!!options.readOnly || owner.isCondition && options.logicAllowTextEditExpressions === false);
   }
   public getType(): string {
     return "expressioneditor";
@@ -663,7 +664,7 @@ export class ExpressionEditorModel extends Base {
         id: "value:" + valueText, title: title, insertText: context.wrapInArray ? "[" + quoted + "]" : quoted, kind: "value"
       };
       if (context.wrapInArray) item.caretOffset = item.insertText.length - 1;
-      if (title !== valueText) item.detail = quoted;
+      if (title !== valueText && title !== quoted) item.detail = quoted;
       return { item: item, keys: [title.toLowerCase(), valueText.toLowerCase()] };
     });
   }
@@ -696,7 +697,7 @@ export class ExpressionEditorModel extends Base {
   public invalidateLists(): void {
     this.releaseLists();
     this.validatedText = undefined;
-    this.releaseResultSurvey();
+    this.releaseResultValues();
   }
   private releaseLists(): void {
     this.variableEntries = undefined;
@@ -733,19 +734,20 @@ export class ExpressionEditorModel extends Base {
       this.resultText = undefined;
       return;
     }
-    if (!this.resultSurvey)this.resultSurvey = new ExpressionResultSurvey(this.owner.survey, this.getPreviewData());
+    if (!this.resultEvaluator)this.resultEvaluator = new ExpressionResultEvaluator(this.owner.survey, this.getPreviewData());
     const owner = this.owner;
-    const result = this.resultSurvey.run(text, owner.obj, owner.propertyName, owner.isCondition);
+    const result = this.resultEvaluator.run(text, owner.obj, owner.propertyName, owner.isCondition);
     const hadLine = !!this.resultText;
-    this.resultText = formatExpressionResult(result, this.resultSurvey.isDefaultAnswers);
+    this.resultText = formatExpressionResult(result, this.resultEvaluator.isDefaultAnswers);
     // the open list got or lost a line: it is measured again
     if (this.isSuggestionsVisible && hadLine !== !!this.resultText)this.suggestionsPopup.recalculatePositionAfterRender(true);
   }
   // The answers of the last Preview run, read through the test plugin; none: the default answers
+  // The options are the creator in the product; ISurveyCreatorOptions has no getPlugin.
   private getPreviewData(): IExpressionResultData {
-    const creator: any = this.owner.options;
-    const plugin = !!creator && typeof creator.getPlugin === "function" ? creator.getPlugin("test") : undefined;
-    return !!plugin && typeof plugin.getPreviewData === "function" ? plugin.getPreviewData() : undefined;
+    const creator = <{ getPlugin?: (name: string) => unknown }>this.owner.options;
+    const plugin = !!creator && typeof creator.getPlugin === "function" ? <TabTestPlugin>creator.getPlugin("test") : undefined;
+    return !!plugin && typeof plugin.getPreviewDataForExpressionEditor === "function" ? plugin.getPreviewDataForExpressionEditor() : undefined;
   }
   private cancelResultTimer(): void {
     if (this.resultTimer !== undefined) clearTimeout(this.resultTimer);
@@ -756,11 +758,11 @@ export class ExpressionEditorModel extends Base {
     this.resultForText = undefined;
     this.resultText = undefined;
   }
-  // The input lost the focus: the survey copy goes. The next focus makes a new one with the survey and
+  // The input lost the focus: the answers read for the result go. The next run reads the survey and
   // the Preview answers of then.
-  public releaseResultSurvey(): void {
-    if (!!this.resultSurvey)this.resultSurvey.dispose();
-    this.resultSurvey = undefined;
+  public releaseResultValues(): void {
+    if (!!this.resultEvaluator)this.resultEvaluator.dispose();
+    this.resultEvaluator = undefined;
   }
 
   // Signature help
@@ -948,7 +950,7 @@ export class ExpressionEditorModel extends Base {
   private onReadOnlyChanged(): void {
     if (this.readOnly) {
       this.closeSuggestions();
-      this.releaseResultSurvey();
+      this.releaseResultValues();
     }
     if (!this.toolbarValue) return;
     this.toolbarValue.actions.forEach(action => action.visible = !this.readOnly);
@@ -992,7 +994,7 @@ export class ExpressionEditorModel extends Base {
 
   public dispose(): void {
     this.clearResult();
-    this.releaseResultSurvey();
+    this.releaseResultValues();
     if (!!this.suggestionsPopupValue)this.suggestionsPopupValue.dispose();
     if (!!this.suggestionsListValue)this.suggestionsListValue.dispose();
     if (!!this.toolbarValue) {

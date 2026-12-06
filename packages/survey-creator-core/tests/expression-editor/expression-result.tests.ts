@@ -3,6 +3,7 @@ import { CreatorTester } from "../creator-tester";
 import { ExpressionEditorModel } from "../../src/expression-editor/expression-editor";
 import { QuestionExpressionEditModel } from "../../src/custom-questions/question-expression-edit";
 import { TabTestPlugin } from "../../src/components/tabs/test-plugin";
+import { getExpressionResultData } from "../../src/utils/survey-data";
 
 export * from "../../src/property-grid/condition-survey";
 // registers the property grid's expression and condition editors
@@ -72,15 +73,30 @@ describe("expression editor: the result in the suggestions", () => {
   test("the Preview data is kept for the survey it was taken from", () => {
     const creator = createCreator();
     runPreview(creator, { age: 30 });
-    const plugin = <TabTestPlugin>creator.getPlugin("test");
-    // not public API: the editor reads it through the plugin
-    expect((<any>plugin).getPreviewData().data.age).toBe(30);
+    const plugin = creator.getPlugin<TabTestPlugin>("test");
+    expect(plugin.getPreviewDataForExpressionEditor().data.age).toBe(30);
     creator.JSON = json;
-    expect((<any>plugin).getPreviewData()).toBeUndefined();
+    expect(plugin.getPreviewDataForExpressionEditor()).toBeUndefined();
     const editor = createEditor(creator, creator.survey.getQuestionByName("q1"), "defaultValueExpression");
     openWith(editor, "{age} ");
     expect(editor.resultText).toBe("Result with default answers: 5");
     editor.dispose();
+  });
+  test("a disposed test plugin doesn't hear a new designer survey", () => {
+    const creator = createCreator();
+    runPreview(creator, { age: 30 });
+    const plugin = creator.getPlugin<TabTestPlugin>("test");
+    plugin.dispose();
+    creator.JSON = json;
+    expect(plugin.getPreviewDataForExpressionEditor().data.age).toBe(30);
+  });
+  test("getExpressionResultData copies the data and the variables", () => {
+    const creator = createCreator();
+    creator.survey.setVariable("bonus", { n: 2 });
+    const res = getExpressionResultData(creator.survey);
+    expect(res.data.age).toBe(5);
+    expect(res.variables.bonus).toEqual({ n: 2 });
+    expect(res.variables.bonus).not.toBe(creator.survey.getVariable("bonus"));
   });
   test("calculated values: computed by the designer survey for the default answers, by Preview for its data", () => {
     const creator = new CreatorTester();
@@ -224,7 +240,7 @@ describe("expression editor: the result in the suggestions", () => {
     editor.invalidateLists();
     openWith(editor, "age ");
     expect(reads).toHaveBeenCalledTimes(2);
-    editor.releaseResultSurvey();
+    editor.releaseResultValues();
     openWith(editor, "age + 1 ");
     expect(reads).toHaveBeenCalledTimes(3);
     expect(toJSON).not.toHaveBeenCalled();
@@ -421,7 +437,7 @@ describe("expression editor: the result in the suggestions", () => {
     const creator = createCreator();
     creator.selectQuestionByName("q1");
     const question = <QuestionExpressionEditModel>creator.propertyGrid.getQuestionByName("visibleIf");
-    const editor = question.editor;
+    const editor = question.ensureEditor();
     question.onInput({ target: { value: "{age} = 5 ", selectionStart: 10, selectionEnd: 10 } });
     question.onEditorKeyDown({ key: " ", ctrlKey: true, preventDefault: () => {}, stopPropagation: () => {} });
     expect(editor.isSuggestionsVisible).toBe(true);

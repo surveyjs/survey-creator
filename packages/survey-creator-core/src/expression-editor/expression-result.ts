@@ -4,19 +4,7 @@ import {
 } from "survey-core";
 import { getLocString } from "../editorLocalization";
 import { getCellChoices, getScopeFrames, IExpressionScopeFrame } from "../expression-assistant/expression-context";
-
-// The answers an expression's result is computed with: the data and the variables of a survey, its
-// calculated values among the variables
-export interface IExpressionResultData {
-  data: { [name: string]: any };
-  variables: { [name: string]: any };
-}
-
-export function getExpressionResultData(survey: SurveyModel): IExpressionResultData {
-  const variables: { [name: string]: any } = {};
-  survey.getVariableNames().forEach(name => variables[name] = Helpers.getUnbindValue(survey.getVariable(name)));
-  return { data: Helpers.getUnbindValue(survey.data), variables: variables };
-}
+import { getExpressionResultData, IExpressionResultData } from "../utils/survey-data";
 
 // a value, or the line says the result is computed when the survey runs, or that running failed
 export type ExpressionResultKind = "value" | "async" | "error";
@@ -35,7 +23,7 @@ const maxValueLength = 100;
 // Not available outside a survey: what is read through a question rather than a value
 // (displayValue('q1'), sumInArray('m', 'col'), {q1-unwrapped}, {self.title}), and in the default
 // answers the values of expression questions, which run only in a running survey.
-export class ExpressionResultSurvey {
+export class ExpressionResultEvaluator {
   private values: { [name: string]: any };
 
   constructor(private designSurvey: SurveyModel, private answers: IExpressionResultData) {
