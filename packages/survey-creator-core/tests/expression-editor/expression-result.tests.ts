@@ -157,6 +157,58 @@ describe("expression editor: the result in the suggestions", () => {
     check(matrix.getColumnByName("size"), "choicesVisibleIf", "{item} = 's' ", "true");
     check(matrix.detailPanel.getQuestionByName("note"), "defaultValueExpression", "{row.price} ", "10");
   });
+  test("a total expression reads the totals of the column's totalExpression, and the totals before it", () => {
+    const creator = new CreatorTester();
+    creator.JSON = {
+      elements: [
+        {
+          type: "matrixdynamic", name: "m", rowCount: 2, defaultValue: [{ a: 1 }, { a: 4 }],
+          columns: [
+            { name: "a", cellType: "text", totalType: "sum" },
+            { name: "b", cellType: "text", totalExpression: "sumInArray({matrix}, 'a') * 2" },
+            { name: "c", cellType: "text", totalExpression: "{row.a} + {row.b}" },
+            { name: "d", cellType: "text", totalType: "max" }
+          ]
+        }
+      ]
+    };
+    const matrix: any = creator.survey.getQuestionByName("m");
+    const check = (text: string, expected: string): void => {
+      const editor = createEditor(creator, matrix.getColumnByName("d"), "totalExpression");
+      openWith(editor, text);
+      expect(editor.resultText, text).toBe("Result with default answers: " + expected);
+      editor.dispose();
+    };
+    check("{row.b} ", "10");
+    check("{row.c} ", "15");
+    check("{row.a} ", "5");
+    check("sumInArray({matrix}, 'a') * 2 ", "10");
+    // d has no values: no total, as in a running survey
+    check("{row} ", "{\"a\":5,\"b\":10,\"c\":15}");
+  });
+  test("a column's item condition runs with the first choice its author listed, or the matrix's first one", () => {
+    const creator = new CreatorTester();
+    creator.JSON = {
+      elements: [
+        {
+          type: "matrixdynamic", name: "m", rowCount: 1, choices: [1, 2, 3],
+          columns: [
+            { name: "other", cellType: "dropdown", showOtherItem: true },
+            { name: "sorted", cellType: "dropdown", choices: ["x", "y"], choicesOrder: "desc", showNoneItem: true }
+          ]
+        }
+      ]
+    };
+    const matrix: any = creator.survey.getQuestionByName("m");
+    const check = (columnName: string, text: string): void => {
+      const editor = createEditor(creator, matrix.getColumnByName(columnName), "choicesVisibleIf");
+      openWith(editor, text);
+      expect(editor.resultText, columnName + ": " + text).toBe("Result with default answers: true");
+      editor.dispose();
+    };
+    check("other", "{item} = 1 ");
+    check("sorted", "{item} = 'x' ");
+  });
   test("the survey isn't copied; its answers are read once per focus", () => {
     const creator = createCreator();
     const editor = createEditor(creator, creator.survey.getQuestionByName("q1"), "defaultValueExpression");

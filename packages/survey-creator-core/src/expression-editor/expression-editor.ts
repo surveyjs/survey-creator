@@ -1,14 +1,13 @@
 import {
   Action, ActionContainer, Base, ConditionsParser, EventBase, ExpressionErrorType, FunctionFactory, IAction, IFunctionParameter,
-  IFunctionRegistration, ListModel, PopupModel, Question, SurveyModel, createDropdownActionModel, getConditionOperatorNames,
-  getExpressionChoices, getExpressionFunctions, getExpressionOperators, getExpressionScopePrefix, isQuestionTypeInList, property,
-  toExpressionChoices,
+  IFunctionRegistration, ListModel, PopupModel, Question, Scope, SurveyModel, createDropdownActionModel, getConditionOperatorNames,
+  getExpressionFunctions, getExpressionOperators, getExpressionScopePrefix, isQuestionTypeInList, property,
   IExpressionContextOperator
 } from "survey-core";
 import { ISurveyCreatorOptions } from "../creator-settings";
 import { editorLocalization, getLocString } from "../editorLocalization";
 import { buildConditionQuestionList } from "../property-grid/condition-question-list";
-import { creatorInternalFunctions, getMatrixEntryCellQuestion, isItemConditionSite } from "../expression-assistant/expression-context";
+import { creatorInternalFunctions, getCellChoices, getMatrixEntryCellQuestion, isItemConditionSite } from "../expression-assistant/expression-context";
 import { levenshteinDistance } from "../utils/utils";
 import {
   getExpressionOperatorSpellings, getTokenVariableName, getVariableDelimiters, IExpressionOperatorSpellings, IExpressionToken,
@@ -56,6 +55,9 @@ export interface IExpressionSignatureHelp {
   signature: string;
   description?: string;
   parameters: Array<IFunctionParameter>;
+  // each parameter as the signature shows it: "...values", "format?: string"
+  parameterTexts: Array<string>;
+  returnType?: string;
   // the parameter the caret is in; a rest parameter takes every index from its own on
   parameterIndex: number;
 }
@@ -120,6 +122,12 @@ const arrayOperators = ["anyof", "noneof", "allof"];
 // characters that end a variable name being typed before its end delimiter
 const nameStopChars = "{}(),'\"=!<>+*/%^&|";
 
+// A parameter as survey-core's getSignature (ai/expression-context.ts) writes it in the functions' signatures.
+// A copy until survey-core exports a formatter.
+function formatParameter(p: IFunctionParameter): string {
+  return (p.isRest ? "..." : "") + p.name + (p.optional ? "?" : "") + (!!p.type ? ": " + p.type : "");
+}
+
 export class ExpressionEditorModel extends Base {
   private textValue: string = "";
   private tokensValue: Array<IExpressionToken>;
@@ -140,7 +148,8 @@ export class ExpressionEditorModel extends Base {
   private activeContext: ICaretContext;
   // the context the user closed the list in (Esc): typing there does not open it again
   private dismissedKey: string;
-  private isHidingForNoItems: boolean = false;
+  // the popup hides because nothing matches: the suggestions stay active
+  private hidingForNoItems = new Scope();
   private suggestionsListValue: ListModel<Action>;
   private suggestionsPopupValue: PopupModel;
   private toolbarValue: ActionContainer;
@@ -284,7 +293,7 @@ export class ExpressionEditorModel extends Base {
       this.suggestionsPopupValue.onVisibilityChanged.add((_, options: { isVisible: boolean }) => {
         if (!options.isVisible)this.clearResult();
         // hidden from outside (a click elsewhere): the suggestions end
-        if (!options.isVisible && !this.isHidingForNoItems)this.closeSuggestions();
+        if (!options.isVisible && !this.hidingForNoItems.isActive)this.closeSuggestions();
       });
     }
     return this.suggestionsPopupValue;
@@ -349,9 +358,7 @@ export class ExpressionEditorModel extends Base {
     this.activeContext = context;
     const items = this.getContextItems(context);
     if (items.length === 0) {
-      this.isHidingForNoItems = true;
-      if (this.isSuggestionsVisible)this.suggestionsPopup.hide();
-      this.isHidingForNoItems = false;
+      if (this.isSuggestionsVisible)this.hidingForNoItems.run(() => this.suggestionsPopup.hide());
       return false;
     }
     const list = this.suggestionsList;
@@ -667,12 +674,7 @@ export class ExpressionEditorModel extends Base {
         return { value: value, text: String(value) };
       });
     } else {
-      values = getExpressionChoices(question) || [];
-      // a select column without choices of its own shows the matrix's choices
-      const matrix: any = this.getEntryQuestion(variable);
-      if (values.length === 0 && matrix !== question && question.isDescendantOf("selectbase") && Array.isArray(matrix?.choices)) {
-        values = toExpressionChoices(matrix.choices) || [];
-      }
+      values = getCellChoices(this.getEntryQuestion(variable), question) || [];
     }
     return values;
   }
@@ -770,8 +772,11 @@ export class ExpressionEditorModel extends Base {
     const last = parameters[parameters.length - 1];
     if (!!last && last.isRest && index >= parameters.length) index = parameters.length - 1;
     const res: IExpressionSignatureHelp = {
-      name: reg.name, signature: !!entry && !!entry.item.detail ? entry.item.detail : reg.name + "()", parameters: parameters, parameterIndex: index
+      name: reg.name, signature: !!entry && !!entry.item.detail ? entry.item.detail : reg.name + "()", parameters: parameters,
+      parameterTexts: parameters.map(p => formatParameter(p)), parameterIndex: index
     };
+    // survey-core's signature has no return type when the parameters aren't described
+    if (Array.isArray(reg.parameters) && !!reg.returnType) res.returnType = reg.returnType;
     if (!!reg.description) res.description = reg.description;
     return res;
   }

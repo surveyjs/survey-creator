@@ -3,8 +3,8 @@ import {
   Serializer, SurveyVariablePresets, surveyLocalization,
   buildExpressionSystemPrompt as buildCoreExpressionSystemPrompt, describeExpressionQuestion, expressionGuideVersion,
   expressionItemScope, expressionPanelScope, expressionRowScope, getExpressionFunctions, getExpressionOperators,
-  getExpressionPageName, getExpressionScopePrefix, getExpressionValueType, toExpressionChoices,
-  IExpressionContext, IExpressionVariable,
+  getExpressionChoices, getExpressionPageName, getExpressionScopePrefix, getExpressionValueType, toExpressionChoices,
+  IExpressionContext, IExpressionContextChoice, IExpressionVariable,
 } from "survey-core";
 import { ISurveyLintOptions } from "survey-core/linter";
 import { SurveyCreatorModel } from "../creator-base";
@@ -67,12 +67,23 @@ export function getMatrixEntryCellQuestion(matrix: any, name: string): Question 
   return found instanceof MatrixDropdownColumn ? found.templateQuestion : found;
 }
 
+// The values a cell of the matrix offers. cell is a column, its cell question or a question of the detail
+// panel. A select cell without choices of its own shows the matrix's, as survey-core's
+// onUpdateSelectBaseCellQuestion gives them; its Other and None items stay its own.
+export function getCellChoices(matrix: any, cell: any): Array<IExpressionContextChoice> {
+  const question: any = cell instanceof MatrixDropdownColumn ? cell.templateQuestion : cell;
+  const own = getExpressionChoices(question);
+  if (!question || !Serializer.isDescendantOf(question.getType(), "selectbase")) return own;
+  if (!matrix || matrix === question || typeof matrix.isDescendantOf !== "function" || !matrix.isDescendantOf("matrixdropdownbase")) return own;
+  if ((Array.isArray(question.choices) && question.choices.length > 0) || !!question.choicesFromQuestion) return own;
+  const res = (toExpressionChoices(matrix.choices) || []).concat(own || []);
+  return res.length > 0 ? res : undefined;
+}
+
 function describeMatrixEntry(variable: IExpressionVariable, matrix: any, cellQuestion: Question): void {
   describeExpressionQuestion(variable, cellQuestion);
-  // a select column without choices of its own shows the matrix's choices
-  if (!variable.choices && Serializer.isDescendantOf(cellQuestion.getType(), "selectbase") && Array.isArray(matrix.choices) && matrix.choices.length > 0) {
-    variable.choices = toExpressionChoices(matrix.choices);
-  }
+  const choices = getCellChoices(matrix, cellQuestion);
+  if (!!choices) variable.choices = choices;
   const page = getExpressionPageName(matrix);
   if (!!page) variable.page = page; else delete variable.page;
 }
@@ -109,10 +120,15 @@ function describeMatrixRowEntry(variable: IExpressionVariable, matrix: any): voi
 type ExpressionScope = IExpressionContext["scopes"][0];
 type ExpressionContainer = IExpressionContext["target"]["container"];
 
+export interface IExpressionScopeFrame {
+  kind: "item" | "panel" | "row";
+  question?: any;
+}
+
 // What a site's object runs in, innermost first: an item frame, a dynamic panel entry (the panel),
-// a matrix row (the matrix).
-function getScopeFrames(site: IExpressionSite): Array<{ kind: "item" | "panel" | "row", question?: any }> {
-  const res: Array<{ kind: "item" | "panel" | "row", question?: any }> = [];
+// a matrix row (the matrix). The AI context and the editor's result line read it.
+export function getScopeFrames(site: { obj: Base, propertyName: string }): Array<IExpressionScopeFrame> {
+  const res: Array<IExpressionScopeFrame> = [];
   if (!site || !site.obj) return res;
   const obj: any = site.obj;
   if (isItemConditionSite(obj, site.propertyName)) {
@@ -146,7 +162,7 @@ function getScopeFrames(site: IExpressionSite): Array<{ kind: "item" | "panel" |
   return res;
 }
 
-function getFrameScopes(frames: Array<{ kind: "item" | "panel" | "row", question?: any }>): Array<ExpressionScope> {
+function getFrameScopes(frames: Array<IExpressionScopeFrame>): Array<ExpressionScope> {
   const res: Array<ExpressionScope> = [];
   const add = (table: Array<{ key: string, meaning: string, hasNames?: boolean }>, names: Array<string>) => {
     table.forEach(entry => {

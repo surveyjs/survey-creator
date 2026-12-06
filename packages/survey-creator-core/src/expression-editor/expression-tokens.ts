@@ -1,4 +1,4 @@
-import { getExpressionOperators, settings as surveySettings } from "survey-core";
+import { expressionOperatorSpellings, settings as surveySettings } from "survey-core";
 
 export type ExpressionTokenType = "variable" | "function" | "operator" | "keyword" | "string" | "number" |
   "bracket" | "punctuation" | "whitespace" | "unknown";
@@ -16,13 +16,14 @@ export interface IExpressionOperatorSpellings {
   symbols: Array<{ spelling: string, name: string }>;
 }
 
-// Read from getExpressionOperators on each call: settings.logic.operators may change at runtime.
+// Every spelling the parser reads, from survey-core's table. getExpressionOperators, which the suggestions
+// use, leaves out the ones the AI isn't taught: the parser still reads "negate {a}" as a negation.
 export function getExpressionOperatorSpellings(): IExpressionOperatorSpellings {
   const res: IExpressionOperatorSpellings = { words: {}, symbols: [] };
-  getExpressionOperators().forEach(op => {
-    op.spellings.forEach(spelling => {
-      if (/^[a-zA-Z_]+$/.test(spelling)) res.words[spelling.toLowerCase()] = op.name;
-      else res.symbols.push({ spelling: spelling, name: op.name });
+  Object.keys(expressionOperatorSpellings).forEach(name => {
+    expressionOperatorSpellings[name].forEach(spelling => {
+      if (/^[a-zA-Z_]+$/.test(spelling)) res.words[spelling.toLowerCase()] = name;
+      else res.symbols.push({ spelling: spelling, name: name });
     });
   });
   // the longest symbol first: ">=" before ">"

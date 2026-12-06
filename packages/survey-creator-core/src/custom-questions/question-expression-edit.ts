@@ -1,4 +1,4 @@
-import { Base, DomDocumentHelper, EventBase, QuestionCommentModel, QuestionFactory, Serializer, SurveyModel, property } from "survey-core";
+import { Base, DomDocumentHelper, EventBase, QuestionCommentModel, QuestionFactory, Scope, Serializer, SurveyModel, property } from "survey-core";
 import { ISurveyCreatorOptions, settings } from "../creator-settings";
 import { ExpressionEditorModel, IExpressionEditorOwner, IExpressionProblem, IExpressionProblemFix } from "../expression-editor/expression-editor";
 import { ExpressionTokenType } from "../expression-editor/expression-tokens";
@@ -44,7 +44,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   // Set before the engine is created (setEditorOwner, or the condition editor, whose owner's object
   // follows the edited rule)
   public editorOwner: IExpressionEditorOwner;
-  private isSettingValueFromEditor: boolean = false;
+  private settingValueFromEditor = new Scope();
   // the text the engine's problems were found for
   private problemsText: string;
 
@@ -97,12 +97,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   }
   // an insert, a fix or an accepted suggestion: the value is written right away, one undo step
   private onEngineTextChanged(options: { text: string, selectionStart: number, selectionEnd: number }): void {
-    this.isSettingValueFromEditor = true;
-    try {
-      this.value = options.text;
-    } finally {
-      this.isSettingValueFromEditor = false;
-    }
+    this.settingValueFromEditor.run(() => this.value = options.text);
     // the host may change the value on its way (onPropertyValueChanging): the engine takes what was stored
     const text = this.getEditorValueText();
     if (this.editor.text !== text)this.editor.resetText(text);
@@ -116,7 +111,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   protected setQuestionValue(newValue: any, updateIsAnswered: boolean = true): void {
     super.setQuestionValue(newValue, updateIsAnswered);
     const editor = this.editorValue;
-    if (!editor || this.isSettingValueFromEditor) return;
+    if (!editor || this.settingValueFromEditor.isActive) return;
     const text = this.getEditorValueText();
     if (editor.text === text) {
       this.updateProblems();
@@ -311,17 +306,12 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     if (!editor || !this.isEditorFocused || editor.readOnly) return undefined;
     const help = editor.getSignatureHelp();
     if (!help) return undefined;
-    const params = help.parameters.map(p => (p.isRest ? "..." : "") + p.name + (p.optional ? "?" : "") + (!!p.type ? ": " + p.type : ""));
-    const prefix = help.name + "(";
-    const body = params.join(", ");
-    let suffix = ")";
-    if (help.signature.indexOf(prefix + body + ")") === 0) suffix = help.signature.substring(prefix.length + body.length);
-    const parts: Array<{ text: string, isCurrent?: boolean }> = [{ text: prefix }];
-    params.forEach((param, index) => {
+    const parts: Array<{ text: string, isCurrent?: boolean }> = [{ text: help.name + "(" }];
+    help.parameterTexts.forEach((param, index) => {
       if (index > 0) parts.push({ text: ", " });
       parts.push(index === help.parameterIndex ? { text: param, isCurrent: true } : { text: param });
     });
-    parts.push({ text: suffix });
+    parts.push({ text: ")" + (!!help.returnType ? ": " + help.returnType : "") });
     const res: IExpressionEditSignatureHint = { parts: parts };
     if (!!help.description) res.description = help.description;
     return res;

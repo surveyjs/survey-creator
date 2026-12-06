@@ -1,4 +1,4 @@
-import { FunctionFactory, SurveyModel, settings as surveySettings } from "survey-core";
+import { ConditionsParser, FunctionFactory, SurveyModel, settings as surveySettings } from "survey-core";
 import { CreatorTester } from "../creator-tester";
 import { EmptySurveyCreatorOptions, ISurveyCreatorOptions } from "../../src/creator-settings";
 import {
@@ -106,6 +106,15 @@ describe("Expression editor: tokens", () => {
       surveySettings.expressionVariableDelimiters = { start: "{", end: "}" };
     }
   });
+  test("negate: a word before an operand is the operator, before ( a function call, as the parser reads them", () => {
+    const word: any = new ConditionsParser().parseExpression("negate {a}");
+    expect(word.getType()).toBe("unary");
+    expect(word.operatorName).toBe("negate");
+    const call: any = new ConditionsParser().parseExpression("negate({a})");
+    expect(call.getType()).toBe("function");
+    expect(tokenText(tokenizeExpression("negate {a}"))).toEqual(["operator:negate", "variable:{a}"]);
+    expect(tokenText(tokenizeExpression("negate({a})"))).toEqual(["function:negate", "bracket:(", "variable:{a}", "bracket:)"]);
+  });
   test("the model tokenizes only when the text changes", () => {
     const editor = new ExpressionEditorModel(createOwner(new SurveyModel(), undefined, "expression"));
     editor.setText("{a} + 1", 0);
@@ -188,6 +197,13 @@ describe("Expression editor: suggestions", () => {
     const res = editor.getSuggestions();
     expect(res.kind).toBe("values");
     expect(ids(res)).toEqual(["value:x", "value:y"]);
+  });
+  test("a select cell without choices of its own offers the matrix's choices, then its Other item", () => {
+    const creator = createCreator({ elements: [{ type: "matrixdynamic", name: "m", choices: [1, 2], columns: [{ name: "c1" }, { name: "c2", cellType: "dropdown", showOtherItem: true }] }] });
+    const column = (<any>creator.survey.getQuestionByName("m")).columns[0];
+    const editor = new ExpressionEditorModel(createOwner(creator.survey, column, "visibleIf", creator));
+    type(editor, "{row.c2} = |");
+    expect(ids(editor.getSuggestions())).toEqual(["value:1", "value:2", "value:other"]);
   });
   test("a dynamic panel's template question offers {panel.*}", () => {
     const creator = createCreator({ elements: [{ type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "t1" }, { type: "text", name: "t2" }] }] });
@@ -463,6 +479,25 @@ describe("Expression editor: when the list opens", () => {
     expect(editor.isSuggestionsVisible).toBe(false);
     typeChars(editor, "{");
     expect(editor.isSuggestionsVisible).toBe(false);
+  });
+  test("a visibility handler that throws while the list hides for no matches doesn't keep a hide from outside from closing it", () => {
+    const creator = createCreator(fruitJson);
+    const editor = createEditor(creator, "target", "visibleIf");
+    typeChars(editor, "{fr");
+    expect(editor.isSuggestionsVisible).toBe(true);
+    const throwing = (_: any, options: { isVisible: boolean }) => {
+      if (!options.isVisible) throw new Error("visibility handler");
+    };
+    editor.suggestionsPopup.onVisibilityChanged.add(throwing);
+    expect(() => typeChars(editor, "x")).toThrow("visibility handler");
+    editor.suggestionsPopup.onVisibilityChanged.remove(throwing);
+    expect(editor.isSuggestionsVisible).toBe(false);
+    editor.setText("{fr", 3);
+    expect(editor.isSuggestionsVisible).toBe(true);
+    const close = vi.spyOn(editor, "closeSuggestions");
+    editor.suggestionsPopup.hide();
+    expect(close).toHaveBeenCalledTimes(1);
+    editor.dispose();
   });
   test("the full list is built once per opening; typing does not rebuild it", () => {
     const creator = createCreator(fruitJson);

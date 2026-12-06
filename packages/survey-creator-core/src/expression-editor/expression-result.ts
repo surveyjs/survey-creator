@@ -3,7 +3,7 @@ import {
   VariableGetterContext, settings as surveySettings
 } from "survey-core";
 import { getLocString } from "../editorLocalization";
-import { isItemConditionSite } from "../expression-assistant/expression-context";
+import { getCellChoices, getScopeFrames, IExpressionScopeFrame } from "../expression-assistant/expression-context";
 
 // The answers an expression's result is computed with: the data and the variables of a survey, its
 // calculated values among the variables
@@ -104,37 +104,43 @@ function cutText(text: string): string {
 
 // The context names the runtime gives obj's property, with the values of the first row, panel or item:
 // a matrix runs its row expressions with each row, a dynamic panel its template ones with each panel, a
-// question its item conditions with each item, as getDesignRowContext does in the designer.
+// question its item conditions with each item. The innermost scope frame says which.
 function getContextValues(values: any, obj: any, propertyName: string): { [name: string]: any } {
   if (!obj) return {};
-  if (obj instanceof ItemValue) return getItemValues(obj.value);
   const name = (propertyName || "").toLowerCase();
-  const isItemCondition = isItemConditionSite(obj, propertyName);
-  if (obj instanceof MatrixDropdownColumn) {
-    const matrix: any = obj.colOwner;
-    if (!matrix) return {};
-    if (name === "totalexpression") return { [surveySettings.expressionVariables.row]: getTotals(values, matrix) };
-    if (isItemCondition) {
-      // the column's choices are its cells' choices; a column without its own shows the matrix's
-      const choices: any = Array.isArray((<any>obj).choices) && (<any>obj).choices.length > 0 ? (<any>obj).choices : matrix.choices;
-      return Array.isArray(choices) && choices.length > 0 ? getItemValues(choices[0].value) : {};
-    }
-    return getRowValues(values, matrix);
+  // a total expression runs in the totals row: {row} holds the totals
+  if (obj instanceof MatrixDropdownColumn && name === "totalexpression") {
+    const vars = surveySettings.expressionVariables;
+    return !!obj.colOwner ? { [vars.row]: getTotals(values, obj.colOwner), [vars.matrix]: getMatrixRows(values, obj.colOwner) } : {};
   }
-  const detailMatrix = getDetailPanelMatrix(obj);
-  if (!!detailMatrix) return getRowValues(values, detailMatrix);
+  const frames = getScopeFrames({ obj: obj, propertyName: propertyName });
+  const res = getFrameValues(values, frames[0], obj, name);
+  // an item condition without items runs with the frame around it
+  return res !== undefined ? res : getFrameValues(values, frames[1], obj, name) || {};
+}
+function getFrameValues(values: any, frame: IExpressionScopeFrame, obj: any, name: string): { [name: string]: any } {
+  if (!frame) return {};
+  if (frame.kind === "row") return !!frame.question ? getRowValues(values, frame.question) : {};
+  if (frame.kind === "panel") return getPanelValues(values, frame.question);
+  return getFirstItemValues(values, obj, name);
+}
+// The values of the first item an item condition runs with; undefined when there is none
+function getFirstItemValues(values: any, obj: any, name: string): { [name: string]: any } {
+  if (obj instanceof ItemValue) return getItemValues(obj.value);
+  if (obj instanceof MatrixDropdownColumn) {
+    // the first choice the author listed, as for a question: choicesOrder sorts only what a cell shows
+    const items = getConditionItems(obj, name);
+    if (items.length > 0) return getItemValues(items[0].value);
+    const choices = getCellChoices(obj.colOwner, obj);
+    return !!choices && choices.length > 0 ? getItemValues(choices[0].value) : {};
+  }
   if (obj.isDescendantOf && obj.isDescendantOf("matrixdropdownbase")) {
+    // a matrix runs its rowsVisibleIf with each row, its columnsVisibleIf with each column
     if (name === "rowsvisibleif") return getRowValues(values, obj);
     if (name === "columnsvisibleif") return obj.columns.length > 0 ? getItemValues(obj.columns[0].name) : {};
   }
-  if (isItemCondition) {
-    const items = getConditionItems(obj, name);
-    if (items.length > 0) return getItemValues(items[0].value);
-  }
-  if (obj.getType && obj.getType() === "paneldynamic" && name.indexOf("template") === 0) return getPanelValues(values, obj);
-  const parentQuestion = obj.parentQuestion;
-  if (!!parentQuestion && parentQuestion.getType() === "paneldynamic") return getPanelValues(values, parentQuestion);
-  return {};
+  const items = getConditionItems(obj, name);
+  return items.length > 0 ? getItemValues(items[0].value) : undefined;
 }
 function getItemValues(value: any): { [name: string]: any } {
   const vars = surveySettings.expressionVariables;
@@ -162,29 +168,45 @@ function getPanelValues(values: any, panelDynamic: any): { [name: string]: any }
   const value = getValue(values, panelDynamic.getValueName());
   return { [vars.panel]: Array.isArray(value) && !!value[0] ? value[0] : {}, [vars.panelIndex]: 0, [vars.visiblePanelIndex]: 0 };
 }
-// The total row: the one a running survey stored, or computed from the rows by the columns' totalType
+// The totals row: the one a running survey stored, or each column's total expression run over the rows
+// as {matrix}. Columns go in order, so a total reads the totals before it as {row.<column>}.
 function getTotals(values: any, matrix: any): { [name: string]: any } {
   const stored = getValue(values, matrix.getValueName() + surveySettings.matrix.totalsSuffix);
   if (!!stored && typeof stored === "object") return stored;
-  const value = getValue(values, matrix.getValueName());
-  const rows: Array<any> = Array.isArray(value) ? value : (!!value && typeof value === "object" ? Object.keys(value).map(key => value[key]) : []);
+  const rows = getMatrixRows(values, matrix);
+  const vars = surveySettings.expressionVariables;
   const res: { [name: string]: any } = {};
   matrix.columns.forEach((column: MatrixDropdownColumn) => {
-    const type = column.totalType;
-    if (!type || type === "none") return;
-    const cells = rows.map(row => !!row && typeof row === "object" ? row[column.name] : undefined).filter(v => !Helpers.isValueEmpty(v));
-    if (type === "count") {
-      res[column.name] = cells.length;
-      return;
-    }
-    const numbers = cells.map(v => Number(v)).filter(v => !isNaN(v));
-    if (numbers.length === 0) return;
-    if (type === "sum") res[column.name] = numbers.reduce((a, b) => a + b, 0);
-    if (type === "avg") res[column.name] = numbers.reduce((a, b) => a + b, 0) / numbers.length;
-    if (type === "min") res[column.name] = Math.min(...numbers);
-    if (type === "max") res[column.name] = Math.max(...numbers);
+    const total = runTotal(getTotalExpression(column), { [vars.matrix]: rows, [vars.row]: res }, values);
+    // survey-core leaves an empty total out of the totals row
+    if (!Helpers.isValueEmpty(total)) res[column.name] = total;
   });
   return res;
+}
+// The rows of a matrix as an array: {matrix} in its rows and its totals row
+function getMatrixRows(values: any, matrix: any): Array<any> {
+  const value = getValue(values, matrix.getValueName());
+  return Array.isArray(value) ? value : (!!value && typeof value === "object" ? Object.keys(value).map(key => value[key]) : []);
+}
+// survey-core's MatrixDropdownTotalCell.getTotalExpression, which needs a cell; a copy until survey-core
+// builds it from a column
+function getTotalExpression(column: MatrixDropdownColumn): string {
+  if (!!column.totalExpression) return column.totalExpression;
+  if (column.totalType == "none") return "''";
+  const funcName = column.totalType + "InArray";
+  return FunctionFactory.Instance.hasFunction(funcName) ? funcName + "({matrix}, '" + column.name + "')" : "";
+}
+// undefined when the total can't run here: no expression, a syntax error, an unknown or async function
+function runTotal(expression: string, totalValues: { [name: string]: any }, values: any): any {
+  if (!expression) return undefined;
+  try {
+    const runner = new ExpressionRunner(expression);
+    if (!runner.canRun() || runner.isAsync) return undefined;
+    if ((runner.getFunctionNames() || []).some(name => !FunctionFactory.Instance.hasFunction(name))) return undefined;
+    return runner.runValues(totalValues, { context: new VariableGetterContext(values) });
+  } catch{
+    return undefined;
+  }
 }
 // Names are case-insensitive, as in a survey
 function getValue(values: any, name: string): any {
@@ -193,18 +215,6 @@ function getValue(values: any, name: string): any {
   const lower = name.toLowerCase();
   const key = Object.keys(values).filter(k => k.toLowerCase() === lower)[0];
   return key !== undefined ? values[key] : undefined;
-}
-
-// The matrix whose detail panel holds el, as expression-context's getExpressionCheckInput finds it
-function getDetailPanelMatrix(el: any): any {
-  for (let i = 0; !!el && i < 100; i++) {
-    const parent: any = el.parent;
-    if (!parent) return undefined;
-    const owner: any = parent.selectedElementInDesign;
-    if (!!owner && owner !== parent && owner.isDescendantOf && owner.isDescendantOf("matrixdropdownbase") && owner.detailPanel === parent) return owner;
-    el = parent;
-  }
-  return undefined;
 }
 
 function getConditionItems(question: any, name: string): Array<ItemValue> {
