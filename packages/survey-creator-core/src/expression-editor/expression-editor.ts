@@ -11,8 +11,10 @@ import { ExpressionSuggestionSource, ISuggestionEntry } from "./expression-sugge
 import { createSuggestionsList, createSuggestionsPopup, createToolbarListAction, toListActions } from "./expression-popups";
 import { createExpressionProblems, getFixChange } from "./expression-problems";
 import { ExpressionResultLine } from "./expression-result";
+import { ExpressionPickerKind } from "./expression-picker";
 
 export * from "./expression-editor-types";
+export * from "./expression-picker";
 
 // the result runs again when the text has not changed for this long while the list is open
 const resultDelay = 300;
@@ -245,7 +247,7 @@ export class ExpressionEditorModel extends Base {
   }
 
   // The lists (names, functions, operators, values) are read on first use and dropped:
-  // - when the suggestions start and when they end, and when a toolbar list opens and when it closes, so a list
+  // - when the suggestions start and when they end, and when a toolbar picker opens and when it closes, so a list
   //   shows the survey of its opening and typing in an open list doesn't read them again;
   // - after a validation while no list is open: its "Did you mean" fixes read them;
   // - on invalidateLists() and dispose().
@@ -337,16 +339,19 @@ export class ExpressionEditorModel extends Base {
       this.toolbarValue = new ActionContainer();
       // the input keeps room for these buttons: $expression-editor-toolbar-button-count in expression-editor.scss
       this.toolbarValue.setItems([
-        this.createToolbarAction("expression-insert-variable", "icon-codeeditor-24x24", "ed.expressionInsertVariable", () => this.source.getVariableEntries()),
-        this.createToolbarAction("expression-insert-function", "icon-toolbox-expression-24x24", "ed.expressionInsertFunction", () => this.source.getFunctionEntries())
+        this.createToolbarAction("expression-insert-variable", "icon-codeeditor-24x24", "ed.expressionInsertVariable", "variables",
+          () => this.source.getVariableEntries()),
+        this.createToolbarAction("expression-insert-function", "icon-toolbox-expression-24x24", "ed.expressionInsertFunction", "functions",
+          () => this.source.getFunctionEntries())
       ]);
       this.onReadOnlyChanged();
     }
     return this.toolbarValue;
   }
-  private createToolbarAction(id: string, iconName: string, titleName: string, getEntries: () => Array<ISuggestionEntry>): IAction {
+  private createToolbarAction(id: string, iconName: string, titleName: string, kind: ExpressionPickerKind,
+    getEntries: () => Array<ISuggestionEntry>): IAction {
     return createToolbarListAction({
-      id: id, iconName: iconName, titleName: titleName, visible: !this.readOnly, locOwner: this.owner.options,
+      id: id, iconName: iconName, titleName: titleName, visible: !this.readOnly, locOwner: this.owner.options, kind: kind,
       onOpen: () => {
         // the list opens with the lists read again; ending active suggestions drops them already
         if (!this.activeContext)this.releaseLists();
@@ -416,10 +421,8 @@ export class ExpressionEditorModel extends Base {
     this.releaseResultValues();
     if (!!this.suggestionsPopupValue)this.suggestionsPopupValue.dispose();
     if (!!this.suggestionsListValue)this.suggestionsListValue.dispose();
-    if (!!this.toolbarValue) {
-      this.toolbarValue.actions.forEach(action => action.dispose());
-      this.toolbarValue.dispose();
-    }
+    // the container disposes its actions and their popups
+    if (!!this.toolbarValue)this.toolbarValue.dispose();
     this.suggestionsPopupValue = undefined;
     this.suggestionsListValue = undefined;
     this.toolbarValue = undefined;

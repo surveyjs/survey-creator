@@ -88,10 +88,24 @@ describe("Expression editor (expressionedit)", () => {
     expect(question.editor.isSuggestionsVisible).toBe(false);
     expect(container.querySelector(".svc-expression-editor__result")).toBeFalsy();
   });
-  test("a focused function shows its parameters between its description and the result", () => {
+  // the function description's lines: signature, description, a line per parameter, result
+  function functionLines(root: Element): Array<string> {
+    const fn = root.querySelector(".svc-expression-editor__function");
+    if (!fn) return [];
+    const lines: Array<string> = [];
+    Array.from(fn.children).forEach(child => {
+      if (child.classList.contains("svc-expression-editor__function-parameters")) {
+        Array.from(child.children).forEach(p => lines.push(Array.from(p.children).map(c => c.textContent).join(" | ")));
+      } else {
+        lines.push(child.textContent);
+      }
+    });
+    return lines;
+  }
+  test("a focused function shows its full description between the list and the result", () => {
     FunctionFactory.Instance.register({
       name: "testParamsDescr", func: () => 1, description: "Test description", returnType: "number",
-      parameters: [{ name: "first", description: "The first value" }, { name: "second" }, { name: "third", description: "The third value" }]
+      parameters: [{ name: "first", type: "number", description: "The first value" }, { name: "second" }, { name: "third", optional: true, description: "The third value" }]
     });
     try {
       const question = createQuestion("defaultValueExpression");
@@ -101,17 +115,36 @@ describe("Expression editor (expressionedit)", () => {
       });
       type(textarea, "1 + testParamsDe");
       expect(question.editor.suggestionsList.focusedItem.id).toBe("function:testParamsDescr");
-      const description = container.querySelector(".svc-expression-editor__suggestion-description");
-      const parameters = container.querySelector(".svc-expression-editor__suggestion-parameters");
-      expect(description.textContent).toBe("Test description");
-      expect(Array.from(parameters.children).map(p => p.textContent)).toEqual(["first: The first value", "third: The third value"]);
-      expect(description.nextElementSibling).toBe(parameters);
+      const details = container.querySelector(".svc-expression-editor__suggestion-details");
+      expect(functionLines(details)).toEqual([
+        "testParamsDescr(first: number, second, third?)",
+        "Test description",
+        "first: number | The first value",
+        "second",
+        "third? | The third value",
+        "Returns: number"
+      ]);
+      expect(container.querySelector(".svc-expression-editor__suggestion-description")).toBeNull();
       const result = container.querySelector(".svc-expression-editor__result");
       expect(result).toBeTruthy();
-      expect(parameters.nextElementSibling).toBe(result);
+      expect(details.nextElementSibling).toBe(result);
     } finally {
       FunctionFactory.Instance.unregister("testParamsDescr");
     }
+  });
+  test("a focused operator shows its description", () => {
+    const question = createQuestion();
+    const textarea = render(question);
+    act(() => {
+      textarea.focus();
+    });
+    type(textarea, "{age} ");
+    act(() => {
+      Simulate.keyDown(textarea, { key: " ", ctrlKey: true });
+    });
+    expect(question.editor.suggestionsList.focusedItem.data.kind).toBe("operator");
+    expect(container.querySelector(".svc-expression-editor__suggestion-description").textContent).toBeTruthy();
+    expect(container.querySelector(".svc-expression-editor__function")).toBeNull();
   });
   test("the result line follows the text once it settles", () => {
     jest.useFakeTimers();
@@ -304,13 +337,16 @@ describe("Expression editor (expressionedit)", () => {
       textarea.blur();
     });
     const action = question.editor.toolbar.getActionById("expression-insert-function");
-    const list = action.popupModel.contentComponentData.model;
+    const picker = action.popupModel.contentComponentData.model;
     act(() => {
       action.popupModel.show();
     });
-    const iif = list.actions.filter(a => a.title === "iif")[0];
+    const iif = picker.list.actions.filter(a => a.title === "iif")[0];
     act(() => {
-      list.onItemClick(iif);
+      picker.list.onItemClick(iif);
+    });
+    act(() => {
+      picker.apply();
     });
     expect(question.value).toBe("1 + iif()");
     expect(textarea.value).toBe("1 + iif()");
@@ -341,6 +377,103 @@ describe("Expression editor (expressionedit)", () => {
     });
     expect(container.querySelector("textarea")).toBeTruthy();
     expect(container.querySelector(".svc-expression-editor")).toBeNull();
+  });
+  test("the function picker: the search box, the rows, the highlighted function's description and Cancel / Apply", () => {
+    FunctionFactory.Instance.register({
+      name: "testPickerFn", func: () => 1, description: "Counts the unicorns", returnType: "number",
+      parameters: [{ name: "herd", type: "array", description: "The herd" }]
+    });
+    try {
+      const question = createQuestion("defaultValueExpression");
+      render(question);
+      const action = question.editor.toolbar.getActionById("expression-insert-function");
+      act(() => {
+        action.popupModel.show();
+      });
+      const root = container.querySelector(".svc-expression-editor__picker--functions");
+      expect(root).toBeTruthy();
+      const search = root.querySelector(".svc-expression-editor__picker-search-input") as HTMLInputElement;
+      expect(search.getAttribute("aria-label")).toBe("Insert function");
+      expect(search.getAttribute("placeholder")).toBe("Type to search...");
+      expect(Array.from(root.querySelectorAll(".svc-expression-editor__picker-footer button")).map(b => b.textContent)).toEqual(["Cancel", "Apply"]);
+      act(() => {
+        search.value = "unicorn";
+        Simulate.change(search);
+      });
+      const rows = root.querySelectorAll("[role='option']");
+      expect(Array.from(rows).map(r => r.textContent)).toEqual(["testPickerFn"]);
+      expect(search.getAttribute("aria-activedescendant")).toBe(rows[0].id);
+      expect(rows[0].getAttribute("aria-selected")).toBe("true");
+      expect(functionLines(root.querySelector(".svc-expression-editor__picker-details"))).toEqual([
+        "testPickerFn(herd: array)", "Counts the unicorns", "herd: array | The herd", "Returns: number"
+      ]);
+      act(() => {
+        Simulate.keyDown(search, { key: "Enter" });
+      });
+      expect(question.value).toBe("testPickerFn()");
+      expect(action.popupModel.isVisible).toBe(false);
+    } finally {
+      FunctionFactory.Instance.unregister("testPickerFn");
+    }
+  });
+  test("the variable picker with the mouse: a click on a row highlights it, Apply inserts it, Cancel closes", () => {
+    const question = createQuestion();
+    render(question);
+    const action = question.editor.toolbar.getActionById("expression-insert-variable");
+    act(() => {
+      action.popupModel.show();
+    });
+    let root = container.querySelector(".svc-expression-editor__picker--variables");
+    const rows = Array.from(root.querySelectorAll("[role='option']"));
+    expect(root.querySelector("[role='listbox']").getAttribute("aria-label")).toBe("Insert question or variable");
+    // the search box keeps the focus: the rows are no Tab stops
+    expect(rows.every(r => r.getAttribute("tabindex") === "-1")).toBe(true);
+    const fruit = rows.filter(r => r.textContent === "fruit")[0];
+    act(() => {
+      Simulate.click(fruit.querySelector(".sv-list__item-body") || fruit);
+    });
+    expect(question.value).toBeFalsy();
+    expect(fruit.getAttribute("aria-selected")).toBe("true");
+    const buttons = (): Array<HTMLButtonElement> => Array.from(container.querySelectorAll(".svc-expression-editor__picker-footer button"));
+    act(() => {
+      Simulate.click(buttons()[1]);
+    });
+    expect(question.value).toBe("{fruit}");
+    expect(action.popupModel.isVisible).toBe(false);
+    act(() => {
+      action.popupModel.show();
+    });
+    root = container.querySelector(".svc-expression-editor__picker--variables");
+    act(() => {
+      Simulate.click(buttons()[0]);
+    });
+    expect(action.popupModel.isVisible).toBe(false);
+    expect(question.value).toBe("{fruit}");
+  });
+  test("the variable picker: the highlighted row's title; Esc closes it with no change", () => {
+    const question = createQuestion();
+    render(question);
+    // the picker reads the survey when it opens
+    question.editor.owner.survey.getQuestionByName("age").title = "Your age";
+    const action = question.editor.toolbar.getActionById("expression-insert-variable");
+    act(() => {
+      action.popupModel.show();
+    });
+    const root = container.querySelector(".svc-expression-editor__picker--variables");
+    const search = root.querySelector(".svc-expression-editor__picker-search-input") as HTMLInputElement;
+    act(() => {
+      search.value = "your";
+      Simulate.change(search);
+    });
+    expect(Array.from(root.querySelectorAll("[role='option']")).map(r => r.textContent)).toEqual(["age"]);
+    expect(root.querySelector(".svc-expression-editor__picker-title").textContent).toBe("Your age");
+    let prevented = false;
+    act(() => {
+      Simulate.keyDown(search, { key: "Escape", preventDefault: () => prevented = true } as any);
+    });
+    expect(prevented).toBe(true);
+    expect(action.popupModel.isVisible).toBe(false);
+    expect(question.value).toBeFalsy();
   });
   test("read-only: no toolbar", () => {
     const question = createQuestion();

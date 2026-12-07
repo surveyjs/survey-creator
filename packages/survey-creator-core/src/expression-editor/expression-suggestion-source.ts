@@ -2,19 +2,24 @@ import {
   FunctionFactory, IExpressionContextOperator, IFunctionParameter, IFunctionRegistration, Question, getConditionOperatorNames,
   getExpressionFunctions, getExpressionOperators, getExpressionScopePrefix, isQuestionTypeInList
 } from "survey-core";
-import { editorLocalization } from "../editorLocalization";
+import { editorLocalization, getLocString } from "../editorLocalization";
 import { buildConditionQuestionList } from "../property-grid/condition-question-list";
 import { creatorInternalFunctions, getCellChoices, getMatrixEntryCellQuestion, isItemConditionSite } from "../expression-assistant/expression-context";
 import {
   getExpressionOperatorSpellings, getTokenVariableName, getVariableDelimiters, IExpressionOperatorSpellings, IExpressionToken, isWordSpelling
 } from "./expression-tokens";
-import { IExpressionEditorOwner, IExpressionSignatureHelp, IExpressionSuggestion } from "./expression-editor-types";
+import {
+  IExpressionEditorOwner, IExpressionFunctionDescription, IExpressionSignatureHelp, IExpressionSuggestion
+} from "./expression-editor-types";
 import { ICaretContext } from "./expression-caret";
 
 export interface ISuggestionEntry {
   item: IExpressionSuggestion;
   // lower-cased texts the filter matches
   keys: Array<string>;
+  // lower-cased texts the toolbar's pickers match, when they differ from keys: a variable's name and title,
+  // a function's name and description. The suggestions at the caret match keys only.
+  pickerKeys?: Array<string>;
   // a variable: its name, without the delimiters
   name?: string;
 }
@@ -103,17 +108,22 @@ export class ExpressionSuggestionSource {
       (name: string) => options?.variablePresetsModel?.getVariableQuestion(name));
     const delimiters = getVariableDelimiters();
     const res: Array<ISuggestionEntry> = [];
-    const createEntry = (name: string, title: string): ISuggestionEntry => {
+    const createEntry = (name: string, title: string, titlePath: string): ISuggestionEntry => {
       const item: IExpressionSuggestion = { id: "variable:" + name, title: title || name, insertText: delimiters.start + name + delimiters.end, kind: "variable" };
       if (item.title !== name) item.detail = name;
-      return { item: item, keys: [item.title.toLowerCase(), name.toLowerCase()], name: name };
+      const pickerKeys = [name.toLowerCase()];
+      if (!!titlePath && titlePath !== name) {
+        item.variableTitle = titlePath;
+        pickerKeys.push(titlePath.toLowerCase());
+      }
+      return { item: item, keys: [item.title.toLowerCase(), name.toLowerCase()], pickerKeys: pickerKeys, name: name };
     };
     if (isItemConditionSite(owner.obj, owner.propertyName)) {
-      res.push(createEntry(getExpressionScopePrefix("item"), undefined));
+      res.push(createEntry(getExpressionScopePrefix("item"), undefined, undefined));
     }
     entries.forEach(entry => {
       if (!entry.value) return;
-      res.push(createEntry(entry.value, entry.text));
+      res.push(createEntry(entry.value, entry.text, entry.titlePath));
     });
     this.variableEntries = res;
     this.variableQuestions = {};
@@ -141,10 +151,12 @@ export class ExpressionSuggestionSource {
         caretOffset: fn.name.length + (hasNoParameters ? 2 : 1)
       };
       if (!!fn.signature) item.detail = fn.signature;
-      if (!!fn.description) item.description = fn.description;
-      const parameters = !!reg && Array.isArray(reg.parameters) ? reg.parameters.filter(p => !!p.description) : [];
-      if (parameters.length > 0) item.parameters = parameters.map(p => ({ name: p.name, description: p.description }));
-      const entry: ISuggestionEntry = { item: item, keys: [fn.name.toLowerCase()] };
+      const functionDescription = createFunctionDescription(fn.name, reg, fn.description);
+      // nothing to describe but the name: no details
+      if (!!functionDescription.signature || !!functionDescription.description) item.functionDescription = functionDescription;
+      const pickerKeys = [fn.name.toLowerCase()];
+      if (!!fn.description) pickerKeys.push(fn.description.toLowerCase());
+      const entry: ISuggestionEntry = { item: item, keys: [fn.name.toLowerCase()], pickerKeys: pickerKeys };
       this.functions[fn.name] = { registration: reg, entry: entry };
       return entry;
     });
@@ -257,16 +269,47 @@ export class ExpressionSuggestionSource {
 
 // Case-insensitive "contains", prefix matches first, at most maxSuggestionCount items
 export function filterEntries(entries: Array<ISuggestionEntry>, filter: string): Array<IExpressionSuggestion> {
+  return matchEntries(entries, filter, e => e.keys, maxSuggestionCount).map(e => e.item);
+}
+// The toolbar's pickers: their own keys, and every match - the user cannot see that a list was cut
+export function filterPickerEntries(entries: Array<ISuggestionEntry>, filter: string): Array<ISuggestionEntry> {
+  return matchEntries(entries, filter, e => e.pickerKeys || e.keys, entries.length);
+}
+function matchEntries(entries: Array<ISuggestionEntry>, filter: string, getKeys: (e: ISuggestionEntry) => Array<string>,
+  maxCount: number): Array<ISuggestionEntry> {
   const text = (filter || "").toLowerCase();
-  if (!text) return entries.slice(0, maxSuggestionCount).map(e => e.item);
-  const prefixed: Array<IExpressionSuggestion> = [];
-  const contained: Array<IExpressionSuggestion> = [];
-  for (let i = 0; i < entries.length && prefixed.length < maxSuggestionCount; i++) {
-    const keys = entries[i].keys;
-    if (keys.some(k => k.indexOf(text) === 0)) prefixed.push(entries[i].item);
-    else if (keys.some(k => k.indexOf(text) > 0)) contained.push(entries[i].item);
+  if (!text) return entries.slice(0, maxCount);
+  const prefixed: Array<ISuggestionEntry> = [];
+  const contained: Array<ISuggestionEntry> = [];
+  for (let i = 0; i < entries.length && prefixed.length < maxCount; i++) {
+    const keys = getKeys(entries[i]);
+    if (keys.some(k => k.indexOf(text) === 0)) prefixed.push(entries[i]);
+    else if (keys.some(k => k.indexOf(text) > 0)) contained.push(entries[i]);
   }
-  return prefixed.concat(contained).slice(0, maxSuggestionCount);
+  return prefixed.concat(contained).slice(0, maxCount);
+}
+
+// A function's signature, description, parameters and result. A registration with no parameters array (a
+// function registered the legacy way, FunctionFactory.Instance.register(name, func)) has unknown parameters:
+// no signature, as survey-core's getSignature gives none.
+function createFunctionDescription(name: string, reg: IFunctionRegistration, description: string): IExpressionFunctionDescription {
+  const hasParameters = !!reg && Array.isArray(reg.parameters);
+  const parameters = hasParameters ? reg.parameters : [];
+  const res: IExpressionFunctionDescription = {
+    name: name,
+    parameters: parameters.map(p => {
+      const param: { name: string, text: string, description?: string } = { name: p.name, text: formatParameter(p) };
+      if (!!p.description) param.description = p.description;
+      return param;
+    })
+  };
+  if (hasParameters) res.signature = name + "(" + parameters.map(p => formatParameter(p)).join(", ") + ")";
+  if (!!description) res.description = description;
+  if (!!reg && !!reg.returnType) {
+    res.returnType = reg.returnType;
+    res.resultText = getLocString("ed.expressionFunctionReturns")["format"](reg.returnType);
+  }
+  return res;
 }
 
 // survey-core's string literals know only the \' and \" escapes; any other backslash is a literal

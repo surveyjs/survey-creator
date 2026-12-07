@@ -7,6 +7,9 @@ $expression-editor-problem-max-width: calc(var(--sjs2-base-unit-size, 8px) * 40)
 // the lines under the suggestions: the focused row's description and the result
 $expression-editor-footer-max-width: calc(var(--sjs2-base-unit-size, 8px) * 55);
 $expression-editor-suggestions-max-width: calc(var(--sjs2-base-unit-size, 8px) * 60);
+// the toolbar's pickers: a fixed width, so the popup does not resize as the highlighted row's details change
+$expression-editor-picker-width: calc(var(--sjs2-base-unit-size, 8px) * 45);
+$expression-editor-picker-list-max-height: calc(var(--sjs2-base-unit-size, 8px) * 30);
 // the selection for browsers without color-mix: Windows' default Highlight, translucent
 $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
 
@@ -20,13 +23,18 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   box-shadow: var(--sjs2-shadow-medium, 0 2px 6px rgba(0, 0, 0, 0.15));
 }
 
-// the lines under the suggestions list
-@mixin expression-editor-footer {
+// a block under a list: the suggestions' lines, the picker's details
+@mixin expression-editor-section {
   @include sjs2--typography--small;
-  max-width: $expression-editor-footer-max-width;
   padding: var(--sjs2-spacing-x100, 8px) var(--sjs2-spacing-x200, 16px);
   border-top: var(--sjs2-border-width-x100, 1px) solid var(--sjs2-color-border-basic-secondary, #dcdcdc);
   color: var(--sjs2-color-fg-basic-secondary, #00000091);
+}
+
+// the lines under the suggestions list
+@mixin expression-editor-footer {
+  @include expression-editor-section;
+  max-width: $expression-editor-footer-max-width;
 }
 
 // The expression editor: a transparent textarea over a mirror that draws the tokens and the problems.
@@ -243,21 +251,35 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   opacity: 0.6;
 }
 
-.svc-expression-editor__suggestion-description {
+.svc-expression-editor__suggestion-description,
+.svc-expression-editor__suggestion-details {
   @include expression-editor-footer;
 }
 
-// a function's described parameters, a line each, under its description
-.svc-expression-editor__suggestion-parameters {
-  @include expression-editor-footer;
+// a function's description (ExpressionFunctionDescription): under the suggestions and in the function picker
+.svc-expression-editor__function {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sjs2-spacing-x050, 4px);
+  overflow-wrap: anywhere;
+}
+
+.svc-expression-editor__function-signature,
+.svc-expression-editor__function-parameter-name {
+  font-family: var(--sjs2-typography-font-family-code, monospace);
+  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+}
+
+.svc-expression-editor__function-parameters {
   display: flex;
   flex-direction: column;
   gap: var(--sjs2-spacing-x050, 4px);
 }
 
-.svc-expression-editor__suggestion-parameter-name {
-  font-family: var(--sjs2-typography-font-family-code, monospace);
-  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+.svc-expression-editor__function-parameter {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sjs2-spacing-x100, 8px);
 }
 
 // the expression's result: a line under the list, not a row of it. It takes the list's width and
@@ -266,4 +288,55 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   @include expression-editor-footer;
   contain: inline-size;
   overflow-wrap: anywhere;
+}
+
+// a toolbar button's picker: the search box, the list, the highlighted row's details and Cancel / Apply
+.svc-expression-editor__picker {
+  display: flex;
+  flex-direction: column;
+  width: $expression-editor-picker-width;
+  max-width: 100%;
+}
+
+.svc-expression-editor__picker-search {
+  padding: var(--sjs2-spacing-x100, 8px);
+  border-bottom: var(--sjs2-border-width-x100, 1px) solid var(--sjs2-color-border-basic-secondary, #dcdcdc);
+}
+
+.svc-expression-editor__picker-search-input {
+  @include sjs2--typography--default;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--sjs2-spacing-x050, 4px) var(--sjs2-spacing-x100, 8px);
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+}
+
+// only the list scrolls: the search box, the details and the buttons stay in view
+.svc-expression-editor__picker-list {
+  max-height: $expression-editor-picker-list-max-height;
+  overflow-y: auto;
+}
+
+.svc-expression-editor__picker-details {
+  @include expression-editor-section;
+  overflow-wrap: anywhere;
+}
+
+.svc-expression-editor__picker-title {
+  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+}
+
+.svc-expression-editor__picker-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--sjs2-spacing-x100, 8px);
+  border-top: var(--sjs2-border-width-x100, 1px) solid var(--sjs2-color-border-basic-secondary, #dcdcdc);
+
+  .sd-action-bar {
+    width: auto;
+    gap: var(--sjs2-spacing-x100, 8px);
+  }
 }

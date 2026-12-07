@@ -18,14 +18,31 @@ export interface IExpressionEditorOwner {
 export type ExpressionSuggestionItemKind = "variable" | "function" | "operator" | "keyword" | "value";
 export type ExpressionSuggestionsKind = "variables" | "identifiers" | "operators" | "values";
 
+// A function as the suggestions and the function picker describe it, built once from its registration
+export interface IExpressionFunctionDescription {
+  name: string;
+  // the name and the parameters, without the return type: "iif(condition: boolean, valueIfTrue, valueIfFalse)".
+  // Not set when the registration does not list the parameters: they are unknown.
+  signature?: string;
+  description?: string;
+  // text: the parameter as the signature shows it ("...values", "format?: string")
+  parameters: Array<{ name: string, text: string, description?: string }>;
+  returnType?: string;
+  // the localized line for returnType ("Returns: number"); not set without a returnType
+  resultText?: string;
+}
+
 export interface IExpressionSuggestion {
   id: string;
   title: string;
   insertText: string;
   kind: ExpressionSuggestionItemKind;
+  // an operator's description
   description?: string;
-  // a function: its described parameters, shown under its description
-  parameters?: Array<{ name: string, description: string }>;
+  // a function: its full description
+  functionDescription?: IExpressionFunctionDescription;
+  // a variable: the title path of its question or column, when it differs from its name
+  variableTitle?: string;
   detail?: string;
   // where the caret goes in insertText; its end when not set
   caretOffset?: number;

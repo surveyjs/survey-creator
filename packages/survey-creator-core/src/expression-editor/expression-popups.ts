@@ -1,12 +1,13 @@
-import { Action, IAction, ListModel, PopupModel, createDropdownActionModel } from "survey-core";
+import { Action, IAction, ListModel, PopupModel, getActionDropdownButtonTarget } from "survey-core";
 import { getLocString } from "../editorLocalization";
 import { IExpressionSuggestion } from "./expression-editor-types";
-import { filterEntries, ISuggestionEntry } from "./expression-suggestion-source";
+import { ISuggestionEntry } from "./expression-suggestion-source";
+import { ExpressionPickerKind, ExpressionPickerModel } from "./expression-picker";
 
 // The survey-core list and popup models of the editor, as the editor sets them up: the suggestions popup at the
-// caret and the toolbar's dropdown lists. The model owns them and their state.
+// caret and the toolbar's pickers. The model owns them and their state.
 
-// The rows of a list of suggestions: the suggestions list and the toolbar's lists
+// The rows of the suggestions list
 export function toListActions(items: Array<IExpressionSuggestion>): Array<IAction> {
   return items.map(item => <IAction>{ id: item.id, title: item.title, data: item });
 }
@@ -62,7 +63,8 @@ export interface IToolbarListOptions {
   titleName: string;
   visible: boolean;
   locOwner: any;
-  // the list opens: the entries it lists
+  kind: ExpressionPickerKind;
+  // the picker opens: the entries it lists
   onOpen: () => Array<ISuggestionEntry>;
   onClose: () => void;
   // the popup has hidden and given the focus back to the element it took the focus from
@@ -70,39 +72,43 @@ export interface IToolbarListOptions {
   onSelect: (item: IExpressionSuggestion) => void;
 }
 
-// A toolbar button that opens a list of entries with a search box
+// A toolbar button that opens a picker (ExpressionPickerModel) under it: a search box, the list, the highlighted
+// row's details and Cancel / Apply. Apply inserts the highlighted row and closes the popup.
 export function createToolbarListAction(options: IToolbarListOptions): IAction {
-  let entries: Array<ISuggestionEntry> = [];
   const title = getLocString(options.titleName);
-  const action = createDropdownActionModel({
-    id: options.id, iconName: options.iconName, iconSize: "auto", title: title, ariaLabel: title, showTitle: false,
-    visible: options.visible
-  }, {
-    items: [],
-    searchEnabled: true,
-    allowSelection: false,
-    cssClass: "svc-creator-popup",
-    onSelectionChanged: (item: IAction) => {
-      if (!!item.data) options.onSelect(item.data);
+  const picker = new ExpressionPickerModel({
+    kind: options.kind, title: title, locOwner: options.locOwner,
+    onApply: (item: IExpressionSuggestion) => {
+      options.onSelect(item);
+      popup.hide();
     },
-    // the list holds at most maxSuggestionCount items, filtered here; the list shows all it holds
-    onFilterStringChangedCallback: (text: string) => list.setItems(toListActions(filterEntries(entries, text))),
-    onTextSearchCallback: () => true,
-    onHide: () => options.onHidden()
-  }, options.locOwner);
-  const list: ListModel = action.popupModel.contentComponentData.model;
-  list.forceShowFilter = true;
-  // the popup was created with the list empty, so without the search box: it focuses the search box on show
-  action.popupModel.isFocusedContent = true;
-  action.popupModel.onVisibilityChanged.add((_, visibility: { isVisible: boolean }) => {
+    onCancel: () => popup.hide()
+  });
+  const popup = new PopupModel("svc-expression-editor-picker", { model: picker }, {
+    showPointer: false,
+    cssClass: "svc-creator-popup svc-expression-editor__picker-popup",
+    onHide: () => options.onHidden(),
+    onDispose: () => picker.dispose()
+  });
+  popup.getTargetCallback = getActionDropdownButtonTarget;
+  // the search box takes the focus when the popup shows
+  popup.isFocusedContent = true;
+  // survey-core adds its own Cancel to the footer of a dropdown shown as an overlay (a phone): the picker has its
+  // own bar
+  popup.onFooterActionsCreated.add((_, footer: { actions: Array<IAction> }) => {
+    footer.actions = [];
+  });
+  popup.onVisibilityChanged.add((_, visibility: { isVisible: boolean }) => {
     if (visibility.isVisible) {
-      entries = options.onOpen();
-      list.setItems(toListActions(filterEntries(entries, list.filterString)));
-      list.flushUpdates();
+      picker.open(options.onOpen());
     } else {
-      entries = [];
+      picker.close();
       options.onClose();
     }
   });
-  return action;
+  return new Action({
+    id: options.id, iconName: options.iconName, iconSize: "auto", title: title, ariaLabel: title, showTitle: false,
+    visible: options.visible, component: "sv-action-bar-item-dropdown", popupModel: popup,
+    action: () => popup.show()
+  });
 }

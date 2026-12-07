@@ -580,6 +580,12 @@ describe("expressionedit question", () => {
     question.onBlur({ target: { value: question.value } });
     expect(question.isEditorFocused).toBe(false);
   });
+  // a click on a row of a toolbar button's picker, then on Apply
+  function applyPickerRow(action: any, id: string): void {
+    const picker = action.popupModel.contentComponentData.model;
+    picker.list.onItemClick(picker.list.actions.filter(a => a.id === id)[0]);
+    picker.apply();
+  }
   // what the renderer does on a click on a toolbar button: the list opens and its search box takes the focus
   function openToolbarList(question: QuestionExpressionEditModel, text: string, actionId: string): any {
     question.onFocus({});
@@ -596,8 +602,7 @@ describe("expressionedit question", () => {
     expect(question.value).toBeUndefined();
     expect(question.errors).toHaveLength(0);
     expect(question.visibleProblems).toHaveLength(0);
-    const list: any = action.popupModel.contentComponentData.model;
-    list.onItemClick(list.actions.filter(a => a.id === "variable:age")[0]);
+    applyPickerRow(action, "variable:age");
     expect(question.value).toBe("1 < {age}");
     expect(question.errors).toHaveLength(0);
   });
@@ -607,8 +612,7 @@ describe("expressionedit question", () => {
     const action = openToolbarList(question, "1 < ", "expression-insert-variable");
     const log: Array<any> = [];
     question.onEditorTextUpdated.add((_, options) => log.push(options));
-    const list: any = action.popupModel.contentComponentData.model;
-    list.onItemClick(list.actions.filter(a => a.id === "variable:age")[0]);
+    applyPickerRow(action, "variable:age");
     expect(log).toEqual([{ text: "1 < {age}", selectionStart: 9, selectionEnd: 9, focus: true }]);
     // the popup gives the focus back to the element it took it from (the toolbar button), then reports the hide
     question.textAreaModel.onTextAreaBlur({ target: { value: "1 < {age}" }, relatedTarget: {} });

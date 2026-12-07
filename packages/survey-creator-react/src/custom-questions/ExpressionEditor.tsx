@@ -1,6 +1,8 @@
 import * as React from "react";
-import { Action, ListModel } from "survey-core";
-import { IExpressionEditTextUpdatedEvent, IExpressionSuggestion, QuestionExpressionEditModel } from "survey-creator-core";
+import { Action, Base, ListModel } from "survey-core";
+import {
+  ExpressionPickerModel, IExpressionEditTextUpdatedEvent, IExpressionFunctionDescription, IExpressionSuggestion, QuestionExpressionEditModel
+} from "survey-creator-core";
 import {
   List, Popup, ReactElementFactory, ReactQuestionFactory, SurveyActionBar, SurveyElementBase, SurveyQuestionElementBase
 } from "survey-react-ui";
@@ -151,8 +153,8 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
     event.preventDefault();
   };
   // A click on a toolbar button keeps the focus in the textarea, so the textarea doesn't lose it (and commit
-  // and validate the text) before the list opens; the list takes it then and gives it back on Esc. A list
-  // is drawn inside the toolbar: a click in it (its search box, a row) keeps its default.
+  // and validate the text) before the picker opens; the picker takes it then and gives it back on Esc. A picker
+  // is drawn inside the toolbar: a click in it (its search box, a row, its buttons) keeps its default.
   private onToolbarMouseDown = (event: React.MouseEvent): void => {
     const target = event.target as HTMLElement;
     if (!target || typeof target.closest !== "function" || !target.closest(".sv-popup")) event.preventDefault();
@@ -270,29 +272,113 @@ interface ISuggestionsProps {
   question: QuestionExpressionEditModel;
 }
 
-// The list, the focused row's description and a function's parameters under it, and the expression's result
+interface IFunctionDescriptionProps {
+  description: IExpressionFunctionDescription;
+}
+
+// A function's signature, description, parameters and result: under the suggestions and in the function picker
+export class ExpressionFunctionDescription extends React.Component<IFunctionDescriptionProps, any> {
+  render(): React.JSX.Element | null {
+    const description = this.props.description;
+    if (!description) return null;
+    return (
+      <div className="svc-expression-editor__function">
+        {!!description.signature ? <div className="svc-expression-editor__function-signature">{description.signature}</div> : null}
+        {!!description.description ? <div className="svc-expression-editor__function-description">{description.description}</div> : null}
+        {description.parameters.length > 0 ? <div className="svc-expression-editor__function-parameters">
+          {description.parameters.map((p, index) =>
+            <div key={index} className="svc-expression-editor__function-parameter">
+              <span className="svc-expression-editor__function-parameter-name">{p.text}</span>
+              {!!p.description ? <span className="svc-expression-editor__function-parameter-description">{p.description}</span> : null}
+            </div>
+          )}
+        </div> : null}
+        {!!description.resultText ? <div className="svc-expression-editor__function-result">{description.resultText}</div> : null}
+      </div>
+    );
+  }
+}
+
+// The list, the focused row's details (a function's description, an operator's) and the expression's result
 export class ExpressionEditorSuggestions extends SurveyElementBase<ISuggestionsProps, any> {
   protected renderElement(): React.JSX.Element {
     const list = this.props.model;
     const focused = list.focusedItem;
     const suggestion: IExpressionSuggestion = !!focused ? focused.data : undefined;
+    const functionDescription = !!suggestion ? suggestion.functionDescription : undefined;
     const description = !!suggestion ? suggestion.description : undefined;
-    const parameters = !!suggestion ? suggestion.parameters : undefined;
     const result = this.props.question?.editor?.resultText;
     return (
       <>
         <List model={list}></List>
-        {!!description ? <div className="svc-expression-editor__suggestion-description">{description}</div> : null}
-        {!!parameters ? <div className="svc-expression-editor__suggestion-parameters">
-          {parameters.map(p =>
-            <div key={p.name} className="svc-expression-editor__suggestion-parameter">
-              <span className="svc-expression-editor__suggestion-parameter-name">{p.name}</span>
-              {": " + p.description}
-            </div>
-          )}
+        {!!functionDescription ? <div className="svc-expression-editor__suggestion-details">
+          <ExpressionFunctionDescription description={functionDescription}></ExpressionFunctionDescription>
         </div> : null}
+        {!functionDescription && !!description ? <div className="svc-expression-editor__suggestion-description">{description}</div> : null}
         {!!result ? <div className="svc-expression-editor__result">{result}</div> : null}
       </>
+    );
+  }
+}
+
+interface IPickerProps {
+  model: ExpressionPickerModel;
+}
+
+// A toolbar button's picker: the search box, the list, the highlighted row's details and Cancel / Apply
+export class ExpressionEditorPicker extends SurveyElementBase<IPickerProps, any> {
+  protected get picker(): ExpressionPickerModel {
+    return this.props.model;
+  }
+  protected getStateElement(): Base {
+    return this.picker;
+  }
+  private onSearchChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    this.picker.filterText = event.target.value;
+  };
+  private onSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
+    if (!this.picker.onSearchKeyDown(event)) return;
+    event.preventDefault();
+    // the popup closes on Esc too: the picker has closed it already
+    event.stopPropagation();
+  };
+  protected renderElement(): React.JSX.Element {
+    const picker = this.picker;
+    const functionDescription = picker.functionDescription;
+    const variableTitle = picker.variableTitle;
+    return (
+      <div className={"svc-expression-editor__picker svc-expression-editor__picker--" + picker.kind}>
+        <div className="svc-expression-editor__picker-search">
+          <input
+            type="text"
+            className="svc-expression-editor__picker-search-input"
+            value={picker.filterText}
+            placeholder={picker.searchPlaceholder}
+            aria-label={picker.title}
+            role="combobox"
+            aria-expanded="true"
+            aria-autocomplete="list"
+            aria-controls={picker.listId}
+            aria-activedescendant={picker.activeDescendant}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={this.onSearchChange}
+            onKeyDown={this.onSearchKeyDown}
+          />
+        </div>
+        <div className="svc-expression-editor__picker-list">
+          <List model={picker.list}></List>
+        </div>
+        {!!functionDescription ? <div className="svc-expression-editor__picker-details">
+          <ExpressionFunctionDescription description={functionDescription}></ExpressionFunctionDescription>
+        </div> : null}
+        {!functionDescription && !!variableTitle ? <div className="svc-expression-editor__picker-details">
+          <div className="svc-expression-editor__picker-title">{variableTitle}</div>
+        </div> : null}
+        <div className="svc-expression-editor__picker-footer">
+          <SurveyActionBar model={picker.footer}></SurveyActionBar>
+        </div>
+      </div>
     );
   }
 }
@@ -302,6 +388,9 @@ ReactElementFactory.Instance.registerElement("svc-expression-editor-suggestion",
 });
 ReactElementFactory.Instance.registerElement("svc-expression-editor-suggestions", (props) => {
   return React.createElement(ExpressionEditorSuggestions, props);
+});
+ReactElementFactory.Instance.registerElement("svc-expression-editor-picker", (props) => {
+  return React.createElement(ExpressionEditorPicker, props);
 });
 ReactQuestionFactory.Instance.registerQuestion("expressionedit", (props) => {
   return React.createElement(SurveyQuestionExpressionEdit, props);

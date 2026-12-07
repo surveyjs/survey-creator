@@ -6,6 +6,7 @@ import {
 import { tokenizeExpression, IExpressionToken } from "../../src/expression-editor/expression-tokens";
 import { PropertyGridEditorExpression } from "../../src/property-grid/condition";
 import { editorLocalization } from "../../src/editorLocalization";
+import { ExpressionPickerModel } from "../../src/expression-editor/expression-picker";
 import { createCreator, createEditor, createOwner } from "./helpers";
 
 import "../../src/property-grid/condition-survey";
@@ -247,7 +248,8 @@ describe("Expression editor: suggestions", () => {
     expect(iif.insertText).toBe("iif()");
     expect(iif.detail.indexOf("iif(")).toBe(0);
     expect(iif.caretOffset).toBe(4);
-    expect(iif.description).toBeTruthy();
+    expect(iif.functionDescription.description).toBeTruthy();
+    expect(iif.description).toBeUndefined();
     type(editor, "tr|");
     expect(ids(editor.getSuggestions())).toContain("keyword:true");
     type(editor, "any|");
@@ -385,7 +387,7 @@ describe("Expression editor: suggestions", () => {
       FunctionFactory.Instance.unregister("testSig");
     }
   });
-  test("a function's suggestion holds the descriptions of its parameters", () => {
+  test("a function's suggestion holds its full description: signature, description, parameters, result", () => {
     FunctionFactory.Instance.register({
       name: "testParamsDescr", func: () => 1, description: "Test description", returnType: "number",
       parameters: [
@@ -399,14 +401,26 @@ describe("Expression editor: suggestions", () => {
       const editor = new ExpressionEditorModel(createOwner(new SurveyModel(), undefined, "expression"));
       type(editor, "testParamsDe|");
       const item = editor.getSuggestions().items.filter(i => i.id === "function:testParamsDescr")[0];
-      expect(item.description).toBe("Test description");
-      expect(item.parameters).toEqual([
-        { name: "first", description: "The first value" },
-        { name: "rest", description: "Other values" }
-      ]);
+      expect(item.functionDescription).toEqual({
+        name: "testParamsDescr",
+        signature: "testParamsDescr(first: number, second, ...rest?)",
+        description: "Test description",
+        parameters: [
+          { name: "first", text: "first: number", description: "The first value" },
+          { name: "second", text: "second" },
+          { name: "rest", text: "...rest?", description: "Other values" }
+        ],
+        returnType: "number",
+        resultText: "Returns: number"
+      });
+      // the row keeps survey-core's signature, with the return type
+      expect(item.detail).toBe("testParamsDescr(first: number, second, ...rest?): number");
       type(editor, "testNoParamsDe|");
       const noDescr = editor.getSuggestions().items.filter(i => i.id === "function:testNoParamsDescr")[0];
-      expect(noDescr.parameters).toBeUndefined();
+      // no description and no return type: no such lines
+      expect(noDescr.functionDescription).toEqual({
+        name: "testNoParamsDescr", signature: "testNoParamsDescr(first)", parameters: [{ name: "first", text: "first" }]
+      });
     } finally {
       FunctionFactory.Instance.unregister("testParamsDescr");
       FunctionFactory.Instance.unregister("testNoParamsDescr");
@@ -800,7 +814,7 @@ describe("Expression editor: Did you mean fixes", () => {
 });
 
 describe("Expression editor: toolbar", () => {
-  test("two actions; each opens a searchable list and inserts at the caret", () => {
+  test("two actions; each opens a picker that inserts the highlighted row at the caret on Apply", () => {
     const creator = createCreator(fruitJson);
     const editor = createEditor(creator, "target", "visibleIf");
     expect(editor.toolbar.actions.map(a => a.id)).toEqual(["expression-insert-variable", "expression-insert-function"]);
@@ -810,26 +824,34 @@ describe("Expression editor: toolbar", () => {
     expect(editor.toolbar.getActionById("expression-insert-function").iconName).toBe("icon-toolbox-expression-24x24");
     editor.setText("{age} > 1 and ", 14);
     variableAction.action();
-    const list: any = variableAction.popupModel.contentComponentData.model;
+    expect(variableAction.popupModel.contentComponentName).toBe("svc-expression-editor-picker");
+    const picker: ExpressionPickerModel = variableAction.popupModel.contentComponentData.model;
     expect(variableAction.popupModel.isVisible).toBe(true);
-    expect(list.searchEnabled).toBe(true);
-    expect(list.actions.map(a => a.id)).toEqual(["variable:age", "variable:agree", "variable:colors", "variable:fruit", "variable:score"]);
-    list.filterString = "fru";
-    expect(list.renderedActions.filter(a => list.isItemVisible(a)).map(a => a.id)).toEqual(["variable:fruit"]);
-    list.onItemClick(list.actions.filter(a => a.id === "variable:fruit")[0]);
+    expect(picker.kind).toBe("variables");
+    expect(picker.list.actions.map(a => a.id)).toEqual(["variable:age", "variable:agree", "variable:colors", "variable:fruit", "variable:score"]);
+    picker.filterText = "fru";
+    expect(picker.list.actions.map(a => a.id)).toEqual(["variable:fruit"]);
+    expect(picker.highlightedItem.id).toBe("variable:fruit");
+    // a click highlights a row and inserts nothing
+    picker.list.onItemClick(picker.list.actions[0]);
+    expect(editor.text).toBe("{age} > 1 and ");
+    expect(variableAction.popupModel.isVisible).toBe(true);
+    picker.footer.getActionById("expression-picker-apply").action();
     expect(editor.text).toBe("{age} > 1 and {fruit}");
     expect(editor.selectionStart).toBe(21);
     expect(variableAction.popupModel.isVisible).toBe(false);
   });
-  test("a click on an action opens its list with the focus in the search box", () => {
+  test("a click on an action opens its picker with the focus in the search box", () => {
     const creator = createCreator(fruitJson);
     const editor = createEditor(creator, "target", "visibleIf");
     editor.toolbar.actions.forEach(action => {
       action.action(action, true);
       const popup = action.popupModel;
       expect(popup.isVisible, action.id).toBe(true);
-      expect(popup.contentComponentData.model.showFilter, action.id).toBe(true);
+      expect(popup.contentComponentData.model.getType(), action.id).toBe("expressionpicker");
       expect(popup.isFocusedContent, action.id).toBe(true);
+      // the picker is a popup under the button, not a modal
+      expect(popup.isModal, action.id).toBe(false);
       popup.hide();
     });
   });
@@ -840,9 +862,11 @@ describe("Expression editor: toolbar", () => {
     editor.setCaret(8, 11);
     const action = editor.toolbar.getActionById("expression-insert-function");
     action.action();
-    const list: any = action.popupModel.contentComponentData.model;
-    expect(list.actions.some(a => a.id === "function:propertyVisibleIf")).toBe(false);
-    list.onItemClick(list.actions.filter(a => a.id === "function:iif")[0]);
+    const picker: ExpressionPickerModel = action.popupModel.contentComponentData.model;
+    expect(picker.kind).toBe("functions");
+    expect(picker.list.actions.some(a => a.id === "function:propertyVisibleIf")).toBe(false);
+    picker.list.onItemClick(picker.list.actions.filter(a => a.id === "function:iif")[0]);
+    picker.apply();
     expect(editor.text).toBe("{age} + iif()");
     expect(editor.selectionStart).toBe(12);
   });
@@ -889,7 +913,7 @@ describe("Expression editor: toolbar", () => {
     collect("{fruit} anyof [|");
     editor.toolbar.actions.forEach(action => {
       action.action();
-      items.push(...action.popupModel.contentComponentData.model.actions.map((a: any) => a.data));
+      items.push(...action.popupModel.contentComponentData.model.list.actions.map((a: any) => a.data));
       action.popupModel.hide();
     });
     // every function, operator and keyword: the list shows the first ones
