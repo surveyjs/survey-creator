@@ -1496,6 +1496,34 @@ test("LogicPlugin: creator.readOnly", () => {
   const firstQuestion = translationPlugin.model.stringsSurvey.getAllQuestions()[0];
   expect(firstQuestion.isReadOnly).toBeTruthy();
 });
+test("Translation: the open tab follows creator.readOnly changes", () => {
+  const creator = new CreatorTester({ showTranslationTab: true });
+  creator.JSON = {
+    elements: [
+      { type: "text", name: "q1" },
+      { type: "text", name: "q2" },
+    ]
+  };
+  creator.activeTab = "translation";
+  const translationPlugin = <TabTranslationPlugin>(creator.getPlugin("translation"));
+  expect(translationPlugin.model.readOnly).toBeFalsy();
+  expect(translationPlugin.model.stringsSurvey.mode).toEqual("edit");
+
+  creator.readOnly = true;
+  expect(translationPlugin.model.readOnly).toBeTruthy();
+  expect(translationPlugin.model.stringsSurvey.mode).toEqual("display");
+  expect(translationPlugin.model.settingsSurvey.mode).toEqual("display");
+
+  creator.readOnly = false;
+  expect(translationPlugin.model.readOnly).toBeFalsy();
+  expect(translationPlugin.model.stringsSurvey.mode).toEqual("edit");
+
+  creator.activeTab = "designer";
+  expect(translationPlugin.model).toBeUndefined();
+  creator.readOnly = true;
+  creator.activeTab = "translation";
+  expect(translationPlugin.model.readOnly).toBeTruthy();
+});
 test("Translation check all locale name are capitalized", () => {
   surveyLocalization.locales["test_locale"] = {};
   surveyLocalization.localeNames["test_locale"] = "test locale name";
