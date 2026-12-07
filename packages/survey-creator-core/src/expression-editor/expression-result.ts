@@ -5,6 +5,8 @@ import {
 import { getLocString } from "../editorLocalization";
 import { getCellChoices, getScopeFrames, IExpressionScopeFrame } from "../expression-assistant/expression-context";
 import { getExpressionResultData, IExpressionResultData } from "../utils/survey-data";
+import { IExpressionEditorOwner } from "./expression-editor-types";
+import type { TabTestPlugin } from "../components/tabs/test-plugin";
 
 // a value, or the line says the result is computed when the survey runs, or that running failed
 export type ExpressionResultKind = "value" | "async" | "error";
@@ -210,4 +212,36 @@ function getConditionItems(question: any, name: string): Array<ItemValue> {
   if (name === "rowsvisibleif") items = question.rows;
   if (name === "columnsvisibleif") items = question.columns;
   return Array.isArray(items) ? items.filter((item: any) => item instanceof ItemValue) : [];
+}
+
+// The result line of one editor. The answers are read on the first run and kept until release(), so the
+// lists opening as the user types reuse them.
+export class ExpressionResultLine {
+  private evaluator: ExpressionResultEvaluator;
+
+  constructor(private owner: IExpressionEditorOwner) {
+  }
+  public canRun(text: string, readOnly: boolean): boolean {
+    const owner = this.owner;
+    const options = owner.options;
+    return !readOnly && !!options && !!options.expressionsValidateSyntax && !!owner.obj && !!owner.survey && !!text.trim();
+  }
+  // The line's text: the result, or that it is computed when the survey runs, or that running failed
+  public run(text: string): string {
+    const owner = this.owner;
+    if (!this.evaluator)this.evaluator = new ExpressionResultEvaluator(owner.survey, this.getPreviewData());
+    const result = this.evaluator.run(text, owner.obj, owner.propertyName, owner.isCondition);
+    return formatExpressionResult(result, this.evaluator.isDefaultAnswers);
+  }
+  public release(): void {
+    if (!!this.evaluator)this.evaluator.dispose();
+    this.evaluator = undefined;
+  }
+  // The answers of the last Preview run, read through the test plugin; none: the default answers
+  // The options are the creator in the product; ISurveyCreatorOptions has no getPlugin.
+  private getPreviewData(): IExpressionResultData {
+    const creator = <{ getPlugin?: (name: string) => unknown }>this.owner.options;
+    const plugin = !!creator && typeof creator.getPlugin === "function" ? <TabTestPlugin>creator.getPlugin("test") : undefined;
+    return !!plugin && typeof plugin.getPreviewDataForExpressionEditor === "function" ? plugin.getPreviewDataForExpressionEditor() : undefined;
+  }
 }

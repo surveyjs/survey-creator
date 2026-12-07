@@ -1,0 +1,82 @@
+import { Base, IFunctionParameter, SurveyModel } from "survey-core";
+import { ISurveyCreatorOptions } from "../creator-settings";
+
+// The editor's public types. expression-editor.ts exports them again, so the package exports what it always did.
+
+export interface IExpressionEditorOwner {
+  // the edited survey (creator.survey), not the property grid survey
+  survey: SurveyModel;
+  // the object that holds the property: a question, a column, an item value, a trigger, ...
+  obj: Base;
+  propertyName: string;
+  // prop.type === "condition"
+  isCondition: boolean;
+  // the creator: the validate* options, useElementTitles, readOnly and the events
+  options: ISurveyCreatorOptions;
+}
+
+export type ExpressionSuggestionItemKind = "variable" | "function" | "operator" | "keyword" | "value";
+export type ExpressionSuggestionsKind = "variables" | "identifiers" | "operators" | "values";
+
+export interface IExpressionSuggestion {
+  id: string;
+  title: string;
+  insertText: string;
+  kind: ExpressionSuggestionItemKind;
+  description?: string;
+  detail?: string;
+  // where the caret goes in insertText; its end when not set
+  caretOffset?: number;
+}
+
+export interface IExpressionSuggestions {
+  kind: ExpressionSuggestionsKind;
+  // the range accepting an item replaces
+  from: number;
+  to: number;
+  items: Array<IExpressionSuggestion>;
+}
+
+export interface IExpressionSignatureHelp {
+  name: string;
+  signature: string;
+  description?: string;
+  parameters: Array<IFunctionParameter>;
+  // each parameter as the signature shows it: "...values", "format?: string"
+  parameterTexts: Array<string>;
+  returnType?: string;
+  // the parameter the caret is in; a rest parameter takes every index from its own on
+  parameterIndex: number;
+}
+
+export interface IExpressionProblemFix {
+  title: string;
+  // the whole text with the fix applied
+  text: string;
+}
+
+export interface IExpressionProblem {
+  start: number;
+  end: number;
+  message: string;
+  fixes: Array<IExpressionProblemFix>;
+}
+
+export interface IExpressionEditorKeyEvent {
+  key: string;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+  isComposing?: boolean;
+  keyCode?: number;
+  nativeEvent?: { isComposing?: boolean };
+}
+
+export interface IExpressionInsertOptions {
+  // the range to replace; the selection when not set
+  from?: number;
+  to?: number;
+  // where the caret goes in the inserted text; its end when not set
+  caretOffset?: number;
+}

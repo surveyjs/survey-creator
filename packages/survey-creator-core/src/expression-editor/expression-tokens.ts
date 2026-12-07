@@ -8,6 +8,19 @@ export interface IExpressionToken {
   start: number;
   end: number;
   text: string;
+  // a bracket: the index of its matching bracket among the significant tokens (not in the array with the
+  // whitespace), -1 when it has none. A closing bracket matches the last open one of either kind, as the
+  // signature help has always read them.
+  matchIndex?: number;
+  // an operator: its name in survey-core's spellings table ("equal", "anyof")
+  operatorName?: string;
+}
+
+export interface IExpressionTokens {
+  // every token, whitespace too: they cover the text with no gaps
+  all: Array<IExpressionToken>;
+  // the same tokens without the whitespace
+  significant: Array<IExpressionToken>;
 }
 
 export interface IExpressionOperatorSpellings {
@@ -22,13 +35,18 @@ export function getExpressionOperatorSpellings(): IExpressionOperatorSpellings {
   const res: IExpressionOperatorSpellings = { words: {}, symbols: [] };
   Object.keys(expressionOperatorSpellings).forEach(name => {
     expressionOperatorSpellings[name].forEach(spelling => {
-      if (/^[a-zA-Z_]+$/.test(spelling)) res.words[spelling.toLowerCase()] = name;
+      if (isWordSpelling(spelling)) res.words[spelling.toLowerCase()] = name;
       else res.symbols.push({ spelling: spelling, name: name });
     });
   });
   // the longest symbol first: ">=" before ">"
   res.symbols.sort((a, b) => b.spelling.length - a.spelling.length);
   return res;
+}
+
+// "anyof", "and": an operator spelled as a word, not as symbols
+export function isWordSpelling(spelling: string): boolean {
+  return /^[a-zA-Z_]+$/.test(spelling);
 }
 
 export function getVariableDelimiters(): { start: string, end: string } {
@@ -79,15 +97,34 @@ const keywords = ["true", "false", "null", "undefined"];
 // Splits the text into tokens that cover it with no gaps. Follows the lexical rules of survey-core's
 // expression parser, but never fails: an unclosed string or variable runs to the end of the text.
 export function tokenizeExpression(text: string, spellings?: IExpressionOperatorSpellings): Array<IExpressionToken> {
-  const res: Array<IExpressionToken> = [];
+  return getExpressionTokens(text, spellings).all;
+}
+export function getExpressionTokens(text: string, spellings?: IExpressionOperatorSpellings): IExpressionTokens {
+  const res: IExpressionTokens = { all: [], significant: [] };
   if (!text) return res;
   const ops = spellings || getExpressionOperatorSpellings();
   const delimiters = getVariableDelimiters();
   const len = text.length;
+  // the significant indexes of the brackets not closed yet
+  const openBrackets: Array<number> = [];
   let pos = 0;
-  const push = (type: ExpressionTokenType, end: number) => {
-    res.push({ type: type, start: pos, end: end, text: text.substring(pos, end) });
+  const push = (type: ExpressionTokenType, end: number, operatorName?: string) => {
+    const token: IExpressionToken = { type: type, start: pos, end: end, text: text.substring(pos, end) };
+    res.all.push(token);
     pos = end;
+    if (type === "whitespace") return;
+    const index = res.significant.length;
+    res.significant.push(token);
+    if (type === "operator") token.operatorName = operatorName;
+    if (type !== "bracket") return;
+    token.matchIndex = -1;
+    if (token.text === "(" || token.text === "[") {
+      openBrackets.push(index);
+    } else if (openBrackets.length > 0) {
+      const open = openBrackets.pop();
+      token.matchIndex = open;
+      res.significant[open].matchIndex = index;
+    }
   };
   while(pos < len) {
     const ch = text[pos];
@@ -119,15 +156,15 @@ export function tokenizeExpression(text: string, spellings?: IExpressionOperator
       const word = text.substring(pos, end).toLowerCase();
       let type: ExpressionTokenType = "string";
       // "and(" after an operand is the operator and a group, as the parser reads it
-      if (text[end] === "(" && !(ops.words[word] && isOperand(getLastSignificant(res)))) type = "function";
+      if (text[end] === "(" && !(ops.words[word] && isOperand(res.significant[res.significant.length - 1]))) type = "function";
       else if (keywords.indexOf(word) > -1) type = "keyword";
       else if (!!ops.words[word]) type = "operator";
-      push(type, end);
+      push(type, end, ops.words[word]);
       continue;
     }
     const symbol = ops.symbols.filter(item => text.startsWith(item.spelling, pos))[0];
     if (!!symbol) {
-      push("operator", pos + symbol.spelling.length);
+      push("operator", pos + symbol.spelling.length, symbol.name);
       continue;
     }
     if ("()[]".indexOf(ch) > -1) {
@@ -139,12 +176,6 @@ export function tokenizeExpression(text: string, spellings?: IExpressionOperator
   return res;
 }
 
-function getLastSignificant(tokens: Array<IExpressionToken>): IExpressionToken {
-  for (let i = tokens.length - 1; i >= 0; i--) {
-    if (tokens[i].type !== "whitespace") return tokens[i];
-  }
-  return undefined;
-}
 function isOperand(token: IExpressionToken): boolean {
   if (!token) return false;
   return ["variable", "number", "string", "keyword"].indexOf(token.type) > -1 || token.text === ")" || token.text === "]";
