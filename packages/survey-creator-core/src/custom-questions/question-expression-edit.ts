@@ -1,4 +1,4 @@
-import { Base, DomDocumentHelper, EventBase, QuestionCommentModel, QuestionFactory, Scope, Serializer, SurveyModel, property } from "survey-core";
+import { Base, DomDocumentHelper, EventBase, ITextArea, QuestionCommentModel, QuestionFactory, Scope, Serializer, SurveyModel, property } from "survey-core";
 import { ISurveyCreatorOptions, settings } from "../creator-settings";
 import { ExpressionEditorModel, IExpressionEditorOwner, IExpressionProblem, IExpressionProblemFix } from "../expression-editor/expression-editor";
 import { ExpressionTokenType } from "../expression-editor/expression-tokens";
@@ -104,6 +104,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
       editor.registerPropertyChangedHandlers(["selectionStart"], () => this.updateEditorState());
       editor.resetText(this.getEditorValueText());
       editor.onTextChanged.add((_, options) => this.onEngineTextChanged(options));
+      editor.onToolbarListHidden.add(() => this.onToolbarListHidden());
       this.updateProblems();
       this.editorText = editor.text;
     }
@@ -125,6 +126,26 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
       if (this.editorValue.text !== text)this.editorValue.resetText(text);
       this.syncEditorText(true);
     });
+  }
+  // A toolbar list takes the focus to its search box: the blur of the input does not commit the text, so
+  // a text in progress is not validated on a click on a toolbar button. A choice inserts into the text
+  // and writes it; otherwise the text is committed when the list hides (onToolbarListHidden).
+  protected getTextAreaOptions(): ITextArea {
+    const options = super.getTextAreaOptions();
+    const onTextAreaChange = options.onTextAreaChange;
+    options.onTextAreaChange = (event: any) => {
+      if (!!this.editorValue && this.editorValue.isToolbarListVisible) return;
+      if (!!onTextAreaChange) onTextAreaChange(event);
+    };
+    return options;
+  }
+  // The list has given the focus back: to the input when it had it at the opening (Esc), and the input
+  // commits the text on its blur. The focus went elsewhere: the text is committed now.
+  private onToolbarListHidden(): void {
+    const editor = this.editorValue;
+    if (!editor || this.isEditorFocused || this.isReadOnly) return;
+    const text = editor.text;
+    if (text !== this.getEditorValueText())this.value = text;
   }
   protected setQuestionValue(newValue: any, updateIsAnswered: boolean = true): void {
     super.setQuestionValue(newValue, updateIsAnswered);

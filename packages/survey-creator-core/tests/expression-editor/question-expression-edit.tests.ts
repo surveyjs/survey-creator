@@ -580,4 +580,48 @@ describe("expressionedit question", () => {
     question.onBlur({ target: { value: question.value } });
     expect(question.isEditorFocused).toBe(false);
   });
+  // what the renderer does on a click on a toolbar button: the list opens and its search box takes the focus
+  function openToolbarList(question: QuestionExpressionEditModel, text: string, actionId: string): any {
+    question.onFocus({});
+    input(question, text);
+    const action = question.editor.toolbar.getActionById(actionId);
+    action.action(action, true);
+    question.textAreaModel.onTextAreaBlur({ target: { value: text }, relatedTarget: {} });
+    return action;
+  }
+  test("a toolbar list takes the focus: the typed text is neither committed nor validated", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const action = openToolbarList(question, "1 < ", "expression-insert-variable");
+    expect(question.value).toBeUndefined();
+    expect(question.errors).toHaveLength(0);
+    expect(question.visibleProblems).toHaveLength(0);
+    const list: any = action.popupModel.contentComponentData.model;
+    list.onItemClick(list.actions.filter(a => a.id === "variable:age")[0]);
+    expect(question.value).toBe("1 < {age}");
+    expect(question.errors).toHaveLength(0);
+  });
+  test("a toolbar list closes with no choice: the focus is back in the input, the text is committed on its blur", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const action = openToolbarList(question, "{age} > ", "expression-insert-function");
+    // Esc: the popup gives the focus back to the input before it reports the hide
+    action.popupModel.hide();
+    question.onFocus({});
+    action.popupModel.onHiding();
+    expect(question.value).toBeUndefined();
+    expect(question.errors).toHaveLength(0);
+    question.textAreaModel.onTextAreaBlur({ target: { value: "{age} > " } });
+    expect(question.value).toBe("{age} > ");
+    expect(question.errors).toHaveLength(1);
+  });
+  test("a toolbar list closes with the focus gone elsewhere: the text is committed and validated", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const action = openToolbarList(question, "{age} > ", "expression-insert-variable");
+    action.popupModel.hide();
+    action.popupModel.onHiding();
+    expect(question.value).toBe("{age} > ");
+    expect(question.errors).toHaveLength(1);
+  });
 });

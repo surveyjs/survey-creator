@@ -150,6 +150,13 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
   private preventFocusLoss = (event: React.MouseEvent): void => {
     event.preventDefault();
   };
+  // A click on a toolbar button keeps the focus in the textarea, so the textarea doesn't lose it (and commit
+  // and validate the text) before the list opens; the list takes it then and gives it back on Esc. A list
+  // is drawn inside the toolbar: a click in it (its search box, a row) keeps its default.
+  private onToolbarMouseDown = (event: React.MouseEvent): void => {
+    const target = event.target as HTMLElement;
+    if (!target || typeof target.closest !== "function" || !target.closest(".sv-popup")) event.preventDefault();
+  };
 
   protected renderElement(): React.JSX.Element {
     const question = this.question;
@@ -204,7 +211,7 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
           {this.renderProblem()}
         </div>
         {question.hasToolbar ?
-          <div className="svc-expression-editor__toolbar">
+          <div className="svc-expression-editor__toolbar" onMouseDown={this.onToolbarMouseDown}>
             <SurveyActionBar model={editor.toolbar}></SurveyActionBar>
           </div> : null}
       </div>

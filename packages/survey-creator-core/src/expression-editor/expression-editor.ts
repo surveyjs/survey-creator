@@ -39,6 +39,8 @@ export class ExpressionEditorModel extends Base {
 
   public onTextChanged: EventBase<ExpressionEditorModel, { text: string, selectionStart: number, selectionEnd: number }> =
     this.addEvent<ExpressionEditorModel, { text: string, selectionStart: number, selectionEnd: number }>();
+  // a toolbar list has hidden, after the focus went back to where it was before the list opened
+  public onToolbarListHidden: EventBase<ExpressionEditorModel, {}> = this.addEvent<ExpressionEditorModel, {}>();
 
   @property({ defaultValue: 0 }) selectionStart: number;
   @property({ defaultValue: 0 }) selectionEnd: number;
@@ -256,7 +258,10 @@ export class ExpressionEditorModel extends Base {
     this.releaseResultValues();
   }
   private isAnyPopupVisible(): boolean {
-    return this.isSuggestionsVisible || !!this.toolbarValue && this.toolbarValue.actions.some(a => !!a.popupModel && a.popupModel.isVisible);
+    return this.isSuggestionsVisible || this.isToolbarListVisible;
+  }
+  public get isToolbarListVisible(): boolean {
+    return !!this.toolbarValue && this.toolbarValue.actions.some(a => !!a.popupModel && a.popupModel.isVisible);
   }
 
   // The result: one run per list opening and per settled text change, never per key
@@ -347,6 +352,7 @@ export class ExpressionEditorModel extends Base {
         return getEntries();
       },
       onClose: () => this.releaseLists(),
+      onHidden: () => this.onToolbarListHidden.fire(this, {}),
       onSelect: (item: IExpressionSuggestion) => this.insert(item.insertText, { caretOffset: item.caretOffset })
     });
   }

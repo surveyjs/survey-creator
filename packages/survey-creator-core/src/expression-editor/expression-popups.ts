@@ -65,6 +65,8 @@ export interface IToolbarListOptions {
   // the list opens: the entries it lists
   onOpen: () => Array<ISuggestionEntry>;
   onClose: () => void;
+  // the popup has hidden and given the focus back to the element it took the focus from
+  onHidden: () => void;
   onSelect: (item: IExpressionSuggestion) => void;
 }
 
@@ -85,7 +87,8 @@ export function createToolbarListAction(options: IToolbarListOptions): IAction {
     },
     // the list holds at most maxSuggestionCount items, filtered here; the list shows all it holds
     onFilterStringChangedCallback: (text: string) => list.setItems(toListActions(filterEntries(entries, text))),
-    onTextSearchCallback: () => true
+    onTextSearchCallback: () => true,
+    onHide: () => options.onHidden()
   }, options.locOwner);
   const list: ListModel = action.popupModel.contentComponentData.model;
   list.forceShowFilter = true;
