@@ -271,5 +271,5 @@ export function filterEntries(entries: Array<ISuggestionEntry>, filter: string):
 // character, so backslashes must not be escaped (a\b would read back as a\\b)
 function quoteValue(value: any): string {
   if (typeof value === "number" || typeof value === "boolean") return String(value);
-  return "'" + String(value).replace(/'/g, "\\'") + "'";
+  return "'" + String(value).split("'").join("\\'") + "'";
 }
