@@ -4,6 +4,7 @@ import React from "react";
 import ReactDOM from "react-dom";
 import { act, Simulate } from "react-dom/test-utils";
 import { QuestionExpressionEditModel, SurveyLogicUI } from "survey-creator-core";
+import { FunctionFactory } from "survey-core";
 import { Popup, ReactQuestionFactory, Survey, SurveyActionBar } from "survey-react-ui";
 import { SurveyCreator } from "../src/SurveyCreator";
 import { ExpressionEditorMirror, SurveyQuestionExpressionEdit } from "../src/custom-questions/ExpressionEditor";
@@ -86,6 +87,31 @@ describe("Expression editor (expressionedit)", () => {
     keyDown(textarea, "Escape");
     expect(question.editor.isSuggestionsVisible).toBe(false);
     expect(container.querySelector(".svc-expression-editor__result")).toBeFalsy();
+  });
+  test("a focused function shows its parameters between its description and the result", () => {
+    FunctionFactory.Instance.register({
+      name: "testParamsDescr", func: () => 1, description: "Test description", returnType: "number",
+      parameters: [{ name: "first", description: "The first value" }, { name: "second" }, { name: "third", description: "The third value" }]
+    });
+    try {
+      const question = createQuestion("defaultValueExpression");
+      const textarea = render(question);
+      act(() => {
+        textarea.focus();
+      });
+      type(textarea, "1 + testParamsDe");
+      expect(question.editor.suggestionsList.focusedItem.id).toBe("function:testParamsDescr");
+      const description = container.querySelector(".svc-expression-editor__suggestion-description");
+      const parameters = container.querySelector(".svc-expression-editor__suggestion-parameters");
+      expect(description.textContent).toBe("Test description");
+      expect(Array.from(parameters.children).map(p => p.textContent)).toEqual(["first: The first value", "third: The third value"]);
+      expect(description.nextElementSibling).toBe(parameters);
+      const result = container.querySelector(".svc-expression-editor__result");
+      expect(result).toBeTruthy();
+      expect(parameters.nextElementSibling).toBe(result);
+    } finally {
+      FunctionFactory.Instance.unregister("testParamsDescr");
+    }
   });
   test("the result line follows the text once it settles", () => {
     jest.useFakeTimers();

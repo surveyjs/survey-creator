@@ -24,6 +24,8 @@ export interface IExpressionSuggestion {
   insertText: string;
   kind: ExpressionSuggestionItemKind;
   description?: string;
+  // a function: its described parameters, shown under its description
+  parameters?: Array<{ name: string, description: string }>;
   detail?: string;
   // where the caret goes in insertText; its end when not set
   caretOffset?: number;

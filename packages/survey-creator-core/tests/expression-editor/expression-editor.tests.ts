@@ -385,6 +385,33 @@ describe("Expression editor: suggestions", () => {
       FunctionFactory.Instance.unregister("testSig");
     }
   });
+  test("a function's suggestion holds the descriptions of its parameters", () => {
+    FunctionFactory.Instance.register({
+      name: "testParamsDescr", func: () => 1, description: "Test description", returnType: "number",
+      parameters: [
+        { name: "first", type: "number", description: "The first value" },
+        { name: "second" },
+        { name: "rest", isRest: true, optional: true, description: "Other values" }
+      ]
+    });
+    FunctionFactory.Instance.register({ name: "testNoParamsDescr", func: () => 1, parameters: [{ name: "first" }] });
+    try {
+      const editor = new ExpressionEditorModel(createOwner(new SurveyModel(), undefined, "expression"));
+      type(editor, "testParamsDe|");
+      const item = editor.getSuggestions().items.filter(i => i.id === "function:testParamsDescr")[0];
+      expect(item.description).toBe("Test description");
+      expect(item.parameters).toEqual([
+        { name: "first", description: "The first value" },
+        { name: "rest", description: "Other values" }
+      ]);
+      type(editor, "testNoParamsDe|");
+      const noDescr = editor.getSuggestions().items.filter(i => i.id === "function:testNoParamsDescr")[0];
+      expect(noDescr.parameters).toBeUndefined();
+    } finally {
+      FunctionFactory.Instance.unregister("testParamsDescr");
+      FunctionFactory.Instance.unregister("testNoParamsDescr");
+    }
+  });
   test("nothing inside a string that does not hold a value", () => {
     const editor = new ExpressionEditorModel(createOwner(new SurveyModel(), undefined, "expression"));
     type(editor, "'ab|c'");

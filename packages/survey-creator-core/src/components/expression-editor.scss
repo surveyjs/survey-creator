@@ -247,6 +247,19 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   @include expression-editor-footer;
 }
 
+// a function's described parameters, a line each, under its description
+.svc-expression-editor__suggestion-parameters {
+  @include expression-editor-footer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sjs2-spacing-x050, 4px);
+}
+
+.svc-expression-editor__suggestion-parameter-name {
+  font-family: var(--sjs2-typography-font-family-code, monospace);
+  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+}
+
 // the expression's result: a line under the list, not a row of it. It takes the list's width and
 // wraps instead of widening the popup, so the popup can still narrow at the window's edge.
 .svc-expression-editor__result {

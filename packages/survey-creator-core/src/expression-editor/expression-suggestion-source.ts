@@ -142,6 +142,8 @@ export class ExpressionSuggestionSource {
       };
       if (!!fn.signature) item.detail = fn.signature;
       if (!!fn.description) item.description = fn.description;
+      const parameters = !!reg && Array.isArray(reg.parameters) ? reg.parameters.filter(p => !!p.description) : [];
+      if (parameters.length > 0) item.parameters = parameters.map(p => ({ name: p.name, description: p.description }));
       const entry: ISuggestionEntry = { item: item, keys: [fn.name.toLowerCase()] };
       this.functions[fn.name] = { registration: reg, entry: entry };
       return entry;
