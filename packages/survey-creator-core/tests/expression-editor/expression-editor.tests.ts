@@ -1,28 +1,15 @@
 import { ConditionsParser, FunctionFactory, SurveyModel, settings as surveySettings } from "survey-core";
 import { CreatorTester } from "../creator-tester";
-import { EmptySurveyCreatorOptions, ISurveyCreatorOptions } from "../../src/creator-settings";
 import {
-  ExpressionEditorModel, IExpressionEditorOwner, IExpressionSuggestions
+  ExpressionEditorModel, IExpressionSuggestions
 } from "../../src/expression-editor/expression-editor";
 import { tokenizeExpression, IExpressionToken } from "../../src/expression-editor/expression-tokens";
 import { PropertyGridEditorExpression } from "../../src/property-grid/condition";
 import { editorLocalization } from "../../src/editorLocalization";
+import { createCreator, createEditor, createOwner } from "./helpers";
 
-export * from "../../src/property-grid/condition-survey";
+import "../../src/property-grid/condition-survey";
 
-function createOwner(survey: SurveyModel, obj: any, propertyName: string, options?: ISurveyCreatorOptions): IExpressionEditorOwner {
-  return { survey: survey, obj: obj, propertyName: propertyName, isCondition: propertyName.toLowerCase().indexOf("if") > 0, options: options || new EmptySurveyCreatorOptions() };
-}
-function createCreator(json: any): CreatorTester {
-  const creator = new CreatorTester();
-  creator.JSON = json;
-  return creator;
-}
-function createEditor(creator: CreatorTester, questionName: string, propertyName: string): ExpressionEditorModel {
-  const q = creator.survey.getQuestionByName(questionName);
-  return new ExpressionEditorModel({ survey: creator.survey, obj: q, propertyName: propertyName,
-    isCondition: propertyName.toLowerCase().indexOf("if") > 0, options: creator });
-}
 // "|" in the text marks the caret
 function type(editor: ExpressionEditorModel, textWithCaret: string): void {
   const caret = textWithCaret.indexOf("|");
@@ -190,7 +177,7 @@ describe("Expression editor: suggestions", () => {
   test("a matrix column's condition offers {row.*}", () => {
     const creator = createCreator({ elements: [{ type: "matrixdynamic", name: "m", columns: [{ name: "c1" }, { name: "c2", cellType: "dropdown", choices: ["x", "y"] }] }] });
     const column = (<any>creator.survey.getQuestionByName("m")).columns[0];
-    const editor = new ExpressionEditorModel(createOwner(creator.survey, column, "visibleIf", creator));
+    const editor = createEditor(creator, column, "visibleIf");
     type(editor, "{row|");
     expect(ids(editor.getSuggestions())).toEqual(["variable:row.c2"]);
     type(editor, "{row.c2} = |");
@@ -201,27 +188,27 @@ describe("Expression editor: suggestions", () => {
   test("a select cell without choices of its own offers the matrix's choices, then its Other item", () => {
     const creator = createCreator({ elements: [{ type: "matrixdynamic", name: "m", choices: [1, 2], columns: [{ name: "c1" }, { name: "c2", cellType: "dropdown", showOtherItem: true }] }] });
     const column = (<any>creator.survey.getQuestionByName("m")).columns[0];
-    const editor = new ExpressionEditorModel(createOwner(creator.survey, column, "visibleIf", creator));
+    const editor = createEditor(creator, column, "visibleIf");
     type(editor, "{row.c2} = |");
     expect(ids(editor.getSuggestions())).toEqual(["value:1", "value:2", "value:other"]);
   });
   test("a dynamic panel's template question offers {panel.*}", () => {
     const creator = createCreator({ elements: [{ type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "t1" }, { type: "text", name: "t2" }] }] });
     const t2 = (<any>creator.survey.getQuestionByName("pd")).template.getQuestionByName("t2");
-    const editor = new ExpressionEditorModel(createOwner(creator.survey, t2, "visibleIf", creator));
+    const editor = createEditor(creator, t2, "visibleIf");
     type(editor, "{panel.|");
     expect(ids(editor.getSuggestions())).toEqual(["variable:panel.t1"]);
   });
   test("an item condition offers {item}", () => {
     const creator = createCreator({ elements: [{ type: "checkbox", name: "q1", choices: ["a", "b"] }, { type: "text", name: "q2" }] });
     const q1 = creator.survey.getQuestionByName("q1");
-    let editor = new ExpressionEditorModel(createOwner(creator.survey, q1, "choicesVisibleIf", creator));
+    let editor = createEditor(creator, q1, "choicesVisibleIf");
     type(editor, "{it|");
     expect(ids(editor.getSuggestions())).toEqual(["variable:item"]);
-    editor = new ExpressionEditorModel(createOwner(creator.survey, (<any>q1).choices[0], "visibleIf", creator));
+    editor = createEditor(creator, (<any>q1).choices[0], "visibleIf");
     type(editor, "{it|");
     expect(ids(editor.getSuggestions())).toEqual(["variable:item"]);
-    editor = new ExpressionEditorModel(createOwner(creator.survey, q1, "visibleIf", creator));
+    editor = createEditor(creator, q1, "visibleIf");
     type(editor, "{it|");
     expect(ids(editor.getSuggestions())).toEqual([]);
   });
@@ -709,7 +696,7 @@ describe("Expression editor: Did you mean fixes", () => {
       { type: "matrixdynamic", name: "m", columns: [{ name: "col1" }, { name: "col2" }] }] });
     creator.expressionsValidateVariables = true;
     const column = (<any>creator.survey.getQuestionByName("m")).columns[1];
-    const editor = new ExpressionEditorModel(createOwner(creator.survey, column, "visibleIf", creator));
+    const editor = createEditor(creator, column, "visibleIf");
     editor.setText("{row.colx} = 1 and {q1} = 'a b'", 0);
     editor.validate();
     expect(editor.problems).toHaveLength(1);
@@ -720,7 +707,7 @@ describe("Expression editor: Did you mean fixes", () => {
     const creator = createCreator({ elements: [{ type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "name1" }, { type: "text", name: "t2" }] }] });
     creator.expressionsValidateVariables = true;
     const t2 = (<any>creator.survey.getQuestionByName("pd")).template.getQuestionByName("t2");
-    const editor = new ExpressionEditorModel(createOwner(creator.survey, t2, "visibleIf", creator));
+    const editor = createEditor(creator, t2, "visibleIf");
     editor.setText("{panel.namex} notempty", 0);
     editor.validate();
     expect(editor.problems).toHaveLength(1);

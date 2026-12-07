@@ -4,8 +4,9 @@ import { QuestionExpressionEditModel } from "../../src/custom-questions/question
 import { ConditionEditor } from "../../src/property-grid/condition-survey";
 import { SurveyLogicUI } from "../../src/components/tabs/logic-ui";
 import { editorLocalization } from "../../src/editorLocalization";
+import { createCreator, input } from "./helpers";
 
-export * from "../../src/property-grid/condition";
+import "../../src/property-grid/condition";
 
 // The text editor of the condition popup and of the Logic tab's rule editor is an expressionedit
 
@@ -21,16 +22,6 @@ const json = {
     { type: "text", name: "q4", visibleIf: "{q1} > 7" }
   ]
 };
-function createCreator(): CreatorTester {
-  const creator = new CreatorTester();
-  creator.expressionsValidateVariables = true;
-  creator.JSON = json;
-  return creator;
-}
-// what the renderer passes to the question on input
-function input(question: QuestionExpressionEditModel, text: string): void {
-  question.onInput({ target: { value: text, selectionStart: text.length, selectionEnd: text.length } });
-}
 function variableIds(question: QuestionExpressionEditModel): Array<string> {
   const suggestions = question.editor.getSuggestions();
   return !!suggestions ? suggestions.items.map(item => item.id).filter(id => id.indexOf("variable:") === 0) : [];
@@ -52,7 +43,7 @@ function editRule(creator: CreatorTester, expression: string): SurveyLogicUI {
 
 describe("the condition editor's text editor", () => {
   test("the popup's text mode is an expressionedit scoped to the condition's object", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const column = getColumn(creator, "c2");
     const editor = new ConditionEditor(creator.survey, column, creator, "visibleIf");
     expect(editor.isModal).toBe(true);
@@ -71,7 +62,7 @@ describe("the condition editor's text editor", () => {
     expect(variableIds(question)).toEqual(["variable:row.c1", "variable:row.c3", "variable:row.c4"]);
   });
   test("the Logic tab's text mode is scoped to the element of a rule inside a matrix", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const logic = editRule(creator, "{row.c1} = 1");
     expect(logic.expressionEditor.context.name).toBe("m");
     logic.toggleExpressionEditorIsFastEntry();
@@ -88,7 +79,7 @@ describe("the condition editor's text editor", () => {
     expect(question.visibleProblems).toEqual([]);
   });
   test("the Logic tab's text mode of a survey-level rule offers the survey's names", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const logic = editRule(creator, "{q1} + 1 > 2");
     // the builder can't show it: the text editor is open
     const question = textEditorOf(logic.expressionEditor);
@@ -110,7 +101,7 @@ describe("the condition editor's text editor", () => {
     expect(question.visibleProblems[0].message).toBe(editorLocalization.getString("ed.expressionSemanticsError"));
   });
   test("a rule whose actions are all in one matrix offers its row names, even without {row.} in the text", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const logic = editRule(creator, "{q1} > 5");
     expect(logic.expressionEditor.context).toBeFalsy();
     logic.toggleExpressionEditorIsFastEntry();
@@ -122,7 +113,7 @@ describe("the condition editor's text editor", () => {
     expect(question.visibleProblems).toEqual([]);
   });
   test("a rule with actions inside and outside a matrix takes the survey", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const editor = new ConditionEditor(creator.survey, null, creator);
     editor.isModal = false;
     const q4 = creator.survey.getQuestionByName("q4");
@@ -137,7 +128,7 @@ describe("the condition editor's text editor", () => {
     expect(question.editor.owner.obj).toBe(getColumn(creator, "c3"));
   });
   test("an insert in the popup and Apply write one undo step", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const q2 = creator.survey.getQuestionByName("q2");
     const editor = new ConditionEditor(creator.survey, q2, creator, "visibleIf");
     editor.setIsFastEntry(true);
@@ -159,7 +150,7 @@ describe("the condition editor's text editor", () => {
     expect(q2.visibleIf).toBe("{q1} = 1 or {q3} = 2");
   });
   test("switching rows, text and rows again keeps the text", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const logic = editRule(creator, "{q1} = 1");
     const editor = logic.expressionEditor;
     const question = textEditorOf(editor);
@@ -181,7 +172,7 @@ describe("the condition editor's text editor", () => {
     expect(creator.survey.getQuestionByName("q2").visibleIf).toBe("{q1} = 2");
   });
   test("the popup: rows, text and rows again keep the text", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const q2 = creator.survey.getQuestionByName("q2");
     const editor = new ConditionEditor(creator.survey, q2, creator, "visibleIf");
     editor.setIsFastEntry(true);
@@ -194,7 +185,7 @@ describe("the condition editor's text editor", () => {
     expect(question.editor.text).toBe("{q1} = 3");
   });
   test("isReady, the title and canShowBuilder follow typed text", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const logic = editRule(creator, "{q1} = 1");
     logic.toggleExpressionEditorIsFastEntry();
     const question = textEditorOf(logic.expressionEditor);
@@ -208,7 +199,7 @@ describe("the condition editor's text editor", () => {
     expect(logic.expressionEditor.isReady).toBe(false);
   });
   test("an accepted AI expression reaches the text editor's engine", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const logic = editRule(creator, "{q1} = 1");
     const editor = logic.expressionEditor;
     const question = textEditorOf(editor);
@@ -220,7 +211,7 @@ describe("the condition editor's text editor", () => {
     expect(question.editor.text).toBe("{q1} + 2 > 4");
   });
   test("the Logic tab in read-only mode: no toolbar, no suggestions", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     creator.readOnly = true;
     const logic = editRule(creator, "{q1} + 1 > 2");
     const question = textEditorOf(logic.expressionEditor);
@@ -233,7 +224,7 @@ describe("the condition editor's text editor", () => {
     expect(question.editor.isSuggestionsVisible).toBe(false);
   });
   test("a rule made read-only after its editor is shown", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const logic = editRule(creator, "{q1} + 1 > 2");
     const question = textEditorOf(logic.expressionEditor);
     expect(question.hasToolbar).toBe(true);
@@ -245,7 +236,7 @@ describe("the condition editor's text editor", () => {
     expect(question.hasToolbar).toBe(true);
   });
   test("the text editor starts as tall as the comment box was and grows up to the max rows", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const editor = new ConditionEditor(creator.survey, creator.survey.getQuestionByName("q2"), creator, "visibleIf");
     const question = textEditorOf(editor);
     expect(question.rows).toBe(5);
@@ -269,7 +260,7 @@ describe("the condition editor's text editor", () => {
     expect(element.scrollTop).toBe(30);
   });
   test("a rule editor removed while focused doesn't show its problem when it is shown again", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const logic = editRule(creator, "{q1} + 1 > 2");
     const question = textEditorOf(logic.expressionEditor);
     question.onFocus({});
@@ -285,7 +276,7 @@ describe("the condition editor's text editor", () => {
     expect(question.activeProblem).toBeUndefined();
   });
   test("the problem at the caret waits while the suggestions are open", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const logic = editRule(creator, "{q1} + 1 > 2");
     const question = textEditorOf(logic.expressionEditor);
     question.onFocus({});
@@ -302,7 +293,7 @@ describe("the condition editor's text editor", () => {
     expect(question.activeProblem).toBe(question.visibleProblems[0]);
   });
   test("logicAllowTextEditExpressions: false gives a read-only text editor", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     creator.logicAllowTextEditExpressions = false;
     const logic = editRule(creator, "{q1} + 1 > 2");
     const question = textEditorOf(logic.expressionEditor);

@@ -328,6 +328,7 @@ export class ExpressionEditorModel extends Base {
   public get toolbar(): ActionContainer {
     if (!this.toolbarValue) {
       this.toolbarValue = new ActionContainer();
+      // the input keeps room for these buttons: $expression-editor-toolbar-button-count in expression-editor.scss
       this.toolbarValue.setItems([
         this.createToolbarAction("expression-insert-variable", "icon-codeeditor-24x24", "ed.expressionInsertVariable", () => this.source.getVariableEntries()),
         this.createToolbarAction("expression-insert-function", "icon-toolbox-expression-24x24", "ed.expressionInsertFunction", () => this.source.getFunctionEntries())

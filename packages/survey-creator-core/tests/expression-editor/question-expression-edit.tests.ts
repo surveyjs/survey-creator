@@ -5,8 +5,9 @@ import { QuestionExpressionEditModel } from "../../src/custom-questions/question
 import { PropertyGridEditorExpression } from "../../src/property-grid/condition";
 import { PropertyGridModelTester } from "../property-grid/property-grid.base";
 import { editorLocalization } from "../../src/editorLocalization";
+import { createCreator, input } from "./helpers";
 
-export * from "../../src/property-grid/condition-survey";
+import "../../src/property-grid/condition-survey";
 
 const zeroWidthSpace = String.fromCharCode(0x200b);
 const json = {
@@ -16,23 +17,12 @@ const json = {
     { type: "text", name: "q1" }
   ]
 };
-function createCreator(): CreatorTester {
-  const creator = new CreatorTester();
-  creator.expressionsValidateVariables = true;
-  creator.JSON = json;
-  return creator;
-}
 // rendered: what the React renderer does, it creates the engine when it renders the question
 function getEditorQuestion(creator: CreatorTester, questionName: string, propertyName: string, rendered: boolean = true): QuestionExpressionEditModel {
   creator.selectQuestionByName(questionName);
   const question = <QuestionExpressionEditModel>creator.propertyGrid.getQuestionByName(propertyName);
   if (rendered) question.ensureEditor();
   return question;
-}
-// what the renderer passes to the question on input
-function input(question: QuestionExpressionEditModel, text: string, caret?: number): void {
-  const pos = caret === undefined ? text.length : caret;
-  question.onInput({ target: { value: text, selectionStart: pos, selectionEnd: pos } });
 }
 function createElement(contentHeight: number): any {
   const element: any = {
@@ -80,7 +70,7 @@ describe("expressionedit question", () => {
     const question = new QuestionExpressionEditModel("q");
     expect(question.ensureEditor()).toBeUndefined();
     expect(question.editor).toBeUndefined();
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const pgQuestion = getEditorQuestion(creator, "q1", "visibleIf", false);
     expect(pgQuestion.editor).toBeUndefined();
     expect(pgQuestion.visibleProblems).toEqual([]);
@@ -94,7 +84,7 @@ describe("expressionedit question", () => {
     expect(editor.owner.survey).toBe(creator.survey);
   });
   test("the engine starts with the value, and typing goes to the engine", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     creator.survey.getQuestionByName("q1").visibleIf = "{age} > 1";
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     expect(question.editor.text).toBe("{age} > 1");
@@ -106,7 +96,7 @@ describe("expressionedit question", () => {
     expect(question.editor.problems).toHaveLength(0);
   });
   test("validation messages are unchanged", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     const editor = new PropertyGridEditorExpression();
     const q1 = creator.survey.getQuestionByName("q1");
@@ -122,7 +112,7 @@ describe("expressionedit question", () => {
     expect(question.errors).toHaveLength(0);
   });
   test("the \\n escape round-trip", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const q1 = creator.survey.getQuestionByName("q1");
     q1.defaultValueExpression = "'a\nb'";
     const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
@@ -135,7 +125,7 @@ describe("expressionedit question", () => {
     expect(question.editor.text).toBe("'a\\nb' + 'c\\td'");
   });
   test("an insert writes the value once and makes one undo step, whatever textUpdateMode is", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const q1 = creator.survey.getQuestionByName("q1");
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     expect(question.textUpdateMode).toBe("onBlur");
@@ -154,7 +144,7 @@ describe("expressionedit question", () => {
     expect(question.editor.text).toBe("");
   });
   test("an insert asks the renderer to focus and put the caret where the engine says", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     const log: Array<any> = [];
     question.onEditorTextUpdated.add((_, options) => log.push(options));
@@ -163,7 +153,7 @@ describe("expressionedit question", () => {
     expect(log).toEqual([{ text: "iif()", selectionStart: 4, selectionEnd: 4, focus: true }]);
   });
   test("an outside value change resets the engine", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const q1 = creator.survey.getQuestionByName("q1");
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     const log: Array<any> = [];
@@ -181,7 +171,7 @@ describe("expressionedit question", () => {
     expect(question.editor.text).toBe("{age} > 1");
   });
   test("typing in onTyping mode does not reset the engine", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     question.textUpdateMode = "onTyping";
     let resets = 0;
@@ -192,7 +182,7 @@ describe("expressionedit question", () => {
     expect(resets).toBe(0);
   });
   test("problems follow the committed value", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     question.value = "{agee} > 1";
     expect(question.visibleProblems).toHaveLength(1);
@@ -215,7 +205,7 @@ describe("expressionedit question", () => {
     expect(question.visibleProblems).toHaveLength(0);
   });
   test("the active problem: hovered first, then the one at the caret while focused", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     question.value = "{agee} > 1 or {fruitt} = 1";
     expect(question.visibleProblems).toHaveLength(2);
@@ -232,7 +222,7 @@ describe("expressionedit question", () => {
     expect(question.activeProblem).toBeUndefined();
   });
   test("read-only means no toolbar and no suggestions", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     creator.logicAllowTextEditExpressions = false;
     const condition = getEditorQuestion(creator, "q1", "visibleIf");
     expect(condition.isInputReadOnly).toBe(true);
@@ -254,7 +244,7 @@ describe("expressionedit question", () => {
     expect(expression.editor.readOnly).toBe(false);
   });
   test("keys go to the engine first", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     input(question, "{");
     let prevented = 0;
@@ -269,7 +259,7 @@ describe("expressionedit question", () => {
     expect(prevented).toBe(2);
   });
   test("blur closes the suggestions, focus drops the cached lists", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     question.onFocus({});
     expect(question.isEditorFocused).toBe(true);
@@ -283,7 +273,7 @@ describe("expressionedit question", () => {
     expect(question.editor.isSuggestionsVisible).toBe(false);
   });
   test("a hide that ends after the list opened again keeps the new list's focused row", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     input(question, "{age} an");
     expect(question.editor.isSuggestionsVisible).toBe(true);
@@ -300,7 +290,7 @@ describe("expressionedit question", () => {
     expect(list.focusedItem).toBeUndefined();
   });
   test("the caret is passed to the engine only when it moves", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     input(question, "{");
     question.onEditorKeyDown(<any>{ key: "ArrowDown", preventDefault: () => { } });
@@ -315,7 +305,7 @@ describe("expressionedit question", () => {
   });
   test("the expressionEditorMaxRows setting is honored by the model", () => {
     expect(settings.propertyGrid.expressionEditorMaxRows).toBe(10);
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     expect(question.maxRows).toBe(10);
     // 1 line of content: never below rows (2)
@@ -352,7 +342,7 @@ describe("expressionedit question", () => {
     expect(element.style.height).toBe("");
   });
   test("mirror segments: tokens, problems and the caret marker", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     question.value = "{agee} > 1";
     question.editor.setCaret(3);
@@ -371,7 +361,7 @@ describe("expressionedit question", () => {
     expect(segments[0].cssClass).toBe("svc-expression-token svc-expression-token--variable svc-expression-editor__problem");
   });
   test("the signature hint marks the current parameter", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
     input(question, "iif({age} > 1, ");
     expect(question.signatureHint).toBeUndefined();
@@ -384,7 +374,7 @@ describe("expressionedit question", () => {
     expect(question.signatureHint).toBeUndefined();
   });
   test("a11y: list and row ids, aria-expanded, aria-activedescendant and aria-describedby", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     creator.JSON = { elements: [{ type: "text", name: "my question" }, { type: "text", name: "other question" }, { type: "text", name: "q1" }] };
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     expect(question.ariaExpanded).toBe("false");
@@ -404,7 +394,7 @@ describe("expressionedit question", () => {
     expect(question.editorAriaDescribedBy.split(" ").indexOf(question.signatureHintId)).toBeGreaterThan(-1);
   });
   test("a trigger's runExpression gets the edited survey", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     creator.JSON = { elements: [{ type: "text", name: "q1" }], triggers: [{ type: "runexpression", expression: "{q1} = 1" }] };
     const trigger = <SurveyTriggerRunExpression>creator.survey.triggers[0];
     const propertyGrid = new PropertyGridModelTester(trigger, creator);
@@ -415,7 +405,7 @@ describe("expressionedit question", () => {
     expect(question.editor.owner.obj).toBe(trigger);
   });
   test("an expression column of a matrix editor stays a text cell", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     creator.JSON = { elements: [{ type: "text", name: "q1" }], calculatedValues: [{ name: "var1", expression: "{q1} + 1" }] };
     const propertyGrid = new PropertyGridModelTester(creator.survey, creator);
     const matrix: any = propertyGrid.survey.getQuestionByName("calculatedValues");
@@ -425,7 +415,7 @@ describe("expressionedit question", () => {
     expect(column.cellType).toBe("text");
   });
   test("a value the host changes while an insert writes it goes back to the engine", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     creator.onPropertyValueChanging.add((_, options) => {
       if (options.propertyName === "visibleIf" && typeof options.newValue === "string") options.newValue = options.newValue.replace("{agee}", "{age}");
     });
@@ -443,7 +433,7 @@ describe("expressionedit question", () => {
     expect(question.visibleProblems).toHaveLength(0);
   });
   test("without a rendered engine, typing, the caret and keys do not create it (the Angular and Vue fallbacks)", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf", false);
     question.onFocus({});
     input(question, "{");
@@ -455,7 +445,7 @@ describe("expressionedit question", () => {
     expect(question.value).toBe("{age}");
   });
   test("the caret anchor moving repositions the open list, only when it moved", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     const mirror = document.createElement("div");
     const marker = document.createElement("span");
@@ -483,7 +473,7 @@ describe("expressionedit question", () => {
     expect(recalc).toHaveBeenCalledTimes(1);
   });
   test("the active problem's fixes, none when read-only", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     question.value = "{agee} > 1";
     expect(question.activeProblemFixes).toEqual([]);
@@ -497,7 +487,7 @@ describe("expressionedit question", () => {
     expect(question.activeProblemFixes.map(fix => fix.text)).toEqual(["{age} > 1"]);
   });
   test("the active problem and the signature hint are reactive, and typing alone doesn't change them", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     creator.survey.getQuestionByName("q1").defaultValueExpression = "{agee} + 1";
     const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
     const changes: Array<string> = [];
@@ -524,7 +514,7 @@ describe("expressionedit question", () => {
     expect(question.signatureHint.parts.filter(p => p.isCurrent)[0].text.indexOf("valueIfTrue")).toBe(0);
   });
   test("the active problem follows a read-only change whose problems are the same", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     question.value = "{age} >";
     question.onFocus({});
@@ -538,7 +528,7 @@ describe("expressionedit question", () => {
     expect(question.activeProblemIndex).toBe(0);
   });
   test("a key typed in onTyping mode changes the active problem once", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
     // the property grid switches to it while the value has errors
     question.textUpdateMode = "onTyping";
@@ -556,17 +546,17 @@ describe("expressionedit question", () => {
     expect(changes).toEqual(["none"]);
   });
   test("the host's read-only rule: logicAllowTextEditExpressions for conditions, creator.readOnly for every property", () => {
-    let creator = createCreator();
+    let creator = createCreator(json, true);
     creator.logicAllowTextEditExpressions = false;
     expect(getEditorQuestion(creator, "q1", "visibleIf").editor.readOnly).toBe(true);
     expect(getEditorQuestion(creator, "q1", "defaultValueExpression").editor.readOnly).toBe(false);
-    creator = createCreator();
+    creator = createCreator(json, true);
     creator.readOnly = true;
     expect(getEditorQuestion(creator, "q1", "defaultValueExpression").editor.readOnly).toBe(true);
     expect(getEditorQuestion(creator, "q1", "visibleIf").editor.readOnly).toBe(true);
   });
   test("the focus moving from the input to a problem's fix keeps the problem open", () => {
-    const creator = createCreator();
+    const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
     question.value = "{agee} > 1";
     question.onFocus({});

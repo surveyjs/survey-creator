@@ -1,12 +1,10 @@
 import { PopupModel, createPopupViewModel, settings } from "survey-core";
-import { CreatorTester } from "../creator-tester";
 import { ExpressionEditorModel } from "../../src/expression-editor/expression-editor";
+import { createCreator, createEditor } from "./helpers";
 
-function createEditor(): ExpressionEditorModel {
-  const creator = new CreatorTester();
-  creator.JSON = { elements: [{ type: "text", name: "age" }, { type: "text", name: "target" }] };
-  const q = creator.survey.getQuestionByName("target");
-  return new ExpressionEditorModel({ survey: creator.survey, obj: q, propertyName: "visibleIf", isCondition: true, options: creator });
+function createTargetEditor(): ExpressionEditorModel {
+  const creator = createCreator({ elements: [{ type: "text", name: "age" }, { type: "text", name: "target" }] });
+  return createEditor(creator, "target", "visibleIf");
 }
 
 describe("Expression editor: the suggestions popup's onHiding patch", () => {
@@ -15,7 +13,7 @@ describe("Expression editor: the suggestions popup's onHiding patch", () => {
     expect(typeof PopupModel.prototype.onHiding).toBe("function");
     const original = vi.spyOn(PopupModel.prototype, "onHiding");
     try {
-      const popup = createEditor().suggestionsPopup;
+      const popup = createTargetEditor().suggestionsPopup;
       expect(popup.onHiding).not.toBe(PopupModel.prototype.onHiding);
       popup.isVisible = true;
       popup.onHiding();
@@ -32,7 +30,7 @@ describe("Expression editor: the suggestions popup's onHiding patch", () => {
     const animationEnabled = settings.animationEnabled;
     settings.animationEnabled = false;
     try {
-      const editor = createEditor();
+      const editor = createTargetEditor();
       const popup = editor.suggestionsPopup;
       const viewModel = createPopupViewModel(popup);
       let calls = 0;

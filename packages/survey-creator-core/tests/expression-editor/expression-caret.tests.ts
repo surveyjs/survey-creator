@@ -6,8 +6,8 @@ import {
 import { IExpressionSuggestion } from "../../src/expression-editor/expression-editor-types";
 import { getFixChange } from "../../src/expression-editor/expression-problems";
 import { SurveyModel } from "survey-core";
-import { EmptySurveyCreatorOptions } from "../../src/creator-settings";
 import { ExpressionEditorModel } from "../../src/expression-editor/expression-editor";
+import { createOwner } from "./helpers";
 
 // "|" in the text marks the caret
 function parse(textWithCaret: string): { text: string, caret: number, tokens: Array<IExpressionToken> } {
@@ -198,8 +198,7 @@ describe("Expression editor: review fixes of the split", () => {
     expect(context("{colors} anyof ['red', |, [(], 'green']").listedValues).toEqual(["red", "green"]);
   });
   test("an Object.prototype name is not a function: no signature help", () => {
-    const editor = new ExpressionEditorModel({ survey: new SurveyModel(), obj: undefined, propertyName: "expression", isCondition: false,
-      options: new EmptySurveyCreatorOptions() });
+    const editor = new ExpressionEditorModel(createOwner(new SurveyModel(), undefined, "expression"));
     ["toString", "valueOf", "hasOwnProperty", "constructor", "__proto__"].forEach(name => {
       editor.setText(name + "(1", name.length + 2);
       expect(editor.getSignatureHelp(), name).toBeUndefined();
