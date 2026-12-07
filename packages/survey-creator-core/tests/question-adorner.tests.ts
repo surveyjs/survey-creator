@@ -1,5 +1,6 @@
 import { QuestionAdornerViewModel } from "../src/components/question";
-import { Action, ComponentCollection, PopupDropdownViewModel, QuestionMatrixDropdownModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
+import { QuestionHtmlAdornerViewModel } from "../src/components/question-html";
+import { Action, ComponentCollection, PopupDropdownViewModel, QuestionHtmlModel, QuestionMatrixDropdownModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
 import { CreatorTester } from "./creator-tester";
 import { PageAdorner } from "../src/components/page";
 import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
@@ -2134,4 +2135,49 @@ test("Expression question: the banner link of a detached adorner does nothing", 
   adorner.detachFromUI();
   params.onClick();
   expect(creator.selectedElementName).toBe("q1");
+});
+test("HTML question adorner edits the html property in place", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "html", name: "q1", html: "<b>Hi</b>" }] };
+  const question = <QuestionHtmlModel>creator.survey.getQuestionByName("q1");
+  const adorner = new QuestionHtmlAdornerViewModel(creator, question, <any>undefined);
+  expect((<any>question.locHtml).placeholder).toBe("ed.htmlPlaceHolder");
+  // CreatorTester stubs the inplace string renderer with this name.
+  expect(question.locHtml.renderAs).toBe("editableStringRendererName");
+  expect(question.locHtml.renderAsData.locStr).toBe(question.locHtml);
+  expect(adorner.isEmptyElement).toBeFalsy();
+  question.html = "";
+  expect(adorner.isEmptyElement).toBeFalsy();
+  adorner.dispose();
+  expect((<any>question.locHtml).placeholder).toBeUndefined();
+});
+test("HTML question adorner animates the html editor on collapse", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "html", name: "q1", html: "<b>Hi</b>" }] };
+  const question = <QuestionHtmlModel>creator.survey.getQuestionByName("q1");
+  const adorner = new QuestionHtmlAdornerViewModel(creator, question, <any>undefined);
+  const animationOptions = adorner["getExpandCollapseAnimationOptions"]();
+  const rootElement = document.createElement("div");
+  const adornerContentElement = document.createElement("div");
+  adornerContentElement.className = "svc-question__content";
+  const htmlElement = document.createElement("div");
+  htmlElement.className = "svc-html-question";
+  const actionsElement = document.createElement("div");
+  actionsElement.className = "svc-question__content-actions";
+  adornerContentElement.appendChild(htmlElement);
+  adornerContentElement.appendChild(actionsElement);
+  rootElement.appendChild(adornerContentElement);
+  adorner.rootElement = rootElement;
+
+  expect(animationOptions.getAnimatedElement()).toBe(htmlElement);
+  expect(adorner["getInnerAnimatedElements"]()).toContain(htmlElement);
+
+  const leaveClass = "svc-question--leave";
+  const leaveOptions = animationOptions.getLeaveOptions && animationOptions.getLeaveOptions();
+  leaveOptions?.onBeforeRunAnimation && leaveOptions.onBeforeRunAnimation(htmlElement);
+  expect(htmlElement.classList.contains(leaveClass)).toBeTruthy();
+  expect(htmlElement.style.getPropertyValue("--animation-height-to")).toBe("0px");
+  leaveOptions?.onAfterRunAnimation && leaveOptions.onAfterRunAnimation(htmlElement);
+  expect(htmlElement.classList.contains(leaveClass)).toBeFalsy();
+  expect(htmlElement.style.getPropertyValue("--animation-height-to")).toBe("");
 });

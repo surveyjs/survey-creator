@@ -66,6 +66,7 @@
       </div>
       <template v-if="model.needToRenderContent">
       <SvComponent
+        v-if="showQuestionContent !== false"
         :is="'sv-template-renderer'"
         :componentName="componentName"
         :componentData="componentData"
@@ -122,6 +123,7 @@ const props = defineProps<{
   createModel: () => QuestionAdornerViewModel;
   element: any;
   adornerComponent?: string;
+  showQuestionContent?: boolean;
   showPlaceholderComponent?: boolean;
   placeholderComponent?: string;
   getPlaceholderComponentData?: (adorner: QuestionAdornerViewModel) => any;

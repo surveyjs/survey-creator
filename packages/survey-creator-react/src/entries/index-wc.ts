@@ -12,6 +12,7 @@ export * from "../adorners/QuestionFooter";
 export * from "../adorners/QuestionBanner";
 export * from "../adorners/QuestionDropdown";
 export * from "../adorners/QuestionImage";
+export * from "../adorners/QuestionHtml";
 export * from "../adorners/QuestionRating";
 export * from "../adorners/QuestionWidget";
 export * from "../adorners/CellQuestion";

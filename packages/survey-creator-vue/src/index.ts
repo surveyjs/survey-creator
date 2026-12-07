@@ -72,6 +72,8 @@ import Row from "./tabs/designer/Row.vue";
 import QuestionAdorner from "./adorners/Question.vue";
 import QuestionImageAdorner from "./adorners/QuestionImage.vue";
 import ImageAdorner from "./adorners/Image.vue";
+import QuestionHtmlAdorner from "./adorners/QuestionHtml.vue";
+import HtmlAdorner from "./adorners/Html.vue";
 import RatingAdorner from "./adorners/Rating.vue";
 import MatrixCell from "./adorners/MatrixCell.vue";
 import CellQuestion from "./adorners/CellQuestion.vue";
@@ -186,6 +188,8 @@ function registerComponents(
   registerComponent("svc-rating-question-content", RatingAdorner);
   registerComponent("svc-image-question", QuestionImageAdorner);
   registerComponent("svc-image-question-adorner", ImageAdorner);
+  registerComponent("svc-html-question", QuestionHtmlAdorner);
+  registerComponent("svc-html-question-adorner", HtmlAdorner);
   registerComponent("svc-matrix-cell", MatrixCell);
   registerComponent("svc-cell-question", CellQuestion);
   registerComponent("svc-cell-dropdown-question", CellQuestionDropdownVue);
