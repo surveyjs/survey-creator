@@ -2385,36 +2385,30 @@ test("side panel: Clear all is enabled while the target language has a text, and
   expect(clearAll.enabled).toBeFalsy();
 });
 
-test("side panel buttons: a model subscribes to the creator's read-only state once, whichever button list it creates first", () => {
+test("side panel buttons follow the model's readOnly, whichever button list is created first; a disposed model creates none", () => {
   const creator = createSideBySideCreator(stateJSON);
-  const keys: Array<string> = [];
-  const register = creator.registerFunctionOnPropertyValueChanged;
-  creator.registerFunctionOnPropertyValueChanged = function (name: string, func: any, key: string): void {
-    if (name === "readOnly") keys.push(key);
-    register.call(this, name, func, key);
-  };
   const settingsFirst = new TranslationSideBySide(creator.survey, creator);
-  expect(keys).toHaveLength(0);
   settingsFirst.getSettingsActions();
-  settingsFirst.getCsvActions();
-  settingsFirst.getSettingsAction("svc-translation-clear-all");
-  expect(keys).toHaveLength(1);
   const csvFirst = new TranslationSideBySide(creator.survey, creator);
   csvFirst.getCsvActions();
-  csvFirst.getSettingsActions();
-  expect(keys).toHaveLength(2);
   const multipleLanguages = new Translation(creator.survey, creator);
-  multipleLanguages.getCsvActions();
-  multipleLanguages.getCsvActions();
-  expect(keys).toHaveLength(3);
-  // A key per model: one model's subscription does not replace another's.
-  expect(keys.filter((key, index) => keys.indexOf(key) === index)).toHaveLength(3);
-  // A disposed model creates no buttons, so it does not subscribe.
+  const getImport = (model: TranslationBase) => model.getCsvActions().filter(action => action.id === "svc-translation-import-csv")[0];
+  [settingsFirst, csvFirst, multipleLanguages].forEach(model => {
+    expect(getImport(model).enabled).toBeTruthy();
+    model.readOnly = true;
+    expect(getImport(model).enabled).toBeFalsy();
+    model.readOnly = false;
+    expect(getImport(model).enabled).toBeTruthy();
+  });
+  csvFirst.readOnly = true;
+  expect(csvFirst.getSettingsAction("svc-translation-translate-manually").enabled).toBeFalsy();
+  // The model reads its own flag only: the plugin pushes the creator's one into it.
+  creator.readOnly = true;
+  expect(getImport(settingsFirst).enabled).toBeTruthy();
   const disposed = new TranslationSideBySide(creator.survey, creator);
   disposed.dispose();
   expect(disposed.getSettingsActions()).toEqual({ translation: [], csv: [] });
   expect(disposed.getCsvActions()).toEqual([]);
-  expect(keys).toHaveLength(3);
   [settingsFirst, csvFirst, multipleLanguages].forEach(model => model.dispose());
 });
 

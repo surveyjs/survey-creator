@@ -297,7 +297,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // There is something to translate into: a target language that differs from the source one.
   public get canTranslateManually(): boolean {
     const target = this.targetLocale || "";
-    return !this.isEditingReadOnly && !!target && target !== (this.sourceLocale || "");
+    return !this.readOnly && !!target && target !== (this.sourceLocale || "");
   }
   private updateSettingsActions(): void {
     if (!this.settingsActionsValue || this.isDisposed) return;
@@ -309,10 +309,10 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     this.autoTranslateAllAction.enabled = this.canTranslateManually && !this.isAutoTranslating && progress.translated < progress.total &&
       this.getUsedStringsItems().some(item => this.isAutoTranslatable(item, source, target));
     this.translateManuallyAction.enabled = this.canTranslateManually;
-    this.clearAllAction.enabled = !this.isEditingReadOnly && progress.translated > 0;
+    this.clearAllAction.enabled = !this.readOnly && progress.translated > 0;
   }
-  protected onEditingReadOnlyChanged(): void {
-    super.onEditingReadOnlyChanged();
+  protected updateReadOnlyActions(): void {
+    super.updateReadOnlyActions();
     // A reset applies the read-only state to the surveys it rebuilds, and refreshes the buttons once
     // it ends (see reset): a refresh here would count over the used-strings tree the reset drops.
     if (!this.resetting.isActive) {
@@ -387,7 +387,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // row of the multiple-languages locales matrix, and this mode has no such matrix.
   public clearTargetLocaleStrings(): void {
     const locale = this.targetLocale || "";
-    if (!locale || this.isDisposed || this.isEditingReadOnly || !surveySettings.showDialog) return;
+    if (!locale || this.isDisposed || this.readOnly || !surveySettings.showDialog) return;
     // The alert only needs the creator's root element; the options carry it in tests as well.
     showConfirmDialog(this.options, {
       category: "danger",
@@ -540,7 +540,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     }
     this.elementStringsModel.focusItem(locStr);
   }
-  // Active while the base reset rebuilds the tree and the grid (see onEditingReadOnlyChanged).
+  // Active while the base reset rebuilds the tree and the grid (see updateReadOnlyActions).
   private readonly resetting = new Scope();
   public reset(alwaysReset: boolean = true): void {
     this.resetting.run(() => super.reset(alwaysReset));
@@ -755,9 +755,6 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
         }
         this.updateElementTranslationStates();
       }
-    }
-    if (name === "readOnly") {
-      this.updateSettingsActions();
     }
     if (name === "selectedPageName") {
       this.updateInstancePages();

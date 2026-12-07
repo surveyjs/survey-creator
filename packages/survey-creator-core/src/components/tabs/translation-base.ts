@@ -16,7 +16,6 @@ import { EmptySurveyCreatorOptions, ISurveyCreatorOptions, settings } from "../.
 import { SurveyHelper, getDefaultLocaleName, isDefaultLocale } from "../../survey-helper";
 import { CreatorDomHelper } from "../../dom-helper";
 import { ITranslationTableLocales, TranslationTable } from "./translation-table";
-import { getTranslationCreatorOptions } from "./translation-creator-options";
 import {
   createTranslationCsvAction, getTranslationPanelButtonAppearance, setupTranslationButtonsPanel,
   translationActionsCaptionName, translationActionsPanelName, translationCsvActions
@@ -950,36 +949,21 @@ export class TranslationBase extends Base implements ITranslationLocales {
   }
   // The side panel buttons are created when a panel first asks for them: the settings survey is built
   // in the base constructor, before a subclass sets its fields. create() sets the list getValue()
-  // reads. The first list created subscribes the model to the creator's readOnly (see
-  // onEditingReadOnlyChanged). A disposed model creates nothing, since that subscription would outlive
-  // it: getValue() stays undefined.
+  // reads. A disposed model creates nothing: getValue() stays undefined.
   protected getActionsOnce<T>(getValue: () => T, create: () => void): T {
     if (!getValue() && !this.isDisposed) {
       create();
-      this.subscribeOnCreatorReadOnly();
     }
     return getValue();
   }
-  // The model's own flag is set once, when the tab is activated; the creator's read-only state can
-  // change while the tab is open.
-  protected get isEditingReadOnly(): boolean {
-    return this.readOnly || (!!this.options && !!this.options.readOnly);
-  }
-  private readOnlyHandlerKey: string;
-  // Follows the creator's readOnly property while the side panel buttons exist (see getActionsOnce).
-  private subscribeOnCreatorReadOnly(): void {
-    const creator = getTranslationCreatorOptions(this.options);
-    if (!!this.readOnlyHandlerKey || !creator) return;
-    // A key per model: the key of the dialog models' handlers must not replace the tab model's one.
-    this.readOnlyHandlerKey = "svc-translation-settings-actions-" + (++translationReadOnlyHandlerCounter);
-    creator.registerFunctionOnPropertyValueChanged("readOnly", () => this.onEditingReadOnlyChanged(), this.readOnlyHandlerKey);
-  }
-  protected onEditingReadOnlyChanged(): void {
+  // Called when readOnly changes. The translation plugin keeps readOnly equal to the creator's one
+  // (ICreatorPlugin.onReadOnlyChanged), so the buttons follow the creator while the tab is open.
+  protected updateReadOnlyActions(): void {
     this.updateCsvActions();
   }
   private updateCsvActions(): void {
     if (!this.csvActionsValue || this.isDisposed) return;
-    this.importCsvAction.enabled = !this.isEditingReadOnly;
+    this.importCsvAction.enabled = !this.readOnly;
   }
   // The locale a row of a settings survey matrix stands for (the languages matrices of both
   // modes): the matrix value is a plain array following the visible rows order, and the default
@@ -1248,7 +1232,7 @@ export class TranslationBase extends Base implements ITranslationLocales {
     if (this.stringsSurvey) {
       this.stringsSurvey.readOnly = this.readOnly;
     }
-    this.onEditingReadOnlyChanged();
+    this.updateReadOnlyActions();
   }
   public canShowProperty(obj: Base, prop: JsonObjectProperty, isEmpty: boolean, isShowing: boolean = true): boolean {
     const result = isShowing && (!isEmpty || SurveyHelper.isPropertyVisible(obj, prop, this.options));
@@ -1478,10 +1462,6 @@ export class TranslationBase extends Base implements ITranslationLocales {
     group.groups.forEach((group) => this.fillItemsHash(name, group, itemsHash));
   }
   public dispose(): void {
-    if (!!this.readOnlyHandlerKey) {
-      getTranslationCreatorOptions(this.options).unRegisterFunctionOnPropertyValueChanged("readOnly", this.readOnlyHandlerKey);
-      this.readOnlyHandlerKey = undefined;
-    }
     this.isEmpty = true;
     if (!!this.stringsTableValue) {
       this.stringsTableValue.dispose();
@@ -1501,8 +1481,6 @@ export class TranslationBase extends Base implements ITranslationLocales {
     super.dispose();
   }
 }
-
-let translationReadOnlyHandlerCounter = 0;
 
 // The top navigation bar of a strings survey: hosts the toolbar of the machine-translation dialog
 // ("Translate from", the machine-translation button, the CSV import and export) above the table.
