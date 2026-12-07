@@ -234,7 +234,7 @@ describe("Expression editor: suggestions", () => {
       surveySettings.expressionVariableDelimiters = { start: "{", end: "}" };
     }
   });
-  test("an identifier outside braces: functions with signatures, word operators, true and false", () => {
+  test("an identifier outside braces: functions, word operators, true and false", () => {
     const creator = createCreator(fruitJson);
     const editor = createEditor(creator, "target", "visibleIf");
     type(editor, "ii|");
@@ -246,7 +246,9 @@ describe("Expression editor: suggestions", () => {
     expect(iif.title).toBe("iif");
     expect(iif.kind).toBe("function");
     expect(iif.insertText).toBe("iif()");
-    expect(iif.detail.indexOf("iif(")).toBe(0);
+    // the row shows the name only, as the function picker's does; the signature is in its description
+    expect(iif.detail).toBeUndefined();
+    expect(iif.functionDescription.signature.indexOf("iif(")).toBe(0);
     expect(iif.caretOffset).toBe(4);
     expect(iif.functionDescription.description).toBeTruthy();
     expect(iif.description).toBeUndefined();
@@ -413,8 +415,10 @@ describe("Expression editor: suggestions", () => {
         returnType: "number",
         resultText: "Returns: number"
       });
-      // the row keeps survey-core's signature, with the return type
-      expect(item.detail).toBe("testParamsDescr(first: number, second, ...rest?): number");
+      // the row shows the name only; the signature hint keeps survey-core's signature, with the return type
+      expect(item.detail).toBeUndefined();
+      type(editor, "testParamsDescr(|");
+      expect(editor.getSignatureHelp().signature).toBe("testParamsDescr(first: number, second, ...rest?): number");
       type(editor, "testNoParamsDe|");
       const noDescr = editor.getSuggestions().items.filter(i => i.id === "function:testNoParamsDescr")[0];
       // no description and no return type: no such lines

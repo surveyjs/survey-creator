@@ -43,6 +43,7 @@ export interface IExpressionSuggestion {
   functionDescription?: IExpressionFunctionDescription;
   // a variable: the title path of its question or column, when it differs from its name
   variableTitle?: string;
+  // dimmed after the title: a variable's name, a value's literal. A function's row shows its name only.
   detail?: string;
   // where the caret goes in insertText; its end when not set
   caretOffset?: number;

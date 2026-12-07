@@ -155,6 +155,13 @@ export class ExpressionEditorModel extends Base {
   public get isSuggestionsVisible(): boolean {
     return !!this.suggestionsPopupValue && this.suggestionsPopupValue.isVisible;
   }
+  // The line under the open suggestions: the expression's result, but not while a function's row is focused.
+  // The function's description says what it returns, as the function picker's does.
+  public get suggestionsResultText(): string {
+    const focused = !!this.suggestionsListValue ? this.suggestionsListValue.focusedItem : undefined;
+    const item: IExpressionSuggestion = !!focused ? focused.data : undefined;
+    return !!item && item.kind === "function" ? undefined : this.resultText;
+  }
   // Ctrl+Space: opens the list wherever the caret is
   public requestSuggestions(): boolean {
     if (this.readOnly) return false;

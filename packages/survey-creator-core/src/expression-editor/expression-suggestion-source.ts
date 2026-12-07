@@ -26,6 +26,8 @@ export interface ISuggestionEntry {
 
 interface IFunctionInfo {
   registration: IFunctionRegistration;
+  // survey-core's signature: the signature hint shows it. The row shows the name only, as the picker's does.
+  signature: string;
   entry: ISuggestionEntry;
 }
 
@@ -150,14 +152,13 @@ export class ExpressionSuggestionSource {
         id: "function:" + fn.name, title: fn.name, insertText: fn.name + "()", kind: "function",
         caretOffset: fn.name.length + (hasNoParameters ? 2 : 1)
       };
-      if (!!fn.signature) item.detail = fn.signature;
       const functionDescription = createFunctionDescription(fn.name, reg, fn.description);
       // nothing to describe but the name: no details
       if (!!functionDescription.signature || !!functionDescription.description) item.functionDescription = functionDescription;
       const pickerKeys = [fn.name.toLowerCase()];
       if (!!fn.description) pickerKeys.push(fn.description.toLowerCase());
       const entry: ISuggestionEntry = { item: item, keys: [fn.name.toLowerCase()], pickerKeys: pickerKeys };
-      this.functions[fn.name] = { registration: reg, entry: entry };
+      this.functions[fn.name] = { registration: reg, signature: fn.signature, entry: entry };
       return entry;
     });
   }
@@ -169,13 +170,12 @@ export class ExpressionSuggestionSource {
     const fn = this.getFunction(name);
     const reg = !!fn ? fn.registration : undefined;
     if (!reg) return undefined;
-    const detail = fn.entry.item.detail;
     const parameters = Array.isArray(reg.parameters) ? reg.parameters.map(p => ({ ...p })) : [];
     let index = parameterIndex;
     const last = parameters[parameters.length - 1];
     if (!!last && last.isRest && index >= parameters.length) index = parameters.length - 1;
     const res: IExpressionSignatureHelp = {
-      name: reg.name, signature: !!detail ? detail : reg.name + "()", parameters: parameters,
+      name: reg.name, signature: !!fn.signature ? fn.signature : reg.name + "()", parameters: parameters,
       parameterTexts: parameters.map(p => formatParameter(p)), parameterIndex: index
     };
     // survey-core's signature has no return type when the parameters aren't described

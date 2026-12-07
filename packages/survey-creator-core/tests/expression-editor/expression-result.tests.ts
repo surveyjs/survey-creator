@@ -53,6 +53,24 @@ describe("expression editor: the result in the suggestions", () => {
     expect(editor.resultText).toBe("Result: 32");
     editor.dispose();
   });
+  test("a focused function's row shows no result: its description says what it returns", () => {
+    const creator = createCreator(json);
+    const editor = createEditor(creator, "q1", "defaultValueExpression");
+    openWith(editor, "{age} + a");
+    expect(editor.resultText).toBeTruthy();
+    const list = editor.suggestionsList;
+    const fn = list.actions.filter(action => action.data.kind === "function")[0];
+    const operator = list.actions.filter(action => action.data.kind === "operator")[0];
+    expect(fn).toBeTruthy();
+    expect(operator).toBeTruthy();
+    list.focusedItem = fn;
+    expect(editor.suggestionsResultText).toBeUndefined();
+    list.focusedItem = operator;
+    expect(editor.suggestionsResultText).toBe(editor.resultText);
+    editor.closeSuggestions();
+    expect(editor.suggestionsResultText).toBeUndefined();
+    editor.dispose();
+  });
   test("uses the default answers when Preview hasn't run", () => {
     const creator = createCreator(json);
     const editor = createEditor(creator, "q1", "visibleIf");

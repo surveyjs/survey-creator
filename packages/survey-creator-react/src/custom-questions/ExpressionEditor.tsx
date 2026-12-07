@@ -299,7 +299,8 @@ export class ExpressionFunctionDescription extends React.Component<IFunctionDesc
   }
 }
 
-// The list, the focused row's details (a function's description, an operator's) and the expression's result
+// The list, the focused row's details (a function's description, an operator's) and the expression's result,
+// which a focused function's row does not show
 export class ExpressionEditorSuggestions extends SurveyElementBase<ISuggestionsProps, any> {
   protected renderElement(): React.JSX.Element {
     const list = this.props.model;
@@ -307,7 +308,7 @@ export class ExpressionEditorSuggestions extends SurveyElementBase<ISuggestionsP
     const suggestion: IExpressionSuggestion = !!focused ? focused.data : undefined;
     const functionDescription = !!suggestion ? suggestion.functionDescription : undefined;
     const description = !!suggestion ? suggestion.description : undefined;
-    const result = this.props.question?.editor?.resultText;
+    const result = this.props.question?.editor?.suggestionsResultText;
     return (
       <>
         <List model={list}></List>

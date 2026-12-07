@@ -7,9 +7,10 @@ $expression-editor-problem-max-width: calc(var(--sjs2-base-unit-size, 8px) * 40)
 // the lines under the suggestions: the focused row's description and the result
 $expression-editor-footer-max-width: calc(var(--sjs2-base-unit-size, 8px) * 55);
 $expression-editor-suggestions-max-width: calc(var(--sjs2-base-unit-size, 8px) * 60);
-// the toolbar's pickers: a fixed width, so the popup does not resize as the highlighted row's details change
+// the toolbar's pickers: a fixed size, so the popup does not resize as the highlighted row's details change;
+// the list takes the height the other parts leave
 $expression-editor-picker-width: calc(var(--sjs2-base-unit-size, 8px) * 45);
-$expression-editor-picker-list-max-height: calc(var(--sjs2-base-unit-size, 8px) * 30);
+$expression-editor-picker-height: calc(var(--sjs2-base-unit-size, 8px) * 70);
 // the selection for browsers without color-mix: Windows' default Highlight, translucent
 $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
 
@@ -290,12 +291,29 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   overflow-wrap: anywhere;
 }
 
-// a toolbar button's picker: the search box, the list, the highlighted row's details and Cancel / Apply
+// a toolbar button's picker: the search box, the list, the highlighted row's details and Cancel / Apply.
+// The popup does not scroll: survey-core makes its container shorter where the window has no room, and the
+// picker takes that height (max-height). Only the list, and long details, scroll inside it.
+.svc-expression-editor__picker-popup .sv-popup__scrolling-content {
+  overflow: hidden;
+}
+
 .svc-expression-editor__picker {
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   width: $expression-editor-picker-width;
   max-width: 100%;
+  height: $expression-editor-picker-height;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  // the popup is drawn inside the toolbar's action, whose nowrap would keep a long description on one line
+  white-space: normal;
+
+  > * {
+    flex-shrink: 0;
+  }
 }
 
 .svc-expression-editor__picker-search {
@@ -314,14 +332,22 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   color: var(--sjs2-color-fg-basic-primary, #000000e5);
 }
 
-// only the list scrolls: the search box, the details and the buttons stay in view
-.svc-expression-editor__picker-list {
-  max-height: $expression-editor-picker-list-max-height;
+// the list takes the height the search box, the details and the buttons leave: they stay in view
+.svc-expression-editor__picker > .svc-expression-editor__picker-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
 }
 
-.svc-expression-editor__picker-details {
+// a long description scrolls inside its block: the list keeps at least half of the picker
+.svc-expression-editor__picker > .svc-expression-editor__picker-details {
   @include expression-editor-section;
+  flex-shrink: 1;
+  min-height: 0;
+  max-height: 50%;
+  overflow-y: auto;
   overflow-wrap: anywhere;
 }
 
