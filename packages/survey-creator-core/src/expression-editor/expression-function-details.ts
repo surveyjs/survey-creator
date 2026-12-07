@@ -1,4 +1,4 @@
-import { Action, Base, ComputedUpdater, property } from "survey-core";
+import { Action, Base, ComputedUpdater, PopupModel, property } from "survey-core";
 import { getLocString } from "../editorLocalization";
 import { IExpressionFunctionDescription } from "./expression-editor-types";
 
@@ -8,6 +8,15 @@ export interface IExpressionFunctionDetailsView {
   description?: string;
   parameters: Array<{ name: string, text: string, description?: string }>;
   resultText?: string;
+}
+
+// The popups that show a function's details keep one width while the rows change (expression-editor.scss);
+// the expanded details make them wider
+export const detailsExpandedCss = "svc-expression-editor__popup--details-expanded";
+export function updateDetailsExpandedCss(popup: PopupModel, expanded: boolean): void {
+  const classes = (popup.cssClass || "").split(" ").filter(name => !!name && name !== detailsExpandedCss);
+  if (expanded) classes.push(detailsExpandedCss);
+  popup.cssClass = classes.join(" ");
 }
 
 // How a function's details show under the suggestions and in the function picker: the description alone, and the
@@ -48,7 +57,7 @@ export class ExpressionFunctionDetails extends Base {
         innerCss: "svc-expression-editor__function-toggle",
         title: new ComputedUpdater<string>(() => getLocString(this.expanded ? "ed.expressionHideDetails" : "ed.expressionShowDetails")) as unknown as string,
         ariaExpanded: new ComputedUpdater<boolean>(() => this.expanded) as unknown as boolean,
-        appearance: { style: "brand", mode: "tertiary", size: "small" },
+        appearance: { style: "brand", mode: "tertiary", size: "xx-small" },
         action: () => this.toggle()
       });
     }

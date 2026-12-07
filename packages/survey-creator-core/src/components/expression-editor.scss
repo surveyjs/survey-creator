@@ -4,12 +4,12 @@
 $expression-editor-toolbar-button-count: 2;
 // the popups' widths follow the creator's scale, as their paddings do
 $expression-editor-problem-max-width: calc(var(--sjs2-base-unit-size, 8px) * 40);
-// the lines under the suggestions: the focused row's description and the result
-$expression-editor-footer-max-width: calc(var(--sjs2-base-unit-size, 8px) * 55);
-$expression-editor-suggestions-max-width: calc(var(--sjs2-base-unit-size, 8px) * 60);
-// the toolbar's pickers: a fixed size, so the popup does not resize as the highlighted row's details change;
-// the list takes the height the other parts leave
+// the suggestions and the pickers: a fixed width, so a popup does not resize as the focused row and its details
+// change; a function's expanded details (ExpressionFunctionDetails) make the suggestions and the function picker wider
+$expression-editor-suggestions-width: calc(var(--sjs2-base-unit-size, 8px) * 45);
 $expression-editor-picker-width: calc(var(--sjs2-base-unit-size, 8px) * 45);
+$expression-editor-details-expanded-width: calc(var(--sjs2-base-unit-size, 8px) * 60);
+// the pickers: a fixed height too; the list takes the height the other parts leave
 $expression-editor-picker-height: calc(var(--sjs2-base-unit-size, 8px) * 70);
 // the selection for browsers without color-mix: Windows' default Highlight, translucent
 $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
@@ -35,7 +35,6 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
 // the lines under the suggestions list
 @mixin expression-editor-footer {
   @include expression-editor-section;
-  max-width: $expression-editor-footer-max-width;
 }
 
 // The expression editor: a transparent textarea over a mirror that draws the tokens and the problems.
@@ -233,9 +232,18 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
 }
 
 // the suggestions: the title, its detail dimmed after it, the focused row's description under the list
+// The width is the content's: survey-core sets an inline width on the container (auto, or narrower at the
+// window's edge), which the content follows (max-width)
 .svc-expression-editor__suggestions {
-  .sv-popup__container {
-    max-width: $expression-editor-suggestions-max-width;
+  .sv-popup__body-content {
+    width: $expression-editor-suggestions-width;
+    max-width: 100%;
+  }
+}
+
+.svc-expression-editor__suggestions.svc-expression-editor__popup--details-expanded {
+  .sv-popup__body-content {
+    width: $expression-editor-details-expanded-width;
   }
 }
 
@@ -320,6 +328,10 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   > * {
     flex-shrink: 0;
   }
+}
+
+.svc-expression-editor__popup--details-expanded .svc-expression-editor__picker {
+  width: $expression-editor-details-expanded-width;
 }
 
 .svc-expression-editor__picker-search {

@@ -3,7 +3,7 @@ import { getLocString } from "../editorLocalization";
 import { IExpressionSuggestion } from "./expression-editor-types";
 import { ISuggestionEntry } from "./expression-suggestion-source";
 import { ExpressionPickerKind, ExpressionPickerModel } from "./expression-picker";
-import { ExpressionFunctionDetails } from "./expression-function-details";
+import { ExpressionFunctionDetails, updateDetailsExpandedCss } from "./expression-function-details";
 
 // The survey-core list and popup models of the editor, as the editor sets them up: the suggestions popup at the
 // caret and the toolbar's pickers. The model owns them and their state.
@@ -93,6 +93,8 @@ export function createToolbarListAction(options: IToolbarListOptions): IAction {
     onHide: () => options.onHidden(),
     onDispose: () => picker.dispose()
   });
+  // the function picker is wider while a function's details are expanded
+  if (options.kind === "functions") updateDetailsExpandedCss(popup, options.functionDetails.expanded);
   popup.getTargetCallback = getActionDropdownButtonTarget;
   // the search box takes the focus when the popup shows
   popup.isFocusedContent = true;

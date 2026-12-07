@@ -68,4 +68,41 @@ describe("Expression editor: a function's details", () => {
     functions.functionDetails.toggleAction.action(functions.functionDetails.toggleAction, true);
     expect(editor.functionDetails.expanded).toBe(true);
   });
+  test("the toggle is the smallest tertiary button", () => {
+    expect(editor.functionDetails.toggleAction.appearance).toEqual({ style: "brand", mode: "tertiary", size: "xx-small" });
+  });
+  test("the popups keep their width while the rows change: the expanded details make them wider", () => {
+    const expandedCss = "svc-expression-editor__popup--details-expanded";
+    const suggestions = editor.suggestionsPopup;
+    const functions = editor.toolbar.getActionById("expression-insert-function").popupModel;
+    const variables = editor.toolbar.getActionById("expression-insert-variable").popupModel;
+    [suggestions, functions, variables].forEach(popup => expect(popup.cssClass.split(" ")).not.toContain(expandedCss));
+    editor.functionDetails.toggle();
+    [suggestions, functions].forEach(popup => expect(popup.cssClass.split(" ")).toContain(expandedCss));
+    // the variable picker shows no function's details
+    expect(variables.cssClass.split(" ")).not.toContain(expandedCss);
+    // the other classes stay
+    expect(suggestions.cssClass.split(" ")).toContain("svc-expression-editor__suggestions");
+    expect(functions.cssClass.split(" ")).toContain("svc-expression-editor__picker-popup");
+    editor.functionDetails.toggle();
+    [suggestions, functions, variables].forEach(popup => expect(popup.cssClass.split(" ")).not.toContain(expandedCss));
+  });
+  test("popups created while the details are expanded are wide", () => {
+    editor.functionDetails.expanded = true;
+    const expandedCss = "svc-expression-editor__popup--details-expanded";
+    expect(editor.suggestionsPopup.cssClass.split(" ")).toContain(expandedCss);
+    expect(editor.toolbar.getActionById("expression-insert-function").popupModel.cssClass.split(" ")).toContain(expandedCss);
+    expect(editor.toolbar.getActionById("expression-insert-variable").popupModel.cssClass.split(" ")).not.toContain(expandedCss);
+  });
+  test("an open popup is measured again on toggling: its width and height change", () => {
+    const functions = editor.toolbar.getActionById("expression-insert-function").popupModel;
+    const variables = editor.toolbar.getActionById("expression-insert-variable").popupModel;
+    openPicker(editor, "expression-insert-function");
+    openPicker(editor, "expression-insert-variable");
+    const measured: Array<string> = [];
+    functions.recalculatePositionAfterRender = () => measured.push("functions");
+    variables.recalculatePositionAfterRender = () => measured.push("variables");
+    editor.functionDetails.toggle();
+    expect(measured).toEqual(["functions"]);
+  });
 });

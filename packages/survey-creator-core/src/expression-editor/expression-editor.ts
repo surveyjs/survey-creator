@@ -12,7 +12,7 @@ import { createSuggestionsList, createSuggestionsPopup, createToolbarListAction,
 import { createExpressionProblems, getFixChange } from "./expression-problems";
 import { ExpressionResultLine } from "./expression-result";
 import { ExpressionPickerKind } from "./expression-picker";
-import { ExpressionFunctionDetails } from "./expression-function-details";
+import { ExpressionFunctionDetails, updateDetailsExpandedCss } from "./expression-function-details";
 
 export * from "./expression-editor-types";
 export * from "./expression-picker";
@@ -152,6 +152,7 @@ export class ExpressionEditorModel extends Base {
         // hidden from outside (a click elsewhere): the suggestions end
         if (!this.hidingForNoItems.isActive)this.closeSuggestions();
       });
+      updateDetailsExpandedCss(this.suggestionsPopupValue, this.functionDetails.expanded);
     }
     return this.suggestionsPopupValue;
   }
@@ -345,8 +346,24 @@ export class ExpressionEditorModel extends Base {
 
   // a function's details: the suggestions and the pickers show the same parts
   public get functionDetails(): ExpressionFunctionDetails {
-    if (!this.functionDetailsValue)this.functionDetailsValue = new ExpressionFunctionDetails();
+    if (!this.functionDetailsValue) {
+      this.functionDetailsValue = new ExpressionFunctionDetails();
+      this.functionDetailsValue.registerFunctionOnPropertyValueChanged("expanded", () => this.onDetailsExpandedChanged());
+    }
     return this.functionDetailsValue;
+  }
+  // the popups that show a function's details take their other width; an open one is measured again, for its
+  // new width and height
+  private onDetailsExpandedChanged(): void {
+    const expanded = this.functionDetails.expanded;
+    const popups: Array<PopupModel> = [];
+    if (!!this.suggestionsPopupValue) popups.push(this.suggestionsPopupValue);
+    const functionPicker = !!this.toolbarValue ? this.toolbarValue.getActionById("expression-insert-function") : undefined;
+    if (!!functionPicker) popups.push(functionPicker.popupModel);
+    popups.forEach(popup => {
+      updateDetailsExpandedCss(popup, expanded);
+      if (popup.isVisible) popup.recalculatePositionAfterRender(true);
+    });
   }
 
   // Toolbar
