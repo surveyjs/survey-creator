@@ -99,4 +99,6 @@ export interface IExpressionInsertOptions {
   to?: number;
   // where the caret goes in the inserted text; its end when not set
   caretOffset?: number;
+  // false: the text stays in progress, as a typed one, and the host commits it later (a picker's choice)
+  commit?: boolean;
 }

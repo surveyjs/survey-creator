@@ -70,27 +70,38 @@ export interface IToolbarListOptions {
   // the picker opens: the entries it lists
   onOpen: () => Array<ISuggestionEntry>;
   onClose: () => void;
-  // the popup has hidden and given the focus back to the element it took the focus from
-  onHidden: () => void;
+  // the popup has hidden and given the focus back to the element it took the focus from;
+  // byPicker: the picker's Apply or Cancel hid it, not a click elsewhere
+  onHidden: (byPicker: boolean) => void;
   onSelect: (item: IExpressionSuggestion) => void;
 }
 
 // A toolbar button that opens a picker (ExpressionPickerModel) under it: a search box, the list, the highlighted
-// row's details and Cancel / Apply. Apply inserts the highlighted row and closes the popup.
+// row's details and Cancel / Apply. Apply inserts the highlighted row and closes the popup; the host takes the
+// focus back to its input after Apply and Cancel.
 export function createToolbarListAction(options: IToolbarListOptions): IAction {
   const title = getLocString(options.titleName);
+  let hidingByPicker = false;
+  const hideByPicker = () => {
+    hidingByPicker = true;
+    popup.hide();
+  };
   const picker = new ExpressionPickerModel({
     kind: options.kind, title: title, locOwner: options.locOwner, functionDetails: options.functionDetails,
     onApply: (item: IExpressionSuggestion) => {
       options.onSelect(item);
-      popup.hide();
+      hideByPicker();
     },
-    onCancel: () => popup.hide()
+    onCancel: () => hideByPicker()
   });
   const popup = new PopupModel("svc-expression-editor-picker", { model: picker }, {
     showPointer: false,
     cssClass: "svc-creator-popup svc-expression-editor__picker-popup",
-    onHide: () => options.onHidden(),
+    onHide: () => {
+      const byPicker = hidingByPicker;
+      hidingByPicker = false;
+      options.onHidden(byPicker);
+    },
     onDispose: () => picker.dispose()
   });
   // the function picker is wider while a function's details are expanded
@@ -105,6 +116,7 @@ export function createToolbarListAction(options: IToolbarListOptions): IAction {
   });
   popup.onVisibilityChanged.add((_, visibility: { isVisible: boolean }) => {
     if (visibility.isVisible) {
+      hidingByPicker = false;
       picker.open(options.onOpen());
     } else {
       picker.close();

@@ -42,12 +42,12 @@ export class ExpressionEditorModel extends Base {
   private resultForText: string;
   private resultTimer: ReturnType<typeof setTimeout>;
 
-  public onTextChanged: EventBase<ExpressionEditorModel, { text: string, selectionStart: number, selectionEnd: number }> =
-    this.addEvent<ExpressionEditorModel, { text: string, selectionStart: number, selectionEnd: number }>();
+  // commit: false for a text in progress (a picker's choice), which the host commits later
+  public onTextChanged: EventBase<ExpressionEditorModel, { text: string, selectionStart: number, selectionEnd: number, commit: boolean }> =
+    this.addEvent<ExpressionEditorModel, { text: string, selectionStart: number, selectionEnd: number, commit: boolean }>();
   // a toolbar list has hidden, after the focus went back to where it was before the list opened;
-  // inserted: the list was closed by a choice, inserted into the text
-  public onToolbarListHidden: EventBase<ExpressionEditorModel, { inserted: boolean }> = this.addEvent<ExpressionEditorModel, { inserted: boolean }>();
-  private toolbarListInserted: boolean = false;
+  // byPicker: the picker's Apply or Cancel (Enter, Esc) closed it, not a click elsewhere
+  public onToolbarListHidden: EventBase<ExpressionEditorModel, { byPicker: boolean }> = this.addEvent<ExpressionEditorModel, { byPicker: boolean }>();
 
   @property({ defaultValue: 0 }) selectionStart: number;
   @property({ defaultValue: 0 }) selectionEnd: number;
@@ -129,7 +129,9 @@ export class ExpressionEditorModel extends Base {
     this.textValue = newText;
     this.setCaretCore(from + caretOffset);
     this.closeSuggestions();
-    this.onTextChanged.fire(this, { text: newText, selectionStart: this.selectionStart, selectionEnd: this.selectionEnd });
+    this.onTextChanged.fire(this, {
+      text: newText, selectionStart: this.selectionStart, selectionEnd: this.selectionEnd, commit: options?.commit !== false
+    });
   }
 
   // Suggestions
@@ -390,19 +392,12 @@ export class ExpressionEditorModel extends Base {
         // the list opens with the lists read again; ending active suggestions drops them already
         if (!this.activeContext)this.releaseLists();
         this.closeSuggestions();
-        this.toolbarListInserted = false;
         return getEntries();
       },
       onClose: () => this.releaseLists(),
-      onHidden: () => {
-        const inserted = this.toolbarListInserted;
-        this.toolbarListInserted = false;
-        this.onToolbarListHidden.fire(this, { inserted: inserted });
-      },
-      onSelect: (item: IExpressionSuggestion) => {
-        this.toolbarListInserted = true;
-        this.insert(item.insertText, { caretOffset: item.caretOffset });
-      }
+      onHidden: (byPicker: boolean) => this.onToolbarListHidden.fire(this, { byPicker: byPicker }),
+      // the choice is not committed: the user goes on editing, and the text is validated when the input is left
+      onSelect: (item: IExpressionSuggestion) => this.insert(item.insertText, { caretOffset: item.caretOffset, commit: false })
     });
   }
   private onReadOnlyChanged(): void {

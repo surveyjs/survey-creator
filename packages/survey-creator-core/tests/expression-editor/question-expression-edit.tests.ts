@@ -603,8 +603,48 @@ describe("expressionedit question", () => {
     expect(question.errors).toHaveLength(0);
     expect(question.visibleProblems).toHaveLength(0);
     applyPickerRow(action, "variable:age");
-    expect(question.value).toBe("1 < {age}");
+    expect(question.editor.text).toBe("1 < {age}");
+    expect(question.editorText).toBe("1 < {age}");
+    expect(question.value).toBeUndefined();
     expect(question.errors).toHaveLength(0);
+  });
+  test("the picker's Apply does not commit or validate the text: the input's blur does", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const action = openToolbarList(question, "{age} > 1 ", "expression-insert-variable");
+    const log: Array<any> = [];
+    question.onEditorTextUpdated.add((_, options) => log.push(options));
+    applyPickerRow(action, "variable:age");
+    action.popupModel.onHiding();
+    expect(question.editor.text).toBe("{age} > 1 {age}");
+    expect(question.value).toBeUndefined();
+    expect(question.errors).toHaveLength(0);
+    expect(question.visibleProblems).toHaveLength(0);
+    expect(log.map(e => e.focus)).toEqual([true, true]);
+    // the renderer focuses the input; the text is committed and validated when it is left
+    question.onFocus({});
+    expect(question.value).toBeUndefined();
+    expect(question.errors).toHaveLength(0);
+    question.textAreaModel.onTextAreaBlur({ target: { value: "{age} > 1 {age}" } });
+    expect(question.value).toBe("{age} > 1 {age}");
+    expect(question.errors).toHaveLength(1);
+  });
+  test("the picker's Cancel neither commits nor validates the text, and gives the focus back to the input", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const action = openToolbarList(question, "{age} > ", "expression-insert-variable");
+    const log: Array<any> = [];
+    question.onEditorTextUpdated.add((_, options) => log.push(options));
+    action.popupModel.contentComponentData.model.cancel();
+    expect(action.popupModel.isVisible).toBe(false);
+    action.popupModel.onHiding();
+    expect(question.value).toBeUndefined();
+    expect(question.errors).toHaveLength(0);
+    expect(log).toEqual([{ text: "{age} > ", selectionStart: 8, selectionEnd: 8, focus: true }]);
+    question.onFocus({});
+    question.textAreaModel.onTextAreaBlur({ target: { value: "{age} > " } });
+    expect(question.value).toBe("{age} > ");
+    expect(question.errors).toHaveLength(1);
   });
   test("a toolbar list hides after a choice: the renderer focuses the input again, with the caret after the insert", () => {
     const creator = createCreator(json, true);

@@ -104,7 +104,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
       editor.registerPropertyChangedHandlers(["selectionStart"], () => this.updateEditorState());
       editor.resetText(this.getEditorValueText());
       editor.onTextChanged.add((_, options) => this.onEngineTextChanged(options));
-      editor.onToolbarListHidden.add((_, options) => this.onToolbarListHidden(options.inserted));
+      editor.onToolbarListHidden.add((_, options) => this.onToolbarListHidden(options.byPicker));
       this.updateProblems();
       this.editorText = editor.text;
     }
@@ -117,8 +117,13 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     const val = this.value;
     return val === undefined || val === null ? "" : String(val);
   }
-  // an insert, a fix or an accepted suggestion: the value is written right away, one undo step
-  private onEngineTextChanged(options: { text: string, selectionStart: number, selectionEnd: number }): void {
+  // an insert, a fix or an accepted suggestion: the value is written right away, one undo step.
+  // A picker's choice is not: the text is in progress, as a typed one, and is committed when the input is left.
+  private onEngineTextChanged(options: { text: string, selectionStart: number, selectionEnd: number, commit: boolean }): void {
+    if (!options.commit) {
+      this.changeEditorText(() => this.syncEditorText(true));
+      return;
+    }
     this.settingValueFromEditor.run(() => this.value = options.text);
     // the host may change the value on its way (onPropertyValueChanging): the engine takes what was stored
     const text = this.getEditorValueText();
@@ -128,8 +133,8 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     });
   }
   // A toolbar list takes the focus to its search box: the blur of the input does not commit the text, so
-  // a text in progress is not validated on a click on a toolbar button. A choice inserts into the text
-  // and writes it; otherwise the text is committed when the list hides (onToolbarListHidden).
+  // a text in progress is not validated on a click on a toolbar button. A choice inserts into the text and
+  // does not commit it either; the text is committed when the input is left (onToolbarListHidden).
   protected getTextAreaOptions(): ITextArea {
     const options = super.getTextAreaOptions();
     const onTextAreaChange = options.onTextAreaChange;
@@ -139,14 +144,15 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     };
     return options;
   }
-  // The list has given the focus back: to the input when it had it at the opening (Esc), and the input
-  // commits the text on its blur. The focus went elsewhere: the text is committed now.
-  // A choice: the insert focused the input, then the list gave the focus back to the element it took it
-  // from (the toolbar button): the renderer focuses the input again, with the caret after the insert.
-  private onToolbarListHidden(inserted: boolean): void {
+  // The picker's Apply or Cancel (Enter, Esc) closed the list: the user goes on editing, so the text is neither
+  // committed nor validated. The list gave the focus back to the element it took it from (the input, or the
+  // toolbar button): the renderer focuses the input again, with the caret after an insert.
+  // A click elsewhere closed it: the input commits the text on its blur when it has the focus back, and the
+  // text is committed now when the focus went elsewhere.
+  private onToolbarListHidden(byPicker: boolean): void {
     const editor = this.editorValue;
     if (!editor || this.isReadOnly) return;
-    if (inserted) {
+    if (byPicker) {
       this.onEditorTextUpdated.fire(this, { text: editor.text, selectionStart: editor.selectionStart, selectionEnd: editor.selectionEnd, focus: true });
       return;
     }
