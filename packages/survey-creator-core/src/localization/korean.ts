@@ -3,8 +3,8 @@ import { setupLocale } from "survey-creator-core";
 export var koreanStrings = {
   // survey templates
   survey: {
-    // [Auto-translated] "Duplicate"
-    duplicate: "복사하다"
+    // "Duplicate"
+    duplicate: "복제"
   },
   // Creator tabs
   tabs: {
@@ -152,10 +152,10 @@ export var koreanStrings = {
     undo: "실행 취소",
     // "Redo"
     redo: "복원",
-    // [Auto-translated] "Expand"
-    expandTooltip: "넓히다",
-    // [Auto-translated] "Collapse"
-    collapseTooltip: "무너지다",
+    // "Expand"
+    expandTooltip: "펼치기",
+    // "Collapse"
+    collapseTooltip: "접기",
     // "Expand All"
     expandAllTooltip: "모두 확장",
     // "Collapse All"
@@ -445,8 +445,8 @@ export var koreanStrings = {
       question_visibilityDescription: "논리식이 true로 평가될 때 질문을 표시하도록 합니다. 그렇지 않으면 질문을 보이지 않게 유지하십시오.",
       // [Auto-translated] "Make the question enabled when the logical expression evaluates to true. Otherwise, keep the question disabled."
       question_enableDescription: "논리식이 true로 평가될 때 질문을 사용하도록 설정합니다. 그렇지 않으면 질문을 비활성화된 상태로 유지합니다.",
-      // [Auto-translated] "Question becomes required when the logical expression evaluates to true."
-      question_requireDescription: "논리식이 true로 평가되면 Question이 필요합니다.",
+      // "Question becomes required when the logical expression evaluates to true."
+      question_requireDescription: "논리식이 true로 평가되면 질문이 필수 항목이 됩니다.",
       // [Auto-translated] "When the logical expression evaluates to true, the survey ends, and the respondent sees the \"Thank you\" page."
       trigger_completeDescription: "논리식이 true로 평가되면 설문조사가 종료되고 응답자에게 \"감사합니다\" 페이지가 표시됩니다.",
       // [Auto-translated] "When question values used in the logical expression are changed, and the expression evaluates to true, the specified value is assigned to the selected question."
@@ -1080,7 +1080,7 @@ export var koreanStrings = {
     // [Auto-translated] "Select a panel..."
     conditionSelectPanel: "패널 선택...",
     // "Press ctrl+space to get expression completion hint"
-    aceEditorHelp: "ctrl+space를 눌러 완성된 수식에 대한 힌트를 얻으십시오",
+    aceEditorHelp: "Ctrl+Space를 누르면 수식 자동 완성 힌트가 표시됩니다",
     // [Auto-translated] "Review before submit"
     showPreviewBeforeComplete: "제출 전 검토",
     // [Auto-translated] "Enabled by a condition"
@@ -1313,8 +1313,8 @@ export var koreanStrings = {
     and: "그리고",
     // [Auto-translated] "or"
     or: "또는",
-    // [Auto-translated] "Remove"
-    remove: "제거하다",
+    // "Remove"
+    remove: "제거",
     // [Auto-translated] "Add Condition"
     addCondition: "조건 추가",
     // [Auto-translated] "Select a question to start configuring conditions."
@@ -1710,9 +1710,9 @@ export var koreanStrings = {
     // [Auto-translated] "Row header width"
     rowTitleWidth: "행 머리글 너비",
     // "Value to store when \"True\" is selected"
-    valueTrue: "\"True\" 값",
+    valueTrue: "\"True\"를 선택했을 때 저장할 값",
     // "Value to store when \"False\" is selected"
-    valueFalse: "\"False\" 값",
+    valueFalse: "\"False\"를 선택했을 때 저장할 값",
     // "\"Value is below minimum\" error message"
     minErrorText: "\"값이 최소값 미만입니다.\" 오류 메시지",
     // "\"Value exceeds maximum\" error message"
@@ -2143,12 +2143,12 @@ export var koreanStrings = {
     week: "주",
     // "Hidden"
     hidden: "숨김",
-    // [Auto-translated] "Contain"
-    contain: "포함하다",
-    // [Auto-translated] "Cover"
-    cover: "표지",
-    // [Auto-translated] "Fill"
-    fill: "채우다",
+    // "Contain"
+    contain: "맞춤",
+    // "Cover"
+    cover: "채우기",
+    // "Fill"
+    fill: "늘이기",
     // [Auto-translated] "Next"
     next: "다음",
     // [Auto-translated] "Last"
@@ -2411,8 +2411,8 @@ export var koreanStrings = {
     underInput: "입력 필드 아래",
     // [Auto-translated] "Under the question title"
     underTitle: "질문 제목 아래",
-    // [Auto-translated] "On lost focus"
-    onBlur: "초점 상실에 대해",
+    // "On lost focus"
+    onBlur: "포커스를 잃을 때",
     // [Auto-translated] "While typing"
     onTyping: "입력하는 동안",
     // [Auto-translated] "Under the row"
@@ -2592,12 +2592,12 @@ export var koreanStrings = {
     backgroundImageFit: {
       // [Auto-translated] "Auto"
       auto: "자동",
-      // [Auto-translated] "Cover"
-      cover: "표지",
-      // [Auto-translated] "Contain"
-      contain: "포함하다",
-      // [Auto-translated] "Stretch"
-      fill: "뻗다",
+      // "Cover"
+      cover: "채우기",
+      // "Contain"
+      contain: "맞춤",
+      // "Stretch"
+      fill: "늘이기",
       // [Auto-translated] "Tile"
       tile: "타일"
     },
@@ -3044,7 +3044,7 @@ export var koreanStrings = {
       // "Sets the width of the question in proportion to other survey elements in the same line. Accepts CSS values (px, %, in, pt, etc.)."
       width: "같은 줄에 있는 다른 설문조사 요소에 비례하여 질문의 너비를 설정합니다. CSS 값(px, %, in, pt 등)을 허용합니다.",
       // "Choose from: \"On lost focus\" - the value is updated when the input field loses focus; \"While typing\" - the value is updated in real-time, as users are typing. The \"Inherit\" option applies the survey-level setting (\"On lost focus\" by default)."
-      textUpdateMode: "다음 중에서 선택: \"초점을 잃을 때\" - 입력 필드가 초점을 잃을 때 값이 업데이트됩니다. \"While typing\" - 사용자가 입력할 때 값이 실시간으로 업데이트됩니다. \"상속\" 옵션은 설문조사 수준 설정(기본적으로 \"초점 손실 시\")을 적용합니다.",
+      textUpdateMode: "다음 중에서 선택: \"포커스를 잃을 때\" - 입력 필드가 포커스를 잃을 때 값이 업데이트됩니다. \"입력하는 동안\" - 사용자가 입력하는 동안 값이 실시간으로 업데이트됩니다. \"상속\" 옵션은 설문조사 수준 설정(기본값 \"포커스를 잃을 때\")을 적용합니다.",
       // [Auto-translated] "You can use any web service as a data source for multiple-choice questions. To populate choice values, enter the URL of the service providing the data."
       url: "모든 웹 서비스를 객관식 질문의 데이터 소스로 사용할 수 있습니다. 선택 항목 값을 채우려면 데이터를 제공하는 서비스의 URL을 입력합니다.",
       // [Auto-translated] "A comparison operation used to filter the drop-down list."
@@ -3120,8 +3120,8 @@ export var koreanStrings = {
       searchFields: "검색 창은 선택한 필드에서 일치하는 항목을 찾습니다. 모든 사용 가능한 필드를 검색하려면 빈 상태로 두세요."
     },
     filterpreset: {
-      // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
-      expression: "필드 이름을 중괄호 안에 두세요. 예를 들어 {price} < 20, {category} ['Beverages']의 어떤 항목이든지 함께 사용하세요."
+      // "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
+      expression: "필드 이름은 중괄호로 감싸서 사용하세요. 예: {price} < 20 and {category} anyof ['Beverages']."
     },
     filterfield: {
       // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
@@ -3670,8 +3670,8 @@ export var koreanStrings = {
     templateElements: "템플릿 요소", // Auto-generated string
     // [Auto-translated] "Operator"
     operator: "연산자", // Auto-generated string
-    // [Auto-translated] "Is variable"
-    isVariable: "가변적이다", // Auto-generated string
+    // "Is variable"
+    isVariable: "변수로 사용", // Auto-generated string
     // [Auto-translated] "Run expression"
     runExpression: "표현식 실행", // Auto-generated string
     // [Auto-translated] "Show caption"
@@ -4192,22 +4192,22 @@ export var koreanStrings = {
         countOutOfBounds: "\"{name}\"의 {countProp}은 {count}, {direction} 즉 {bound}의 {boundProp} - 런타임이 이를 고정합니다.",
         // [Auto-translated] "The {stepProp} of \"{name}\" is {step}, but the range it steps through ({minProp}..{maxProp}) spans only {range} - the run time clamps it."
         stepAboveRange: "\"{name}\"의 {stepProp}은 {step}이지만, 그가 스텝하는 범위 ({minProp}.. {maxProp}) {range}만 스팬 - 런타임이 이를 제한합니다.",
-        // [Auto-translated] "The minSelectedChoices of \"{name}\" is {min}, above the {selectable} choices that can be selected together - the question can never be answered."
-        minAboveChoicesCount: "\"{name}\"의 minSelectedChoices는 {min}이며, {selectable} 선택지들 위에 위치해 있어 질문에 답할 수 없습니다."
+        // "The minSelectedChoices of \"{name}\" is {min}, above the {selectable} choices that can be selected together - the question can never be answered."
+        minAboveChoicesCount: "\"{name}\"의 minSelectedChoices는 {min}(으)로, 함께 선택할 수 있는 선택지 수({selectable})보다 커서 질문에 답할 수 없습니다."
       },
       "element/never-visible": {
-        // [Auto-translated] "\"{name}\" can never become visible: its visibleIf reads {reads}, which {deadClause}, so the condition never holds."
-        dependsOnDeadValue: "\"{name}\"은 결코 가시적이 될 수 없습니다: visibleIf는 {reads}를 읽고, {deadClause}이므로 이 조건은 성립하지 않습니다."
+        // "\"{name}\" can never become visible: its visibleIf reads {reads}, which {deadClause}, so the condition never holds."
+        dependsOnDeadValue: "\"{name}\"은(는) 절대 표시될 수 없습니다: visibleIf는 {reads}를 읽고, {deadClause}이므로 이 조건은 성립하지 않습니다."
       },
       "mask/mismatch": {
-        // [Auto-translated] "The maskType \"{maskType}\" of \"{name}\" is not a known mask - the run time falls back to no mask at all."
-        unknownMaskType: "\"{name}\"의 maskType \"{maskType}\"은 알려진 마스크가 아니며, 실행 시간은 마스크가 전혀 없는 상태로 되돌아갑니다.",
+        // "The maskType \"{maskType}\" of \"{name}\" is not a known mask - the run time falls back to no mask at all."
+        unknownMaskType: "\"{name}\"의 maskType \"{maskType}\"은(는) 알 수 없는 마스크입니다. 런타임에서는 마스크 없이 동작합니다.",
         // [Auto-translated] "The maskSettings of \"{name}\" set \"{key}\", which is not a property of the \"{maskType}\" mask - the run time drops it silently."
         unknownSettingsKey: "\"{name}\"의 maskSettings는 \"{key}\"를 설정하는데, 이는 \"{maskType}\" 마스크의 속성이 아닙니다 - 런타임이 조용히 삭제합니다.",
         // [Auto-translated] "The maskSettings of \"{name}\" are set without a maskType - the run time keeps only \"saveMaskedValue\" and drops the rest."
         settingsWithoutMask: "\"{name}\"의 maskSettings는 maskType 없이 설정되어 있습니다. 런타임은 \"saveMaskedValue\"만 유지하고 나머지는 버립니다.",
-        // [Auto-translated] "The {maskType} mask of \"{name}\" applies to no input: inputType \"{inputType}\" is masked only for text and tel."
-        maskInertForInputType: "\"{name}\"의 {maskType} 마스크는 입력이 없는 경우에 적용됩니다: inputType \"{inputType}\"은 텍스트와 tel에만 마스크가 적용됩니다.",
+        // "The {maskType} mask of \"{name}\" applies to no input: inputType \"{inputType}\" is masked only for text and tel."
+        maskInertForInputType: "\"{name}\"의 {maskType} 마스크는 어떤 입력에도 적용되지 않습니다: 마스크는 inputType이 text나 tel일 때만 적용되는데, 현재 inputType은 \"{inputType}\"입니다.",
         // [Auto-translated] "The datetime mask of \"{name}\" sets min/max without a pattern - the bounds apply to the pattern's date parts, so without one they do nothing."
         minMaxWithoutPattern: "\"{name}\"의 datetime 마스크는 패턴 없이 최소/최대 값을 설정합니다 - 경계는 패턴의 날짜 부분에 적용되므로, 하나가 없으면 아무 일도 하지 않습니다.",
         // [Auto-translated] "The {maskType} mask of \"{name}\" allows at least {min} and at most {max} - no value satisfies it."
