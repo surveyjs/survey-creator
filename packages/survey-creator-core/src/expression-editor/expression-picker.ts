@@ -2,6 +2,7 @@ import { Action, ActionContainer, Base, IAction, ListModel, property } from "sur
 import { getLocString } from "../editorLocalization";
 import { IExpressionEditorKeyEvent, IExpressionFunctionDescription, IExpressionSuggestion } from "./expression-editor-types";
 import { filterPickerEntries, ISuggestionEntry } from "./expression-suggestion-source";
+import { ExpressionFunctionDetails } from "./expression-function-details";
 
 export type ExpressionPickerKind = "variables" | "functions";
 
@@ -10,6 +11,8 @@ export interface IExpressionPickerOptions {
   // the toolbar button's title: the search box's accessible name
   title: string;
   locOwner: any;
+  // the editor's: which parts of a function's details show; the picker does not own it
+  functionDetails: ExpressionFunctionDetails;
   onApply: (item: IExpressionSuggestion) => void;
   onCancel: () => void;
 }
@@ -85,6 +88,9 @@ export class ExpressionPickerModel extends Base {
   public get functionDescription(): IExpressionFunctionDescription {
     const item = this.highlightedSuggestion;
     return !!item ? item.functionDescription : undefined;
+  }
+  public get functionDetails(): ExpressionFunctionDetails {
+    return this.options.functionDetails;
   }
   public get variableTitle(): string {
     const item = this.highlightedSuggestion;

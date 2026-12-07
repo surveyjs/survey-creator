@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Action, Base, ListModel } from "survey-core";
 import {
-  ExpressionPickerModel, IExpressionEditTextUpdatedEvent, IExpressionFunctionDescription, IExpressionSuggestion, QuestionExpressionEditModel
+  ExpressionFunctionDetails, ExpressionPickerModel, IExpressionEditTextUpdatedEvent, IExpressionFunctionDescription, IExpressionSuggestion,
+  QuestionExpressionEditModel
 } from "survey-creator-core";
 import {
   List, Popup, ReactElementFactory, ReactQuestionFactory, SurveyActionBar, SurveyElementBase, SurveyQuestionElementBase
@@ -274,26 +275,35 @@ interface ISuggestionsProps {
 
 interface IFunctionDescriptionProps {
   description: IExpressionFunctionDescription;
+  details: ExpressionFunctionDetails;
 }
 
-// A function's signature, description, parameters and result: under the suggestions and in the function picker
-export class ExpressionFunctionDescription extends React.Component<IFunctionDescriptionProps, any> {
-  render(): React.JSX.Element | null {
-    const description = this.props.description;
-    if (!description) return null;
+// A function's details under the suggestions and in the function picker: its description, and its signature,
+// parameters and result once the toggle shows them (without a description: its signature, with no toggle)
+export class ExpressionFunctionDescription extends SurveyElementBase<IFunctionDescriptionProps, any> {
+  protected getStateElement(): Base {
+    return this.props.details;
+  }
+  protected renderElement(): React.JSX.Element | null {
+    const details = this.props.details;
+    const view = details.getView(this.props.description);
+    if (!view) return null;
     return (
       <div className="svc-expression-editor__function">
-        {!!description.signature ? <div className="svc-expression-editor__function-signature">{description.signature}</div> : null}
-        {!!description.description ? <div className="svc-expression-editor__function-description">{description.description}</div> : null}
-        {description.parameters.length > 0 ? <div className="svc-expression-editor__function-parameters">
-          {description.parameters.map((p, index) =>
+        {!!view.signature ? <div className="svc-expression-editor__function-signature">{view.signature}</div> : null}
+        {!!view.description ? <div className="svc-expression-editor__function-description">{view.description}</div> : null}
+        {view.parameters.length > 0 ? <div className="svc-expression-editor__function-parameters">
+          {view.parameters.map((p, index) =>
             <div key={index} className="svc-expression-editor__function-parameter">
               <span className="svc-expression-editor__function-parameter-name">{p.text}</span>
               {!!p.description ? <span className="svc-expression-editor__function-parameter-description">{p.description}</span> : null}
             </div>
           )}
         </div> : null}
-        {!!description.resultText ? <div className="svc-expression-editor__function-result">{description.resultText}</div> : null}
+        {!!view.resultText ? <div className="svc-expression-editor__function-result">{view.resultText}</div> : null}
+        {details.canToggle(this.props.description) ? <div className="svc-expression-editor__function-actions">
+          {ReactElementFactory.Instance.createElement("sv-action-bar-item", { item: details.toggleAction })}
+        </div> : null}
       </div>
     );
   }
@@ -308,12 +318,13 @@ export class ExpressionEditorSuggestions extends SurveyElementBase<ISuggestionsP
     const suggestion: IExpressionSuggestion = !!focused ? focused.data : undefined;
     const functionDescription = !!suggestion ? suggestion.functionDescription : undefined;
     const description = !!suggestion ? suggestion.description : undefined;
-    const result = this.props.question?.editor?.suggestionsResultText;
+    const editor = this.props.question?.editor;
+    const result = editor?.suggestionsResultText;
     return (
       <>
         <List model={list}></List>
-        {!!functionDescription ? <div className="svc-expression-editor__suggestion-details">
-          <ExpressionFunctionDescription description={functionDescription}></ExpressionFunctionDescription>
+        {!!functionDescription && !!editor ? <div className="svc-expression-editor__suggestion-details">
+          <ExpressionFunctionDescription description={functionDescription} details={editor.functionDetails}></ExpressionFunctionDescription>
         </div> : null}
         {!functionDescription && !!description ? <div className="svc-expression-editor__suggestion-description">{description}</div> : null}
         {!!result ? <div className="svc-expression-editor__result">{result}</div> : null}
@@ -371,7 +382,7 @@ export class ExpressionEditorPicker extends SurveyElementBase<IPickerProps, any>
           <List model={picker.list}></List>
         </div>
         {!!functionDescription ? <div className="svc-expression-editor__picker-details">
-          <ExpressionFunctionDescription description={functionDescription}></ExpressionFunctionDescription>
+          <ExpressionFunctionDescription description={functionDescription} details={picker.functionDetails}></ExpressionFunctionDescription>
         </div> : null}
         {!functionDescription && !!variableTitle ? <div className="svc-expression-editor__picker-details">
           <div className="svc-expression-editor__picker-title">{variableTitle}</div>

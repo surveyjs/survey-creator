@@ -98,12 +98,13 @@ describe("Expression editor (expressionedit)", () => {
     expect(question.editor.isSuggestionsVisible).toBe(false);
     expect(container.querySelector(".svc-expression-editor__result")).toBeFalsy();
   });
-  // the function description's lines: signature, description, a line per parameter, result
+  // the function description's lines: signature, description, a line per parameter, result; not the toggle
   function functionLines(root: Element): Array<string> {
     const fn = root.querySelector(".svc-expression-editor__function");
     if (!fn) return [];
     const lines: Array<string> = [];
     Array.from(fn.children).forEach(child => {
+      if (child.classList.contains("svc-expression-editor__function-actions")) return;
       if (child.classList.contains("svc-expression-editor__function-parameters")) {
         Array.from(child.children).forEach(p => lines.push(Array.from(p.children).map(c => c.textContent).join(" | ")));
       } else {
@@ -112,7 +113,7 @@ describe("Expression editor (expressionedit)", () => {
     });
     return lines;
   }
-  test("a focused function shows its name in the row and its full description under the list, with no result", () => {
+  test("a focused function shows its name in the row and its description under the list, the rest on demand, with no result", () => {
     FunctionFactory.Instance.register({
       name: "testParamsDescr", func: () => 1, description: "Test description", returnType: "number",
       parameters: [{ name: "first", type: "number", description: "The first value" }, { name: "second" }, { name: "third", optional: true, description: "The third value" }]
@@ -129,6 +130,14 @@ describe("Expression editor (expressionedit)", () => {
       expect(row.textContent).toBe("testParamsDescr");
       expect(row.querySelector(".svc-expression-editor__suggestion-detail")).toBeNull();
       const details = container.querySelector(".svc-expression-editor__suggestion-details");
+      expect(functionLines(details)).toEqual(["Test description"]);
+      const toggle = details.querySelector(".svc-expression-editor__function-toggle") as HTMLButtonElement;
+      expect(toggle.textContent).toBe("Show details");
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      act(() => {
+        toggle.click();
+      });
+      expect(question.editor.isSuggestionsVisible).toBe(true);
       expect(functionLines(details)).toEqual([
         "testParamsDescr(first: number, second, third?)",
         "Test description",
@@ -137,6 +146,8 @@ describe("Expression editor (expressionedit)", () => {
         "third? | The third value",
         "Returns: number"
       ]);
+      expect(toggle.textContent).toBe("Hide details");
+      expect(toggle.getAttribute("aria-expanded")).toBe("true");
       expect(container.querySelector(".svc-expression-editor__suggestion-description")).toBeNull();
       // the description says what the function returns: the expression's result is not shown
       expect(question.editor.resultText).toBeTruthy();
@@ -419,7 +430,12 @@ describe("Expression editor (expressionedit)", () => {
       expect(Array.from(rows).map(r => r.textContent)).toEqual(["testPickerFn"]);
       expect(search.getAttribute("aria-activedescendant")).toBe(rows[0].id);
       expect(rows[0].getAttribute("aria-selected")).toBe("true");
-      expect(functionLines(root.querySelector(".svc-expression-editor__picker-details"))).toEqual([
+      const details = root.querySelector(".svc-expression-editor__picker-details");
+      expect(functionLines(details)).toEqual(["Counts the unicorns"]);
+      act(() => {
+        (details.querySelector(".svc-expression-editor__function-toggle") as HTMLButtonElement).click();
+      });
+      expect(functionLines(details)).toEqual([
         "testPickerFn(herd: array)", "Counts the unicorns", "herd: array | The herd", "Returns: number"
       ]);
       act(() => {
@@ -429,6 +445,28 @@ describe("Expression editor (expressionedit)", () => {
       expect(action.popupModel.isVisible).toBe(false);
     } finally {
       FunctionFactory.Instance.unregister("testPickerFn");
+    }
+  });
+  test("a function with no description: its signature, with no toggle", () => {
+    FunctionFactory.Instance.register({ name: "testNoDescrFn", func: () => 1, returnType: "number", parameters: [{ name: "herd" }] });
+    try {
+      const question = createQuestion("defaultValueExpression");
+      render(question);
+      const action = question.editor.toolbar.getActionById("expression-insert-function");
+      act(() => {
+        action.popupModel.show();
+      });
+      const root = container.querySelector(".svc-expression-editor__picker--functions");
+      const search = root.querySelector(".svc-expression-editor__picker-search-input") as HTMLInputElement;
+      act(() => {
+        search.value = "testNoDescrFn";
+        Simulate.change(search);
+      });
+      const details = root.querySelector(".svc-expression-editor__picker-details");
+      expect(functionLines(details)).toEqual(["testNoDescrFn(herd)"]);
+      expect(details.querySelector(".svc-expression-editor__function-toggle")).toBeNull();
+    } finally {
+      FunctionFactory.Instance.unregister("testNoDescrFn");
     }
   });
   test("the variable picker with the mouse: a click on a row highlights it, Apply inserts it, Cancel closes", () => {

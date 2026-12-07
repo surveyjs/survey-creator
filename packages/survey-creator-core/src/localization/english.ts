@@ -114,6 +114,8 @@ export var enStrings = {
     expressionInsertFunction: "Insert function",
     expressionPickerSearchPlaceholder: "Type to search...",
     expressionFunctionReturns: "Returns: {0}", // {0} the function's return type
+    expressionShowDetails: "Show details",
+    expressionHideDetails: "Hide details",
     toolbox: "Toolbox",
     toolboxSearch: "Search",
     toolboxFilteredTextPlaceholder: "Type to search...",

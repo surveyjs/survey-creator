@@ -283,6 +283,12 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   column-gap: var(--sjs2-spacing-x100, 8px);
 }
 
+// Show details / Hide details (ExpressionFunctionDetails.toggleAction): the last line, at its start
+.svc-expression-editor__function-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
 // the expression's result: a line under the list, not a row of it. It takes the list's width and
 // wraps instead of widening the popup, so the popup can still narrow at the window's edge.
 .svc-expression-editor__result {

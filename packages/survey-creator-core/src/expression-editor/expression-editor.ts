@@ -12,9 +12,11 @@ import { createSuggestionsList, createSuggestionsPopup, createToolbarListAction,
 import { createExpressionProblems, getFixChange } from "./expression-problems";
 import { ExpressionResultLine } from "./expression-result";
 import { ExpressionPickerKind } from "./expression-picker";
+import { ExpressionFunctionDetails } from "./expression-function-details";
 
 export * from "./expression-editor-types";
 export * from "./expression-picker";
+export * from "./expression-function-details";
 
 // the result runs again when the text has not changed for this long while the list is open
 const resultDelay = 300;
@@ -34,6 +36,7 @@ export class ExpressionEditorModel extends Base {
   private suggestionsListValue: ListModel<Action>;
   private suggestionsPopupValue: PopupModel;
   private toolbarValue: ActionContainer;
+  private functionDetailsValue: ExpressionFunctionDetails;
   // the answers read for the result stay until the input loses the focus
   private resultLine: ExpressionResultLine;
   private resultForText: string;
@@ -340,6 +343,12 @@ export class ExpressionEditorModel extends Base {
     this.insert(change.text, { from: change.from, to: change.to });
   }
 
+  // a function's details: the suggestions and the pickers show the same parts
+  public get functionDetails(): ExpressionFunctionDetails {
+    if (!this.functionDetailsValue)this.functionDetailsValue = new ExpressionFunctionDetails();
+    return this.functionDetailsValue;
+  }
+
   // Toolbar
   public get toolbar(): ActionContainer {
     if (!this.toolbarValue) {
@@ -359,6 +368,7 @@ export class ExpressionEditorModel extends Base {
     getEntries: () => Array<ISuggestionEntry>): IAction {
     return createToolbarListAction({
       id: id, iconName: iconName, titleName: titleName, visible: !this.readOnly, locOwner: this.owner.options, kind: kind,
+      functionDetails: this.functionDetails,
       onOpen: () => {
         // the list opens with the lists read again; ending active suggestions drops them already
         if (!this.activeContext)this.releaseLists();
@@ -430,6 +440,8 @@ export class ExpressionEditorModel extends Base {
     if (!!this.suggestionsListValue)this.suggestionsListValue.dispose();
     // the container disposes its actions and their popups
     if (!!this.toolbarValue)this.toolbarValue.dispose();
+    if (!!this.functionDetailsValue)this.functionDetailsValue.dispose();
+    this.functionDetailsValue = undefined;
     this.suggestionsPopupValue = undefined;
     this.suggestionsListValue = undefined;
     this.toolbarValue = undefined;

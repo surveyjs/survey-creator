@@ -3,6 +3,7 @@ import { getLocString } from "../editorLocalization";
 import { IExpressionSuggestion } from "./expression-editor-types";
 import { ISuggestionEntry } from "./expression-suggestion-source";
 import { ExpressionPickerKind, ExpressionPickerModel } from "./expression-picker";
+import { ExpressionFunctionDetails } from "./expression-function-details";
 
 // The survey-core list and popup models of the editor, as the editor sets them up: the suggestions popup at the
 // caret and the toolbar's pickers. The model owns them and their state.
@@ -64,6 +65,8 @@ export interface IToolbarListOptions {
   visible: boolean;
   locOwner: any;
   kind: ExpressionPickerKind;
+  // the editor's: the picker shows a function's details as the suggestions do
+  functionDetails: ExpressionFunctionDetails;
   // the picker opens: the entries it lists
   onOpen: () => Array<ISuggestionEntry>;
   onClose: () => void;
@@ -77,7 +80,7 @@ export interface IToolbarListOptions {
 export function createToolbarListAction(options: IToolbarListOptions): IAction {
   const title = getLocString(options.titleName);
   const picker = new ExpressionPickerModel({
-    kind: options.kind, title: title, locOwner: options.locOwner,
+    kind: options.kind, title: title, locOwner: options.locOwner, functionDetails: options.functionDetails,
     onApply: (item: IExpressionSuggestion) => {
       options.onSelect(item);
       popup.hide();
