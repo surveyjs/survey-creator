@@ -601,6 +601,26 @@ describe("expressionedit question", () => {
     expect(question.value).toBe("1 < {age}");
     expect(question.errors).toHaveLength(0);
   });
+  test("a toolbar list hides after a choice: the renderer focuses the input again, with the caret after the insert", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const action = openToolbarList(question, "1 < ", "expression-insert-variable");
+    const log: Array<any> = [];
+    question.onEditorTextUpdated.add((_, options) => log.push(options));
+    const list: any = action.popupModel.contentComponentData.model;
+    list.onItemClick(list.actions.filter(a => a.id === "variable:age")[0]);
+    expect(log).toEqual([{ text: "1 < {age}", selectionStart: 9, selectionEnd: 9, focus: true }]);
+    // the popup gives the focus back to the element it took it from (the toolbar button), then reports the hide
+    question.textAreaModel.onTextAreaBlur({ target: { value: "1 < {age}" }, relatedTarget: {} });
+    action.popupModel.onHiding();
+    expect(log).toHaveLength(2);
+    expect(log[1]).toEqual({ text: "1 < {age}", selectionStart: 9, selectionEnd: 9, focus: true });
+    // a list closed with no choice after it does not take the focus
+    action.action(action, true);
+    action.popupModel.hide();
+    action.popupModel.onHiding();
+    expect(log).toHaveLength(2);
+  });
   test("a toolbar list closes with no choice: the focus is back in the input, the text is committed on its blur", () => {
     const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");

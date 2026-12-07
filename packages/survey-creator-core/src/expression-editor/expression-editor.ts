@@ -39,8 +39,10 @@ export class ExpressionEditorModel extends Base {
 
   public onTextChanged: EventBase<ExpressionEditorModel, { text: string, selectionStart: number, selectionEnd: number }> =
     this.addEvent<ExpressionEditorModel, { text: string, selectionStart: number, selectionEnd: number }>();
-  // a toolbar list has hidden, after the focus went back to where it was before the list opened
-  public onToolbarListHidden: EventBase<ExpressionEditorModel, {}> = this.addEvent<ExpressionEditorModel, {}>();
+  // a toolbar list has hidden, after the focus went back to where it was before the list opened;
+  // inserted: the list was closed by a choice, inserted into the text
+  public onToolbarListHidden: EventBase<ExpressionEditorModel, { inserted: boolean }> = this.addEvent<ExpressionEditorModel, { inserted: boolean }>();
+  private toolbarListInserted: boolean = false;
 
   @property({ defaultValue: 0 }) selectionStart: number;
   @property({ defaultValue: 0 }) selectionEnd: number;
@@ -349,11 +351,19 @@ export class ExpressionEditorModel extends Base {
         // the list opens with the lists read again; ending active suggestions drops them already
         if (!this.activeContext)this.releaseLists();
         this.closeSuggestions();
+        this.toolbarListInserted = false;
         return getEntries();
       },
       onClose: () => this.releaseLists(),
-      onHidden: () => this.onToolbarListHidden.fire(this, {}),
-      onSelect: (item: IExpressionSuggestion) => this.insert(item.insertText, { caretOffset: item.caretOffset })
+      onHidden: () => {
+        const inserted = this.toolbarListInserted;
+        this.toolbarListInserted = false;
+        this.onToolbarListHidden.fire(this, { inserted: inserted });
+      },
+      onSelect: (item: IExpressionSuggestion) => {
+        this.toolbarListInserted = true;
+        this.insert(item.insertText, { caretOffset: item.caretOffset });
+      }
     });
   }
   private onReadOnlyChanged(): void {

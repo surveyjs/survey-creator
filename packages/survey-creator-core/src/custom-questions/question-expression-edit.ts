@@ -104,7 +104,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
       editor.registerPropertyChangedHandlers(["selectionStart"], () => this.updateEditorState());
       editor.resetText(this.getEditorValueText());
       editor.onTextChanged.add((_, options) => this.onEngineTextChanged(options));
-      editor.onToolbarListHidden.add(() => this.onToolbarListHidden());
+      editor.onToolbarListHidden.add((_, options) => this.onToolbarListHidden(options.inserted));
       this.updateProblems();
       this.editorText = editor.text;
     }
@@ -141,9 +141,16 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   }
   // The list has given the focus back: to the input when it had it at the opening (Esc), and the input
   // commits the text on its blur. The focus went elsewhere: the text is committed now.
-  private onToolbarListHidden(): void {
+  // A choice: the insert focused the input, then the list gave the focus back to the element it took it
+  // from (the toolbar button): the renderer focuses the input again, with the caret after the insert.
+  private onToolbarListHidden(inserted: boolean): void {
     const editor = this.editorValue;
-    if (!editor || this.isEditorFocused || this.isReadOnly) return;
+    if (!editor || this.isReadOnly) return;
+    if (inserted) {
+      this.onEditorTextUpdated.fire(this, { text: editor.text, selectionStart: editor.selectionStart, selectionEnd: editor.selectionEnd, focus: true });
+      return;
+    }
+    if (this.isEditorFocused) return;
     const text = editor.text;
     if (text !== this.getEditorValueText())this.value = text;
   }
