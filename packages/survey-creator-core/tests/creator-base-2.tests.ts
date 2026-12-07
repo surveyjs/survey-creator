@@ -1369,3 +1369,33 @@ test("survey confirmActionAsync", () => {
   surveySettings.confirmActionAsync = oldSettingsFunc;
 });
 
+test("ICreatorPlugin.onReadOnlyChanged: called on every registered plugin that implements it", (): any => {
+  const creator = new CreatorTester();
+  const calls: Array<string> = [];
+  const createPlugin = (name: string): ICreatorPlugin => <ICreatorPlugin>{
+    activate: () => { },
+    deactivate: () => true,
+    update: () => { calls.push(name + ":update"); },
+    onReadOnlyChanged: () => { calls.push(name + ":" + creator.readOnly); }
+  };
+  creator.addTab({ name: "active", plugin: createPlugin("active") });
+  creator.addTab({ name: "inactive", plugin: createPlugin("inactive") });
+  creator.addPlugin("noHook", <ICreatorPlugin>{ activate: () => { } });
+  creator.activeTab = "active";
+  calls.length = 0;
+
+  const hookCalls = () => calls.filter(call => call.indexOf(":update") < 0);
+  creator.readOnly = true;
+  expect(hookCalls()).toEqual(["active:true", "inactive:true"]);
+  // The hook runs after the value is set and before the survey text is re-applied, so the active
+  // plugin's update() already sees the new value.
+  expect(calls.indexOf("active:update")).toBeGreaterThan(calls.indexOf("inactive:true"));
+
+  calls.length = 0;
+  creator.readOnly = true;
+  expect(hookCalls(), "an unchanged value calls nothing").toEqual([]);
+
+  calls.length = 0;
+  creator.readOnly = false;
+  expect(hookCalls()).toEqual(["active:false", "inactive:false"]);
+});
