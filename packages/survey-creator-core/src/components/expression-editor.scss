@@ -350,13 +350,23 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   color: var(--sjs2-color-fg-basic-primary, #000000e5);
 }
 
-// the list takes the height the search box, the details and the buttons leave: they stay in view
+// the list takes the height the search box, the details and the buttons leave: they stay in view.
+// This block is the list's one scroller, not survey-core's list inside it: the rows are no Tab stops, and a
+// browser makes a scroller with nothing to focus a Tab stop. The renderer takes this block out of the Tab order.
 .svc-expression-editor__picker > .svc-expression-editor__picker-list {
   display: flex;
   flex-direction: column;
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
+
+  .sv-list__container {
+    height: auto;
+  }
+
+  .sv-list {
+    overflow: visible;
+  }
 }
 
 // a long description scrolls inside its block: the list keeps at least half of the picker

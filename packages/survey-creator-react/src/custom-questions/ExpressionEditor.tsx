@@ -378,13 +378,14 @@ export class ExpressionEditorPicker extends SurveyElementBase<IPickerProps, any>
             onKeyDown={this.onSearchKeyDown}
           />
         </div>
-        <div className="svc-expression-editor__picker-list">
+        {/* the scrollers are no Tab stops: the search box drives the list, and Tab goes to the buttons */}
+        <div className="svc-expression-editor__picker-list" tabIndex={-1}>
           <List model={picker.list}></List>
         </div>
-        {!!functionDescription ? <div className="svc-expression-editor__picker-details">
+        {!!functionDescription ? <div className="svc-expression-editor__picker-details" tabIndex={-1}>
           <ExpressionFunctionDescription description={functionDescription} details={picker.functionDetails}></ExpressionFunctionDescription>
         </div> : null}
-        {!functionDescription && !!variableTitle ? <div className="svc-expression-editor__picker-details">
+        {!functionDescription && !!variableTitle ? <div className="svc-expression-editor__picker-details" tabIndex={-1}>
           <div className="svc-expression-editor__picker-title">{variableTitle}</div>
         </div> : null}
         <div className="svc-expression-editor__picker-footer">

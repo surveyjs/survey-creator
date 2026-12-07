@@ -374,11 +374,16 @@ describe("Expression editor (expressionedit)", () => {
     act(() => {
       picker.apply();
     });
-    expect(question.value).toBe("1 + iif()");
     expect(textarea.value).toBe("1 + iif()");
     expect(document.activeElement).toBe(textarea);
     expect(textarea.selectionStart).toBe(question.editor.selectionStart);
     expect(textarea.selectionStart).toBe(8);
+    // the choice is committed when the input is left
+    expect(question.value).not.toBe("1 + iif()");
+    act(() => {
+      textarea.blur();
+    });
+    expect(question.value).toBe("1 + iif()");
   });
   test("a value set from outside updates the textarea", () => {
     const question = createQuestion();
@@ -441,7 +446,9 @@ describe("Expression editor (expressionedit)", () => {
       act(() => {
         Simulate.keyDown(search, { key: "Enter" });
       });
-      expect(question.value).toBe("testPickerFn()");
+      // the choice is inserted, not committed: the input commits it when it is left
+      expect(question.editor.text).toBe("testPickerFn()");
+      expect(question.value).toBeFalsy();
       expect(action.popupModel.isVisible).toBe(false);
     } finally {
       FunctionFactory.Instance.unregister("testPickerFn");
@@ -481,6 +488,8 @@ describe("Expression editor (expressionedit)", () => {
     expect(root.querySelector("[role='listbox']").getAttribute("aria-label")).toBe("Insert question or variable");
     // the search box keeps the focus: the rows are no Tab stops
     expect(rows.every(r => r.getAttribute("tabindex") === "-1")).toBe(true);
+    // nor is the list's scroller, which a browser makes one when nothing in it is focusable
+    expect(root.querySelector(".svc-expression-editor__picker-list").getAttribute("tabindex")).toBe("-1");
     const fruit = rows.filter(r => r.textContent === "fruit")[0];
     act(() => {
       Simulate.click(fruit.querySelector(".sv-list__item-body") || fruit);
@@ -491,7 +500,8 @@ describe("Expression editor (expressionedit)", () => {
     act(() => {
       Simulate.click(buttons()[1]);
     });
-    expect(question.value).toBe("{fruit}");
+    expect(question.editor.text).toBe("{fruit}");
+    expect(question.value).toBeFalsy();
     expect(action.popupModel.isVisible).toBe(false);
     act(() => {
       action.popupModel.show();
@@ -501,7 +511,7 @@ describe("Expression editor (expressionedit)", () => {
       Simulate.click(buttons()[0]);
     });
     expect(action.popupModel.isVisible).toBe(false);
-    expect(question.value).toBe("{fruit}");
+    expect(question.editor.text).toBe("{fruit}");
   });
   test("the variable picker: the highlighted row's title; Esc closes it with no change", () => {
     const question = createQuestion();
