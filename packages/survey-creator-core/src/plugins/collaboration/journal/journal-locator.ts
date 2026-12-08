@@ -159,6 +159,21 @@ export function findItemByIdentity(array: Array<any>, key: string | number): any
   return undefined;
 }
 
+// A question or panel of any name scope, by its name: an element's identity (getItemIdentity) and the designer's
+// drop-target attribute are its bare name. In a nesting mode the survey finds a bare name only in its own scope, so
+// the element is looked up among all elements, counting those the survey finds by their path (not a matrix column).
+// The Creator keeps new names unique per survey, but a loaded JSON may hold one name in two scopes: such a name
+// finds nothing, so the caller reports a miss instead of changing another element.
+export function findElementByName(survey: SurveyModel, name: string): any {
+  if (!survey || !name) return null;
+  if (!survey.dataNesting || survey.dataNesting === "none") return survey.getQuestionByName(name) || survey.getPanelByName(name);
+  const isNamed = (el: any): boolean => el.name === name &&
+    (el.isPanel ? survey.getPanelByName(survey.getElementNamePath(el)) : survey.getQuestionByName(survey.getElementNamePath(el))) === el;
+  const named: Array<any> = (<Array<any>>survey.getAllQuestions(false, true).filter(isNamed))
+    .concat(survey.getAllPanels(false, true).filter(isNamed));
+  return named.length === 1 ? named[0] : null;
+}
+
 function isBaseObj(value: any): boolean {
   return !!value && typeof value === "object" && typeof value.getType === "function" && typeof value.toJSON === "function";
 }

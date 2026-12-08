@@ -49,7 +49,7 @@ export class PropertyGridEditorBindings extends PropertyGridEditor {
   }
   private getBindingJSON(bindingName: string, obj: Base, options: ISurveyCreatorOptions): { [index: string]: any } {
     const prop = new JsonObjectProperty(null, "value");
-    prop.type = "questionvalue";
+    prop.type = "questionbinding";
     const json = PropertyGridEditorCollection.getJSON(obj, prop, options);
     json.titleLocation = "left";
     json.descriptionLocation = "hidden";

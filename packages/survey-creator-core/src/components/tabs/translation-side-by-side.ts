@@ -557,13 +557,19 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     const key = this.getElementStateKey(element);
     return !!key ? this.elementCounts[key] : undefined;
   }
+  // Panels and questions are keyed by their path of names: in a nesting mode a bare name finds only the
+  // survey's own elements. The panes are built from the same JSON, so a path finds the same element in each.
   private getElementStateKey(element: any): string {
     if (!element) return undefined;
     if (element instanceof SurveyModel) return "survey";
     if (element.isPage) return "page:" + element.name;
-    if (element.isPanel) return "panel:" + element.name;
-    if (element.isQuestion) return "question:" + element.name;
+    if (element.isPanel) return "panel:" + this.getElementNamePath(element);
+    if (element.isQuestion) return "question:" + this.getElementNamePath(element);
     return undefined;
+  }
+  private getElementNamePath(element: any): string {
+    const survey: SurveyModel = element.getSurvey() || this.survey;
+    return !!survey ? survey.getElementNamePath(element) : element.name;
   }
   public updateElementTranslationStates(): void {
     if (this.isDisposed || this.isSideBySideGrid || !this.survey) return;
@@ -1156,22 +1162,22 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // description rows of the survey header, of a page and of a panel. Containers (pages, panels,
   // the rows of the flow layout) are never equalized - padding a panel and its children would
   // double-pad; leaf rows only, the parent heights follow. The nodes come from the surveys' own
-  // render hooks and are paired by the element name / row name, which are the same in both
+  // render hooks and are paired by the element state key / row name, which are the same in both
   // copies - and a row rendered on one side only (a panel without a title row) has no pair.
   private setupRowEqualization(survey: SurveyModel, side: number): void {
     survey.onAfterRenderQuestion.add((_, options) => {
       if (isContentElement(options.question)) return;
-      this.rowEqualizer.setNode("question:" + options.question.name, side, options.htmlElement);
+      this.rowEqualizer.setNode(this.getElementStateKey(options.question), side, options.htmlElement);
     });
     survey.onAfterRenderHeader.add((_, options) => {
       this.setHeaderRowNodes("survey", side, options.htmlElement, ".sd-title", ".sd-description", undefined);
     });
     survey.onAfterRenderPage.add((_, options) => {
-      this.setHeaderRowNodes("page:" + options.page.name, side, options.htmlElement, ".sd-page__title", ".sd-page__description", ".sd-page");
+      this.setHeaderRowNodes(this.getElementStateKey(options.page), side, options.htmlElement, ".sd-page__title", ".sd-page__description", ".sd-page");
     });
     survey.onAfterRenderPanel.add((_, options) => {
       if (isContentElement(options.panel)) return;
-      this.setHeaderRowNodes("panel:" + options.panel.name, side, options.htmlElement, ".sd-panel__title", ".sd-panel__description", ".sd-panel");
+      this.setHeaderRowNodes(this.getElementStateKey(options.panel), side, options.htmlElement, ".sd-panel__title", ".sd-panel__description", ".sd-panel");
     });
   }
   private setHeaderRowNodes(key: string, side: number, root: HTMLElement, titleSelector: string,
@@ -1216,7 +1222,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     source.getAllPanels().forEach(panelObj => {
       const panel = <PanelModel>panelObj;
       if (isContentElement(panel)) return;
-      const targetPanel = <PanelModel>target.getPanelByName(panel.name);
+      const targetPanel = <PanelModel>target.getPanelByName(source.getElementNamePath(panel));
       if (!!targetPanel) pairRows(panel, targetPanel);
     });
   }
@@ -1392,7 +1398,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       // Only panels with a title row: a panel without translatable strings renders no row in
       // either pane, and a blank space would force one (hasTitle checks the rendered text).
       if (!(<any>panel.locTitle).placeholder) return;
-      const targetPanel = <PanelModel>this.targetSurvey.getPanelByName(panel.name);
+      const targetPanel = <PanelModel>this.targetSurvey.getPanelByName(this.sourceSurvey.getElementNamePath(panel));
       if (!targetPanel) return;
       addEmptySpace(panel.locTitle, targetPanel.locTitle);
       addEmptySpace(panel.locDescription, targetPanel.locDescription);
@@ -1553,13 +1559,13 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   public showAllElementStrings: boolean = false;
   public onShowAllElementStringsChanged: (value: boolean) => void;
   public showQuestionStringsDialog(paneQuestion: Question): void {
-    this.showElementStringsDialog(!!this.survey ? this.survey.getQuestionByName(paneQuestion.name) : undefined);
+    this.showElementStringsDialog(this.getRealObjByStateKey(this.getElementStateKey(paneQuestion)));
   }
   public showPageStringsDialog(panePage: PageModel): void {
     this.showElementStringsDialog(!!this.survey ? this.survey.getPageByName(panePage.name) : undefined);
   }
   public showPanelStringsDialog(panePanel: PanelModel): void {
-    this.showElementStringsDialog(!!this.survey ? this.survey.getPanelByName(panePanel.name) : undefined);
+    this.showElementStringsDialog(this.getRealObjByStateKey(this.getElementStateKey(panePanel)));
   }
   public showSurveyStringsDialog(): void {
     this.showElementStringsDialog(this.survey);

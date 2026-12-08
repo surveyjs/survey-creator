@@ -1,6 +1,7 @@
-import { Base, Helpers as SurveyHelpers, ItemValue, MatrixDropdownColumn, Question, Serializer, SurveyModel } from "survey-core";
+import { Base, Helpers as SurveyHelpers, ItemValue, MatrixDropdownColumn, PanelModelBase, Question, Serializer, SurveyModel } from "survey-core";
 import { ISurveyCreatorOptions, settings } from "../../creator-settings";
 import { ObjType, SurveyHelper } from "../../survey-helper";
+import { DataKeyRename, findQuestionByNamePath, getExpressionRecord, IVariableRename } from "../../utils/data-path";
 import { SurveyLogic } from "./logic";
 
 // What the updater needs from the creator. The creator builds it from closures, so its protected members stay
@@ -23,7 +24,10 @@ export class RenameUpdater {
 
   public onNameChanged(obj: Base, propertyName: string, oldValue: any): void {
     if (this.owner.isCreatingNewElement()) return;
-    if (this.isObjQuestion(obj)) {
+    const isQuestion = this.isObjQuestion(obj);
+    if (isQuestion && this.owner.survey?.hasDataNesting()) {
+      this.updateConditionsOnQuestionKeyChanged(<Question>obj, propertyName, oldValue);
+    } else if (isQuestion) {
       if (propertyName === "name" && !obj["valueName"]) {
         this.updateLogicOnQuestionNameChanged(oldValue, obj["name"]);
       }
@@ -32,16 +36,22 @@ export class RenameUpdater {
         const newName = !!obj["valueName"] ? obj["valueName"] : obj["name"];
         this.updateLogicOnQuestionNameChanged(oldName, newName);
       }
-      if (propertyName === "name" && obj.isDescendantOf("selectbase")) {
-        this.updateChoicesFromQuestionOnColumnNameChanged(oldValue, obj["name"]);
-      }
-      // A question a Filter Control can filter (survey-core finds the source by the same duck typing)
-      if (propertyName === "name" && typeof obj["setControlFilter"] === "function") {
-        this.updateFilterTargetOnQuestionNameChanged(oldValue, obj["name"]);
-      }
+    }
+    if (isQuestion && propertyName === "name" && obj.isDescendantOf("selectbase")) {
+      this.updateChoicesFromQuestionOnColumnNameChanged(oldValue, obj["name"]);
+    }
+    // A question a Filter Control can filter (survey-core finds the target by the same duck typing)
+    if (isQuestion && propertyName === "name" && typeof obj["setControlFilter"] === "function") {
+      this.updateFilterTargetOnQuestionNameChanged(oldValue, obj["name"]);
     }
     if (propertyName === "name" && obj.isDescendantOf("matrixdropdowncolumn")) {
       this.updateLogicOnColumnNameChanged(obj, oldValue, obj["name"]);
+    }
+    if ((propertyName === "name" || propertyName === "valueName") && obj instanceof PanelModelBase) {
+      this.updateConditionsOnContainerKeyChanged(obj, propertyName, oldValue);
+    }
+    if (propertyName === "name" && (isQuestion || obj instanceof PanelModelBase)) {
+      this.updateNamePathsOnElementNameChanged(<any>obj, oldValue);
     }
     // A Filter Control's fields entry names a field of its target by its key (valueName || name), a nested one
     // by its path ({address.city}): a changed key keeps its entries, in the same undo step.
@@ -86,6 +96,71 @@ export class RenameUpdater {
   }
   public clearLogic(): void {
     this.surveyLogicForUpdate = undefined;
+  }
+  // Nested data (survey-library #12233): a variable reads a data key, so a rename rewrites only when the data key
+  // changes (a name change of a question with a valueName rewrites nothing), and only the variables that read the
+  // question before the change: {street} that read another street keeps its text. A survey where nothing nests
+  // keeps master's text rewrite.
+  private updateConditionsOnQuestionKeyChanged(question: Question, propertyName: string, oldValue: any): void {
+    let oldKey: string;
+    if (propertyName === "name" && !question.valueName) {
+      oldKey = oldValue;
+    } else if (propertyName === "valueName") {
+      oldKey = oldValue || question.name;
+    } else return;
+    this.updateLogicOnDataKeyChanged(question, oldKey, question.getValueName());
+  }
+  private updateLogicOnRecordKeyChanged(question: Question, record: Base, oldKey: string): void {
+    // a detail panel's question has no data path at design time: its key is its value name in the row
+    const dataPath = question.getDataPath();
+    const newPath = dataPath.length > 0 ? dataPath : [question.getValueName()];
+    const prefix = record.isDescendantOf("paneldynamic") ? "panel." : "row.";
+    const renames: Array<IVariableRename> = [{
+      oldName: prefix + newPath.slice(0, newPath.length - 1).concat([oldKey]).join("."),
+      newName: prefix + newPath.join(".")
+    }];
+    this.renameLogicVariables((owner, element) => getExpressionRecord(this.owner.survey, element) === record ? renames : [], oldKey);
+  }
+  // A container's key is its valueName, or its name in a by-name dataNesting mode. A key that stays the same (a
+  // panel with a valueName renamed), or a container that starts or stops nesting, rewrites nothing.
+  private updateConditionsOnContainerKeyChanged(panel: PanelModelBase, propertyName: string, oldValue: any): void {
+    const oldKey = propertyName === "name" ? panel.getDataNestingKeyFor(panel.valueName, oldValue) : panel.getDataNestingKeyFor(oldValue, panel.name);
+    const newKey = panel.getDataNestingKeyFor(panel.valueName, panel.name);
+    if (!panel.isDataNesting) return;
+    this.updateLogicOnDataKeyChanged(panel, oldKey, newKey);
+  }
+  // The variables that read an element are found before its data key changes (also on undo and redo): after the
+  // change they resolve to something else. A callback with no change after it (the set threw) leaves them until the
+  // next callback.
+  private dataKeyRename: DataKeyRename;
+  public onDataKeyChanging(el: Base, oldKey: string, newKey: string): void {
+    this.dataKeyRename = undefined;
+    if (this.owner.isCreatingNewElement() || !this.owner.survey?.hasDataNesting() || !settings.logic.updateExpressionsOnChanging.questionName) return;
+    // a question of a record goes to updateLogicOnRecordKeyChanged; a panel of a template does not nest
+    if (el.isQuestion ? !!getExpressionRecord(this.owner.survey, el) : !(<PanelModelBase>el).isDataNesting) return;
+    const rename = new DataKeyRename(this.owner.survey, el, oldKey, newKey);
+    this.getSurveyLogicForUpdate().forEachVariable(oldKey, (owner, name) => rename.addVariable(owner, name));
+    this.dataKeyRename = rename;
+  }
+  private updateLogicOnDataKeyChanged(el: Question | PanelModelBase, oldKey: string, newKey: string): void {
+    const rename = this.dataKeyRename;
+    this.dataKeyRename = undefined;
+    if (!oldKey || !newKey || oldKey === newKey || !settings.logic.updateExpressionsOnChanging.questionName) return;
+    const record = el.isQuestion ? getExpressionRecord(this.owner.survey, el) : null;
+    if (!!record) {
+      this.updateLogicOnRecordKeyChanged(<Question>el, record, oldKey);
+    } else if (!!rename && rename.element === el && rename.oldKey === String(oldKey) && rename.newKey === String(newKey)) {
+      // the callback's keys are strings; a numeric valueName from JSON comes here as a number
+      this.renameLogicVariables(owner => rename.getRenames(owner), rename.oldKey);
+    }
+  }
+  private renameLogicVariables(getRenames: (owner: Base, element: Base) => Array<IVariableRename>, oldKey: string): void {
+    this.surveyLogicRenaming = true;
+    const isSplit = this.getSurveyLogicForUpdate().renameVariables(getRenames, oldKey);
+    this.surveyLogicRenaming = false;
+    if (isSplit) {
+      this.surveyLogicForUpdate = undefined;
+    }
   }
   private surveyLogicForUpdate: SurveyLogic;
   private surveyLogicRenaming: boolean;
@@ -147,6 +222,40 @@ export class RenameUpdater {
       if (q.choicesFromQuestion === oldName) {
         q.choicesFromQuestion = newName;
       }
+    });
+  }
+  // Nested data (survey-library #12233): choicesFromQuestion, a Filter Control's targetQuestion and a skip trigger's gotoName
+  // store a path of names (panel1.kind). A renamed element rewrites the paths from the survey that went through it:
+  // the old text finds nothing now and the new one finds a question in it. A bare choicesFromQuestion or targetQuestion keeps
+  // today's rewrites above; gotoName has no other rewrite in a nesting mode (a data key change leaves it).
+  private updateNamePathsOnElementNameChanged(el: Question | PanelModelBase, oldName: string): void {
+    const newName = el.name;
+    if (!oldName || !newName || oldName === newName || !this.owner.survey?.hasDataNesting()) return;
+    const newPath = this.owner.survey.getElementNamePath(el);
+    const oldPath = newPath.substring(0, newPath.length - newName.length) + oldName;
+    const isInElement = (q: Question): boolean => !!q && (q === el || !el.isQuestion && (<PanelModelBase>el).containsElement(q));
+    const getNewText = (text: string, find: (text: string) => Question): string => {
+      if (typeof text !== "string" || text !== oldPath && text.indexOf(oldPath + ".") !== 0 || !!find(text)) return undefined;
+      const res = newPath + text.substring(oldPath.length);
+      return isInElement(find(res)) ? res : undefined;
+    };
+    // The same target under its new path: its fields entries stay (see replaceFilterFields)
+    this.isRenamingFilterTarget = true;
+    try {
+      this.owner.getAllQuestions().forEach(q => {
+        ["choicesFromQuestion", "targetQuestion"].forEach(propName => {
+          if (propName === "targetQuestion" && !q.isDescendantOf("filter") || q[propName] === oldName) return;
+          const text = getNewText(q[propName], name => findQuestionByNamePath(this.owner.survey, name, q));
+          if (!!text) q[propName] = text;
+        });
+      });
+    } finally {
+      this.isRenamingFilterTarget = false;
+    }
+    this.owner.survey.triggers.forEach(trigger => {
+      if (trigger.getType() !== "skiptrigger") return;
+      const text = getNewText(trigger["gotoName"], name => this.owner.survey.getQuestionByName(name));
+      if (!!text) trigger["gotoName"] = text;
     });
   }
   private isRenamingFilterTarget: boolean = false;

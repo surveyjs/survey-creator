@@ -14,7 +14,7 @@ import {
   JournalOp,
   JournalSyncError
 } from "./journal-record";
-import { deserializeValue, findItemByIdentity, isSerializedSurveyObj, resolveElementContainer, resolveLocator, splitPointer } from "./journal-locator";
+import { deserializeValue, findElementByName, findItemByIdentity, isSerializedSurveyObj, resolveElementContainer, resolveLocator, splitPointer } from "./journal-locator";
 import { JournalRecorder } from "./journal-recorder";
 import { JournalStackGuard } from "./journal-stack-guard";
 
@@ -206,7 +206,7 @@ export class JournalApplier {
       throw new JournalSyncError("Cannot apply element move: destination array not found: " + JSON.stringify(payload.to));
     }
     if (!!findItemByIdentity(array, payload.key)) return; // already moved - no-op for idempotency
-    const existing: any = this.survey.getQuestionByName(String(payload.key)) || this.survey.getPanelByName(String(payload.key));
+    const existing: any = findElementByName(this.survey, String(payload.key));
     if (!existing) {
       throw new JournalSyncError("Cannot apply element move: \"" + payload.key + "\" not found (from " + JSON.stringify(payload.from) + " to " + JSON.stringify(payload.to) + ")");
     }
@@ -228,7 +228,7 @@ export class JournalApplier {
     if (!isSerializedSurveyObj(serializedItem) || !serializedItem.json) return false;
     const name = serializedItem.json.name;
     if (!name) return false;
-    const existing: any = this.survey.getQuestionByName(name) || this.survey.getPanelByName(name);
+    const existing: any = findElementByName(this.survey, name);
     if (!existing) return false;
     const parent: any = existing.parent;
     if (!parent || typeof parent.removeElement !== "function" || parent.elements === array) return false;
