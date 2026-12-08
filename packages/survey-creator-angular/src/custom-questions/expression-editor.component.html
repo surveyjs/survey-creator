@@ -1,0 +1,51 @@
+<ng-container *ngIf="!model.editor">
+  <ng-template [component]="{ name: 'sv-text-area', data: { model: model.textAreaModel } }"></ng-template>
+</ng-container>
+<div *ngIf="!!model.editor" [attr.class]="rootClass" (mousemove)="onMouseMove($event)" (mouseleave)="onMouseLeave()">
+  <div class="svc-expression-editor__field">
+    <svc-expression-editor-mirror [question]="model" (rendered)="onMirrorRendered()"></svc-expression-editor-mirror>
+    <textarea #textarea #contentElement
+      [attr.id]="model.textAreaModel.id"
+      [attr.class]="model.textAreaModel.getCssClasses().control + ' svc-expression-editor__input'"
+      [disabled]="model.textAreaModel.isDisabledAttr"
+      [readOnly]="model.textAreaModel.isReadOnlyAttr"
+      [attr.rows]="model.textAreaModel.rows"
+      [attr.placeholder]="model.textAreaModel.placeholder"
+      [attr.maxlength]="model.textAreaModel.maxLength"
+      spellcheck="false"
+      autocomplete="off"
+      role="combobox"
+      aria-autocomplete="list"
+      [attr.aria-expanded]="model.ariaExpanded"
+      [attr.aria-controls]="model.suggestionsListId"
+      [attr.aria-activedescendant]="model.ariaActiveDescendant"
+      [attr.aria-required]="model.textAreaModel.ariaRequired"
+      [attr.aria-label]="model.textAreaModel.ariaLabel"
+      [attr.aria-labelledby]="model.textAreaModel.ariaLabelledBy"
+      [attr.aria-describedby]="model.editorAriaDescribedBy"
+      [attr.aria-invalid]="model.textAreaModel.ariaInvalid"
+      [attr.aria-errormessage]="model.textAreaModel.ariaErrormessage"
+      (input)="onInput($event)"
+      (keydown)="onKeyDown($event)"
+      (keyup)="onCaretChanged()"
+      (mouseup)="onCaretChanged()"
+      (select)="onCaretChanged()"
+      (focus)="model.textAreaModel.onTextAreaFocus($event)"
+      (blur)="model.textAreaModel.onTextAreaBlur($event)"
+      (scroll)="onScroll()"></textarea>
+    <div class="svc-expression-editor__anchor" #anchor (mousedown)="preventFocusLoss($event)">
+      <div *ngIf="model.signatureHint" class="svc-expression-editor__signature" [attr.id]="model.signatureHintId" role="tooltip" [attr.title]="model.signatureHint.description"><ng-container *ngFor="let part of model.signatureHint.parts; trackBy: trackByIndex"><span *ngIf="part.isCurrent" class="svc-expression-editor__signature-current">{{ part.text }}</span><span *ngIf="!part.isCurrent">{{ part.text }}</span></ng-container></div>
+      <div class="svc-expression-editor__popup-target">
+        <sv-ng-popup [popupModel]="model.editor.suggestionsPopup"></sv-ng-popup>
+      </div>
+    </div>
+    <div *ngIf="model.activeProblem" class="svc-expression-editor__problem-popup" [attr.id]="model.problemId" #problem role="group"
+      (mousedown)="preventFocusLoss($event)" (focusout)="model.onProblemBlur($event)">
+      <div class="svc-expression-editor__problem-message">{{ model.activeProblem.message }}</div>
+      <button *ngFor="let fix of model.activeProblemFixes; trackBy: trackByIndex" type="button" class="svc-expression-editor__fix" (click)="model.applyFix(fix)">{{ fix.title }}</button>
+    </div>
+  </div>
+  <div *ngIf="model.hasToolbar" class="svc-expression-editor__toolbar" (mousedown)="onToolbarMouseDown($event)">
+    <sv-ng-action-bar [model]="model.editor.toolbar"></sv-ng-action-bar>
+  </div>
+</div>

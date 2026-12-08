@@ -87,8 +87,8 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     this.editorOwner = { survey: survey, obj: obj, propertyName: propertyName, isCondition: isCondition, options: options };
   }
   // The one place the engine is created: a renderer that shows it calls this. Every other member reads
-  // the engine as it is and does nothing without it, so the plain textarea fallbacks (Angular, Vue)
-  // never build lists for a popup nobody shows.
+  // the engine as it is and does nothing without it, so a renderer that shows only the textarea
+  // never builds lists for a popup nobody shows.
   public ensureEditor(): ExpressionEditorModel {
     if (!this.editorValue && !!this.editorOwner && !this.isDisposed) {
       const editor = new ExpressionEditorModel(this.editorOwner);

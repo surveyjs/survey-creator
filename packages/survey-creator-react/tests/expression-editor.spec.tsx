@@ -351,6 +351,41 @@ describe("Expression editor (expressionedit)", () => {
     });
     expect(prevented).toBe(false);
   });
+  function mouseDown(element: Element): MouseEvent {
+    const event = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    act(() => {
+      element.dispatchEvent(event);
+    });
+    return event;
+  }
+  test("a click on the toolbar keeps the focus in the textarea, a click in its picker does not", () => {
+    const question = createQuestion();
+    render(question);
+    expect(mouseDown(container.querySelector(".svc-expression-editor__toolbar button")).defaultPrevented).toBe(true);
+    act(() => {
+      question.editor.toolbar.getActionById("expression-insert-variable").popupModel.show();
+    });
+    const search = container.querySelector(".svc-expression-editor__picker-search-input");
+    expect(search.closest(".svc-expression-editor__toolbar")).toBeTruthy();
+    expect(mouseDown(search).defaultPrevented).toBe(false);
+  });
+  test("a click in the suggestions, the signature hint and the problem keeps the focus in the textarea", () => {
+    const question = createQuestion("defaultValueExpression");
+    const textarea = render(question);
+    act(() => {
+      textarea.focus();
+    });
+    type(textarea, "iif(");
+    expect(mouseDown(container.querySelector(".svc-expression-editor__signature")).defaultPrevented).toBe(true);
+    type(textarea, "iif({");
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    expect(mouseDown(container.querySelector("#" + question.suggestionsListId + "_0")).defaultPrevented).toBe(true);
+    act(() => {
+      question.value = "{agee} > 1";
+      question.hoveredProblemIndex = 0;
+    });
+    expect(mouseDown(container.querySelector(".svc-expression-editor__fix")).defaultPrevented).toBe(true);
+  });
   test("an insert from the toolbar keeps the focus and puts the caret where the engine says", () => {
     const question = createQuestion("defaultValueExpression");
     const textarea = render(question);
@@ -582,4 +617,134 @@ describe("Expression editor (expressionedit)", () => {
     });
     expect(question.isEditorFocused).toBe(false);
   });
+});
+
+// The states the renderers must draw with the same markup (React, Angular and Vue)
+describe("Expression editor markup", () => {
+  let container: HTMLDivElement;
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+  });
+  afterEach(() => {
+    ReactDOM.unmountComponentAtNode(container);
+    document.body.removeChild(container);
+  });
+  function createQuestion(propertyName: string = "visibleIf"): QuestionExpressionEditModel {
+    const creator = new SurveyCreator({});
+    creator.expressionsValidateVariables = true;
+    creator.JSON = {
+      elements: [
+        { type: "radiogroup", name: "fruit", choices: ["apple", "banana"] },
+        { type: "text", name: "age", inputType: "number" },
+        { type: "text", name: "q1" }
+      ]
+    };
+    creator.selectElement(creator.survey.getQuestionByName("q1"));
+    return creator.propertyGrid.getQuestionByName(propertyName) as QuestionExpressionEditModel;
+  }
+  function render(question: QuestionExpressionEditModel): HTMLTextAreaElement {
+    act(() => {
+      ReactDOM.render(ReactQuestionFactory.Instance.createQuestion("expressionedit", { question: question, creator: {}, isDisplayMode: false }), container);
+    });
+    return container.querySelector("textarea");
+  }
+  function type(textarea: HTMLTextAreaElement, text: string): void {
+    act(() => {
+      textarea.focus();
+      textarea.value = text;
+      textarea.setSelectionRange(text.length, text.length);
+      Simulate.change(textarea);
+    });
+  }
+  function html(): string {
+    return container.innerHTML
+      .replace(/sq_\d+/g, "sq_N").replace(/sv-popup-\d+/g, "sv-popup-N").replace(/sv-action_\d+/g, "sv-action_N")
+      .replace(/svc-expression-picker-\d+/g, "svc-expression-picker-N");
+  }
+  function withFunction(json: any, func: () => void): () => void {
+    return () => {
+      FunctionFactory.Instance.register({ func: () => 1, ...json });
+      try {
+        func();
+      } finally {
+        FunctionFactory.Instance.unregister(json.name);
+      }
+    };
+  }
+  function showPicker(question: QuestionExpressionEditModel, id: string, search: string): void {
+    act(() => {
+      question.editor.toolbar.getActionById(id).popupModel.show();
+    });
+    const input = container.querySelector(".svc-expression-editor__picker-search-input") as HTMLInputElement;
+    act(() => {
+      input.value = search;
+      Simulate.change(input);
+    });
+  }
+  function click(selector: string): void {
+    act(() => {
+      (container.querySelector(selector) as HTMLElement).click();
+    });
+  }
+  test("the closed editor with a problem", () => {
+    const question = createQuestion();
+    question.value = "{agee} > 1";
+    render(question);
+    act(() => {
+      question.hoveredProblemIndex = 0;
+    });
+    expect(html()).toMatchSnapshot();
+  });
+  test("the suggestions open on variables", () => {
+    const question = createQuestion();
+    type(render(question), "{");
+    expect(html()).toMatchSnapshot();
+  });
+  test("the suggestions with a focused function, collapsed and expanded", withFunction({
+    name: "testParamsDescr", description: "Test description", returnType: "number",
+    parameters: [{ name: "first", type: "number", description: "The first value" }, { name: "second" }, { name: "third", optional: true, description: "The third value" }]
+  }, () => {
+    const question = createQuestion("defaultValueExpression");
+    type(render(question), "1 + testParamsDe");
+    expect(html()).toMatchSnapshot();
+    click(".svc-expression-editor__function-toggle");
+    expect(html()).toMatchSnapshot();
+  }));
+  test("the signature hint", () => {
+    const question = createQuestion("defaultValueExpression");
+    type(render(question), "iif(1, ");
+    expect(html()).toMatchSnapshot();
+  });
+  test("the result line under the suggestions", () => {
+    const question = createQuestion("defaultValueExpression");
+    const textarea = render(question);
+    type(textarea, "1 + 2 ");
+    act(() => {
+      Simulate.keyDown(textarea, { key: " ", ctrlKey: true });
+    });
+    const list = question.editor.suggestionsList;
+    act(() => {
+      list.focusedItem = list.actions.filter(action => action.data.kind !== "function")[0];
+    });
+    expect(html()).toMatchSnapshot();
+  });
+  test("the variable picker with a highlighted row and its title", () => {
+    const question = createQuestion();
+    render(question);
+    question.editor.owner.survey.getQuestionByName("age").title = "Your age";
+    showPicker(question, "expression-insert-variable", "your");
+    expect(html()).toMatchSnapshot();
+  });
+  test("the function picker with a highlighted function, collapsed and expanded", withFunction({
+    name: "testPickerFn", description: "Counts the unicorns", returnType: "number",
+    parameters: [{ name: "herd", type: "array", description: "The herd" }]
+  }, () => {
+    const question = createQuestion("defaultValueExpression");
+    render(question);
+    showPicker(question, "expression-insert-function", "unicorn");
+    expect(html()).toMatchSnapshot();
+    click(".svc-expression-editor__picker-details .svc-expression-editor__function-toggle");
+    expect(html()).toMatchSnapshot();
+  }));
 });

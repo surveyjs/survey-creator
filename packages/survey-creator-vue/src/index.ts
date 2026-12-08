@@ -53,7 +53,10 @@ import Color from "./custom-questions/Color.vue";
 import ColorItem from "./custom-questions/ColorItem.vue";
 import File from "./custom-questions/File.vue";
 import SpinEditor from "./custom-questions/SpinEditor.vue";
-import ExpressionEditorFallback from "./custom-questions/ExpressionEditorFallback.vue";
+import ExpressionEditor from "./custom-questions/ExpressionEditor.vue";
+import ExpressionEditorSuggestion from "./custom-questions/ExpressionEditorSuggestion.vue";
+import ExpressionEditorSuggestions from "./custom-questions/ExpressionEditorSuggestions.vue";
+import ExpressionEditorPicker from "./custom-questions/ExpressionEditorPicker.vue";
 import { editableStringRendererName, translationLocaleItemComponentName } from "survey-creator-core";
 
 import StringEditor from "./StringEditor.vue";
@@ -141,7 +144,10 @@ function registerComponents(
   registerComponent("color-item", ColorItem);
   registerComponent("survey-fileedit", File);
   registerComponent("survey-spinedit", SpinEditor);
-  registerComponent("survey-expressionedit", ExpressionEditorFallback);
+  registerComponent("survey-expressionedit", ExpressionEditor);
+  registerComponent("svc-expression-editor-suggestion", ExpressionEditorSuggestion);
+  registerComponent("svc-expression-editor-suggestions", ExpressionEditorSuggestions);
+  registerComponent("svc-expression-editor-picker", ExpressionEditorPicker);
   registerComponent("survey-widget", SurveyWidget);
   registerComponent("survey-simulator", Simulator);
   registerComponent("svc-tab-preview", Test);
