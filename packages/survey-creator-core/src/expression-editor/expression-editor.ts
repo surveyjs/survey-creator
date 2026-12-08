@@ -48,6 +48,8 @@ export class ExpressionEditorModel extends Base {
   // a toolbar list has hidden, after the focus went back to where it was before the list opened;
   // byPicker: the picker's Apply or Cancel (Enter, Esc) closed it, not a click elsewhere
   public onToolbarListHidden: EventBase<ExpressionEditorModel, { byPicker: boolean }> = this.addEvent<ExpressionEditorModel, { byPicker: boolean }>();
+  // a toolbar list opens: the host's input takes the focus, so the list gives it back there when it hides
+  public onToolbarListShowing: EventBase<ExpressionEditorModel, {}> = this.addEvent<ExpressionEditorModel, {}>();
 
   @property({ defaultValue: 0 }) selectionStart: number;
   @property({ defaultValue: 0 }) selectionEnd: number;
@@ -392,6 +394,7 @@ export class ExpressionEditorModel extends Base {
         // the list opens with the lists read again; ending active suggestions drops them already
         if (!this.activeContext)this.releaseLists();
         this.closeSuggestions();
+        this.onToolbarListShowing.fire(this, {});
         return getEntries();
       },
       onClose: () => this.releaseLists(),

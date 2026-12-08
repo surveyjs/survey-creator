@@ -373,14 +373,15 @@ describe("expressionedit question", () => {
     input(question, "{age} > 1");
     expect(question.signatureHint).toBeUndefined();
   });
-  test("a11y: list and row ids, aria-expanded, aria-activedescendant and aria-describedby", () => {
+  test("a11y: list and row ids, aria-activedescendant and aria-describedby; the root's aria-expanded is survey-core's", () => {
     const creator = createCreator(json, true);
     creator.JSON = { elements: [{ type: "text", name: "my question" }, { type: "text", name: "other question" }, { type: "text", name: "q1" }] };
     const question = getEditorQuestion(creator, "q1", "visibleIf");
-    expect(question.ariaExpanded).toBe("false");
+    // the question's root element renders ariaExpanded: the list does not set it (the textarea is a textbox, with no aria-expanded)
+    expect(question.ariaExpanded).toBeFalsy();
     expect(question.ariaActiveDescendant).toBeUndefined();
     input(question, "{");
-    expect(question.ariaExpanded).toBe("true");
+    expect(question.ariaExpanded).toBeFalsy();
     expect(question.suggestionsListId).toBe(question.inputId + "_suggestions");
     expect(question.editor.suggestionsList.elementId).toBe(question.suggestionsListId);
     const ids = question.editor.suggestionsList.actions.map(a => a.elementId);
@@ -392,6 +393,19 @@ describe("expressionedit question", () => {
     question.onFocus({});
     input(question, "iif(");
     expect(question.editorAriaDescribedBy.split(" ").indexOf(question.signatureHintId)).toBeGreaterThan(-1);
+  });
+  test("a11y: aria-controls names the suggestions list only while it is shown", () => {
+    const creator = createCreator(json, true);
+    creator.JSON = { elements: [{ type: "text", name: "my question" }, { type: "text", name: "q1" }] };
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    question.ensureEditor();
+    expect(question.ariaControls).toBeUndefined();
+    input(question, "{");
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    expect(question.ariaControls).toBe(question.suggestionsListId);
+    question.onEditorKeyDown(<any>{ key: "Escape", preventDefault: () => { }, stopPropagation: () => { } });
+    expect(question.editor.isSuggestionsVisible).toBe(false);
+    expect(question.ariaControls).toBeUndefined();
   });
   test("a trigger's runExpression gets the edited survey", () => {
     const creator = createCreator(json, true);
@@ -659,7 +673,8 @@ describe("expressionedit question", () => {
     action.popupModel.onHiding();
     expect(log).toHaveLength(2);
     expect(log[1]).toEqual({ text: "1 < {age}", selectionStart: 9, selectionEnd: 9, focus: true });
-    // a list closed with no choice after it does not take the focus
+    // the renderer focuses it; a list closed with no choice after it does not take the focus
+    question.onFocus({});
     action.action(action, true);
     action.popupModel.hide();
     action.popupModel.onHiding();
@@ -687,5 +702,59 @@ describe("expressionedit question", () => {
     action.popupModel.onHiding();
     expect(question.value).toBe("{age} > ");
     expect(question.errors).toHaveLength(1);
+  });
+  test("a toolbar list opened from the keyboard: the input takes the focus back first, so the list returns it there", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    question.onFocus({});
+    input(question, "{age} > ");
+    // Tab to the toolbar button, Enter
+    question.textAreaModel.onTextAreaBlur({ target: { value: "{age} > " }, relatedTarget: {} });
+    const log: Array<any> = [];
+    question.onEditorTextUpdated.add((_, options) => log.push(options));
+    const action = question.editor.toolbar.getActionById("expression-insert-variable");
+    action.action(action, true);
+    expect(action.popupModel.isVisible).toBe(true);
+    expect(log).toEqual([{ text: "{age} > ", selectionStart: 8, selectionEnd: 8, focus: true }]);
+    action.popupModel.hide();
+    action.popupModel.onHiding();
+    // a click on the button: the input has the focus already
+    log.splice(0, log.length);
+    question.onFocus({});
+    action.action(action, true);
+    expect(action.popupModel.isVisible).toBe(true);
+    expect(log).toHaveLength(0);
+  });
+  test("a mousedown on the toolbar keeps the focus in the input, also inside a popup; in its picker it does not", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    const create = (parent: HTMLElement, tagName: string, className?: string): HTMLElement => {
+      const el = document.createElement(tagName);
+      if (className) el.className = className;
+      parent.appendChild(el);
+      return el;
+    };
+    // the condition popup holds the editor, and the toolbar holds the picker's popup
+    const conditionPopup = create(document.body, "div", "sv-popup");
+    const toolbar = create(conditionPopup, "div", "svc-expression-editor__toolbar");
+    const button = create(toolbar, "button");
+    const icon = create(button, "span");
+    const search = create(create(toolbar, "div", "sv-popup"), "input");
+    const isPrevented = (target: any): boolean => {
+      let prevented = false;
+      question.onToolbarMouseDown({ target: target, currentTarget: toolbar, preventDefault: () => prevented = true });
+      return prevented;
+    };
+    expect(isPrevented(button)).toBe(true);
+    expect(isPrevented(icon)).toBe(true);
+    expect(isPrevented(toolbar)).toBe(true);
+    expect(isPrevented(search)).toBe(false);
+    // the property grid: no popup around the toolbar
+    document.body.appendChild(toolbar);
+    expect(isPrevented(button)).toBe(true);
+    expect(isPrevented(search)).toBe(false);
+    expect(isPrevented(undefined)).toBe(true);
+    toolbar.remove();
+    conditionPopup.remove();
   });
 });

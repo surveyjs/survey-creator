@@ -14,10 +14,9 @@
         :maxlength="textAreaModel.maxLength"
         spellcheck="false"
         autocomplete="off"
-        role="combobox"
         aria-autocomplete="list"
-        :aria-expanded="question.ariaExpanded"
-        :aria-controls="question.suggestionsListId"
+        aria-haspopup="listbox"
+        :aria-controls="question.ariaControls"
         :aria-activedescendant="question.ariaActiveDescendant"
         :aria-required="textAreaModel.ariaRequired"
         :aria-label="textAreaModel.ariaLabel"
@@ -169,12 +168,9 @@ const onMouseLeave = (): void => {
 const preventFocusLoss = (event: MouseEvent): void => {
   event.preventDefault();
 };
-// A click on a toolbar button keeps the focus in the textarea, so the textarea doesn't lose it (and commit
-// and validate the text) before the picker opens. A picker is drawn inside the toolbar: a click in it
-// (its search box, a row, its buttons) keeps its default.
+// a click on a toolbar button keeps the focus in the textarea; a click in its picker keeps its default
 const onToolbarMouseDown = (event: MouseEvent): void => {
-  const target = event.target as HTMLElement;
-  if (!target || typeof target.closest !== "function" || !target.closest(".sv-popup")) event.preventDefault();
+  props.question.onToolbarMouseDown(event);
 };
 
 onMounted(() => {

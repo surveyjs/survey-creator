@@ -50,3 +50,11 @@ describe("Expression editor: the suggestions popup's onHiding patch", () => {
     }
   });
 });
+
+describe("Expression editor: the suggestions list", () => {
+  test("the list has an accessible name: a listbox needs one", () => {
+    const list = createTargetEditor().suggestionsList;
+    expect(list.listRole).toBe("listbox");
+    expect(list.listAriaLabel).toBe("Suggestions");
+  });
+});

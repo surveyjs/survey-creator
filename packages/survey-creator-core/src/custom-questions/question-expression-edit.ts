@@ -105,6 +105,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
       editor.resetText(this.getEditorValueText());
       editor.onTextChanged.add((_, options) => this.onEngineTextChanged(options));
       editor.onToolbarListHidden.add((_, options) => this.onToolbarListHidden(options.byPicker));
+      editor.onToolbarListShowing.add(() => this.onToolbarListShowing());
       this.updateProblems();
       this.editorText = editor.text;
     }
@@ -144,9 +145,29 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     };
     return options;
   }
+  // A toolbar list opens. When it hides, it gives the focus back to the element that had it when it showed, and
+  // that must be the input: survey-core may do it after onToolbarListHidden has focused the input (when its hide
+  // ends with an animation, or a second popup view hides it, as under React's StrictMode), and the input would lose
+  // the focus to the toolbar button. Opened from the keyboard, the button has the focus: the input takes it first.
+  private onToolbarListShowing(): void {
+    const editor = this.editorValue;
+    if (!editor || this.isReadOnly || this.isEditorFocused) return;
+    this.onEditorTextUpdated.fire(this, { text: editor.text, selectionStart: editor.selectionStart, selectionEnd: editor.selectionEnd, focus: true });
+  }
+  // A mousedown on the toolbar keeps the focus in the input, so the input doesn't lose it (and commit and validate
+  // the text) before a picker opens. A picker is drawn inside the toolbar: a mousedown in it (its search box, a row,
+  // its buttons) keeps its default. The toolbar itself can be in a popup (the condition popup): only a popup
+  // inside the toolbar is a picker.
+  public onToolbarMouseDown(event: { target: any, currentTarget: any, preventDefault: () => void }): void {
+    const target = event.target;
+    const toolbar = event.currentTarget;
+    const popup = !!target && typeof target.closest === "function" ? target.closest(".sv-popup") : null;
+    const isInPicker = !!popup && popup !== toolbar && !!toolbar && typeof toolbar.contains === "function" && toolbar.contains(popup);
+    if (!isInPicker) event.preventDefault();
+  }
   // The picker's Apply or Cancel (Enter, Esc) closed the list: the user goes on editing, so the text is neither
-  // committed nor validated. The list gave the focus back to the element it took it from (the input, or the
-  // toolbar button): the renderer focuses the input again, with the caret after an insert.
+  // committed nor validated. The list gave the focus back to the input (it has it when the list opens): the
+  // renderer focuses it again, with the caret after an insert.
   // A click elsewhere closed it: the input commits the text on its blur when it has the focus back, and the
   // text is committed now when the focus went elsewhere.
   private onToolbarListHidden(byPicker: boolean): void {
@@ -408,8 +429,10 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   public get problemId(): string {
     return this.inputId + "_problem";
   }
-  public get ariaExpanded(): "true" | "false" {
-    return !!this.editorValue && this.editorValue.isSuggestionsVisible ? "true" : "false";
+  // the list is in the DOM only once it has been shown: the textarea names it only while it is shown
+  public get ariaControls(): string {
+    const editor = this.editorValue;
+    return !!editor && editor.isSuggestionsVisible ? this.suggestionsListId : undefined;
   }
   public get ariaActiveDescendant(): string {
     const editor = this.editorValue;

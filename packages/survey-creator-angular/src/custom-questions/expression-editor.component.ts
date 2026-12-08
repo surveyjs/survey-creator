@@ -133,12 +133,9 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
   public preventFocusLoss(event: MouseEvent): void {
     event.preventDefault();
   }
-  // A click on a toolbar button keeps the focus in the textarea, so the textarea doesn't lose it (and commit
-  // and validate the text) before the picker opens. A picker is drawn inside the toolbar: a click in it
-  // (its search box, a row, its buttons) keeps its default.
+  // a click on a toolbar button keeps the focus in the textarea; a click in its picker keeps its default
   public onToolbarMouseDown(event: MouseEvent): void {
-    const target = event.target as HTMLElement;
-    if (!target || typeof target.closest !== "function" || !target.closest(".sv-popup")) event.preventDefault();
+    this.model.onToolbarMouseDown(event);
   }
   public trackByIndex(index: number): number {
     return index;

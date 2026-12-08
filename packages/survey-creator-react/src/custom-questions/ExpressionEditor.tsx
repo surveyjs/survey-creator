@@ -153,12 +153,9 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
   private preventFocusLoss = (event: React.MouseEvent): void => {
     event.preventDefault();
   };
-  // A click on a toolbar button keeps the focus in the textarea, so the textarea doesn't lose it (and commit
-  // and validate the text) before the picker opens; the picker takes it then and gives it back on Esc. A picker
-  // is drawn inside the toolbar: a click in it (its search box, a row, its buttons) keeps its default.
+  // a click on a toolbar button keeps the focus in the textarea; a click in its picker keeps its default
   private onToolbarMouseDown = (event: React.MouseEvent): void => {
-    const target = event.target as HTMLElement;
-    if (!target || typeof target.closest !== "function" || !target.closest(".sv-popup")) event.preventDefault();
+    this.question.onToolbarMouseDown(event);
   };
 
   protected renderElement(): React.JSX.Element {
@@ -185,10 +182,9 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
             defaultValue={this.initialValue}
             spellCheck={false}
             autoComplete="off"
-            role="combobox"
             aria-autocomplete="list"
-            aria-expanded={question.ariaExpanded}
-            aria-controls={question.suggestionsListId}
+            aria-haspopup="listbox"
+            aria-controls={question.ariaControls}
             aria-activedescendant={question.ariaActiveDescendant}
             aria-required={textAreaModel.ariaRequired}
             aria-label={textAreaModel.ariaLabel}

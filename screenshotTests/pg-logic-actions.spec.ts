@@ -90,7 +90,7 @@ test.describe(title, () => {
     await setJSON(page, {});
     await getPropertyGridCategory(page, logicGroupName).click();
     await page.locator("[data-name='triggers'] .sd-action").nth(1).click();
-    await page.locator("[data-name='runExpression'] .sd-action").click();
+    await page.locator("[data-name='runExpression']").getByRole("button", { name: "Show description" }).click();
 
     await compareScreenshot(page, page.locator("[data-name='runExpression']"), "run-expression-description.png");
   });

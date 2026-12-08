@@ -140,8 +140,13 @@ describe("Expression editor (expressionedit)", () => {
     question.value = "{age} > 18 and iif({fruit} = 'apple', 1, 2) = 1";
     const textarea = await render(question);
     expect(textarea.value).toBe("{age} > 18 and iif({fruit} = 'apple', 1, 2) = 1");
-    expect(textarea.getAttribute("role")).toBe("combobox");
-    expect(textarea.getAttribute("aria-expanded")).toBe("false");
+    // a textbox: ARIA in HTML allows no role on a textarea
+    expect(textarea.getAttribute("role")).toBeNull();
+    expect(textarea.getAttribute("aria-haspopup")).toBe("listbox");
+    expect(textarea.getAttribute("aria-autocomplete")).toBe("list");
+    expect(textarea.hasAttribute("aria-expanded")).toBe(false);
+    // the list is not in the DOM before it opens: nothing to name
+    expect(textarea.hasAttribute("aria-controls")).toBe(false);
     expect(queryAll(".svc-expression-token--variable").length).toBe(2);
     const buttons = queryAll(".svc-expression-editor__toolbar button");
     expect(buttons.map(b => b.getAttribute("aria-label"))).toEqual(["Insert question or variable", "Insert function"]);
@@ -210,7 +215,7 @@ describe("Expression editor (expressionedit)", () => {
     textarea.focus();
     await type(textarea, "{");
     expect(question.editor.isSuggestionsVisible).toBe(true);
-    expect(textarea.getAttribute("aria-expanded")).toBe("true");
+    expect(textarea.hasAttribute("aria-expanded")).toBe(false);
     expect(textarea.getAttribute("aria-controls")).toBe(question.suggestionsListId);
     expect(query("#" + question.suggestionsListId)).toBeTruthy();
     expect(textarea.getAttribute("aria-activedescendant")).toBe(question.suggestionsListId + "_0");
@@ -362,6 +367,18 @@ describe("Expression editor (expressionedit)", () => {
     const search = await showPicker(question, "expression-insert-variable");
     expect(search.closest(".svc-expression-editor__toolbar")).toBeTruthy();
     expect(mouseDown(search).defaultPrevented).toBe(false);
+  });
+  it("in a popup (the condition popup) too: a click on the toolbar keeps the focus in the textarea", async () => {
+    const question = createQuestion();
+    await render(question);
+    document.body.classList.add("sv-popup");
+    try {
+      expect(mouseDown(query(".svc-expression-editor__toolbar button")).defaultPrevented).toBe(true);
+      const search = await showPicker(question, "expression-insert-variable");
+      expect(mouseDown(search).defaultPrevented).toBe(false);
+    } finally {
+      document.body.classList.remove("sv-popup");
+    }
   });
   it("a click in the suggestions and the signature hint keeps the focus in the textarea", async () => {
     const question = createQuestion("defaultValueExpression");

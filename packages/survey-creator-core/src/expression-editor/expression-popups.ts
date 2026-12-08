@@ -21,6 +21,8 @@ export function createSuggestionsList(onSelect: (item: IExpressionSuggestion) =>
     searchEnabled: false,
     listRole: "listbox",
     listItemRole: "option",
+    // a listbox's accessible name
+    listAriaLabel: getLocString("ed.expressionSuggestions"),
     locOwner: locOwner
   });
 }

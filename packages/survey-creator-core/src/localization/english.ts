@@ -113,6 +113,7 @@ export var enStrings = {
     expressionInsertVariable: "Insert question or variable",
     expressionInsertFunction: "Insert function",
     expressionPickerSearchPlaceholder: "Type to search...",
+    expressionSuggestions: "Suggestions",
     expressionFunctionReturns: "Returns: {0}", // {0} the function's return type
     expressionShowDetails: "Show details",
     expressionHideDetails: "Hide details",
