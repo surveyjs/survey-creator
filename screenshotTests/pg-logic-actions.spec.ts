@@ -80,6 +80,37 @@ test.describe(title, () => {
     await showContentBehindPopup(page);
   });
 
+  test("Check empty question list into logic popup", async ({ page }) => {
+    // https://github.com/surveyjs/survey-creator/issues/8260
+    // The only question can't reference itself, so the question dropdown opens an empty list
+    await page.setViewportSize({ width: 1280, height: 900 });
+
+    await setJSON(page, {
+      "elements": [
+        {
+          "type": "matrix",
+          "name": "question2",
+          "columns": [{ "value": "column1", "text": "Column 1" }, { "value": "column2", "text": "Column 2" }],
+          "rows": [{ "value": "row1", "text": "Row 1" }, { "value": "row2", "text": "Row 2" }]
+        }
+      ]
+    });
+    await page.locator(".svc-question__content").first().click({ position: { x: 10, y: 10 } });
+    await getPropertyGridCategory(page, generalGroupName).click();
+    await getPropertyGridCategory(page, logicGroupName).click();
+
+    const sectionContentElement = page.getByRole("group", { name: "Conditions" });
+
+    await sectionContentElement.locator(".sd-action").nth(1).click();
+    await expect(page.locator(".sv-popup--modal-popup .sv-popup__container :focus")).toHaveCount(1);
+    await page.locator(".sl-dropdown").first().click();
+    await expect(page.locator(".sd-selectlist__empty-text:visible")).toHaveCount(1);
+
+    await hideContentBehindPopup(page);
+    await compareScreenshot(page, page.locator(".sv-popup.svc-property-editor.sv-popup--modal-popup .sv-popup__container"), "pg-logic-popup-dropdown-list--empty.png");
+    await showContentBehindPopup(page);
+  });
+
   test("Check run expression description", { tag: "@fresh-page" }, async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
 
