@@ -676,9 +676,11 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
       let jsonValue = json[p];
       // Choices, rows, columns, etc. are stored as ItemValue/MatrixColumn objects while the json holds
       // plain objects or strings, so compare both values serialized the same way.
+      // The json may describe another type (Convert To compares the element with the target toolbox items):
+      // load it into an element of its own type, a matrix json loaded into a matrix dropdown has columns without names.
       if (Helpers.isValueObject(propertyValue)) {
         if (!jsonElement) {
-          jsonElement = Serializer.createClass(question.getType());
+          jsonElement = Serializer.createClass(json.type || question.getType());
           jsonElement?.fromJSON(json);
         }
         if (jsonElement) {
