@@ -20,8 +20,6 @@ export class ExpressionEditorMirrorComponent extends BaseAngular<QuestionExpress
     return this.mirrorRef?.nativeElement;
   }
   public getSegments(): Array<IExpressionEditSegment> {
-    // the text is not a reactive property of the engine: editorText follows it
-    this.question.editorText;
     return this.question.getMirrorSegments();
   }
   public trackByIndex(index: number): number {

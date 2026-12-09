@@ -28,10 +28,7 @@ export class ExpressionEditorMirror extends SurveyElementBase<IExpressionEditorM
     this.props.onRendered();
   }
   protected renderElement(): React.JSX.Element {
-    const question = this.question;
-    // the text is not a reactive property of the engine: editorText follows it
-    question.editorText;
-    const segments = question.getMirrorSegments();
+    const segments = this.question.getMirrorSegments();
     return (
       <div className="svc-expression-editor__mirror" ref={this.props.mirrorRef} aria-hidden="true">
         {segments.map((segment, index) => {

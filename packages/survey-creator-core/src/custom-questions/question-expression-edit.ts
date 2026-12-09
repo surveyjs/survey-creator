@@ -216,9 +216,11 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   public get visibleProblems(): Array<IExpressionProblem> {
     const editor = this.editorValue;
     if (!editor) return [];
-    // read before the check, so a renderer tracking the properties it reads redraws when they change
+    // Read and used before the check, so a renderer tracking the properties it reads redraws when they change.
+    // A read whose value is used only in the branch would be moved into it by a minifier that treats getters
+    // as pure (Angular's production build): the mirror would not redraw when the problems are found on blur.
     const problems = editor.problems;
-    return this.problemsText === editor.text ? problems : [];
+    return problems.length > 0 && this.problemsText === editor.text ? problems : [];
   }
   public get activeProblemIndex(): number {
     return this.visibleProblems.indexOf(this.activeProblem);
@@ -381,7 +383,10 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   public getMirrorSegments(): Array<IExpressionEditSegment> {
     const editor = this.editorValue;
     if (!editor) return [];
-    const text = editor.text;
+    // editorText, the engine's text: the engine's own is not reactive, and a renderer tracking the properties
+    // it reads redraws the mirror when this one changes. It is used, not only read: a minifier that treats getters
+    // as pure (Angular's production build) drops a read whose value is not used.
+    const text = this.editorText;
     const tokens = editor.tokens;
     const problems = this.visibleProblems;
     const caret = editor.selectionStart;

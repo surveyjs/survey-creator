@@ -13,11 +13,7 @@ import { computed, onMounted, onUpdated, ref } from "vue";
 const props = defineProps<{ question: QuestionExpressionEditModel }>();
 const emit = defineEmits<{ (e: "rendered", element: HTMLElement): void }>();
 const root = ref<HTMLElement>();
-const segments = computed(() => {
-  // the text is not a reactive property of the engine: editorText follows it
-  props.question.editorText;
-  return props.question.getMirrorSegments();
-});
+const segments = computed(() => props.question.getMirrorSegments());
 // a span without a class or a problem has no such attributes (a bound class would render an empty one)
 const getAttributes = (segment: IExpressionEditSegment): Record<string, string | number> => {
   const res: Record<string, string | number> = {};

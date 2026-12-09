@@ -1,4 +1,4 @@
-import { QuestionTextModel, Serializer, SurveyTriggerRunExpression } from "survey-core";
+import { PropertyAccessTracker, QuestionTextModel, Serializer, SurveyTriggerRunExpression } from "survey-core";
 import { CreatorTester } from "../creator-tester";
 import { settings } from "../../src/creator-settings";
 import { QuestionExpressionEditModel } from "../../src/custom-questions/question-expression-edit";
@@ -340,6 +340,29 @@ describe("expressionedit question", () => {
     element = createElement(608);
     question.fitHeight(element, computedStyle);
     expect(element.style.height).toBe("");
+  });
+  test("mirror segments: a renderer that tracks what they read redraws on the text and on the problems found on blur", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "visibleIf");
+    question.value = "{age} > 1";
+    // onBlur: the typed text is not committed, its problems are not found yet
+    input(question, "{agee} > 1", 5);
+    expect(question.visibleProblems).toHaveLength(0);
+    const changed: Array<string> = [];
+    const tracker = new PropertyAccessTracker((model, options) => changed.push((model === question ? "question." : "editor.") + options.name));
+    tracker.startTracking();
+    question.getMirrorSegments();
+    tracker.stopTracking();
+    tracker.subscribe();
+    // the text is committed on blur and its problem is found: the mirror underlines it
+    question.value = "{agee} > 1";
+    expect(question.visibleProblems).toHaveLength(1);
+    expect(changed).toContain("editor.problems");
+    // a typed text with the caret where it was
+    changed.splice(0, changed.length);
+    input(question, "{agee} > 2", 5);
+    expect(changed).toContain("question.editorText");
+    tracker.unsubscribe();
   });
   test("mirror segments: tokens, problems and the caret marker", () => {
     const creator = createCreator(json, true);
