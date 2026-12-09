@@ -20,6 +20,8 @@ export function showFilterPresetDialog(preset: FilterPreset, options: ISurveyCre
   try {
     const dialog = control.createDesignPresetDialog(preset.name);
     if (!dialog) return;
+    const isMobile = !!options.isMobileView;
+    dialog.setIsMobile(isMobile);
     const holder = new FilterEditorHolder();
     holder.cssClasses = control.cssClasses;
     holder.presetDialog = dialog;
@@ -40,9 +42,16 @@ export function showFilterPresetDialog(preset: FilterPreset, options: ISurveyCre
         dialog.dispose();
       },
       title: dialog.title,
-      cssClass: "svc-property-editor svc-creator-popup",
-      displayMode: options.isMobileView ? "overlay" : "popup"
+      // Creator's popup frame with the dialog's own classes - its width, the mobile frame - as
+      // survey-core shows it. Not svc-property-editor: no survey of the grid's is shown here.
+      cssClass: "svc-creator-popup " + dialog.getPopupCss(isMobile),
+      displayMode: isMobile ? "overlay" : "popup"
     }, options.rootElement);
+    // The main button is the dialog's Save, as in survey-core; Cancel stays Creator's
+    const applyAction = !!popup && !!popup.footerToolbar ? popup.footerToolbar.getActionById("apply") : undefined;
+    if (!!applyAction) {
+      applyAction.title = dialog.applyText;
+    }
     dialog.onEnterKey = (): void => { popup.apply(); };
   } finally {
     surveyLocalization.currentLocale = prevLocale;

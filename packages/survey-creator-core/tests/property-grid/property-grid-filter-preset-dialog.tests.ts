@@ -67,6 +67,21 @@ describe("Property grid: a filter preset's dialog", () => {
       .toEqual([filterPresetDialogComponentName, "Edit Filter Preset", true, false]);
     expect(popup.options.data.holder.cssClasses, "#2").toBe((<any>creator.survey.getQuestionByName("f")).cssClasses);
   });
+  test("shown as survey-core shows it: Save, and the dialog's own width", () => {
+    const { popup } = open(createCreator());
+    expect(popup.footerToolbar.getActionById("apply").title, "#1").toBe("Save");
+    const classes: Array<string> = popup.options.cssClass.split(" ");
+    expect(["svc-creator-popup", "sd-filter-modal", "sd-filter-preset-dialog"].every(c => classes.indexOf(c) > -1), "#2").toBe(true);
+    expect([classes.indexOf("svc-property-editor"), classes.indexOf("sd-filter-modal--mobile"), popup.options.displayMode], "#3")
+      .toEqual([-1, -1, "popup"]);
+  });
+  test("in Creator's mobile view: the mobile frame over the whole screen", () => {
+    const creator = createCreator();
+    creator.isMobileView = true;
+    const { popup, dialog } = open(creator);
+    expect([popup.options.cssClass.split(" ").indexOf("sd-filter-modal--mobile") > -1, popup.options.displayMode], "#1").toEqual([true, "overlay"]);
+    expect(dialog.survey.isMobile, "#2").toBe(true);
+  });
   test("Apply writes the preset, the grid shows it, and one undo takes it back", () => {
     const creator = createCreator();
     const { popup, dialog, editor } = open(creator);
