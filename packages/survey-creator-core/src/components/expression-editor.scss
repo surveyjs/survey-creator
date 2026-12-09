@@ -273,9 +273,9 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   overflow-wrap: anywhere;
 }
 
+// Creator's own font: the code font (--sjs2-typography-font-family-code) is not loaded in Creator
 .svc-expression-editor__function-signature,
 .svc-expression-editor__function-parameter-name {
-  font-family: var(--sjs2-typography-font-family-code, monospace);
   color: var(--sjs2-color-fg-basic-primary, #000000e5);
 }
 
@@ -285,10 +285,13 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   gap: var(--sjs2-spacing-x050, 4px);
 }
 
+// inline text: the description starts on the name's line and wraps under it
 .svc-expression-editor__function-parameter {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--sjs2-spacing-x100, 8px);
+  display: block;
+}
+
+.svc-expression-editor__function-parameter-description {
+  margin-inline-start: var(--sjs2-spacing-x100, 8px);
 }
 
 // Show details / Hide details (ExpressionFunctionDetails.toggleAction): the last line, at its start
