@@ -1,10 +1,6 @@
 import { test, expect, Locator, Page } from "@playwright/test";
 import { injectAxe, checkA11y } from "axe-playwright";
 import { axeOptions, url } from "./helper";
-import { isReactPackage, reactOnlyReason } from "../e2e/helper";
-
-// The selectors use the editor's shared CSS classes and ARIA, which Angular and Vue render too
-test.skip(!isReactPackage(), reactOnlyReason);
 
 const json = {
   elements: [

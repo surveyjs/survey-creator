@@ -1,10 +1,7 @@
 import { Locator, Page } from "@playwright/test";
 import {
-  url, test, expect, setJSON, isReactPackage, reactOnlyReason, getTabbedMenuItemByText, creatorTabLogicName
+  url, test, expect, setJSON, getTabbedMenuItemByText, creatorTabLogicName
 } from "../helper";
-
-// The selectors use the editor's shared CSS classes and ARIA, which Angular and Vue render too
-test.skip(!isReactPackage(), reactOnlyReason);
 
 const title = "Property grid: expression editor";
 
@@ -190,8 +187,8 @@ test.describe(title, () => {
       const editor = await openVisibleIf(page);
       await editor.click();
       const picker = await openPicker(getEditorBox(page), "Insert function");
-      // iif: "Returns the second argument when the condition holds, otherwise the third."
-      await page.keyboard.type("otherwise");
+      // iif: "Chooses between two values based on a condition."
+      await page.keyboard.type("chooses");
       await expect(picker.getByRole("option", { name: "iif" })).toBeVisible();
       await expect(picker.getByRole("option", { name: "dateDiff" })).toHaveCount(0);
     });

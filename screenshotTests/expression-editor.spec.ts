@@ -1,8 +1,5 @@
 import { Locator, Page } from "@playwright/test";
-import { url, test, expect, compareScreenshot, isReactPackage, reactOnlyReason, resetFocusToBody } from "./helper";
-
-// The selectors use the editor's shared CSS classes and ARIA, which Angular and Vue render too
-test.skip(!isReactPackage(), reactOnlyReason);
+import { url, test, expect, compareScreenshot, resetFocusToBody } from "./helper";
 
 const title = "Expression editor Screenshot";
 

@@ -495,14 +495,6 @@ const reusedPageTest = baseTest.extend<TestFixtures, WorkerFixtures>({
 
 export const test = process.env.E2E_FRESH_PAGE ? freshPageTest : reusedPageTest;
 
-// Every UI package runs the shared projects from its own folder (survey-creator-react, -angular, -vue, -js), and
-// its webServer serves that folder's test pages. A spec that runs on React only for now calls, at its top:
-// test.skip(!isReactPackage(), reactOnlyReason);
-export function isReactPackage(): boolean {
-  return path.basename(process.cwd()) === "survey-creator-react";
-}
-export const reactOnlyReason = "runs on survey-creator-react only for now";
-
 export const setJSON = async (page: Page, json: object) => {
   await page.waitForFunction(() => !!window["creator"]);
   await page.evaluate((json) => {
