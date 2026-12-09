@@ -45,6 +45,8 @@ export interface IExpressionSuggestion {
   variableTitle?: string;
   // dimmed after the title: a variable's name, a value's literal. A function's row shows its name only.
   detail?: string;
+  // the icon before the title in the suggestions: a function's and an operator's
+  iconName?: string;
   // where the caret goes in insertText; its end when not set
   caretOffset?: number;
 }

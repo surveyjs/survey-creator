@@ -7,7 +7,7 @@ import {
 import {
   getAcceptedText, getCallAt, getCaretContext, getContextKey, getTypedText, ICaretContext, isSuggestionTrigger
 } from "./expression-caret";
-import { ExpressionSuggestionSource, ISuggestionEntry } from "./expression-suggestion-source";
+import { ExpressionSuggestionSource, ISuggestionEntry, expressionFunctionIconName } from "./expression-suggestion-source";
 import { createSuggestionsList, createSuggestionsPopup, createToolbarListAction, toListActions } from "./expression-popups";
 import { createExpressionProblems, getFixChange } from "./expression-problems";
 import { ExpressionPickerKind } from "./expression-picker";
@@ -318,7 +318,7 @@ export class ExpressionEditorModel extends Base {
       this.toolbarValue.setItems([
         this.createToolbarAction("expression-insert-variable", "icon-codeeditor-24x24", "ed.expressionInsertVariable", "variables",
           () => this.source.getVariableEntries()),
-        this.createToolbarAction("expression-insert-function", "icon-toolbox-expression-24x24", "ed.expressionInsertFunction", "functions",
+        this.createToolbarAction("expression-insert-function", expressionFunctionIconName, "ed.expressionInsertFunction", "functions",
           () => this.source.getFunctionEntries())
       ]);
       this.onReadOnlyChanged();

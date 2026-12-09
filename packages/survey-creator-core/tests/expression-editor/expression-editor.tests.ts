@@ -260,6 +260,28 @@ describe("Expression editor: suggestions", () => {
     type(editor, "propertyVisib|");
     expect(ids(editor.getSuggestions())).toEqual([]);
   });
+  test("a function's and an operator's row show their icons; true, false, variables and values show none", () => {
+    const creator = createCreator(fruitJson);
+    const editor = createEditor(creator, "target", "visibleIf");
+    type(editor, "|");
+    const icons: { [id: string]: string } = {};
+    editor.getSuggestions().items.forEach(item => icons[item.id] = item.iconName);
+    expect(icons["function:iif"]).toBe("icon-toolbox-expression-24x24");
+    expect(icons["operator:and"]).toBe("icon-expression-operator-24x24");
+    expect(icons["keyword:true"]).toBeUndefined();
+    // the function icon is the Insert function button's
+    expect(editor.toolbar.getActionById("expression-insert-function").iconName).toBe(icons["function:iif"]);
+    type(editor, "{fruit} |");
+    const operators = editor.getSuggestions().items;
+    expect(operators.length > 0).toBe(true);
+    operators.forEach(item => expect(item.iconName).toBe("icon-expression-operator-24x24"));
+    type(editor, "{fruit} = |");
+    const values = editor.getSuggestions();
+    expect(values.kind).toBe("values");
+    values.items.forEach(item => expect(item.iconName).toBeUndefined());
+    type(editor, "{fr|");
+    editor.getSuggestions().items.forEach(item => expect(item.iconName).toBeUndefined());
+  });
   test("prefix matches come first, at most 50 items", () => {
     for (let i = 0; i < 60; i++) {
       FunctionFactory.Instance.register("zzTestFunc" + i, () => 1);

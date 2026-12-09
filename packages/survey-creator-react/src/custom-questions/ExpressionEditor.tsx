@@ -5,7 +5,7 @@ import {
   QuestionExpressionEditModel
 } from "survey-creator-core";
 import {
-  List, Popup, ReactElementFactory, ReactQuestionFactory, SurveyActionBar, SurveyElementBase, SurveyQuestionElementBase
+  List, Popup, ReactElementFactory, ReactQuestionFactory, SurveyActionBar, SurveyElementBase, SurveyQuestionElementBase, SvgIcon
 } from "survey-react-ui";
 
 interface IExpressionEditorMirrorProps {
@@ -248,15 +248,18 @@ interface ISuggestionProps {
   item: Action;
 }
 
-// A row of the suggestions: the title, with the detail (a signature or a value) dimmed after it
+// A row of the suggestions: a function's or an operator's icon, the title, with the detail (a signature or a value)
+// dimmed after it
 export class ExpressionEditorSuggestion extends SurveyElementBase<ISuggestionProps, any> {
   protected renderElement(): React.JSX.Element | null {
     const item = this.props.item;
     if (!item) return null;
     const suggestion: IExpressionSuggestion = item.data;
     const detail = !!suggestion ? suggestion.detail : undefined;
+    const iconName = !!suggestion ? suggestion.iconName : undefined;
     return (
       <span className="svc-expression-editor__suggestion">
+        {!!iconName ? <SvgIcon className="svc-expression-editor__suggestion-icon" iconName={iconName} size={"auto"}></SvgIcon> : null}
         <span className="svc-expression-editor__suggestion-title">{item.title}</span>
         {!!detail ? <span className="svc-expression-editor__suggestion-detail">{detail}</span> : null}
       </span>

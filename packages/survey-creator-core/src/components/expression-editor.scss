@@ -249,8 +249,26 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
 
 .svc-expression-editor__suggestion {
   display: flex;
+  align-items: center;
   gap: var(--sjs2-spacing-x100, 8px);
   min-width: 0;
+}
+
+// a function's or an operator's icon before the title
+.svc-expression-editor__suggestion-icon {
+  display: block;
+  flex-shrink: 0;
+  width: var(--sjs2-size-x300, 24px);
+  height: var(--sjs2-size-x300, 24px);
+
+  use {
+    fill: var(--sjs2-color-fg-basic-secondary, #00000091);
+  }
+}
+
+// a row with no icon (true, false) lines up with the rows that have one
+.sv-list:has(.svc-expression-editor__suggestion-icon) .svc-expression-editor__suggestion:not(:has(.svc-expression-editor__suggestion-icon)) {
+  padding-inline-start: calc(var(--sjs2-size-x300, 24px) + var(--sjs2-spacing-x100, 8px));
 }
 
 .svc-expression-editor__suggestion-detail {

@@ -33,6 +33,10 @@ interface IFunctionInfo {
 
 const maxSuggestionCount = 50;
 
+// the suggestions' icons: the function one is the Insert function button's
+export const expressionFunctionIconName = "icon-toolbox-expression-24x24";
+export const expressionOperatorIconName = "icon-expression-operator-24x24";
+
 // A parameter as survey-core's getSignature (ai/expression-context.ts) writes it in the functions' signatures.
 // A copy until survey-core exports a formatter.
 function formatParameter(p: IFunctionParameter): string {
@@ -153,7 +157,7 @@ export class ExpressionSuggestionSource {
       const hasNoParameters = !!reg && Array.isArray(reg.parameters) && reg.parameters.length === 0;
       const item: IExpressionSuggestion = {
         id: "function:" + fn.name, title: fn.name, insertText: fn.name + "()", kind: "function",
-        caretOffset: fn.name.length + (hasNoParameters ? 2 : 1)
+        caretOffset: fn.name.length + (hasNoParameters ? 2 : 1), iconName: expressionFunctionIconName
       };
       const functionDescription = createFunctionDescription(fn.name, reg, fn.description);
       // nothing to describe but the name: no details
@@ -207,7 +211,9 @@ export class ExpressionSuggestionSource {
     return this.operatorsValue;
   }
   private createOperatorEntry(op: IExpressionContextOperator, spelling: string): ISuggestionEntry {
-    const item: IExpressionSuggestion = { id: "operator:" + op.name, title: spelling, insertText: spelling + " ", kind: "operator" };
+    const item: IExpressionSuggestion = {
+      id: "operator:" + op.name, title: spelling, insertText: spelling + " ", kind: "operator", iconName: expressionOperatorIconName
+    };
     const description = editorLocalization.getString("op." + op.name);
     if (!!description && description !== "op." + op.name) item.description = description;
     return { item: item, keys: op.spellings.map(s => s.toLowerCase()) };
