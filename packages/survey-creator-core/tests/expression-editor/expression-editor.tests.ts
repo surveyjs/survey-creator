@@ -411,9 +411,9 @@ describe("Expression editor: suggestions", () => {
       FunctionFactory.Instance.unregister("testSig");
     }
   });
-  test("an obsolete function is not suggested, but a call of it keeps its signature and is no problem", () => {
+  test("a function with visible: false is not suggested, but a call of it keeps its signature and is no problem", () => {
     FunctionFactory.Instance.register({
-      name: "testObsoleteFn", func: () => 1, isObsolete: true, returnType: "number", parameters: [{ name: "first", type: "number" }]
+      name: "testObsoleteFn", func: () => 1, visible: false, returnType: "number", parameters: [{ name: "first", type: "number" }]
     });
     FunctionFactory.Instance.register({ name: "testObsoleteFm", func: () => 1, parameters: [{ name: "first", type: "number" }] });
     try {
@@ -430,7 +430,7 @@ describe("Expression editor: suggestions", () => {
       creatorEditor.setText("testObsoleteFn(1) + diffDays('2026-01-01', '2026-01-02')", 0);
       creatorEditor.validate();
       expect(creatorEditor.problems).toHaveLength(0);
-      // a typo is not fixed to an obsolete name
+      // a typo is not fixed to a hidden name
       creatorEditor.setText("testObsoleteFx(1)", 0);
       creatorEditor.validate();
       expect(creatorEditor.problems[0].fixes.map(f => f.text)).toEqual(["testObsoleteFm(1)"]);

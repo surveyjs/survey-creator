@@ -200,16 +200,19 @@ describe("Expression editor: the function picker", () => {
       FunctionFactory.Instance.unregister("testPickerDescribed");
     }
   });
-  test("an obsolete function is not listed", () => {
-    FunctionFactory.Instance.register({ name: "testPickerObsolete", func: () => 1, isObsolete: true });
+  test("a function with visible: false is not listed; visible: true or not set is listed", () => {
+    FunctionFactory.Instance.register({ name: "testPickerObsolete", func: () => 1, visible: false });
+    FunctionFactory.Instance.register({ name: "testPickerVisible", func: () => 1, visible: true });
     try {
       const editor = createEditor(createCreator(json), "target", "defaultValueExpression");
       const picker = openPicker(editor, "expression-insert-function");
       const all = rowIds(picker);
       expect(all).toContain("function:dateDiff");
+      expect(all).toContain("function:testPickerVisible");
       ["testPickerObsolete", "diffDays", "propertyValue"].forEach(name => expect(all, name).not.toContain("function:" + name));
     } finally {
       FunctionFactory.Instance.unregister("testPickerObsolete");
+      FunctionFactory.Instance.unregister("testPickerVisible");
     }
   });
   test("every match is listed: the caret suggestions keep their limit of 50", () => {

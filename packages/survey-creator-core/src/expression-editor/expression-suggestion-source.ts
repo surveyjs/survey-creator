@@ -145,7 +145,7 @@ export class ExpressionSuggestionSource {
     return this.functions[name || ""];
   }
   // survey-core lists the functions with their signatures; the registrations hold their parameters.
-  // An obsolete function is in the map, for the signature hint of a call an expression already has, but not
+  // A function registered with visible: false is in the map, for the signature hint of a call an expression already has, but not
   // in the entries: the suggestions, the picker and the Did you mean fixes do not offer it.
   private buildFunctions(): void {
     const registrations: { [name: string]: IFunctionRegistration } = {};
@@ -166,7 +166,7 @@ export class ExpressionSuggestionSource {
       if (!!fn.description) pickerKeys.push(fn.description.toLowerCase());
       const entry: ISuggestionEntry = { item: item, keys: [fn.name.toLowerCase()], pickerKeys: pickerKeys };
       this.functions[fn.name] = { registration: reg, signature: fn.signature, entry: entry };
-      if (!reg || !reg.isObsolete)this.functionEntries.push(entry);
+      if (!reg || reg.visible !== false)this.functionEntries.push(entry);
     });
   }
   // The help for a call of the function name, with the caret in its parameter parameterIndex
