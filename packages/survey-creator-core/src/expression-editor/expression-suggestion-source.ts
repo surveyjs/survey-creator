@@ -1,12 +1,12 @@
 import {
-  FunctionFactory, IExpressionContextOperator, IFunctionParameter, IFunctionRegistration, Question, getConditionOperatorNames,
-  getExpressionFunctions, getExpressionOperators, getExpressionScopePrefix, isQuestionTypeInList
+  FunctionFactory, IElement, IExpressionContextOperator, IFunctionParameter, IFunctionRegistration, Question, getConditionOperatorNames,
+  getExpressionFunctions, getExpressionOperators, getExpressionScopePrefix, isQuestionTypeInList, settings as surveySettings
 } from "survey-core";
 import { editorLocalization, getLocString } from "../editorLocalization";
 import { buildConditionQuestionList } from "../property-grid/condition-question-list";
 import { creatorInternalFunctions, getCellChoices, getMatrixEntryCellQuestion, isItemConditionSite } from "../expression-assistant/expression-context";
 import {
-  getExpressionOperatorSpellings, getTokenVariableName, getVariableDelimiters, IExpressionOperatorSpellings, IExpressionToken, isWordSpelling
+  getElementPropertyPrefix, getExpressionOperatorSpellings, getTokenVariableName, getVariableDelimiters, IExpressionOperatorSpellings, IExpressionToken, isWordSpelling
 } from "./expression-tokens";
 import {
   IExpressionEditorOwner, IExpressionFunctionDescription, IExpressionSignatureHelp, IExpressionSuggestion
@@ -50,6 +50,7 @@ export class ExpressionSuggestionSource {
   private spellingsValue: IExpressionOperatorSpellings;
   private variableEntries: Array<ISuggestionEntry>;
   private variableQuestions: { [name: string]: Question };
+  private elementEntries: Array<ISuggestionEntry>;
   private functionEntries: Array<ISuggestionEntry>;
   // name -> registration and entry; function names are case-sensitive, as in FunctionFactory.hasFunction.
   // A map with no prototype: "toString" or "constructor" is not a function here.
@@ -66,6 +67,7 @@ export class ExpressionSuggestionSource {
     this.spellingsValue = undefined;
     this.variableEntries = undefined;
     this.variableQuestions = undefined;
+    this.elementEntries = undefined;
     this.functionEntries = undefined;
     this.functions = undefined;
     this.identifierEntries = undefined;
@@ -81,6 +83,7 @@ export class ExpressionSuggestionSource {
   // The items of a context's list, filtered by the text typed there
   public getItems(context: ICaretContext): Array<IExpressionSuggestion> {
     if (context.kind === "variables") return filterEntries(this.getVariableEntries(), context.filter);
+    if (context.kind === "elements") return filterEntries(this.getElementEntries(), context.filter);
     if (context.kind === "identifiers") return filterEntries(this.getIdentifierEntries(), context.filter);
     if (context.kind === "operators") return filterEntries(this.getOperatorEntries(context.variable), context.filter);
     return filterEntries(this.getValueEntries(context), context.filter);
@@ -134,6 +137,46 @@ export class ExpressionSuggestionSource {
     this.variableEntries = res;
     this.variableQuestions = {};
     Object.keys(hash).forEach(name => this.variableQuestions[name.toLowerCase()] = hash[name]);
+  }
+
+  // The names an element property reference starts with ({$survey.title}, {$page1.visible}, {$q1.isRequired}):
+  // the survey, then its pages, panels and questions in the order they go. survey-core finds a question's
+  // nested elements and a dynamic panel's template elements through the question, not by name.
+  public getElementEntries(): Array<ISuggestionEntry> {
+    if (!this.elementEntries)this.buildElements();
+    return this.elementEntries;
+  }
+  private buildElements(): void {
+    const survey = this.owner.survey;
+    const delimiters = getVariableDelimiters();
+    const start = delimiters.start + getElementPropertyPrefix();
+    const res: Array<ISuggestionEntry> = [];
+    const names: { [name: string]: boolean } = {};
+    // "{$q1.}" with the caret after the dot, where the property goes
+    const add = (name: string) => {
+      const key = (name || "").toLowerCase();
+      if (!key || names[key]) return;
+      names[key] = true;
+      const insertText = start + name + "." + delimiters.end;
+      const item: IExpressionSuggestion = {
+        id: "element:" + name, title: name, insertText: insertText, kind: "element", caretOffset: insertText.length - delimiters.end.length
+      };
+      res.push({ item: item, keys: [key] });
+    };
+    const addElements = (elements: Array<IElement>) => {
+      (elements || []).forEach(el => {
+        add(el.name);
+        if (el.isPanel) addElements((<any>el).elements);
+      });
+    };
+    add(surveySettings.expressionVariables.survey);
+    if (!!survey) {
+      survey.pages.forEach(page => {
+        add(page.name);
+        addElements(page.elements);
+      });
+    }
+    this.elementEntries = res;
   }
 
   public getFunctionEntries(): Array<ISuggestionEntry> {

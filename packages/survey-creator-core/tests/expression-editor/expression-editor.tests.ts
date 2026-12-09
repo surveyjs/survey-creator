@@ -234,6 +234,78 @@ describe("Expression editor: suggestions", () => {
       surveySettings.expressionVariableDelimiters = { start: "{", end: "}" };
     }
   });
+  test("{$: the survey, then the pages, panels and questions, for an element property reference", () => {
+    const creator = createCreator({
+      pages: [
+        { name: "page1", elements: [
+          { type: "text", name: "q1" },
+          { type: "panel", name: "panel1", elements: [{ type: "text", name: "q2" }] },
+          { type: "paneldynamic", name: "dp", templateElements: [{ type: "text", name: "inner" }] }
+        ] },
+        { name: "page2", elements: [{ type: "text", name: "q3" }] }
+      ]
+    });
+    const editor = createEditor(creator, "q3", "visibleIf");
+    typeChars(editor, "{");
+    expect(editor.getSuggestions().kind).toBe("variables");
+    typeChars(editor, "$");
+    expect(editor.isSuggestionsVisible).toBe(true);
+    let res = editor.getSuggestions();
+    expect(res.kind).toBe("elements");
+    expect(res.from).toBe(0);
+    expect(res.to).toBe(2);
+    expect(titles(res)).toEqual(["survey", "page1", "q1", "panel1", "q2", "dp", "page2", "q3"]);
+    expect(res.items[0].kind).toBe("element");
+    expect(res.items[0].insertText).toBe("{$survey.}");
+    typeChars(editor, "pa");
+    expect(editor.suggestionsList.actions.map(a => a.id)).toEqual(["element:page1", "element:panel1", "element:page2"]);
+    editor.acceptSuggestion();
+    expect(editor.text).toBe("{$page1.}");
+    expect(editor.selectionStart).toBe(8);
+    expect(editor.isSuggestionsVisible).toBe(false);
+    typeChars(editor, "v");
+    expect(editor.getSuggestions()).toBeUndefined();
+  });
+  test("{$: accepting an element inside a reference keeps its property", () => {
+    const creator = createCreator(fruitJson);
+    const editor = createEditor(creator, "target", "visibleIf");
+    type(editor, "{$fr|uitt.isVisible} = true");
+    const res = editor.getSuggestions();
+    expect(res.kind).toBe("elements");
+    expect(res.to).toBe(8);
+    expect(titles(res)).toEqual(["fruit"]);
+    editor.acceptSuggestion(res.items[0]);
+    expect(editor.text).toBe("{$fruit.isVisible} = true");
+    expect(editor.selectionStart).toBe(8);
+    type(editor, "{$fr|} = 1");
+    editor.requestSuggestions();
+    editor.acceptSuggestion();
+    expect(editor.text).toBe("{$fruit.} = 1");
+    expect(editor.selectionStart).toBe(8);
+  });
+  test("{$ with custom delimiters and an empty element property prefix", () => {
+    surveySettings.expressionVariableDelimiters = { start: "{{", end: "}}" };
+    try {
+      const creator = createCreator(fruitJson);
+      const editor = createEditor(creator, "target", "visibleIf");
+      typeChars(editor, "{{$ag");
+      expect(editor.suggestionsList.actions.map(a => a.id)).toEqual(["element:agree", "element:age", "element:page1"]);
+      editor.acceptSuggestion();
+      expect(editor.text).toBe("{{$agree.}}");
+      expect(editor.selectionStart).toBe(9);
+    } finally {
+      surveySettings.expressionVariableDelimiters = { start: "{", end: "}" };
+    }
+    surveySettings.expressionElementPropertyPrefix = "";
+    try {
+      const creator = createCreator(fruitJson);
+      const editor = createEditor(creator, "target", "visibleIf");
+      type(editor, "{$|");
+      expect(editor.getSuggestions()).toBeUndefined();
+    } finally {
+      surveySettings.expressionElementPropertyPrefix = "$";
+    }
+  });
   test("an identifier outside braces: functions, word operators, true and false", () => {
     const creator = createCreator(fruitJson);
     const editor = createEditor(creator, "target", "visibleIf");

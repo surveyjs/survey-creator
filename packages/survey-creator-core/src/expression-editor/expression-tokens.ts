@@ -54,6 +54,11 @@ export function getVariableDelimiters(): { start: string, end: string } {
   return { start: delimiters.start || "{", end: delimiters.end || "}" };
 }
 
+// The prefix of an element property reference: "$" in {$q1.visible}; empty when the setting turns them off
+export function getElementPropertyPrefix(): string {
+  return surveySettings.expressionElementPropertyPrefix || "";
+}
+
 // The name a variable token holds, without its delimiters
 export function getTokenVariableName(token: IExpressionToken): string {
   const delimiters = getVariableDelimiters();

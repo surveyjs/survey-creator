@@ -15,8 +15,9 @@ export interface IExpressionEditorOwner {
   options: ISurveyCreatorOptions;
 }
 
-export type ExpressionSuggestionItemKind = "variable" | "function" | "operator" | "keyword" | "value";
-export type ExpressionSuggestionsKind = "variables" | "identifiers" | "operators" | "values";
+export type ExpressionSuggestionItemKind = "variable" | "element" | "function" | "operator" | "keyword" | "value";
+// elements: the names an element property reference ({$q1.visible}) starts with
+export type ExpressionSuggestionsKind = "variables" | "elements" | "identifiers" | "operators" | "values";
 
 // A function as the suggestions and the function picker describe it, built once from its registration
 export interface IExpressionFunctionDescription {

@@ -1,5 +1,7 @@
 import { ExpressionSuggestionsKind, IExpressionSuggestion } from "./expression-editor-types";
-import { getVariableDelimiters, IExpressionToken, isClosedString, isClosedVariable, isWordChar } from "./expression-tokens";
+import {
+  getElementPropertyPrefix, getVariableDelimiters, IExpressionToken, isClosedString, isClosedVariable, isWordChar
+} from "./expression-tokens";
 
 // What the text says at the caret. Pure functions of the text and its tokens: the tokens here are the
 // significant ones (no whitespace).
@@ -33,10 +35,18 @@ export function getCaretContext(text: string, tokens: Array<IExpressionToken>, c
       const isClosed = isClosedVariable(t);
       const nameEnd = isClosed ? t.end - delimiters.end.length : t.end;
       if (caret < nameStart || caret > nameEnd) continue;
-      return {
-        kind: "variables", from: t.start, to: isClosed ? t.end : getNameEnd(text, caret, t.end),
-        filter: text.substring(nameStart, caret).replace(/^\s+/, ""), isVariableStart: caret === nameStart
-      };
+      const filter = text.substring(nameStart, caret).replace(/^\s+/, "");
+      const to = isClosed ? t.end : getNameEnd(text, caret, t.end);
+      const prefix = getElementPropertyPrefix();
+      if (!!prefix && filter.indexOf(prefix) === 0) {
+        // {$q1.visible}: the element name, up to the dot before the property; the property stays
+        const dot = text.indexOf(".", caret);
+        const elementTo = dot > -1 && dot < nameEnd ? dot : to;
+        const elementFilter = filter.substring(prefix.length);
+        if (elementFilter.indexOf(".") > -1) return undefined;
+        return { kind: "elements", from: t.start, to: elementTo, filter: elementFilter, isVariableStart: !elementFilter };
+      }
+      return { kind: "variables", from: t.start, to: to, filter: filter, isVariableStart: caret === nameStart };
     }
     if (t.type === "string" && (t.text[0] === "'" || t.text[0] === "\"") && (caret < t.end || !isClosedString(t))) {
       const valueContext = getValueContext(tokens, t.start);
@@ -83,12 +93,12 @@ export function getTypedText(oldText: string, oldCaret: number, newText: string,
   return newText.substring(start, newCaret);
 }
 
-// When the list opens on its own: after the start delimiter of a variable, after two identifier
+// When the list opens on its own: after the start delimiter of a variable (and the element prefix: "{$"), after two identifier
 // characters, after an operator that takes choice values (or the first space after it)
 export function isSuggestionTrigger(tokens: Array<IExpressionToken>, context: ICaretContext, typed: string, caret: number): boolean {
   if (!typed) return false;
   const last = typed[typed.length - 1];
-  if (context.kind === "variables" && context.isVariableStart) return true;
+  if ((context.kind === "variables" || context.kind === "elements") && context.isVariableStart) return true;
   if (context.filter.length >= 2 && isWordChar(last)) return true;
   if (context.kind !== "values" || !!context.filter) return false;
   if (!!typed.trim()) return true;
@@ -103,6 +113,11 @@ export function getAcceptedText(text: string, context: ICaretContext, item: IExp
   if (item.kind === "function" && text[context.to] === "(") {
     // the call is there already: rename it and step into its parentheses
     insertText = item.title;
+    caretOffset = insertText.length + 1;
+  }
+  if (item.kind === "element" && text[context.to] === ".") {
+    // the property is there already: rename the element and step after the dot
+    insertText = getVariableDelimiters().start + getElementPropertyPrefix() + item.title;
     caretOffset = insertText.length + 1;
   }
   if (item.kind === "operator") {
