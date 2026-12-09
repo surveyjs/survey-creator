@@ -146,6 +146,16 @@ describe("Expression editor: the variable picker", () => {
 });
 
 describe("Expression editor: the function picker", () => {
+  test("a row shows the function icon, as in the suggestions; the variable picker's rows keep survey-core's", () => {
+    const editor = createEditor(createCreator(json), "target", "defaultValueExpression");
+    const picker = openPicker(editor, "expression-insert-function");
+    expect(picker.list.itemComponent).toBe("svc-expression-editor-suggestion");
+    const iif = picker.list.actions.filter(a => a.id === "function:iif")[0];
+    expect(iif.data.iconName).toBe("icon-toolbox-expression-24x24");
+    // the icon is the row's, not survey-core's: the row keeps the list's height
+    expect(iif.iconName).toBeFalsy();
+    expect(openPicker(editor, "expression-insert-variable").list.itemComponent).not.toBe("svc-expression-editor-suggestion");
+  });
   test("the search matches the description; the details show the full description", () => {
     FunctionFactory.Instance.register({
       name: "testPickerFn", func: () => 1, description: "Counts the unicorns", returnType: "number",

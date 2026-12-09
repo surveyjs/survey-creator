@@ -46,6 +46,9 @@ export class ExpressionPickerModel extends Base {
       locOwner: options.locOwner
     });
     this.listValue.elementId = this.listId;
+    // a function's row is drawn as in the suggestions: its icon and its name. A variable's row keeps survey-core's:
+    // the suggestions' row would add the name it already shows.
+    if (options.kind === "functions")this.listValue.itemComponent = "svc-expression-editor-suggestion";
     this.footerValue = new ActionContainer();
     this.footerValue.locOwner = options.locOwner;
     // survey-core's Cancel / Apply, as its dropdown footer and the modal dialogs draw them

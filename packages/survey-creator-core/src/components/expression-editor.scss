@@ -266,6 +266,11 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   }
 }
 
+// the function picker's highlighted row: the icon takes the row's text color, as survey-core's list icons do
+.sv-list__item--selected .svc-expression-editor__suggestion-icon use {
+  fill: currentColor;
+}
+
 // a row with no icon (true, false) lines up with the rows that have one
 .sv-list:has(.svc-expression-editor__suggestion-icon) .svc-expression-editor__suggestion:not(:has(.svc-expression-editor__suggestion-icon)) {
   padding-inline-start: calc(var(--sjs2-size-x300, 24px) + var(--sjs2-spacing-x100, 8px));
