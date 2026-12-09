@@ -3,8 +3,7 @@ import { ListModel } from "survey-core";
 import { AngularComponentFactory, BaseAngular, SurveyBaseProviders } from "survey-angular-ui";
 import { ExpressionEditorModel, IExpressionFunctionDescription, IExpressionSuggestion, QuestionExpressionEditModel } from "survey-creator-core";
 
-// The list, the focused row's details (a function's description, an operator's) and the expression's result,
-// which a focused function's row does not show
+// The list and the focused row's details: a function's description, an operator's
 @Component({
   selector: "svc-expression-editor-suggestions",
   templateUrl: "./expression-editor-suggestions.component.html",
@@ -29,9 +28,6 @@ export class ExpressionEditorSuggestionsComponent extends BaseAngular<ListModel>
   }
   public get editor(): ExpressionEditorModel | undefined {
     return this.question?.editor;
-  }
-  public get result(): string | undefined {
-    return this.editor?.suggestionsResultText;
   }
 }
 AngularComponentFactory.Instance.registerComponent("svc-expression-editor-suggestions", ExpressionEditorSuggestionsComponent);

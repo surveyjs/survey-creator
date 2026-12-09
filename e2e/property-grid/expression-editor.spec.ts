@@ -105,8 +105,6 @@ test.describe(title, () => {
       await expect(details.locator(".svc-expression-editor__function-description")).not.toBeEmpty();
       await expect(details.locator(".svc-expression-editor__function-signature")).toHaveCount(0);
       await expect(details.locator(".svc-expression-editor__function-parameters")).toHaveCount(0);
-      // a focused function row has no result line
-      await expect(suggestions.locator(".svc-expression-editor__result")).toHaveCount(0);
 
       await details.getByRole("button", { name: "Show details" }).click();
       await expect(details.locator(".svc-expression-editor__function-signature")).toContainText("dateDiff(");

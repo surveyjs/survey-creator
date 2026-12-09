@@ -100,17 +100,6 @@ for (const theme of ["light", "dark"]) {
       await compareArea(page, [getEditorBox(page), suggestions], `expression-editor-suggestions-function-expanded${suffix}.png`);
     });
 
-    test("the result line under the suggestions", async ({ page }) => {
-      const editor = await openVisibleIf(page, theme, "{q1} = 'apple'");
-      await editor.click();
-      await page.keyboard.press("Home");
-      await page.keyboard.press("ArrowRight");
-      await page.keyboard.press("Control+Space");
-      const suggestions = getSuggestions(page);
-      await expect(suggestions.locator(".svc-expression-editor__result")).toContainText("Result with default answers");
-      await compareArea(page, [getEditorBox(page), suggestions], `expression-editor-suggestions-result${suffix}.png`);
-    });
-
     test("the signature hint", async ({ page }) => {
       const editor = await openVisibleIf(page, theme);
       await editor.click();

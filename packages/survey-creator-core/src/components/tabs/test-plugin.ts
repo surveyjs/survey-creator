@@ -6,7 +6,6 @@ import { editorLocalization, getLocString } from "../../editorLocalization";
 import { simulatorDevices } from "../simulator";
 import { TestSurveyTabViewModel } from "./test";
 import { VariablePresetsManager } from "../../variable-presets";
-import { getExpressionResultData, IExpressionResultData } from "../../utils/survey-data";
 
 export class TabTestPlugin implements ICreatorPlugin {
   // The active variable preset (issue #7982). It lives with the plugin and not with the view model
@@ -23,9 +22,6 @@ export class TabTestPlugin implements ICreatorPlugin {
   private prevPageAction: Action;
   private nextPageAction: Action;
   private simulatorTheme: any = surveyCss[defaultThemeName];
-  // The answers of the last run, kept when the tab closes: the expression editor shows an expression's
-  // result with them. A new designer survey (another JSON) drops them.
-  private lastRunData: IExpressionResultData;
 
   public static iconName = "icon-preview";
 
@@ -101,13 +97,8 @@ export class TabTestPlugin implements ICreatorPlugin {
     this.variablePresets = new VariablePresetsManager(creator);
     this.setPreviewTheme(this.creator.previewTheme);
     this.createActions().forEach(action => creator.toolbar.actions.push(action));
-    creator.onDesignerSurveyCreated.add(this.onDesignerSurveyCreated);
   }
-  private onDesignerSurveyCreated = (): void => {
-    this.lastRunData = undefined;
-  };
   public dispose(): void {
-    this.creator.onDesignerSurveyCreated.remove(this.onDesignerSurveyCreated);
     this.variablePresets.dispose();
   }
   public activate(): void {
@@ -143,7 +134,6 @@ export class TabTestPlugin implements ICreatorPlugin {
     if (this.model) {
       this._previewDevice = this.model.simulator.device;
       this.simulatorTheme = this.model.simulator.survey.css;
-      this.keepRunData();
       this.model.onSurveyCreatedCallback = undefined;
       this.model.dispose();
       this.model = undefined;
@@ -152,16 +142,6 @@ export class TabTestPlugin implements ICreatorPlugin {
     this.testAgainAction.visible = false;
     this.invisibleToggleAction && (this.invisibleToggleAction.visible = false);
     return true;
-  }
-  // Not for hosts: the expression editor reads the answers of the last run through it. Its data
-  // types live in utils/survey-data, which entries/index.ts doesn't export.
-  public getPreviewDataForExpressionEditor(): IExpressionResultData {
-    if (!!this.model)this.keepRunData();
-    return this.lastRunData;
-  }
-  private keepRunData(): void {
-    const survey = this.model?.survey;
-    if (!!survey)this.lastRunData = getExpressionResultData(survey);
   }
   public createActions(): Array<Action> {
     const items: Array<Action> = [];

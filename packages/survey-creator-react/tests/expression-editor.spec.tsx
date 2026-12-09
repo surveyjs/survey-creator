@@ -73,36 +73,6 @@ describe("Expression editor (expressionedit)", () => {
     expect(Array.from(buttons).map(b => b.getAttribute("aria-label"))).toEqual(["Insert question or variable", "Insert function"]);
     expect(html()).toMatchSnapshot();
   });
-  // a focused function's row shows no result: the result tests focus a row of another kind
-  function focusNonFunctionRow(question: QuestionExpressionEditModel): void {
-    const list = question.editor.suggestionsList;
-    const row = list.actions.filter(action => action.data.kind !== "function")[0];
-    expect(row).toBeTruthy();
-    act(() => {
-      list.focusedItem = row;
-    });
-  }
-  test("the open suggestions show the expression's result under the list", () => {
-    const question = createQuestion("defaultValueExpression");
-    const textarea = render(question);
-    act(() => {
-      textarea.focus();
-    });
-    type(textarea, "1 + 2 ");
-    act(() => {
-      Simulate.keyDown(textarea, { key: " ", ctrlKey: true });
-    });
-    expect(question.editor.isSuggestionsVisible).toBe(true);
-    focusNonFunctionRow(question);
-    const result = container.querySelector(".svc-expression-editor__result");
-    expect(result).toBeTruthy();
-    expect(result.textContent).toBe("Result with default answers: 3");
-    // the line is not a row of the list
-    expect(result.closest("[role='listbox']")).toBeFalsy();
-    keyDown(textarea, "Escape");
-    expect(question.editor.isSuggestionsVisible).toBe(false);
-    expect(container.querySelector(".svc-expression-editor__result")).toBeFalsy();
-  });
   // the function description's lines: signature, description, a line per parameter, result; not the toggle
   function functionLines(root: Element): Array<string> {
     const fn = root.querySelector(".svc-expression-editor__function");
@@ -118,7 +88,7 @@ describe("Expression editor (expressionedit)", () => {
     });
     return lines;
   }
-  test("a focused function shows its name in the row and its description under the list, the rest on demand, with no result", () => {
+  test("a focused function shows its name in the row and its description under the list, the rest on demand", () => {
     FunctionFactory.Instance.register({
       name: "testParamsDescr", func: () => 1, description: "Test description", returnType: "number",
       parameters: [{ name: "first", type: "number", description: "The first value" }, { name: "second" }, { name: "third", optional: true, description: "The third value" }]
@@ -154,9 +124,6 @@ describe("Expression editor (expressionedit)", () => {
       expect(toggle.textContent).toBe("Hide details");
       expect(toggle.getAttribute("aria-expanded")).toBe("true");
       expect(container.querySelector(".svc-expression-editor__suggestion-description")).toBeNull();
-      // the description says what the function returns: the expression's result is not shown
-      expect(question.editor.resultText).toBeTruthy();
-      expect(container.querySelector(".svc-expression-editor__result")).toBeNull();
     } finally {
       FunctionFactory.Instance.unregister("testParamsDescr");
     }
@@ -174,34 +141,6 @@ describe("Expression editor (expressionedit)", () => {
     expect(question.editor.suggestionsList.focusedItem.data.kind).toBe("operator");
     expect(container.querySelector(".svc-expression-editor__suggestion-description").textContent).toBeTruthy();
     expect(container.querySelector(".svc-expression-editor__function")).toBeNull();
-  });
-  test("the result line follows the text once it settles", () => {
-    jest.useFakeTimers();
-    try {
-      const question = createQuestion("defaultValueExpression");
-      const textarea = render(question);
-      act(() => {
-        textarea.focus();
-      });
-      type(textarea, "{age} + a");
-      act(() => {
-        Simulate.keyDown(textarea, { key: " ", ctrlKey: true });
-      });
-      focusNonFunctionRow(question);
-      const first = container.querySelector(".svc-expression-editor__result").textContent;
-      type(textarea, "{age} + an");
-      expect(question.editor.isSuggestionsVisible).toBe(true);
-      focusNonFunctionRow(question);
-      expect(container.querySelector(".svc-expression-editor__result").textContent).toBe(first);
-      act(() => {
-        jest.advanceTimersByTime(1000);
-      });
-      const second = container.querySelector(".svc-expression-editor__result").textContent;
-      expect(second).toBe(question.editor.resultText);
-      expect(second).not.toBe(first);
-    } finally {
-      jest.useRealTimers();
-    }
   });
   test("the editor with the suggestions open", () => {
     const question = createQuestion();
@@ -733,19 +672,6 @@ describe("Expression editor markup", () => {
   test("the signature hint", () => {
     const question = createQuestion("defaultValueExpression");
     type(render(question), "iif(1, ");
-    expect(html()).toMatchSnapshot();
-  });
-  test("the result line under the suggestions", () => {
-    const question = createQuestion("defaultValueExpression");
-    const textarea = render(question);
-    type(textarea, "1 + 2 ");
-    act(() => {
-      Simulate.keyDown(textarea, { key: " ", ctrlKey: true });
-    });
-    const list = question.editor.suggestionsList;
-    act(() => {
-      list.focusedItem = list.actions.filter(action => action.data.kind !== "function")[0];
-    });
     expect(html()).toMatchSnapshot();
   });
   test("the variable picker with a highlighted row and its title", () => {

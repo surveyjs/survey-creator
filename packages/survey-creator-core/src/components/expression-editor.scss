@@ -297,14 +297,6 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   justify-content: flex-start;
 }
 
-// the expression's result: a line under the list, not a row of it. It takes the list's width and
-// wraps instead of widening the popup, so the popup can still narrow at the window's edge.
-.svc-expression-editor__result {
-  @include expression-editor-footer;
-  contain: inline-size;
-  overflow-wrap: anywhere;
-}
-
 // a toolbar button's picker: the search box, the list, the highlighted row's details and Cancel / Apply.
 // The popup does not scroll: survey-core makes its container shorter where the window has no room, and the
 // picker takes that height (max-height). Only the list, and long details, scroll inside it.

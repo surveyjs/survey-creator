@@ -324,11 +324,10 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     this.hoveredProblemIndex = -1;
     this.endEditorSession();
   }
-  // The input is left: the suggestions close and the answers read for the result go
+  // The input is left: the suggestions close
   private endEditorSession(): void {
     if (!this.editorValue) return;
     this.editorValue.closeSuggestions();
-    this.editorValue.releaseResultValues();
   }
   // The renderer calls it when the focus leaves an element of the problem's box
   public onProblemBlur(event: any): void {

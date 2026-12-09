@@ -10,16 +10,12 @@ import {
 import { ExpressionSuggestionSource, ISuggestionEntry } from "./expression-suggestion-source";
 import { createSuggestionsList, createSuggestionsPopup, createToolbarListAction, toListActions } from "./expression-popups";
 import { createExpressionProblems, getFixChange } from "./expression-problems";
-import { ExpressionResultLine } from "./expression-result";
 import { ExpressionPickerKind } from "./expression-picker";
 import { ExpressionFunctionDetails, updateDetailsExpandedCss } from "./expression-function-details";
 
 export * from "./expression-editor-types";
 export * from "./expression-picker";
 export * from "./expression-function-details";
-
-// the result runs again when the text has not changed for this long while the list is open
-const resultDelay = 300;
 
 export class ExpressionEditorModel extends Base {
   private textValue: string = "";
@@ -37,10 +33,6 @@ export class ExpressionEditorModel extends Base {
   private suggestionsPopupValue: PopupModel;
   private toolbarValue: ActionContainer;
   private functionDetailsValue: ExpressionFunctionDetails;
-  // the answers read for the result stay until the input loses the focus
-  private resultLine: ExpressionResultLine;
-  private resultForText: string;
-  private resultTimer: ReturnType<typeof setTimeout>;
 
   // commit: false for a text in progress (a picker's choice), which the host commits later
   public onTextChanged: EventBase<ExpressionEditorModel, { text: string, selectionStart: number, selectionEnd: number, commit: boolean }> =
@@ -58,14 +50,11 @@ export class ExpressionEditorModel extends Base {
     target.revalidate();
   } }) readOnly: boolean;
   @property({ defaultValue: [] }) problems: Array<IExpressionProblem>;
-  // the line under the open suggestions: the expression's result
-  @property() resultText: string;
 
   // readOnly is the host's: the question sets it from its isInputReadOnly
   constructor(public owner: IExpressionEditorOwner) {
     super();
     this.source = new ExpressionSuggestionSource(owner);
-    this.resultLine = new ExpressionResultLine(owner);
   }
   public getType(): string {
     return "expressioneditor";
@@ -101,7 +90,6 @@ export class ExpressionEditorModel extends Base {
       return;
     }
     this.updateSuggestionsOnTyping(getTypedText(oldText, oldCaret, text, this.selectionStart));
-    if (this.isSuggestionsVisible && this.resultForText !== text)this.scheduleResult();
   }
   // A text set from outside (the question's value): no suggestions for it, the caret at its end
   public resetText(text: string): void {
@@ -152,7 +140,6 @@ export class ExpressionEditorModel extends Base {
   public get suggestionsPopup(): PopupModel {
     if (!this.suggestionsPopupValue) {
       this.suggestionsPopupValue = createSuggestionsPopup(this.suggestionsList, () => {
-        this.clearResult();
         // hidden from outside (a click elsewhere): the suggestions end
         if (!this.hidingForNoItems.isActive)this.closeSuggestions();
       });
@@ -162,13 +149,6 @@ export class ExpressionEditorModel extends Base {
   }
   public get isSuggestionsVisible(): boolean {
     return !!this.suggestionsPopupValue && this.suggestionsPopupValue.isVisible;
-  }
-  // The line under the open suggestions: the expression's result, but not while a function's row is focused.
-  // The function's description says what it returns, as the function picker's does.
-  public get suggestionsResultText(): string {
-    const focused = !!this.suggestionsListValue ? this.suggestionsListValue.focusedItem : undefined;
-    const item: IExpressionSuggestion = !!focused ? focused.data : undefined;
-    return !!item && item.kind === "function" ? undefined : this.resultText;
   }
   // Ctrl+Space: opens the list wherever the caret is
   public requestSuggestions(): boolean {
@@ -184,7 +164,6 @@ export class ExpressionEditorModel extends Base {
     this.activeContext = undefined;
     if (this.isSuggestionsVisible)this.suggestionsPopup.hide();
     if (isActive)this.releaseLists();
-    this.clearResult();
   }
   // Accepts the item, or the focused item of the list
   public acceptSuggestion(item?: IExpressionSuggestion): void {
@@ -220,8 +199,6 @@ export class ExpressionEditorModel extends Base {
     // the rows' ids are for aria-activedescendant: a name or a value may hold a space, an index may not
     if (!!list.elementId) list.actions.forEach((action, index) => action.elementId = list.elementId + "_" + index);
     if (!this.isSuggestionsVisible) {
-      // a new opening: the line is there when the list first shows
-      this.runResult();
       this.suggestionsPopup.show();
     } else if (prevCount !== list.actions.length) {
       // a list that had to be shorter where it opened keeps that height: it is measured again
@@ -274,49 +251,12 @@ export class ExpressionEditorModel extends Base {
   public invalidateLists(): void {
     this.releaseLists();
     this.validatedText = undefined;
-    this.releaseResultValues();
   }
   private isAnyPopupVisible(): boolean {
     return this.isSuggestionsVisible || this.isToolbarListVisible;
   }
   public get isToolbarListVisible(): boolean {
     return !!this.toolbarValue && this.toolbarValue.actions.some(a => !!a.popupModel && a.popupModel.isVisible);
-  }
-
-  // The result: one run per list opening and per settled text change, never per key
-  private scheduleResult(): void {
-    this.cancelResultTimer();
-    this.resultTimer = setTimeout(() => {
-      this.resultTimer = undefined;
-      if (this.isSuggestionsVisible && this.resultForText !== this.textValue)this.runResult();
-    }, resultDelay);
-  }
-  private runResult(): void {
-    this.cancelResultTimer();
-    const text = this.textValue;
-    this.resultForText = text;
-    if (!this.resultLine.canRun(text, this.readOnly)) {
-      this.resultText = undefined;
-      return;
-    }
-    const hadLine = !!this.resultText;
-    this.resultText = this.resultLine.run(text);
-    // the open list got or lost a line: it is measured again
-    if (this.isSuggestionsVisible && hadLine !== !!this.resultText)this.suggestionsPopup.recalculatePositionAfterRender(true);
-  }
-  private cancelResultTimer(): void {
-    if (this.resultTimer !== undefined) clearTimeout(this.resultTimer);
-    this.resultTimer = undefined;
-  }
-  private clearResult(): void {
-    this.cancelResultTimer();
-    this.resultForText = undefined;
-    this.resultText = undefined;
-  }
-  // The input lost the focus: the answers read for the result go. The next run reads the survey and
-  // the Preview answers of then.
-  public releaseResultValues(): void {
-    this.resultLine.release();
   }
 
   // Signature help
@@ -404,10 +344,7 @@ export class ExpressionEditorModel extends Base {
     });
   }
   private onReadOnlyChanged(): void {
-    if (this.readOnly) {
-      this.closeSuggestions();
-      this.releaseResultValues();
-    }
+    if (this.readOnly)this.closeSuggestions();
     if (!this.toolbarValue) return;
     this.toolbarValue.actions.forEach(action => action.visible = !this.readOnly);
   }
@@ -449,8 +386,6 @@ export class ExpressionEditorModel extends Base {
   }
 
   public dispose(): void {
-    this.clearResult();
-    this.releaseResultValues();
     if (!!this.suggestionsPopupValue)this.suggestionsPopupValue.dispose();
     if (!!this.suggestionsListValue)this.suggestionsListValue.dispose();
     // the container disposes its actions and their popups
