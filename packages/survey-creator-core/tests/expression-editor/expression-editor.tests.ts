@@ -389,6 +389,34 @@ describe("Expression editor: suggestions", () => {
       FunctionFactory.Instance.unregister("testSig");
     }
   });
+  test("an obsolete function is not suggested, but a call of it keeps its signature and is no problem", () => {
+    FunctionFactory.Instance.register({
+      name: "testObsoleteFn", func: () => 1, isObsolete: true, returnType: "number", parameters: [{ name: "first", type: "number" }]
+    });
+    FunctionFactory.Instance.register({ name: "testObsoleteFm", func: () => 1, parameters: [{ name: "first", type: "number" }] });
+    try {
+      const editor = new ExpressionEditorModel(createOwner(new SurveyModel(), undefined, "expression"));
+      type(editor, "testObsolete|");
+      expect(ids(editor.getSuggestions())).toEqual(["function:testObsoleteFm"]);
+      ["diffDays", "propertyValue"].forEach(name => {
+        type(editor, name + "|");
+        expect(ids(editor.getSuggestions()), name).not.toContain("function:" + name);
+      });
+      type(editor, "testObsoleteFn(|)");
+      expect(editor.getSignatureHelp().signature).toBe("testObsoleteFn(first: number): number");
+      const creatorEditor = createEditor(createCreator(fruitJson), "target", "defaultValueExpression");
+      creatorEditor.setText("testObsoleteFn(1) + diffDays('2026-01-01', '2026-01-02')", 0);
+      creatorEditor.validate();
+      expect(creatorEditor.problems).toHaveLength(0);
+      // a typo is not fixed to an obsolete name
+      creatorEditor.setText("testObsoleteFx(1)", 0);
+      creatorEditor.validate();
+      expect(creatorEditor.problems[0].fixes.map(f => f.text)).toEqual(["testObsoleteFm(1)"]);
+    } finally {
+      FunctionFactory.Instance.unregister("testObsoleteFn");
+      FunctionFactory.Instance.unregister("testObsoleteFm");
+    }
+  });
   test("a function's suggestion holds its full description: signature, description, parameters, result", () => {
     FunctionFactory.Instance.register({
       name: "testParamsDescr", func: () => 1, description: "Test description", returnType: "number",

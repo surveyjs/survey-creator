@@ -140,12 +140,15 @@ export class ExpressionSuggestionSource {
     if (!this.functions)this.buildFunctions();
     return this.functions[name || ""];
   }
-  // survey-core lists the functions with their signatures; the registrations hold their parameters
+  // survey-core lists the functions with their signatures; the registrations hold their parameters.
+  // An obsolete function is in the map, for the signature hint of a call an expression already has, but not
+  // in the entries: the suggestions, the picker and the Did you mean fixes do not offer it.
   private buildFunctions(): void {
     const registrations: { [name: string]: IFunctionRegistration } = {};
     FunctionFactory.Instance.getRegistrations().forEach(reg => registrations[reg.name] = reg);
     this.functions = Object.create(null);
-    this.functionEntries = getExpressionFunctions(creatorInternalFunctions).map(fn => {
+    this.functionEntries = [];
+    getExpressionFunctions(creatorInternalFunctions).forEach(fn => {
       const reg = registrations[fn.name];
       const hasNoParameters = !!reg && Array.isArray(reg.parameters) && reg.parameters.length === 0;
       const item: IExpressionSuggestion = {
@@ -159,7 +162,7 @@ export class ExpressionSuggestionSource {
       if (!!fn.description) pickerKeys.push(fn.description.toLowerCase());
       const entry: ISuggestionEntry = { item: item, keys: [fn.name.toLowerCase()], pickerKeys: pickerKeys };
       this.functions[fn.name] = { registration: reg, signature: fn.signature, entry: entry };
-      return entry;
+      if (!reg || !reg.isObsolete)this.functionEntries.push(entry);
     });
   }
   // The help for a call of the function name, with the caret in its parameter parameterIndex
