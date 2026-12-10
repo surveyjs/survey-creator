@@ -1,4 +1,4 @@
-import { EventBase } from "survey-core";
+import { EventBase, settings as surveySettings } from "survey-core";
 import { SurveyCreatorModel } from "survey-creator-core";
 
 // What the AI code reads from the registered plugin (creator.getPlugin("ai")). A separate module, so the chat,
@@ -18,6 +18,13 @@ export const aiPluginName = "ai";
 export function getAIPlugin(creator: SurveyCreatorModel): IAIPluginHost {
   if (!creator || typeof creator.getPlugin !== "function") return undefined;
   return <any>creator.getPlugin(aiPluginName, false);
+}
+// The plugin's AI server: its own serviceUrl, else survey-core's settings.ai.serviceUrl (the server a Filter Control
+// in Preview asks too); "" - no AI server, no AI button. Set settings.ai.serviceUrl before the plugin is created, or
+// call the plugin's refresh() after a change: the buttons re-evaluate on the plugin's own changes.
+export function getAIServiceUrl(plugin: { serviceUrl: string }): string {
+  if (!plugin) return "";
+  return plugin.serviceUrl || surveySettings.ai.serviceUrl || "";
 }
 export function getAIContextTokens(creator: SurveyCreatorModel): number {
   const plugin = getAIPlugin(creator);

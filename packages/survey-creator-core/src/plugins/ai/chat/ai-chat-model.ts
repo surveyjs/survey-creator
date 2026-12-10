@@ -3,7 +3,7 @@ import { SurveyCreatorModel, editorLocalization, getExpressionLintOptions, IExpr
 import { getAIString } from "../ai-strings";
 import { aiMaxInstructionsLength, getAIContextText } from "../ai-context-text";
 import type { IAIContextDefinition, IAIContextTarget } from "../ai-contexts";
-import { fireAIPluginEvent, getAIContextTokens, getAIPlugin } from "../ai-plugin-host";
+import { fireAIPluginEvent, getAIContextTokens, getAIPlugin, getAIServiceUrl } from "../ai-plugin-host";
 import { AIAddress, AIContextType, AIErrorBody, AIRestrictions, AIPreviewRow, AIPropertyKind, AISampleResult, AIStepRequest, AIStepUserMessage, AIToolCall, AIValidationResult } from "../protocol/types";
 import { resolveAddress } from "../tools/addressing";
 import { buildAIExpressionContext } from "../tools/context-builder";
@@ -112,7 +112,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     const creator = this.creator;
     const version = getCreatorVersion();
     return new AIAgentLoop({
-      serviceUrl: getAIPlugin(creator)?.serviceUrl,
+      serviceUrl: getAIServiceUrl(getAIPlugin(creator)),
       stepClient: this.stepClient,
       executor: executor,
       client: !!version ? { name: aiClientName, version: version } : { name: aiClientName },

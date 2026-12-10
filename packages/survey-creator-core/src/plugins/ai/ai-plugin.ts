@@ -3,11 +3,11 @@ import { SurveyCreatorModel, ICreatorPlugin, IExpressionAssistantTarget, SurveyL
 import { AIChatPanelModel } from "./chat/ai-chat-panel";
 import { openAIChat } from "./chat/ai-chat-model";
 import { addAIElementAction, addAIPropertyTitleAction, createAILogicNewAction, createAILogicRowAction } from "./chat/ai-entry-points";
-import { aiPluginName } from "./ai-plugin-host";
+import { aiPluginName, getAIServiceUrl } from "./ai-plugin-host";
 import { AIContextRegistry, AIEntryPoint, getBuiltInAIContexts, IAIContextDefinition, IAIContextTarget } from "./ai-contexts";
 
 export interface ICreatorAIPluginOptions {
-  // the AI server of the Creator AI protocol (PROTOCOL.md); no AI button shows without it
+  // the AI server of the SurveyJS AI protocol (survey-ai-server); default: survey-core's settings.ai.serviceUrl. No AI button shows without either
   serviceUrl?: string;
   // a global switch for every AI entry point (default: true)
   enabled?: boolean;
@@ -122,7 +122,7 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     creator.refreshElementActions();
     this.provider = creator.expressionAssistantProvider = {
       isAvailable: (target?: { obj: Base, propertyName: string }) => {
-        if (!target) return this.enabled !== false && !!this.serviceUrl;
+        if (!target) return this.enabled !== false && !!getAIServiceUrl(this);
         return this.isContextButtonVisible(this.createTarget("propertyTitle", target.obj, target.propertyName));
       },
       open: (target: IExpressionAssistantTarget) => { openAIChat(creator, target); }
@@ -174,7 +174,7 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
   public isContextButtonVisible(target: IAIContextTarget): boolean {
     // read first: a change of the options or of the registry re-runs every computed visibility
     if (this.visibilityVersion < 0) return false;
-    if (this.isPluginDisposed || !target || this.enabled === false || !this.serviceUrl) return false;
+    if (this.isPluginDisposed || !target || this.enabled === false || !getAIServiceUrl(this)) return false;
     const def = this.findContext(target);
     if (!def) return false;
     const visible = this.passesOptions(target, def);
