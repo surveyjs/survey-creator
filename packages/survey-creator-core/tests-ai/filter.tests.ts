@@ -1,6 +1,7 @@
-import { AIStepClient, Serializer } from "survey-core";
-import { AIProtocolEngine, getAIString, openAIChat } from "survey-creator-core/ai";
+import { ActionContainer, AIStepClient, QuestionMatrixDynamicModel, Serializer, settings as surveySettings } from "survey-core";
+import { AIProtocolEngine, getAIChatSession, getAIString, openAIChat } from "survey-creator-core/ai";
 import { aiOf, createAICreator } from "./ai-test-helper";
+import { PropertyGridModelTester } from "../tests/property-grid/property-grid.base";
 
 export * from "../src/components/link-value";
 export * from "../src/property-grid/matrices";
@@ -105,5 +106,58 @@ describe("AI plugin: the filter context of a Filter Control preset's expression"
     model.send("older than 30");
     await flush();
     expect(requests[0].messages[0].context.instructions).toBe("Ages are whole years.");
+  });
+});
+
+describe("AI plugin: the AI button of a filter preset's expression in the property grid", () => {
+  let savedShowDialog: any;
+  let dialogs: Array<any>;
+  beforeEach(() => {
+    savedShowDialog = surveySettings.showDialog;
+    dialogs = [];
+    surveySettings.showDialog = <any>((options: any) => {
+      const footerToolbar = new ActionContainer();
+      footerToolbar.setItems([{ id: "cancel", title: "Cancel" }, { id: "apply", title: "Apply" }]);
+      const popup = { options: options, footerToolbar: footerToolbar };
+      dialogs.push(popup);
+      return popup;
+    });
+  });
+  afterEach(() => { surveySettings.showDialog = savedShowDialog; });
+  function getExpressionEditor(creator: any, index: number): any {
+    const grid = new PropertyGridModelTester(creator.survey.getQuestionByName("f"), creator);
+    const row = (<QuestionMatrixDynamicModel>grid.survey.getQuestionByName("presets")).visibleRows[index];
+    row.showDetailPanel();
+    return row.detailPanel.getQuestionByName("expression");
+  }
+  function getWand(question: any): any {
+    return question.getTitleActions().filter((a: any) => a.id === "property-grid-expression-assistant")[0];
+  }
+
+  test("with the plugin the button opens the AI chat about the preset, without onAIExpressionRequest", () => {
+    const creator = createAICreator({ aiServiceUrl: "http://ai.test/ai" });
+    creator.JSON = json;
+    const wand = getWand(getExpressionEditor(creator, 0));
+    expect(!!wand, "#1").toBe(true);
+    wand.action();
+    const chat = getAIChatSession(creator);
+    const preset = (<any>creator.survey.getQuestionByName("f")).presets[0];
+    expect([chat.contextType, chat.target.obj === preset, chat.target.propertyName], "#2").toEqual(["filter", true, "expression"]);
+    chat.target.writeValue("{age} > 30");
+    expect(preset.expression, "#3").toBe("{age} > 30");
+    expect(dialogs.length, "#4").toBe(0);
+  });
+  test("the plugin answers before the dialog of onAIExpressionRequest; a plugin without the filter context leaves the preset to the dialog", () => {
+    const creator = createAICreator({ aiServiceUrl: "http://ai.test/ai" });
+    creator.JSON = json;
+    creator.onAIExpressionRequest.add(() => { });
+    getWand(getExpressionEditor(creator, 0)).action();
+    expect([dialogs.length, getAIChatSession(creator)?.contextType], "#1").toEqual([0, "filter"]);
+    const other = createAICreator({ aiServiceUrl: "http://ai.test/ai" });
+    other.JSON = json;
+    other.onAIExpressionRequest.add(() => { });
+    aiOf(other).updateOptions({ contexts: ["survey", "expression"] });
+    getWand(getExpressionEditor(other, 0)).action();
+    expect([dialogs.length, getAIChatSession(other)], "#2").toEqual([1, undefined]);
   });
 });

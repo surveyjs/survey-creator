@@ -518,11 +518,12 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
   aiFeature?: IExpressionAssistantFeature): IAction {
   const creator = getExpressionAssistantCreator(obj);
   if (!isExpressionAssistantAvailable(creator)) return undefined;
-  if (!!aiFeature && !isExpressionAssistantEventAvailable(creator)) return undefined;
   const propertyName = (<any>question).property?.name;
   if (!propertyName) return undefined;
-  // a provider that does not answer this property leaves it to the dialog (or to no button)
-  const byProvider = !aiFeature && isExpressionAssistantProviderAvailable(creator, obj, propertyName);
+  // a provider (a plugin) that answers this property opens its own UI - a target with its own AI part (aiFeature:
+  // a Filter Control preset) too, the plugin has a context of its own for it; one that does not leaves the property
+  // to the dialog (or to no button)
+  const byProvider = isExpressionAssistantProviderAvailable(creator, obj, propertyName);
   if (!byProvider && !isExpressionAssistantEventAvailable(creator)) return undefined;
   const res: IAction = {
     id: "property-grid-expression-assistant",
@@ -533,9 +534,8 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
     showTitle: false,
     enabled: !question.isReadOnly,
     action: () => {
-      // a provider (a plugin) answers instead of the dialog; a target with its own AI part (a Filter Control
-      // preset) keeps the shipped dialog. Checked again on click: the provider may have changed or gone.
-      if (!aiFeature && isExpressionAssistantProviderAvailable(creator, obj, propertyName)) {
+      // a provider (a plugin) answers instead of the dialog. Checked again on click: the provider may have changed or gone.
+      if (isExpressionAssistantProviderAvailable(creator, obj, propertyName)) {
         creator.expressionAssistantProvider.open({
           obj: obj,
           propertyName: propertyName,
