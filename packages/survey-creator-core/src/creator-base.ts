@@ -1239,6 +1239,8 @@ export class SurveyCreatorModel extends Base
    * @see startMachineTranslationTo
    */
   public onMachineTranslate: EventBase<SurveyCreatorModel, MachineTranslateEvent> = this.addCreatorEvent<SurveyCreatorModel, MachineTranslateEvent>();
+  // Deprecated: the prompts of this event are built on the client. Survey Creator's AI plugin (survey-creator-core/ai)
+  // asks an AI server (survey-ai-server) that builds them; the event works as before until the next major version.
   // The expression assistant's event. The assistant shows its UI only when this event has a handler;
   // no option is needed. The payload, ExpressionAIRequestEvent, extends survey-core's AIRequestEvent,
   // which also defines the shared types (AIMessage, AIResponseFormat, AIRequestIssue, AIResponse).
