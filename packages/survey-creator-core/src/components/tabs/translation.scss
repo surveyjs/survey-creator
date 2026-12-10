@@ -209,6 +209,12 @@ $st-border: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-se
         gap: var(--sjs2-spacing-x300);
       }
 
+      // The close button is placed over the container's top end corner (survey-core: x200 from the
+      // edges, x500 wide), inside the content padding (x300): a long title wraps before it, x100 away.
+      .sv-popup__body-header {
+        padding-inline-end: calc(var(--sjs2-spacing-x200) + var(--sjs2-size-x500) - var(--sjs2-spacing-x300) + var(--sjs2-spacing-x100));
+      }
+
       .sv-popup__scrolling-content {
         overflow-y: auto;
       }
