@@ -397,8 +397,6 @@ export abstract class TabJsonEditorBasePlugin implements ICreatorPlugin {
   }
 
   protected createActions(): Array<Action> {
-    const items: Array<Action> = [];
-
     this.importAction = new Action({
       id: "svc-json-import",
       iconName: "icon-load",
@@ -413,7 +411,6 @@ export abstract class TabJsonEditorBasePlugin implements ICreatorPlugin {
         CreatorDomHelper.openFileDialog((file: File) => this.importFromFile(file));
       }
     });
-    items.push(this.importAction);
 
     this.exportAction = new Action({
       id: "svc-json-export",
@@ -428,7 +425,6 @@ export abstract class TabJsonEditorBasePlugin implements ICreatorPlugin {
         this.exportToFile(settings.jsonEditor.exportFileName);
       }
     });
-    items.push(this.exportAction);
 
     this.copyAction = new Action({
       id: "svc-json-copy",
@@ -443,7 +439,6 @@ export abstract class TabJsonEditorBasePlugin implements ICreatorPlugin {
         this.copyToClipboard();
       }
     });
-    items.push(this.copyAction);
 
     this.formatAction = new Action({
       id: "svc-json-format",
@@ -462,9 +457,8 @@ export abstract class TabJsonEditorBasePlugin implements ICreatorPlugin {
         this.formatJson();
       }
     });
-    items.push(this.formatAction);
 
-    return items;
+    return [this.formatAction, this.copyAction, this.importAction, this.exportAction];
   }
 
   public model: JsonEditorBaseModel;
