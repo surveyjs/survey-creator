@@ -1,7 +1,6 @@
-import { Base, DomDocumentHelper, SurveyElement } from "survey-core";
+import { Base, DomDocumentHelper, IAIToolExecutor, SurveyElement } from "survey-core";
 import { ISurveyLintOptions } from "survey-core/linter";
 import { SurveyCreatorModel, IExpressionCheckResult, IExpressionSite } from "survey-creator-core";
-import { IAIToolExecutor } from "../transport/agent-loop";
 import { AIAddress, AIRestrictions, AIToolCall, AIToolResult, AIValidationResult } from "../protocol/types";
 import { getAIBundleLimits, getToolSchema, validateBySchema } from "../protocol/tools";
 import { addressFailureMessage, resolveAddress, toAddress } from "./addressing";

@@ -1,4 +1,5 @@
-import { CreatorAIPlugin, AIProtocolEngine, AIStepClient } from "survey-creator-core/ai";
+import { AIStepClient } from "survey-core";
+import { CreatorAIPlugin, AIProtocolEngine } from "survey-creator-core/ai";
 import type { AIStepRequest } from "survey-creator-core/ai";
 import { CreatorTester } from "../tests/creator-tester";
 import { PropertyGridModelTester } from "../tests/property-grid/property-grid.base";

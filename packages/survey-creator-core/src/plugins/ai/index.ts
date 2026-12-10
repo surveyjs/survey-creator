@@ -4,13 +4,9 @@ export type { ICreatorAIPluginOptions } from "./ai-plugin";
 export { getAIPlugin, aiPluginName } from "./ai-plugin-host";
 export { getAIString, registerAIStrings, aiEnglishStrings, getAILocales } from "./ai-strings";
 export type { IAIPluginHost } from "./ai-plugin-host";
-// Creator AI protocol (PROTO): wire types, tool schemas, transport, tool layer and the AI chat window
+// the AI chat window, the tool layer and Survey Creator's protocol types (the wire types and the transport are survey-core's)
 export type * from "./protocol/types";
 export { aiProtocolVersion, getAIBundleVersion, getAIBundleLimits, getToolSchemas, getToolSchema, validateBySchema } from "./protocol/tools";
-export { parseSSE, parseSSEFrame } from "./transport/sse-parser";
-export { AIStepClient } from "./transport/step-client";
-export { AIAgentLoop, AIConversation, createAIId } from "./transport/agent-loop";
-export type { IAIToolExecutor, IAIAgentLoopOptions, AIRequestOutcome } from "./transport/agent-loop";
 export { resolveAddress, toAddress, hashExpression } from "./tools/addressing";
 export { buildAIExpressionContext, buildOutline, estimateTokens } from "./tools/context-builder";
 export { deriveRestrictions, narrowRestrictions, checkWrite } from "./tools/restrictions";

@@ -2,7 +2,7 @@ import { CreatorTester } from "../tests/creator-tester";
 import { aiOf, createAICreator } from "./ai-test-helper";
 import { AIChatModel, AIProtocolEngine } from "../src/plugins/ai/chat/ai-chat-model";
 import { AIChatPanelModel } from "../src/plugins/ai/chat/ai-chat-panel";
-import { AIStepClient } from "../src/plugins/ai/transport/step-client";
+import { AIStepClient } from "survey-core";
 import { AIStepRequest } from "../src/plugins/ai/protocol/types";
 import { getToolSchemas } from "../src/plugins/ai/protocol/tools";
 import { findAIPropertyKind, getAIPropertyKind } from "../src/plugins/ai/kinds/property-kinds";

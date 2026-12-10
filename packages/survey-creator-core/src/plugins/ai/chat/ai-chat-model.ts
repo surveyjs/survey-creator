@@ -1,13 +1,10 @@
-import { Base, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property } from "survey-core";
+import { AIAgentLoop, AIConversation, AIRequestOutcome, AIStepClient, Base, IAIToolExecutor, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property } from "survey-core";
 import { SurveyCreatorModel, editorLocalization, getExpressionLintOptions, IExpressionCheckResult, SurveyLogicItem } from "survey-creator-core";
 import { getAIString } from "../ai-strings";
 import { aiMaxInstructionsLength, getAIContextText } from "../ai-context-text";
 import type { IAIContextDefinition, IAIContextTarget } from "../ai-contexts";
 import { fireAIPluginEvent, getAIContextTokens, getAIPlugin } from "../ai-plugin-host";
-import { AIAddress, AIContextType, AIErrorBody, AIRestrictions, AIPreviewRow, AIPropertyKind, AISampleResult, AIStepRequest, AIToolCall, AIUserMessage, AIValidationResult } from "../protocol/types";
-import { getAIBundleVersion } from "../protocol/tools";
-import { AIAgentLoop, AIConversation, AIRequestOutcome, IAIToolExecutor } from "../transport/agent-loop";
-import { AIStepClient } from "../transport/step-client";
+import { AIAddress, AIContextType, AIErrorBody, AIRestrictions, AIPreviewRow, AIPropertyKind, AISampleResult, AIStepRequest, AIStepUserMessage, AIToolCall, AIValidationResult } from "../protocol/types";
 import { resolveAddress } from "../tools/addressing";
 import { buildAIExpressionContext } from "../tools/context-builder";
 import { AIProposalStore, acceptProposal, createAIToolExecutor, highlightAIElement, IAIProposal } from "../tools/executor";
@@ -81,7 +78,7 @@ export interface IAIChatMessage {
 
 // The engine behind the window; the protocol engine by default, a fake in unit tests.
 export interface IAIChatEngine {
-  run(input: { conversation: AIConversation, userText: string, answerTo?: AIUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome>;
+  run(input: { conversation: AIConversation, userText: string, answerTo?: AIStepUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome>;
   cancel(): void;
   readonly store: AIProposalStore;
   // the survey assistant's writes of the last request
@@ -95,12 +92,13 @@ function format(name: string, ...args: Array<any>): string {
   return args.length > 0 ? str["format"].apply(str, args) : str;
 }
 
+// who asks, for the AI server's logs (never a gate): the creator's version where the build sets it
+const aiClientName = "survey-creator";
 function getCreatorVersion(): string {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   //@ts-ignore
   const v = `${process.env.VERSION}`;
-  if (!!v && v !== "undefined") return v;
-  return getAIBundleVersion().split("+")[0];
+  return !!v && v !== "undefined" ? v : undefined;
 }
 
 // The protocol engine: the agent loop (transport) and the tool executor over the creator.
@@ -109,17 +107,18 @@ export class AIProtocolEngine implements IAIChatEngine {
   public changes = new AIChangeLog();
   public propertyStore = new AIPropertyProposalStore();
   private loop: AIAgentLoop;
-  constructor(private creator: SurveyCreatorModel, private client?: AIStepClient, private executorFactory?: (model: AIChatModel) => IAIToolExecutor) {}
+  constructor(private creator: SurveyCreatorModel, private stepClient?: AIStepClient, private executorFactory?: (model: AIChatModel) => IAIToolExecutor) {}
   private createLoop(model: AIChatModel, executor: IAIToolExecutor, contextType: AIContextType): AIAgentLoop {
     const creator = this.creator;
+    const version = getCreatorVersion();
     return new AIAgentLoop({
       serviceUrl: getAIPlugin(creator)?.serviceUrl,
-      client: this.client,
+      stepClient: this.stepClient,
       executor: executor,
+      client: !!version ? { name: aiClientName, version: version } : { name: aiClientName },
       contextType: contextType,
       mode: contextType === "survey" || contextType === "element" ? "apply" : "propose",
       getFixAttempts: () => creator.aiFixAttempts,
-      versions: { creator: getCreatorVersion(), bundle: getAIBundleVersion() },
       onStatus: s => model.setStatus(s.phase),
       getHeaders: (request: AIStepRequest) => {
         const options = { request: request, headers: <{ [name: string]: string }>{}, cancel: false };
@@ -129,7 +128,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     });
   }
   // The survey assistant: apply mode, the request's writes form one undo transaction.
-  private async runSurvey(input: { conversation: AIConversation, userText: string, answerTo?: AIUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
+  private async runSurvey(input: { conversation: AIConversation, userText: string, answerTo?: AIStepUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
     const creator = this.creator;
     const model = input.model;
     const lintOptions = getExpressionLintOptions(creator);
@@ -152,7 +151,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     }
   }
   // The element assistant: apply mode like the survey's, the writes limited to the element.
-  private async runElement(input: { conversation: AIConversation, userText: string, answerTo?: AIUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
+  private async runElement(input: { conversation: AIConversation, userText: string, answerTo?: AIStepUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
     const creator = this.creator;
     const model = input.model;
     const element: any = model.target.obj;
@@ -174,7 +173,7 @@ export class AIProtocolEngine implements IAIChatEngine {
     }
   }
   // The property assistant: propose mode; the kind checks every propose_value.
-  private async runProperty(input: { conversation: AIConversation, userText: string, answerTo?: AIUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
+  private async runProperty(input: { conversation: AIConversation, userText: string, answerTo?: AIStepUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
     const creator = this.creator;
     const model = input.model;
     const target = model.propertyTarget;
@@ -190,7 +189,7 @@ export class AIProtocolEngine implements IAIChatEngine {
       locale: { ui: editorLocalization.currentLocale || "en", editing: creator.survey.locale || "" },
     });
   }
-  public async run(input: { conversation: AIConversation, userText: string, answerTo?: AIUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
+  public async run(input: { conversation: AIConversation, userText: string, answerTo?: AIStepUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
     if (input.model.contextType === "survey") return this.runSurvey(input);
     if (input.model.contextType === "element") return this.runElement(input);
     if (input.model.contextType === "property") return this.runProperty(input);
@@ -238,7 +237,7 @@ export class AIChatModel extends Base {
   private snapshot: string;
   // the property context: the value key at request start (a value changed since then makes the proposal stale)
   private valueSnapshot: string;
-  private lastRequest: { text: string, answerTo?: AIUserMessage["answerTo"] };
+  private lastRequest: { text: string, answerTo?: AIStepUserMessage["answerTo"] };
   private pendingAsk: IAIChatMessage;
   private engineValue: IAIChatEngine;
   private rateTimer: any;
@@ -373,7 +372,7 @@ export class AIChatModel extends Base {
     if (this.isBusy || this.rateLimitSeconds > 0) return;
     const userText = ((text === undefined ? this.inputText : text) || "").trim();
     if (!userText) return;
-    let answerTo: AIUserMessage["answerTo"] = undefined;
+    let answerTo: AIStepUserMessage["answerTo"] = undefined;
     if (!!this.pendingAsk) {
       answerTo = { toolCallId: this.pendingAsk.callId };
       this.updateMessage(this.pendingAsk, { answered: true });
@@ -396,7 +395,7 @@ export class AIChatModel extends Base {
     const r = resolveAddress(this.creator.survey, option.address);
     if (r.ok) highlightAIElement(this.creator, r.obj, on, on);
   }
-  private async runRequest(text: string, answerTo?: AIUserMessage["answerTo"]): Promise<void> {
+  private async runRequest(text: string, answerTo?: AIStepUserMessage["answerTo"]): Promise<void> {
     this.lastActivity = Date.now();
     this.lastRequest = { text: text, answerTo: answerTo };
     this.closeOpenProposals();
@@ -571,7 +570,7 @@ export class AIChatModel extends Base {
     let canRetry = false;
     let canRestart = false;
     if (code === "LLM_UNAVAILABLE" || code === "TIMEOUT") { key = "aiex.errorUnavailable"; canRetry = true; } else if (code === "AUTH_FAILED") key = "aiex.errorAuth";
-    else if (code === "RATE_LIMITED") { key = "aiex.errorRateLimit"; canRetry = true; } else if (["VERSION_MISMATCH", "PROTOCOL_UNSUPPORTED", "BUNDLE_UNAVAILABLE", "CONTEXT_TYPE_UNSUPPORTED"].indexOf(code) > -1) key = "aiex.errorSetup";
+    else if (code === "RATE_LIMITED") { key = "aiex.errorRateLimit"; canRetry = true; } else if (["PROTOCOL_UNSUPPORTED", "BUNDLE_UNAVAILABLE", "CONTEXT_TYPE_UNSUPPORTED"].indexOf(code) > -1) key = "aiex.errorSetup";
     else if (code === "STEP_LIMIT") { key = "aiex.errorTooLong"; canRetry = true; } else canRestart = true;
     const text = code === "RATE_LIMITED" ? format(key, error.retryAfterSec || 10) : getAIString(key);
     this.addMessage({ kind: "error", text: text, error: { code: code, canRetry: canRetry, canRestart: canRestart } });

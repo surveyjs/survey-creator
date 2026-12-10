@@ -2,7 +2,7 @@ import { CreatorTester } from "../tests/creator-tester";
 import { aiOf, createAICreator } from "./ai-test-helper";
 import { PropertyGridModelTester } from "../tests/property-grid/property-grid.base";
 import { AIChatModel, AIProtocolEngine, getAIChatSession, openAIChat } from "../src/plugins/ai/chat/ai-chat-model";
-import { AIStepClient } from "../src/plugins/ai/transport/step-client";
+import { AIStepClient } from "survey-core";
 import { AIStepRequest } from "../src/plugins/ai/protocol/types";
 
 export * from "../src/components/link-value";
@@ -162,7 +162,7 @@ describe("AI chat window (UX.md sec. 2)", () => {
   test("2.11 errors map to user texts; a rate limit blocks sending for its countdown", async () => {
     const http = (status: number, body: any) => () => ({ ok: false, status, json: async () => body });
     const cases: Array<[any, string]> = [
-      [http(409, { code: "VERSION_MISMATCH", message: "x", supported: { protocol: ["1.0"], creator: ">=3.2.0", bundle: "b" } }), "The assistant is not set up for this version of Survey Creator."],
+      [http(400, { code: "PROTOCOL_UNSUPPORTED", message: "x", supported: { protocol: ["2.0"] } }), "The assistant is not set up for this version of Survey Creator."],
       [http(401, { code: "AUTH_FAILED", message: "x" }), "You are not signed in to the assistant."],
       [() => { throw new TypeError("Failed to fetch"); }, "The assistant is not available right now."],
       [http(400, { code: "HISTORY_TAMPERED", message: "x" }), "Something went wrong. Start a new conversation."],

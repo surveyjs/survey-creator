@@ -1,84 +1,15 @@
-import type { IExpressionContext, IExpressionVariable } from "survey-core";
+import type { AIContextType, AIMode, IExpressionContext, IExpressionVariable } from "survey-core";
 
-// The wire types of the Creator AI protocol 1.0 (promts/ai-assistant-proto/PROTOCOL.md sec. 2-sec. 6).
-// Shared by the browser (transport, tools, chat window) and the AI server.
+// The wire types of the SurveyJS AI protocol come from survey-core (its protocol client); this file adds the
+// types of Survey Creator's contexts, addressing and restrictions.
+export type {
+  AIContextType, AIMode, AIClientInfo, AIStepRequest, AIStepMessage, AIStepUserMessage, AIStepAssistantMessage, AIStepToolResultMessage,
+  AIToolCall, AIToolErrorCode, AIToolResult, AIErrorCode, AIErrorBody, AIServerStatusPhase, AIStreamEvent, AIValidationFinding, AIValidationResult,
+} from "survey-core";
 
-export type ProtocolVersion = "1.0";
-// strong: "expression" (one condition/expression), "property" (one property of another kind, see AIPropertyKind),
-// "element" (one question, panel or page as a whole); weak: "survey" (the whole survey, the selection is a hint)
-export type AIContextType = "expression" | "property" | "element" | "survey";
 // The property kinds of the "property" context: each has its own instructions, check, preview and write.
 export type AIPropertyKind = "itemvalues" | "columns" | "validators" | "mask" | "text" | "value" | "logicItem";
-export type AIMode = "propose" | "apply";
-
-export interface AIStepRequest {
-  protocol: ProtocolVersion;
-  creatorVersion: string;
-  bundleVersion: string;
-  contextType: AIContextType;
-  mode: AIMode;
-  requestId: string;
-  conversationId: string;
-  step: number;
-  locale: { ui: string, editing: string };
-  messages: Array<AIMessage>;
-}
-
-export type AIMessage = AIUserMessage | AIAssistantMessage | AIToolResultMessage;
-
-export interface AIUserMessage {
-  role: "user";
-  text: string;
-  context?: AIExpressionContext | AISurveyContext | AIPropertyContext | AIElementContext;
-  restrictions?: AIRestrictions;
-  answerTo?: { toolCallId: string, optionId?: string };
-}
-
-export interface AIAssistantMessage {
-  role: "assistant";
-  toolCalls: Array<AIToolCall>;
-  loadedInstructions?: Array<string>;
-  sig: string;
-}
-
-export interface AIToolCall { id: string, name: string, args: { [name: string]: any } }
-
-export interface AIToolResultMessage {
-  role: "tool";
-  toolCallId: string;
-  name: string;
-  result: AIToolResult;
-}
-
-export type AIToolResult =
-  | { ok: true, data: any }
-  | { ok: false, error: AIToolErrorCode, message: string, details?: any };
-
-export type AIServerStatusPhase = "thinking" | "loading_instructions" | "validating_output";
 export type AIClientStatusPhase = "reading_survey" | "validating" | "retrying" | "navigating";
-
-export type AIStreamEvent =
-  | { type: "status", phase: AIServerStatusPhase, detail?: string }
-  | { type: "tool_call", call: AIToolCall }
-  | { type: "ask_user", call: AIToolCall }
-  | { type: "reply", call: AIToolCall }
-  | { type: "assistant", message: AIAssistantMessage }
-  | { type: "error", error: AIErrorBody }
-  | { type: "done", usage?: { inputTokens: number, outputTokens: number }, stepsLeft: number };
-
-export interface AIErrorBody {
-  code: AIErrorCode;
-  message: string;
-  retryAfterSec?: number;
-  supported?: { protocol: Array<string>, creator: string, bundle: string };
-}
-
-export type AIErrorCode =
-  | "PROTOCOL_UNSUPPORTED" | "VERSION_MISMATCH" | "BUNDLE_UNAVAILABLE" | "CONTEXT_TYPE_UNSUPPORTED"
-  | "AUTH_FAILED" | "RATE_LIMITED" | "INVALID_REQUEST" | "HISTORY_TAMPERED" | "STEP_LIMIT"
-  | "LLM_INVALID_OUTPUT" | "LLM_UNAVAILABLE" | "TIMEOUT" | "INTERNAL";
-
-export type AIToolErrorCode = "NOT_FOUND" | "AMBIGUOUS" | "RESTRICTED" | "INVALID_ARGS" | "INVALID_VALUE" | "CANCELLED";
 
 // sec. 5 addressing
 export type AIAddress =
@@ -203,21 +134,6 @@ export interface AIRestrictions {
   allowedOperations: Array<AIOperation>;
   readOnly: boolean;
   note?: string;
-}
-
-// sec. 4.5 validation
-export interface AIValidationFinding {
-  severity: "error" | "warning" | "info";
-  code: string;
-  message: string;
-  fix?: string;
-}
-export interface AIValidationResult {
-  ok: boolean;
-  stage: "syntax" | "serializer" | "lint" | "kind";
-  findings: Array<AIValidationFinding>;
-  attempt: number;
-  attemptsLeft: number;
 }
 
 // sec. 4.1 tool schema
