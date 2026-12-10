@@ -11,7 +11,7 @@ import { AIAddress, AIContextType, AIErrorBody, AIRestrictions, AIPreviewRow, AI
 import { resolveAddress } from "../tools/addressing";
 import { buildAIExpressionContext } from "../tools/context-builder";
 import { AIProposalStore, acceptProposal, createAIToolExecutor, highlightAIElement, IAIProposal } from "../tools/executor";
-import { deriveRestrictions } from "../tools/restrictions";
+import { checkWrite, deriveRestrictions } from "../tools/restrictions";
 import { validateExpressionWrite } from "../tools/validation";
 import { AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions, IAIChange } from "../tools/survey-tools";
 import { createAISurveyToolExecutor, createAIPropertyToolExecutor } from "../tools/executor";
@@ -200,15 +200,16 @@ export class AIProtocolEngine implements IAIChatEngine {
     const control: any = (<any>model.target.obj).presetOwner;
     const current = model.currentValue;
     const context: any = buildFilterProtocolContext(control, current);
-    const def = model.contextDefinition;
-    const instructions = !!def ? getAIContextText(def.instructions, model.getContextTarget(), aiMaxInstructionsLength) : "";
-    if (!!instructions) context.instructions = instructions;
+    // the application narrows a filter conversation as an expression one (onRequestRestrictions, onChatOpening, the
+    // definition's operations); the definition's instructions go into the context
+    const site = { obj: model.target.obj, propertyName: model.target.propertyName };
+    const restrictions = applyAIContextDefinition(deriveRestrictions(creator, site, context), context, model);
     this.store.clear();
     const executor = !!this.executorFactory ? this.executorFactory(model) :
-      new FilterAIToolExecutor(new FilterAIFeature(() => control.getFilterFields()), !!current ? "modify" : "generate");
+      restrictAIFilterWrites(creator, new FilterAIToolExecutor(new FilterAIFeature(() => control.getFilterFields()), !!current ? "modify" : "generate"), site, restrictions);
     this.loop = this.createLoop(model, executor, "filter");
     return this.loop.run({
-      conversation: input.conversation, userText: input.userText, answerTo: input.answerTo, context: context,
+      conversation: input.conversation, userText: input.userText, answerTo: input.answerTo, context: context, restrictions: restrictions,
       locale: { ui: editorLocalization.currentLocale || "en", editing: creator.survey.locale || "" },
     });
   }
@@ -337,7 +338,7 @@ export class AIChatModel extends Base {
     if (this.isSurveyContext) return !!this.creator.readOnly;
     if (this.isElementContext) return deriveElementRestrictions(this.creator, this.target.obj).readOnly;
     if (this.isPropertyContext) return derivePropertyRestrictions(this.creator, this.propertyTarget).readOnly;
-    if (this.isFilterContext) return !!this.creator.readOnly;
+    // an expression or a filter: the restrictions of the property
     const site = { obj: this.target.obj, propertyName: this.target.propertyName };
     return deriveRestrictions(this.creator, site).readOnly;
   }
@@ -833,6 +834,21 @@ function getElementName(obj: any): string {
 export function fillAISuggestions(creator: SurveyCreatorModel, list: Array<string>, obj?: any): Array<string> {
   return (list || []).map(k => typeof k === "string" && k.indexOf("aiex.") === 0 ? getAIString(k) : k)
     .map(text => fillExample(creator, text, obj)).filter(t => !!t).slice(0, 6);
+}
+// survey-core's filter executor does not know the application's restrictions: a propose_filter they do not allow is
+// refused here, as the expression executor refuses a set_property
+function restrictAIFilterWrites(creator: SurveyCreatorModel, executor: IAIToolExecutor, site: { obj: Base, propertyName: string },
+  restrictions: AIRestrictions): IAIToolExecutor {
+  return {
+    isWrite: (name: string) => executor.isWrite(name),
+    execute: (call, ctx) => {
+      if (executor.isWrite(call.name)) {
+        const allowed = checkWrite(creator, restrictions, site, site.obj, site.propertyName);
+        if (allowed !== true) return Promise.resolve({ ok: false, error: "RESTRICTED", message: "This change is not allowed: " + allowed.reason + "." });
+      }
+      return executor.execute(call, ctx);
+    }
+  };
 }
 // The registry's context narrows what the AI may do (its operations) and adds its instructions to the context.
 export function applyAIContextDefinition(restrictions: AIRestrictions, context: any, model: AIChatModel): AIRestrictions {

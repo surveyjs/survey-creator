@@ -31,8 +31,10 @@ function turn(calls: Array<any>): Array<any> {
 async function flush() {
   for (let i = 0; i < 20; i++) await new Promise(r => setTimeout(r, 0));
 }
-function setup(steps: Array<any>) {
+// prepare runs before the survey is loaded (creator.readOnly rebuilds the survey: a preset taken before it is detached)
+function setup(steps: Array<any>, prepare?: (creator: any) => void) {
   const creator = createAICreator({ aiServiceUrl: "http://ai.test/ai" });
+  if (!!prepare) prepare(creator);
   creator.JSON = json;
   const ai = aiOf(creator);
   const requests: Array<any> = [];
@@ -159,5 +161,42 @@ describe("AI plugin: the AI button of a filter preset's expression in the proper
     aiOf(other).updateOptions({ contexts: ["survey", "expression"] });
     getWand(getExpressionEditor(other, 0)).action();
     expect([dialogs.length, getAIChatSession(other)], "#2").toEqual([1, undefined]);
+  });
+});
+
+describe("AI plugin: the application's restrictions hold in a filter preset's conversation", () => {
+  const proposeThenReply = () => [turn([tc("propose_filter", { value: "{country} = 'de'", title: "Germany" })]), turn([tc("reply", { kind: "info", text: "ok" })])];
+  const toolResult = (request: any) => request?.messages.filter((m: any) => m.role === "tool")[0]?.result;
+
+  test("onChatOpening without setProperty: the request says so and propose_filter is refused", async () => {
+    const { ai, preset, requests, writes, open } = setup(proposeThenReply());
+    ai.onChatOpening.add((_, o) => { o.operations = o.operations.filter((op: string) => op !== "setProperty"); });
+    const model = open();
+    expect(model.contextType, "#1").toBe("filter");
+    model.send("only Germany");
+    await flush();
+    expect(requests[0].messages[0].restrictions?.allowedOperations, "#2").toEqual([]);
+    expect(toolResult(requests[1])?.error, "#3").toBe("RESTRICTED");
+    expect([model.latestProposal, writes, preset.expression], "#4").toEqual([undefined, [], "{age} > 18"]);
+  });
+  test("onRequestRestrictions makes a filter conversation read-only", async () => {
+    const { ai, requests, writes, open } = setup(proposeThenReply());
+    const fired: Array<string> = [];
+    ai.onRequestRestrictions.add((_, o) => { fired.push(o.propertyName); o.restrictions.readOnly = true; });
+    const model = open();
+    expect(model.isExplainOnly, "#1").toBe(true);
+    model.send("only Germany");
+    await flush();
+    expect(fired.indexOf("expression") > -1, "#2").toBe(true);
+    expect(requests[0].messages[0].restrictions?.readOnly, "#3").toBe(true);
+    expect([toolResult(requests[1])?.error, writes], "#4").toEqual(["RESTRICTED", []]);
+  });
+  test("a read-only creator: the filter conversation only explains, propose_filter is refused", async () => {
+    const { requests, writes, open } = setup(proposeThenReply(), (creator: any) => { creator.readOnly = true; });
+    const model = open();
+    expect([model.contextType, model.isExplainOnly], "#1").toEqual(["filter", true]);
+    model.send("only Germany");
+    await flush();
+    expect([toolResult(requests[1])?.error, writes], "#2").toEqual(["RESTRICTED", []]);
   });
 });
