@@ -1868,8 +1868,14 @@ export class SurveyCreatorModel extends Base
   }
   public set readOnly(newVal: boolean) {
     const text = this.text;
+    const oldVal = this.readOnly;
     this.setPropertyValue("readOnly", newVal);
     this.onSetReadOnly(newVal);
+    if (this.readOnly !== oldVal) {
+      // Every registered plugin, active or not, before the text is re-applied: re-applying it
+      // rebuilds the survey and calls the active plugin's update(), which then sees the new value.
+      Object.keys(this.plugins).forEach(name => this.plugins[name]?.onReadOnlyChanged?.());
+    }
     this.text = text;
   }
 
