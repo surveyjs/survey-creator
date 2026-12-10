@@ -1,0 +1,3 @@
+<ng-template #template>
+  <span *ngIf="model" class="svc-expression-editor__suggestion"><svg *ngIf="iconName" class="svc-expression-editor__suggestion-icon" [iconName]="iconName" [size]="'auto'" sv-ng-svg-icon></svg><span class="svc-expression-editor__suggestion-title">{{ model.title }}</span><span *ngIf="detail" class="svc-expression-editor__suggestion-detail">{{ detail }}</span></span>
+</ng-template>

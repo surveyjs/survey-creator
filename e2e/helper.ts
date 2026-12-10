@@ -51,6 +51,8 @@ export async function compareScreenshot(
   options: {
       animations?: "disabled" | "allow",
       caret?: "hide" | "initial",
+      // a page area, with no element: a popup drawn outside its owner's box
+      clip?: { x: number, y: number, width: number, height: number },
       mask?: Array<Locator>,
       maskColor?: string,
       maxDiffPixelRatio?: number,

@@ -1,6 +1,6 @@
 import {
   SurveyModel, Serializer, ConditionsParser, QuestionPanelDynamicModel, ItemValue,
-  PanelModel, Helpers, Base, JsonObject, Question, QuestionCommentModel, FunctionFactory, QuestionDropdownModel, surveyLocalization,
+  PanelModel, Helpers, Base, JsonObject, Question, FunctionFactory, QuestionDropdownModel, surveyLocalization, MatrixDropdownColumn,
   settings as surveyCoreSettings,
   ConditionEditorItem, SurveyConditionEditorItem, ConditionEditorItemsBuilder,
   isConditionOperatorEnabled, isQuestionTypeInList, isQuestionClassContains, getConditionOperatorNames, getConditionDefaultOperator
@@ -19,6 +19,10 @@ import {
   ExpressionAssistant, expressionAssistantIconName, getExpressionAssistantCreator, IExpressionAssistantInput,
   isExpressionAssistantAvailable, showExpressionAssistant,
 } from "../expression-assistant/expression-assistant";
+// registers the expressionedit question the text editor is
+import "../custom-questions/question-expression-edit";
+import { QuestionExpressionEditModel } from "../custom-questions/question-expression-edit";
+import { IExpressionEditorOwner } from "../expression-editor/expression-editor";
 
 // survey-core doesn't add the "-unwrapped" postfix (settings.expressionVariables.unwrapPostfix) into
 // question names any more - the plain {name} resolves to the unwrapped value. The postfix is still
@@ -35,6 +39,13 @@ function removeUnwrapPostfix(name: string): string {
 // The rows of a condition, their text and the parsing of text into them live in survey-core now, shared
 // with the Filter Control. Re-exported here for the code that imports them from this module.
 export { ConditionEditorItem, SurveyConditionEditorItem, ConditionEditorItemsBuilder };
+
+// The matrix or the dynamic panel an element of a rule's action belongs to: the parent element of
+// the logic types (SurveyLogicType.getParentElement), for the sites, which have no logic type
+function getSiteContainer(obj: Base): Base {
+  if (obj instanceof MatrixDropdownColumn) return <Base><any>obj.colOwner;
+  return (<any>obj)?.parentQuestion;
+}
 
 function questionValueVisibleIf(params: any): boolean {
   if (params.length !== 2) return false;
@@ -61,7 +72,8 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   private surveyValue: SurveyModel;
   private contextValue: Question;
   private panelValue: QuestionPanelDynamicModel;
-  private textEditorValue: QuestionCommentModel;
+  private textEditorValue: QuestionExpressionEditModel;
+  private textEditorScope: { obj: Base, propertyName: string };
   private addConditionQuestionsHash = {};
   private isModalValue: boolean = true;
   public allConditionQuestions: Array<ItemValue>;
@@ -81,7 +93,8 @@ export class ConditionEditor extends PropertyEditorSetupValue {
       applyCreatorUiLocaleToPopup(options.popup, this.options as any);
     });
     this.panelValue = <QuestionPanelDynamicModel>(this.editSurvey.getQuestionByName("panel"));
-    this.textEditorValue = <QuestionCommentModel>(this.editSurvey.getQuestionByName("textEditor"));
+    this.textEditorValue = <QuestionExpressionEditModel>(this.editSurvey.getQuestionByName("textEditor"));
+    this.setupTextEditor();
     if (!!this.options.logicMaxItemsInCondition) {
       this.panel.maxPanelCount = this.options.logicMaxItemsInCondition;
     }
@@ -272,9 +285,11 @@ export class ConditionEditor extends PropertyEditorSetupValue {
           ]
         },
         {
-          type: "comment",
+          type: "expressionedit",
           titleLocation: "hidden",
           name: "textEditor",
+          // the height the comment box had: the editor grows from it up to expressionEditorMaxRows
+          rows: 5,
           textUpdateMode: "onTyping",
           placeholder: editorLocalization.getString("pe.emptyExpressionPlaceHolder"),
           visible: false
@@ -313,6 +328,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   public set context(val: Question) {
     if (val === this.context) return;
     this.contextValue = val;
+    this.textEditorScope = undefined;
     this.updateNamesOnContextChanged();
     if (this.onContextChanged) {
       this.onContextChanged(val);
@@ -332,8 +348,51 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   public get panel(): QuestionPanelDynamicModel {
     return this.panelValue;
   }
-  public get textEditor(): QuestionCommentModel {
+  public get textEditor(): QuestionExpressionEditModel {
     return this.textEditorValue;
+  }
+  private setupTextEditor(): void {
+    const textEditor = this.textEditor;
+    if (this.options.logicAllowTextEditExpressions === false) {
+      textEditor.forceIsInputReadOnly = true;
+    }
+    // the scope is read when the engine builds its lists or checks the text: a rule's actions may change
+    // between two focuses, so it is found again on each focus
+    textEditor.registerFunctionOnPropertyValueChanged("isEditorFocused", () => {
+      if (textEditor.isEditorFocused)this.textEditorScope = undefined;
+    }, "conditionEditor");
+    const editor = this;
+    const owner: IExpressionEditorOwner = {
+      get survey() { return editor.survey; },
+      get obj() { return editor.getTextEditorScope().obj; },
+      get propertyName() { return editor.getTextEditorScope().propertyName; },
+      isCondition: true,
+      get options() { return editor.options; }
+    };
+    textEditor.editorOwner = owner;
+  }
+  // The object the names and the checks of the text editor are for. The popup has the condition's
+  // object. A Logic tab rule has none: a rule inside a matrix or a dynamic panel (it has a context,
+  // or all its actions are there) takes the element its first action changes there, so {row.*} and
+  // {panel.*} are offered; any other rule takes the survey, as the rows do, so no action's own
+  // question is left out of the names.
+  private getTextEditorScope(): { obj: Base, propertyName: string } {
+    if (!this.textEditorScope) {
+      this.textEditorScope = this.createTextEditorScope();
+    }
+    return this.textEditorScope;
+  }
+  private createTextEditorScope(): { obj: Base, propertyName: string } {
+    if (!!this.object) return { obj: this.object, propertyName: this.propertyName };
+    const sites = !!this.getExpressionCheckInput ? this.getExpressionCheckInput()?.sites || [] : [];
+    let container: Base = this.context;
+    if (!container && sites.length > 0) {
+      container = getSiteContainer(sites[0].obj);
+      if (sites.some(s => getSiteContainer(s.obj) !== container)) container = undefined;
+    }
+    const site = !!container ? sites.filter(s => getSiteContainer(s.obj) === container)[0] : undefined;
+    if (!!site) return { obj: site.obj, propertyName: site.propertyName };
+    return { obj: this.survey, propertyName: "" };
   }
   public get isReady(): boolean {
     if (this.textEditor.visible) {
@@ -830,6 +889,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
     this.title = this.isReady ? this.text : editorLocalization.getString("pe.ruleIsNotSet");
   }
   private showTextEditor(expression: string) {
+    this.textEditorScope = undefined;
     this.panel.visible = false;
     this.textEditor.value = expression;
     this.textEditor.visible = true;

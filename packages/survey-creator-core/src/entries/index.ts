@@ -75,6 +75,8 @@ export * from "../json5";
 export * from "../custom-questions/question-spin-editor";
 export * from "../custom-questions/question-color";
 export * from "../custom-questions/question-file";
+export * from "../custom-questions/question-expression-edit";
+export * from "../expression-editor/expression-editor";
 
 export * from "../property-grid";
 export * from "../property-grid/condition";

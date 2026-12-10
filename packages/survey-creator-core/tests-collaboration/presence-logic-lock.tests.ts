@@ -141,6 +141,27 @@ test("logic lock: a viewer of a held rule cannot change, save or delete it", asy
   }
 });
 
+test("logic lock: a viewer of a held rule gets a read-only expression editor in text mode", async (): Promise<any> => {
+  const { creator, plugin } = createCreator();
+  try {
+    plugin.upsertPeer(ruleHolder("a", RULE1));
+    const model = await openRule(creator, RULE1);
+    model.toggleExpressionEditorIsFastEntry();
+    const question = model.expressionEditor.textEditor;
+    // rendered: the renderer creates the engine
+    question.ensureEditor();
+    expect(question.visible).toBe(true);
+    expect(question.getType()).toBe("expressionedit");
+    expect(question.editor.readOnly).toBe(true);
+    expect(question.hasToolbar).toBe(false);
+    question.onInput({ target: { value: "{", selectionStart: 1, selectionEnd: 1 } });
+    expect(question.editor.getSuggestions()).toBeUndefined();
+    expect(question.editor.isSuggestionsVisible).toBe(false);
+  } finally {
+    plugin.dispose();
+  }
+});
+
 test("logic lock: the other rules stay editable", async (): Promise<any> => {
   const { creator, plugin } = createCreator();
   try {

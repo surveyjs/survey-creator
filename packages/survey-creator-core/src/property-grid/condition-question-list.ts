@@ -79,6 +79,8 @@ export function buildConditionQuestionList(survey: SurveyModel, object: Base, pr
     res[i].value = res[i].name;
     let question = !!res[i].question ? res[i].question : res[i];
     let text = res[i].text;
+    // the title path, kept when the list shows names: the expression editor's variable picker shows it and searches it
+    const titlePath = text;
     //An item is a path to a question ("matrix.row1.col1"), not the question itself, so the default
     //text cannot be derived from the question. Both the name and the title path are built already
     if (!options.useElementTitles) {
@@ -89,6 +91,7 @@ export function buildConditionQuestionList(survey: SurveyModel, object: Base, pr
       }
     }
     res[i].text = options.getObjectDisplayName(question, "condition-editor", "condition", text);
+    res[i].titlePath = options.useElementTitles ? res[i].text : titlePath;
     const hashKey = res[i].name;
     if (!questionsHash[hashKey] || question.name === hashKey) {
       questionsHash[hashKey] = question;

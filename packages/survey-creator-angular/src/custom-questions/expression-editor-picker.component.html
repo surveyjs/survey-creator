@@ -1,0 +1,32 @@
+<ng-template #template>
+  <div [attr.class]="'svc-expression-editor__picker svc-expression-editor__picker--' + model.kind">
+    <div class="svc-expression-editor__picker-search">
+      <input type="text" class="svc-expression-editor__picker-search-input"
+        [value]="model.filterText"
+        [attr.placeholder]="model.searchPlaceholder"
+        [attr.aria-label]="model.title"
+        role="combobox"
+        aria-expanded="true"
+        aria-autocomplete="list"
+        [attr.aria-controls]="model.listId"
+        [attr.aria-activedescendant]="model.activeDescendant"
+        autocomplete="off"
+        spellcheck="false"
+        (input)="onSearchInput($event)"
+        (keydown)="onSearchKeyDown($event)" />
+    </div>
+    <!-- the scrollers are no Tab stops: the search box drives the list, and Tab goes to the buttons -->
+    <div class="svc-expression-editor__picker-list" tabindex="-1">
+      <sv-ng-list [model]="model.list"></sv-ng-list>
+    </div>
+    <div *ngIf="!!model.functionDescription" class="svc-expression-editor__picker-details" tabindex="-1">
+      <svc-expression-function-description [description]="model.functionDescription" [details]="model.functionDetails"></svc-expression-function-description>
+    </div>
+    <div *ngIf="!model.functionDescription && !!model.variableTitle" class="svc-expression-editor__picker-details" tabindex="-1">
+      <div class="svc-expression-editor__picker-title">{{ model.variableTitle }}</div>
+    </div>
+    <div class="svc-expression-editor__picker-footer">
+      <sv-ng-action-bar [model]="model.footer"></sv-ng-action-bar>
+    </div>
+  </div>
+</ng-template>

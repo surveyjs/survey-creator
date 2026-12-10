@@ -76,6 +76,12 @@ export * from "./header/logo-image.component";
 export * from "./tabs/json/json-error-item.component";
 
 export * from "./custom-questions/spin-editor.component";
+export * from "./custom-questions/expression-editor.component";
+export * from "./custom-questions/expression-editor-mirror.component";
+export * from "./custom-questions/expression-editor-suggestion.component";
+export * from "./custom-questions/expression-editor-suggestions.component";
+export * from "./custom-questions/expression-function-description.component";
+export * from "./custom-questions/expression-editor-picker.component";
 export * from "./custom-questions/spin-editor-button.component";
 export * from "./custom-questions/swatch.component";
 export * from "./custom-questions/color-item.component";

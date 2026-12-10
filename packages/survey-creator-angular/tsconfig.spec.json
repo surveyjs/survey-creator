@@ -13,7 +13,8 @@
   "files": [
     "test/test.ts",
     "test/base.spec.ts",
-    "test/translation.spec.ts"
+    "test/translation.spec.ts",
+    "test/expression-editor.spec.ts"
   ],
   "include": [
     "test/**/*.spec.ts",
