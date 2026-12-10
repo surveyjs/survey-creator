@@ -5,6 +5,8 @@ import { aiPropertyKinds, IAIKindCheck, IAIPropertyKindHandler, IAIPropertyTarge
 import { isAIElementTarget } from "./tools/scope";
 import { buildAIChatExamples, buildAISurveyExamples } from "./chat/ai-chat-model";
 
+export { aiMaxInstructionsLength, getAIContextText } from "./ai-context-text";
+
 // The places a button of the AI plugin lives in.
 export type AIEntryPoint = "toolbar" | "element" | "propertyTitle" | "linkEditor" | "logicRow" | "logicNew";
 
@@ -70,7 +72,6 @@ export function getAIElementSuggestions(element: any): Array<string> {
 
 // custom definitions come before the built-ins unless they say otherwise
 export const aiCustomContextPriority = 100;
-export const aiMaxInstructionsLength = 2000;
 
 export class AIContextRegistry {
   private definitions: Array<IAIContextDefinition> = [];
@@ -141,12 +142,6 @@ export class AIContextRegistry {
   private changed(): void {
     if (!!this.onChanged)this.onChanged();
   }
-}
-
-export function getAIContextText(value: string | ((target: IAIContextTarget) => string), target: IAIContextTarget, max?: number): string {
-  const text = typeof value === "function" ? value(target) : value;
-  if (typeof text !== "string" || !text) return undefined;
-  return max > 0 && text.length > max ? text.substring(0, max) : text;
 }
 
 // ---------- built-in definitions ----------

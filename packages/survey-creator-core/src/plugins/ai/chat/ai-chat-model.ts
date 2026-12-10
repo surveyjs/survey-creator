@@ -1,7 +1,8 @@
 import { Base, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property } from "survey-core";
 import { SurveyCreatorModel, editorLocalization, getExpressionLintOptions, IExpressionCheckResult, SurveyLogicItem } from "survey-creator-core";
 import { getAIString } from "../ai-strings";
-import { aiMaxInstructionsLength, getAIContextText, IAIContextDefinition, IAIContextTarget } from "../ai-contexts";
+import { aiMaxInstructionsLength, getAIContextText } from "../ai-context-text";
+import type { IAIContextDefinition, IAIContextTarget } from "../ai-contexts";
 import { fireAIPluginEvent, getAIContextTokens, getAIPlugin } from "../ai-plugin-host";
 import { AIAddress, AIContextType, AIErrorBody, AIRestrictions, AIPreviewRow, AIPropertyKind, AISampleResult, AIStepRequest, AIToolCall, AIUserMessage, AIValidationResult } from "../protocol/types";
 import { getAIBundleVersion } from "../protocol/tools";
