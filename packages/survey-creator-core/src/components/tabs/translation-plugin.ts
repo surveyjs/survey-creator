@@ -132,6 +132,9 @@ export class TabTranslationPlugin implements ICreatorPlugin {
   // The all/used strings mode of the element strings blocks. The tab model is disposed with the
   // tab, so the user's choice is kept here, next to the machine-translation source locale.
   private showAllElementStrings: boolean = false;
+  // The source and target languages of the side-by-side mode, kept the same way: a tab switch
+  // restores them. Undefined until the user picks a language - the defaults apply then.
+  private sideBySideLocales: { source: string, target: string };
   private activateSideBySide(): void {
     const model = new TranslationSideBySide(this.creator.survey, this.creator,
       this.creator.translationSideBySideView, this.creator.translationFormViewOrientation);
@@ -154,8 +157,9 @@ export class TabTranslationPlugin implements ICreatorPlugin {
 
     model.reset();
 
-    model.sourceLocale = "";
-    model.targetLocale = this.calcDefaultTargetLocale();
+    const locales = this.getInitialSideBySideLocales();
+    model.sourceLocale = locales.source;
+    model.targetLocale = locales.target;
     model.updateSettingsSurveyValues();
 
     this.filterPageAction.visible = true;
@@ -184,6 +188,9 @@ export class TabTranslationPlugin implements ICreatorPlugin {
       }
       if (options.name === "showAllStrings") {
         this.updateFilterStrigsAction();
+      }
+      if (options.name === "sourceLocale" || options.name === "targetLocale") {
+        this.sideBySideLocales = { source: model.sourceLocale || "", target: model.targetLocale || "" };
       }
     });
     this.creator.sidebar.hideSideBarVisibilityControlActions = this.showOneCategoryInPropertyGrid;
@@ -403,13 +410,25 @@ export class TabTranslationPlugin implements ICreatorPlugin {
     const canShowAllPages = !this.model || this.model.canShowAllPages;
     (<ListModel>this.filterPageAction.data).setItems(canShowAllPages ? [<IAction>{ id: null, title: this.showAllPagesText }].concat(pageItems) : pageItems, false);
   }
-  // The initial target language is taken from survey.locale, and only from it: the model does not
-  // write the survey locale back and does not follow its later changes. An empty survey locale
+  // Until the user picks a language (see getInitialSideBySideLocales), the initial target language
+  // is taken from survey.locale, and only from it: the model does not write the survey locale back
+  // and does not follow its later changes. An empty survey locale
   // (or the explicit name of the default one) means the default language, which is never a
   // translation target - the tab opens with no target selected then.
   private calcDefaultTargetLocale(): string {
     const locale = this.creator.survey.locale;
     return isDefaultLocale(locale) ? "" : locale;
+  }
+  // The languages the side-by-side mode opens with: the ones picked before the last tab switch, or
+  // the defaults. The survey may have changed in between (another tab, a new JSON): a source
+  // language without strings left falls back to the default one, and a target equal to the source
+  // is dropped. Any other target stays - a translation can be started for a language with no strings.
+  private getInitialSideBySideLocales(): { source: string, target: string } {
+    const stored = this.sideBySideLocales;
+    if (!stored) return { source: "", target: this.calcDefaultTargetLocale() };
+    const isUsed = !isDefaultLocale(stored.source) && this.creator.survey.getUsedLocales().indexOf(stored.source) > -1;
+    const source = isUsed ? stored.source : "";
+    return { source: source, target: stored.target !== source ? stored.target : "" };
   }
   private updateFilterStrigsAction(updateSelectedItem: boolean = false) {
     const title = this.getFilterStringsActionTitle();

@@ -81,6 +81,46 @@ test("activate creates side-by-side model, no strings surveys, settings shown in
   expect(getSettingsQuestion(creator, "targetLocale").value).toBe("de");
 });
 
+test("source and target languages are restored after a tab switch", () => {
+  const creator = createSideBySideCreator();
+  getSettingsQuestion(creator, "targetLocale").value = "fr";
+  getSettingsQuestion(creator, "sourceLocale").value = "de";
+  expect(getSideBySideModel(creator).sourceLocale).toBe("de");
+  expect(getSideBySideModel(creator).targetLocale).toBe("fr");
+  creator.activeTab = "designer";
+  creator.activeTab = "translation";
+  const model = getSideBySideModel(creator);
+  expect(model.sourceLocale).toBe("de");
+  expect(model.targetLocale).toBe("fr");
+  expect(model.sourceSurvey.locale).toBe("de");
+  expect(model.targetSurvey.locale).toBe("fr");
+  expect(getSettingsQuestion(creator, "sourceLocale").value).toBe("de");
+  expect(getSettingsQuestion(creator, "targetLocale").value).toBe("fr");
+  // A cleared target stays cleared.
+  getSettingsQuestion(creator, "targetLocale").clearValue();
+  expect(getSideBySideModel(creator).targetLocale).toBeFalsy();
+  creator.activeTab = "designer";
+  creator.activeTab = "translation";
+  expect(getSideBySideModel(creator).sourceLocale).toBe("de");
+  expect(getSideBySideModel(creator).targetLocale).toBeFalsy();
+  expect(getSettingsQuestion(creator, "targetLocale").isEmpty()).toBeTruthy();
+});
+
+test("restored source language falls back to the default one when the survey has no strings in it anymore", () => {
+  const creator = createSideBySideCreator();
+  getSettingsQuestion(creator, "targetLocale").value = "fr";
+  getSettingsQuestion(creator, "sourceLocale").value = "de";
+  creator.activeTab = "designer";
+  creator.survey.getQuestionByName("q1").locTitle.setLocaleText("de", "");
+  expect(creator.survey.getUsedLocales().indexOf("de")).toBe(-1);
+  creator.activeTab = "translation";
+  const model = getSideBySideModel(creator);
+  expect(model.sourceLocale).toBeFalsy();
+  expect(model.targetLocale).toBe("fr");
+  expect(getSettingsQuestion(creator, "sourceLocale").value).toBe("default");
+  expect(getSettingsQuestion(creator, "targetLocale").value).toBe("fr");
+});
+
 test("pages dropdown: no 'All Pages', real pages only, first page preselected; strings filter, merge and locale actions hidden", () => {
   const creator = createSideBySideCreator();
   const filterPageAction = creator.toolbar.getActionById("svc-translation-filter-page");
@@ -259,15 +299,21 @@ test("the survey locale is not written by a target change and not followed when 
   expect(model.targetSurvey).toBe(targetSurvey);
 });
 
-test("the target locale is taken from survey.locale on every activation", () => {
+test("the target locale is taken from survey.locale until the user picks one", () => {
   const creator = createSideBySideCreator();
+  creator.activeTab = "designer";
+  creator.survey.locale = "it";
+  creator.activeTab = "translation";
+  // No language picked yet: every activation takes the survey locale.
+  expect(getSideBySideModel(creator).targetLocale).toBe("it");
   getSideBySideModel(creator).targetLocale = "fr";
   creator.activeTab = "designer";
+  creator.survey.locale = "de";
   creator.activeTab = "translation";
   const model = getSideBySideModel(creator);
-  // The survey locale is the only source of the initial target - the previous choice is not stored.
-  expect(model.targetLocale).toBe("de");
-  expect(model.targetSurvey.locale).toBe("de");
+  // The picked language wins over the survey locale.
+  expect(model.targetLocale).toBe("fr");
+  expect(model.targetSurvey.locale).toBe("fr");
 });
 
 test("activating the tab does not modify the survey locale, no undo step is created", () => {
