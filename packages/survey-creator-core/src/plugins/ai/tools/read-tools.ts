@@ -145,7 +145,7 @@ export function isNestedObjectClass(cls: string): boolean {
 function describeProperty(p: any): any {
   const res: any = { name: p.name, type: p.type };
   let choices: any;
-  try { choices = p.getChoices ? p.getChoices(null, () => { }) : undefined; } catch { choices = undefined; }
+  try { choices = p.getChoices ? p.getChoices(null, () => { }) : undefined; } catch{ choices = undefined; }
   if (Array.isArray(choices) && choices.length > 0) res.choices = choices.slice(0, 20).map((c: any) => typeof c === "object" && c !== null && "value" in c ? c.value : c);
   if (p.defaultValue !== undefined && p.defaultValue !== null && p.defaultValue !== "") res.default = p.defaultValue;
   if (p.isLocalizable) res.localizable = true;
@@ -172,7 +172,7 @@ export function getClassSchema(type: string): any {
   if (!!shared && shared !== "base") res.note = "The properties every " + shared + " has (name, title, visibleIf...) are left out: get_property_schema({type: \"" + shared + "\"}) lists them.";
   // a matrix column takes the properties of the question type named by its cellType
   let instance: any;
-  try { instance = Serializer.createClass(cls.name); } catch { instance = undefined; }
+  try { instance = Serializer.createClass(cls.name); } catch{ instance = undefined; }
   if (!!instance && typeof instance.getDynamicPropertyName === "function") {
     const key = instance.getDynamicPropertyName();
     res.dynamicProperties = "A " + cls.name + " also has the properties of the question type in its " + key +
