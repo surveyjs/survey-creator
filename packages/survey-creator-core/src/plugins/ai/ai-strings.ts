@@ -7,6 +7,8 @@ export const aiEnglishStrings: { [key: string]: string } = {
   send: "Send",
   inputPlaceholder: "Describe what the expression should do...",
   inputPlaceholderExplainOnly: "You can ask what this expression does.",
+  filterPlaceholder: "Describe the records the filter should show...",
+  elementFilterPreset: "Filter preset",
   tryTitle: "Try:",
   contextChip: "{0} \"{1}\" · {2}", // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
   contextCurrent: "Current:",

@@ -1,4 +1,7 @@
-import { AIAgentLoop, AIConversation, AIRequestOutcome, AIStepClient, Base, IAIToolExecutor, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property } from "survey-core";
+import {
+  AIAgentLoop, AIConversation, AIRequestOutcome, AIStepClient, Base, buildFilterProtocolContext, FilterAIFeature, FilterAIToolExecutor, IAIToolExecutor, ItemValue,
+  MatrixDropdownColumn, PageModel, Question, SurveyModel, property
+} from "survey-core";
 import { SurveyCreatorModel, editorLocalization, getExpressionLintOptions, IExpressionCheckResult, SurveyLogicItem } from "survey-creator-core";
 import { getAIString } from "../ai-strings";
 import { aiMaxInstructionsLength, getAIContextText } from "../ai-context-text";
@@ -189,10 +192,31 @@ export class AIProtocolEngine implements IAIChatEngine {
       locale: { ui: editorLocalization.currentLocale || "en", editing: creator.survey.locale || "" },
     });
   }
+  // The filter assistant (a Filter Control preset's expression): propose mode; survey-core's filter part builds the
+  // context from the control's fields and checks every propose_filter, as the control's own AI does.
+  private async runFilter(input: { conversation: AIConversation, userText: string, answerTo?: AIStepUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
+    const creator = this.creator;
+    const model = input.model;
+    const control: any = (<any>model.target.obj).presetOwner;
+    const current = model.currentValue;
+    const context: any = buildFilterProtocolContext(control, current);
+    const def = model.contextDefinition;
+    const instructions = !!def ? getAIContextText(def.instructions, model.getContextTarget(), aiMaxInstructionsLength) : "";
+    if (!!instructions) context.instructions = instructions;
+    this.store.clear();
+    const executor = !!this.executorFactory ? this.executorFactory(model) :
+      new FilterAIToolExecutor(new FilterAIFeature(() => control.getFilterFields()), !!current ? "modify" : "generate");
+    this.loop = this.createLoop(model, executor, "filter");
+    return this.loop.run({
+      conversation: input.conversation, userText: input.userText, answerTo: input.answerTo, context: context,
+      locale: { ui: editorLocalization.currentLocale || "en", editing: creator.survey.locale || "" },
+    });
+  }
   public async run(input: { conversation: AIConversation, userText: string, answerTo?: AIStepUserMessage["answerTo"], model: AIChatModel }): Promise<AIRequestOutcome> {
     if (input.model.contextType === "survey") return this.runSurvey(input);
     if (input.model.contextType === "element") return this.runElement(input);
     if (input.model.contextType === "property") return this.runProperty(input);
+    if (input.model.contextType === "filter") return this.runFilter(input);
     const creator = this.creator;
     const model = input.model;
     const site = { obj: model.target.obj, propertyName: model.target.propertyName };
@@ -256,6 +280,9 @@ export class AIChatModel extends Base {
     } else if (this.isPropertyContext) {
       this.placeholder = getAIString(this.isExplainOnly ? "aiex.inputPlaceholderExplainOnly" : "aiex.propertyPlaceholder");
       this.examples = buildAIPropertyExamples(creator, this.propertyTarget);
+    } else if (this.isFilterContext) {
+      // no examples: the expression examples are built from the survey's questions, not from the filter's fields
+      this.placeholder = getAIString(this.isExplainOnly ? "aiex.inputPlaceholderExplainOnly" : "aiex.filterPlaceholder");
     } else {
       this.placeholder = getAIString(this.isExplainOnly ? "aiex.inputPlaceholderExplainOnly" : "aiex.inputPlaceholder");
       this.examples = buildAIChatExamples(creator, target.obj, target.propertyName, this.currentValue);
@@ -285,6 +312,8 @@ export class AIChatModel extends Base {
   public get isSurveyContext(): boolean { return this.contextType === "survey"; }
   public get isElementContext(): boolean { return this.contextType === "element"; }
   public get isPropertyContext(): boolean { return this.contextType === "property"; }
+  // a Filter Control preset's expression: an expression conversation whose variables are the control's fields
+  public get isFilterContext(): boolean { return this.contextType === "filter"; }
   // survey and element: the changes go into the survey at once (changes card with Undo)
   public get isApplyMode(): boolean { return this.isSurveyContext || this.isElementContext; }
   public get propertyTarget(): IAIPropertyTarget {
@@ -308,6 +337,7 @@ export class AIChatModel extends Base {
     if (this.isSurveyContext) return !!this.creator.readOnly;
     if (this.isElementContext) return deriveElementRestrictions(this.creator, this.target.obj).readOnly;
     if (this.isPropertyContext) return derivePropertyRestrictions(this.creator, this.propertyTarget).readOnly;
+    if (this.isFilterContext) return !!this.creator.readOnly;
     const site = { obj: this.target.obj, propertyName: this.target.propertyName };
     return deriveRestrictions(this.creator, site).readOnly;
   }
@@ -545,7 +575,7 @@ export class AIChatModel extends Base {
   // "Apply beyond this property": the same request in a conversation about the whole element
   public onApplyBeyond: (element: Base, text: string) => void;
   public get applyBeyondElement(): Base {
-    if (this.isApplyMode || !this.target) return undefined;
+    if (this.isApplyMode || this.isFilterContext || !this.target) return undefined;
     const owner = this.isPropertyContext && this.target.kind === "logicItem" ? undefined : getAIOwnerElement(this.target.obj);
     return !!owner && !(owner instanceof SurveyModel) ? owner : undefined;
   }
@@ -783,6 +813,7 @@ function getElementKindText(obj: any): string {
   if (obj instanceof MatrixDropdownColumn) return getAIString("aiex.elementColumn");
   if (obj instanceof ItemValue) return getAIString("aiex.elementChoice");
   if (obj.getType && obj.getType() === "calculatedvalue") return getAIString("aiex.elementCalculatedValue");
+  if (obj.getType && obj.getType() === "filterpreset") return getAIString("aiex.elementFilterPreset");
   if (obj.isPanel) return getAIString("aiex.elementPanel");
   if (obj instanceof Question) return getAIString("aiex.elementQuestion");
   if (obj.getType && obj.getType().indexOf("validator") > -1) return getAIString("aiex.elementValidator");

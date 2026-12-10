@@ -156,6 +156,11 @@ function propertyOf(target: IAIContextTarget): JsonObjectProperty {
 function isExpressionProperty(prop: JsonObjectProperty): boolean {
   return !!prop && (prop.type === "condition" || prop.type === "expression");
 }
+// a Filter Control preset's expression: its variables are the fields of the records the control (presetOwner) filters
+function isFilterPresetExpression(target: IAIContextTarget): boolean {
+  const el: any = target.element;
+  return !!el && typeof el.getType === "function" && el.getType() === "filterpreset" && target.propertyName === "expression" && !!el.presetOwner;
+}
 // the property kind handler as a definition: the kind's members plus the definition's own
 function kindDefinition(kind: IAIPropertyKindHandler, entryPoints: Array<AIEntryPoint>, fits?: (target: IAIContextTarget) => boolean): IAIContextDefinition {
   return {
@@ -216,6 +221,13 @@ export function getBuiltInAIContexts(): Array<IAIContextDefinition> {
       return buildAIChatExamples(target.creator, target.element, target.propertyName, typeof v === "string" ? v : "");
     },
     operations: () => ["setProperty", "select"],
+  });
+  res.push({
+    name: "filter",
+    contextType: "filter",
+    entryPoints: ["propertyTitle"],
+    fits: (target: IAIContextTarget) => isFilterPresetExpression(target),
+    operations: () => ["setProperty"],
   });
   aiPropertyKinds.forEach(kind => {
     if (kind.kind === "logicItem") return;

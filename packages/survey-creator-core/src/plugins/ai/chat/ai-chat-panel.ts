@@ -64,10 +64,14 @@ export class AIChatPanelModel extends Base {
     this.visible = true;
     return this.chat;
   }
-  // the AI button of an expression editor: always a new conversation about that property
+  // the AI button of an expression editor: always a new conversation about that property - "filter" for a Filter
+  // Control preset's expression (its variables are the control's fields), else "expression"
   public openExpression(target: IAIChatTarget, engine?: IAIChatEngine): AIChatModel {
-    const chat = new AIChatModel(this.creator, target, engine, "expression");
-    this.setContext(chat, undefined, this.targetOf("propertyTitle", target.obj, target.propertyName));
+    const contextTarget = this.targetOf("propertyTitle", target.obj, target.propertyName);
+    const plugin: any = getAIPlugin(this.creator);
+    const def: IAIContextDefinition = !!plugin && !!contextTarget ? plugin.findContext(contextTarget) : undefined;
+    const chat = new AIChatModel(this.creator, target, engine, !!def && def.contextType === "filter" ? "filter" : "expression");
+    this.setContext(chat, def, contextTarget);
     if (!this.setChat(chat)) return undefined;
     this.visible = true;
     return chat;
