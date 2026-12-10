@@ -298,6 +298,8 @@ export var msStrings = {
     surveyJsonImportButton: "Import",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Salin ke papan keratan",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Format JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Mengeset semula seting tema kepada lalai",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var msStrings = {
         title: "Lajur 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Mengira bilangan tahun penuh sejak tarikh lahir.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Tarikh lahir, biasanya dibaca daripada soalan seperti {tarikh lahir}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Mengira purata nombor yang disediakan secara individu atau dalam tatasusunan.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Nombor individu atau susunan nombor untuk purata."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Mengira purata nombor daripada medan data tertentu dalam koleksi item.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Koleksi item untuk dibaca, seperti Matriks Multi-Pilih, Matriks Dinamik, atau Jawapan Panel Dinamik yang dirujuk sebagai '{order}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Nama medan data yang dipetik untuk purata, seperti lajur matriks atau soalan panel bernama ''kuantiti''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Ungkapan yang memilih item berdasarkan nilai medannya, seperti '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Mengira nilai individu dan item tatasusunan bersama-sama, termasuk item dalam tatasusunan bersarang. Melangkau 'null' dan 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Nilai individu atau susunan nilai untuk dikira."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Mengira berapa banyak item yang mempunyai nilai tidak kosong dalam medan data yang ditentukan.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Koleksi item untuk dibaca, seperti Matriks Multi-Pilih, Matriks Dinamik, atau Jawapan Panel Dinamik yang dirujuk sebagai '{order}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Nama medan data yang dipetik untuk diperiksa nilai, seperti lajur matriks atau soalan panel bernama ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Ungkapan yang memilih item berdasarkan nilai medannya, seperti '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Mengembalikan tarikh dan masa semasa."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Sudah lapuk. Gunakan fungsi year() sebagai gantinya."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Mengalihkan tarikh mengikut bilangan unit masa yang diberikan.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Tarikh untuk berubah.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Bilangan unit untuk ditambah. Gunakan nombor negatif untuk ditolak.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unit untuk menambah atau tolak. Gunakan 'hari' (lalai), 'jam', 'minit', 'saat', 'bulan', atau 'tahun'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Mengukur perbezaan antara dua tarikh dalam unit yang diminta.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Tarikh mula untuk perbandingan.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Tarikh tamat untuk perbandingan.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unit keputusan. Gunakan 'hari' (lalai), 'jam', 'minit', 'saat', 'bulan', atau 'tahun'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Mengekstrak hari dalam bulan daripada tarikh sebagai nombor dari 1 hingga 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Nilai tarikh, seperti {startDate}. Menggunakan tarikh hari ini jika diabaikan atau kosong."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Usang. Gunakan fungsi diffDays() sebagai gantinya."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Mencari teks paparan untuk jawapan soalan.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Nama soalan yang dipetik, seperti 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Jawapan untuk dicari, seperti nilai simpanan pilihan. Menggunakan jawapan semasa jika diabaikan atau kosong."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Mengembalikan komen yang dimasukkan oleh responden untuk soalan: soalan pilihan yang diberikan, atau item 'Lain' dan komen soalan.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Dipetik: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Menukar nilai kepada Tarikh JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Jawapan soalan tarikh atau rentetan tarikh, seperti '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Sudah lapuk. Gunakan fungsi year() sebagai gantinya."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Mengembalikan true apabila data tinjauan memegang kunci, walaupun nilainya kosong (\"\", null, {} atau []), dan false apabila kunci hilang.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Nama nilai atau laluan, dipetik: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Memilih antara dua nilai berdasarkan satu syarat.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Satu ungkapan yang menentukan nilai mana yang akan dikembalikan.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Hasilnya apabila keadaan itu benar.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Keputusan apabila keadaan itu adalah palsu."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Mengembalikan true jika setiap soalan dalam halaman atau panel yang ditentukan lulus pengesahan.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Nama halaman atau panel yang dipetik untuk disahkan, seperti 'halaman1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Mengembalikan true apabila tinjauan berada dalam mod paparan baca sahaja atau mod pratonton."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Mencari bilangan terbesar antara argumen individu dan item tatasusunan.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Nombor individu atau susunan nombor untuk dibandingkan."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Mencari nombor terbesar dalam medan data. Mengembalikan nombor tersebut atau nilai dari medan lain dalam item yang sama.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Koleksi item untuk dibaca, seperti Matriks Multi-Pilih, Matriks Dinamik, atau Jawapan Panel Dinamik yang dirujuk sebagai '{order}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Nama medan data yang dipetik untuk dibandingkan, seperti lajur matriks atau soalan panel bernama ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Nama medan data yang dipetik atau ungkapan penapis. Jika anda menghantar nama medan, hasilnya datang daripada item dengan nombor terbesar.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Ungkapan yang memilih item berdasarkan nilai medan mereka, seperti '{price} > 0'. Gunakan parameter ini apabila 'returnFieldOrFilter' menentukan medan data."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Mencari bilangan terkecil antara argumen individu dan item tatasusunan.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Nombor individu atau susunan nombor untuk dibandingkan."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Mencari nombor terkecil dalam medan data. Mengembalikan nombor itu atau nilai dari medan lain dalam item yang sama.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Koleksi item untuk dibaca, seperti Matriks Multi-Pilih, Matriks Dinamik, atau Jawapan Panel Dinamik yang dirujuk sebagai '{order}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Nama medan data yang dipetik untuk dibandingkan, seperti lajur matriks atau soalan panel bernama ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Nama medan data yang dipetik atau ungkapan penapis. Jika anda menghantar nama medan, hasilnya datang daripada item dengan nombor terkecil.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Ungkapan yang memilih item berdasarkan nilai medan mereka, seperti '{price} > 0'. Gunakan parameter ini apabila 'returnFieldOrFilter' menentukan medan data."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Mengekstrak bulan dari tarikh sebagai nombor dari 1 (Januari) hingga 12 (Disember).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Nilai tarikh, seperti {startDate}. Menggunakan tarikh hari ini jika diabaikan atau kosong."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Usang. Gunakan rujukan sifat seperti '{$q 1.visible}' sebagai gantinya.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Nama soalan yang dipetik, seperti 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Nama yang dipetik bagi harta yang akan dibaca, seperti 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Membundarkan nombor kepada nilai terdekat pada ketepatan yang ditentukan.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Nombor untuk dibundarkan.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Bilangan tempat perpuluhan. Lalai kepada 0 untuk membundarkan kepada nombor bulat."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Mengekstrak sebahagian teks menggunakan kedudukan aksara berasaskan sifar.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Teks yang hendak diekstrak. Nombor ditukar kepada rentetan sebelum aksara diekstrak.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Kedudukan berasaskan sifar bagi watak pertama yang dimasukkan.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Kedudukan berasaskan sifar bagi aksara pertama yang ditinggalkan. Secara lalai di hujung teks."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Menambah nombor daripada argumen dan array individu, termasuk array bersarang.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Nombor individu atau susunan nombor untuk ditambah."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Menambah nombor dari medan data yang ditentukan dalam koleksi item.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Koleksi item untuk dibaca, seperti Matriks Multi-Pilih, Matriks Dinamik, atau Jawapan Panel Dinamik yang dirujuk sebagai '{order}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Nama medan data yang dipetik untuk dijumlahkan, seperti lajur matriks atau soalan panel bernama ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Ungkapan yang memilih item berdasarkan nilai medannya, seperti '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Mengembalikan tarikh hari ini dengan masa ditetapkan kepada '00:00:00.000'. Anda boleh menambah atau menolak hari.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Hari untuk beralih dari hari ini. Lalai kepada 0. Gunakan -1 untuk semalam."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Buang digit melebihi bilangan tempat perpuluhan yang ditetapkan.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Nombor yang perlu dipotong.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Bilangan tempat perpuluhan untuk disimpan. Lalai kepada 0 untuk mengekalkan hanya bahagian integer."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Mengekstrak hari dalam minggu daripada tarikh sebagai nombor dari 0 (Ahad) hingga 6 (Sabtu).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Nilai tarikh, seperti {startDate}. Menggunakan tarikh hari ini jika diabaikan atau kosong."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Mengekstrak tahun kalendar daripada tarikh.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Nilai tarikh, seperti {startDate}. Menggunakan tarikh hari ini jika diabaikan atau kosong."
+      }
+    }
   }
 };
 

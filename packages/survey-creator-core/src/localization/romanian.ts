@@ -298,6 +298,8 @@ export const roStrings = {
     surveyJsonImportButton: "Importă",
     // "Copy to clipboard"
     surveyJsonCopyButton: "Copiază în clipboard",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Format JSON",
     // "Reset theme settings to default"
     themeResetButton: "Resetează setările temei la implicit",
     // "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export const roStrings = {
         title: "Coloană 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Calculează numărul de ani întregi de la data nașterii.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Data nașterii, de obicei citită dintr-o întrebare precum {birthdate}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Calculează media numerelor furnizate individual sau în tablouri.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Numere individuale sau serii de numere pentru medie."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Calculează media numerelor dintr-un câmp de date specificat dintr-o colecție de elemente.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Colecția de elemente de citit, cum ar fi răspunsul Multi-Select Matrix, Dynamic Matrix sau Dynamic Panel, referitat ca \"{orders}\".",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Numele citat al câmpului de date pentru medie, cum ar fi o întrebare matricială, coloană sau panou numită \"cantitate\".",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "O expresie care selectează elementele după valorile câmpurilor lor, cum ar fi '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Numără valorile individuale și elementele din array împreună, inclusiv elementele din matrici imbricate. Sare peste 'null' și 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Valori individuale sau tablouri de valori de numărat."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Numără câte elemente au o valoare negoală în câmpul de date specificat.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Colecția de elemente de citit, cum ar fi răspunsul Multi-Select Matrix, Dynamic Matrix sau Dynamic Panel, referitat ca \"{orders}\".",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Numele ghilimelat al câmpului de date pentru a verifica o valoare, cum ar fi o coloană matricială sau o întrebare pe panou numită \"cantity\".",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "O expresie care selectează elementele după valorile câmpurilor lor, cum ar fi '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Returnează data și ora curente."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Învechit. Folosiți în schimb funcția year()."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Schimbă o dată cu un număr dat de unități de timp.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Data de schimbare.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Numărul de unități de adăugat. Folosiți un număr negativ pentru a scăde.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unitate de adăugat sau scăzut. Folosiți \"zile\" (implicit), \"ore\", \"minute\", \"secunde\", \"luni\" sau \"ani\"."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Măsoară diferența dintre două date în unitatea solicitată.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Data de începere a comparației.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Data de sfârșit pentru comparație.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unitatea rezultatului. Folosiți \"zile\" (implicit), \"ore\", \"minute\", \"secunde\", \"luni\" sau \"ani\"."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Extrage ziua lunii dintr-o dată sub formă de număr de la 1 la 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "O valoare de dată, cum ar fi {startDate}. Folosește data de astăzi dacă este omisă sau este goală."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Învechit. Folosiți în schimb funcția diffDays()."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Caută textul afișat pentru răspunsul unei întrebări.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Numele citat al întrebării, cum ar fi \"q1\".",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Răspunsul de căutat, cum ar fi valoarea stocată a unei opțiuni. Folosește răspunsul curent dacă este omis sau gol."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Returnează comentariul introdus de un respondent pentru o întrebare: cel de la o anumită opțiune sau al elementului \"Altul\" și comentariul la întrebare.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Citat: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Convertește o valoare într-o dată JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Răspunsul unei întrebări legate de dată sau un șir de date, cum ar fi \"2026-01-15\"."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Învechit. Folosiți în schimb funcția year()."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Returnează true când datele sondajului dețin cheia, chiar și atunci când valoarea acesteia este goală (\"\", null, {} sau []), și false când cheia lipsește.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Un nume de valoare sau o cale, citată: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Alege între două valori pe baza unei condiții.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "O expresie care determină ce valoare să fie returnată.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Rezultatul este când condiția este adevărată.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Rezultatul când condiția este falsă."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Returnează true dacă fiecare întrebare din pagina sau panoul specificat trece validarea.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Numele citat al paginii sau al panoului de validat, cum ar fi \"page1\"."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Returnează true când sondajul este în modul de afișare doar pentru citire sau în modul de previzualizare."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Găsește cel mai mare număr dintre argumente individuale și elemente din array.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Numere individuale sau serii de numere pentru comparație."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Găsește cel mai mare număr dintr-un câmp de date. Returnează acel număr sau o valoare dintr-un alt câmp din același element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Colecția de elemente de citit, cum ar fi răspunsul Multi-Select Matrix, Dynamic Matrix sau Dynamic Panel, referitat ca \"{orders}\".",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Numele citat al câmpului de date de comparat, cum ar fi o coloană matricială sau o întrebare pe panou numită \"price\".",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Un nume de câmp de date între ghilimele sau o expresie de filtru. Dacă treci un nume de câmp, rezultatul provine de la elementul cu cel mai mare număr.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "O expresie care selectează elementele după valorile câmpului lor, cum ar fi '{price} > 0'. Folosiți acest parametru când 'returnFieldOrFilter' specifică un câmp de date."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Găsește cel mai mic număr dintre argumente individuale și elemente din tablou.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Numere individuale sau serii de numere pentru comparație."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Găsește cel mai mic număr dintr-un câmp de date. Returnează acel număr sau o valoare dintr-un alt câmp din același element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Colecția de elemente de citit, cum ar fi răspunsul Multi-Select Matrix, Dynamic Matrix sau Dynamic Panel, referitat ca \"{orders}\".",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Numele citat al câmpului de date de comparat, cum ar fi o coloană matricială sau o întrebare pe panou numită \"price\".",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Un nume de câmp de date între ghilimele sau o expresie de filtru. Dacă treci un nume de câmp, rezultatul provine de la elementul cu cel mai mic număr.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "O expresie care selectează elementele după valorile câmpului lor, cum ar fi '{price} > 0'. Folosiți acest parametru când 'returnFieldOrFilter' specifică un câmp de date."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Extrage luna dintr-o dată ca număr de la 1 (ianuarie) la 12 (decembrie).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "O valoare de dată, cum ar fi {startDate}. Folosește data de astăzi dacă este omisă sau este goală."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Învechit. Folosiți o referință de proprietate precum '$q 1.visible}' în schimb.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Numele citat al întrebării, cum ar fi \"q1\".",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Numele citat al proprietății de citat, cum ar fi \"vizibil\"."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Rotunjește un număr la cea mai apropiată valoare la precizia specificată.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Numărul de rotunjit.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Numărul de zecimale. Se face la 0 pentru rotunjire la un număr întreg."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Extrage o porțiune de text folosind poziții de caractere bazate pe zero.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Textul din care să extragi. Numerele sunt convertite în șiruri înainte de extragerea caracterelor.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Poziția bazată pe zero a primului caracter care trebuie inclus.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Poziția bazată pe zero a primului caracter care trebuie omisit. Implicit este la sfârșitul textului."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Adaugă numere din argumente și tablouri individuale, inclusiv matrici imbricate.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Numere individuale sau tablouri de numere de adăugat."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Adaugă numerele dintr-un câmp de date specificat într-o colecție de elemente.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Colecția de elemente de citit, cum ar fi răspunsul Multi-Select Matrix, Dynamic Matrix sau Dynamic Panel, referitat ca \"{orders}\".",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Numele citat al câmpului de date care trebuie sumat, cum ar fi o întrebare matricială, coloană sau panou numită \"total\".",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "O expresie care selectează elementele după valorile câmpurilor lor, cum ar fi '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Returnează data de astăzi cu ora setată la '00:00:00.000'. Puteți adăuga sau scădea zile.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Zile pentru trecerea de azi. Implicit este 0. Folosiți -1 pentru ieri."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Elimină cifrele dincolo de numărul specificat de zecimale.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Numărul de truncat.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Numărul de zecimale de păstrat. Implicit este 0 pentru a păstra doar partea cu numerul întreg."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Extrage ziua săptămânii dintr-o dată sub formă de număr de la 0 (duminică) la 6 (sâmbătă).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "O valoare de dată, cum ar fi {startDate}. Folosește data de astăzi dacă este omisă sau este goală."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Extrage anul calendaristic dintr-o dată.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "O valoare de dată, cum ar fi {startDate}. Folosește data de astăzi dacă este omisă sau este goală."
+      }
+    }
   }
 };
 

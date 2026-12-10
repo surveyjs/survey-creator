@@ -298,6 +298,8 @@ export var catalanTranslation = {
     surveyJsonImportButton: "Importación",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Copiar en el portapapeles",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Format JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Restablecer la configuració per defecte del tema",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var catalanTranslation = {
         title: "Columna 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Calcula el nombre d'anys complets des d'una data de naixement.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "La data de naixement, normalment es llegeix a partir d'una pregunta com {data de naixement}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Calcula la mitjana dels nombres proporcionats individualment o en matrius.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Nombres individuals o conjunts de nombres per fer la mitjana."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Calcula la mitjana dels nombres a partir d'un camp de dades especificat en una col·lecció d'elements.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La col·lecció d'elements a llegir, com ara una Matriu Multi-Selecció, una Matriu Dinàmica o una resposta del Panell Dinàmic referenciada com a '{ordres}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "El nom entre cometes del camp de dades a promediar, com ara una columna de matriu o una pregunta de panell anomenada ''quantitat''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Una expressió que selecciona elements segons els seus valors de camp, com ara '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Compta els valors individuals i els elements de l'array junts, incloent-hi els elements en matrius anidades. Salta 'null' i 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Valors individuals o matrius de valors a comptar."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Compta quants elements tenen un valor no buit en el camp de dades especificat.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La col·lecció d'elements a llegir, com ara una Matriu Multi-Selecció, una Matriu Dinàmica o una resposta del Panell Dinàmic referenciada com a '{ordres}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "El nom entre cometes del camp de dades per comprovar un valor, com ara una columna matricial o una pregunta de panell anomenada ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Una expressió que selecciona elements segons els seus valors de camp, com ara '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Retorna la data i l'hora actuals."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Obsolet. Utilitza la funció year() en lloc d'això."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Desplaça una data en un nombre determinat d'unitats de temps.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "La data per canviar.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Nombre d'unitats a afegir. Utilitza un nombre negatiu per restar.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unitat per afegir o restar. Utilitza 'dies' (per defecte), 'hores', 'minuts', 'segons', 'mesos' o 'anys'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Mesura la diferència entre dues dates a la unitat sol·licitada.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "La data d'inici de la comparació.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "La data final per a la comparació.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unitat del resultat. Utilitza 'dies' (per defecte), 'hores', 'minuts', 'segons', 'mesos' o 'anys'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Extreu el dia del mes d'una data com a número de l'1 al 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de data, com ara {startDate}. Utilitza la data d'avui si s'omet o està buida."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Obsolet. Utilitza la funció diffDays() en lloc d'això."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Consulta el text de visualització per trobar la resposta d'una pregunta.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "El nom citat de la pregunta, com ara 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "La resposta a consultar, com ara el valor emmagatzemat d'una elecció. Utilitza la resposta actual si s'omet o està buida."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Retorna el comentari que un respondent ha introduït per a una pregunta: el d'una determinada tria, o bé l'element 'Altre' i el comentari de la pregunta.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Cita: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Converteix un valor en una Data de JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "La resposta d'una pregunta de data o una cadena de dates, com ara '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Obsolet. Utilitza la funció year() en lloc d'això."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Retorna true quan les dades de l'enquesta contenen la clau, fins i tot quan el seu valor està buit (\"\", null, {} o []), i false quan falta la clau.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Un nom de valor o una ruta, citada: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Tria entre dos valors basant-se en una condició.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Una expressió que determina quin valor retornar.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "El resultat quan la condició és veritable.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "El resultat quan la condició és falsa."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Retorna true si cada pregunta de la pàgina o panell especificat passa la validació.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "El nom entre cometes de la pàgina o panell a validar, com ara 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Retorna true quan l'enquesta està en mode de visualització només de lectura o en mode de previsualització."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Troba el nombre més gran entre els arguments individuals i els elements de la matriu.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Nombres individuals o conjunts de números per comparar."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Troba el nombre més gran en un camp de dades. Retorna aquest nombre o un valor d'un altre camp dins del mateix element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La col·lecció d'elements a llegir, com ara una Matriu Multi-Selecció, una Matriu Dinàmica o una resposta del Panell Dinàmic referenciada com a '{ordres}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "El nom indicat del camp de dades a comparar, com ara una columna matricial o una pregunta de panell anomenada ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Un nom de camp de dades entre cometes o una expressió de filtre. Si passes un nom de camp, el resultat prové de l'element amb el nombre més gran.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Una expressió que selecciona elements pels seus valors de camp, com ara '{price} > 0'. Utilitza aquest paràmetre quan 'returnFieldOrFilter' especifiqui un camp de dades."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Troba el nombre més petit entre els arguments individuals i els elements de la matriu.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Nombres individuals o conjunts de números per comparar."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Troba el nombre més petit en un camp de dades. Retorna aquest nombre o un valor d'un altre camp dins del mateix element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La col·lecció d'elements a llegir, com ara una Matriu Multi-Selecció, una Matriu Dinàmica o una resposta del Panell Dinàmic referenciada com a '{ordres}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "El nom indicat del camp de dades a comparar, com ara una columna matricial o una pregunta de panell anomenada ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Un nom de camp de dades entre cometes o una expressió de filtre. Si passes un nom de camp, el resultat prové de l'element amb el nombre més petit.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Una expressió que selecciona elements pels seus valors de camp, com ara '{price} > 0'. Utilitza aquest paràmetre quan 'returnFieldOrFilter' especifiqui un camp de dades."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Extreu el mes d'una data com a número de l'1 (gener) al 12 (desembre).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de data, com ara {startDate}. Utilitza la data d'avui si s'omet o està buida."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Obsolet. Utilitza una referència de propietat com ara '{$q 1.visible}' en lloc d'això.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "El nom citat de la pregunta, com ara 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "El nom entre cometes de la propietat a llegir, com ara 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Arrodoneix un nombre al valor més proper amb la precisió especificada.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "El número a arrodonir.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Nombre de decimals. Per defecte és 0 per arrodonir a un nombre sencer."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Extreu una part del text utilitzant posicions de caràcters basades en zero.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "El text d'on extreure. Els números es converteixen en cadenes abans d'extreure els caràcters.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Posició base zero del primer caràcter a incloure.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Posició basada en zero del primer caràcter a deixar fora. Per defecte es posa al final del text."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Afegeix nombres d'arguments i arrays individuals, incloent-hi arrays anidads.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Nombres individuals o matrius de nombres a afegir."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Afegeix els números d'un camp de dades especificat en una col·lecció d'elements.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La col·lecció d'elements a llegir, com ara una Matriu Multi-Selecció, una Matriu Dinàmica o una resposta del Panell Dinàmic referenciada com a '{ordres}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "El nom entre cometes del camp de dades a sumar, com ara una columna matricial o una pregunta de panell anomenada ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Una expressió que selecciona elements segons els seus valors de camp, com ara '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Retorna la data d'avui amb l'hora establerta a '00:00:00.000'. Pots afegir o restar dies.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Dies per canviar des d'avui. Per defecte és 0. Utilitza -1 per ahir."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Descarta dígits més enllà del nombre especificat de decimals.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "El número a truncar.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Nombre de decimals a conservar. Per defecte és 0 per conservar només la part entera."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Extreu el dia de la setmana d'una data com a número del 0 (diumenge) al 6 (dissabte).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de data, com ara {startDate}. Utilitza la data d'avui si s'omet o està buida."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Extreu l'any natural d'una data.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de data, com ara {startDate}. Utilitza la data d'avui si s'omet o està buida."
+      }
+    }
   }
 };
 

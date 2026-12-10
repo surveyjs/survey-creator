@@ -298,6 +298,8 @@ export var hebrewStrings = {
     surveyJsonImportButton: "ייבוא",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "העתק ללוח",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "פורמט JSON",
     // "Reset theme settings to default"
     themeResetButton: "אפס הגדרות ערכת העיצוב לברירת המחדל",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var hebrewStrings = {
         title: "טור 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "מחשב את מספר השנים המלאות מאז תאריך לידה.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "תאריך הלידה, בדרך כלל נקרא משאלה כמו {תאריך לידה}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "מחשב את ממוצע המספרים המסופקים בנפרד או במערכות.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "מספרים בודדים או מערכים של מספרים לממוצע."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "מחשב את ממוצע המספרים משדה נתונים מסוים באוסף פריטים.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "אוסף הפריטים לקריאה, כגון תשובה של Multi-Select Matrix, Dynamic Matrix או Dynamic Panel המוזכרת כ-'{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "השם המצוטט של שדה הנתונים לממוצע, כגון עמודת מטריצה או שאלה בלוח בשם ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "ביטוי שבוחר פריטים לפי ערכי השדות שלהם, כגון '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "סופר ערכים בודדים ופריטי מערך יחד, כולל פריטים במערכים מקוננים. מדלג על 'null' ו-'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "ערכים בודדים או מערכי ערכים לספירה."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "סופר כמה פריטים יש להם ערך לא ריק בשדה הנתונים שצויין.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "אוסף הפריטים לקריאה, כגון תשובה של Multi-Select Matrix, Dynamic Matrix או Dynamic Panel המוזכרת כ-'{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "השם המצוטט של שדה הנתונים לבדוק עבור ערך, כגון עמודת מטריצה או שאלה בלוח בשם ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "ביטוי שבוחר פריטים לפי ערכי השדות שלהם, כגון '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "מחזיר את התאריך והשעה הנוכחיים."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "מיושן. השתמש בפונקציה year() במקום."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "מזיז תאריך במספר נתון של יחידות זמן.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "התאריך לשינוי.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "מספר היחידות להוספה. השתמש במספר שלילי לחיסור.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "יחידה לחיבור או חיסור. השתמש ב'ימים' (ברירת מחדל), 'שעות', 'דקות', 'שניות', 'חודשים' או 'שנים'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "מודד את ההפרש בין שני תאריכים ביחידה המבוקשת.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "תאריך ההתחלה של ההשוואה.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "תאריך הסיום של ההשוואה.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "יחידת התוצאה. השתמש ב'ימים' (ברירת מחדל), 'שעות', 'דקות', 'שניות', 'חודשים' או 'שנים'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "מחלץ את יום החודש מתאריך כמספר מ-1 עד 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ערך תאריך, כגון {startDate}. משתמש בתאריך של היום אם הוא מושמט או ריק."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "מיושן. השתמש בפונקציה diffDays() במקום."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "מחפש את טקסט התצוגה לתשובה לשאלה.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "השם המצוטט של השאלה, כמו 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "התשובה שיש לחפש, כמו הערך השמור של בחירה. משתמש בתשובה הנוכחית אם הושמטה או ריקה."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "מחזיר את ההערה שהמשיב הזין לשאלה: זו של בחירה מסוימת, או של הפריט 'אחר' וההערה לשאלה.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "מצוטט: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "ממיר ערך לתאריך JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "תשובה לשאלה בתאריך או מחרוזת תאריך, כמו '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "מיושן. השתמש בפונקציה year() במקום."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "מחזיר true כאשר נתוני הסקר מחזיקים את המפתח, גם כאשר ערכו ריק (\"\", null, {} או []), ומחזיר false כאשר המפתח חסר.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "שם ערך או נתיב, מצוטטים: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "בוחר בין שני ערכים בהתבסס על תנאי.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "ביטוי שקובע איזה ערך להחזיר.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "התוצאה כאשר המצב הוא אמיתי.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "התוצאה כאשר המצב הוא שגוי."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "מחזיר true אם כל שאלה בעמוד או בפאנל שצוינו עוברת אימות.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "השם המצוטט של העמוד או הפאנל לאימות, כגון 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "מחזיר true כאשר הסקר נמצא במצב תצוגה לקריאה בלבד או במצב תצוגה מקדימה."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "מוצא את המספר הגדול ביותר בין ארגומנטים בודדים ופריטי מערך.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "מספרים בודדים או מערכי מספרים להשוואה."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "מוצא את המספר הגדול ביותר בשדה נתונים. מחזיר את המספר או ערך משדה אחר באותו פריט.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "אוסף הפריטים לקריאה, כגון תשובה של Multi-Select Matrix, Dynamic Matrix או Dynamic Panel המוזכרת כ-'{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "השם המצוטט של שדה הנתונים להשוואה, כגון עמודת מטריצה או שאלה בלוח בשם ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "שם שדה נתונים במרכאות או ביטוי מסנן. אם תעביר שם שדה, התוצאה מגיעה מהפריט עם המספר הגדול ביותר.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "ביטוי שבוחר פריטים לפי ערכי השדות שלהם, כגון '{price} > 0'. השתמש בפרמטר זה כאשר 'returnFieldOrFilter' מציין שדה נתונים."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "מוצא את המספר הקטן ביותר בין ארגומנטים בודדים ופריטי מערך.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "מספרים בודדים או מערכי מספרים להשוואה."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "מוצא את המספר הקטן ביותר בשדה נתונים. מחזיר את המספר או ערך משדה אחר באותו פריט.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "אוסף הפריטים לקריאה, כגון תשובה של Multi-Select Matrix, Dynamic Matrix או Dynamic Panel המוזכרת כ-'{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "השם המצוטט של שדה הנתונים להשוואה, כגון עמודת מטריצה או שאלה בלוח בשם ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "שם שדה נתונים במרכאות או ביטוי סינון. אם תעביר שם שדה, התוצאה תגיע מהפריט עם המספר הקטן ביותר.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "ביטוי שבוחר פריטים לפי ערכי השדות שלהם, כגון '{price} > 0'. השתמש בפרמטר זה כאשר 'returnFieldOrFilter' מציין שדה נתונים."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "מחלץ את החודש מתאריך כמספר מ-1 (ינואר) עד 12 (דצמבר).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ערך תאריך, כגון {startDate}. משתמש בתאריך של היום אם הוא מושמט או ריק."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "מיושן. השתמש בהפניה למאפיין כמו '{$q 1.visible}' במקום זאת.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "השם המצוטט של השאלה, כמו 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "השם המצוטט של הנכס לקריאה, כגון 'נראה'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "מעגל מספר לערך הקרוב ביותר בדיוק שצוין.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "המספר לעיגול.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "מספר הספרות העשרוניות. ברירת המחדל היא 0 לעיגול למספר מלא."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "מחלץ חלק מהטקסט באמצעות מיקומי תווים מבוססי אפס.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "הטקסט שממנו יש לחלץ. מספרים מומרת למחרוזות לפני שמחלצים תווים.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "מיקום מבוסס אפס של הדמות הראשונה שיש לכלול.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "מיקום מבוסס אפס של התו הראשון להשמיט. ברירת מחדל היא סוף הטקסט."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "מוסיף מספרים מארגומנטים ומערכים בודדים, כולל מערכים מקוננים.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "מספרים בודדים או מערכים של מספרים לחיבור."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "מוסיף את המספרים משדה נתונים שצויין באוסף פריטים.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "אוסף הפריטים לקריאה, כגון תשובה של Multi-Select Matrix, Dynamic Matrix או Dynamic Panel המוזכרת כ-'{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "השם המצטט של שדה הנתונים שיש לסכום, כגון מטריצה או שאלה בלוח בשם ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "ביטוי שבוחר פריטים לפי ערכי השדות שלהם, כגון '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "מחזיר את התאריך של היום עם הזמן המוגדר ל-'00:00:00.000'. ניתן להוסיף או לחסר ימים.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "ימים להזיז מהיום. ברירת מחדל ל-0. השתמשו ב--1 עבור אתמול."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "מבטלת ספרות מעבר למספר הספרות העשרוניות שצוין.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "המספר שצריך לחתוך.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "מספר הספרות העשרוניות לשמור. ברירת מחדל היא 0 כדי לשמור רק את החלק השלם."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "מחלץ את יום השבוע מתאריך כמספר מ-0 (ראשון) עד 6 (שבת).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ערך תאריך, כגון {startDate}. משתמש בתאריך של היום אם הוא מושמט או ריק."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "מחלץ את שנת הלוח מתאריך.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ערך תאריך, כגון {startDate}. משתמש בתאריך של היום אם הוא מושמט או ריק."
+      }
+    }
   }
 };
 

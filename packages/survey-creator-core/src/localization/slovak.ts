@@ -298,6 +298,8 @@ export var skStrings = {
     surveyJsonImportButton: "Import",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Kopírovanie do schránky",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Formát JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Obnovenie predvolených nastavení motívu",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var skStrings = {
         title: "Stĺpec 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Vypočíta počet celých rokov od dátumu narodenia.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Dátum narodenia, zvyčajne sa číta z otázky ako {dátum narodenia}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Vypočíta priemer čísel poskytnutých jednotlivo alebo v poliach.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Jednotlivé čísla alebo polia čísel na spriemerovanie."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Vypočíta priemer čísel zo zadaného dátového poľa v kolekcii položiek.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Kolekcia položiek na čítanie, ako napríklad odpoveď Multi-Select Matrix, Dynamic Matrix alebo Dynamic Panel označená ako '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Úvodzovkový názov dátového poľa na priemer, napríklad maticový stĺpec alebo panelová otázka s názvom \"quantity\".",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Výraz, ktorý vyberá položky podľa hodnôt ich polí, napríklad '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Počíta jednotlivé hodnoty a položky poľa spolu, vrátane položiek vo vnorených poliach. Preskočí 'null' a 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Jednotlivé hodnoty alebo polia hodnôt na počítanie."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Počíta, koľko položiek má v zadanom dátovom poli neprázdnu hodnotu.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Kolekcia položiek na čítanie, ako napríklad odpoveď Multi-Select Matrix, Dynamic Matrix alebo Dynamic Panel označená ako '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Úvodzovkový názov dátového poľa, ktoré sa má skontrolovať na hodnotu, napríklad matica, stĺpec alebo panel s názvom \"quantity\".",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Výraz, ktorý vyberá položky podľa hodnôt ich polí, napríklad '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Vracia aktuálny dátum a čas."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Zastarané. Použi namiesto toho funkciu year()."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Posúva dátum o určitý počet časových jednotiek.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Dátum na zmenu.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Počet jednotiek na sčítanie. Použite záporné číslo na odčítanie.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Jednotka na sčítanie alebo odčítanie. Použite 'dni' (predvolené), 'hodiny', 'minúty', 'sekundy', 'mesiace' alebo 'roky'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Meria rozdiel medzi dvoma dátumami v požadovanej jednotke.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Dátum začiatku porovnania.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Dátum ukončenia porovnania.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Jednotka výsledku. Použite 'dni' (predvolené), 'hodiny', 'minúty', 'sekundy', 'mesiace' alebo 'roky'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Vyberie deň v mesiaci z dátumu ako číslo od 1 do 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Hodnota dátumu, napríklad {startDate}. Používa dnešný dátum, ak je vynechaný alebo prázdny."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Zastarané. Použite namiesto toho funkciu diffDays()."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Vyhľadá zobrazený text pre odpoveď na otázku.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Citovaný názov otázky, napríklad 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Odpoveď, ktorú treba vyhľadať, napríklad uložená hodnota voľby. Používa aktuálnu odpoveď, ak je vynechaná alebo prázdna."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Vracia komentár, ktorý respondent zadal k otázke: komentár k danej voľbe alebo k položke 'Iné' a komentáru k otázke.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Citované: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Konvertuje hodnotu na JavaScript dátum.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Odpoveď na otázku s dátumom alebo reťazec dátumu, napríklad '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Zastarané. Použi namiesto toho funkciu year()."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Vracia true, keď údaje prieskumu obsahujú kľúč, aj keď je jeho hodnota prázdna (\"\", null, {} alebo []), a false, keď kľúč chýba.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Názov hodnoty alebo cesta, citované: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Vyberá medzi dvoma hodnotami na základe podmienky.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Výraz, ktorý určuje, ktorú hodnotu vrátiť.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Výsledok, keď je podmienka pravdivá.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Výsledok, keď je podmienka nepravdivá."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Vracia true, ak každá otázka na zadanej stránke alebo paneli prejde validáciou.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Úvodzovkový názov stránky alebo panela, ktorý sa má overiť, napríklad 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Vracia true, keď je prieskum v režime zobrazenia iba na čítanie alebo v režime náhľadu."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Nájde najväčší počet medzi jednotlivými argumentmi a položkami poľa.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Jednotlivé čísla alebo polia čísel na porovnanie."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Nájde najväčšie číslo v dátovom poli. Vráti toto číslo alebo hodnotu z iného poľa v tej istej položke.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Kolekcia položiek na čítanie, ako napríklad odpoveď Multi-Select Matrix, Dynamic Matrix alebo Dynamic Panel označená ako '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Citovaný názov dátového poľa na porovnanie, napríklad maticová stĺpec alebo panelová otázka s názvom \"cena\".",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Názov dátového poľa v úvodzovkách alebo filtračný výraz. Ak zadáte názov poľa, výsledok pochádza z položky s najväčším číslom.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Výraz, ktorý vyberá položky podľa hodnôt ich polí, napríklad '{price} > 0'. Použite tento parameter, keď 'returnFieldOrFilter' určuje dátové pole."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Nájde najmenšie číslo medzi jednotlivými argumentmi a položkami poľa.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Jednotlivé čísla alebo polia čísel na porovnanie."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Nájde najmenšie číslo v dátovom poli. Vráti toto číslo alebo hodnotu z iného poľa v tej istej položke.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Kolekcia položiek na čítanie, ako napríklad odpoveď Multi-Select Matrix, Dynamic Matrix alebo Dynamic Panel označená ako '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Citovaný názov dátového poľa na porovnanie, napríklad maticová stĺpec alebo panelová otázka s názvom \"cena\".",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Názov dátového poľa v úvodzovkách alebo filtračný výraz. Ak odovzdáte názov poľa, výsledok pochádza z položky s najmenším číslom.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Výraz, ktorý vyberá položky podľa hodnôt ich polí, napríklad '{price} > 0'. Použite tento parameter, keď 'returnFieldOrFilter' určuje dátové pole."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Vyberie mesiac z dátumu ako číslo od 1 (január) do 12 (december).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Hodnota dátumu, napríklad {startDate}. Používa dnešný dátum, ak je vynechaný alebo prázdny."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Zastarané. Použite namiesto toho referenciu vlastnosti, napríklad '{$q 1.visible}'.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Citovaný názov otázky, napríklad 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Úvodzovkový názov vlastnosti, ktorú chcete čítať, napríklad 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Zaokrúhľuje číslo na najbližšiu hodnotu s určenou presnosťou.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Číslo, ktoré sa zaokrúhľuje.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Počet desatinných miest. Predvolene 0 pre zaokrúhľovanie na celé číslo."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Extrahuje časť textu pomocou pozícií znakov založených na nule.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Text, z ktorého sa má extrahovať. Čísla sa pred extrakciou znakov konvertujú na reťazce.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Nulová pozícia prvého znaku, ktorý sa zahrnie.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Nulová pozícia prvého znaku, ktorý sa má vynechať. Predvolene na konci textu."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Pridáva čísla z jednotlivých argumentov a polí, vrátane vnorených polí.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Jednotlivé čísla alebo polia čísel na sčítanie."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Sčíta čísla zo zadaného dátového poľa v kolekcii položiek.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Kolekcia položiek na čítanie, ako napríklad odpoveď Multi-Select Matrix, Dynamic Matrix alebo Dynamic Panel označená ako '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Úvodzovkový názov dátového poľa, ktoré sa má sčítať, napríklad maticová stĺpcová alebo panelová otázka s názvom \"total\".",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Výraz, ktorý vyberá položky podľa hodnôt ich polí, napríklad '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Vráti dnešný dátum s časom nastaveným na '00:00:00.000'. Môžete pridávať alebo odoberať dni.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Počet dní sa posunie od dneška. Predvolene 0. Použite -1 pre včerajšok."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Zahadzuje číslice nad zadaný počet desatinných miest.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Číslo, ktoré treba skrátiť.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Počet desatinných miest na zachovanie. Predvolene 0, aby sa zachovala iba celočíselná časť."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Vyberie deň v týždni z dátumu ako číslo od 0 (nedeľa) do 6 (sobota).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Hodnota dátumu, napríklad {startDate}. Používa dnešný dátum, ak je vynechaný alebo prázdny."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Vyberá kalendárny rok z dátumu.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Hodnota dátumu, napríklad {startDate}. Používa dnešný dátum, ak je vynechaný alebo prázdny."
+      }
+    }
   }
 };
 

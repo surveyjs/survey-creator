@@ -298,6 +298,8 @@ export var mnStrings = {
     surveyJsonImportButton: "Импорт",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Хавчуургыг хуулах",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "JSON формат",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Дахин сэдэвчилсэн тохиргоог default хийх",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var mnStrings = {
         title: "3-р багана"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Төрсөн өдрөөс хойшхи бүтэн жилийн тоог тооцоолно.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Төрсөн огноо нь ихэвчлэн {төрсөн огноо} гэх мэт асуултаас уншина."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Тоонуудын дундажийг тус тусад нь эсвэл массив хэлбэрээр тооцоолно.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Дундажлах тоонууд эсвэл тоонуудын массив тус бүр."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Зүйлсийн цуглуулгад тодорхой өгөгдлийн талбараас тоонуудын дундажийг тооцоолно.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Унших зүйлсийн цуглуулга, жишээ нь Multi-Select Matrix, Dynamic Matrix, эсвэл Dynamic Panel-ийн хариулт '{orders}' гэж нэрлэгддэг.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Өгөгдлийн талбарын дундаж нэр, жишээ нь ''quantity'' нэртэй матриц багана эсвэл самбарын асуулт.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0' гэх мэт талбарын утгаар нь зүйлсийг сонгодог илэрхийлэл."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Тус бүрийн утгууд болон массив элементүүдийг хамтад нь тоолно, үүнд давхарласан массив дахь зүйлсийг багтаана. 'null' болон 'undefinitionned'-ийг алгасна.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Тоолох утгуудын хувь хүн эсвэл массив."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Тодорхойлсон өгөгдлийн талбарт хоосон бус утгатай хэдэн зүйл байгааг тоолох.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Унших зүйлсийн цуглуулга, жишээ нь Multi-Select Matrix, Dynamic Matrix, эсвэл Dynamic Panel-ийн хариулт '{orders}' гэж нэрлэгддэг.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Утгыг шалгах өгөгдлийн талбарын ишлэгдсэн нэр, жишээ нь матриц багана эсвэл ''quantity'' нэртэй самбарын асуулт.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0' гэх мэт талбарын утгаар нь зүйлсийг сонгодог илэрхийлэл."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Одоогийн огноо, цагийг буцаана."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Хуучирсан. Оронд нь year() функцийг ашиглаарай."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Огноог өгөгдсөн хугацааны нэгжээр шилжүүлнэ.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Шилжих огноо.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Нэмэх нэгжийн тоо. Хасахад сөрөг тоо ашиглана.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Нэмэх эсвэл хасах нэгж. 'Өдөр' (анхдагч), 'цаг', 'минут', 'секунд', 'сар', эсвэл 'жил' ашиглана."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Хүссэн нэгжийн хоёр огнооны зөрүүг хэмждэг.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Харьцуулалтын эхлэх огноо.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Харьцуулалтын дуусах огноо.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Үр дүнгийн нэгж. 'days' (анхдагч), 'hours', 'minutes', 'seconds', 'months', 'years' ашиглана."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Сарын өдрийг огнооноос 1-ээс 31 хүртэлх тоо болгон гаргаж авна.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Огнооны утга, жишээ нь {startDate}. Хэрэв орхигдсон эсвэл хоосон бол өнөөдрийн огноог ашиглана."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Хуучирсан. Үүний оронд diffDays() функцийг ашиглаарай."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Асуултын хариултыг дэлгэцийн текстээс хайдаг.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Асуултын иш татсан нэр, жишээ нь 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Хайх хариулт, жишээ нь сонголтын хадгалсан утга. Хэрэв орхигдсон эсвэл хоосон бол одоогийн хариултыг ашиглана."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Хариулагч асуултад оруулсан сэтгэгдлийг буцаана: тодорхой сонголтын сэтгэгдэл эсвэл 'Бусад' зүйл болон асуултын сэтгэгдлийн сэтгэгдэл.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Ишлэл: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Утгыг JavaScript огноо болгон хөрвүүлнэ.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Огнооны асуултын хариулт эсвэл '2026-01-15' гэх мэт огнооны мөр."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Хуучирсан. Оронд нь year() функцийг ашиглаарай."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Судалгааны өгөгдөл түлхүүрийг агуулж байгаа үед, утга нь хоосон (\"\", null, {} эсвэл []), түлхүүр байхгүй үед үнэн буцаана.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Утгын нэр эсвэл зам, ишлэгдсэн: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Нөхцөлд үндэслэн хоёр утгын аль нэгийг сонгоно.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Ямар утгыг буцаахыг тодорхойлдог илэрхийлэл.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Нөхцөл үнэн байх үед үр дүн.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Нөхцөл худал бол үр дүн."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Тодорхойлсон хуудас эсвэл самбар дахь бүх асуулт баталгаажуулалтад тэнцвэл true буцаана.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Баталгаажуулах хуудас эсвэл самбарын ишлэгдсэн нэр, жишээ нь 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Судалгаа зөвхөн унших эсвэл урьдчилан харах горимд байх үед true утгыг буцаана."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Тус тусын аргумент болон массив элементүүдийн дунд хамгийн их тоог олно.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Харьцуулах тоонууд эсвэл тоонуудын массив тус тус."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Өгөгдлийн талбарт хамгийн том тоог олно. Тухайн зүйл дэх өөр талбараас тэр тоо эсвэл утгыг буцаана.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Унших зүйлсийн цуглуулга, жишээ нь Multi-Select Matrix, Dynamic Matrix, эсвэл Dynamic Panel-ийн хариулт '{orders}' гэж нэрлэгддэг.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Харьцуулах өгөгдлийн талбарын иш татсан нэр, жишээ нь матриц багана эсвэл ''үнэ'' нэртэй панелийн асуулт.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Ишлэлтэй өгөгдлийн талбарын нэр эсвэл шүүлтүүрийн илэрхийлэл. Хэрэв та талбарын нэр дамжуулбал, үр дүн нь хамгийн их тоотой зүйлээс гарна.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "'{price} > 0' гэх мэт талбарын утгаар нь зүйлсийг сонгодог илэрхийлэл. 'returnFieldOrFilter' өгөгдлийн талбар заахад энэ параметрийг ашиглана уу."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Тус бүрийн аргумент болон массивын элементүүдийн дунд хамгийн бага тоог олно.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Харьцуулах тоонууд эсвэл тоонуудын массив тус тус."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Өгөгдлийн талбарт хамгийн бага тоог олно. Тухайн зүйл дэх өөр талбараас тэр тоо эсвэл утгыг буцаана.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Унших зүйлсийн цуглуулга, жишээ нь Multi-Select Matrix, Dynamic Matrix, эсвэл Dynamic Panel-ийн хариулт '{orders}' гэж нэрлэгддэг.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Харьцуулах өгөгдлийн талбарын иш татсан нэр, жишээ нь матриц багана эсвэл ''үнэ'' нэртэй панелийн асуулт.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Ишлэлтэй өгөгдлийн талбарын нэр эсвэл шүүлтүүрийн илэрхийлэл. Хэрэв та талбарын нэрийг дамжуулбал, үр дүн нь хамгийн бага тоотой зүйлээс гарна.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "'{price} > 0' гэх мэт талбарын утгаар нь зүйлсийг сонгодог илэрхийлэл. 'returnFieldOrFilter' өгөгдлийн талбар заахад энэ параметрийг ашиглана уу."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Сарыг огнооноос 1 (нэгдүгээр сар)-аас 12 (арванхоёрдугаар сар) хүртэл тоогоор гаргаж авна.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Огнооны утга, жишээ нь {startDate}. Хэрэв орхигдсон эсвэл хоосон бол өнөөдрийн огноог ашиглана."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Хуучирсан. Оронд нь '{$q 1.visible}' гэх мэт шинж чанарын лавлагааг ашиглана.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Асуултын иш татсан нэр, жишээ нь 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Унших шинж чанарын ишлэгдсэн нэр, жишээ нь 'харагдах'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Тоог заасан нарийвчлалтай хамгийн ойрын утгад тойруулна.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Дугуйлах тоо.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Аравтын тоо. Бүхэл тоо болгон дугуйруулахад анхдагчаар 0 гэж тохирно."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Тэг суурилсан тэмдэгтийн байрлалыг ашиглан текстийн хэсгийг гаргаж авна.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Гаргаж авах текст. Тэмдэгтүүдийг гаргаж авахын өмнө тоонуудыг мөр болгон хөрвүүлнэ.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Оруулах эхний тэмдэгтийн байрлал тэг дээр суурилсан.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Эхний үсгийн байрлал тэг дээр суурилсан. Текстийн төгсгөлд анхдагчаар тохируулна."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Тус тусын аргумент болон массивуудаас, үүнд давхарласан массивуудаас тоо нэмнэ.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Нэмэх тоонуудын массив эсвэл тус тусын тоонууд."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Зүйлсийн цуглуулгад тодорхой өгөгдлийн талбараас тоонуудыг нэмнэ.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Унших зүйлсийн цуглуулга, жишээ нь Multi-Select Matrix, Dynamic Matrix, эсвэл Dynamic Panel-ийн хариулт '{orders}' гэж нэрлэгддэг.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Нийлбэрлэх өгөгдлийн талбарын ишлэгдсэн нэр, жишээ нь матриц багана эсвэл ''нийт'' нэртэй самбарын асуулт.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0' гэх мэт талбарын утгаар нь зүйлсийг сонгодог илэрхийлэл."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Өнөөдрийн огноог '00:00:00.000' гэж тохируулан буцаана. Та өдрүүдийг нэмэх эсвэл хасах боломжтой.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Өнөөдрөөс шилжих өдрүүд. Анхдагчаар 0 гэж тохирно. Өчигдөрт -1 ашигла."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Заасан аравтын тооноос давсан тоог хаяна.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Таслах тоо.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Хадгалах аравтын тоо. Зөвхөн бүхэл тооны хэсгийг хадгалахын тулд анхдагчаар 0 гэж тохирно."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Долоо хоногийн өдрийг огнооноос 0 (Ням) -аас 6 (Бямба) хүртэл тоо болгон гаргаж авна.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Огнооны утга, жишээ нь {startDate}. Хэрэв орхигдсон эсвэл хоосон бол өнөөдрийн огноог ашиглана."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Огнооноос хуанлийн жилийг гаргаж авна.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Огнооны утга, жишээ нь {startDate}. Хэрэв орхигдсон эсвэл хоосон бол өнөөдрийн огноог ашиглана."
+      }
+    }
   }
 };
 
