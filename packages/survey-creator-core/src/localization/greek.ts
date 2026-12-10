@@ -298,6 +298,8 @@ export var grStrings = {
     surveyJsonImportButton: "Εισαγωγή",
     // "Copy to clipboard"
     surveyJsonCopyButton: "Αντιγραφή στο πρόχειρο",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Μορφή JSON",
     // "Reset theme settings to default"
     themeResetButton: "Επαναφορά θέματος",
     // "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var grStrings = {
         title: "Στήλη 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Υπολογίζει τον αριθμό των πλήρων ετών από μια ημερομηνία γέννησης.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Η ημερομηνία γέννησης, συνήθως διαβάζεται από μια ερώτηση όπως {birthdate}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Υπολογίζει τον μέσο όρο των αριθμών που παρέχονται μεμονωμένα ή σε πίνακες.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Ατομικοί αριθμοί ή πίνακες αριθμών για μέσο όρο."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Υπολογίζει τον μέσο όρο των αριθμών από ένα συγκεκριμένο πεδίο δεδομένων σε μια συλλογή αντικειμένων.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Η συλλογή αντικειμένων προς ανάγνωση, όπως μια απάντηση Multi-Select Matrix, Dynamic Matrix ή Dynamic Panel που αναφέρεται ως '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Το αναφερόμενο όνομα του πεδίου δεδομένων για μέσο όρο, όπως μια στήλη πίνακα ή ερώτηση πάνελ με όνομα ''ποσότητα''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Μια έκφραση που επιλέγει στοιχεία με βάση τις τιμές των πεδίων τους, όπως '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Μετρά μεμονωμένες τιμές και στοιχεία πίνακα μαζί, συμπεριλαμβανομένων των στοιχείων σε εμφωλευμένους πίνακες. Παραλείπει τα 'null' και 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Ατομικές τιμές ή πίνακες τιμών προς καταμέτρηση."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Μετρά πόσα αντικείμενα έχουν μη κενή τιμή στο καθορισμένο πεδίο δεδομένων.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Η συλλογή αντικειμένων προς ανάγνωση, όπως μια απάντηση Multi-Select Matrix, Dynamic Matrix ή Dynamic Panel που αναφέρεται ως '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Το όνομα σε εισαγωγικά του πεδίου δεδομένων για τον έλεγχο μιας τιμής, όπως μια στήλη πίνακα ή ερώτηση πάνελ με όνομα ''ποσότητα''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Μια έκφραση που επιλέγει στοιχεία με βάση τις τιμές των πεδίων τους, όπως '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Επιστρέφει την τρέχουσα ημερομηνία και ώρα."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Παρωχημένο. Χρησιμοποιήστε τη συνάρτηση year() αντί γι' αυτό."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Μετατοπίζει μια ημερομηνία κατά έναν δεδομένο αριθμό χρονικών μονάδων.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Η ημερομηνία της αλλαγής.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Αριθμός μονάδων προς πρόσθεση. Χρησιμοποιήστε αρνητικό αριθμό για αφαίρεση.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Μονάδα για πρόσθεση ή αφαίρεση. Χρησιμοποιήστε 'ημέρες' (προεπιλογή), 'ώρες', 'λεπτά', 'δευτερόλεπτα', 'μήνες' ή 'χρόνια'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Μετρά τη διαφορά μεταξύ δύο ημερομηνιών στη ζητούμενη μονάδα.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Η ημερομηνία έναρξης της σύγκρισης.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Η ημερομηνία λήξης της σύγκρισης.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Μονάδα του αποτελέσματος. Χρησιμοποιήστε 'ημέρες' (προεπιλογή), 'ώρες', 'λεπτά', 'δευτερόλεπτα', 'μήνες' ή 'χρόνια'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Εξάγει την ημέρα του μήνα από μια ημερομηνία ως αριθμό από το 1 έως το 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Μια τιμή ημερομηνίας, όπως {startDate}. Χρησιμοποιεί τη σημερινή ημερομηνία αν παραληφθεί ή είναι κενή."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Παρωχημένο. Χρησιμοποιήστε τη συνάρτηση diffDays() αντί γι' αυτό."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Αναζητά το κείμενο εμφάνισης για την απάντηση μιας ερώτησης.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Το αναφερόμενο όνομα της ερώτησης, όπως 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Η απάντηση που θα αναζητηθεί, όπως η αποθηκευμένη τιμή μιας επιλογής. Χρησιμοποιεί την τρέχουσα απάντηση αν παραληφθεί ή είναι κενή."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Επιστρέφει το σχόλιο που εισήγαγε ένας ερωτώμενος για μια ερώτηση: αυτό της συγκεκριμένης επιλογής, ή του στοιχείου 'Άλλο' και του σχολίου της ερώτησης.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Παρατίθεται: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Μετατρέπει μια τιμή σε ημερομηνία JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Απάντηση σε ερώτηση ημερομηνίας ή συμβολοσειρά ημερομηνίας, όπως '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Παρωχημένο. Χρησιμοποιήστε τη συνάρτηση year() αντί γι' αυτό."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Επιστρέφει true όταν τα δεδομένα της έρευνας κρατούν το κλειδί, ακόμα και όταν η τιμή τους είναι κενή (\"\", null, {} ή []), και false όταν λείπει το κλειδί.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Ένα όνομα τιμής ή μια διαδρομή, σε εισαγωγικά: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Επιλέγει μεταξύ δύο τιμών βάσει μιας συνθήκης.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Μια έκφραση που καθορίζει ποια τιμή θα επιστραφεί.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Το αποτέλεσμα όταν η συνθήκη είναι αληθής.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Το αποτέλεσμα όταν η κατάσταση είναι ψευδής."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Επιστρέφει true αν κάθε ερώτηση στη συγκεκριμένη σελίδα ή πίνακα περάσει την επικύρωση.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Το όνομα σε εισαγωγικά της σελίδας ή του πίνακα που θα επικυρωθεί, όπως 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Επιστρέφει true όταν η έρευνα βρίσκεται σε λειτουργία προβολής μόνο για ανάγνωση ή σε λειτουργία προεπισκόπησης."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Βρίσκει τον μεγαλύτερο αριθμό μεταξύ μεμονωμένων ορισμάτων και στοιχείων πίνακα.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Μεμονωμένοι αριθμοί ή πίνακες αριθμών για σύγκριση."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Βρίσκει τον μεγαλύτερο αριθμό σε ένα πεδίο δεδομένων. Επιστρέφει αυτόν τον αριθμό ή μια τιμή από άλλο πεδίο στο ίδιο στοιχείο.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Η συλλογή αντικειμένων προς ανάγνωση, όπως μια απάντηση Multi-Select Matrix, Dynamic Matrix ή Dynamic Panel που αναφέρεται ως '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Το αναφερόμενο όνομα του πεδίου δεδομένων προς σύγκριση, όπως μια στήλη πίνακα ή ερώτηση πάνελ με όνομα ''τιμή''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Ένα όνομα πεδίου δεδομένων σε εισαγωγικά ή μια έκφραση φίλτρου. Αν περάσετε ένα όνομα πεδίου, το αποτέλεσμα προέρχεται από το στοιχείο με τον μεγαλύτερο αριθμό.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Μια έκφραση που επιλέγει στοιχεία με βάση τις τιμές των πεδίων τους, όπως '{price} > 0'. Χρησιμοποιήστε αυτήν την παράμετρο όταν το 'returnFieldOrFilter' καθορίζει ένα πεδίο δεδομένων."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Βρίσκει τον μικρότερο αριθμό μεταξύ μεμονωμένων ορισμάτων και στοιχείων πίνακα.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Μεμονωμένοι αριθμοί ή πίνακες αριθμών για σύγκριση."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Βρίσκει τον μικρότερο αριθμό σε ένα πεδίο δεδομένων. Επιστρέφει αυτόν τον αριθμό ή μια τιμή από άλλο πεδίο στο ίδιο στοιχείο.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Η συλλογή αντικειμένων προς ανάγνωση, όπως μια απάντηση Multi-Select Matrix, Dynamic Matrix ή Dynamic Panel που αναφέρεται ως '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Το αναφερόμενο όνομα του πεδίου δεδομένων προς σύγκριση, όπως μια στήλη πίνακα ή ερώτηση πάνελ με όνομα ''τιμή''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Ένα όνομα πεδίου δεδομένων σε εισαγωγικά ή μια έκφραση φίλτρου. Αν περάσετε ένα όνομα πεδίου, το αποτέλεσμα προέρχεται από το στοιχείο με τον μικρότερο αριθμό.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Μια έκφραση που επιλέγει στοιχεία με βάση τις τιμές των πεδίων τους, όπως '{price} > 0'. Χρησιμοποιήστε αυτήν την παράμετρο όταν το 'returnFieldOrFilter' καθορίζει ένα πεδίο δεδομένων."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Εξάγει τον μήνα από μια ημερομηνία ως αριθμό από 1 (Ιανουάριος) έως 12 (Δεκέμβριος).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Μια τιμή ημερομηνίας, όπως {startDate}. Χρησιμοποιεί τη σημερινή ημερομηνία αν παραληφθεί ή είναι κενή."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Παρωχημένο. Χρησιμοποιήστε μια αναφορά ιδιότητας όπως '{$q 1.visible}' αντ' αυτού.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Το αναφερόμενο όνομα της ερώτησης, όπως 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Το όνομα της ιδιότητας που πρέπει να διαβαστεί σε εισαγωγικά, όπως 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Στρογγυλοποιεί έναν αριθμό στην πλησιέστερη τιμή με την καθορισμένη ακρίβεια.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Ο αριθμός που θα στρογγυλοποιηθεί.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Αριθμός δεκαδικών ψηφίων. Η προεπιλογή είναι 0 για στρογγυλοποίηση σε ακέραιο αριθμό."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Εξάγει ένα τμήμα κειμένου χρησιμοποιώντας θέσεις χαρακτήρων με μηδενική βάση.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Το κείμενο από το οποίο θα γίνει εξαγωγή. Οι αριθμοί μετατρέπονται σε συμβολοσειρές πριν εξαχθούν οι χαρακτήρες.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Μηδενική θέση του πρώτου χαρακτήρα που θα συμπεριληφθεί.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Μηδενική θέση του πρώτου χαρακτήρα που θα αποκλειστεί. Προεπιλογή στο τέλος του κειμένου."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Προσθέτει αριθμούς από μεμονωμένα ορίσματα και πίνακες, συμπεριλαμβανομένων εμφωλευμένων πινάκων.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Μεμονωμένοι αριθμοί ή πίνακες αριθμών για πρόσθεση."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Προσθέτει τους αριθμούς από ένα συγκεκριμένο πεδίο δεδομένων σε μια συλλογή στοιχείων.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Η συλλογή αντικειμένων προς ανάγνωση, όπως μια απάντηση Multi-Select Matrix, Dynamic Matrix ή Dynamic Panel που αναφέρεται ως '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Το αναφερόμενο όνομα του πεδίου δεδομένων που θα αθροιστεί, όπως μια στήλη πίνακα ή ερώτηση πάνελ με όνομα ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Μια έκφραση που επιλέγει στοιχεία με βάση τις τιμές των πεδίων τους, όπως '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Επιστρέφει τη σημερινή ημερομηνία με την ώρα ορισμένη σε '00:00:00.000'. Μπορείτε να προσθέσετε ή να αφαιρέσετε ημέρες.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Ημέρες για μετάβαση από σήμερα. Προεπιλογή 0. Χρησιμοποιήστε -1 για χθες."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Απορρίπτει ψηφία πέρα από τον καθορισμένο αριθμό δεκαδικών ψηφίων.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Ο αριθμός που θα περικοπεί.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Αριθμός δεκαδικών ψηφίων για διατήρηση. Προεπιλογή 0 για να διατηρηθεί μόνο το ακέραιο μέρος."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Εξάγει την ημέρα της εβδομάδας από μια ημερομηνία ως αριθμό από 0 (Κυριακή) έως 6 (Σάββατο).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Μια τιμή ημερομηνίας, όπως {startDate}. Χρησιμοποιεί τη σημερινή ημερομηνία αν παραληφθεί ή είναι κενή."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Εξάγει το ημερολογιακό έτος από μια ημερομηνία.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Μια τιμή ημερομηνίας, όπως {startDate}. Χρησιμοποιεί τη σημερινή ημερομηνία αν παραληφθεί ή είναι κενή."
+      }
+    }
   }
 };
 

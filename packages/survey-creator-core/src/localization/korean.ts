@@ -298,6 +298,8 @@ export var koreanStrings = {
     surveyJsonImportButton: "수입",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "클립보드에 복사",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "JSON 형식 지정",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "테마 설정을 기본값으로 재설정",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4544,6 +4546,300 @@ export var koreanStrings = {
         title: "열 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "출생일로부터 완전한 연수를 계산합니다.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "생년월일은 보통 {birthdate} 같은 질문에서 읽힌다."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "개별 또는 배열로 제공되는 숫자의 평균을 계산합니다.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "개별 숫자 또는 숫자 배열을 평균화합니다."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "지정된 데이터 필드에서 항목 집합의 숫자 평균을 계산합니다.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "'{orders}'로 참조된 다중 선택 매트릭스, 동적 매트릭스, 동적 패널 답변과 같이 읽어야 할 항목 모음입니다.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "평균을 위한 데이터 필드의 인용표 이름(예: 행렬 열이나 패널 질문 ''quantity').",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0'과 같이 필드 값으로 항목을 선택하는 식입니다."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "중첩된 배열의 항목을 포함해 개별 값과 배열 항목을 함께 세는 값입니다. 'null'과 'undefined'는 건너뛸습니다.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "개별적인 값 또는 값 배열을 포함합니다."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "지정된 데이터 필드에 비어 있지 않은 값이 있는 항목 수를 계산합니다.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "'{orders}'로 참조된 다중 선택 매트릭스, 동적 매트릭스, 동적 패널 답변과 같이 읽어야 할 항목 모음입니다.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "''quantity'라는 이름의 행렬 열이나 패널 질문과 같은 값을 검사할 데이터 필드의 인용표 이름입니다.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0'과 같이 필드 값으로 항목을 선택하는 식입니다."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "현재 날짜와 시간을 반환합니다."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "더 이상 사용되지 않음. 대신 year() 함수를 사용하세요."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "날짜를 주어진 시간 단위만큼 이동시킵니다.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "이동 날짜.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "더할 단위 수. 빼려면 음수를 사용하세요.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "더하기 또는 뺄셈할 단위. 'days'(기본값), 'hours', 'minutes', 'seconds', 'month', 또는 'years'를 사용하세요."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "요청된 단위 내 두 날짜 간의 차이를 측정합니다.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "비교를 위한 시작 날짜입니다.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "비교의 종료일입니다.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "결과의 단위. 'days'(기본값), 'hours', 'minutes', 'seconds', 'month' 또는 'years'를 사용하세요."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "날짜에서 1부터 31까지의 숫자로 월의 요일을 추출합니다.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate}와 같은 날짜 값입니다. 오늘 날짜를 누락하거나 비워 있으면 사용합니다."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "더 이상 사용되지 않음. 대신 diffDays() 함수를 사용하세요."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "질문 답변의 표시 텍스트를 조회합니다.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "인용된 질문 이름(예: 'q1').",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "검색할 답, 예를 들어 선택지의 저장된 값. 누락되거나 비워 있으면 현재 답을 사용합니다."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "응답자가 질문에 입력한 댓글을 반환합니다: 주어진 선택지에 대한 댓글 또는 '기타' 항목과 질문 댓글 중 댓글.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "인용: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "값을 JavaScript 날짜로 변환합니다.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "날짜 질문의 답변이나 날짜 문자열(예: '2026-01-15')."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "더 이상 사용되지 않음. 대신 year() 함수를 사용하세요."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "설문조사 데이터에 키가 있을 때는 값이 비어 있어도 true를 반환하며(\"\", null, {} 또는 []), 키가 없으면 false를 반환합니다.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "값 이름 또는 경로, 인용표: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "조건에 따라 두 가지 값 중 하나를 선택합니다.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "반환할 값을 결정하는 식입니다.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "조건이 진실일 때의 결과입니다.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "조건이 불가능했을 때의 결과."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "지정된 페이지 또는 패널의 모든 질문이 검증을 통과하면 true를 반환합니다.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "검증할 페이지 또는 패널의 인용표 이름(예: 'page1')."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "설문조사가 읽기 전용 표시 모드나 미리보기 모드일 때 true를 반환합니다."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "개별 인수 및 배열 항목 중에서 가장 큰 개수를 찾습니다.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "비교할 개별 숫자 또는 숫자 배열."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "데이터 필드에서 가장 큰 숫자를 찾습니다. 해당 숫자 또는 동일 항목 내 다른 필드의 값을 반환합니다.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "'{orders}'로 참조된 다중 선택 매트릭스, 동적 매트릭스, 동적 패널 답변과 같이 읽어야 할 항목 모음입니다.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "비교할 데이터 필드의 인용된 이름으로, 예를 들어 'price'라는 매트릭스 컬럼이나 패널 질문 등.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "따옴표로 묶인 데이터 필드 이름 또는 필터 식입니다. 필드 이름을 전달하면 결과는 숫자가 가장 큰 항목에서 옵니다.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "'{price} > 0'과 같이 필드 값으로 항목을 선택하는 식입니다. 'returnFieldOrFilter'가 데이터 필드를 지정할 때 이 매개변수를 사용하세요."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "개별 인수 및 배열 항목 중에서 가장 작은 숫자를 찾습니다.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "비교할 개별 숫자 또는 숫자 배열."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "데이터 필드에서 가장 작은 숫자를 찾습니다. 해당 숫자 또는 동일 항목 내 다른 필드의 값을 반환합니다.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "'{orders}'로 참조된 다중 선택 매트릭스, 동적 매트릭스, 동적 패널 답변과 같이 읽어야 할 항목 모음입니다.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "비교할 데이터 필드의 인용된 이름으로, 예를 들어 'price'라는 매트릭스 컬럼이나 패널 질문 등.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "따옴표로 묶은 데이터 필드 이름 또는 필터 식입니다. 필드 이름을 전달하면 결과는 숫자가 가장 작은 항목에서 가져옵니다.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "'{price} > 0'과 같이 필드 값으로 항목을 선택하는 식입니다. 'returnFieldOrFilter'가 데이터 필드를 지정할 때 이 매개변수를 사용하세요."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "날짜에서 월을 1(1월)부터 12(12월)까지의 숫자로 추출합니다.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate}와 같은 날짜 값입니다. 오늘 날짜를 누락하거나 비워 있으면 사용합니다."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "더 이상 사용되지 않음. 대신 '{$q 1.visible}'과 같은 속성 참조를 사용하세요.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "인용된 질문 이름(예: 'q1').",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "읽을 속성의 인용된 이름(예: '가시형')."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "지정된 정밀도에서 가장 가까운 값으로 숫자를 반올림합니다.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "반올림할 숫자.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "소수점 자리수. 정수로 반올림할 경우 기본값은 0입니다."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "0 기반 문자 위치를 사용하여 텍스트의 일부를 추출합니다.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "추출할 텍스트. 숫자는 문자를 추출하기 전에 문자열로 변환됩니다.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "처음 포함할 문자의 0기반 위치.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "가장 먼저 빠진 문자의 0기반 위치. 텍스트의 끝에 기본값을 둡니다."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "중첩된 배열을 포함한 개별 인수와 배열에서 숫자를 추가합니다.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "더할 개별 숫자 또는 숫자 배열."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "항목 모음 내 지정된 데이터 필드의 숫자를 더합니다.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "'{orders}'로 참조된 다중 선택 매트릭스, 동적 매트릭스, 동적 패널 답변과 같이 읽어야 할 항목 모음입니다.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "합산할 데이터 필드의 따옴표 이름으로, 예를 들어 행렬 열이나 패널 질문 'total' 같은 이름입니다.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0'과 같이 필드 값으로 항목을 선택하는 식입니다."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "오늘의 날짜를 반환하며, 시간은 '00:00:00.000'으로 설정되어 있습니다. 날짜를 추가하거나 빼 나갈 수 있습니다.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "오늘부터 이동할 수 있는 날짜. 기본값은 0입니다. 어제는 -1을 사용하세요."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "지정된 소수점 자리수를 초과한 숫자는 버립니다.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "잘라낼 수 있습니다.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "유지할 소수점 자리수의 수입니다. 정수 부분만 유지하려면 기본값은 0입니다."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "날짜에서 0(일요일)부터 6(토요일) 사이의 숫자로 요일을 추출합니다.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate}와 같은 날짜 값입니다. 오늘 날짜를 누락하거나 비워 있으면 사용합니다."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "날짜로부터 달력 연도를 추출합니다.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate}와 같은 날짜 값입니다. 오늘 날짜를 누락하거나 비워 있으면 사용합니다."
+      }
+    }
   }
 };
 setupLocale({ localeCode: "ko", strings: koreanStrings });

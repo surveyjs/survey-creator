@@ -298,6 +298,8 @@ export var jaStrings = {
     surveyJsonImportButton: "輸入",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "クリップボードにコピー",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "JSON のフォーマット",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "テーマ設定をデフォルトにリセットする",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var jaStrings = {
         title: "列 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "生年月日から丸ごと年数を計算します。",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "生年月日。通常は「{birthdate}」のような質問から読み取られます。"
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "個別または配列で提供された数値の平均を計算します。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "個々の数値、または数値の配列で平均化します。"
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "指定されたデータフィールドのアイテムコレクション内の数値の平均を計算します。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "マルチセレクトマトリックス、ダイナミックマトリックス、ダイナミックパネルの回答など、読みたいアイテムの集合で「{orders}」として参照されます。",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "平均値としてデータフィールドの名前を引用したもの(例:マトリックス列やパネル質問「quantity」など)。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "項目をフィールド値(例:'{price} > 0' で選択する式。"
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "入れ子された配列内の項目を含め、個々の値と配列項目を一緒に数えます。「null」と「undefined」はスキップします。",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "カウントする個々の値または値の配列。"
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "指定されたデータフィールドに非空の値を持つアイテムの数をカウントします。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "マルチセレクトマトリックス、ダイナミックマトリックス、ダイナミックパネルの回答など、読みたいアイテムの集合で「{orders}」として参照されます。",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "値を確認するためのデータフィールドの引用符付き名前(例:行列列やパネル質問 ''quantity' など)。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "項目をフィールド値(例:'{price} > 0' で選択する式。"
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "現在の日付と時刻を返します。"
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "不要です。代わりにyear()関数を使用してください。"
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "日付を一定時間単位だけずらします。",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "移動の日。",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "足し算する単位数。減算には負の数を使います。",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "加算または減算する単位。「日」(デフォルト)、「時間」、「分」、「秒」、「月」、「年」を使用します。"
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "要求された単位内の2つの日付の差を測定します。",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "比較開始日。",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "比較の終了日。",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "結果の単位。「日」(デフォルト)、「時間」、「分」、「秒」、「月」、または「年」を使用します。"
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "日付から月の日を1から31までの数字として抽出します。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} のような日付値。省略または空の場合は今日の日付を使用します。"
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "廃止済み。代わりにdiffDays()関数を使用してください。"
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "質問の回答を表示テキストで検索します。",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "質問の引用された名前(例:『q1』)。",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "検索する答え(例えば、選択肢の保存値など)。省略または空の場合は現在の回答を使用します。"
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "回答者が質問に対して入力したコメントを返します。すなわち、与えられた選択肢のコメント、または「その他」項目と質問コメントのコメントのコメントです。",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "引用:「q1」"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "値を JavaScript 日付に変換します。",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "日付質問の回答や日付文字列(例:『2026-01-15』)。"
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "不要です。代わりにyear()関数を使用してください。"
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "キーが空(「\"、null、{}、または[]」)であっても、調査データにキーが保持されている場合はtrueを返し、キーが欠落している場合はfalseを返します。",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "値名またはパス(引用符付き:'q1', 'panel.q1', 'matrix.row1.col1')"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "条件に基づいて2つの値のいずれかを選択します。",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "返す値を決定する式です。",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "条件が真理である場合の結果。",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "条件がファルシーの場合の結果。"
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "指定されたページまたはパネルのすべての質問が検証に合格した場合にtrueを返します。",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "検証対象のページまたはパネルの名前(例:'page1')。"
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "アンケートが読み取り専用表示モードまたはプレビューモードの場合にtrueを返します。"
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "個々の引数および配列項目の中で最も多くの数を見つけます。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "比較するための個々の数字や数字の配列。"
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "データフィールド内で最大の数値を見つけます。同じアイテム内の別のフィールドからその数値または値を返します。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "マルチセレクトマトリックス、ダイナミックマトリックス、ダイナミックパネルの回答など、読みたいアイテムの集合で「{orders}」として参照されます。",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "比較対象のデータフィールドの引用名(例:マトリックス列やパネル質問「price」など)。",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "引用符付きのデータフィールド名またはフィルター式。フィールド名を渡すと、結果は最大の番号を持つ項目から取得されます。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "項目をフィールド値で選択する式(例:'{price} > 0'。'returnFieldOrFilter' がデータフィールドを指定する場合にこのパラメーターを使用します。"
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "個々の引数および配列項目の中で最も小さい数を見つけます。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "比較するための個々の数字や数字の配列。"
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "データフィールド内の最小数を見つけます。同じ項目内の別のフィールドからその数値または値を返します。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "マルチセレクトマトリックス、ダイナミックマトリックス、ダイナミックパネルの回答など、読みたいアイテムの集合で「{orders}」として参照されます。",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "比較対象のデータフィールドの引用名(例:マトリックス列やパネル質問「price」など)。",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "引用符付きのデータフィールド名またはフィルター式。フィールド名を渡すと、結果は最も数字の小さい項目から取得されます。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "項目をフィールド値で選択する式(例:'{price} > 0'。'returnFieldOrFilter' がデータフィールドを指定する場合にこのパラメーターを使用します。"
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "1(1月)から12(12月)までの数字から月を抽出します。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} のような日付値。省略または空の場合は今日の日付を使用します。"
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "不要です。代わりに '{$q 1.visible}' のようなプロパティ参照を使用してください。",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "質問の引用された名前(例:『q1』)。",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "読みたいプロパティの引用された名前(例:『visible』など)。"
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "指定した精度で数値を最も近い値に丸めます。",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "四捨五入すべき数字。",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "小数点以下の桁数。整数に丸めた場合はデフォルトで0になります。"
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "ゼロベースの文字位置を使ってテキストの一部を抽出します。",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "抽出するテキスト。文字を抽出する前に数値が文字列に変換されます。",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "最初に含める文字のゼロ基位置。",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "最初に省略する文字のゼロベースの位置。テキストの末尾にデフォルト設定されます。"
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "入れ子された配列を含む個々の引数や配列から数値を加算します。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "個別の数値、または加算する数値の配列。"
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "指定されたデータフィールドからアイテムのコレクション内の数値を合計します。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "マルチセレクトマトリックス、ダイナミックマトリックス、ダイナミックパネルの回答など、読みたいアイテムの集合で「{orders}」として参照されます。",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "合計対象のデータフィールドの引用符付き名前(例:行列列やパネル質問「total」など)。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "項目をフィールド値(例:'{price} > 0' で選択する式。"
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "今日の日付を、時刻を「00:00:00.000」に設定したものを返します。日数を追加または減算できます。",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "今日からシフトする日数。デフォルトは0です。昨日には -1 を使用します。"
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "指定された小数点以下の桁数を超える数字は破棄します。",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "切り捨てる数。",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "保持する小数点以下の桁数。整数部分のみを保持する場合はデフォルトで0にします。"
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "日付から曜日を0(日曜日)から6(土曜日)までの数字として抽出します。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} のような日付値。省略または空の場合は今日の日付を使用します。"
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "日付から暦年を抽出します。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} のような日付値。省略または空の場合は今日の日付を使用します。"
+      }
+    }
   }
 };
 

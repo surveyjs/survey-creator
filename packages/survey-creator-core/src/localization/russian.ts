@@ -298,6 +298,8 @@ export var ruStrings = {
     surveyJsonImportButton: "Импорт",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Копировать в буфер",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Формат JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Сброс настроек темы по умолчанию",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var ruStrings = {
         title: "Колонка 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Вычисляет количество полных лет с даты рождения.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Дата рождения, обычно читается по вопросу, например, {дата рождения}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Вычисляет среднее значение чисел, предоставленных по отдельности или в массивах.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Отдельные числа или массивы чисел для усреднения."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Вычисляет среднее значение чисел из указанного поля данных в коллекции элементов.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Коллекция элементов для чтения, таких как Multi-Select Matrix, Dynamic Matrix или Dynamic Panel ответ, указанная как '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Усреднённое название поля данных, например, матричный столбец или панельный вопрос с названием «количество».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Выражение, которое выбирает элементы по значениям полей, например, '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Подсчитывает отдельные значения и элементы массива вместе, включая элементы во вложенных массивах. Пропускает 'null' и 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Отдельные значения или массивы значений для подсчёта."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Подсчёт, сколько элементов имеют непустое значение в указанном поле данных.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Коллекция элементов для чтения, таких как Multi-Select Matrix, Dynamic Matrix или Dynamic Panel ответ, указанная как '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Название поля данных в кавычках для проверки значения, например, матричного столбца или панельного вопроса с названием «quantity».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Выражение, которое выбирает элементы по значениям полей, например, '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Возвращает текущую дату и время."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Устарело. Используйте функцию year() вместо этого."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Сдвигает дату на заданное количество единиц времени.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Дата смены.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Количество единиц для сложения. Используйте отрицательное число для вычитания.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Единица для добавления или вычитания. Используйте «дни» (по умолчанию), «часы», «минуты», «секунды», «месяцы» или «годы»."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Измеряет разницу между двумя датами в запрашиваемой единице.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Дата начала сравнения.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Дата окончания сравнения.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Единица результата. Используйте «дни» (по умолчанию), «часы», «минуты», «секунды», «месяцы» или «годы»."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Вытягивает день месяца из даты в виде числа от 1 до 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Значение даты, например {startDate}. Использует сегодняшнюю дату, если она опущена или пуста."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Устарело. Используйте функцию diffDays() вместо этого."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Ищет ответ на вопрос на отображении текста.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Цитируемое название вопроса, например «q1».",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Ответ для поиска, например, сохранённое значение выбора. Использует текущий ответ, если он опущен или пуст."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Возвращает комментарий, который респондент ввёл к вопросу: комментарий к заданному выбору или к элементу «Другое» и комментарию к вопросу.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Цитата: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Преобразует значение в JavaScript Date.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Ответ на вопрос с датой или строка даты, например '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Устарело. Используйте функцию year() вместо этого."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Возвращает true, когда данные опроса содержат ключ, даже если его значение пусто (\"\", null, {} или []), и false, если ключ отсутствует.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Имя значения или путь, в кавычках: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Выбирает между двумя значениями в зависимости от условия.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Выражение, которое определяет, какое значение возвращать.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Результат, когда условие является истинным.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Результат, когда условие ложно."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Возвращает true, если каждый вопрос на указанной странице или панели проходит проверку.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Цитируемое название страницы или панели для проверки, например 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Возвращает true, когда опрос находится в режиме только для чтения или в режиме предварительного просмотра."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Находит наибольшее число среди отдельных аргументов и элементов массива.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Отдельные числа или массивы чисел для сравнения."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Находит наибольшее число в поле данных. Возвращает это число или значение из другого поля в том же элементе.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Коллекция элементов для чтения, таких как Multi-Select Matrix, Dynamic Matrix или Dynamic Panel ответ, указанная как '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Указанное название поля данных для сравнения, например, матричный столбец или панельный вопрос с названием «цена».",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Имя поля данных в кавычках или выражение фильтра. Если вы передаёте имя поля, результат получается из элемента с наибольшим числом.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Выражение, которое выбирает элементы по значениям полей, например '{price} > 0'. Используйте этот параметр, когда 'returnFieldOrFilter' указывает поле данных."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Находит наименьшее число среди отдельных аргументов и элементов массива.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Отдельные числа или массивы чисел для сравнения."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Находит наименьшее число в поле данных. Возвращает это число или значение из другого поля в том же элементе.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Коллекция элементов для чтения, таких как Multi-Select Matrix, Dynamic Matrix или Dynamic Panel ответ, указанная как '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Указанное название поля данных для сравнения, например, матричный столбец или панельный вопрос с названием «цена».",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Имя поля данных в кавычках или выражение фильтра. Если вы передаёте имя поля, результат получается из элемента с наименьшим числом.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Выражение, которое выбирает элементы по значениям полей, например '{price} > 0'. Используйте этот параметр, когда 'returnFieldOrFilter' указывает поле данных."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Вытягивает месяц из даты в виде числа с 1 (январь) по 12 (декабрь).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Значение даты, например {startDate}. Использует сегодняшнюю дату, если она опущена или пуста."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Устарело. Используйте ссылку на свойство, например '{$q 1.visible}'.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Цитируемое название вопроса, например «q1».",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Название свойства, которое нужно прочитать, например, «visible»."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Округляет число до ближайшего значения с заданной точностью.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Число для округления.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Количество знаков после запятой. По умолчанию равен 0 для округления до целого числа."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Извлекает часть текста с использованием нулевых позиций символов.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Текст для извлечения. Числа преобразуются в строки перед извлечением символов.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Положение первого символа для включения — нулевая основания.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Положение первого символа, который нужно пропустить, на основе нуля. По умолчанию — конец текста."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Добавляет числа из отдельных аргументов и массивов, включая вложенные массивы.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Индивидуальные числа или массивы чисел для сложения."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Добавляет числа из указанного поля данных в коллекции элементов.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Коллекция элементов для чтения, таких как Multi-Select Matrix, Dynamic Matrix или Dynamic Panel ответ, указанная как '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Название полей данных в кавычках для суммы, например, матричный столбец или панельный вопрос с названием «total».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Выражение, которое выбирает элементы по значениям полей, например, '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Возвращает сегодняшнюю дату с установленным временем '00:00:00.000'. Вы можете добавлять или вычитать дни.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Дни для смещения с сегодняшнего дня. По умолчанию 0. Используйте -1 для вчерашнего дня."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Сбрасывает цифры, превышающие указанное количество знаков после запятой.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Число, которое нужно урезать.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Количество десятичных знаков для сохранения. По умолчанию 0, чтобы сохранить только целочисленную часть."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Извлекает день недели из даты в виде числа от 0 (воскресенье) до 6 (суббота).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Значение даты, например {startDate}. Использует сегодняшнюю дату, если она опущена или пуста."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Извлекает календарный год из даты.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Значение даты, например {startDate}. Использует сегодняшнюю дату, если она опущена или пуста."
+      }
+    }
   }
 };
 

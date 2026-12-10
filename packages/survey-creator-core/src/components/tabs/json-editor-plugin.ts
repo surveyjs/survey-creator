@@ -10,6 +10,7 @@ import { getLocString } from "../../editorLocalization";
 import { settings } from "../../creator-settings";
 import { DomWindowHelper } from "survey-core";
 import { CreatorDomHelper } from "../../dom-helper";
+import { SurveyJSON5 } from "../../json5";
 
 const maxErrorLength = 150;
 export interface IJsonEditorState {
@@ -43,6 +44,9 @@ export abstract class JsonEditorBaseModel extends Base {
   }
   protected abstract getText(): string;
   protected abstract setText(val: string): void;
+  protected replaceText(val: string): void {
+    this.setText(val);
+  }
   protected onEditorActivated(): void { }
   public editorState: IJsonEditorState;
   public saveEditorState(): IJsonEditorState {
@@ -59,7 +63,9 @@ export abstract class JsonEditorBaseModel extends Base {
     this.editorState = undefined;
     if (!!state && state.creatorText === text) {
       this.restoreEditorView(state.data);
-      this.processErrors(this.text);
+      if (!this.applyFormattedText()) {
+        this.processErrors(this.text);
+      }
     } else {
       this.text = text;
     }
@@ -85,6 +91,31 @@ export abstract class JsonEditorBaseModel extends Base {
         self.applyChanges();
       }
     }, JsonEditorBaseModel.updateTextTimeout);
+  }
+  public formatText(): void {
+    const isJSONChanged = this.isJSONChanged;
+    if (this.applyFormattedText()) {
+      this.isJSONChanged = isJSONChanged;
+    }
+  }
+  private applyFormattedText(): boolean {
+    if (this.readOnly) return false;
+    const text = this.text;
+    const formatted = this.getFormattedText(text);
+    if (formatted === undefined || formatted === text.replace(/\r\n/g, "\n")) return false;
+    this.replaceText(formatted);
+    return true;
+  }
+  private getFormattedText(text: string): string {
+    if (!text) return undefined;
+    let json: any;
+    try {
+      json = new SurveyJSON5().parse(text);
+    } catch{
+      return undefined;
+    }
+    const indent = settings.jsonEditor.indentation;
+    return this.creator.generateValidJSON ? JSON.stringify(json, null, indent) : new SurveyJSON5().stringify(json, null, indent);
   }
   private cancelScheduledProcessing(): void {
     if (this.jsonEditorChangedTimeoutId !== -1) {
@@ -325,6 +356,7 @@ export abstract class TabJsonEditorBasePlugin implements ICreatorPlugin {
   private importAction: Action;
   private exportAction: Action;
   private copyAction: Action;
+  private formatAction: Action;
 
   public static iconName = "icon-codeeditor-24x24";
 
@@ -358,9 +390,13 @@ export abstract class TabJsonEditorBasePlugin implements ICreatorPlugin {
     }
   }
 
-  protected createActions(): Array<Action> {
-    const items: Array<Action> = [];
+  public formatJson(): void {
+    if (this.model) {
+      this.model.formatText();
+    }
+  }
 
+  protected createActions(): Array<Action> {
     this.importAction = new Action({
       id: "svc-json-import",
       iconName: "icon-load",
@@ -375,7 +411,6 @@ export abstract class TabJsonEditorBasePlugin implements ICreatorPlugin {
         CreatorDomHelper.openFileDialog((file: File) => this.importFromFile(file));
       }
     });
-    items.push(this.importAction);
 
     this.exportAction = new Action({
       id: "svc-json-export",
@@ -390,7 +425,6 @@ export abstract class TabJsonEditorBasePlugin implements ICreatorPlugin {
         this.exportToFile(settings.jsonEditor.exportFileName);
       }
     });
-    items.push(this.exportAction);
 
     this.copyAction = new Action({
       id: "svc-json-copy",
@@ -405,9 +439,26 @@ export abstract class TabJsonEditorBasePlugin implements ICreatorPlugin {
         this.copyToClipboard();
       }
     });
-    items.push(this.copyAction);
 
-    return items;
+    this.formatAction = new Action({
+      id: "svc-json-format",
+      iconName: "icon-format-24x24",
+      iconSize: "auto",
+      locTitleName: "ed.surveyJsonFormatButton",
+      locTooltipName: "ed.surveyJsonFormatButton",
+      visible: <any>new ComputedUpdater<boolean>(() => {
+        // read before the && short-circuits: the updater tracks only the properties its first run reads
+        const readOnly = this.creator.readOnly;
+        return this.creator.activeTab === "json" && !readOnly;
+      }),
+      mode: "small",
+      component: "sv-action-bar-item",
+      action: () => {
+        this.formatJson();
+      }
+    });
+
+    return [this.formatAction, this.copyAction, this.importAction, this.exportAction];
   }
 
   public model: JsonEditorBaseModel;

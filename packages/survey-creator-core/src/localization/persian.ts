@@ -298,6 +298,8 @@ export var persianStrings = {
     surveyJsonImportButton: "واردات",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "رونوشت در تخته یادداشت",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "فرمت JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "بازنشانی تنظیمات تم به حالت پیشفرض",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var persianStrings = {
         title: "ستون 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "تعداد سال های کامل از تاریخ تولد را محاسبه می کند.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "تاریخ تولد، معمولا از سوالی مانند {تاریخ تولد} خوانده می شود."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "میانگین اعداد ارائه شده به صورت فردی یا در آرایه ها را محاسبه می کند.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "اعداد جداگانه یا آرایه هایی از اعداد برای میانگین."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "میانگین اعداد را از یک فیلد داده مشخص شده در مجموعه ای از موارد محاسبه می کند.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "مجموعه ای از مواردی که باید خوانده شوند، مانند پاسخ ماتریس چندانتخابی، ماتریس پویا یا پنل پویا که به عنوان '{orders}' ارجاع داده شده اند.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "نام نقل قول شده فیلد داده ای که باید میانگین بگیرد، مانند ستون ماتریس یا سوال پنلی به نام «quantity».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "عبارتی که آیتم ها را بر اساس مقادیر فیلدشان انتخاب می کند، مانند '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "مقادیر منفرد و آیتم های آرایه را با هم شمارش می کند، از جمله آیتم های موجود در آرایه های تو در تو. از گزینه های 'null' و 'undefined' عبور می کند.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "مقادیر جداگانه یا آرایه هایی از مقادیر برای شمارش."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "تعداد آیتم هایی که در فیلد داده مشخص شده مقدار غیرخالی دارند را می شمارد.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "مجموعه ای از مواردی که باید خوانده شوند، مانند پاسخ ماتریس چندانتخابی، ماتریس پویا یا پنل پویا که به عنوان '{orders}' ارجاع داده شده اند.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "نام نقل قول شده فیلد داده ای که باید برای یک مقدار بررسی شود، مانند ستون ماتریسی یا سوال پنلی به نام «quantity».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "عبارتی که آیتم ها را بر اساس مقادیر فیلدشان انتخاب می کند، مانند '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "تاریخ و زمان فعلی را برمی گرداند."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "منسوخ شده است. به جای آن از تابع year() استفاده کنید."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "یک تاریخ را به تعداد واحدهای زمانی مشخصی جابجا می کند.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "تاریخ جابجایی.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "تعداد واحدهایی که باید جمع شوند. از عدد منفی برای تفریق استفاده کنید.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "واحد برای جمع یا تفریق. از «روزها» (پیش فرض)، «ساعت ها»، «دقیقه»، «ثانیه ها»، «ماه ها» یا «سال ها» استفاده کنید."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "تفاوت بین دو تاریخ در واحد درخواست شده را اندازه گیری می کند.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "تاریخ شروع مقایسه.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "تاریخ پایان مقایسه.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "واحد نتیجه. از «روزها» (پیش فرض)، «ساعت ها»، «دقیقه»، «ثانیه»، «ماه ها» یا «سال ها» استفاده کنید."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "روز ماه را از یک تاریخ به صورت عددی از ۱ تا ۳۱ استخراج می کند.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "یک مقدار تاریخ، مانند {startDate}. اگر حذف شده یا خالی باشد، از تاریخ امروز استفاده می کند."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "منسوخ شده است. به جای آن از تابع diffDays() استفاده کنید."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "متن نمایشی را برای پاسخ یک سؤال جستجو می کند.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "نام نقل قول شده سوال، مانند «q1».",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "پاسخی که باید جستجو شود، مانند مقدار ذخیره شده یک انتخاب. در صورت حذف یا خالی بودن از پاسخ فعلی استفاده می کند."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "نظری را که پاسخ دهنده برای یک سؤال وارد کرده است، برمی گرداند: نظری که مربوط به یک انتخاب خاص است، یا مورد «سایر» و نظر سؤال.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "نقل قول: «q1»"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "یک مقدار را به تاریخ جاوااسکریپت تبدیل می کند.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "پاسخ سوال تاریخ یا رشته تاریخ، مانند «2026-01-15»."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "منسوخ شده است. به جای آن از تابع year() استفاده کنید."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "زمانی که داده های نظرسنجی کلید را نگه دارند، حتی زمانی که مقدار آن خالی است (\"\"\", null, {} یا []) مقدار true را برمی گرداند و زمانی که کلید گم شده باشد، مقدار false را برمی گرداند.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "نام مقدار یا مسیری، نقل قول شده: 'q1'، 'panel.q1'، 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "بر اساس یک شرط بین دو مقدار انتخاب می کند.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "عبارتی که تعیین می کند کدام مقدار بازگردانده شود.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "نتیجه زمانی است که شرایط واقعی باشد.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "نتیجه زمانی که این وضعیت کاذب باشد."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "اگر هر سوال در صفحه یا پنل مشخص شده اعتبارسنجی را بگذراند، true را برمی گرداند.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "نام نقل قول شده صفحه یا پنلی که باید اعتبارسنجی شود، مانند 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "وقتی نظرسنجی در حالت نمایش فقط خواندنی یا پیش نمایش باشد، مقدار true را برمی گرداند."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "بیشترین تعداد را در میان آرگومان ها و آیتم های آرایه منفرد پیدا می کند.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "اعداد جداگانه یا آرایه هایی از اعداد برای مقایسه."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "بزرگ ترین عدد را در یک فیلد داده پیدا می کند. آن عدد یا مقداری را از فیلد دیگری در همان مورد برمی گرداند.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "مجموعه ای از مواردی که باید خوانده شوند، مانند پاسخ ماتریس چندانتخابی، ماتریس پویا یا پنل پویا که به عنوان '{orders}' ارجاع داده شده اند.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "نام نقل قول شده فیلد داده ای که باید مقایسه شود، مانند ستون ماتریس یا سوال پنلی به نام «قیمت».",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "نام فیلد داده نقل قول شده یا عبارت فیلتر. اگر نام فیلدی را ارسال کنید، نتیجه از موردی با بزرگ ترین عدد می آید.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "عبارتی که آیتم ها را بر اساس مقادیر فیلدشان انتخاب می کند، مانند '{price} > 0'. این پارامتر را زمانی استفاده کنید که 'returnFieldOrFilter' یک فیلد داده مشخص می کند."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "کمترین تعداد را در میان آرگومان ها و آیتم های آرایه منفرد پیدا می کند.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "اعداد جداگانه یا آرایه هایی از اعداد برای مقایسه."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "کوچک ترین عدد را در یک فیلد داده پیدا می کند. آن عدد یا مقداری را از فیلد دیگری در همان مورد برمی گرداند.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "مجموعه ای از مواردی که باید خوانده شوند، مانند پاسخ ماتریس چندانتخابی، ماتریس پویا یا پنل پویا که به عنوان '{orders}' ارجاع داده شده اند.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "نام نقل قول شده فیلد داده ای که باید مقایسه شود، مانند ستون ماتریس یا سوال پنلی به نام «قیمت».",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "نام فیلد داده نقل قول شده یا عبارت فیلتر. اگر نام فیلدی را ارسال کنید، نتیجه از آیتمی با کوچک ترین عدد می آید.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "عبارتی که آیتم ها را بر اساس مقادیر فیلدشان انتخاب می کند، مانند '{price} > 0'. این پارامتر را زمانی استفاده کنید که 'returnFieldOrFilter' یک فیلد داده مشخص می کند."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "ماه را از یک تاریخ به صورت عددی از ۱ (ژانویه) تا ۱۲ (دسامبر) استخراج می کند.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "یک مقدار تاریخ، مانند {startDate}. اگر حذف شده یا خالی باشد، از تاریخ امروز استفاده می کند."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "منسوخ شده است. به جای آن از مرجع ویژگی ای مانند '{$q 1.visible}' استفاده کنید.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "نام نقل قول شده سوال، مانند «q1».",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "نام نقل قول شده ویژگی ای که باید خوانده شود، مانند «قابل مشاهده»."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "یک عدد را با دقت مشخص شده به نزدیک ترین مقدار گرد می کند.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "عددی که باید گرد شود.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "تعداد ارقام اعشار. به طور پیش فرض برای گرد کردن به عدد صحیح، ۰ است."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "بخشی از متن را با استفاده از موقعیت های کاراکتر مبتنی بر صفر استخراج می کند.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "متنی که باید از آن استخراج شود. اعداد قبل از استخراج کاراکترها به رشته تبدیل می شوند.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "موقعیت صفر اولین کاراکتری که باید شامل شود.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "موقعیت صفر اولین کاراکتری که حذف می شود. به طور پیش فرض انتهای متن است."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "اعداد را از آرگومان ها و آرایه های جداگانه، از جمله آرایه های تو در تو اضافه می کند.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "اعداد جداگانه یا آرایه هایی از اعداد برای جمع."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "اعداد را از یک فیلد داده مشخص شده در مجموعه ای از آیتم ها اضافه می کند.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "مجموعه ای از مواردی که باید خوانده شوند، مانند پاسخ ماتریس چندانتخابی، ماتریس پویا یا پنل پویا که به عنوان '{orders}' ارجاع داده شده اند.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "نام نقل قول شده فیلد داده ای که باید جمع شود، مانند ستون ماتریس یا سوال پنلی به نام «total».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "عبارتی که آیتم ها را بر اساس مقادیر فیلدشان انتخاب می کند، مانند '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "تاریخ امروز را با زمان تنظیم شده روی '00:00:00.000' برمی گرداند. می توانید روزها را جمع یا کم کنید.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "روزهایی برای تغییر از امروز. پیش فرض روی ۰. برای دیروز از -۱ استفاده کن."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "ارقام فراتر از تعداد مشخص شده اعشار را دور می اندازد.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "عددی که باید حذف شود.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "تعداد ارقام اعشار برای نگهداری. به طور پیش فرض ۰ است تا فقط بخش صحیح حفظ شود."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "روز هفته را از یک تاریخ به صورت عددی از ۰ (یکشنبه) تا ۶ (شنبه) استخراج می کند.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "یک مقدار تاریخ، مانند {startDate}. اگر حذف شده یا خالی باشد، از تاریخ امروز استفاده می کند."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "سال تقویمی را از یک تاریخ استخراج می کند.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "یک مقدار تاریخ، مانند {startDate}. اگر حذف شده یا خالی باشد، از تاریخ امروز استفاده می کند."
+      }
+    }
   }
 };
 

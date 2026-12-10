@@ -298,6 +298,8 @@ export var huStrings = {
     surveyJsonImportButton: "Importál",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Másolás a vágólapra",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "JSON formátum",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Témabeállítások visszaállítása alapértelmezettre",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var huStrings = {
         title: "Oszlop 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Kiszámítja a születés óta eltelt teljes évek számát.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "A születési dátum, általában egy olyan kérdésből, mint a {birthdate}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Kiszámítja az egyenként vagy tömbökben megadott számok átlagát.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Egyedi számok vagy számok tömbjei átlagolhatók."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Kiszámítja a megadott adatmező számainak átlagát egy elemgyűjteményben.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Az olvasandó elemek gyűjteménye, mint például a Multi-Select Matrix, Dynamic Matrix vagy Dynamic Panel válasz, amelyeket '{orders}' néven említenek.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Az átlagolásra szánt adatmező idézőjeles neve, például egy mátrixoszlop vagy panelkérdés, amelynek neve ''mennyiség''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Egy kifejezés, amely az elemeket mezőértékük alapján választja ki, például '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Megszámolja az egyes értékeket és tömbelemeket együtt, beleértve a beágyazott tömbökben lévő elemeket is. Kihagyja a 'null' és 'undefined' értékeket.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Egyedi értékek vagy értéktömbök, amelyeket meg kell számolni."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Megszámolja, hány elemnek van nem üres értéke a megadott adatmezőben.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Az olvasandó elemek gyűjteménye, mint például a Multi-Select Matrix, Dynamic Matrix vagy Dynamic Panel válasz, amelyeket '{orders}' néven említenek.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Az adatmező idézőjeles neve, amelyet egy érték ellenőrzéséhez használnak, például egy mátrixoszlop vagy panelkérdés, amelynek neve ''mennyiség''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Egy kifejezés, amely az elemeket mezőértékük alapján választja ki, például '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Visszaadja az aktuális dátumot és időt."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Elavult. Használja helyette az year() függvényt."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Egy dátumot adott időegységekkel eltol.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "A váltás dátuma.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Hozzáadandó egységek száma. Használjon negatív számot a kivonáshoz.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Egység hozzáadásra vagy kivonásra. Használja a 'napokat' (alapértelmezett), 'órákat', 'perceket', 'másodperceket', 'hónapokat' vagy 'éveket'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Méri a két dátum közötti különbséget a kért egységben.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Az összehasonlítás kezdő dátuma.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Az összehasonlítás végdátuma.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Az eredmény egysége. Használja a 'napokat' (alapértelmezett), 'órákat', 'perceket', 'másodperceket', 'hónapokat' vagy 'éveket'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "A hónap napját egy dátumból 1-től 31-ig terjedő számként vonja ki.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Egy dátumérték, például {startDate}. A mai dátumot használja, ha kihagyott vagy üres."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Elavult. Használja helyette a diffDays() függvényt."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Megkeresi a megjelenítési szöveget egy kérdés válaszáért.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "A kérdés idézett neve, például 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "A keresett válasz, például egy választás tárolt értéke. A jelenlegi választ használja, ha kihagyott vagy üres."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Visszaadja a válaszadó által megadott megjegyzést egy kérdéshez: egy adott választás megjegyzését, vagy az \"Egyéb\" tételt és a kérdéshez fűződő megjegyzést.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Idézet: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Egy értéket JavaScript dátummá alakít.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Egy dátumkérdés válasza vagy dátum sorozat, például '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Elavult. Használja helyette az year() függvényt."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Igazat ad vissza, ha a felmérési adatok tartalmazzák a kulcsot, még akkor is, ha az értéke üres (\"\", null, {} vagy []), és hamis, ha hiányzik a kulcs.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Egy értéknév vagy elérési út, idézőjelben: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Két érték közül választ egy feltétel alapján.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Egy kifejezés, amely meghatározza, melyik értéket adja vissza.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Az eredmény, amikor a feltétel igaz.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Az eredmény, amikor a feltétel hamis."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Igazat ad vissza, ha a megadott oldalon vagy panelen minden kérdés átmegy az érvényesítésen.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Az oldal vagy panel idézőjeles neve, például 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Igazat ad vissza, ha a felmérés csak olvasható vagy előnézeti módban van."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "A legnagyobb számot találja meg az egyes argumentumok és tömbelemek között.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Egyedi számok vagy számtömbök, amelyeket összehasonlíthatunk."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Megtalálja a legnagyobb számot egy adatmezőben. Visszaadja azt a számot vagy egy értéket egy másik mezőből ugyanabban az elemben.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Az olvasandó elemek gyűjteménye, mint például a Multi-Select Matrix, Dynamic Matrix vagy Dynamic Panel válasz, amelyeket '{orders}' néven említenek.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Az összehasonlítandó adatmező idézőjeles neve, például egy mátrixoszlop vagy panelkérdés, amelynek neve ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Idézőjeles adatmező neve vagy szűrőkifejezés. Ha mezőnevet ad át, az eredmény a legnagyobb számmal rendelkező elemtől származik.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Egy kifejezés, amely az elemeket a mezőértékük alapján választja ki, például '{price} > 0'. Ezt a paramétert akkor használd, amikor a 'returnFieldOrFilter' adatmezőt ad meg."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "A legkisebb számot keresi az egyes argumentumok és tömbelemek között.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Egyedi számok vagy számtömbök, amelyeket összehasonlíthatunk."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Megtalálja a legkisebb számot egy adatmezőben. Visszaadja azt a számot vagy egy értéket egy másik mezőből ugyanabban az elemben.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Az olvasandó elemek gyűjteménye, mint például a Multi-Select Matrix, Dynamic Matrix vagy Dynamic Panel válasz, amelyeket '{orders}' néven említenek.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Az összehasonlítandó adatmező idézőjeles neve, például egy mátrixoszlop vagy panelkérdés, amelynek neve ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Idézőjeles adatmező neve vagy szűrőkifejezés. Ha mezőnevet ad át, az eredmény a legkisebb számmal rendelkező elemtől származik.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Egy kifejezés, amely az elemeket a mezőértékük alapján választja ki, például '{price} > 0'. Ezt a paramétert akkor használd, amikor a 'returnFieldOrFilter' adatmezőt ad meg."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "A hónapot egy dátumból számként vonja ki 1-től (január) 12-ig (december).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Egy dátumérték, például {startDate}. A mai dátumot használja, ha kihagyott vagy üres."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Elavult. Használjon helyette egy tulajdonsághivatkozást, például '{$q 1.visible}'.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "A kérdés idézett neve, például 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Az olvasandó tulajdonság idézőjeles neve, például 'látható'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "A megadott pontossággal kerekít egy számot a legközelebbi értékre.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "A kerekítendő szám.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Tizedesjegyek száma. Alapértelmezés szerint 0 a teljes számra kerekítéskor."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Szövegrészletet nyer ki nulla alapú karakterpozíciókkal.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "A kinyerendő szöveg. A számokat karakterláncokká alakítják, mielőtt a karaktereket kinyernék.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Az első szereplő nulla-alapú pozíciója.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Az első kihagyott karakter nulla alapú pozíciója. Alapértelmezés szerint a szöveg végére vonatkozik."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Egyedi argumentumokból és tömbökből származó számokat ad össze, beleértve a beágyazott tömböket is.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Egyedi számok vagy számtömbök, amelyeket összeadhatunk."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Hozzáadja a megadott adatmező számait egy elemgyűjteményben.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Az olvasandó elemek gyűjteménye, mint például a Multi-Select Matrix, Dynamic Matrix vagy Dynamic Panel válasz, amelyeket '{orders}' néven említenek.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Az összegzendő adatmező idézőjeles neve, például egy mátrixoszlop vagy panelkérdés, amelynek neve ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Egy kifejezés, amely az elemeket mezőértékük alapján választja ki, például '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Visszaadja a mai dátumot, amelynek időpontja '00:00:00.000'. Hozzáadhat vagy kivonhat napokat.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Napok, amikor a mai naptól eltolható. Alapértelmezés 0. Tegnapra használd -1-et."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "A megadott tizedesjegyek száma feletti számjegyeket dobja el.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "A levágandó szám.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "A megtartandó tizedesjegyek száma. Alapértelmezés szerint 0, ha csak az egész rész marad meg."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "A hét napját egy dátumból számként vonja ki 0 (vasárnap) és 6 (szombat) között.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Egy dátumérték, például {startDate}. A mai dátumot használja, ha kihagyott vagy üres."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Kinyeri a naptári évet egy dátumból.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Egy dátumérték, például {startDate}. A mai dátumot használja, ha kihagyott vagy üres."
+      }
+    }
   }
 };
 setupLocale({ localeCode: "hu", strings: huStrings });

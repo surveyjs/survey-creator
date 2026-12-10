@@ -298,6 +298,8 @@ export const thStrings = {
     surveyJsonImportButton: "นำเข้า",
     // "Copy to clipboard"
     surveyJsonCopyButton: "คัดลอกไปยังคลิปบอร์ด",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "รูปแบบ JSON",
     // "Reset theme settings to default"
     themeResetButton: "รีเซ็ตการตั้งค่าธีมเป็นค่าเริ่มต้น",
     // "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export const thStrings = {
         title: "คอลัมน์ 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "คํานวณจํานวนปีเต็มนับตั้งแต่วันเกิด",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "วันเกิด โดยปกติจะอ่านจากคําถามเช่น {วันเกิด}"
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "คํานวณค่าเฉลี่ยของตัวเลขที่ให้มาเป็นตัวเลขเดี่ยวหรือเป็นอาร์เรย์",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "ตัวเลขเดี่ยวหรือแถวตัวเลขเพื่อเฉลี่ย"
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "คํานวณค่าเฉลี่ยของตัวเลขจากฟิลด์ข้อมูลที่ระบุในชุดของรายการ",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "ชุดของรายการที่จะอ่าน เช่น เมทริกซ์หลายรายการ เมทริกซ์ไดนามิก หรือคําตอบแบบไดนามิกที่อ้างอิงว่า '{orders}'",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "ชื่อที่ถูกอ้างถึงของฟิลด์ข้อมูลเพื่อเฉลี่ย เช่น คําถามในคอลัมน์เมทริกซ์หรือแผงชื่อ ''ปริมาณ''",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "นิพจน์ที่เลือกรายการตามค่าฟิลด์ เช่น '{price} > 0'"
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "นับค่าและรายการอาร์เรย์แต่ละรายการรวมกัน รวมถึงรายการในอาร์เรย์ซ้อนกันข้าม 'null' และ 'undefined'",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "ค่าต่าง ๆ หรืออาร์เรย์ของค่าที่ต้องนับ"
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "นับจํานวนรายการที่มีค่าไม่ว่างเปล่าในช่องข้อมูลที่ระบุ",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "ชุดของรายการที่จะอ่าน เช่น เมทริกซ์หลายรายการ เมทริกซ์ไดนามิก หรือคําตอบแบบไดนามิกที่อ้างอิงว่า '{orders}'",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "ชื่อที่ถูกอ้างถึงของช่องข้อมูลที่ใช้ตรวจสอบค่า เช่น คอลัมน์เมทริกซ์หรือคําถามในแผงชื่อ ''quantity''",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "นิพจน์ที่เลือกรายการตามค่าฟิลด์ เช่น '{price} > 0'"
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "ส่งคืนวันที่และเวลาปัจจุบัน"
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "ล้าสมัยใช้ฟังก์ชัน year() แทน"
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "เลื่อนวันที่ตามจํานวนหน่วยเวลาที่กําหนด",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "วันที่จะเปลี่ยน",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "จํานวนหน่วยที่จะบวกใช้จํานวนลบเพื่อลบ",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "หน่วยสําหรับบวกหรือลบใช้ 'วัน' (ค่าเริ่มต้น), 'ชั่วโมง', 'นาที', 'วินาที', 'เดือน' หรือ 'ปี'"
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "วัดความแตกต่างระหว่างสองวันที่ในหน่วยที่ร้องขอ",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "วันที่เริ่มต้นสําหรับการเปรียบเทียบ",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "วันที่สิ้นสุดของการเปรียบเทียบ",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "หน่วยของผลลัพธ์ใช้ 'วัน' (ค่าเริ่มต้น), 'ชั่วโมง', 'นาที', 'วินาที', 'เดือน' หรือ 'ปี'"
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "ดึงวันของเดือนจากวันที่เป็นตัวเลขตั้งแต่ 1 ถึง 31",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ค่าวันที่ เช่น {startDate}ใช้วันที่ของวันนี้หากถูกละเว้นหรือว่าง"
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "ล้าสมัยแล้วใช้ฟังก์ชัน diffDays() แทน"
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "ค้นหาข้อความที่แสดงผลสําหรับคําตอบของคําถาม",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "ชื่อคําถามที่ถูกอ้างถึง เช่น 'q1'",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "คําตอบที่ต้องค้นหา เช่น ค่าที่เก็บไว้ของตัวเลือกใช้คําตอบปัจจุบันหากละเว้นหรือว่างเปล่า"
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "คืนค่าความคิดเห็นที่ผู้ตอบกรอกสําหรับคําถาม: ความคิดเห็นของตัวเลือกที่กําหนด หรือของรายการ 'อื่น' และความคิดเห็นคําถาม",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "อ้างอิง: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "แปลงค่าเป็นวันที่ JavaScript",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "คําตอบของคําถามวันที่หรือสตริงวันที่ เช่น '2026-01-15'"
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "ล้าสมัยใช้ฟังก์ชัน year() แทน"
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "คืนค่า true เมื่อข้อมูลสํารวจถือกุญแจไว้ แม้ว่าค่าของมันจะว่างเปล่า (\"\", null, {} หรือ []) และเป็น false เมื่อกุญแจหายไป",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "ชื่อค่าหรือเส้นทาง อ้างอิง: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "เลือกค่าสองค่าตามเงื่อนไข",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "นิพจน์ที่กําหนดค่าที่จะส่งคืน",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "ผลลัพธ์เมื่อเงื่อนไขเป็นความจริง",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "ผลลัพธ์เมื่อเงื่อนไขเป็นเท็จ"
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "คืนค่า true หากทุกคําถามในหน้าหรือแผงที่ระบุผ่านการตรวจสอบ",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "ชื่อที่อ้างอิงของหน้าหรือแผงที่ต้องการตรวจสอบ เช่น 'page1'"
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "คืนค่า true เมื่อแบบสํารวจอยู่ในโหมดแสดงผลแบบอ่านอย่างเดียวหรือโหมดดูตัวอย่าง"
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "ค้นหาจํานวนสูงสุดในบรรดาอาร์กิวเมนต์และรายการอาร์เรย์แต่ละรายการ",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "ตัวเลขแต่ละตัวหรือชุดตัวเลขเพื่อเปรียบเทียบ"
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "ค้นหาตัวเลขที่ใหญ่ที่สุดในฟิลด์ข้อมูลคืนค่าตัวเลขนั้นหรือค่าจากฟิลด์อื่นในรายการเดียวกัน",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "ชุดของรายการที่จะอ่าน เช่น เมทริกซ์หลายรายการ เมทริกซ์ไดนามิก หรือคําตอบแบบไดนามิกที่อ้างอิงว่า '{orders}'",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "ชื่อที่ถูกอ้างถึงของฟิลด์ข้อมูลเพื่อเปรียบเทียบ เช่น คําถามในคอลัมน์เมทริกซ์หรือแผงชื่อ ''ราคา''",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "ชื่อฟิลด์ข้อมูลที่มีเครื่องหมายอ้างหรือนิพจน์ตัวกรองหากคุณส่งชื่อฟิลด์ ผลลัพธ์จะมาจากรายการที่มีตัวเลขมากที่สุด",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "นิพจน์ที่เลือกรายการตามค่าของฟิลด์ เช่น '{price} > 0'ใช้พารามิเตอร์นี้เมื่อ 'returnFieldOrFilter' ระบุฟิลด์ข้อมูล"
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "ค้นหาจํานวนที่น้อยที่สุดในบรรดาอาร์กิวเมนต์และรายการอาร์เรย์แต่ละรายการ",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "ตัวเลขแต่ละตัวหรือชุดตัวเลขเพื่อเปรียบเทียบ"
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "ค้นหาตัวเลขที่เล็กที่สุดในฟิลด์ข้อมูลคืนค่าตัวเลขนั้นหรือค่าจากฟิลด์อื่นในรายการเดียวกัน",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "ชุดของรายการที่จะอ่าน เช่น เมทริกซ์หลายรายการ เมทริกซ์ไดนามิก หรือคําตอบแบบไดนามิกที่อ้างอิงว่า '{orders}'",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "ชื่อที่ถูกอ้างถึงของฟิลด์ข้อมูลเพื่อเปรียบเทียบ เช่น คําถามในคอลัมน์เมทริกซ์หรือแผงชื่อ ''ราคา''",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "ชื่อฟิลด์ข้อมูลที่มีเครื่องหมายอ้างคําพูดหรือนิพจน์ตัวกรองหากคุณส่งชื่อฟิลด์ ผลลัพธ์จะมาจากรายการที่มีตัวเลขน้อยที่สุด",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "นิพจน์ที่เลือกรายการตามค่าของฟิลด์ เช่น '{price} > 0'ใช้พารามิเตอร์นี้เมื่อ 'returnFieldOrFilter' ระบุฟิลด์ข้อมูล"
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "ดึงเดือนจากวันที่เป็นตัวเลขตั้งแต่วันที่ 1 (มกราคม) ถึง 12 ธันวาคม",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ค่าวันที่ เช่น {startDate}ใช้วันที่ของวันนี้หากถูกละเว้นหรือว่าง"
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "ล้าสมัยใช้การอ้างอิงคุณสมบัติ เช่น '{$q 1.visible}' แทน",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "ชื่อคําถามที่ถูกอ้างถึง เช่น 'q1'",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "ชื่ออสังหาริมทรัพย์ที่อ้างอิงไว้ เช่น 'มองเห็นได้'"
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "ปัดเศษตัวเลขให้เป็นค่าที่ใกล้เคียงที่สุดด้วยความแม่นยําที่ระบุ",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "จํานวนที่จะปัดเศษ",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "จํานวนตําแหน่งทศนิยมค่าเริ่มต้นเป็น 0 เพื่อปัดเศษเป็นจํานวนเต็ม"
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "ดึงข้อความบางส่วนโดยใช้ตําแหน่งอักขระแบบศูนย์",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "ข้อความที่จะดึงออกมาตัวเลขจะถูกแปลงเป็นสตริงก่อนที่จะดึงอักขระออกมา",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "ตําแหน่งของตัวละครตัวแรกที่รวมเป็นศูนย์",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "ตําแหน่งศูนย์ของอักขระตัวแรกที่จะถูกละเว้นค่าเริ่มต้นจะอยู่ที่จุดสิ้นสุดของข้อความ"
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "เพิ่มตัวเลขจากอาร์กิวเมนต์และอาร์เรย์แต่ละตัว รวมถึงอาร์เรย์ซ้อนกัน",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "ตัวเลขเดี่ยวหรือแถวตัวเลขที่ต้องบวก"
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "เพิ่มตัวเลขจากฟิลด์ข้อมูลที่ระบุในชุดของรายการ",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "ชุดของรายการที่จะอ่าน เช่น เมทริกซ์หลายรายการ เมทริกซ์ไดนามิก หรือคําตอบแบบไดนามิกที่อ้างอิงว่า '{orders}'",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "ชื่อที่ถูกอ้างถึงของฟิลด์ข้อมูลที่จะรวมกัน เช่น คําถามในคอลัมน์เมทริกซ์หรือแผงที่ชื่อว่า ''total''",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "นิพจน์ที่เลือกรายการตามค่าฟิลด์ เช่น '{price} > 0'"
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "คืนวันที่วันนี้โดยตั้งเวลาเป็น '00:00:00,000'คุณสามารถบวกหรือลบวันได้",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "วันเปลี่ยนจากวันนี้ค่าเริ่มต้นเป็น 0 ใช้ -1 สําหรับเมื่อวาน"
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "ทิ้งตัวเลขที่เกินจํานวนตําแหน่งทศนิยมที่ระบุไว้",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "จํานวนที่ต้องตัดทอน",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "จํานวนตําแหน่งทศนิยมที่ต้องเก็บไว้ตั้งค่าเริ่มต้นเป็น 0 เพื่อเก็บเฉพาะส่วนจํานวนเต็ม"
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "ดึงวันในสัปดาห์จากวันที่เป็นตัวเลขตั้งแต่ 0 (วันอาทิตย์) ถึง 6 (วันเสาร์)",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ค่าวันที่ เช่น {startDate}ใช้วันที่ของวันนี้หากถูกละเว้นหรือว่าง"
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "ดึงปีปฏิทินออกจากวันที่หนึ่ง",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ค่าวันที่ เช่น {startDate}ใช้วันที่ของวันนี้หากถูกละเว้นหรือว่าง"
+      }
+    }
   }
 };
 

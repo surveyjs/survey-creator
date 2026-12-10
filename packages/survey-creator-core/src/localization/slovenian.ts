@@ -298,6 +298,8 @@ export var slStrings = {
     surveyJsonImportButton: "Uvoz",
     // "Copy to clipboard"
     surveyJsonCopyButton: "Kopiraj v odložišče",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Format JSON",
     // "Reset theme settings to default"
     themeResetButton: "Ponastavi nastavitve teme na privzete",
     // "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var slStrings = {
         title: "Stolpec 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Izračuna število polnih let od datuma rojstva.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Datum rojstva, ki se običajno bere iz vprašanja, kot je {datum rojstva}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Izračuna povprečje števil, podanih posamično ali v poljih.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Posamezna števila ali tabele številk za povprečenje."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Izračuna povprečje števil iz določenega podatkovnega polja v zbirki elementov.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Zbirka elementov za branje, kot so odgovor Multi-Select Matrix, Dynamic Matrix ali Dynamic Panel, označen kot '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Narekovano ime podatkovnega polja za povprečje, na primer matrika, stolpec ali panel vprašanje z imenom ''količina''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Izraz, ki izbere elemente glede na njihove vrednosti polja, kot je '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Šteje posamezne vrednosti in elemente polja skupaj, vključno z elementi v ugnezdenih poljih. Preskoči 'null' in 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Posamezne vrednosti ali tabele vrednosti za štetje."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Šteje, koliko elementov ima neprazno vrednost v določenem podatkovnem polju.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Zbirka elementov za branje, kot so odgovor Multi-Select Matrix, Dynamic Matrix ali Dynamic Panel, označen kot '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Narekovano ime podatkovnega polja, ki ga želite preveriti za vrednost, na primer matrika, stolpec ali panel vprašanje z imenom ''količina''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Izraz, ki izbere elemente glede na njihove vrednosti polja, kot je '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Vrne trenutni datum in čas."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Zastarelo. Namesto tega uporabite funkcijo year()."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Premakne datum za določeno število časovnih enot.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Datum za premik.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Število enot za seštevanje. Uporabite negativno število za odštevanje.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Enota za seštevanje ali odštevanje. Uporabite 'dneve' (privzeto), 'ure', 'minute', 'sekunde', 'mesece' ali 'leta'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Meri razliko med dvema datumoma v zahtevani enoti.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Začetni datum primerjave.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Končni datum primerjave.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Enota rezultata. Uporabite 'dneve' (privzeto), 'ure', 'minute', 'sekunde', 'mesece' ali 'leta'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Izvleče dan v mesecu iz datuma kot številko od 1 do 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Vrednost datuma, na primer {startDate}. Uporabi današnji datum, če je izpuščen ali prazen."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Zastarelo. Namesto tega uporabite funkcijo diffDays()."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Poišče prikazno besedilo za odgovor na vprašanje.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Citirano ime vprašanja, na primer 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Odgovor, ki ga je treba poiskati, na primer shranjena vrednost izbire. Uporabi trenutni odgovor, če je izpuščen ali prazen."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Vrne komentar, ki ga je anketiranec vnesel za vprašanje: komentar določene izbire ali komentar 'Drugo' in komentar vprašanja.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Citirano: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Pretvori vrednost v JavaScript datum.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Odgovor na vprašanje o datumu ali niz datumov, na primer '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Zastarelo. Namesto tega uporabite funkcijo year()."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Vrne true, ko podatki ankete vsebujejo ključ, tudi če je njegova vrednost prazna (\"\", null, {} ali []), in false, če ključ manjka.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Ime vrednosti ali pot, navedena: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Izbira med dvema vrednostma na podlagi pogoja.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Izraz, ki določa, katero vrednost vrniti.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Rezultat, ko je pogoj resničen.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Rezultat, ko je pogoj lažen."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Vrne true, če vsako vprašanje na določeni strani ali plošči prestane preverjanje.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Navedeno ime strani ali panela, ki ga želite preveriti, na primer 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Vrne true, ko je anketa v načinu prikaza samo za branje ali predogledu."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Najde največje število med posameznimi argumenti in elementi matrike.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Posamezna števila ali tabele številk za primerjavo."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Najde največjo številko v podatkovnem polju. Vrne to številko ali vrednost iz drugega polja v istem elementu.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Zbirka elementov za branje, kot so odgovor Multi-Select Matrix, Dynamic Matrix ali Dynamic Panel, označen kot '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Navedeno ime podatkovnega polja za primerjavo, na primer matrika stolpca ali panelnega vprašanja z imenom »cena«.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Ime podatkovnega polja v narečkih ali izraz filtra. Če posredujete ime polja, rezultat prihaja iz elementa z največjo številko.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Izraz, ki izbere elemente glede na njihove vrednosti polja, na primer '{price} > 0'. Ta parameter uporabite, ko 'returnFieldOrFilter' določa podatkovno polje."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Najde najmanjše število med posameznimi argumenti in elementi tabele.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Posamezna števila ali tabele številk za primerjavo."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Najde najmanjše število v podatkovnem polju. Vrne to številko ali vrednost iz drugega polja v istem elementu.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Zbirka elementov za branje, kot so odgovor Multi-Select Matrix, Dynamic Matrix ali Dynamic Panel, označen kot '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Navedeno ime podatkovnega polja za primerjavo, na primer matrika stolpca ali panelnega vprašanja z imenom »cena«.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Ime podatkovnega polja v narekovajih ali izraz filtra. Če posredujete ime polja, rezultat izvira iz elementa z najmanjšo številko.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Izraz, ki izbere elemente glede na njihove vrednosti polja, na primer '{price} > 0'. Ta parameter uporabite, ko 'returnFieldOrFilter' določa podatkovno polje."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Izvleče mesec iz datuma kot številko od 1 (januar) do 12 (december).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Vrednost datuma, na primer {startDate}. Uporabi današnji datum, če je izpuščen ali prazen."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Zastarelo. Namesto tega uporabite referenco lastnosti, kot je '{$q 1.visible}'.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Citirano ime vprašanja, na primer 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Navedeno ime lastnosti, ki jo želite prebrati, na primer 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Zaokroži število na najbližjo vrednost z določeno natančnostjo.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Številka za zaokrožitev.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Število decimalnih mest. Privzeto je 0 za zaokroževanje na celo število."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Izvleče del besedila z uporabo položajev znakov, ki temeljijo na nič.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Besedilo, iz katerega želite izvleči. Številke se pretvorijo v nize, preden se znaki izvlečejo.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Ničelna pozicija prvega lika, ki ga je treba vključiti.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Položaj prvega znaka, ki ga je treba izpustiti, z ničlo. Privzeto je na koncu besedila."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Sešteje številke iz posameznih argumentov in tabel, vključno z ugnezdenimi polji.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Posamezna števila ali tabele številk za seštevanje."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Sešteje številke iz določenega podatkovnega polja v zbirko elementov.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Zbirka elementov za branje, kot so odgovor Multi-Select Matrix, Dynamic Matrix ali Dynamic Panel, označen kot '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Narekovano ime podatkovnega polja, ki ga je treba seštevati, na primer matrika stolpca ali panelnega vprašanja z imenom ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Izraz, ki izbere elemente glede na njihove vrednosti polja, kot je '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Vrne današnji datum s časom, nastavljenim na '00:00:00.000'. Dneve lahko dodate ali odštejete.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Dnevi za premik od danes. Privzeto 0. Za včeraj uporabite -1."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Zavrže številke, ki presegajo določeno število decimalnih mest.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Številka, ki jo je treba skrajšati.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Število decimalnih mest, ki jih je treba ohraniti. Privzeto je 0, da se ohrani samo celoštevilski del."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Izvleče dan v tednu iz datuma kot številko od 0 (nedelja) do 6 (sobota).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Vrednost datuma, na primer {startDate}. Uporabi današnji datum, če je izpuščen ali prazen."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Iz datuma izvleče koledarsko leto.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Vrednost datuma, na primer {startDate}. Uporabi današnji datum, če je izpuščen ali prazen."
+      }
+    }
   }
 };
 

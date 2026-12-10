@@ -298,6 +298,8 @@ export var danishStrings = {
     surveyJsonImportButton: "Import",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Kopier til udklipsholder",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Format JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Nulstil temaindstillinger til standard",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4544,6 +4546,300 @@ export var danishStrings = {
         title: "Kolonne 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Beregner antallet af hele år siden en fødselsdato.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Fødselsdatoen, som normalt læses fra et spørgsmål som {fødselsdato}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Beregner gennemsnittet af de tal, der er angivet individuelt eller i arrays.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Individuelle tal eller rækker af tal til gennemsnit."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Beregner gennemsnittet af tallene fra et specificeret datafelt i en samling af elementer.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Samlingen af elementer, der skal læses, såsom et Multi-Select Matrix-, Dynamisk-Matrix- eller Dynamisk Panel-svar, refereret til som '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Det angivne navn på datafeltet, der skal gennemsnitliggøres, såsom en matrixkolonne eller et panelspørgsmål med navnet ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Et udtryk, der vælger elementer efter deres feltværdier, såsom '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Tæller individuelle værdier og array-elementer sammen, inklusive elementer i indlejrede arrays. Springer 'null' og 'undefined' over.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Individuelle værdier eller arrays af værdier, der skal tælles."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Tæller, hvor mange elementer der har en ikke-tom værdi i det angivne datafelt.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Samlingen af elementer, der skal læses, såsom et Multi-Select Matrix-, Dynamisk-Matrix- eller Dynamisk Panel-svar, refereret til som '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Det angivne navn på datafeltet, der skal kontrolleres for en værdi, såsom en matrixkolonne eller panelspørgsmål med navnet ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Et udtryk, der vælger elementer efter deres feltværdier, såsom '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Returnerer den aktuelle dato og klokkeslet."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Forældet. Brug i stedet funktionen year()."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Flytter en dato med et givet antal tidsenheder.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Datoen for at skifte.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Antal enheder, der skal lægges sammen. Brug et negativt tal til at trække dem fra.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Enhed til at lægge sammen eller trække fra. Brug 'dage' (standard), 'timer', 'minutter', 'sekunder', 'måneder' eller 'år'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Måler forskellen mellem to datoer i den anmodede enhed.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Startdatoen for sammenligningen.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Slutdatoen for sammenligningen.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Enhed for resultatet. Brug 'dage' (standard), 'timer', 'minutter', 'sekunder', 'måneder' eller 'år'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Udtrækker månedsdagen fra en dato som et tal fra 1 til 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "En datoværdi, såsom {startDate}. Bruger dagens dato, hvis den er udeladt eller tom."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Forældet. Brug i stedet diffDays()-funktionen."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Slår visningsteksten op for at finde svaret på et spørgsmål.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Det citerede navn på spørgsmålet, såsom 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Svaret, der skal slås op, såsom et valgs lagrede værdi. Bruger det aktuelle svar, hvis det er udeladt eller tomt."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Returnerer kommentaren, som en respondent har indtastet til et spørgsmål: den, der er valgt et givet valg, eller kommentaren 'Andet' og spørgsmålskommentaren.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Citeret: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Konverterer en værdi til en JavaScript-dato.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Svar på et date-spørgsmål eller en date-string, såsom '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Forældet. Brug i stedet funktionen year()."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Returnerer true, når undersøgelsesdataene indeholder nøglen, selv når værdien er tom (\"\", null, {} eller []), og falsk, når nøglen mangler.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Et værdinavn eller en sti, citeret: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Vælger mellem to værdier baseret på en betingelse.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Et udtryk, der bestemmer, hvilken værdi der skal returneres.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Resultatet, når tilstanden er sandfærdig.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Resultatet, når betingelsen er falsk."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Returnerer true, hvis hvert spørgsmål i den angivne side eller panel består valideringen.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Det anførselsbetegnede navn på den side eller panel, der skal valideres, såsom 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Returnerer true, når undersøgelsen er i skrivebeskyttet visningstilstand eller forhåndsvisningstilstand."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Finder det største antal blandt individuelle argumenter og array-elementer.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Individuelle tal eller rækker af tal til sammenligning."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Finder det største tal i et datafelt. Returnerer det tal eller en værdi fra et andet felt i samme element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Samlingen af elementer, der skal læses, såsom et Multi-Select Matrix-, Dynamisk-Matrix- eller Dynamisk Panel-svar, refereret til som '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Det angivne navn på det datafelt, der skal sammenlignes, såsom en matrixkolonne eller panelspørgsmål med navnet ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Et anført datafeltnavn eller et filterudtryk. Hvis du sender et feltnavn, kommer resultatet fra det element med det største tal.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Et udtryk, der vælger elementer efter deres feltværdier, såsom '{price} > 0'. Brug denne parameter, når 'returnFieldOrFilter' angiver et datafelt."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Finder det mindste tal blandt individuelle argumenter og array-elementer.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Individuelle tal eller rækker af tal til sammenligning."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Finder det mindste tal i et datafelt. Returnerer det tal eller en værdi fra et andet felt i samme element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Samlingen af elementer, der skal læses, såsom et Multi-Select Matrix-, Dynamisk-Matrix- eller Dynamisk Panel-svar, refereret til som '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Det angivne navn på det datafelt, der skal sammenlignes, såsom en matrixkolonne eller panelspørgsmål med navnet ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Et anførselsangivet datafeltnavn eller et filterudtryk. Hvis du sender et feltnavn, kommer resultatet fra elementet med det mindste tal.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Et udtryk, der vælger elementer efter deres feltværdier, såsom '{price} > 0'. Brug denne parameter, når 'returnFieldOrFilter' angiver et datafelt."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Udtrækker måneden fra en dato som et tal fra 1 (januar) til 12 (december).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "En datoværdi, såsom {startDate}. Bruger dagens dato, hvis den er udeladt eller tom."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Forældet. Brug i stedet en egenskabsreference som '{$q 1.visible}'.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Det citerede navn på spørgsmålet, såsom 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Det anførte navn på den egenskab, der skal læses, såsom 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Afrunder et tal til nærmeste værdi med den angivne præcision.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Tallet, der skal afrundes.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Antal decimalpladser. Er standard 0 ved afrunding til et helt tal."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Udtrækker en del af teksten ved hjælp af nulbaserede tegnpositioner.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Teksten, der skal udtrækkes fra. Tal konverteres til strenge, før tegn udtrækkes.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Nulbaseret position for det første tegn, der inkluderes.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Nulbaseret position for det første tegn, der skal udelades. Som standard er tekstens slutning."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Lægger tal fra individuelle argumenter og arrays sammen, inklusive indlejrede arrays.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Individuelle tal eller arrays af tal, der skal lægges sammen."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Lægger tallene fra et angivet datafelt sammen i en samling af elementer.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Samlingen af elementer, der skal læses, såsom et Multi-Select Matrix-, Dynamisk-Matrix- eller Dynamisk Panel-svar, refereret til som '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Det angivne navn på det datafelt, der skal summeres, såsom en matrixkolonne eller panelspørgsmål med navnet ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Et udtryk, der vælger elementer efter deres feltværdier, såsom '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Returnerer dagens dato med tidspunktet sat til '00:00:00.000'. Du kan tilføje eller trække dage fra.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Dage til at skifte fra i dag. Standardindstilling til 0. Brug -1 for i går."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Kasserer cifre ud over det angivne antal decimaler.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Tallet, der skal forkortes.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Antal decimalpladser, der skal gemmes. Er standard 0 for kun at beholde heltalsdelen."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Udtrækker ugedagen fra en dato som et tal fra 0 (søndag) til 6 (lørdag).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "En datoværdi, såsom {startDate}. Bruger dagens dato, hvis den er udeladt eller tom."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Udtrækker kalenderåret fra en dato.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "En datoværdi, såsom {startDate}. Bruger dagens dato, hvis den er udeladt eller tom."
+      }
+    }
   }
 };
 setupLocale({ localeCode: "da", strings: danishStrings });

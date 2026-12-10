@@ -298,6 +298,8 @@ export var italianTranslation = {
     surveyJsonImportButton: "Importazione",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Copia negli Appunti",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Formato JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Ripristina le impostazioni del tema predefinite",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var italianTranslation = {
         title: "Colonna 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Calcola il numero di anni completi trascorsi da una data di nascita.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "La data di nascita, solitamente interpretata da una domanda come {data di nascita}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Calcola la media dei numeri forniti singolarmente o in array.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Numeri individuali o array di numeri da mediare."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Calcola la media dei numeri da un campo dati specificato in una raccolta di elementi.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La raccolta di elementi da leggere, come una risposta Multi-Select Matrix, Dynamic Matrix o Dynamic Panel riferita come '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Il nome citato del campo dati da mediare, come una colonna di matrice o una domanda di pannello denominata ''quantità''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Un'espressione che seleziona gli elementi in base ai loro valori di campo, come '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Conta i singoli valori e gli elementi dell'array insieme, inclusi gli elementi in array annidati. Salta 'null' e 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Valori individuali o array di valori da conteggiare."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Conta quanti elementi hanno un valore non vuoto nel campo dati specificato.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La raccolta di elementi da leggere, come una risposta Multi-Select Matrix, Dynamic Matrix o Dynamic Panel riferita come '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Il nome citato del campo dati da controllare per un valore, come una colonna di matrice o una domanda di pannello chiamata ''quantità''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Un'espressione che seleziona gli elementi in base ai loro valori di campo, come '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Restituisce la data e l'ora attuali."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Obsoleto. Usa invece la funzione year()."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Sposta una data di un dato numero di unità di tempo.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "La data da cambiare.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Numero di unità da aggiungere. Usa un numero negativo per sottrare.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unità da aggiungere o sottrare. Usa 'giorni' (predefinito), 'ore', 'minuti', 'secondi', 'mesi' o 'anni'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Misura la differenza tra due date nell'unità richiesta.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "La data di inizio del confronto.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "La data di fine del confronto.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unità del risultato. Usa 'giorni' (predefinito), 'ore', 'minuti', 'secondi', 'mesi' o 'anni'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Estrae il giorno del mese da una data come numero da 1 a 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valore di data, come {startDate}. Utilizza la data di oggi se omessa o vuota."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Obsoleto. Usa invece la funzione diffDays()."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Cerca il testo visualizzato per la risposta a una domanda.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Il nome citato della domanda, come 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "La risposta da cercare, ad esempio il valore memorizzato di una scelta. Usa la risposta corrente se omessa o vuota."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Restituisce il commento inserito da un rispondente per una domanda: quello di una determinata scelta, oppure dell'elemento 'Altro' e del commento sulla domanda.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Citato: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Converte un valore in una Data JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "La risposta di una domanda sulla data o una stringa di data, come '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Obsoleto. Usa invece la funzione year()."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Restituisce true quando i dati di rilevamento contengono la chiave, anche quando il suo valore è vuoto (\"\", null, {} o []), e false quando la chiave manca.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Un nome di valore o un percorso, citato: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Sceglie tra due valori in base a una condizione.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Un'espressione che determina quale valore restituire.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Il risultato quando la condizione è veritiaria.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Il risultato quando la condizione è falsa."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Restituisce true se ogni domanda nella pagina o nel pannello specificato supera la validazione.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Il nome citato della pagina o del pannello da validare, come 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Restituisce true quando il sondaggio è in modalità di visualizzazione di sola lettura o in modalità anteprima."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Trova il numero più alto tra i singoli argomenti e gli elementi dell'array.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Numeri individuali o array di numeri da confrontare."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Trova il numero più grande in un campo dati. Restituisce quel numero o un valore proveniente da un altro campo nello stesso elemento.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La raccolta di elementi da leggere, come una risposta Multi-Select Matrix, Dynamic Matrix o Dynamic Panel riferita come '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Il nome citato del campo dati da confrontare, come una colonna di matrice o una domanda di pannello chiamata ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Un nome di campo dati tra virgolette o un'espressione di filtro. Se si passa un nome di campo, il risultato proviene dall'elemento con il numero più alto.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Un'espressione che seleziona gli elementi in base ai valori dei loro campi, come '{price} > 0'. Usa questo parametro quando 'returnFieldOrFilter' specifica un campo dati."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Trova il numero più piccolo tra i singoli argomenti e gli elementi dell'array.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Numeri individuali o array di numeri da confrontare."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Trova il numero più piccolo in un campo dati. Restituisce quel numero o un valore da un altro campo nello stesso elemento.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La raccolta di elementi da leggere, come una risposta Multi-Select Matrix, Dynamic Matrix o Dynamic Panel riferita come '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Il nome citato del campo dati da confrontare, come una colonna di matrice o una domanda di pannello chiamata ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Un nome di campo dati tra virgolette o un'espressione filtrante. Se si passa un nome di campo, il risultato proviene dall'elemento con il numero più piccolo.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Un'espressione che seleziona gli elementi in base ai valori dei loro campi, come '{price} > 0'. Usa questo parametro quando 'returnFieldOrFilter' specifica un campo dati."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Estrae il mese da una data come numero dal 1 (gennaio) al 12 (dicembre).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valore di data, come {startDate}. Utilizza la data di oggi se omessa o vuota."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Obsoleto. Usa invece un riferimento di proprietà come '{$q 1.visible}'.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Il nome citato della domanda, come 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Il nome citato della proprietà da leggere, come 'visibile'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Arrotonda un numero al valore più vicino alla precisione specificata.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Il numero da arrotondare.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Numero di decimali. Imposta di default a 0 per arrotondare a un numero intero."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Estrae una porzione di testo utilizzando posizioni di carattere basate su zero.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Il testo da cui estrarre. I numeri vengono convertiti in stringhe prima di essere estratti i caratteri.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Posizione a zero del primo carattere da includere.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Posizione a zero del primo carattere da omettere. Imposta di default alla fine del testo."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Aggiunge numeri da singoli argomenti e array, inclusi gli array annidati.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Numeri individuali o array di numeri da aggiungere."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Aggiunge i numeri da un campo dati specificato in una raccolta di elementi.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La raccolta di elementi da leggere, come una risposta Multi-Select Matrix, Dynamic Matrix o Dynamic Panel riferita come '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Il nome citato del campo dati da sommare, come una colonna di matrice o una domanda di pannello denominata ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Un'espressione che seleziona gli elementi in base ai loro valori di campo, come '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Restituisce la data di oggi con l'ora impostata su '00:00:00.000'. Puoi aggiungere o sottrarre giorni.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Giorni da spostare da oggi. Imposta di default a 0. Usa -1 per ieri."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Scarta cifre oltre il numero specificato di decimali.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Il numero da troncare.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Numero di decimali da mantenere. Imposta di default su 0 per mantenere solo la parte intera."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Estrae il giorno della settimana da una data come numero da 0 (domenica) a 6 (sabato).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valore di data, come {startDate}. Utilizza la data di oggi se omessa o vuota."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Estrae l'anno solare da una data.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valore di data, come {startDate}. Utilizza la data di oggi se omessa o vuota."
+      }
+    }
   }
 };
 

@@ -298,6 +298,8 @@ export var simplifiedChineseTranslation = {
     surveyJsonImportButton: "进口",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "复制到剪贴板",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "格式化 JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "将主题设置重置为默认值",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -4543,6 +4545,300 @@ export var simplifiedChineseTranslation = {
         title: "列 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "计算自出生日期起的完整年数。",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "出生日期，通常通过诸如{birthdate}这样的问题读出。"
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "计算单个或数组中提供的数字的平均值。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "单个数字或数组进行平均值。"
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "计算指定数据字段中项目集合中数字的平均值。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "要读取的项目集合，例如多选矩阵、动态矩阵或动态面板答案，引用为“{orders}”。",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "数据字段的引号名称，例如名为“quantity”的矩阵列或面板问题。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "一个通过字段值选择项目的表达式，例如 '{price} > 0'。"
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "将单个值和数组项一起计数，包括嵌套数组中的项。跳过“null”和“undefined”。",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "要计数的单个值或数组。"
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "统计指定数据字段中有多少项值非空。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "要读取的项目集合，例如多选矩阵、动态矩阵或动态面板答案，引用为“{orders}”。",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "用于检查值的数据字段的引号名称，例如名为“quantity”的矩阵列或面板问题。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "一个通过字段值选择项目的表达式，例如 '{price} > 0'。"
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "返回当前日期和时间。"
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "已过时。请改用 year（） 函数。"
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "将日期偏移给定的时间单位。",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "要调整的日期。",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "要加的单位数。使用负数来减。",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "要加或减的单位。使用“天”（默认）“、”小时“、”分钟“、”秒“、”月“或”年“。"
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "衡量请求单元中两个日期之间的差值。",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "比较的开始日期。",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "比较的结束日期。",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "结果的单位。使用“days”（默认）、“hours”、“minutes”、“seconds”、“month”或“years”。"
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "从日期中提取月份中的日期，数字为 1 到 31。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "日期值，例如 {startDate}。如果省略或空，则使用今天的日期。"
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "已过时。请改用 diffDays（） 函数。"
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "查找问题答案的显示文本。",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "问题的引用名称，例如“q1”。",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "要查找的答案，例如选项的存储值。如果省略或为空，则使用当前答案。"
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "返回受访者为问题输入的评论：即给定选项的评论，或“其他”项目与问题评论的评论。",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "引用：“q1”"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "将值转换为 JavaScript 日期。",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "日期问题的答案或日期字符串，例如“2026-01-15”。"
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "已过时。请改用 year（） 函数。"
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "当调查数据持有该键时返回 true，即使其值为空（“”， null， {} 或 []），则返回 false 索引。",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "一个值名或路径，引号为：'q1'， 'panel.q1'， 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "根据条件在两个值之间选择。",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "一个用于确定要返回哪个值的表达式。",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "当条件为真时的结果。",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "当条件为“falsy”时的结果。"
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "如果指定页面或面板中的每个问题都通过验证，则返回 true。",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "要验证的页面或面板的引号名称，例如“page1”。"
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "当调查处于只读显示模式或预览模式时返回 true。"
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "在单个参数和数组项中查找数量最多的。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "单个数字或数组进行比较。"
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "查找数据字段中最大的数字。返回该数字或同一项目中其他字段中的值。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "要读取的项目集合，例如多选矩阵、动态矩阵或动态面板答案，引用为“{orders}”。",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "要比较的数据字段的引用名称，例如名为“价格”的矩阵列或面板问题。",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "带引号的数据字段名称或筛选表达式。如果传入字段名称，结果来自数字最大的项目。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "一个通过字段值选择项目的表达式，例如 '{price} > 0'。当 'returnFieldOrFilter' 指定数据字段时，请使用此参数。"
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "在单个参数和数组项中查找最小的数字。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "单个数字或数组进行比较。"
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "查找数据字段中的最小数字。返回该数字或同一项目中其他字段的值。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "要读取的项目集合，例如多选矩阵、动态矩阵或动态面板答案，引用为“{orders}”。",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "要比较的数据字段的引用名称，例如名为“价格”的矩阵列或面板问题。",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "带引号的数据字段名称或筛选表达式。如果传入字段名称，结果来自数字最小的项目。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "一个通过字段值选择项目的表达式，例如 '{price} > 0'。当 'returnFieldOrFilter' 指定数据字段时，请使用此参数。"
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "从日期中提取月份，作为数字，时间范围为 1（1 月）到 12 日（12 月）。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "日期值，例如 {startDate}。如果省略或空，则使用今天的日期。"
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "已过时。请使用属性引用，例如 '{$q 1.visible}'。",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "问题的引用名称，例如“q1”。",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "要读取的属性的引用名称，例如“可见”。"
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "将数字四舍五入到指定精度下的最接近值。",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "要四舍五入的数字。",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "小数位数。四舍五入为整数时默认为 0。"
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "使用零基字符位置提取部分文本。",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "要提取的文本。数字在提取字符之前先转换为字符串。",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "第一个要包含的字符的零基位置。",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "第一个要省略的字符的零基位置。默认为文本结尾。"
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "从单个参数和数组（包括嵌套数组）中添加数字。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "要加的单个数字或数字数组。"
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "将指定数据字段中的数字相加于一组项目中的数据。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "要读取的项目集合，例如多选矩阵、动态矩阵或动态面板答案，引用为“{orders}”。",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "要求和的数据字段的引号名称，例如名为“total”的矩阵列或面板问题。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "一个通过字段值选择项目的表达式，例如 '{price} > 0'。"
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "返回今天的日期，时间设置为“00：00：00.000”。您可以添加或减去天数。",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "从今天起调整天数。默认为 0。昨天使用 -1。"
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "丢弃超过指定小数位数的数字。",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "要截断的数字。",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "保留小数点数。默认为 0，只保留整数部分。"
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "从日期中提取星期几，数字从 0（周日）到 6（周六）。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "日期值，例如 {startDate}。如果省略或空，则使用今天的日期。"
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "从日期提取日历年份。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "日期值，例如 {startDate}。如果省略或空，则使用今天的日期。"
+      }
+    }
   }
 };
 
