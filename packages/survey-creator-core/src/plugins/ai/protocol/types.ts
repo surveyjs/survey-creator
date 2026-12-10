@@ -1,4 +1,4 @@
-import type { AIContextType, AIMode, IExpressionContext, IExpressionVariable } from "survey-core";
+import type { AIMode, IExpressionContext, IExpressionVariable } from "survey-core";
 
 // The wire types of the SurveyJS AI protocol come from survey-core (its protocol client); this file adds the
 // types of Survey Creator's contexts, addressing and restrictions.
@@ -134,42 +134,6 @@ export interface AIRestrictions {
   allowedOperations: Array<AIOperation>;
   readOnly: boolean;
   note?: string;
-}
-
-// sec. 4.1 tool schema
-export type AIToolKind = "read" | "write" | "navigate" | "conversation" | "instructions";
-export interface AIToolSchema {
-  name: string;
-  description: string;
-  side: "client" | "server";
-  kind: AIToolKind;
-  modes: Array<AIMode>;
-  contextTypes: Array<AIContextType>;
-  inputSchema: any;
-  outputSchema?: any;
-  caps: { [name: string]: number };
-}
-
-// sec. 8.2 manifest (the part the browser carries)
-export interface AIBundleLimits { maxSteps: number, maxLoadsPerStep: number, caps: { [name: string]: number } }
-export interface AIBundleContext {
-  root: string;
-  always: Array<string>;
-  loadable: { [name: string]: string };
-  tools: Array<string>;
-  // files the server adds to the system prompt by a field of the request's context (property: one per propertyKind)
-  variants?: { key: string, files: { [value: string]: string } };
-  // overrides of the manifest limits for this context
-  limits?: { maxSteps?: number, maxLoadsPerStep?: number, caps?: { [name: string]: number } };
-}
-export interface AIBundleManifest {
-  bundleVersion: string;
-  protocol: Array<string>;
-  creatorRange: string;
-  guideVersion: string;
-  contexts: { [contextType: string]: AIBundleContext };
-  limits: AIBundleLimits;
-  hashes: { [path: string]: string };
 }
 
 export type AIListedQuestion = IExpressionVariable & { address: AIAddress };

@@ -4,7 +4,6 @@ import { AIChatModel, AIProtocolEngine } from "../src/plugins/ai/chat/ai-chat-mo
 import { AIChatPanelModel } from "../src/plugins/ai/chat/ai-chat-panel";
 import { AIStepClient } from "survey-core";
 import { AIStepRequest } from "../src/plugins/ai/protocol/types";
-import { getAIBundleLimits, getToolSchemas } from "../src/plugins/ai/protocol/tools";
 import { createAISurveyToolExecutor } from "../src/plugins/ai/tools/executor";
 import { AIChangeLog, buildAISurveyContext, deriveSurveyRestrictions } from "../src/plugins/ai/tools/survey-tools";
 import { getExpressionLintOptions } from "../src/expression-assistant/expression-check";
@@ -72,15 +71,6 @@ function setupChat(steps: Array<any>) {
 }
 
 describe("AI survey assistant (contextType survey, apply mode)", () => {
-  test("bundle: the survey context offers the write tools in apply mode and its own limits", () => {
-    const names = getToolSchemas("survey", "apply").map(t => t.name).sort();
-    expect(names).toEqual(["add_elements", "ask_user", "get_element", "get_expression_context", "get_outline", "get_property_schema",
-      "load_instructions", "move_element", "remove_elements", "reply", "search_elements", "select_element", "update_elements"]);
-    expect(getToolSchemas("expression", "propose").map(t => t.name).indexOf("add_elements")).toBe(-1);
-    expect(getAIBundleLimits("survey").maxSteps).toBe(12);
-    expect(getAIBundleLimits("survey").caps.toolCallsPerStep).toBe(12);
-    expect(getAIBundleLimits("expression").maxSteps).toBe(8);
-  });
   test("context: full JSON, selection, toolbox types, locales; outline when the JSON does not fit", () => {
     const { creator, context } = createTools();
     expect(context.kind).toBe("survey");

@@ -9,8 +9,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const buildPath = resolve(__dirname, "build");
 
 // Same contract as rollup.collaboration.config.mjs: consumers compiled with "moduleResolution": "node" resolve
-// "survey-creator-core/ai" as a directory, so the root index.d.ts is written by hand. build/ai/ also holds the
-// instruction bundle the AI server loads (build/ai/bundle, written by scripts/ai-bundle/build-bundle.mjs).
+// "survey-creator-core/ai" as a directory, so the root index.d.ts is written by hand.
 const typingsPath = resolve(buildPath, "ai");
 fs.mkdirSync(typingsPath, { recursive: true });
 fs.writeFileSync(resolve(typingsPath, "index.d.ts"), "export * from \"./entries/ai\";\n", "utf8");

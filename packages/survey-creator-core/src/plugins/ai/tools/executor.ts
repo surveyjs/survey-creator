@@ -2,7 +2,6 @@ import { Base, DomDocumentHelper, IAIToolExecutor, SurveyElement } from "survey-
 import { ISurveyLintOptions } from "survey-core/linter";
 import { SurveyCreatorModel, IExpressionCheckResult, IExpressionSite } from "survey-creator-core";
 import { AIAddress, AIRestrictions, AIToolCall, AIToolResult, AIValidationResult } from "../protocol/types";
-import { getAIBundleLimits, getToolSchema, validateBySchema } from "../protocol/tools";
 import { addressFailureMessage, resolveAddress, toAddress } from "./addressing";
 import { checkWrite } from "./restrictions";
 import { validateExpressionWrite } from "./validation";
@@ -60,8 +59,10 @@ function err(error: any, message: string, details?: any): AIToolResult {
   return res;
 }
 
+// the longest tool result (JSON characters) the client sends back; the AI server keeps its own limits
+const aiToolResultMaxLength = 16384;
 function capResult(result: AIToolResult): AIToolResult {
-  const max = getAIBundleLimits().caps.toolResultBytes || 16384;
+  const max = aiToolResultMaxLength;
   if (JSON.stringify(result).length <= max) return result;
   if (!result.ok) {
     const r: any = result;
@@ -80,14 +81,6 @@ function resolveFor(creator: SurveyCreatorModel, address: AIAddress): any {
   const r: any = resolveAddress(creator.survey, address);
   if (!r.ok) return err(r.error, addressFailureMessage(r), { candidates: r.candidates });
   return r;
-}
-
-function checkArgs(call: AIToolCall): AIToolResult | undefined {
-  const schema = getToolSchema(call.name);
-  if (!schema || schema.side !== "client") return err("INVALID_ARGS", "Unknown tool " + call.name);
-  const errors = validateBySchema(schema.inputSchema, call.args || {});
-  if (errors.length > 0) return err("INVALID_ARGS", errors.slice(0, 5).join("; "));
-  return undefined;
 }
 
 // The read and navigation tools of both contexts; undefined when the call is not one of them.
@@ -154,8 +147,6 @@ function wrapExecutor(isWrite: (name: string) => boolean, execute: (call: AITool
 // PROTOCOL sec. 4.4: args -> address -> restrictions -> execute; read tools never mutate the survey.
 export function createAIToolExecutor(creator: SurveyCreatorModel, options: IAIToolExecutorOptions): IAIToolExecutor {
   return wrapExecutor((name: string) => writeTools.indexOf(name) > -1, async (call: AIToolCall): Promise<AIToolResult> => {
-    const invalid = checkArgs(call);
-    if (!!invalid) return invalid;
     const args: any = call.args || {};
     if (call.name === "set_property") {
       const r = resolveFor(creator, args.address);
@@ -185,8 +176,6 @@ const surveyWriteTools = ["add_elements", "update_elements", "remove_elements", 
 // The survey assistant's executor (apply mode): writes go into the survey at once.
 export function createAISurveyToolExecutor(creator: SurveyCreatorModel, options: IAISurveyToolExecutorOptions): IAIToolExecutor {
   return wrapExecutor((name: string) => surveyWriteTools.indexOf(name) > -1, async (call: AIToolCall): Promise<AIToolResult> => {
-    const invalid = checkArgs(call);
-    if (!!invalid) return invalid;
     const args: any = call.args || {};
     const count = options.changes.changes.length;
     let res: AIToolResult;
@@ -219,8 +208,6 @@ export interface IAIPropertyToolExecutorOptions {
 // The property context's executor (propose mode): propose_value is checked by the kind and staged.
 export function createAIPropertyToolExecutor(creator: SurveyCreatorModel, options: IAIPropertyToolExecutorOptions): IAIToolExecutor {
   return wrapExecutor((name: string) => name === "propose_value", async (call: AIToolCall): Promise<AIToolResult> => {
-    const invalid = checkArgs(call);
-    if (!!invalid) return invalid;
     if (call.name === "propose_value") return executeProposeValue(creator, options.target, options.restrictions, options.store, call);
     const res = executeAIReadTool(creator, call, options.restrictions);
     return res !== undefined ? res : err("INVALID_ARGS", "The tool " + call.name + " is not executed by the client.");

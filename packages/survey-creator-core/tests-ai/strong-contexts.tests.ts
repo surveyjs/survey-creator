@@ -4,7 +4,6 @@ import { AIChatModel, AIProtocolEngine } from "../src/plugins/ai/chat/ai-chat-mo
 import { AIChatPanelModel } from "../src/plugins/ai/chat/ai-chat-panel";
 import { AIStepClient } from "survey-core";
 import { AIStepRequest } from "../src/plugins/ai/protocol/types";
-import { getToolSchemas } from "../src/plugins/ai/protocol/tools";
 import { findAIPropertyKind, getAIPropertyKind } from "../src/plugins/ai/kinds/property-kinds";
 import { buildAIPropertyContext } from "../src/plugins/ai/tools/property-tools";
 import { SurveyLogic } from "../src/components/tabs/logic";
@@ -65,15 +64,6 @@ function setup(steps: Array<any>) {
 }
 
 describe("AI strong contexts (PROTO)", () => {
-  test("bundle: property context offers propose_value in propose mode; element context the scoped write tools", () => {
-    const property = getToolSchemas("property", "propose").map(t => t.name);
-    expect(property).toContain("propose_value");
-    expect(property.indexOf("set_property")).toBe(-1);
-    expect(property.indexOf("add_elements")).toBe(-1);
-    const element = getToolSchemas("element", "apply").map(t => t.name);
-    expect(element).toContain("update_elements");
-    expect(element.indexOf("propose_value")).toBe(-1);
-  });
   test("kinds by property: choices, columns, validators, mask, texts, default value; conditions are not a kind", () => {
     const creator = createAICreator();
     creator.JSON = json;

@@ -6,7 +6,6 @@ export { getAIString, registerAIStrings, aiEnglishStrings, getAILocales } from "
 export type { IAIPluginHost } from "./ai-plugin-host";
 // the AI chat window, the tool layer and Survey Creator's protocol types (the wire types and the transport are survey-core's)
 export type * from "./protocol/types";
-export { aiProtocolVersion, getAIBundleVersion, getAIBundleLimits, getToolSchemas, getToolSchema, validateBySchema } from "./protocol/tools";
 export { resolveAddress, toAddress, hashExpression } from "./tools/addressing";
 export { buildAIExpressionContext, buildOutline, estimateTokens } from "./tools/context-builder";
 export { deriveRestrictions, narrowRestrictions, checkWrite } from "./tools/restrictions";

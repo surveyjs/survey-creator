@@ -167,8 +167,11 @@ describe("AI tool layer: validation and tools (PROTOCOL sec. 4)", () => {
     expect(el.data.properties.choices).toEqual([{ value: "us", text: "United States" }, { value: "de", text: "Germany" }]);
     expect(JSON.stringify(creator.JSON)).toBe(before);
     expect(creator.undoRedoManager.canUndo()).toBe(canUndo);
-    const bad: any = await executor.execute(call("get_element", { address: at("country"), extra: 1 }), <any>{});
-    expect(bad.error).toBe("INVALID_ARGS");
+    // the arguments' schema is the AI server's: it drops a call that breaks it before the call reaches the client
+    const extra: any = await executor.execute(call("get_element", { address: at("country"), extra: 1 }), <any>{});
+    expect(extra.ok).toBe(true);
+    const serverTool: any = await executor.execute(call("load_instructions", { name: "x" }), <any>{});
+    expect(serverTool.error).toBe("INVALID_ARGS");
   });
   test("get_property_schema without property: a type's properties from the metadata, nested object classes, unknown types", async () => {
     const { executor } = setup();
