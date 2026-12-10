@@ -828,8 +828,8 @@ export var euStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Iragazi beharreko galdera",
-      // [Auto-translated] "Fields"
-      fields: "Eremuak",
+      // [Auto-translated] "Filter fields"
+      fields: "Iragazki eremuak",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Erakutsi iragazki azkarrak",
       // [Auto-translated] "Show search bar"
@@ -846,12 +846,12 @@ export var euStrings = {
       defaultPreset: "Aurrezarpen lehenetsia",
       // [Auto-translated] "Show presets"
       showPresets: "Erakutsi aurrezarpenak",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Erantzuleei aurrezarpenak editatzeko aukera eman",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Erabiltzaileei aurrezarpenak editatzeko aukera eman",
       // "Allow multiple presets"
       allowAddPresets: "Baimendu erantzuleei aurrezarpenak gehitzen",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Erantzuleei aurrezarpenak ezabatzeko aukera eman"
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Erabiltzaileei aurrezarpenak ezabatzeko aukera eman"
     },
     filterpreset: {
       // "Preset name"
@@ -860,10 +860,10 @@ export var euStrings = {
       title: "Aurrezarpenaren izenburua",
       // "Filter expression"
       expression: "Iragazki-adierazpena",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Erantzuleei aurrezarpen hau editatzeko aukera eman",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Erantzuleei aurrezarpen hau ezabatzeko baimena eman"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Erabiltzaileei aurrezarpen hau editatzeko aukera eman",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Erabiltzaileei aurrezarpen hau ezabatzeko aukera eman"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1336,6 +1336,8 @@ export var euStrings = {
     ruleIsNotSet: "Araua okerra da",
     // "Add to the survey results"
     includeIntoResult: "Gehitu inkestaren emaitzetan",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Kalkulatu soilik inkesta amaitzean",
     // "Make the title and description visible"
     showTitle: "Egin izenburua eta deskribapena ikusgai",
     // "Select a survey language"
@@ -3113,8 +3115,12 @@ export var euStrings = {
     filter: {
       // "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
       targetQuestion: "Hautatu matrize dinamiko bat, goitibeherako matrize bat edo panel dinamiko bat, iragazkiak haien errenkadak edo panelak murrizteko.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**Iragazi beharreko galdera** azpian galdera bat hautatzen duzunean, Survey Creator-ek bere matrize ikusgai zutabeak edo panel galderak iragazki eremu gisa gehitzen ditu. Kendu eremuak iragazketa eta bilaketatik kanpo uzteko. Eremuak ere gehitu ditzakezu zutabe edo galderen arabera.",
       // "The preset applied when the survey starts."
-      defaultPreset: "Inkesta hastean aplikatzen den aurrezarpena."
+      defaultPreset: "Inkesta hastean aplikatzen den aurrezarpena.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Bilaketa barrak hautatutako eremuetan bat etorriak bilatzen ditu. Utzi hutsik eskuragarri dauden eremu guztietan bilatzeko."
     },
     filterpreset: {
       // "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
@@ -3236,6 +3242,8 @@ export var euStrings = {
     calculatedValues: "Aldagai pertsonalizatuak inprimakien kalkuluetan erabiltzen diren tarteko edo laguntza-aldaerak dira. Erantzuleen sarrerak hartzen dituzte iturburu-balio gisa. Aldagai pertsonalizatu bakoitzak izen bakarra eta oinarri duen adierazpen bat ditu.",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Hautatu adierazpenaren kalkulatutako balioa inkestaren emaitzekin batera gordetzea nahi baduzu.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Hautatzen denean, balioa hutsik geratzen da inkesta bete arte. Ezarpen hau itzali balioa eguneratu behar bada erantzunak aldatzen direnean, edo baldintza, trigger edo beste adierazpen batek inkestan erabiltzen badu.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Abiarazlea adierazpen batean oinarritutako gertaera edo baldintza bat da. Adierazpena \"egia\" ebaluatzen denean, abiarazleak ekintza bat abiatzen du. Ekintza horrek, aukeran, eragiten dion helburuko galdera bat izan dezake.",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

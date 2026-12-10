@@ -824,8 +824,8 @@ export var grStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Ερώτηση προς φιλτράρισμα",
-      // [Auto-translated] "Fields"
-      fields: "Πεδία",
+      // [Auto-translated] "Filter fields"
+      fields: "Φιλτράρισμα πεδίων",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Εμφάνιση γρήγορων φίλτρων",
       // [Auto-translated] "Show search bar"
@@ -842,12 +842,12 @@ export var grStrings = {
       defaultPreset: "Προεπιλεγμένη προεπιλογή",
       // [Auto-translated] "Show presets"
       showPresets: "Εμφάνιση προεπιλογών",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Επιτρέψτε στους συμμετέχοντες να επεξεργάζονται προεπιλογές",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Επιτρέψτε στους συμμετέχοντες να προσθέτουν προεπιλογές",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Επιτρέψτε στους συμμετέχοντες να διαγράφουν προεπιλογές"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Επιτρέψτε στους χρήστες να επεξεργάζονται προεπιλογές",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Επιτρέψτε στους χρήστες να προσθέτουν προεπιλογές",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Επιτρέψτε στους χρήστες να διαγράφουν προεπιλογές"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var grStrings = {
       title: "Τίτλος προεπιλογής",
       // [Auto-translated] "Filter expression"
       expression: "Έκφραση φίλτρου",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Επιτρέψτε στους ερωτώμενους να επεξεργαστούν αυτήν την προεπιλογή",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Επιτρέψτε στους συμμετέχοντες να διαγράψουν αυτήν την προεπιλογή"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Επιτρέψτε στους χρήστες να επεξεργάζονται αυτήν την προεπιλογή",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Επιτρέψτε στους χρήστες να διαγράψουν αυτήν την προεπιλογή"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1332,6 +1332,8 @@ export var grStrings = {
     ruleIsNotSet: "Ο κανόνας είναι λανθασμένος",
     // "Add to the survey results"
     includeIntoResult: "Προσθήκη στα αποτελέσματα έρευνας",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Υπολογισμός μόνο κατά την ολοκλήρωση της έρευνας",
     // "Make the title and description visible"
     showTitle: "Εμφάνιση τίτλου και περιγραφής",
     // "Select a survey language"
@@ -3107,18 +3109,22 @@ export var grStrings = {
       progressBarLocation: "Ορίζει την τοποθεσία της γραμμής προόδου. Η τιμή \"Αυτόματα\" εμφανίζει τη γραμμή προόδου πάνω ή κάτω από την κεφαλίδα της έρευνας."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Επιλέξτε έναν δυναμικό πίνακα, έναν πίνακα αναδυόμενου μενού ή ένα δυναμικό πάνελ του οποίου τις γραμμές ή πάνελ περιορίζει το φίλτρο.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Επιλέξτε έναν Πίνακα Πολλαπλής Επιλογής ή έναν Δυναμικό Πίνακα για να φιλτράρετε τις γραμμές του, ή έναν Δυναμικό Πίνακα για να φιλτράρετε τις καταχωρήσεις του.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Όταν επιλέγετε μια ερώτηση κάτω από **Ερώτηση προς φιλτράρισμα**, το Survey Creator προσθέτει τις ορατές στήλες πίνακα ή τις ερωτήσεις πάνελ ως πεδία φίλτρου. Αφαιρέστε πεδία για να τα εξαιρέσετε από το φιλτράρισμα και την αναζήτηση. Μπορείτε επίσης να προσθέσετε πεδία βασισμένα σε κρυφές στήλες ή ερωτήσεις.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Η προεπιλογή που εφαρμόζεται όταν ξεκινά η έρευνα."
+      defaultPreset: "Η προεπιλογή που εφαρμόζεται όταν ξεκινά η έρευνα.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Η γραμμή αναζήτησης αναζητά αντιστοιχίες στα επιλεγμένα πεδία. Αφήστε κενό για αναζήτηση σε όλα τα διαθέσιμα πεδία."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Χρησιμοποιήστε ονόματα πεδίων σε αγκύλες, για παράδειγμα: {price} < 20 και {category} οποιοδήποτε από τα ['Drinks']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Περιορίζει τους τελεστές που μπορούν να χρησιμοποιήσουν οι ερωτώμενοι για να φιλτράρουν με βάση αυτό το πεδίο. Αφήστε κενό για να επιτρέψετε σε όλους τους τελεστές που ταιριάζουν στο πεδίο."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Επιλέξτε τους τελεστές που μπορούν να εφαρμόσουν οι χρήστες κατά το φιλτράρισμα με βάση αυτό το πεδίο. Αφήστε κενό για να προσφέρετε σε όλους τους τελεστές που υποστηρίζονται από τον τύπο πεδίου."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
@@ -3232,6 +3238,8 @@ export var grStrings = {
     calculatedValues: "Οι προσαρμοσμένες μεταβλητές χρησιμεύουν ως ενδιάμεσες ή βοηθητικές μεταβλητές που χρησιμοποιούνται σε υπολογισμούς φόρμας. Παίρνουν τις τιμές εισόδου του συμμετέχοντα ως πηγές τιμών. Κάθε προσαρμοσμένη μεταβλητή έχει ένα μοναδικό όνομα και μια έκφραση στην οποία βασίζεται.",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Επιλέξτε αν θέλετε η υπολογισμένη τιμή της έκφρασης να αποθηκευτεί μαζί με τα αποτελέσματα της έρευνας.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Όταν επιλεγεί, η τιμή παραμένει κενή μέχρι ο ερωτώμενος να ολοκληρώσει την έρευνα. Αφήστε αυτή τη ρύθμιση απενεργοποιημένη αν η τιμή χρειάζεται να ενημερώνεται καθώς αλλάζουν οι απαντήσεις ή αν κάποια συνθήκη, trigger ή άλλη έκφραση τη χρησιμοποιεί κατά τη διάρκεια της έρευνας.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Ένας ενεργοποιητής είναι ένα γεγονός ή συνθήκη που βασίζεται σε μια έκφραση. Μόλις η έκφραση αξιολογηθεί σε \"αληθές\", ο ενεργοποιητής προκαλεί μια ενέργεια. Μια τέτοια ενέργεια μπορεί προαιρετικά να έχει μια στόχο ερώτηση την οποία επηρεάζει.",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

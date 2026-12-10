@@ -111,10 +111,13 @@ export class QuestionConverter {
     if (Serializer.isDescendantOf(convertToClass, "matrix") &&
        Serializer.isDescendantOf(convertFromClass, "matrixdropdownbase") &&
        json.columns) {
+      // Columns may already be single-select ones ({ value, text }): they come from the target default json
+      // when the source columns equal the source defaults and are removed from the source json
       let num = 0;
       json.columns = json.columns.map(col => {
-        const name = col.name ? col.name : (typeof col === "string" ? col : "col" + (num ++));
-        return col.title ? { value: name, text: col.title } : name;
+        const name = col.name || col.value || (typeof col === "string" ? col : "col" + (num ++));
+        const text = col.title || col.text;
+        return text ? { value: name, text: text } : name;
       });
     }
     if (Serializer.isDescendantOf(convertToClass, "matrixdropdownbase") &&

@@ -824,8 +824,8 @@ export var persianStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "سوالی برای فیلتر کردن",
-      // [Auto-translated] "Fields"
-      fields: "فیلدها",
+      // [Auto-translated] "Filter fields"
+      fields: "فیلدهای فیلتر",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "نمایش فیلترهای سریع",
       // [Auto-translated] "Show search bar"
@@ -842,12 +842,12 @@ export var persianStrings = {
       defaultPreset: "پیش تنظیم پیش فرض",
       // [Auto-translated] "Show presets"
       showPresets: "نمایش پیش تنظیم ها",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "اجازه دادن به پاسخ دهندگان برای ویرایش پیش تنظیم ها",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "اجازه دادن به پاسخ دهندگان برای افزودن پیش تنظیم ها",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "اجازه دادن به پاسخ دهندگان برای حذف پیش تنظیم ها"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "اجازه دادن به کاربران برای ویرایش پیش تنظیم ها",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "اجازه دادن به کاربران برای افزودن پیش تنظیم ها",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "اجازه دادن به کاربران برای حذف پیش تنظیم ها"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var persianStrings = {
       title: "عنوان پیش فرض",
       // [Auto-translated] "Filter expression"
       expression: "عبارت فیلتر",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "اجازه دهید پاسخ دهندگان این پیش تنظیم را ویرایش کنند",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "اجازه دهید پاسخ دهندگان این پیش تنظیم را حذف کنند"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "اجازه دهید کاربران این پیش تنظیم را ویرایش کنند",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "اجازه دهید کاربران این پیش تنظیم را حذف کنند"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1332,6 +1332,8 @@ export var persianStrings = {
     ruleIsNotSet: "قانون نادرست است",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "به نتایج نظرسنجی اضافه کنید",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "فقط پس از اتمام نظرسنجی محاسبه کنید",
     // "Make the title and description visible"
     showTitle: "نمایش/پنهان کردن عنوان",
     // "Select a survey language"
@@ -3107,18 +3109,22 @@ export var persianStrings = {
       progressBarLocation: "مکان نوار پیشرفت را تنظیم می کند. مقدار \"خودکار\" نوار پیشرفت را در بالا یا پایین سربرگ نظرسنجی نشان می دهد."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "یک ماتریس پویا، ماتریس کشویی یا پنل پویا را انتخاب کنید که فیلتر ردیف ها یا پنل های آن را محدود می کند.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "یک ماتریس چندانتخابی یا ماتریس پویا را برای فیلتر کردن ردیف هایش انتخاب کنید، یا یک پنل پویا برای فیلتر کردن ورودی ها.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "وقتی سوالی را زیر **سؤال برای فیلتر** انتخاب می کنید، Survey Creator ستون های ماتریسی قابل مشاهده یا سوالات پنلی را به عنوان فیلدهای فیلتر اضافه می کند. فیلدها را حذف کنید تا از فیلتر کردن و جستجو مستثنی شوند. همچنین می توانید فیلدها را بر اساس ستون ها یا سوالات پنهان اضافه کنید.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "پیش تنظیمی که هنگام شروع نظرسنجی اعمال می شود."
+      defaultPreset: "پیش تنظیمی که هنگام شروع نظرسنجی اعمال می شود.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "نوار جستجو به دنبال تطابق ها در فیلدهای انتخاب شده می گردد. برای جستجو در تمام فیلدهای موجود، خالی بگذارید."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "از نام فیلدها در کروشه های پیچ خورده استفاده کنید، برای مثال: {price} < 20 و {category} هر یک از ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "محدودیت هایی که عملگرهایی که پاسخ دهندگان می توانند برای فیلتر کردن بر اساس این فیلد استفاده کنند را مشخص می کند. خالی بگذارید تا همه عملگرهای مناسب برای فیلد مجاز باشند."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "عملگرهایی را که کاربران می توانند هنگام فیلتر کردن بر اساس این فیلد اعمال کنند، انتخاب کنید. خالی بگذارید تا همه عملگرهای پشتیبانی شده توسط نوع فیلد ارائه شود."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
@@ -3232,6 +3238,8 @@ export var persianStrings = {
     calculatedValues: "متغیرهای سفارشی به عنوان متغیرهای متوسط یا کمکی مورد استفاده در محاسبات فرم عمل می کنند. انها ورودی های پاسخ دهنده را به عنوان مقادیر منبع می گیرند. هر متغیر سفارشی دارای یک نام منحصر به فرد و یک عبارت است که بر اساس ان است.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "اگر میخواهید مقدار محاسبهشده عبارت همراه با نتایج نظرسنجی ذخیره شود ، برگزینید.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "وقتی انتخاب شود، مقدار تا زمانی که پاسخ دهنده نظرسنجی را کامل نکند، خالی باقی می ماند. اگر مقدار نیاز به به روزرسانی با تغییر پاسخ ها دارد یا اگر شرط، محرک یا عبارت دیگری در طول نظرسنجی از آن استفاده می کند، این تنظیم را فعال نگه دارید.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Trigger یک رویداد یا شرایطی است که بر اساس یک عبارت است. هنگامی که عبارت به \"درست\" ارزیابی می شود، یک ماشه یک عمل را تنظیم می کند. چنین اقدامی می تواند به صورت اختیاری یک سوال هدف داشته باشد که بر ان تاثیر می گذارد.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

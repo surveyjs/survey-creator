@@ -824,8 +824,8 @@ export var skStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Otázka na filtrovanie",
-      // [Auto-translated] "Fields"
-      fields: "Polia",
+      // [Auto-translated] "Filter fields"
+      fields: "Filtrovať polia",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Zobraziť rýchle filtre",
       // [Auto-translated] "Show search bar"
@@ -842,12 +842,12 @@ export var skStrings = {
       defaultPreset: "Predvolené prednastavenie",
       // [Auto-translated] "Show presets"
       showPresets: "Zobraziť prednastavenia",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Povoliť respondentom upravovať prednastavenia",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Povoliť respondentom pridávať prednastavenia",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Povoliť respondentom vymazať prednastavenia"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Povoliť používateľom upravovať prednastavenia",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Povoliť používateľom pridávať prednastavenia",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Povoliť používateľom vymazať prednastavenia"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var skStrings = {
       title: "Prednastavený názov",
       // [Auto-translated] "Filter expression"
       expression: "Výraz filtra",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Povoliť respondentom upravovať toto prednastavenie",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Povoliť respondentom vymazať toto prednastavenie"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Povoliť používateľom upravovať toto prednastavenie",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Povoliť používateľom vymazať toto prednastavenie"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1332,6 +1332,8 @@ export var skStrings = {
     ruleIsNotSet: "Pravidlo je nesprávne",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Pridanie k výsledkom prieskumu",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Vypočítať iba po dokončení prieskumu",
     // "Make the title and description visible"
     showTitle: "Zobraziť/skryť titul",
     // "Select a survey language"
@@ -3107,18 +3109,22 @@ export var skStrings = {
       progressBarLocation: "Nastaví umiestnenie indikátora priebehu. Hodnota \"Auto\" zobrazuje indikátor priebehu nad alebo pod hlavičkou prieskumu."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Vyberte dynamickú maticu, rozbaľovaciu maticu alebo dynamický panel, ktorého riadky alebo panely filter zužuje.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Vyberte Multi-Select Matrix alebo Dynamickú maticu na filtrovanie riadkov, alebo Dynamický panel na filtrovanie položiek.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Keď vyberiete otázku pod **Otázka na filtrovanie**, Survey Creator pridá jeho viditeľné maticové stĺpce alebo panelové otázky ako filtračné polia. Odstráňte polia, aby ste ich vylúčili z filtrovania a vyhľadávania. Môžete tiež pridať polia na základe skrytých stĺpcov alebo otázok.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Prednastavenie aplikované na začiatku prieskumu."
+      defaultPreset: "Prednastavenie aplikované na začiatku prieskumu.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Vyhľadávací panel hľadá zhody vo vybraných poliach. Nechajte prázdne, aby ste mohli vyhľadávať vo všetkých dostupných poliach."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Použite názvy polí v zložitých zátvorkách, napríklad: {price} < 20 a {category} ktorýkoľvek z ['Nápoje']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Obmedzuje operátory, ktoré môžu respondenti použiť na filtrovanie podľa tohto poľa. Ponechajte prázdne, aby boli povolené všetky operátory, ktoré zodpovedajú poľu."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Vyberte operátory, ktoré môžu používatelia použiť pri filtrovaní podľa tohto poľa. Ponechajte prázdne, aby sa ponúkli všetci operátori podporovaní typom poľa."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
@@ -3232,6 +3238,8 @@ export var skStrings = {
     calculatedValues: "Vlastné premenné slúžia ako medziľahlé alebo pomocné premenné používané vo výpočtoch formulárov. Vstupy respondentov berú ako zdrojové hodnoty. Každá vlastná premenná má jedinečný názov a výraz, na ktorom je založená.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Vyberte, či chcete, aby sa vypočítaná hodnota výrazu uložila spolu s výsledkami prieskumu.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Keď je vybraná, hodnota zostáva prázdna, kým respondent prieskum nedokončí. Toto nastavenie nechajte vypnuté, ak je potrebné hodnotu aktualizovať podľa zmien odpovedí, alebo ak ju počas prieskumu používa podmienka, spúšťač či iný výraz.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Spúšťač je udalosť alebo podmienka, ktorá je založená na výraze. Keď je výraz vyhodnotený ako \"true\", spúšťač spustí akciu. Takáto akcia môže mať voliteľne cieľovú otázku, ktorú ovplyvňuje.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

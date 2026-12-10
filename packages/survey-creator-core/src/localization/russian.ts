@@ -824,8 +824,8 @@ export var ruStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Вопрос для фильтрации",
-      // [Auto-translated] "Fields"
-      fields: "Области",
+      // [Auto-translated] "Filter fields"
+      fields: "Фильтруйте поля",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Показать быстрые фильтры",
       // [Auto-translated] "Show search bar"
@@ -842,12 +842,12 @@ export var ruStrings = {
       defaultPreset: "Предустановка по умолчанию",
       // [Auto-translated] "Show presets"
       showPresets: "Показать пресеты",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Разрешить респондентам редактировать пресеты",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Разрешить респондентам добавлять пресеты",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Разрешить респондентам удалять предустановки"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Разрешить пользователям редактировать пресеты",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Разрешить пользователям добавлять пресеты",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Разрешить пользователям удалять предустановки"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var ruStrings = {
       title: "Название пресета",
       // [Auto-translated] "Filter expression"
       expression: "Выражение фильтра",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Разрешить респондентам редактировать этот пресет",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Разрешить респондентам удалять этот пресет"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Разрешить пользователям редактировать этот пресет",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Разрешить пользователям удалить этот предустановку"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1332,6 +1332,8 @@ export var ruStrings = {
     ruleIsNotSet: "Правило неверно",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Добавить к результатам опроса",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Рассчитывать только по завершению обследования",
     // "Make the title and description visible"
     showTitle: "Показать/скрыть заголовок",
     // "Select a survey language"
@@ -3107,18 +3109,22 @@ export var ruStrings = {
       progressBarLocation: "Задает расположение индикатора выполнения. Значение \"Auto\" отображает индикатор выполнения над или под заголовком опроса."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Выберите динамическую матрицу, выпадающую матрицу или динамическую панель, строки или панели которых фильтр сужает.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Выберите матрицу с множественным выбором или динамическую матрицу для фильтрации строк, либо панель Динамик для фильтрации записей.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Когда вы выбираете вопрос в разделе **Вопрос для фильтрации**, Опрос Creator добавляет видимые матричные столбцы или панельные вопросы в качестве фильтрующих полей. Удалите поля, чтобы исключить их из фильтрации и поиска. Вы также можете добавлять поля на основе скрытых столбцов или вопросов.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Пресет, применяемый при начале опроса."
+      defaultPreset: "Пресет, применяемый при начале опроса.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Строка поиска ищет совпадения в выбранных полях. Оставьте пустым для поиска во всех доступных полях."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Используйте имена полей в завитых скобках, например: {price} < 20 и {category} любой из ['Напитки']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Ограничивает операторы, которые респонденты могут использовать для фильтрации по этому полю. Оставьте пустым, чтобы разрешить все операторы, подходящие для поля."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Выберите операторы, которые пользователи могут применять при фильтрации по этому полю. Оставьте пустым, чтобы предложить все операторы, поддерживаемые типом поля."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
@@ -3232,6 +3238,8 @@ export var ruStrings = {
     calculatedValues: "Пользовательские переменные служат промежуточными или вспомогательными переменными, используемыми в вычислениях формы. Они принимают входные данные респондента в качестве исходных значений. Каждая пользовательская переменная имеет уникальное имя и выражение, на котором она основана.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Выберите, если вы хотите, чтобы вычисленное значение выражения сохранялось вместе с результатами опроса.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "При выборе значение остаётся пустым до тех пор, пока респондент не завершит опрос. Оставьте этот параметр выключенным, если значение нужно обновлять по мере изменения ответов или если условие, триггер или другое выражение используют его во время опроса.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Триггер — это событие или условие, основанное на выражении. После того, как выражение оценивается как \"true\", триггер запускает действие. Такое действие может иметь целевой вопрос, на который оно влияет.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

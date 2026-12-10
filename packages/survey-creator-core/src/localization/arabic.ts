@@ -824,8 +824,8 @@ export var arStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "سؤال للتصفية",
-      // [Auto-translated] "Fields"
-      fields: "الحقول",
+      // [Auto-translated] "Filter fields"
+      fields: "حقول التصفية",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "عرض الفلاتر السريعة",
       // [Auto-translated] "Show search bar"
@@ -842,12 +842,12 @@ export var arStrings = {
       defaultPreset: "الإعداد المسبق الافتراضي",
       // [Auto-translated] "Show presets"
       showPresets: "عرض الإعدادات المسبقة",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "السماح للمستجيبين بتعديل الإعدادات المسبقة",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "السماح للمستجيبين بإضافة إعدادات مسبقة",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "السماح للمستجيبين بحذف الإعدادات المسبقة"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "السماح للمستخدمين بتحرير الإعدادات المسبقة",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "السماح للمستخدمين بإضافة الإعدادات المسبقة",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "السماح للمستخدمين بحذف الإعدادات المسبقة"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var arStrings = {
       title: "عنوان الإعداد المسبق",
       // [Auto-translated] "Filter expression"
       expression: "تعبير المرشح",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "السماح للمستجيبين بتعديل هذا الإعداد المسبق",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "السماح للمستجيبين بحذف هذا الإعداد المسبق"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "السماح للمستخدمين بتحرير هذا الإعداد المسبق",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "السماح للمستخدمين بحذف هذا الإعداد المسبق"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1332,6 +1332,8 @@ export var arStrings = {
     ruleIsNotSet: "القاعدة غير صحيحة",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "أضف إلى نتائج الاستطلاع",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "الحساب فقط عند اكتمال المسح",
     // "Make the title and description visible"
     showTitle: "إظهار/إخفاء العنوان",
     // "Select a survey language"
@@ -3107,18 +3109,22 @@ export var arStrings = {
       progressBarLocation: "لتعيين موقع شريط التقدم. تعرض القيمة \"تلقائي\" شريط التقدم أعلى رأس الاستطلاع أو أسفله."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "اختر مصفوفة ديناميكية، أو مصفوفة منسدلة، أو لوحة ديناميكية يضيق الفلتر صفوفها أو لوحاتها.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "اختر مصفوفة متعددة التحديد أو مصفوفة ديناميكية لتصفية صفوفها، أو لوحة ديناميكية لتصفية إدخالاتها.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "عند اختيار سؤال تحت **سؤال للتصفية**، يضيف منشئ الاستطلاع أعمدة المصفوفة المرئية أو أسئلة اللوحة كحقول تصفيت. قم بإزالة الحقول لاستبعادها من التصفية والبحث. يمكنك أيضا إضافة حقول بناء على أعمدة أو أسئلة مخفية.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "الإعداد المسبق الذي يطبق عند بدء الاستبيان."
+      defaultPreset: "الإعداد المسبق الذي يطبق عند بدء الاستبيان.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "يبحث شريط البحث عن تطابقات في الحقول المحددة. اترك فارغا للبحث في جميع الحقول المتاحة."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "استخدم أسماء الحقول بين قوسين ملتفة، على سبيل المثال: {price} < 20 و {category} أي من ['مشروبات']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "يحدد الحدود التي يمكن للمشاركين استخدامها للتصفية حسب هذا الحقل. اترك فارغا للسماح لجميع المشغلين الذين يناسب الحقل."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "اختر المشغلين الذين يمكن للمستخدمين تطبيقهم عند التصفية حسب هذا الحقل. اترك فارغا لعرض جميع المشغلين المدعومين من نوع الحقل."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
@@ -3232,6 +3238,8 @@ export var arStrings = {
     calculatedValues: "تعمل المتغيرات المخصصة كمتغيرات وسيطة أو مساعدة تستخدم في حسابات النماذج. يأخذون مدخلات المستجيبين كقيم مصدر. كل متغير مخصص له اسم فريد وتعبير يعتمد عليه.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "حدد ما إذا كنت ترغب في حفظ القيمة المحسوبة للتعبير مع نتائج الاستطلاع.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "عند تحديدها، تبقى القيمة فارغة حتى يكمل المستجيب الاستبيان. اترك هذا الإعداد مغلقا إذا كانت القيمة بحاجة إلى تحديث مع تغير الإجابات، أو إذا استخدمها شرط أو محفز أو تعبير آخر أثناء الاستبيان.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "المشغل هو حدث أو شرط يستند إلى تعبير. بمجرد تقييم التعبير إلى \"صواب\" ، يطلق المشغل إجراء. يمكن أن يكون لمثل هذا الإجراء اختياريا سؤال مستهدف يؤثر عليه.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

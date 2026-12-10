@@ -824,8 +824,8 @@ export var catalanTranslation = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Pregunta per filtrar",
-      // [Auto-translated] "Fields"
-      fields: "Camps",
+      // [Auto-translated] "Filter fields"
+      fields: "Camps de filtre",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Mostra filtres ràpids",
       // [Auto-translated] "Show search bar"
@@ -842,12 +842,12 @@ export var catalanTranslation = {
       defaultPreset: "Predefinició predeterminada",
       // [Auto-translated] "Show presets"
       showPresets: "Mostrar presets",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Permetre als enquestats editar presets",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Permetre als enquestats afegir presets",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Permetre als respondents eliminar presets"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Permetre als usuaris editar presets",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Permetre als usuaris afegir presets",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Permetre als usuaris eliminar presets"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var catalanTranslation = {
       title: "Títol predefinit",
       // [Auto-translated] "Filter expression"
       expression: "Expressió del filtre",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Permetre als enquestats editar aquest predefinit",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Permetre als enquestats eliminar aquest predefinit"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Permetre als usuaris editar aquest predefinit",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Permetre als usuaris eliminar aquest predefinit"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1332,6 +1332,8 @@ export var catalanTranslation = {
     ruleIsNotSet: "La regla no es correcta",
     // "Add to the survey results"
     includeIntoResult: "Incluir en los resultados de la enquesta",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calcular només en finalitzar l'enquesta",
     // "Make the title and description visible"
     showTitle: "Mostrar / Ocultar Títol",
     // "Select a survey language"
@@ -3107,18 +3109,22 @@ export var catalanTranslation = {
       progressBarLocation: "Establece la ubicación de la barra de progreso. El valor \"Auto\" muestra la barra de progreso por encima o por debajo del encabezado de la enquesta."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Seleccioneu una matriu dinàmica, una matriu desplegable o un panell dinàmic les files o panells del qual el filtre va reduint.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Seleccioneu una matriu de selecció múltiple o una matriu dinàmica per filtrar-ne les files, o un panell dinàmic per filtrar-ne les entrades.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Quan seleccioneu una pregunta a l'apartat **Pregunta per filtrar**, Survey Creator afegeix les seves columnes matricials visibles o preguntes del panell com a camps de filtratge. Elimineu camps per excloure'ls del filtratge i la cerca. També podeu afegir camps basats en columnes o preguntes ocultes.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "El preajust s'aplica quan comença l'enquesta."
+      defaultPreset: "El preajust s'aplica quan comença l'enquesta.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "La barra de cerca busca coincidències als camps seleccionats. Deixa buit per cercar en tots els camps disponibles."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Utilitza noms de camps entre parèntesis, per exemple: {price} < 20 i {category} anyof ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Limita els operadors que els enquestats poden utilitzar per filtrar per aquest camp. Deixa buit per permetre tots els operadors que s'ajustin al camp."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Seleccioneu els operadors que els usuaris poden aplicar quan filtreu per aquest camp. Deixa buit per oferir tots els operadors compatibles amb el tipus de camp."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
@@ -3232,6 +3238,8 @@ export var catalanTranslation = {
     calculatedValues: "Las variables personalitzades sirven como variables intermedias o auxiliares que se utilizan en los cálculos de formularios. Toman las entradas de los encuestados como valors de origen. Cada variable personalitzada tiene un nom único y una expressió en la que se basa.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Seleccione si desea que el valor calculado de la expressió se guarde junto con los resultados de la enquesta.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Quan està seleccionat, el valor es manté buit fins que el participant completa l'enquesta. Deixa desactivada aquesta configuració si el valor necessita actualitzar-se a mesura que canvien les respostes o si una condició, desencadenant o altra expressió l'utilitza durant l'enquesta.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Un desencadenador es un evento o condició que se basa en una expresión. Una vez que la expressió se evalúa como \"verdadera\", un desencadenador desencadena una acción. Opcionalmente, una acció de este tipo puede tener una pregunta de destino a la que afecta.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

@@ -824,8 +824,8 @@ export var bgStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Въпрос за филтриране",
-      // [Auto-translated] "Fields"
-      fields: "Полета",
+      // [Auto-translated] "Filter fields"
+      fields: "Филтрирайте полета",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Показване на бързи филтри",
       // [Auto-translated] "Show search bar"
@@ -842,12 +842,12 @@ export var bgStrings = {
       defaultPreset: "По подразбиране предварителна настройка",
       // [Auto-translated] "Show presets"
       showPresets: "Показване на предварителни настройки",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Позволете на респондентите да редактират предварителни настройки",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Позволете на респондентите да добавят предварителни настройки",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Позволете на респондентите да изтриват предварителни настройки"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Позволете на потребителите да редактират предварителни настройки",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Позволете на потребителите да добавят предварителни настройки",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Позволете на потребителите да изтриват предварителни настройки"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var bgStrings = {
       title: "Заглавие на предварително зададена настройка",
       // [Auto-translated] "Filter expression"
       expression: "Израз за филтър",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Позволете на респондентите да редактират тази предварителна настройка",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Позволете на респондентите да изтрият тази предварителна настройка"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Позволете на потребителите да редактират тази предварителна настройка",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Позволете на потребителите да изтрият тази предварителна настройка"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1332,6 +1332,8 @@ export var bgStrings = {
     ruleIsNotSet: "Правилото е некоректно.",
     // "Add to the survey results"
     includeIntoResult: "Включете в резултатите от анкетата",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Изчисляване само при завършване на проучването",
     // "Make the title and description visible"
     showTitle: "Показване на заглавието",
     // "Select a survey language"
@@ -3107,18 +3109,22 @@ export var bgStrings = {
       progressBarLocation: "Задава местоположението на лентата за напредъка. Стойността \"Автоматично\" показва лентата за напредъка над или под заглавката на проучването."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Изберете динамична матрица, падащо меню или динамичен панел, чиито редове или панели филтърът стеснява.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Изберете Multi-Select Matrix или Dynamic Matrix, за да филтрирате редовете ѝ, или Dynamic Panel, за да филтрирате записите му.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Когато изберете въпрос под **Въпрос за филтриране**, Създателят на анкети добавя видимите си матрични колони или панелни въпроси като филтърни полета. Премахвайте полета, за да ги изключите от филтриране и търсене. Можете също да добавяте полета въз основа на скрити колони или въпроси.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Предварително зададената настройка се прилага при стартиране на проучването."
+      defaultPreset: "Предварително зададената настройка се прилага при стартиране на проучването.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Лентата за търсене търси съвпадения в избраните полета. Оставете празно, за да търсите във всички налични полета."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Използвайте имена на полета в къдрави скоби, например: {price} < 20 и {category} някое от ['Напитки']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Ограничава операторите, които респондентите могат да използват, за да филтрират по това поле. Оставете празни, за да позволите всички оператори, които отговарят на полето."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Изберете операторите, които потребителите могат да прилагат при филтриране по това поле. Оставете празни, за да предложите всички оператори, поддържани от типа поле."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
@@ -3232,6 +3238,8 @@ export var bgStrings = {
     calculatedValues: "Персонализираните променливи служат като междинни или спомагателни променливи, използвани в изчисленията на формуляра. Те приемат входните данни на респондентите като изходни стойности. Всяка персонализирана променлива има уникално име и израз, на който се базира.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Изберете дали искате изчислената стойност на израза да бъде записана заедно с резултатите от проучването.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Когато е избрано, стойността остава празна, докато респондентът не завърши анкетата. Оставете тази настройка изключена, ако стойността трябва да се актуализира при промяна на отговорите или ако условие, тригер или друг израз я използва по време на анкетата.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Превключвателят е събитие или условие, което се основава на израз. След като изразът е оценен като \"true\", спусъкът задейства действие. Такова действие може по избор да има целеви въпрос, който засяга.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

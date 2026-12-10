@@ -824,8 +824,8 @@ export var jaStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "フィルターをかける質問",
-      // [Auto-translated] "Fields"
-      fields: "フィールド",
+      // [Auto-translated] "Filter fields"
+      fields: "フィルターフィールド",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "クイックフィルターを表示",
       // [Auto-translated] "Show search bar"
@@ -842,12 +842,12 @@ export var jaStrings = {
       defaultPreset: "デフォルトプリセット",
       // [Auto-translated] "Show presets"
       showPresets: "プリセットを表示",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "回答者がプリセットを編集できるようにする",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "回答者がプリセットを追加できるようにする",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "回答者がプリセットを削除できるようにする"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "ユーザーがプリセットを編集できるようにする",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "ユーザーがプリセットを追加できるようにする",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "ユーザーがプリセットを削除できるようにする"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var jaStrings = {
       title: "プリセットタイトル",
       // [Auto-translated] "Filter expression"
       expression: "フィルター式",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "回答者がこのプリセットを編集できるようにする",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "回答者がこのプリセットを削除できるようにする"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "ユーザーがこのプリセットを編集できるようにする",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "ユーザーがこのプリセットを削除できるようにします"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1332,6 +1332,8 @@ export var jaStrings = {
     ruleIsNotSet: "ルールが正しくありません",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "アンケート結果に追加する",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "調査完了時のみ計算",
     // "Make the title and description visible"
     showTitle: "タイトルの表示/非表示",
     // "Select a survey language"
@@ -3107,18 +3109,22 @@ export var jaStrings = {
       progressBarLocation: "プログレスバーの位置を設定します。「自動」の値は、調査ヘッダーの上または下に進行状況バーを表示します。"
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "動的マトリックス、ドロップダウンマトリックス、またはフィルターの行やパネルを絞り込む動的パネルを選択します。",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "行をフィルタリングするにはマルチセレクトマトリックスまたはダイナミックマトリックス、またはエントリをフィルタリングするにはダイナミックパネルを選択します。",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**フィルター対象の質問**で質問を選択すると、Survey Creatorは表示されるマトリックス列やパネル質問をフィルターフィールドとして追加します。フィールドを削除してフィルターや検索から除外します。隠しカラムや質問に基づいてフィールドを追加することもできます。",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "調査開始時に適用されたプリセット。"
+      defaultPreset: "調査開始時に適用されたプリセット。",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "検索バーは選択したフィールド内の一致を探します。空欄のままにして、利用可能なすべてのフィールドを検索します。"
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "フィールド名はカールボッコで囲み、例:{price} < 20 や {category} anyof ['Beverages']] を選びます。"
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "回答者がこのフィールドでフィルタリングするために使用できる演算子を制限します。フィールドに合うすべての演算子を使用できるように、空欄のままにします。"
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "このフィールドでフィルタリングする際にユーザーが適用できる演算子を選択します。フィールドタイプでサポートされているすべての演算子を提供する場合は、空欄のままにします。"
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
@@ -3232,6 +3238,8 @@ export var jaStrings = {
     calculatedValues: "カスタム変数は、フォーム計算で使用される中間変数または補助変数として機能します。回答者の入力をソース値として受け取ります。各カスタム変数には、一意の名前と基になる式があります。",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "式の計算値をアンケート結果とともに保存する場合に選択します。",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "選択すると、回答者がアンケートを完了するまでその値は空のままです。回答の変化に応じて値を更新する必要がある場合や、調査中に条件、トリガー、その他の式が使用する場合は、この設定をオフにしてください。",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "トリガーは、式に基づくイベントまたは条件です。式が \"true\" と評価されると、トリガーによってアクションが開始されます。このようなアクションには、必要に応じて、影響するターゲットの質問を含めることができます。",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

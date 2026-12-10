@@ -44,15 +44,21 @@ creator.onAllowInplaceEdit.add((_, options) => {
 
 ## Override Default Property Values
 
-You can specify a different default value for a property in Property Grid. To do this, call `Serializer`'s `getProperty(className, propertyName)` method and change the property's `defaultValue` setting:
+To provide defaults for the survey being edited, specify the `surveyOptions.propertyDefaults` object when you instantiate Survey Creator. Use registered SurveyJS class names as keys. If a property is omitted from the survey JSON, SurveyJS first looks for a default on the element's class, then on its parent classes.
+
+The following example makes every row in a Single-Select Matrix question required by default:
 
 ```js
-// Override the default value of the `eachRowRequired` property for Single-Select Matrix questions
-Survey.Serializer.getProperty("matrix", "eachRowRequired").defaultValue = true;
+import { SurveyCreatorModel } from "survey-creator-core";
 
-// In modular applications:
-import { Serializer } from "survey-core";
-Serializer.getProperty("matrix", "eachRowRequired").defaultValue = true;
+const surveyOptions = {
+  propertyDefaults: {
+    matrix: { eachRowRequired: true }
+  }
+};
+
+const creator = new SurveyCreatorModel({ surveyOptions });
+creator.JSON = surveyJson;
 ```
 
 If you want to override the default value of a localizable property, do it using [localization capabilities](/form-library/documentation/survey-localization#override-individual-translations). In most cases, localizable properties are those that specify UI captions: [`completeText`](/form-library/documentation/api-reference/survey-data-model#completeText), [`pageNextText`](/form-library/documentation/api-reference/survey-data-model#pageNextText), [`pagePrevText`](/form-library/documentation/api-reference/survey-data-model#pagePrevText), etc.
@@ -69,7 +75,7 @@ engLocale.pageNextText = "Forward";
 engLocale.completeText = "Send";
 ```
 
-> Default values set through either `Serializer` or localization methods are not stored in the survey JSON schema. To ensure these defaults are applied when the survey runs, you must include the same code in your runtime application. Alternatively, you can use Survey Creator's events to assign initial values when elements are created. For more information, refer to the following help topic:
+> Property defaults and localization overrides are not stored in the survey JSON schema. To ensure they are applied when the survey runs, pass the same options to the `SurveyModel` constructor&mdash;`new SurveyModel(surveyJson, surveyOptions)`&mdash;and apply the localization overrides in the rendering application. Alternatively, you can use Survey Creator events to save explicit property values in the survey JSON. For more information, refer to the following help topic:
 >
 > [Customize Survey Elements on Creation](/survey-creator/documentation/customize-survey-creation-process#customize-survey-elements-on-creation (linkStyle))
 

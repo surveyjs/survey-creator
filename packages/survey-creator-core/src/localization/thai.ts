@@ -824,8 +824,8 @@ export const thStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "คําถามที่ควรกรอง",
-      // [Auto-translated] "Fields"
-      fields: "สาขา",
+      // [Auto-translated] "Filter fields"
+      fields: "กรองฟิลด์",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "แสดงตัวกรองด่วน",
       // [Auto-translated] "Show search bar"
@@ -842,12 +842,12 @@ export const thStrings = {
       defaultPreset: "การตั้งค่าล่วงหน้าเริ่มต้น",
       // [Auto-translated] "Show presets"
       showPresets: "แสดงพรีเซ็ต",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "อนุญาตให้ผู้ตอบแก้ไขการตั้งค่าล่วงหน้า",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "อนุญาตให้ผู้ตอบเพิ่มการตั้งค่าล่วงหน้า",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "อนุญาตให้ผู้ตอบแบบสอบถามลบการตั้งค่าล่วงหน้า"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "อนุญาตให้ผู้ใช้แก้ไขการตั้งค่าล่วงหน้า",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "อนุญาตให้ผู้ใช้เพิ่มการตั้งค่าล่วงหน้า",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "อนุญาตให้ผู้ใช้ลบการตั้งค่าล่วงหน้า"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export const thStrings = {
       title: "ชื่อที่ตั้งไว้ล่วงหน้า",
       // [Auto-translated] "Filter expression"
       expression: "นิพจน์กรอง",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "อนุญาตให้ผู้ตอบแก้ไขพรีเซ็ตนี้",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "อนุญาตให้ผู้ตอบแบบสอบถามลบพรีเซ็ตนี้"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "อนุญาตให้ผู้ใช้แก้ไขพรีเซ็ตนี้",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "อนุญาตให้ผู้ใช้ลบพรีเซ็ตนี้"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1332,6 +1332,8 @@ export const thStrings = {
     ruleIsNotSet: "กฎไม่ถูกต้อง",
     // "Add to the survey results"
     includeIntoResult: "เพิ่มลงในผลลัพธ์แบบสำรวจ",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "คํานวณเฉพาะเมื่อการสํารวจเสร็จสมบูรณ์เท่านั้น",
     // "Make the title and description visible"
     showTitle: "ทำให้ชื่อเรื่องและคำอธิบายมองเห็นได้",
     // "Select a survey language"
@@ -3107,18 +3109,22 @@ export const thStrings = {
       progressBarLocation: "ตั้งค่าตําแหน่งของแถบความคืบหน้า ค่า \"อัตโนมัติ\" จะแสดงแถบความคืบหน้าด้านบนหรือด้านล่างส่วนหัวของแบบสํารวจ"
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "เลือกเมทริกซ์แบบไดนามิก เมทริกซ์แบบดรอปดาวน์ หรือแผงแบบไดนามิกที่แถวหรือแผงของมันตัวกรองจะจํากัดลง",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "เลือกเมทริกซ์หลายเลือกหรือเมทริกซ์ไดนามิกเพื่อกรองแถว หรือเลือกแผงไดนามิกเพื่อกรองรายการ",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "เมื่อคุณเลือกคําถามภายใต้ **คําถามที่จะกรอง** Survey Creator จะเพิ่มคอลัมน์เมทริกซ์ที่มองเห็นได้หรือคําถามในแผงเป็นฟิลด์ตัวกรองลบฟิลด์เพื่อยกเว้นจากการกรองและการค้นหาคุณยังสามารถเพิ่มฟิลด์ตามคอลัมน์หรือคําถามที่ซ่อนอยู่ได้",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "การตั้งค่าล่วงหน้าจะถูกใช้เมื่อเริ่มการสํารวจ"
+      defaultPreset: "การตั้งค่าล่วงหน้าจะถูกใช้เมื่อเริ่มการสํารวจ",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "แถบค้นหาจะค้นหาข้อมูลที่ตรงกับช่องที่เลือกเว้นว่างเพื่อค้นหาในทุกช่องที่มีอยู่"
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "ใช้ชื่อฟิลด์ในวงเล็บโค้ง เช่น: {price} < 20 และ {category} anyof ['เครื่องดื่ม']"
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "จํากัดจํานวนตัวดําเนินการที่ผู้ตอบแบบสอบถามสามารถใช้ในการกรองตามฟิลด์นี้เว้นว่างเพื่ออนุญาตให้ใช้ตัวดําเนินการทั้งหมดที่เหมาะสมกับฟิลด์นั้น"
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "เลือกตัวดําเนินการที่ผู้ใช้สามารถใช้เมื่อกรองตามฟิลด์นี้ปล่อยว่างเพื่อเสนอตัวดําเนินการทั้งหมดที่รองรับโดยประเภทฟิลด์นั้น"
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
@@ -3232,6 +3238,8 @@ export const thStrings = {
     calculatedValues: "ตัวแปรที่กำหนดเองทำหน้าที่เป็นตัวแปรกลางหรือเสริมที่ใช้ในการคำนวณแบบฟอร์ม พวกมันใช้คำตอบของผู้ตอบเป็นค่าต้นแหล่ง แต่ละตัวแปรที่กำหนดเองมีชื่อที่ไม่ซ้ำกันและนิพจน์ที่อิงตามค่า",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "เลือกถ้าคุณต้องการให้ค่าที่คำนวณถูกบันทึกพร้อมกับผลลัพธ์แบบสำรวจ",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "เมื่อเลือก ค่าจะว่างเปล่าจนกว่าผู้ตอบแบบสอบถามจะทําแบบสํารวจเสร็จปิดการตั้งค่านี้ไว้หากค่าต้องอัปเดตเมื่อคําตอบเปลี่ยนแปลง หรือหากเงื่อนไข ทริกเกอร์ หรือนิพจน์อื่นใช้ค่านี้ระหว่างแบบสํารวจ",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "ทริกเกอร์เป็นเหตุการณ์หรือเงื่อนไขที่อิงตามนิพจน์ เมื่อนิพจน์ประเมินเป็น \"จริง\" ทริกเกอร์จะเริ่มการกระทำ การกระทำดังกล่าวสามารถมีคำถามเป้าหมายที่มันมีผลกระทบ",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

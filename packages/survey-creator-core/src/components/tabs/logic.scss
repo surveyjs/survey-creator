@@ -262,6 +262,16 @@
   padding-inline-end: var(--sjs2-spacing-x550);
 }
 
+// A logic dropdown can be as narrow as its "Select..." button, and the popup grows to fit its content only.
+// The empty list message has no paddings of its own, so it gets the paddings of the list and its items.
+.svc-creator-popup .sd-selectlist__empty-container {
+  padding: calc(var(--sjs2-layout-component-drop-box-padding-vertical) + var(--sjs2-layout-component-drop-item-box-padding-vertical))
+    calc(var(--sjs2-layout-component-drop-box-padding-horizontal) + var(--sjs2-layout-component-drop-item-box-padding-right))
+    calc(var(--sjs2-layout-component-drop-box-padding-vertical) + var(--sjs2-layout-component-drop-item-box-padding-vertical))
+    calc(var(--sjs2-layout-component-drop-box-padding-horizontal) + var(--sjs2-layout-component-drop-item-box-padding-left));
+  box-sizing: border-box;
+}
+
 .sl-row--multiple {
   .sl-panel {
     padding-bottom: 0;

@@ -825,8 +825,8 @@ export let svStrings = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Fråga att filtrera",
-      // [Auto-translated] "Fields"
-      fields: "Fält",
+      // [Auto-translated] "Filter fields"
+      fields: "Filterfält",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Visa snabba filter",
       // [Auto-translated] "Show search bar"
@@ -843,12 +843,12 @@ export let svStrings = {
       defaultPreset: "Standardförinställning",
       // [Auto-translated] "Show presets"
       showPresets: "Visa förinställningar",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Tillåt respondenter att redigera förinställningar",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Tillåt respondenter att lägga till förinställningar",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Tillåt respondenter att ta bort förinställningar"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Tillåt användare att redigera förinställningar",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Tillåt användare att lägga till förinställningar",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Tillåt användare att ta bort förinställningar"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -857,10 +857,10 @@ export let svStrings = {
       title: "Förinställd titel",
       // [Auto-translated] "Filter expression"
       expression: "Filteruttryck",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Tillåt respondenter att redigera denna förinställning",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Tillåt respondenter att ta bort denna förinställning"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Tillåt användare att redigera denna förinställning",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Tillåt användare att ta bort denna förinställning"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1333,6 +1333,8 @@ export let svStrings = {
     ruleIsNotSet: "Regeln är felaktig",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Lägg till i undersökningsresultaten",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Beräkna endast vid slutförd undersökning",
     // "Make the title and description visible"
     showTitle: "Visa/dölj titel",
     // "Select a survey language"
@@ -3108,18 +3110,22 @@ export let svStrings = {
       progressBarLocation: "Ställer in platsen för förloppsindikatorn. Värdet \"Auto\" visar förloppsindikatorn ovanför eller under undersökningshuvudet."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Välj en dynamisk matris, en rullgardinsmenysmatris eller en dynamisk panel vars rader eller paneler filtret snävar in till.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Välj en flervalsmatris eller dynamisk matris för att filtrera dess rader, eller en dynamisk panel för att filtrera dess poster.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "När du väljer en fråga under **Fråga att filtrera** lägger Survey Creator till sina synliga matriskolumner eller panelfrågor som filterfält. Ta bort fält för att utesluta dem från filtrering och sökning. Du kan också lägga till fält baserade på dolda kolumner eller frågor.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Förinställningen som tillämpas när undersökningen startar."
+      defaultPreset: "Förinställningen som tillämpas när undersökningen startar.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Sökfältet letar efter matchningar i de markerade fälten. Lämna tomt för att söka i alla tillgängliga fält."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Använd fältnamn inom klammer, till exempel: {price} < 20 och {category} någon av ['Beverages']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Begränsar vilka operatorer respondenter kan använda för att filtrera efter detta fält. Lämna tomt för att tillåta alla operatorer som passar fältet."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Välj de operatorer som användare kan använda när de filtrerar efter detta fält. Lämna tomt för att erbjuda alla operatorer som stöds av fälttypen."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
@@ -3233,6 +3239,8 @@ export let svStrings = {
     calculatedValues: "Anpassade variabler fungerar som mellanliggande variabler eller hjälpvariabler som används i formulärberäkningar. De tar svarandes indata som källvärden. Varje anpassad variabel har ett unikt namn och ett uttryck som den baseras på.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Välj om du vill att det beräknade värdet av uttrycket ska sparas tillsammans med undersökningsresultaten.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "När det är valt förblir värdet tomt tills respondenten slutför enkäten. Lämna denna inställning avstängd om värdet behöver uppdateras när svaren ändras, eller om ett villkor, en trigger eller något annat uttryck använder det under undersökningen.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "En utlösare är en händelse eller ett villkor som baseras på ett uttryck. När uttrycket har utvärderats till \"true\" utlöser en utlösare en åtgärd. En sådan åtgärd kan valfritt ha en målfråga som den påverkar.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

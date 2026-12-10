@@ -439,7 +439,7 @@ export var enStrings = {
     },
     filter: {
       targetQuestion: "Question to filter",
-      fields: "Fields",
+      fields: "Filter fields",
       showQuickFilters: "Show quick filters",
       showSearchBar: "Show search bar",
       searchFields: "Fields to search",
@@ -448,16 +448,16 @@ export var enStrings = {
       presets: "Filter presets",
       defaultPreset: "Default preset",
       showPresets: "Show presets",
-      allowEditPresets: "Allow respondents to edit presets",
-      allowAddPresets: "Allow respondents to add presets",
-      allowDeletePresets: "Allow respondents to delete presets"
+      allowEditPresets: "Allow users to edit presets",
+      allowAddPresets: "Allow users to add presets",
+      allowDeletePresets: "Allow users to delete presets"
     },
     filterpreset: {
       name: "Preset name",
       title: "Preset title",
       expression: "Filter expression",
-      allowEdit: "Allow respondents to edit this preset",
-      allowDelete: "Allow respondents to delete this preset"
+      allowEdit: "Allow users to edit this preset",
+      allowDelete: "Allow users to delete this preset"
     },
     filterfield: {
       name: "Field name",
@@ -711,6 +711,7 @@ export var enStrings = {
     gotoName: "Question to skip to",
     ruleIsNotSet: "Rule is incorrect",
     includeIntoResult: "Add to the survey results",
+    calculateOnComplete: "Calculate only on survey completion",
     showTitle: "Make the title and description visible",
     locale: "Select a survey language",
     simulator: "Select device type",
@@ -1689,14 +1690,16 @@ export var enStrings = {
       progressBarLocation: "Sets the location of the progress bar. The \"Auto\" value displays the progress bar above or below the survey header."
     },
     filter: {
-      targetQuestion: "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down.",
-      defaultPreset: "The preset applied when the survey starts."
+      targetQuestion: "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries.",
+      fields: "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions.",
+      defaultPreset: "The preset applied when the survey starts.",
+      searchFields: "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
     },
     filterpreset: {
       expression: "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
     },
     filterfield: {
-      operators: "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
+      operators: "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
     },
     matrixdropdowncolumn: {
       name: "A column ID that is not visible to respondents.",
@@ -1758,6 +1761,7 @@ export var enStrings = {
     allowResizeComment: "For question comments and Long Text questions only.",
     calculatedValues: "Custom variables serve as intermediate or auxiliary variables used in form calculations. They take respondent inputs as source values. Each custom variable has a unique name and an expression it's based on.",
     includeIntoResult: "Select if you wish the calculated value of the expression to be saved along with survey results.",
+    calculateOnComplete: "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey.",
     triggers: "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects.",
     clearInvisibleValues: "Choose whether or not to clear values for questions hidden by conditional logic and when to do it.",
     textUpdateMode: "Choose from: \"On lost focus\" - the value is updated when the input field loses focus; \"While typing\" - the value is updated in real-time, as users are typing.",

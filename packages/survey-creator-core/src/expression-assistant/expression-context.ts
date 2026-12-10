@@ -10,7 +10,8 @@ import { ISurveyLintOptions } from "survey-core/linter";
 import { SurveyCreatorModel } from "../creator-base";
 import { settings } from "../creator-settings";
 import { editorLocalization } from "../editorLocalization";
-import { buildConditionQuestionList, ConditionEditor, getConditionVariableNames } from "../property-grid/condition-survey";
+import { buildConditionQuestionList, getConditionVariableNames } from "../property-grid/condition-question-list";
+import type { ConditionEditor } from "../property-grid/condition-survey";
 import { IExpressionSite } from "./expression-check";
 import { LintPathResolver } from "./lint-paths";
 

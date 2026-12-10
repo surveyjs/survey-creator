@@ -824,8 +824,8 @@ export var italianTranslation = {
     filter: {
       // [Auto-translated] "Question to filter"
       targetQuestion: "Domanda da filtrare",
-      // [Auto-translated] "Fields"
-      fields: "Campi",
+      // [Auto-translated] "Filter fields"
+      fields: "Campi filtro",
       // [Auto-translated] "Show quick filters"
       showQuickFilters: "Mostra filtri rapidi",
       // [Auto-translated] "Show search bar"
@@ -842,12 +842,12 @@ export var italianTranslation = {
       defaultPreset: "Preimpostazione predefinita",
       // [Auto-translated] "Show presets"
       showPresets: "Mostra preset",
-      // [Auto-translated] "Allow respondents to edit presets"
-      allowEditPresets: "Consenti ai rispondenti di modificare i preset",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddPresets: "Consenti ai rispondenti di aggiungere preset",
-      // [Auto-translated] "Allow respondents to delete presets"
-      allowDeletePresets: "Consentire ai rispondenti di eliminare i preset"
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Consentire agli utenti di modificare i preset",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Consentire agli utenti di aggiungere preset",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Consentire agli utenti di eliminare i preset"
     },
     filterpreset: {
       // [Auto-translated] "Preset name"
@@ -856,10 +856,10 @@ export var italianTranslation = {
       title: "Titolo preimpostato",
       // [Auto-translated] "Filter expression"
       expression: "Espressione del filtro",
-      // [Auto-translated] "Allow respondents to edit this preset"
-      allowEdit: "Consenti ai rispondenti di modificare questo preset",
-      // [Auto-translated] "Allow respondents to delete this preset"
-      allowDelete: "Consentire ai rispondenti di eliminare questo preset"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Consenti agli utenti di modificare questo preset",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Consentire agli utenti di eliminare questo preset"
     },
     filterfield: {
       // [Auto-translated] "Field name"
@@ -1332,6 +1332,8 @@ export var italianTranslation = {
     ruleIsNotSet: "La regola è sbagliata",
     // "Add to the survey results"
     includeIntoResult: "Includi nei risultati del sondaggio",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calcola solo al completamento del rilevamento",
     // "Make the title and description visible"
     showTitle: "Mostra/nascondi titolo",
     // "Select a survey language"
@@ -3107,18 +3109,22 @@ export var italianTranslation = {
       progressBarLocation: "Imposta la posizione della barra di avanzamento. Il valore \"Auto\" visualizza la barra di avanzamento sopra o sotto l'intestazione del rilevamento."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      targetQuestion: "Seleziona una matrice dinamica, una matrice a tendina opponibile o un pannello dinamico le cui righe o pannelli il filtro restringe.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Seleziona una Matrice Multi-selezione o una Matrice Dinamica per filtrarne le righe, oppure un Pannello Dinamico per filtrarne le voci.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Quando selezioni una domanda sotto **Domanda da filtrare**, Survey Creator aggiunge le sue colonne di matrice visibili o le domande del pannello come campi di filtro. Rimuovi i campi per escluderli dal filtro e dalla ricerca. Puoi anche aggiungere campi basati su colonne o domande nascoste.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultPreset: "Il preset si applica all'inizio del sondaggio."
+      defaultPreset: "Il preset si applica all'inizio del sondaggio.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "La barra di ricerca cerca corrispondenze nei campi selezionati. Lascia vuoto per cercare in tutti i campi disponibili."
     },
     filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Usa i nomi dei campi tra parentesi, ad esempio: {price} < 20 e {category} anyof ['Bevande']."
     },
     filterfield: {
-      // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-      operators: "Limita gli operatori che i rispondenti possono utilizzare per filtrare in base a questo campo. Lascia vuoto per consentire tutti gli operatori che si adattano al campo."
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Seleziona gli operatori che gli utenti possono applicare filtrando tramite questo campo. Lascia vuoto per offrire tutti gli operatori supportati dal tipo di campo."
     },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
@@ -3232,6 +3238,8 @@ export var italianTranslation = {
     calculatedValues: "Le variabili personalizzate fungono da variabili intermedie o ausiliarie utilizzate nei calcoli dei moduli. Accettano gli input dei rispondenti come valori di origine. Ogni variabile personalizzata ha un nome univoco e un'espressione su cui si basa.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Selezionare questa opzione se si desidera che il valore calcolato dell'espressione venga salvato insieme ai risultati del rilevamento.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Quando selezionato, il valore rimane vuoto finché il rispondente non completa il sondaggio. Lascia questa impostazione disattivata se il valore deve essere aggiornato man mano che le risposte cambiano, o se una condizione, un trigger o un'altra espressione lo utilizza durante il sondaggio.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Un trigger è un evento o una condizione basata su un'espressione. Una volta che l'espressione è stata valutata come \"true\", un trigger attiva un'azione. Un'azione di questo tipo può facoltativamente avere un effetto su una domanda di destinazione.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."

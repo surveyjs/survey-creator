@@ -13,6 +13,7 @@ import postcssDiscardComments from "postcss-discard-comments";
 
 import { resolve, parse, format, basename } from "node:path";
 import rollupEsbuild from "rollup-plugin-esbuild";
+import { failOnCircularImport } from "./rollup.circular-imports.mjs";
 
 import postcss from "postcss";
 import cssnano from "cssnano";
@@ -135,6 +136,7 @@ export function createUmdConfig(options) {
     context: "this",
     input,
     external,
+    onwarn: failOnCircularImport,
     plugins: [
       pluginVirtual(virtualModules || {}),
       pluginAlias({ entries: aliases || {} }),
@@ -217,6 +219,7 @@ export function createEsmConfig(options) {
   return {
     context: "this",
     input,
+    onwarn: failOnCircularImport,
     plugins: [
       pluginVirtual(virtualModules || {}),
       pluginAlias({ entries: aliases || {} }),
