@@ -29,6 +29,7 @@ function createTextModelMock(language: string): any {
       textModel.onChange();
     },
     getEOL: () => eol,
+    getFullModelRange: () => ({ fullModel: true }),
     getLineCount: () => value.split("\n").length,
     getLineMaxColumn: (line: number) => value.split("\n")[line - 1].length + 1,
     dispose() { textModel.isDisposed = true; },
@@ -41,6 +42,13 @@ function createEditorMock(options: any): any {
     options: options, position: undefined, revealed: undefined, viewState: undefined, isDisposed: false, focusCount: 0,
     getValue: () => textModel.getValue(),
     setValue: (text: string) => textModel.setValue(text),
+    undoStops: 0,
+    pushUndoStop() { editor.undoStops++; },
+    executeEdits(source: string, edits: Array<any>) {
+      expect(edits[0].range).toEqual({ fullModel: true });
+      textModel.edit(edits[0].text);
+      return true;
+    },
     getModel: () => textModel,
     onDidChangeModelContent(handler: () => void) {
       textModel.onChange = handler;
@@ -289,4 +297,58 @@ test("Monaco: the text model kept for the closed tab is disposed with the creato
   expect(textModel.isDisposed).toBeFalsy();
   creator.dispose();
   expect(textModel.isDisposed).toBeTruthy();
+});
+
+test("Monaco: the format action formats the text as an edit the undo history keeps", () => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  creator.activeTab = "json";
+  const plugin = <TabJsonEditorMonacoPlugin>creator.getPlugin("json");
+  const model = <MonacoJsonEditorModel>plugin.model;
+  model.init(document.createElement("div"));
+  const textModel = monaco.instance.getModel();
+  const compact = "{\"elements\":[{\"type\":\"text\",\"name\":\"q2\"}]}";
+  textModel.edit(compact);
+  expect(model.isJSONChanged).toBeTruthy();
+  creator.getActionBarItem("svc-json-format").action();
+  expect(model.text).toBe(JSON.stringify(JSON.parse(compact), null, 2));
+  expect(model.isJSONChanged).toBeTruthy();
+  expect(monaco.instance.undoStops).toBe(2);
+  textModel.undo();
+  expect(model.text).toBe(compact);
+});
+
+test("Monaco: the text is formatted when the tab is opened again", () => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  creator.activeTab = "json";
+  const plugin = <TabJsonEditorMonacoPlugin>creator.getPlugin("json");
+  (<MonacoJsonEditorModel>plugin.model).init(document.createElement("div"));
+  const textModel = monaco.instance.getModel();
+  const compact = "{\"elements\":[{\"type\":\"text\",\"name\":\"q2\"}]}";
+  textModel.edit(compact);
+  creator.activeTab = "designer";
+  expect(creator.survey.getAllQuestions().map(q => q.name)).toEqual(["q2"]);
+
+  creator.activeTab = "json";
+  const model = <MonacoJsonEditorModel>plugin.model;
+  model.init(document.createElement("div"));
+  expect(monaco.instance.getModel()).toBe(textModel);
+  expect(model.text).toBe(JSON.stringify(JSON.parse(compact), null, 2));
+  expect(model.isJSONChanged).toBeFalsy();
+  expect(model.hasErrors).toBeFalsy();
+  textModel.undo();
+  expect(model.text).toBe(compact);
+});
+
+test("Monaco: a formatted text with CRLF line breaks is not formatted again", () => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  creator.activeTab = "json";
+  const model = <MonacoJsonEditorModel>(<TabJsonEditorMonacoPlugin>creator.getPlugin("json")).model;
+  model.init(document.createElement("div"));
+  const textModel = monaco.instance.getModel();
+  textModel.edit(creator.text.replace(/\n/g, "\r\n"));
+  creator.getActionBarItem("svc-json-format").action();
+  expect(monaco.instance.undoStops).toBe(0);
 });
