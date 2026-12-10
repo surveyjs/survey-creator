@@ -11,6 +11,7 @@ import { getLocString } from "../editorLocalization";
 import { ExpressionToDisplayText } from "../expressionToDisplayText";
 import { createExpressionAssistantTitleAction, getExpressionAssistantCreator } from "../expression-assistant/expression-assistant";
 import { createFilterExpressionFeature } from "../expression-assistant/filter-expression-feature";
+import { createFilterPresetDialogAction } from "./filter-preset-dialog";
 
 export class PropertyGridEditorExpression extends PropertyGridEditor {
   public fit(prop: JsonObjectProperty): boolean {
@@ -171,8 +172,9 @@ export class PropertyGridEditorCondition extends PropertyGridEditorExpression {
 }
 
 // A Filter Control preset's expression (filterpreset.expression): a plain text box the author types
-// the filter in, with the expression assistant's action over it - the filter's own AI part, since its
-// variables are the records' fields (createFilterExpressionFeature).
+// the filter in, with two actions over it - survey-core's Edit Preset dialog, where the author picks the
+// fields and their conditions instead (createFilterPresetDialogAction), and the expression assistant
+// with the filter's own AI part, since its variables are the records' fields (createFilterExpressionFeature).
 export class PropertyGridEditorFilterPresetExpression extends PropertyGridEditorText {
   public fit(prop: JsonObjectProperty): boolean {
     return prop.type === "text" && prop.name === "expression" && !!prop.classInfo && prop.classInfo.name === "filterpreset";
@@ -181,6 +183,8 @@ export class PropertyGridEditorFilterPresetExpression extends PropertyGridEditor
     // obj is the grid's object (the control); the preset is the object of the matrix detail panel's question
     const item: any = options.question.obj;
     if (!item || !item.presetOwner) return;
+    const dialogAction = createFilterPresetDialogAction(item, options.question, creatorOptions);
+    if (!!dialogAction) options.actions.push(dialogAction);
     const action = createExpressionAssistantTitleAction(item, options.question, undefined, createFilterExpressionFeature(item.presetOwner));
     if (!!action) options.actions.push(action);
   }

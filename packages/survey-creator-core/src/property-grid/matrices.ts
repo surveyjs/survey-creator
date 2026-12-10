@@ -1143,6 +1143,10 @@ export class PropertyGridEditorFilterPresetPermission extends PropertyGridEditor
   public getJSON(obj: Base, prop: JsonObjectProperty, options: ISurveyCreatorOptions): any {
     return { type: "boolean", renderAs: "checkbox", titleLocation: "hidden" };
   }
+  // Checkboxes in a row sit closer together, as with PropertyGridEditorBoolean.
+  public isSupportGrouping(): boolean {
+    return true;
+  }
   public onCreated(obj: Base, question: Question, prop: JsonObjectProperty): void {
     const controlPropName = filterPresetControlPermissions[prop.name];
     question.valueFromDataCallback = (val: any): boolean => {
