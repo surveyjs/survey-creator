@@ -342,16 +342,6 @@ test.describe(title, () => {
     await compareScreenshot(page, row, "translation-side-by-side-grid-focused-cell.png");
   });
 
-  test("side by side: the vertical orientation", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openTranslation(page, twoPagesTitledJSON, { orientation: "vertical" });
-    const content = page.locator(".st-side-by-side");
-    await expect(content).toHaveClass(/st-side-by-side--vertical/);
-    await expect(page.locator(".st-side-by-side__target [data-name=q2] .svc-translation-state--untranslated")).toHaveText("0/3");
-    await movePointerAway(page);
-    await compareScreenshot(page, content, "translation-side-by-side-vertical.png");
-  });
-
   test("side by side: a right-to-left target language mirrors the action column and the gaps", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     // The language of the e2e test "translate actions: a right-to-left target language ...".

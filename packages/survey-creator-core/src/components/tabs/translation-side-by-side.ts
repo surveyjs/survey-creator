@@ -95,11 +95,6 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   // the property grid survive the switch.
   @property({ defaultValue: "form" }) view: "form" | "grid";
 
-  // How the two panes of the form view are arranged: "horizontal" - the source pane left of
-  // the target pane, "vertical" - the source pane above the target pane. Follows the creator's
-  // translationFormViewOrientation option; the grid view ignores it.
-  @property({ defaultValue: "horizontal" }) orientation: "horizontal" | "vertical";
-
   // The bridge between the real survey strings and their copies in the two panes; the target
   // copy is the editable one.
   private copiesMap = new TranslationCopiesMap();
@@ -120,8 +115,8 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     createUsedStringsRoot: (): TranslationGroup => this.createUsedStringsRoot(),
     isItemTranslated: (item: TranslationItem, locale: string): boolean => this.isItemTranslated(item, locale)
   });
-  // How the two survey copies are built and what keeps them aligned: the row equalizer's nodes, the
-  // lazy row pairs and the scroll mirroring. The copies themselves are sourceSurvey / targetSurvey.
+  // How the two survey copies are built and what keeps them aligned: the row equalizer's nodes and
+  // the lazy row pairs. The copies themselves are sourceSurvey / targetSurvey.
   // After rowEqualizer: the panes read it.
   private readonly panes = new SideBySidePanes({
     createSurvey: (reason: string, onCreated: (survey: SurveyModel) => void): SurveyModel =>
@@ -131,17 +126,14 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       }),
     dropdownOwner: this,
     rowEqualizer: this.rowEqualizer,
-    isScrollMirrorEnabled: (): boolean => this.isScrollMirrorEnabled,
     setupSourceSurvey: (survey: SurveyModel): void => this.setupSourceSurvey(survey),
     setupTargetSurvey: (survey: SurveyModel): void => this.setupTargetSurvey(survey)
   });
 
-  constructor(survey: SurveyModel, options: ISurveyCreatorOptions = null, view: "form" | "grid" = "form",
-    orientation: "horizontal" | "vertical" = "horizontal") {
+  constructor(survey: SurveyModel, options: ISurveyCreatorOptions = null, view: "form" | "grid" = "form") {
     super(survey, options, true);
     // Directly: applyView is for later view switches, the plugin resets the fresh model itself.
     this.setPropertyValueDirectly("view", view);
-    this.orientation = orientation;
     this.useSourceTargetColumns = this.isSideBySideGrid;
     // The form view maps every localizable string of the survey copies; the grid view keeps
     // the default ("used strings only") and lets the user switch via the toolbar dropdown.
@@ -154,11 +146,10 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   public get isSideBySide(): boolean {
     return true;
   }
-  // The class of the element the two panes live in: their arrangement and, when no target
-  // language is selected, the source-pane-only layout.
+  // The class of the element the two panes live in: when no target language is selected,
+  // the source-pane-only layout.
   public get sideBySideRootCss(): string {
     let css = "st-side-by-side";
-    if (this.orientation === "vertical") css += " st-side-by-side--vertical";
     if (!this.targetSurvey) css += " st-side-by-side--no-target";
     return css;
   }
@@ -761,9 +752,6 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
       // The rows of the previous page leave the DOM - their pairs are dropped.
       this.rowEqualizer.scheduleUpdate();
     }
-    if (name === "orientation") {
-      this.panes.updateScrollMirror();
-    }
   }
   // Rebuilds the editing surface after a view change: the grid view builds the strings grid
   // over the current survey, the form view builds the two survey copies.
@@ -1056,23 +1044,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   public hideUntranslatedStringsDialog(): void {
     this.untranslatedStringsDialog.hide();
   }
-  // The vertical arrangement gives each pane its own scrollbar and keeps them in sync by
-  // mirroring scrollTop. The UI components pass their pane elements here in every arrangement;
-  // passing null/undefined (on unmount) detaches the listener. In the horizontal arrangement
-  // the panes share one scroll container (see translation.scss) and do not scroll on their
-  // own, so no listener is attached there.
-  public setSourceScrollElement(element: HTMLElement): void {
-    this.panes.setScrollElement(0, element);
-  }
-  public setTargetScrollElement(element: HTMLElement): void {
-    this.panes.setScrollElement(1, element);
-  }
-  public get isScrollMirrorEnabled(): boolean {
-    return this.orientation === "vertical";
-  }
   public dispose(): void {
-    // Detaches the scroll listeners of the panes.
-    this.panes.dispose();
     this.rowEqualizer.dispose();
     this.hideElementStringsDialog();
     this.hideUntranslatedStringsDialog();

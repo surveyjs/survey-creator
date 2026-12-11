@@ -26,7 +26,6 @@ export interface IOpenTranslationOptions {
   mode?: "sideBySide" | "multipleLanguages";
   // The side-by-side views: the two panes, or the table of page groups.
   view?: "form" | "grid";
-  orientation?: "horizontal" | "vertical";
   // Set through the tab's model once it is open: a language the survey has no strings for yet.
   targetLocale?: string;
   // The phone size of screenshotTests/mobile-view.spec.ts. The mobile tab bar offers the Designer and
@@ -43,9 +42,6 @@ export async function openTranslation(page: Page, json: any = twoPagesJson, opti
   await setCreatorProp(page, "translationMode", mode);
   if (mode === "sideBySide") {
     await setCreatorProp(page, "translationSideBySideView", options.view || "form");
-    if (!!options.orientation) {
-      await setCreatorProp(page, "translationFormViewOrientation", options.orientation);
-    }
   }
   await getTabbedMenuItemByText(page, "Translation").click();
   if (!!options.targetLocale) {

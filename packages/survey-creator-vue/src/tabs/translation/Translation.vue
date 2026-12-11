@@ -10,10 +10,10 @@
     </div>
     <div v-if="!model.isEmpty && sideBySideModel" :class="sideBySideModel.sideBySideRootCss">
       <div class="st-side-by-side__panes">
-        <div class="st-side-by-side__source" :key="sideBySideModel.sourceSurvey?.elementIdPrefix" :ref="setSourceScrollElement">
+        <div class="st-side-by-side__source" :key="sideBySideModel.sourceSurvey?.elementIdPrefix">
           <SurveyComponent :model="sideBySideModel.sourceSurvey"></SurveyComponent>
         </div>
-        <div v-if="sideBySideModel.targetSurvey" class="st-side-by-side__target" :key="sideBySideModel.targetSurvey?.elementIdPrefix" :ref="setTargetScrollElement">
+        <div v-if="sideBySideModel.targetSurvey" class="st-side-by-side__target" :key="sideBySideModel.targetSurvey?.elementIdPrefix">
           <SurveyComponent :model="sideBySideModel.targetSurvey"></SurveyComponent>
         </div>
       </div>
@@ -35,10 +35,4 @@ const sideBySideModel = computed<TranslationSideBySide | undefined>(() =>
 const stringsModel = computed<TranslationBase | undefined>(() =>
   sideBySideModel.value ? undefined : props.model
 );
-const setSourceScrollElement = (el: unknown) => {
-  sideBySideModel.value?.setSourceScrollElement(el as HTMLElement);
-};
-const setTargetScrollElement = (el: unknown) => {
-  sideBySideModel.value?.setTargetScrollElement(el as HTMLElement);
-};
 </script>

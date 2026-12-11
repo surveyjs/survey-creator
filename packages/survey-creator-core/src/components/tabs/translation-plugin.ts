@@ -136,8 +136,7 @@ export class TabTranslationPlugin implements ICreatorPlugin {
   // restores them. Undefined until the user picks a language - the defaults apply then.
   private sideBySideLocales: { source: string, target: string };
   private activateSideBySide(): void {
-    const model = new TranslationSideBySide(this.creator.survey, this.creator,
-      this.creator.translationSideBySideView, this.creator.translationFormViewOrientation);
+    const model = new TranslationSideBySide(this.creator.survey, this.creator, this.creator.translationSideBySideView);
     this.model = model;
     model.limitAllPagesOnLargeSurvey = true;
     this.wireModelCallbacks(model);

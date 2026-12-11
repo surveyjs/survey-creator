@@ -239,11 +239,6 @@ export class SurveyCreatorModel extends Base
   // "grid" - a translation grid with a source and a target locale column. Users can
   // switch the view with a button group in the Translation property grid, which updates this property.
   public translationSideBySideView: "form" | "grid" = "form";
-  // How the two panes of the form view are arranged; applies only if translationMode is
-  // "sideBySide" and translationSideBySideView is "form":
-  // "horizontal" - the source pane left of the target pane, "vertical" - the source pane
-  // above the target pane. Default value: "horizontal".
-  public translationFormViewOrientation: "horizontal" | "vertical" = "horizontal";
   /**
    * Specifies whether to display the [Logic](https://surveyjs.io/survey-creator/documentation/end-user-guide/user-interface#logic-tab) tab.
    *

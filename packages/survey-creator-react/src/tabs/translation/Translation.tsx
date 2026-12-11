@@ -51,13 +51,11 @@ export class TabTranslationComponent extends SurveyElementBase<any, any> {
     return (
       <div className={model.sideBySideRootCss}>
         <div className="st-side-by-side__panes">
-          <div key={model.sourceSurvey?.elementIdPrefix} className="st-side-by-side__source"
-            ref={(el) => { model.setSourceScrollElement(el); }}>
+          <div key={model.sourceSurvey?.elementIdPrefix} className="st-side-by-side__source">
             <Survey model={model.sourceSurvey}></Survey>
           </div>
           {!!targetSurvey ?
-            <div key={targetSurvey.elementIdPrefix} className="st-side-by-side__target"
-              ref={(el) => { model.setTargetScrollElement(el); }}>
+            <div key={targetSurvey.elementIdPrefix} className="st-side-by-side__target">
               <Survey model={targetSurvey}></Survey>
             </div> : null}
         </div>

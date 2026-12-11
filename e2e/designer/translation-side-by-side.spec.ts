@@ -88,30 +88,6 @@ test.describe(title, () => {
     await expect(getTargetTextEditor(page, "Frage 1")).toBeVisible();
   });
 
-  test("vertical orientation: the source pane above the target pane, each half the surface", async ({ page }) => {
-    await openTranslation(page, json, { orientation: "vertical" });
-    await expect(page.locator(".st-side-by-side--vertical")).toBeVisible();
-    const contentBox = (await page.locator(".st-side-by-side").boundingBox())!;
-    const sourceBox = (await page.locator(".st-side-by-side__source").boundingBox())!;
-    const targetBox = (await page.locator(".st-side-by-side__target").boundingBox())!;
-    // Both panes are as wide as the surface and split its height.
-    expect(Math.abs(sourceBox.width - contentBox.width)).toBeLessThanOrEqual(2);
-    expect(Math.abs(targetBox.width - contentBox.width)).toBeLessThanOrEqual(2);
-    expect(Math.abs(sourceBox.height - targetBox.height)).toBeLessThanOrEqual(2);
-    // The source pane is the upper one; the target starts where it ends.
-    expect(Math.abs(targetBox.y - (sourceBox.y + sourceBox.height))).toBeLessThanOrEqual(2);
-    // Both panes work as they do in the horizontal arrangement.
-    await expect(page.locator(".st-side-by-side__source").getByText("Question 1")).toBeVisible();
-    await typeIntoStringEditor(page, getTargetTextEditor(page, "Frage 1"), "Frage 1 neu");
-    expect((await getJSON(page)).pages[0].elements[0].title.de).toEqual("Frage 1 neu");
-
-    // No target language: the source pane, alone, takes the whole height.
-    await page.locator(".svc-side-bar .spg-question[data-name=targetLocale]").getByRole("button", { name: "Clear" }).click();
-    await expect(page.locator(".st-side-by-side__target")).toHaveCount(0);
-    const fullBox = (await page.locator(".st-side-by-side__source").boundingBox())!;
-    expect(Math.abs(fullBox.height - contentBox.height)).toBeLessThanOrEqual(2);
-  });
-
   test("toolbar: pages dropdown holds real pages only; property grid dropdowns show default languages", async ({ page }) => {
     await openTranslation(page);
     await expect(getBarItemByTitle(page, "All Pages")).toHaveCount(0);
@@ -521,7 +497,7 @@ test.describe(title, () => {
   test("mobile view: the panes stay side by side, and the element strings dialog opens as an overlay that edits the JSON", async ({ page }) => {
     await openTranslation(page, json, { mobile: true });
     await expect(page.locator(".svc-side-bar__container")).toBeHidden();
-    // The panes keep their horizontal arrangement: each takes half of the width.
+    // The panes stay side by side on a phone: each takes half of the width.
     await expect(async () => {
       const content = (await page.locator(".st-side-by-side").boundingBox())!;
       const source = (await page.locator(".st-side-by-side__source").boundingBox())!;
@@ -1017,7 +993,7 @@ test.describe(title + " choices", () => {
   test("question strings dialog: title bar, Used / All Strings switch, three columns, target edit updates the column choice translation", async ({ page }) => {
     await openTranslation(page, choicesJson);
     // The panes render lazily - scroll the matrix into the view before using its title action.
-    // The panes share one scroll container in the horizontal arrangement.
+    // The panes share one scroll container.
     await page.locator(".st-side-by-side").evaluate(el => { el.scrollTop = el.scrollHeight; });
     await page.locator(".st-side-by-side__target [data-name=q3] .svc-translation-state").click();
     const dialog = getStringsDialog(page);

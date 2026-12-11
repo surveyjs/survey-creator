@@ -29,7 +29,6 @@ export interface ISideBySidePanesOwner {
   // The flattened dropdown/tagbox choice lists of both panes render through it.
   readonly dropdownOwner: ITranslationDropdownOwner;
   readonly rowEqualizer: TranslationRowEqualizer;
-  isScrollMirrorEnabled(): boolean;
   // The model's own set-up of the source and the target pane, the last step of their creation.
   setupSourceSurvey(survey: SurveyModel): void;
   setupTargetSurvey(survey: SurveyModel): void;
@@ -37,9 +36,8 @@ export interface ISideBySidePanesOwner {
 
 // The two survey copies of the form view: how they are built (design mode, the runner css classes,
 // the header, the placeholders and blank spaces that keep their rows aligned), the row-equalizer
-// wiring of their rendered rows, the pairing of their lazily rendered rows and the scroll mirroring of
-// the vertical arrangement. Owned by TranslationSideBySide, which keeps the copies themselves
-// (sourceSurvey / targetSurvey) and disposes this with it.
+// wiring of their rendered rows and the pairing of their lazily rendered rows. Owned by
+// TranslationSideBySide, which keeps the copies themselves (sourceSurvey / targetSurvey).
 export class SideBySidePanes {
   constructor(private owner: ISideBySidePanesOwner) { }
   // Dropdown/tagbox choices live in a popup that never opens in design mode, so the panes
@@ -341,51 +339,5 @@ export class SideBySidePanes {
       row.unRegisterFunctionOnPropertyValueChanged("isNeedRender", lazyRowPairKey);
     }));
     this.lazyRowPairs = [];
-  }
-  // The vertical arrangement gives each pane its own scrollbar and keeps them in sync by
-  // mirroring scrollTop (see TranslationSideBySide.setSourceScrollElement). Index 0 is the source
-  // pane, 1 the target pane.
-  private scrollElements: Array<HTMLElement> = [undefined, undefined];
-  private scrollHandlers: Array<() => void> = [undefined, undefined];
-  public setScrollElement(index: number, element: HTMLElement): void {
-    const prev = this.scrollElements[index];
-    if (prev === element) return;
-    this.detachScrollHandler(index);
-    this.scrollElements[index] = element || undefined;
-    this.attachScrollHandler(index);
-  }
-  private attachScrollHandler(index: number): void {
-    const element = this.scrollElements[index];
-    if (!element || !this.owner.isScrollMirrorEnabled() || !!this.scrollHandlers[index]) return;
-    const handler = (): void => this.syncScroll(index);
-    this.scrollHandlers[index] = handler;
-    element.addEventListener("scroll", handler);
-  }
-  private detachScrollHandler(index: number): void {
-    const element = this.scrollElements[index];
-    const handler = this.scrollHandlers[index];
-    if (!!element && !!handler) element.removeEventListener("scroll", handler);
-    this.scrollHandlers[index] = undefined;
-  }
-  // An orientation change: the mirror follows it on the elements already registered.
-  public updateScrollMirror(): void {
-    [0, 1].forEach(index => {
-      this.detachScrollHandler(index);
-      this.attachScrollHandler(index);
-    });
-  }
-  // Mirrors scrollTop into the other pane. The mirrored pane's echo scroll event finds the
-  // values already equal and stops, so no re-entrancy flag is needed.
-  private syncScroll(index: number): void {
-    const from = this.scrollElements[index];
-    const to = this.scrollElements[1 - index];
-    if (!from || !to || to.scrollTop === from.scrollTop) return;
-    to.scrollTop = from.scrollTop;
-  }
-  // Detaches the scroll listeners. The lazy row pairs and the blank spaces belong to the copies, so
-  // the model releases them when it disposes the copies (see TranslationSideBySide.disposeInstances).
-  public dispose(): void {
-    this.setScrollElement(0, undefined);
-    this.setScrollElement(1, undefined);
   }
 }

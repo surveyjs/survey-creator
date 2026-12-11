@@ -14,10 +14,10 @@ import { CreatorTester } from "../creator-tester";
 import { countRootBuilds, createTreeOnceCreator, getSideBySideSnapshot, getTreeOnceJSON } from "./translation-tree-once-helper";
 import { treeOnceBaseline } from "./translation-tree-once-baseline";
 import {
-  IFakeDialog, blurWith, createSideBySideFormCreator, createSideBySideGridCreator, createTranslationCreator, findStringMatrix,
+  IFakeDialog, blurWith, createSideBySideFormCreator, createSideBySideGridCreator, findStringMatrix,
   getConfirmDialogContent, getGroupCountText, getGroupNames, getLocaleCell, getLocaleColumnTitles, getProgressText, getRowItem,
   getSettingsAction, getSettingsQuestion, getSideBySideModel, getSourceCell, getStringCellHtml, getStringMatrices, getTargetCell,
-  getTargetProgress, getTranslationModel, getTranslationPlugin, isGroupExpanded, translationModeOptions, withFakeDialog,
+  getTargetProgress, getTranslationModel, getTranslationPlugin, isGroupExpanded, withFakeDialog,
   withFakeResizeObserver
 } from "./translation-test-kit";
 import "survey-core/survey.i18n";
@@ -49,10 +49,6 @@ const sideBySideJSON = {
 
 function createSideBySideCreator(json: any = sideBySideJSON, beforeActivate?: (creator: CreatorTester) => void): CreatorTester {
   return createSideBySideFormCreator(json, beforeActivate);
-}
-// The form view with the panes one above the other.
-function createVerticalCreator(json: any = sideBySideJSON): CreatorTester {
-  return createTranslationCreator(Object.assign({ translationFormViewOrientation: "vertical" }, translationModeOptions["sideBySide form"]), json);
 }
 function getListItems(creator: CreatorTester, actionId: string): Array<any> {
   const action = creator.toolbar.getActionById(actionId);
@@ -496,47 +492,6 @@ test("onTranslationItemChanging applies to forwarded edits", () => {
   const realQuestion = creator.survey.getQuestionByName("q1");
   expect(realQuestion.locTitle.getLocaleText("de")).toBe("Frage 1 neu!");
   expect(targetQuestion.locTitle.getLocaleText("de")).toBe("Frage 1 neu!");
-});
-
-test("source and target panes keep their scrollbars in sync", () => {
-  // The vertical arrangement: each pane has a scrollbar of its own, mirrored by the model.
-  const creator = createVerticalCreator();
-  const model = getSideBySideModel(creator);
-  expect(model.orientation).toBe("vertical");
-  expect(model.isScrollMirrorEnabled).toBe(true);
-  const source = document.createElement("div");
-  const target = document.createElement("div");
-  model.setSourceScrollElement(source);
-  model.setTargetScrollElement(target);
-
-  source.scrollTop = 100;
-  source.dispatchEvent(new Event("scroll"));
-  expect(target.scrollTop).toBe(100);
-
-  target.scrollTop = 40;
-  target.dispatchEvent(new Event("scroll"));
-  expect(source.scrollTop).toBe(40);
-
-  // Unmounting a pane (element set to undefined) detaches the sync.
-  model.setSourceScrollElement(undefined);
-  target.scrollTop = 70;
-  target.dispatchEvent(new Event("scroll"));
-  expect(source.scrollTop).toBe(40);
-
-  // Re-attaching a new element (a rebuilt pane) restores the sync.
-  const newSource = document.createElement("div");
-  model.setSourceScrollElement(newSource);
-  target.scrollTop = 25;
-  target.dispatchEvent(new Event("scroll"));
-  expect(newSource.scrollTop).toBe(25);
-
-  // dispose() detaches everything; firing scroll on old elements must not throw.
-  creator.activeTab = "designer";
-  expect(() => {
-    target.scrollTop = 10;
-    target.dispatchEvent(new Event("scroll"));
-  }).not.toThrow();
-  expect(newSource.scrollTop).toBe(25);
 });
 
 const navCaptionProps = ["pagePrevText", "pageNextText", "completeText", "previewText", "startSurveyText"];
@@ -2737,49 +2692,13 @@ test("Untranslated strings dialog: an undo while it is open reaches its cells", 
   });
 });
 
-test("orientation: the panes are arranged horizontally by default and vertically on demand", () => {
+test("the root class marks the source-pane-only layout when no target language is selected", () => {
   const creator = createSideBySideCreator();
   const model = getSideBySideModel(creator);
-  expect(model.orientation).toBe("horizontal");
   expect(model.sideBySideRootCss).toBe("st-side-by-side");
-
-  const verticalCreator = createVerticalCreator();
-  const verticalModel = getSideBySideModel(verticalCreator);
-  expect(verticalModel.orientation).toBe("vertical");
-  expect(verticalModel.sideBySideRootCss).toBe("st-side-by-side st-side-by-side--vertical");
-  // No target language - the source pane takes the whole surface in both arrangements.
-  verticalModel.targetLocale = "";
-  expect(verticalModel.targetSurvey).toBeFalsy();
-  expect(verticalModel.sideBySideRootCss).toBe("st-side-by-side st-side-by-side--vertical st-side-by-side--no-target");
-});
-
-test("horizontal orientation attaches no scroll mirror; the vertical one does", () => {
-  const creator = createSideBySideCreator();
-  const model = getSideBySideModel(creator);
-  expect(model.orientation).toBe("horizontal");
-  expect(model.isScrollMirrorEnabled).toBe(false);
-  const source = document.createElement("div");
-  const target = document.createElement("div");
-  model.setSourceScrollElement(source);
-  model.setTargetScrollElement(target);
-  source.scrollTop = 100;
-  source.dispatchEvent(new Event("scroll"));
-  expect(target.scrollTop).toBe(0);
-  target.scrollTop = 40;
-  target.dispatchEvent(new Event("scroll"));
-  expect(source.scrollTop).toBe(100);
-
-  // Switching the arrangement attaches the mirror to the registered elements - and detaches it again.
-  model.orientation = "vertical";
-  expect(model.isScrollMirrorEnabled).toBe(true);
-  source.scrollTop = 70;
-  source.dispatchEvent(new Event("scroll"));
-  expect(target.scrollTop).toBe(70);
-  model.orientation = "horizontal";
-  source.scrollTop = 20;
-  source.dispatchEvent(new Event("scroll"));
-  expect(target.scrollTop).toBe(70);
-  creator.activeTab = "designer";
+  model.targetLocale = "";
+  expect(model.targetSurvey).toBeFalsy();
+  expect(model.sideBySideRootCss).toBe("st-side-by-side st-side-by-side--no-target");
 });
 
 // The survey the row-height tests render: a panel with a title row, a panel without
