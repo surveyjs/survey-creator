@@ -4,8 +4,8 @@ import { AIChatPanelModel } from "./chat/ai-chat-panel";
 import { openAIChat } from "./chat/ai-chat-model";
 import { addAIElementAction, addAIPropertyTitleAction, createAILogicNewAction, createAILogicRowAction } from "./chat/ai-entry-points";
 import { aiPluginName } from "./ai-plugin-host";
-import { AILocalStepClient, AIPromptEventBase, AIStepClient, mergeAIPrompts } from "survey-core/ai";
-import type { AIPromptBundle, AIPromptSet, IAIStepClient } from "survey-core/ai";
+import { AILocalStepClient, AIPromptEventBase, AIStepClient, mergeAIPrompts, SurveyAIPlugin } from "survey-core/ai";
+import type { AIPromptBundle, AIPromptSet, IAIStepClient, ISurveyAIPluginOptions } from "survey-core/ai";
 import { AIContextRegistry, AIEntryPoint, getBuiltInAIContexts, IAIContextDefinition, IAIContextTarget } from "./ai-contexts";
 
 export interface ICreatorAIPluginOptions {
@@ -96,6 +96,7 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     this.addEvent<CreatorAIPlugin, IAIContextButtonShowingEvent>(() => this.refresh());
   private pluginOptions: ICreatorAIPluginOptions = {};
   private promptSet: AIPromptSet;
+  private previewPlugin: SurveyAIPlugin;
   private provider: any;
   private unsubscribers: Array<() => void> = [];
   private isPluginDisposed = false;
@@ -129,6 +130,10 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
       } else {
         options.actions.push(createAILogicNewAction(creator));
       }
+    });
+    // a Filter Control in Preview asks AI through this plugin's AI server or prompts
+    this.subscribe(creator.onSurveyInstanceCreated, (_, options) => {
+      if (options.area === "preview-tab")this.attachToPreview(options.survey);
     });
     // adorners the designer built before the plugin existed get its button
     creator.refreshElementActions();
@@ -169,6 +174,28 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
   public createStepClient(): IAIStepClient {
     if (this.isLocal) return new AILocalStepClient(this.promptSet, (prompt, request, signal) => this.onPrompt.send(this, prompt, request, signal));
     return new AIStepClient(this.serviceUrl);
+  }
+  // A Filter Control in Preview offers AI: the plugin is on, Preview is one of its tabs, and it has an AI server or
+  // prompts with the filter context and an onPrompt handler.
+  public isPreviewAIAvailable(): boolean {
+    return !this.isPluginDisposed && this.enabled !== false && this.isTabAllowed("test") && this.isServiceAvailable() && this.hasPromptContext("filter");
+  }
+  // The Preview's survey gets a SurveyAIPlugin of the same AI server or prompts (the next Preview takes new options);
+  // its steps go through this plugin's onRequestSending and onPrompt (contextType "filter").
+  private attachToPreview(survey: SurveyModel): void {
+    this.detachPreview();
+    if (!this.serviceUrl && !this.isLocal) return;
+    const plugin = new AIPreviewSurveyPlugin(survey, { serviceUrl: this.serviceUrl, prompts: this.pluginOptions.prompts }, this);
+    plugin.onRequestSending.add((_, options) => this.onRequestSending.fire(this, options));
+    plugin.onPrompt.add((_, options) => {
+      this.onPrompt.send(this, options.prompt, options.request, options.signal)
+        .then(answer => options.callback(answer), (e: Error) => options.callback({ error: e.message }));
+    });
+    this.previewPlugin = plugin;
+  }
+  private detachPreview(): void {
+    if (!!this.previewPlugin)this.previewPlugin.dispose();
+    this.previewPlugin = undefined;
   }
   // re-evaluates every AI button (after a change of a live definition, for example)
   public refresh(): void {
@@ -269,6 +296,7 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     const creator = this.creator;
     this.unsubscribers.forEach(u => u());
     this.unsubscribers = [];
+    this.detachPreview();
     const panels = creator.layoutPanels;
     for (let i = panels.length - 1; i >= 0; i--) {
       if (panels[i].model === this.panel) panels.splice(i, 1);
@@ -290,6 +318,17 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     this.onChatOpening.clear();
     this.onContextButtonShowing.clear();
     super.dispose();
+  }
+}
+
+// The SurveyAIPlugin of the Preview's survey: it offers AI while the creator's plugin does, so its forwarding onPrompt
+// handler shows no AI button the creator's own onPrompt cannot serve.
+class AIPreviewSurveyPlugin extends SurveyAIPlugin {
+  constructor(survey: SurveyModel, options: ISurveyAIPluginOptions, private owner: CreatorAIPlugin) {
+    super(survey, options);
+  }
+  public isFilterAIAvailable(): boolean {
+    return super.isFilterAIAvailable() && this.owner.isPreviewAIAvailable();
   }
 }
 
