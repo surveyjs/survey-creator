@@ -1,7 +1,7 @@
 import { Action, Base, ComputedUpdater, IAction, Question } from "survey-core";
 import { SurveyCreatorModel, SurveyLogicItem } from "survey-creator-core";
 import { getAIString } from "../ai-strings";
-import { getAIPlugin, getAIServiceUrl } from "../ai-plugin-host";
+import { getAIPlugin } from "../ai-plugin-host";
 import type { AIEntryPoint, IAIContextDefinition, IAIContextTarget } from "../ai-contexts";
 import { AIChatPanelModel } from "./ai-chat-panel";
 
@@ -14,7 +14,7 @@ const aiIcon = "icon-ai-24x24";
 interface IAIEntryPointHost {
   panel: AIChatPanelModel;
   enabled: boolean;
-  serviceUrl: string;
+  isServiceAvailable(): boolean;
   createTarget(entryPoint: AIEntryPoint, element?: Base, propertyName?: string, logicItem?: SurveyLogicItem): IAIContextTarget;
   findContext(target: IAIContextTarget): IAIContextDefinition;
   isContextButtonVisible(target: IAIContextTarget): boolean;
@@ -24,7 +24,7 @@ function hostOf(creator: SurveyCreatorModel): IAIEntryPointHost {
 }
 export function isAIPanelAvailable(creator: SurveyCreatorModel): boolean {
   const plugin = hostOf(creator);
-  return !!plugin && plugin.enabled !== false && !!getAIServiceUrl(plugin) && !!plugin.panel;
+  return !!plugin && plugin.enabled !== false && plugin.isServiceAvailable() && !!plugin.panel;
 }
 // the target with the current tab (the pipeline runs again when the tab changes)
 function visibleUpdater(creator: SurveyCreatorModel, make: () => IAIContextTarget): any {

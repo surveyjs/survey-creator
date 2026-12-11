@@ -3,12 +3,18 @@ import { SurveyCreatorModel, ICreatorPlugin, IExpressionAssistantTarget, SurveyL
 import { AIChatPanelModel } from "./chat/ai-chat-panel";
 import { openAIChat } from "./chat/ai-chat-model";
 import { addAIElementAction, addAIPropertyTitleAction, createAILogicNewAction, createAILogicRowAction } from "./chat/ai-entry-points";
-import { aiPluginName, getAIServiceUrl } from "./ai-plugin-host";
+import { aiPluginName } from "./ai-plugin-host";
+import { AILocalStepClient, AIPromptEventBase, AIStepClient, mergeAIPrompts } from "survey-core/ai";
+import type { AIPromptBundle, AIPromptSet, IAIStepClient } from "survey-core/ai";
 import { AIContextRegistry, AIEntryPoint, getBuiltInAIContexts, IAIContextDefinition, IAIContextTarget } from "./ai-contexts";
 
 export interface ICreatorAIPluginOptions {
-  // the AI server of the SurveyJS AI protocol (survey-ai-server). No AI button shows without it
+  // the AI server of the SurveyJS AI protocol (survey-ai-server): it builds the prompts, the creator sends its contexts
   serviceUrl?: string;
+  // the prompts ([surveyCorePrompts, creatorPrompts] of survey-core/ai-prompts and survey-creator-core/ai-prompts): the
+  // creator builds them and onPrompt sends them to the application's model; they win over serviceUrl. No AI button
+  // shows without serviceUrl or prompts with an onPrompt handler, and none for a context type the prompts lack
+  prompts?: AIPromptBundle | Array<AIPromptBundle>;
   // a global switch for every AI entry point (default: true)
   enabled?: boolean;
   // the token budget of the context a conversation sends (default: 6000)
@@ -75,6 +81,9 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
   @property({ defaultValue: 0 }) visibilityVersion: number;
   // fired before every step is sent to serviceUrl: { request, headers, cancel }
   public onRequestSending: EventBase<CreatorAIPlugin, any> = new EventBase<CreatorAIPlugin, any>();
+  // raised with the prompt of every model call when the plugin has prompts: send it to a model and pass the model's
+  // tool calls (or an error text) to callback. Without a handler the creator offers no AI
+  public readonly onPrompt: AIPromptEventBase<CreatorAIPlugin> = new AIPromptEventBase<CreatorAIPlugin>();
   // narrows what the AI may do: { restrictions, context, element, propertyName }; widening is ignored
   public onRequestRestrictions: EventBase<CreatorAIPlugin, any> = new EventBase<CreatorAIPlugin, any>();
   // a conversation starts: { context, contextType, propertyKind, target, suggestions, operations, placeholder, allow };
@@ -86,6 +95,7 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
   public onContextButtonShowing: EventBase<CreatorAIPlugin, IAIContextButtonShowingEvent> =
     this.addEvent<CreatorAIPlugin, IAIContextButtonShowingEvent>(() => this.refresh());
   private pluginOptions: ICreatorAIPluginOptions = {};
+  private promptSet: AIPromptSet;
   private provider: any;
   private unsubscribers: Array<() => void> = [];
   private isPluginDisposed = false;
@@ -95,6 +105,8 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     // every built-in context goes through the same register call a developer uses
     getBuiltInAIContexts().forEach(def => this.contexts.register(def, true));
     this.contexts.onChanged = () => this.refresh();
+    // adding or removing an onPrompt handler shows or hides the AI buttons
+    this.onPrompt.onCallbacksChanged = () => this.refresh();
     this.updateOptions(options);
     // one AI plugin per creator: a second one replaces the first
     const previous: any = creator.getPlugin(aiPluginName, false);
@@ -122,7 +134,7 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     creator.refreshElementActions();
     this.provider = creator.expressionAssistantProvider = {
       isAvailable: (target?: { obj: Base, propertyName: string }) => {
-        if (!target) return this.enabled !== false && !!getAIServiceUrl(this);
+        if (!target) return this.enabled !== false && this.isServiceAvailable();
         return this.isContextButtonVisible(this.createTarget("propertyTitle", target.obj, target.propertyName));
       },
       open: (target: IExpressionAssistantTarget) => { openAIChat(creator, target); }
@@ -130,14 +142,33 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
   }
   public getType(): string { return "creatoraiplugin"; }
   public get options(): ICreatorAIPluginOptions { return this.pluginOptions; }
-  // a shallow merge; every AI button re-evaluates at once
+  // a shallow merge; every AI button re-evaluates at once. A mistake in the prompt bundles throws before anything changes
   public updateOptions(options: ICreatorAIPluginOptions): void {
     if (!options) return;
+    const promptSet = options.prompts === undefined ? this.promptSet : !!options.prompts ? mergeAIPrompts(options.prompts) : undefined;
     this.pluginOptions = Object.assign({}, this.pluginOptions, options);
+    this.promptSet = promptSet;
     if (options.serviceUrl !== undefined)this.serviceUrl = options.serviceUrl;
     if (options.enabled !== undefined)this.enabled = options.enabled;
     if (options.contextTokens !== undefined)this.contextTokens = options.contextTokens;
     this.refresh();
+  }
+  // true: the plugin has prompts - the prompt is built here and onPrompt sends it
+  public get isLocal(): boolean {
+    return !!this.promptSet;
+  }
+  // an AI server, or prompts with an onPrompt handler
+  public isServiceAvailable(): boolean {
+    return this.isLocal ? !this.onPrompt.isEmpty : !!this.serviceUrl;
+  }
+  // the prompts have the context type (an AI server answers for its own)
+  public hasPromptContext(contextType: string): boolean {
+    return !this.isLocal || Object.prototype.hasOwnProperty.call(this.promptSet.contexts, contextType);
+  }
+  // the transport of a conversation's steps
+  public createStepClient(): IAIStepClient {
+    if (this.isLocal) return new AILocalStepClient(this.promptSet, (prompt, request, signal) => this.onPrompt.send(this, prompt, request, signal));
+    return new AIStepClient(this.serviceUrl);
   }
   // re-evaluates every AI button (after a change of a live definition, for example)
   public refresh(): void {
@@ -169,14 +200,14 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     if (!Array.isArray(contexts)) return true;
     return contexts.indexOf(def.name) > -1 || contexts.indexOf(def.contextType) > -1;
   }
-  // The visibility pipeline of every entry point: enabled -> serviceUrl -> contexts -> tabs -> elements ->
+  // The visibility pipeline of every entry point: enabled -> serviceUrl or prompts -> contexts -> the prompts' context types -> tabs -> elements ->
   // properties -> the registry (entry points, tabs, fits) -> onContextButtonShowing.
   public isContextButtonVisible(target: IAIContextTarget): boolean {
     // read first: a change of the options or of the registry re-runs every computed visibility
     if (this.visibilityVersion < 0) return false;
-    if (this.isPluginDisposed || !target || this.enabled === false || !getAIServiceUrl(this)) return false;
+    if (this.isPluginDisposed || !target || this.enabled === false || !this.isServiceAvailable()) return false;
     const def = this.findContext(target);
-    if (!def) return false;
+    if (!def || !this.hasPromptContext(def.contextType)) return false;
     const visible = this.passesOptions(target, def);
     if (this.onContextButtonShowing.isEmpty) return visible;
     const options: IAIContextButtonShowingEvent = {
@@ -252,6 +283,8 @@ export class CreatorAIPlugin extends Base implements ICreatorPlugin {
     if (!!this.panel)this.panel.dispose();
     this.panel = undefined;
     this.contexts.onChanged = undefined;
+    this.onPrompt.onCallbacksChanged = undefined;
+    this.onPrompt.clear();
     this.onRequestSending.clear();
     this.onRequestRestrictions.clear();
     this.onChatOpening.clear();

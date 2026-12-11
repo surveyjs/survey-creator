@@ -1,7 +1,7 @@
 import { Action, Base, ComputedUpdater, property } from "survey-core";
 import { SurveyCreatorModel } from "survey-creator-core";
 import { getAIString } from "../ai-strings";
-import { fireAIPluginEvent, getAIPlugin, getAIServiceUrl } from "../ai-plugin-host";
+import { fireAIPluginEvent, getAIPlugin, isAIServiceAvailable } from "../ai-plugin-host";
 import { AIChatModel, IAIChatEngine, IAIChatTarget } from "./ai-chat-model";
 import type { AIEntryPoint, IAIContextDefinition, IAIContextTarget } from "../ai-contexts";
 
@@ -38,7 +38,7 @@ export class AIChatPanelModel extends Base {
   public getType(): string { return "aichatpanelmodel"; }
   public get isAvailable(): boolean {
     const plugin: any = getAIPlugin(this.creator);
-    if (!plugin || plugin.enabled === false || !getAIServiceUrl(plugin)) return false;
+    if (!plugin || plugin.enabled === false || !isAIServiceAvailable(plugin)) return false;
     // a tab the options allow, or one where the toolbar button shows (onContextButtonShowing may show it)
     return plugin.isTabAllowed(this.creator.activeTab) || plugin.isContextButtonVisible(plugin.createTarget("toolbar"));
   }

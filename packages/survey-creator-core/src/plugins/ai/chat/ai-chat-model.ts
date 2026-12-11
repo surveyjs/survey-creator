@@ -1,11 +1,11 @@
 import { Base, FilterAIFeature, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property } from "survey-core";
-import { AIAgentLoop, AIConversation, AIStepClient, buildFilterProtocolContext, FilterAIToolExecutor } from "survey-core/ai";
-import type { AIRequestOutcome, IAIToolExecutor } from "survey-core/ai";
+import { AIAgentLoop, AIConversation, buildFilterProtocolContext, FilterAIToolExecutor } from "survey-core/ai";
+import type { AIRequestOutcome, IAIStepClient, IAIToolExecutor } from "survey-core/ai";
 import { SurveyCreatorModel, editorLocalization, getExpressionLintOptions, IExpressionCheckResult, SurveyLogicItem } from "survey-creator-core";
 import { getAIString } from "../ai-strings";
 import { aiMaxInstructionsLength, getAIContextText } from "../ai-context-text";
 import type { IAIContextDefinition, IAIContextTarget } from "../ai-contexts";
-import { fireAIPluginEvent, getAIContextTokens, getAIPlugin, getAIServiceUrl } from "../ai-plugin-host";
+import { fireAIPluginEvent, getAIContextTokens, getAIPlugin } from "../ai-plugin-host";
 import { AIAddress, AIContextType, AIErrorBody, AIRestrictions, AIPreviewRow, AIPropertyKind, AISampleResult, AIStepRequest, AIStepUserMessage, AIToolCall, AIValidationResult } from "../protocol/types";
 import { resolveAddress } from "../tools/addressing";
 import { buildAIExpressionContext } from "../tools/context-builder";
@@ -109,20 +109,23 @@ export class AIProtocolEngine implements IAIChatEngine {
   public changes = new AIChangeLog();
   public propertyStore = new AIPropertyProposalStore();
   private loop: AIAgentLoop;
-  constructor(private creator: SurveyCreatorModel, private stepClient?: AIStepClient, private executorFactory?: (model: AIChatModel) => IAIToolExecutor) {}
+  constructor(private creator: SurveyCreatorModel, private stepClient?: IAIStepClient, private executorFactory?: (model: AIChatModel) => IAIToolExecutor) {}
   private createLoop(model: AIChatModel, executor: IAIToolExecutor, contextType: AIContextType): AIAgentLoop {
     const creator = this.creator;
+    const plugin = getAIPlugin(creator);
+    const isLocal = !this.stepClient && !!plugin && plugin.isLocal;
     const version = getCreatorVersion();
     return new AIAgentLoop({
-      serviceUrl: getAIServiceUrl(getAIPlugin(creator)),
-      stepClient: this.stepClient,
+      // a test's transport, else the plugin's: the AI server of serviceUrl, or the prompts built here and onPrompt
+      stepClient: this.stepClient || (!!plugin ? plugin.createStepClient() : undefined),
       executor: executor,
       client: !!version ? { name: aiClientName, version: version } : { name: aiClientName },
       contextType: contextType,
       mode: contextType === "survey" || contextType === "element" ? "apply" : "propose",
       getFixAttempts: () => creator.aiFixAttempts,
       onStatus: s => model.setStatus(s.phase),
-      getHeaders: (request: AIStepRequest) => {
+      // a prompt built here goes to onPrompt: there is no HTTP request to add headers to
+      getHeaders: isLocal ? undefined : (request: AIStepRequest) => {
         const options = { request: request, headers: <{ [name: string]: string }>{}, cancel: false };
         if (!fireAIPluginEvent(creator, "onRequestSending", options)) return {};
         return options.cancel ? undefined : options.headers;
