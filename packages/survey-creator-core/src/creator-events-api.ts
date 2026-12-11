@@ -810,9 +810,11 @@ export interface SurveyInstanceCreatedEvent {
    *   - `"logic-tab:condition-list"` - A survey that displays the list of logic rules in the Logic tab.
    *   - `"theme-tab"` - A preview survey in the Themes tab.
    *   - `"theme-tab:property-grid"` - A survey that represents the Property Grid in the Themes tab.
-   *   - `"translation-tab:language-list"` - A survey that displays the language list in the Translations tab.
+   *   - `"translation-tab:language-list"` - A survey that displays the Language Settings panel in the Translations tab.
    *   - `"translation-tab:table"` - A survey that displays the translation table in the Translations tab.
    *   - `"translation-tab:table-popup-editor"` - A survey that displays a translation table for an individual language in a pop-up window.
+   *   - `"translation-tab:source-survey"` - A survey that displays the read-only source pane in the Translations tab's [side-by-side form view](https://surveyjs.io/survey-creator/documentation/api-reference/survey-creator#translationSideBySideView).
+   *   - `"translation-tab:target-survey"` - A survey that displays the target pane for editing translations in the Translations tab's side-by-side form view.
    *   - `"table-values-popup-editor"` - A survey that allows you to edit values of a table (Choices, Rows, Columns, etc.) in a pop-up window.
    *   - `"matrix-cell-values-popup-editor"` - A survey that allows you to [specify cell texts of a Single-Select Matrix](https://surveyjs.io/form-library/examples/scoring-rubric-example/) in a pop-up window.
    *   - `"matrix-cell-question-popup-editor"` - A survey that allows you to configure a question within a cell of a [Multi-Select](https://surveyjs.io/form-library/examples/multi-select-matrix-question/) or [Dynamic Matrix](https://surveyjs.io/form-library/examples/dynamic-matrix-add-new-rows/) in a pop-up window.
