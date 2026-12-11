@@ -1,4 +1,4 @@
-import { AIStepClient } from "survey-core";
+import { AIStepClient } from "survey-core/ai";
 import { CreatorAIPlugin, AIProtocolEngine, fillAISuggestions } from "survey-creator-core/ai";
 import type { AIStepRequest, IAIContextTarget } from "survey-creator-core/ai";
 import { CreatorTester } from "../tests/creator-tester";

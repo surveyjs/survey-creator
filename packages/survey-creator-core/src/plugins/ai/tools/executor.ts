@@ -1,4 +1,5 @@
-import { Base, DomDocumentHelper, IAIToolExecutor, SurveyElement } from "survey-core";
+import { Base, DomDocumentHelper, SurveyElement } from "survey-core";
+import type { IAIToolExecutor } from "survey-core/ai";
 import { ISurveyLintOptions } from "survey-core/linter";
 import { SurveyCreatorModel, IExpressionCheckResult, IExpressionSite } from "survey-creator-core";
 import { AIAddress, AIRestrictions, AIToolCall, AIToolResult, AIValidationResult } from "../protocol/types";

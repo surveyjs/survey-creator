@@ -1,11 +1,12 @@
-import type { AIMode, IExpressionContext, IExpressionVariable } from "survey-core";
+import type { IExpressionContext, IExpressionVariable } from "survey-core";
+import type { AIMode } from "survey-core/ai";
 
-// The wire types of the SurveyJS AI protocol come from survey-core (its protocol client); this file adds the
+// The wire types of the SurveyJS AI protocol come from survey-core/ai (its protocol client); this file adds the
 // types of Survey Creator's contexts, addressing and restrictions.
 export type {
   AIContextType, AIMode, AIClientInfo, AIStepRequest, AIStepMessage, AIStepUserMessage, AIStepAssistantMessage, AIStepToolResultMessage,
   AIToolCall, AIToolErrorCode, AIToolResult, AIErrorCode, AIErrorBody, AIServerStatusPhase, AIStreamEvent, AIValidationFinding, AIValidationResult,
-} from "survey-core";
+} from "survey-core/ai";
 
 // The property kinds of the "property" context: each has its own instructions, check, preview and write.
 export type AIPropertyKind = "itemvalues" | "columns" | "validators" | "mask" | "text" | "value" | "logicItem";

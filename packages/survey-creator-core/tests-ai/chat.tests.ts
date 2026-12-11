@@ -2,7 +2,7 @@ import { CreatorTester } from "../tests/creator-tester";
 import { aiOf, createAICreator } from "./ai-test-helper";
 import { PropertyGridModelTester } from "../tests/property-grid/property-grid.base";
 import { AIChatModel, AIProtocolEngine, getAIChatSession, openAIChat } from "../src/plugins/ai/chat/ai-chat-model";
-import { AIStepClient } from "survey-core";
+import { AIStepClient } from "survey-core/ai";
 import { AIStepRequest } from "../src/plugins/ai/protocol/types";
 
 export * from "../src/components/link-value";

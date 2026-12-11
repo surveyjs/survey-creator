@@ -21,7 +21,7 @@ export default () => {
     createEsmConfig({
       input: { "ai": resolve(__dirname, "./src/entries/ai.ts") },
       dir: resolve(buildPath, "fesm"),
-      external: ["survey-core", "survey-creator-core"],
+      external: ["survey-core", "survey-core/ai", "survey-creator-core"],
       tsconfig: resolve(__dirname, "tsconfig.ai.json"),
       version: pkg.version,
       useEsbuild: true
@@ -29,10 +29,10 @@ export default () => {
     createUmdConfig({
       input: { "ai": resolve(__dirname, "./src/entries/ai.ts") },
       tsconfig: resolve(__dirname, "tsconfig.ai.json"),
-      external: ["survey-core", "survey-creator-core"],
+      external: ["survey-core", "survey-core/ai", "survey-creator-core"],
       dir: resolve(buildPath),
       declarationDir: resolve(buildPath, "ai"),
-      globals: { "survey-core": "Survey", "survey-creator-core": "SurveyCreatorCore" },
+      globals: { "survey-core": "Survey", "survey-core/ai": "SurveyAI", "survey-creator-core": "SurveyCreatorCore" },
       globalName: "SurveyCreatorAI",
       emitCss: true,
       emitMinified: process.env.emitMinified === "true",

@@ -1,4 +1,5 @@
-import { ActionContainer, AIStepClient, QuestionMatrixDynamicModel, Serializer, settings as surveySettings } from "survey-core";
+import { ActionContainer, QuestionMatrixDynamicModel, Serializer, settings as surveySettings } from "survey-core";
+import { AIStepClient } from "survey-core/ai";
 import { AIProtocolEngine, getAIChatSession, getAIString, openAIChat } from "survey-creator-core/ai";
 import { aiOf, createAICreator } from "./ai-test-helper";
 import { PropertyGridModelTester } from "../tests/property-grid/property-grid.base";

@@ -7,7 +7,7 @@ import { aiPluginName, getAIServiceUrl } from "./ai-plugin-host";
 import { AIContextRegistry, AIEntryPoint, getBuiltInAIContexts, IAIContextDefinition, IAIContextTarget } from "./ai-contexts";
 
 export interface ICreatorAIPluginOptions {
-  // the AI server of the SurveyJS AI protocol (survey-ai-server); default: survey-core's settings.ai.serviceUrl. No AI button shows without either
+  // the AI server of the SurveyJS AI protocol (survey-ai-server). No AI button shows without it
   serviceUrl?: string;
   // a global switch for every AI entry point (default: true)
   enabled?: boolean;

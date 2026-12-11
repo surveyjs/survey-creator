@@ -1,5 +1,5 @@
-import { AIStepClient, aiProtocolVersion } from "survey-core";
-import type { AIStepRequest } from "survey-core";
+import { AIStepClient, aiProtocolVersion } from "survey-core/ai";
+import type { AIStepRequest } from "survey-core/ai";
 import { AIProtocolEngine, openAIChat } from "survey-creator-core/ai";
 import { createAICreator } from "./ai-test-helper";
 

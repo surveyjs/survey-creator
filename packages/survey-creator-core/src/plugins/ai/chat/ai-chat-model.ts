@@ -1,7 +1,6 @@
-import {
-  AIAgentLoop, AIConversation, AIRequestOutcome, AIStepClient, Base, buildFilterProtocolContext, FilterAIFeature, FilterAIToolExecutor, IAIToolExecutor, ItemValue,
-  MatrixDropdownColumn, PageModel, Question, SurveyModel, property
-} from "survey-core";
+import { Base, FilterAIFeature, ItemValue, MatrixDropdownColumn, PageModel, Question, SurveyModel, property } from "survey-core";
+import { AIAgentLoop, AIConversation, AIStepClient, buildFilterProtocolContext, FilterAIToolExecutor } from "survey-core/ai";
+import type { AIRequestOutcome, IAIToolExecutor } from "survey-core/ai";
 import { SurveyCreatorModel, editorLocalization, getExpressionLintOptions, IExpressionCheckResult, SurveyLogicItem } from "survey-creator-core";
 import { getAIString } from "../ai-strings";
 import { aiMaxInstructionsLength, getAIContextText } from "../ai-context-text";
