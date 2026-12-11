@@ -39,6 +39,9 @@ each suite's ids.
 The Angular page links the partial-Ivy builds of survey-angular-ui and survey-creator-angular with the pinned Angular's
 linker into one app bundle (`browser/global-setup.ts`, `browser/angular-entry.ts`); the other pages load the UMD builds.
 
+A browser suite run takes, on a desktop: react and survey-creator-js about 5.5 min, vue3 and angular about 3 min
+(builds not counted; the first run also installs the suite's pinned framework).
+
 ## Running locally
 
 Build the chain first, as `CLAUDE.md` says (a sibling `survey-library` checkout next to this one); a browser suite needs
