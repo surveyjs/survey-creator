@@ -11,17 +11,18 @@ import type { ResultEntry, VersionMismatch } from "../harness/node/result.ts";
 import type { BrowserReset } from "../harness/scenario.ts";
 import { versionMismatchPattern } from "../core/console.ts";
 import { sameStamp, stampText } from "../core/stamp.ts";
-import { resolveTargetDir } from "../harness/node/build.ts";
+import { resolveTargetDir, suiteOf } from "../harness/node/build.ts";
 import { resolveUrl, pageUrl, parseResetOverride } from "./paths.ts";
 import { stampsFile, servedStamps } from "./global-setup.ts";
 
-// The react suite (03), adapted from survey-library perf/browser/suite.perf.spec.ts: one fresh context and page per
+// A browser suite (03), adapted from survey-library perf/browser/suite.perf.spec.ts: one fresh context and page per
 // scenario (and per sample of a load scenario, or of an action whose reset is "page"), in a browser this file
 // launches. Every request goes to http://perf.local/ and is answered from the target's builds; any other host fails
 // at once. A failed request, a page error, or a console warning or error other than survey-core's version message
-// fails the scenario.
+// fails the scenario. The suite is PERF_SUITE, which the package's perfConfig(suite) sets.
 const env = readEnv();
-const split = splitOnly(env.only, "react");
+const suite = suiteOf();
+const split = splitOnly(env.only, suite);
 // maxMs 5 s, for action scenarios too (00, Measurement rules).
 const loadOptions = { samples: 7, maxMs: 5000, minSamples: 5 };
 const viewport = { width: 1600, height: 900 };
@@ -52,7 +53,7 @@ test.afterAll(async() => {
 async function openPage(): Promise<{ context: BrowserContext, page: Page }> {
   const context = await browser.newContext({ viewport: viewport, deviceScaleFactor: 1, reducedMotion: "reduce" });
   await context.route("**/*", async(route: any) => {
-    const file = resolveUrl(route.request().url());
+    const file = resolveUrl(route.request().url(), suite);
     if (file) await route.fulfill({ path: file });
     else await route.abort();
   });
@@ -67,7 +68,7 @@ async function openPage(): Promise<{ context: BrowserContext, page: Page }> {
     if (vm) versionMismatch = { core: vm[1], creator: vm[2] };
     else problems.push("console." + (type === "warning" ? "warn" : "error") + ": " + text.substring(0, 300));
   });
-  await page.goto(pageUrl);
+  await page.goto(pageUrl(suite));
   const notReady = await page.evaluate(() => (window as any).PerfPage.ready());
   if (notReady.length > 0) throw new Error("page not ready: " + notReady.join("; "));
   return { context: context, page: page };
@@ -176,7 +177,7 @@ async function runNoopCheck(id: string, fixture: any): Promise<any> {
 
 // What differs between the served files now and at the start of the suite.
 function buildChange(): string {
-  const now = servedStamps();
+  const now = servedStamps(suite);
   for (const file of Object.keys(startStamps)) {
     if (!now[file] || !sameStamp(now[file], startStamps[file])) {
       return "a served build file changed during the suite: " + file + " (now " + (now[file] ? stampText(now[file]) : "missing") + "; at the start " +
@@ -190,7 +191,11 @@ test("environment", async({ browserName }, testInfo: any) => {
   const before = problems.length;
   const { context, page } = await openPage();
   try {
-    const framework = await page.evaluate(() => ({ react: (window as any).React.version }));
+    const framework = await page.evaluate(() => {
+      const W: any = window;
+      return { react: W.React ? W.React.version : undefined, vue: W.Vue ? W.Vue.version : undefined,
+        angular: W.SurveyNgPerf ? W.SurveyNgPerf.version : undefined };
+    });
     await testInfo.attach("perf-environment", { contentType: "application/json",
       body: JSON.stringify({ chromium: browser.version(), framework: framework, notInSuite: split.notInSuite }) });
   } finally {
