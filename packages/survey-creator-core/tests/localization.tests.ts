@@ -1,7 +1,7 @@
 import { editorLocalization, defaultStrings, getLocaleStrings } from "../src/editorLocalization";
 import { CreatorTester } from "./creator-tester";
 import { setEditorLocaleStrings } from "./editor-locale-stub";
-import { Action, Serializer } from "survey-core";
+import { Action, Serializer, surveyLocalization } from "survey-core";
 export * from "../src/localization/italian";
 export * from "../src/localization/french";
 import { enStrings } from "../src/localization/english";
@@ -420,4 +420,56 @@ test("Navigation text alignment labels start with a capital letter", () => {
   expect(editorLocalization.getPropertyValueInEditor("progressBarNavigationTextLocation", "top")).toEqual("Top");
   expect(editorLocalization.getPropertyValueInEditor("progressBarNavigationTextLocation", "bottom")).toEqual("Bottom");
   expect(editorLocalization.getPropertyValueInEditor("progressBarNavigationTextLocation", "inline")).toEqual("Inline");
+});
+
+test("onGetExternalString: a key the creator doesn't have gives an empty string", () => {
+  const getExternal = (name: string, locale: string): string => surveyLocalization.onGetExternalString(name, locale);
+  const restoreDe = setEditorLocaleStrings("de", { ed: { addNewQuestion: "Add question (de)" } });
+  try {
+    expect(getExternal("ed.someMissingString", "")).toBe("");
+    expect(getExternal("expressionFunctions.age.params.birthdate", "")).toBe("");
+    expect(getExternal("expressionFunctions.age.description", "de")).toBe("");
+    expect(getExternal("someMissingTopLevelString", "de")).toBe("");
+    expect(getExternal("", "de")).toBe("");
+  } finally {
+    restoreDe();
+  }
+});
+test("onGetExternalString: an object value gives an empty string", () => {
+  const getExternal = (name: string, locale: string): string => surveyLocalization.onGetExternalString(name, locale);
+  const restoreDe = setEditorLocaleStrings("de", {
+    expressionFunctions: { age: { description: "Age (de)", params: { birthdate: "Birth date (de)" } } }
+  });
+  try {
+    expect(getExternal("expressionFunctions.age", "de")).toBe("");
+    expect(getExternal("expressionFunctions.age.params", "de")).toBe("");
+    expect(getExternal("pe.tabs", "")).toBe("");
+  } finally {
+    restoreDe();
+  }
+});
+test("onGetExternalString: existing strings", () => {
+  const getExternal = (name: string, locale: string): string => surveyLocalization.onGetExternalString(name, locale);
+  const restoreDe = setEditorLocaleStrings("de", {
+    topLevelString: "Top level (de)",
+    ed: { addNewQuestion: "Add question (de)", testSurvey: "Preview (old key, de)" },
+    expressionFunctions: { age: { description: "Age (de)", params: { birthdate: "Birth date (de)" } } }
+  });
+  try {
+    expect(getExternal("ed.addNewQuestion", "de")).toBe("Add question (de)");
+    expect(getExternal("expressionFunctions.age.description", "de")).toBe("Age (de)");
+    expect(getExternal("expressionFunctions.age.params.birthdate", "de")).toBe("Birth date (de)");
+    expect(getExternal("topLevelString", "de")).toBe("Top level (de)");
+    // A key the locale lacks falls back to the creator English
+    expect(getExternal("ed.addNewTypeQuestion", "de")).toBe(enStrings.ed.addNewTypeQuestion);
+    // A string equal to its own last key segment is still found
+    expect(enStrings.pe.and).toBe("and");
+    expect(getExternal("pe.and", "")).toBe("and");
+    expect(getExternal("pe.and", "de")).toBe("and");
+    // Renamed keys: the old key in a locale still answers the new one
+    expect(getExternal("tabs.preview", "de")).toBe("Preview (old key, de)");
+    expect(getExternal("tabs.preview", "")).toBe(enStrings.tabs.preview);
+  } finally {
+    restoreDe();
+  }
 });

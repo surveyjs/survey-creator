@@ -119,6 +119,9 @@ export class QuestionToolboxCategory extends Base {
   protected onPropertyValueChanged(name: string, oldValue: any, newValue: any): void {
     super.onPropertyValueChanged(name, oldValue, newValue);
     if (name === "name") {
+      // A custom category has no "toolboxCategories.<name>" string, and the external string hook answers "" for it.
+      // defaultValue is set first: the localizationName setter is what refreshes the string.
+      this.locTitle.defaultValue = newValue;
       this.locTitle.localizationName = newValue ? "toolboxCategories." + newValue : "";
     }
   }
