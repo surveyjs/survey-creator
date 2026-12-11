@@ -78,7 +78,7 @@ describe("TranslationTable", () => {
   });
 });
 
-// The Question cell, the String cell and the read-only Source cell are html questions: the survey
+// The Element cell, the String cell and the read-only Source cell are html questions: the survey
 // text they show (titles, choice values, element names) must reach them escaped, never as markup.
 describe("TranslationTable: html cells", () => {
   const markup = "<b>Q1</b> & \"x\" 'y'";
@@ -101,7 +101,7 @@ describe("TranslationTable: html cells", () => {
     model.targetLocale = "de";
     return model;
   }
-  test("html cells: the grid view escapes the Question and String cells; the editable Source cell keeps the text", () => {
+  test("html cells: the grid view escapes the Element and String cells; the editable Source cell keeps the text", () => {
     const model = createHtmlGrid();
     const question = <any>model.survey.getQuestionByName(elementName);
     const titleMatrix = findStringMatrix(model.stringsSurvey, question.locTitle);

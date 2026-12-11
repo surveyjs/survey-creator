@@ -1031,7 +1031,7 @@ test.describe(title + " choices", () => {
     await expect(getStringsFilterRadio(page, "All Strings")).not.toBeChecked();
     await expect(dialog.locator("table tr").filter({ hasText: "Question description" })).toHaveCount(0);
 
-    // One header row: String, then the two languages the columns edit. No Question column.
+    // One header row: String, then the two languages the columns edit. No Element column.
     await expect(dialog.locator("table thead")).toHaveCount(1);
     await expect(dialog.locator("table thead th:visible")).toHaveText(["String", "Source: Default (English)", "Target: Deutsch"]); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
 

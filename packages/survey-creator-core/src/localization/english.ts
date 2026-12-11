@@ -146,7 +146,7 @@ export var enStrings = {
     translationPlaceHolder: "Translation...",
     translationSource: "Source: ",
     translationTarget: "Target: ",
-    translationColumnQuestion: "Question",
+    translationColumnElement: "Element",
     translationColumnString: "String",
     translationSourceLanguage: "Source language",
     translationTargetLanguage: "Target language",

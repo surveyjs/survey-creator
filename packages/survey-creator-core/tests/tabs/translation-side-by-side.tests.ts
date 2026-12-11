@@ -776,7 +776,7 @@ test("element strings dialog: the table over the real question in a survey of it
 test("element strings dialog: three columns, String / Source / Target, under one header row", () => {
   const { model } = showMatrixStringsDialog();
   const matrices = getStringsMatrices(model);
-  // No Question column; the header row is the first matrix's.
+  // No Element column; the header row is the first matrix's.
   expect(matrices[0].columns.map(column => column.name)).toEqual(["svc-translation-string", "default", "de"]);
   expect(matrices[0].columns.map(column => column.title))
     .toEqual(["String", "Source: Default (English)", "Target: Deutsch"]); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
@@ -2520,7 +2520,7 @@ test("Untranslated strings dialog: the survey-widget over the table, its title, 
     // The edits are written at once: no cancel, a single Done - the primary apply action.
     expect(dialogs[0].footerToolbar.actions.map((action: any) => action.id)).toEqual(["apply"]);
     expect(dialogs[0].footerToolbar.actions[0].title).toBe("Done");
-    // The table of the grid view: groups by page, Question / String / Source / Target.
+    // The table of the grid view: groups by page, Element / String / Source / Target.
     const survey = options.data.model;
     expect(survey.css.root).toContain("st-translation-table--pages");
     // Closing it disposes the model.

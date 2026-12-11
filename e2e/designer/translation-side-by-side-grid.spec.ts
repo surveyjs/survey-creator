@@ -54,10 +54,10 @@ test.describe(title, () => {
     await expect(group2.locator("table")).toHaveCount(0);
 
     const header = group1.locator("thead th");
-    await expect(header).toHaveText(["Question", "String", "Source: Default (English)", "Target: Deutsch"]);
+    await expect(header).toHaveText(["Element", "String", "Source: Default (English)", "Target: Deutsch"]);
 
     const titleRow = getTitleRow(page);
-    await expect(titleRow.locator(".st-translation-table__cell--question")).toHaveText("q1");
+    await expect(titleRow.locator(".st-translation-table__cell--element")).toHaveText("q1");
     await expect(titleRow.locator(".st-translation-table__cell--string")).toHaveText("Question title");
     const sourceCell = getSourceCell(titleRow);
     const targetCell = getTargetCell(titleRow);
@@ -66,7 +66,7 @@ test.describe(title, () => {
     await expect(targetCell).toHaveValue("Frage 1");
     await expect(targetCell).toBeEditable();
 
-    // The geometry of the design: a 48px header bar, the Question and String columns of 130 and
+    // The geometry of the design: a 48px header bar, the Element and String columns of 130 and
     // 200px, the Source and Target columns splitting the rest.
     const barBox = await group1.locator(".sd-panel__header").boundingBox();
     expect(Math.round(barBox!.height)).toBe(48);
@@ -90,13 +90,13 @@ test.describe(title, () => {
     await expect(sidebar.locator(".spg-question[data-name=targetLocale]")).toContainText("Deutsch");
   });
 
-  test("the Question cell spans the rows of its element", async ({ page }) => {
+  test("the Element cell spans the rows of its element", async ({ page }) => {
     await openGridTranslation(page);
     const rows = getGroup(page, "page1").locator("tbody tr");
     // q1 title, q2 title, two choices.
-    await expect(rows.locator(".st-translation-table__cell--question")).toHaveText(["q1", "q2", "", ""]);
+    await expect(rows.locator(".st-translation-table__cell--element")).toHaveText(["q1", "q2", "", ""]);
     await expect(rows.locator(".st-translation-table__cell--string")).toHaveText(["Question title", "Question title", "Choices: Item 1", "Choices: Item 2"]);
-    const borders = await rows.locator(".st-translation-table__cell--question").evaluateAll(cells =>
+    const borders = await rows.locator(".st-translation-table__cell--element").evaluateAll(cells =>
       cells.map(cell => getComputedStyle(cell).borderBottomColor === "rgba(0, 0, 0, 0)" ? "span" : "border"));
     // The last row of the group has no bottom border at all: the group's border closes it.
     expect(borders.slice(0, 3)).toEqual(["border", "span", "span"]);
@@ -179,7 +179,7 @@ test.describe(title, () => {
     await expect(headerColumns).toHaveCount(4);
 
     await page.locator(".svc-side-bar .spg-question[data-name=targetLocale]").getByRole("button", { name: "Clear" }).click();
-    await expect(headerColumns).toHaveText(["Question", "String", "Source: Default (English)"]);
+    await expect(headerColumns).toHaveText(["Element", "String", "Source: Default (English)"]);
     // No target language: nothing to count, and an empty description is not rendered.
     await expect(getGroup(page, "page1").locator(".st-panel__description")).toHaveCount(0);
     const titleRow = getTitleRow(page);
@@ -321,7 +321,7 @@ test.describe(title, () => {
     await expect(getBarItemByTitle(page, "page2")).toBeVisible();
     await expect(page.locator(".st-translation-group")).toHaveCount(1);
     await expect(page.locator(".st-translation-group--single")).toHaveCount(1);
-    await expect(getGroup(page, "page2").locator("thead th")).toHaveText(["Question", "String", "Source: Default (English)", "Target: Italiano"]);
+    await expect(getGroup(page, "page2").locator("thead th")).toHaveText(["Element", "String", "Source: Default (English)", "Target: Italiano"]);
     // The page scope stored nothing for page2's group: All Pages shows the groups as they were.
     await getBarItemByTitle(page, "page2").click();
     await getListItemByText(page, "All Pages").click();
@@ -344,7 +344,7 @@ test.describe(title, () => {
     // The first row is the column header row, at the top of the frame.
     const content = group.locator(".st-panel__content");
     const header = content.locator("thead th").first();
-    await expect(content.locator("thead th")).toHaveText(["Question", "String", "Source: Default (English)", "Target: Deutsch"]);
+    await expect(content.locator("thead th")).toHaveText(["Element", "String", "Source: Default (English)", "Target: Deutsch"]);
     const frame = await content.evaluate(el => {
       const style = getComputedStyle(el);
       return {

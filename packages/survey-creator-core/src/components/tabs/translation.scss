@@ -815,7 +815,7 @@ $st-border: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-se
     min-height: calc(var(--sjs2-size-x600) + var(--sjs2-border-width-x100));
   }
 
-  // The emulated row span of the Question column: no border inside an element's rows.
+  // The emulated row span of the Element column: no border inside an element's rows.
   .st-translation-table__cell--span {
     border-bottom-color: transparent;
   }
@@ -825,7 +825,7 @@ $st-border: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-se
     border-bottom: none;
   }
 
-  // The Question and String cells (and a read-only Source): plain text in the cells' typography.
+  // The Element and String cells (and a read-only Source): plain text in the cells' typography.
   .sd-html {
     @include sjs2--typography--default;
     padding: 0;
@@ -862,7 +862,7 @@ $st-border: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-se
 // The column widths. The data cells carry the class of their column (see onUpdateMatrixCellCss).
 // survey-core gives a header cell no class of its column, and onUpdateMatrixCellCss does not run for
 // it, so a header cell is addressed by its place among the shown header cells: in the "pages" layout
-// Question, String, then the locale columns; in the "element" layout String, then the locale columns.
+// Element, String, then the locale columns; in the "element" layout String, then the locale columns.
 // The hidden empty header cell of the row text is not counted.
 $st-header-cell: ".st-table__cell--header:not(.sd-table__cell--empty)";
 // The locale cells of a row: the Source and the Target ones.
@@ -886,7 +886,7 @@ $st-element-string-column-width: 180px;
 }
 
 .st-translation-table--pages {
-  @include st-column(1, ".st-translation-table__cell--question") {
+  @include st-column(1, ".st-translation-table__cell--element") {
     flex: 0 0 $st-question-column-width;
   }
 
@@ -896,8 +896,8 @@ $st-element-string-column-width: 180px;
 }
 
 // The "pages" layout in the mobile view (the dialogs open as a 375px overlay there; Figma has no
-// mobile design of the table). The Question and String columns alone are 330px wide, so the locale
-// cells would get no room at all. A row wraps into two lines instead: Question and String, then the
+// mobile design of the table). The Element and String columns alone are 330px wide, so the locale
+// cells would get no room at all. A row wraps into two lines instead: Element and String, then the
 // locale cells, each half of the width (several Target columns of the multiple-languages table wrap
 // again, two to a line). The header row wraps the same way, so the columns stay aligned.
 .svc-creator--mobile .st-translation-table--pages,
@@ -906,7 +906,7 @@ $st-element-string-column-width: 180px;
     flex-wrap: wrap;
   }
 
-  @include st-column(1, ".st-translation-table__cell--question") {
+  @include st-column(1, ".st-translation-table__cell--element") {
     flex: 0 0 50%;
   }
 
@@ -922,7 +922,7 @@ $st-element-string-column-width: 180px;
   // The cells that end a line: the group border closes it. They are the String cell and every second
   // locale cell, counted among the cells of their kind: the hidden row text cell comes first, and
   // Angular renders a hidden sv-ng-matrixdropdown-cell host element before each td (that is also why
-  // the String cell follows the Question cell through "~", not "+").
+  // the String cell follows the Element cell through "~", not "+").
   @include st-column(2, ".st-translation-table__cell--string") {
     border-right: none;
   }
@@ -932,8 +932,8 @@ $st-element-string-column-width: 180px;
     border-right: none;
   }
 
-  // The rows after an element's first one: no empty Question cell, the String cell takes the line.
-  .st-translation-table__cell--question.st-translation-table__cell--continued {
+  // The rows after an element's first one: no empty Element cell, the String cell takes the line.
+  .st-translation-table__cell--element.st-translation-table__cell--continued {
     display: none;
   }
 
@@ -941,9 +941,9 @@ $st-element-string-column-width: 180px;
     flex-basis: 100%;
   }
 
-  // The first line always separates from the locale cells under it: no emulated Question span, and
-  // the last row of a group keeps the line under its Question and String cells.
-  .st-translation-table__cell--question,
+  // The first line always separates from the locale cells under it: no emulated Element span, and
+  // the last row of a group keeps the line under its Element and String cells.
+  .st-translation-table__cell--element,
   .st-translation-table__cell--string {
     border-bottom-color: var(--sjs2-color-border-basic-secondary);
   }

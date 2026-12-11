@@ -329,10 +329,10 @@ test.describe(title, () => {
   test("side by side: the grid view with a focused target cell", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openTranslation(page, twoPagesTitledJSON, { view: "grid" });
-    // The first row of q2: its Question cell spans the choice rows under it.
+    // The first row of q2: its Element cell spans the choice rows under it.
     await waitForTableRows(page);
     const row = page.locator(".st-strings tbody tr")
-      .filter({ has: page.locator(".st-translation-table__cell--question", { hasText: "q2" }) }).first();
+      .filter({ has: page.locator(".st-translation-table__cell--element", { hasText: "q2" }) }).first();
     await expect(row.locator(".st-translation-table__cell--string")).toHaveText("Question title");
     const cell = getTargetCell(row);
     await cell.focus();

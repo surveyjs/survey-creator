@@ -1,7 +1,7 @@
 import { MatrixDropdownColumn, PanelModel, Question, QuestionMatrixDropdownModel, SurveyModel } from "survey-core";
 import { TranslationBase, TranslationItem } from "../../src/components/tabs/translation";
 import {
-  TranslationTable, translationSingleGroupCss, translationTableGroupPanelNamePrefix, translationTableQuestionColumnName,
+  TranslationTable, translationSingleGroupCss, translationTableGroupPanelNamePrefix, translationTableElementColumnName,
   translationTableStringColumnName
 } from "../../src/components/tabs/translation-table";
 import { editorLocalization } from "../../src/editorLocalization";
@@ -49,7 +49,7 @@ export function getStringMatrixNames(owner: TranslationBase | SurveyModel): Arra
   return getStringMatrices(owner).map(matrix => matrix.name);
 }
 export function isLocaleColumn(column: MatrixDropdownColumn): boolean {
-  return column.name !== translationTableQuestionColumnName && column.name !== translationTableStringColumnName;
+  return column.name !== translationTableElementColumnName && column.name !== translationTableStringColumnName;
 }
 // The column's role, as its header title shows it ("Source: English", "Target: Deutsch").
 export function isSourceColumn(column: MatrixDropdownColumn): boolean {
@@ -64,7 +64,7 @@ export function getLocaleColumnNames(matrix: QuestionMatrixDropdownModel): Array
 export function getLocaleColumnTitles(matrix: QuestionMatrixDropdownModel): Array<string> {
   return getLocaleColumns(matrix).map(column => column.title);
 }
-// The cell question of a column: a locale column ("default" for the default locale), or Question / String.
+// The cell question of a column: a locale column ("default" for the default locale), or Element / String.
 export function getLocaleCell(matrix: QuestionMatrixDropdownModel, columnName: string): any {
   const cell = matrix.visibleRows[0].cells.filter(c => c.column.name === columnName)[0];
   return !!cell ? <Question>cell.question : undefined;
@@ -93,9 +93,9 @@ export function getCellClasses(matrix: QuestionMatrixDropdownModel): { [columnNa
 export function getCellClass(matrix: QuestionMatrixDropdownModel, columnName: string): string {
   return getCellClasses(matrix)[columnName];
 }
-// The html of the Question cell (the element name, in the element's first row) and of the String cell.
+// The html of the Element cell (the element name, in the element's first row) and of the String cell.
 export function getQuestionCellHtml(matrix: QuestionMatrixDropdownModel): string {
-  return getLocaleCell(matrix, translationTableQuestionColumnName).html;
+  return getLocaleCell(matrix, translationTableElementColumnName).html;
 }
 export function getStringCellHtml(matrix: QuestionMatrixDropdownModel): string {
   return getLocaleCell(matrix, translationTableStringColumnName).html;

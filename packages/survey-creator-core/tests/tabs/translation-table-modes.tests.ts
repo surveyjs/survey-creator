@@ -1,7 +1,7 @@
 import { ListModel, PanelModel } from "survey-core";
 import { TranslationBase, TranslationGroup } from "../../src/components/tabs/translation";
 import { TranslationSideBySide } from "../../src/components/tabs/translation-side-by-side";
-import { TranslationTable, translationTableQuestionColumnName, translationTableStringColumnName } from "../../src/components/tabs/translation-table";
+import { TranslationTable, translationTableElementColumnName, translationTableStringColumnName } from "../../src/components/tabs/translation-table";
 import { getDefaultLocaleName } from "../../src/survey-helper";
 import { CreatorTester } from "../creator-tester";
 import {
@@ -230,24 +230,24 @@ describe.each<{ mode: TranslationTestMode }>([{ mode: "multipleLanguages" }, { m
       expect(root).toContain("st-translation-table");
       expect(root).toContain("st-translation-table--pages");
       const classes = getCellClasses(findStringMatrixByContext(model, "q1", "title"));
-      expect(classes[translationTableQuestionColumnName]).toContain("st-translation-table__cell--question");
+      expect(classes[translationTableElementColumnName]).toContain("st-translation-table__cell--element");
       expect(classes[translationTableStringColumnName]).toContain("st-translation-table__cell--string");
       expect(classes[getDefaultLocaleName()]).toContain("st-translation-table__cell--source");
       expect(classes["de"]).toContain("st-translation-table__cell--target");
       // q2's rows: its title and two choices, the last rows of page1's group. The span: no bottom
-      // border on the Question cell inside an element's rows.
+      // border on the Element cell inside an element's rows.
       const q2 = <any>creator.survey.getQuestionByName("q2");
       const q2Matrices = [q2.locTitle, q2.choices[0].locText, q2.choices[1].locText].map(locStr => findStringMatrix(model, locStr));
-      expect(getCellClass(q2Matrices[0], translationTableQuestionColumnName)).toContain("st-translation-table__cell--span");
-      expect(getCellClass(q2Matrices[1], translationTableQuestionColumnName)).toContain("st-translation-table__cell--span");
-      expect(getCellClass(q2Matrices[2], translationTableQuestionColumnName)).not.toContain("st-translation-table__cell--span");
-      expect(getCellClass(q2Matrices[2], translationTableQuestionColumnName)).toContain("st-translation-table__cell--question");
+      expect(getCellClass(q2Matrices[0], translationTableElementColumnName)).toContain("st-translation-table__cell--span");
+      expect(getCellClass(q2Matrices[1], translationTableElementColumnName)).toContain("st-translation-table__cell--span");
+      expect(getCellClass(q2Matrices[2], translationTableElementColumnName)).not.toContain("st-translation-table__cell--span");
+      expect(getCellClass(q2Matrices[2], translationTableElementColumnName)).toContain("st-translation-table__cell--element");
       expect(getCellClass(q2Matrices[2], "de")).toContain("st-translation-table__cell--target");
       // The last row of the group: the group's border closes the table.
       expect(getCellClass(q2Matrices[2], "de")).toContain("st-translation-table__cell--last");
       expect(getCellClass(q2Matrices[1], "de")).not.toContain("st-translation-table__cell--last");
     });
-    test("the element layout: no groups, no Question column and no single-group class", () => {
+    test("the element layout: no groups, no Element column and no single-group class", () => {
       const creator = createCreator(mode, onePageJSON);
       const model = getTranslationModel(creator);
       const table = new TranslationTable(model, { layout: "element" });

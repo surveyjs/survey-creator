@@ -68,7 +68,7 @@ test.describe(title, () => {
 
   test("add language", async ({ page }) => {
     // The table of the grid view: the header row is the first row of the page group, and the locale
-    // columns are the Source and Target ones (the Question and String columns come first).
+    // columns are the Source and Target ones (the Element and String columns come first).
     const localeCells = ".st-translation-table__cell--source, .st-translation-table__cell--target";
     const languageHeaderColumnSelector = page.locator(".st-strings .st-translation-table .st-table__cell--header")
       .filter({ hasText: /(Source|Target): / });
@@ -153,13 +153,13 @@ test.describe(title, () => {
     const header = getGroup(page, "page1").locator("thead th");
     const count = getGroup(page, "page1").locator(".st-panel__description");
     const titleRow = getStringRow(page, "Question title");
-    await expect(header).toHaveText(["Question", "String", "Source: Default (English)", "Target: Deutsch"]);
+    await expect(header).toHaveText(["Element", "String", "Source: Default (English)", "Target: Deutsch"]);
     // A single Target column: the group shows its count.
     await expect(count).toHaveText("1/4");
 
     await page.getByRole("button", { name: "Add Language" }).click();
     await page.locator("span").getByText("Français").click(); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
-    await expect(header).toHaveText(["Question", "String", "Source: Default (English)", "Target: Deutsch", "Target: Français"]); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
+    await expect(header).toHaveText(["Element", "String", "Source: Default (English)", "Target: Deutsch", "Target: Français"]); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
     await expect(titleRow.locator(".st-translation-table__cell--source")).toHaveCount(1);
     await expect(titleRow.locator(".st-translation-table__cell--target")).toHaveCount(2);
     // Two Target columns: no count.
@@ -174,7 +174,7 @@ test.describe(title, () => {
     await expect(confirm).toContainText("Are you certain you wish to delete all strings for this language?");
     await confirm.getByRole("button", { name: "OK" }).click();
     await expect(confirm).toHaveCount(0);
-    await expect(header).toHaveText(["Question", "String", "Source: Default (English)", "Target: Deutsch"]);
+    await expect(header).toHaveText(["Element", "String", "Source: Default (English)", "Target: Deutsch"]);
     await expect(count).toHaveText("1/4");
     expect((await getJSON(page)).pages[0].elements[0].title).toEqual({ default: "Question 1", de: "Frage 1" });
   });
@@ -197,7 +197,7 @@ test.describe(title, () => {
     await expect(getGroup(page, "page2").locator(".sd-panel__header")).toHaveCount(1);
     await expect(getGroup(page, "page2").locator(".sd-panel__header")).toBeHidden();
     // All Strings is still on: the page's own strings come first, then q4's.
-    const page2Elements = getGroup(page, "page2").locator(".st-translation-table__cell--question");
+    const page2Elements = getGroup(page, "page2").locator(".st-translation-table__cell--element");
     await expect(page2Elements.first()).toHaveText("page2");
     await expect(page2Elements.filter({ hasText: "q4" })).toHaveCount(1);
 

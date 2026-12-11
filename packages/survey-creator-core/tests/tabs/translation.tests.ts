@@ -815,7 +815,7 @@ test("stringsSurvey - use question's name instead of question's title in title o
   });
   const translation = new Translation(survey);
   translation.reset();
-  // The Question column names the element.
+  // The Element column names the element.
   const matrix = getStringMatrices(translation)[0];
   expect(getQuestionCellHtml(matrix)).toEqual("question1");
 });

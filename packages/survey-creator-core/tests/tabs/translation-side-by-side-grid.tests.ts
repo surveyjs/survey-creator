@@ -421,7 +421,7 @@ test("grid view: replacing the survey rebuilds the grid for the new survey", () 
 });
 
 describe("grid view: the grouped table", () => {
-  // The Question and String cells of a row.
+  // The Element and String cells of a row.
   const getRowsText = (matrix: QuestionMatrixDropdownModel): Array<string> => [getQuestionCellHtml(matrix), getStringCellHtml(matrix)];
   const getPageMatrices = (model: TranslationSideBySide, pageName: string): Array<QuestionMatrixDropdownModel> =>
     getStringMatrices(model).filter(matrix => getGroupPanel(model, pageName).elements.indexOf(matrix) > -1);
@@ -461,8 +461,8 @@ describe("grid view: the grouped table", () => {
     expect(q2Matrices).toHaveLength(3);
     expect(q2Matrices.map(getRowsText)).toEqual([["q2", "Question title"], ["", "Choices: Item 1"], ["", "Choices: Item 2"]]);
     const matrix = q2Matrices[0];
-    expect(matrix.columns.map(col => col.name)).toEqual(["svc-translation-question", "svc-translation-string", getDefaultLocaleName(), "de"]);
-    expect(matrix.columns.map(col => col.title)).toEqual(["Question", "String", "Source: Default (English)", "Target: Deutsch"]);
+    expect(matrix.columns.map(col => col.name)).toEqual(["svc-translation-element", "svc-translation-string", getDefaultLocaleName(), "de"]);
+    expect(matrix.columns.map(col => col.title)).toEqual(["Element", "String", "Source: Default (English)", "Target: Deutsch"]);
     expect(matrix.visibleRows[0].cells.map(cell => cell.question.getType())).toEqual(["html", "html", "comment", "comment"]);
     // The header row of a group is the first row's header.
     expect(getStringMatrices(model)[0].showHeader).toBe(true);

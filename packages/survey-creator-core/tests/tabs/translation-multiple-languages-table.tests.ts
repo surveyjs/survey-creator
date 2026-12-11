@@ -138,7 +138,7 @@ describe("multiple-languages table", () => {
     const getRole = (className: string): string => className.indexOf("st-translation-table__cell--source") > -1 ? "source" :
       (className.indexOf("st-translation-table__cell--target") > -1 ? "target" : "none");
     const roles = (): Array<string> => getLocaleColumns(matrix()).map(column => column.name + ":" + getRole(getCellClass(matrix(), column.name)));
-    expect(matrix().columns.map(column => column.name)).toEqual(["svc-translation-question", "svc-translation-string", def, "de", "fr", "es"]);
+    expect(matrix().columns.map(column => column.name)).toEqual(["svc-translation-element", "svc-translation-string", def, "de", "fr", "es"]);
     expect(getLocaleColumnTitles(matrix())).toEqual(["Source: Default (English)", "Target: Deutsch", "Target: Français", "Target: Español"]); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
     expect(roles()).toEqual([def + ":source", "de:target", "fr:target", "es:target"]);
 
@@ -201,7 +201,7 @@ describe("multiple-languages table: the machine-translation dialog", () => {
     // q1 has a German title: the edit mode leaves it out.
     expect(findStringMatrix(editor.translation, creator.survey.getQuestionByName("q1").locTitle)).toBeUndefined();
     const matrix = getEditorMatrix(creator, editor, "q2");
-    expect(matrix.columns.map(column => column.name)).toEqual(["svc-translation-question", "svc-translation-string", getDefaultLocaleName(), "de"]);
+    expect(matrix.columns.map(column => column.name)).toEqual(["svc-translation-element", "svc-translation-string", getDefaultLocaleName(), "de"]);
     expect(getLocaleColumnTitles(matrix)).toEqual(["Source: Default (English)", "Target: Deutsch"]);
     const source = getLocaleCell(matrix, getDefaultLocaleName());
     expect(source.getType()).toBe("html");

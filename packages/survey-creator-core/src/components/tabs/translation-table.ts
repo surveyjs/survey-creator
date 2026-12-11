@@ -15,15 +15,15 @@ import { isTranslationElement } from "./translation-tree-walk";
 // (placeholders, the write path) and keeps the page groups collapsible. The layouts:
 // - "pages" (the tab in both modes, the machine-translation dialog, the "Untranslated strings"
 //   dialog): a collapsible group per page, its description is "{translated}/{total}" when the table
-//   has a single target language; two html columns go before the locale columns: Question (the
+//   has a single target language; two html columns go before the locale columns: Element (the
 //   element name, in the first row of the element only - a matrix has no rowspan, see
 //   onUpdateMatrixCellCss) and String. A table with a single group shows it without its header
 //   (see isSingleGroup);
-// - "element" (the element strings dialog): the rows of a single element, no groups and no Question
+// - "element" (the element strings dialog): the rows of a single element, no groups and no Element
 //   column. The rows of nested elements keep their place and the group path in the String column.
 // The owner (TranslationBase) keeps the translation tree, the locales and the writes.
 
-export const translationTableQuestionColumnName = "svc-translation-question";
+export const translationTableElementColumnName = "svc-translation-element";
 export const translationTableStringColumnName = "svc-translation-string";
 // The class of the table survey's root: the table styles in translation.scss are scoped to it.
 export const translationTableRootCss = "st-translation-table";
@@ -274,7 +274,7 @@ export class TranslationTable {
       return res;
     }
     // Rooted on the survey: the survey's own strings (and its non-page groups - completedHtmlOnCondition,
-    // triggers, ...) open the first page group, under "survey" in the Question column.
+    // triggers, ...) open the first page group, under "survey" in the Element column.
     const surveyRows: Array<ITranslationTableRow> = [];
     const pageGroups: Array<TranslationGroup> = [];
     this.addElementRows(root, root.name, surveyRows, pageGroups);
@@ -302,7 +302,7 @@ export class TranslationTable {
   private addElementRows(group: TranslationGroup, elementName: string, rows: Array<ITranslationTableRow>,
     pageGroups?: Array<TranslationGroup>): void {
     const nested: Array<TranslationGroup> = [];
-    // The "element" layout has no Question column: a nested element is walked in place, its name
+    // The "element" layout has no Element column: a nested element is walked in place, its name
     // becomes a part of the path, as for any other group.
     const isElementLayout = this.layout === "element";
     const walk = (current: TranslationGroup, path: string): void => {
@@ -544,12 +544,12 @@ export class TranslationTable {
   private getLocaleColumn(column: any): ITranslationTableLocaleColumn {
     return !!column ? this.localeColumnsByName[column.name] : undefined;
   }
-  // The Question and String columns, then the locale columns. The columns have no width: translation.scss
+  // The Element and String columns, then the locale columns. The columns have no width: translation.scss
   // sizes them, also in the mobile view - the data cells by their classes (see onUpdateMatrixCellCss),
   // the header cells by their position.
   private addColumns(matrix: QuestionMatrixDropdownModel, localeColumns: Array<ITranslationTableLocaleColumn>): void {
     if (this.layout === "pages") {
-      matrix.columns.push(this.createTextColumn(translationTableQuestionColumnName, "ed.translationColumnQuestion"));
+      matrix.columns.push(this.createTextColumn(translationTableElementColumnName, "ed.translationColumnElement"));
     }
     matrix.columns.push(this.createTextColumn(translationTableStringColumnName, "ed.translationColumnString"));
     localeColumns.forEach(info => {
@@ -604,7 +604,7 @@ export class TranslationTable {
   }
   private updateHtmlCell(cellQuestion: Question, column: MatrixDropdownColumn, row: ITranslationTableRow): void {
     let text: string;
-    if (column.name === translationTableQuestionColumnName) {
+    if (column.name === translationTableElementColumnName) {
       text = row.isElementFirst ? row.elementName : "";
     } else if (column.name === translationTableStringColumnName) {
       text = row.text;
@@ -660,7 +660,7 @@ export class TranslationTable {
     const group = this.groups.filter(gr => gr.rows.indexOf(row) > -1)[0];
     if (!!group)this.updateGroupCount(group);
   };
-  // Classes of the data cells: the column, the emulated Question span (no bottom border inside an
+  // Classes of the data cells: the column, the emulated Element span (no bottom border inside an
   // element's rows, an empty cell after its first row) and the last row of a group (the group's own
   // border closes the table).
   private onUpdateMatrixCellCss = (_: SurveyModel, options: any): void => {
@@ -668,10 +668,10 @@ export class TranslationTable {
     if (!row || !options.column) return;
     const name = options.column.name;
     let css = "st-translation-table__cell";
-    if (name === translationTableQuestionColumnName) {
-      css += " st-translation-table__cell--question";
+    if (name === translationTableElementColumnName) {
+      css += " st-translation-table__cell--element";
       if (!row.isElementLast) css += " st-translation-table__cell--span";
-      // A row after the element's first one: its Question cell is empty (the emulated span).
+      // A row after the element's first one: its Element cell is empty (the emulated span).
       if (!row.isElementFirst) css += " st-translation-table__cell--continued";
     } else if (name === translationTableStringColumnName) {
       css += " st-translation-table__cell--string";
