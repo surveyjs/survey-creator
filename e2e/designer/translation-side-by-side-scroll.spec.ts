@@ -1,4 +1,5 @@
-import { url, test, expect, setJSON, setCreatorProp, getTabbedMenuItemByText } from "../helper";
+import { url, test, expect } from "../helper";
+import { openLocaleDropdown, openTranslation } from "./translation-helper";
 
 const title = "Translation tab - side by side scroll";
 const tolerance = 2;
@@ -48,17 +49,6 @@ function createJSON(locale: string = "de", translated: boolean = true): any {
       { name: "page2", elements: [{ type: "text", name: "q40", title: de("Question 40", "Frage 40") }] }
     ]
   };
-}
-
-async function openTranslation(page, json: any) {
-  await setJSON(page, json);
-  await setCreatorProp(page, "translationMode", "sideBySide");
-  await getTabbedMenuItemByText(page, "Translation").click();
-  await expect(page.locator(".st-side-by-side__source")).toBeVisible();
-  await expect(page.locator(".st-side-by-side__target")).toBeVisible();
-}
-async function openLocaleDropdown(page, title: string) {
-  await page.locator(".sd-dropdown__input").filter({ has: page.getByRole("combobox", { name: title }) }).click();
 }
 
 // The rendered rows of a pane: the header rows and every rendered question, keyed the way the
