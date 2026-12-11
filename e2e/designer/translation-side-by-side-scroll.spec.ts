@@ -1,4 +1,5 @@
-import { url, test, expect, setJSON, setCreatorProp, getTabbedMenuItemByText } from "../helper";
+import { url, test, expect } from "../helper";
+import { openLocaleDropdown, openTranslation } from "./translation-helper";
 
 const title = "Translation tab - side by side scroll";
 const tolerance = 2;
@@ -48,18 +49,6 @@ function createJSON(locale: string = "de", translated: boolean = true): any {
       { name: "page2", elements: [{ type: "text", name: "q40", title: de("Question 40", "Frage 40") }] }
     ]
   };
-}
-
-async function openTranslation(page, json: any, orientation: "horizontal" | "vertical" = "horizontal") {
-  await setJSON(page, json);
-  await setCreatorProp(page, "translationMode", "sideBySide");
-  await setCreatorProp(page, "translationFormViewOrientation", orientation);
-  await getTabbedMenuItemByText(page, "Translation").click();
-  await expect(page.locator(".st-side-by-side__source")).toBeVisible();
-  await expect(page.locator(".st-side-by-side__target")).toBeVisible();
-}
-async function openLocaleDropdown(page, title: string) {
-  await page.locator(".sd-dropdown__input").filter({ has: page.getByRole("combobox", { name: title }) }).click();
 }
 
 // The rendered rows of a pane: the header rows and every rendered question, keyed the way the
@@ -171,7 +160,7 @@ test.describe(title, () => {
     await page.goto(url);
   });
 
-  test("horizontal: one scroll container, the panes do not scroll on their own, the divider spans the content", async ({ page }) => {
+  test("one scroll container, the panes do not scroll on their own, the divider spans the content", async ({ page }) => {
     await openTranslation(page, createJSON());
     const container = page.locator(".st-side-by-side");
     const scroll = await container.evaluate(el => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }));
@@ -193,7 +182,7 @@ test.describe(title, () => {
     expect(Math.abs((sourceBox.y + sourceBox.height) - (panesBox.y + panesBox.height))).toBeLessThanOrEqual(tolerance);
   });
 
-  test("horizontal: the rows of the two panes are aligned at the top, in the middle and at the end", async ({ page }) => {
+  test("the rows of the two panes are aligned at the top, in the middle and at the end", async ({ page }) => {
     await openTranslation(page, createJSON());
     await waitForVisibleRowsRendered(page);
     let panes = await expectPanesAligned(page, 6);
@@ -225,7 +214,7 @@ test.describe(title, () => {
     console.log("side-by-side rows at the end:\n" + report.join("\n"));
   });
 
-  test("horizontal: an inline edit re-aligns the rows - the source row grows and shrinks with the target text", async ({ page }) => {
+  test("an inline edit re-aligns the rows - the source row grows and shrinks with the target text", async ({ page }) => {
     await openTranslation(page, createJSON());
     await waitForVisibleRowsRendered(page);
     const before = await expectPanesAligned(page, 6);
@@ -247,50 +236,6 @@ test.describe(title, () => {
       .toBeLessThanOrEqual(before.source.rows["question:q2"].h + tolerance);
     const shrunk = await expectPanesAligned(page, 6);
     expect(Math.abs(shrunk.target.rows["question:q2"].h - before.target.rows["question:q2"].h)).toBeLessThanOrEqual(tolerance);
-  });
-
-  test("horizontal: the next untranslated string scrolls the container to the string, the source counterpart at the same offset", async ({ page }) => {
-    await openTranslation(page, createJSON());
-    await waitForVisibleRowsRendered(page);
-    const progressLink = page.locator(".svc-side-bar .spg-question[data-name=translationProgress]").getByRole("button", { name: /strings translated/ });
-    await expect(progressLink).toBeVisible();
-    expect(await isInContainerView(page, getPaneRow(page, "target", "q32"))).toBe(false);
-    await progressLink.click();
-    const stringsDialog = page.locator(".sv-popup.st-element-strings-dialog");
-    await expect(stringsDialog).toBeVisible();
-    await stringsDialog.locator(".sv-popup__body-footer button").click();
-    await expect(stringsDialog).toHaveCount(0);
-    await expect.poll(async () => await isInContainerView(page, getPaneRow(page, "target", "q32")), { timeout: 10000 }).toBe(true);
-    await waitForVisibleRowsRendered(page);
-    const panes = await expectPanesAligned(page, 3);
-    expect(panes.source.rows["question:q32"]).toBeTruthy();
-  });
-
-  test("vertical: the panes mirror each other's scroll position", async ({ page }) => {
-    await openTranslation(page, createJSON(), "vertical");
-    await expect(page.locator(".st-side-by-side--vertical")).toBeVisible();
-    const source = page.locator(".st-side-by-side__source");
-    const target = page.locator(".st-side-by-side__target");
-    const sourceScroll = await source.evaluate(el => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }));
-    expect(sourceScroll.scrollHeight).toBeGreaterThan(sourceScroll.clientHeight + 100);
-
-    await source.evaluate(el => { el.scrollTop = (el.scrollHeight - el.clientHeight) / 2; });
-    const sourceTop = await source.evaluate(el => el.scrollTop);
-    expect(sourceTop).toBeGreaterThan(100);
-    await expect.poll(async () => await target.evaluate(el => el.scrollTop), { timeout: 5000 }).toBeCloseTo(sourceTop, 0);
-    // The question at the top of the source pane is the one at the top of the target pane.
-    const topQuestion = async (pane): Promise<string> => await pane.evaluate(el => {
-      const paneTop = el.getBoundingClientRect().top;
-      const rows = Array.from(el.querySelectorAll(".sd-question[data-name]")) as Array<HTMLElement>;
-      const first = rows.filter(row => row.getBoundingClientRect().bottom > paneTop + 1)[0];
-      return first ? first.getAttribute("data-name")! : "";
-    });
-    await expect.poll(async () => await topQuestion(source), { timeout: 10000 }).not.toBe("");
-    await expect.poll(async () => await topQuestion(target), { timeout: 10000 }).toBe(await topQuestion(source));
-
-    await target.evaluate(el => { el.scrollTop = el.scrollTop + 300; });
-    const targetTop = await target.evaluate(el => el.scrollTop);
-    await expect.poll(async () => await source.evaluate(el => el.scrollTop), { timeout: 5000 }).toBeCloseTo(targetTop, 0);
   });
 
   test("target language switch keeps the rows aligned; clearing it restores the natural heights", { tag: "@fresh-page" }, async ({ page }) => {

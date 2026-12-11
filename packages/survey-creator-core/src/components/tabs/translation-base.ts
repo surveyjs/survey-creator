@@ -1,22 +1,28 @@
 import {
   property, Base, propertyArray, SurveyModel, HashTable, LocalizableString, JsonObjectProperty,
   Serializer, PageModel, surveyLocalization, ILocalizableString, ItemValue, Action,
-  PanelModelBase, QuestionMatrixDropdownModel, QuestionMatrixDynamicModel, PanelModel, QuestionCommentModel,
-  Helpers, settings as surveySettings,
-  MatrixDropdownColumn,
+  QuestionMatrixDynamicModel,
+  Helpers,
   MatrixCells,
-  QuestionMatrixModel, Question, QuestionPanelDynamicModel,
-  DomDocumentHelper, DomWindowHelper
+  Question, QuestionPanelDynamicModel,
+  DomDocumentHelper, DomWindowHelper, QuestionHtmlModel, Scope
 } from "survey-core";
 import { SurveyElementActionContainer } from "../action-container-view-model";
 import { getActualLocaleName } from "../../utils/creator-locstrings";
+import { escapeHtml } from "../../utils/html";
 import { unparse, parse } from "papaparse";
 import { editorLocalization, getLocString } from "../../editorLocalization";
 import { EmptySurveyCreatorOptions, ISurveyCreatorOptions, settings } from "../../creator-settings";
-import { setSurveyJSONForPropertyGrid } from "../../property-grid/index";
 import { SurveyHelper, getDefaultLocaleName, isDefaultLocale } from "../../survey-helper";
-import { translationCss } from "./translation-theme";
 import { CreatorDomHelper } from "../../dom-helper";
+import { ITranslationTableLocales, TranslationTable } from "./translation-table";
+import {
+  createTranslationCsvAction, getTranslationPanelButtonAppearance, setupTranslationButtonsPanel,
+  translationActionsCaptionName, translationActionsPanelName, translationCsvActions
+} from "./translation-side-panel";
+import {
+  forEachItemValueString, forEachMatrixCell, forEachTranslatableChild, isItemValueArray, isTranslationElement
+} from "./translation-tree-walk";
 
 // The library localizes a few strings outside their localizable string: the property itself stays
 // empty and the text the survey renders comes from the error class that falls back to it (see
@@ -238,6 +244,15 @@ export class TranslationItem extends TranslationItemBase {
     }
     return res;
   }
+  // The text a string shows in place of its missing translation to the locale: the text being
+  // translated from fromLocale (see getTextToTranslateFrom). Empty when the string has a text of
+  // its own in the locale, or takes one from its root language (getRootLanguageText: "pt-br"
+  // shows the "pt" text), since that is what the survey shows.
+  public getUntranslatedText(locale: string, fromLocale: string): string {
+    const loc = locale || "";
+    if (!loc || !!this.getLocText(loc) || !!this.getRootLanguageText(loc)) return "";
+    return this.getTextToTranslateFrom(fromLocale);
+  }
   public getPlaceholder(locale: string, ignorePlaceHolder: boolean = false): string {
     const placeholderText = !ignorePlaceHolder ? editorLocalization.getString("ed.translationPlaceHolder", this.getTextLocale(locale)) : "";
     return this.getPlaceHolderCore(locale) || placeholderText;
@@ -291,8 +306,12 @@ export class TranslationItem extends TranslationItemBase {
     if (!!val && !!val.text) return val.text;
     const res = this.locString.getLocaleText(loc);
     if (!!res) return res;
-    const index = loc.indexOf("-");
-    if (index < 0) return "";
+    return this.getRootLanguageText(loc);
+  }
+  // The text a regional locale ("pt-br") takes from its root language ("pt"); empty for a locale
+  // that is not regional.
+  public getRootLanguageText(loc: string): string {
+    if (!loc || loc.indexOf("-") < 0) return "";
     return this.getPlaceholderText(loc);
   }
   public getPlaceholderText(loc: string): string {
@@ -394,7 +413,7 @@ export class TranslationGroup extends TranslationItemBase {
     return this.isFinalNameObj ? this.name : this.fullName;
   }
   protected get isFinalNameObj(): boolean {
-    return this.obj.isQuestion || this.obj.isPage || this.obj.isPanel;
+    return isTranslationElement(this.obj);
   }
   public getItemByName(name: string): TranslationItemBase {
     for (var i = 0; i < this.itemValues.length; i++) {
@@ -469,64 +488,46 @@ export class TranslationGroup extends TranslationItemBase {
     this.items.forEach(item => item.applyEditLocale(locale));
   }
   private fillItems() {
-    if (this.isItemValueArray(this.obj)) {
+    if (isItemValueArray(this.obj)) {
       this.createItemValuesLocale();
       return;
     }
     if (!this.obj || !this.obj.getType) return;
-    var properties = this.getLocalizedProperties(this.obj);
-    for (var i = 0; i < properties.length; i++) {
-      const item = this.createTranslationItem(this.obj, properties[i]);
-      if (!!item) {
-        this.itemValues.push(item);
-      }
-    }
-    properties = this.getArrayProperties(this.obj);
-    for (var i = 0; i < properties.length; i++) {
-      var property = properties[i];
-      var value = this.obj[property.name];
-      //If ItemValue array?
-      if (this.isItemValueArray(value)) {
-        if (this.canShowProperty(property, Array.isArray(value) && value.length > 0)) {
-          this.addNewGroup(new TranslationGroup(
-            property.name,
-            value,
-            this.translation,
-            editorLocalization.getPropertyName(property.name),
-            true
-          ));
+    forEachTranslatableChild(this.obj, {
+      onStrings: (props: Array<JsonObjectProperty>): void => {
+        this.getLocalizedProperties(this.obj, props).forEach(prop => {
+          const item = this.createTranslationItem(this.obj, prop);
+          if (!!item) {
+            this.itemValues.push(item);
+          }
+        });
+      },
+      onItemValues: (prop: JsonObjectProperty, items: Array<ItemValue>): void => {
+        if (this.canShowProperty(prop, true)) {
+          this.addNewGroup(new TranslationGroup(prop.name, items, this.translation, editorLocalization.getPropertyName(prop.name), true));
         }
-      } else {
-        this.createGroups(value, property);
-      }
-    }
-    this.createMatrixCellsGroup();
-    this.sortItems();
-  }
-  private createMatrixCellsGroup(): void {
-    Serializer.getPropertiesByObj(this.obj).forEach(prop => {
-      if (prop.type === "cells" && this.canShowProperty(prop, true)) {
-        this.createMatrixCellsGroupCore(prop);
+      },
+      onObject: (prop: JsonObjectProperty, obj: Base, index: number): void => this.createGroup(obj, prop, index),
+      onCells: (prop: JsonObjectProperty, cells: MatrixCells): void => {
+        if (this.canShowProperty(prop, true)) {
+          this.createMatrixCellsGroup(prop, cells);
+        }
       }
     });
+    this.sortItems();
   }
-  private createMatrixCellsGroupCore(prop: JsonObjectProperty): void {
-    const cells = <MatrixCells>this.obj[prop.name];
+  private createMatrixCellsGroup(prop: JsonObjectProperty, cells: MatrixCells): void {
     if (cells.isEmpty) return;
-    const matrix = <QuestionMatrixModel>this.obj;
     const root = new TranslationGroup(prop.name, cells, this.translation, editorLocalization.getPropertyName(prop.name));
-    const defaultName = surveySettings.matrix.defaultRowName;
-    const rows = [{ value: defaultName, text: editorLocalization.getString("qt.default") }];
-    matrix.rows.forEach(row => rows.push({ value: row.value, text: row.text }));
-    rows.forEach(row => {
-      matrix.columns.forEach(col => {
-        const locStr = cells.getCellDisplayLocText(row.value, col);
-        if (!!locStr) {
-          const name = editorLocalization.getPropertyName(row.text, "") + ", " + editorLocalization.getPropertyName(col.title);
-          const item = new TranslationItem(name, locStr, "", this.translation, locStr);
-          root.items.push(item);
-        }
-      });
+    let rowName: string;
+    let rowNameOf: ItemValue = null;
+    forEachMatrixCell(this.obj, cells, (rowValue: any, row: ItemValue, column: any, columnIndex: number, locStr: LocalizableString) => {
+      if (rowNameOf !== row) {
+        rowNameOf = row;
+        rowName = editorLocalization.getPropertyName(!!row ? row.text : editorLocalization.getString("qt.default"), "");
+      }
+      const name = rowName + ", " + editorLocalization.getPropertyName(column.title);
+      root.items.push(new TranslationItem(name, locStr, "", this.translation, locStr));
     });
     this.addNewGroup(root);
   }
@@ -541,27 +542,17 @@ export class TranslationGroup extends TranslationItemBase {
       return a.name.localeCompare(b.name);
     });
   }
-  private getLocalizedProperties(obj: any): Array<JsonObjectProperty> {
+  // The strings of obj the tree lists, out of its translatable string properties.
+  private getLocalizedProperties(obj: any, properties: Array<JsonObjectProperty>): Array<JsonObjectProperty> {
     const res = [];
-    const properties = Serializer.getPropertiesByObj(obj);
     for (let i = 0; i < properties.length; i++) {
       const property = properties[i];
-      if (property.readOnly || !property.visible || !property.isSerializable || !property.isLocalizable) continue;
+      // A string createTranslationItem drops anyway is skipped before its getter is read: the getter
+      // of an empty string computes a localized default text (noneText, otherText, ...), and that was
+      // most of the time it takes to build a translation tree.
+      if (this.isDroppedString(obj, property)) continue;
       const isShowing = ["url", "file"].indexOf(property.type) < 0;
       if (this.canShowProperty(property, !!obj[property.name], isShowing)) {
-        res.push(property);
-      }
-    }
-    return res;
-  }
-  private getArrayProperties(obj: any): Array<JsonObjectProperty> {
-    var res = [];
-    var properties = Serializer.getPropertiesByObj(obj);
-    for (var i = 0; i < properties.length; i++) {
-      var property = properties[i];
-      if (property.isSerializable === false) continue;
-      var value = obj[property.name];
-      if (!!value && Array.isArray(value) && value.length > 0) {
         res.push(property);
       }
     }
@@ -572,6 +563,12 @@ export class TranslationGroup extends TranslationItemBase {
     if (!obj) return false;
     if (!!this.translation) return this.translation.canShowProperty(obj, property, isEmpty, isShowing);
     return isShowing;
+  }
+  // The first two checks of createTranslationItem, which need no property getter.
+  private isDroppedString(obj: any, property: JsonObjectProperty): boolean {
+    const locStr = <LocalizableString>obj[property.serializationProperty];
+    if (!locStr) return true;
+    return !this.showAllStrings && locStr.isEmpty && !this.getDefaultValue(obj, property);
   }
   private createTranslationItem(obj: any, property: JsonObjectProperty): TranslationItem {
     const locStr = <LocalizableString>obj[property.serializationProperty];
@@ -601,32 +598,16 @@ export class TranslationGroup extends TranslationItemBase {
     }
     return "";
   }
-  private isItemValueArray(val: any) {
-    return (
-      !!val &&
-      Array.isArray(val) &&
-      val.length > 0 &&
-      !!val[0] &&
-      !!val[0]["getType"] &&
-      !!val[0]["setData"] &&
-      !!val[0]["setLocText"]
-    );
-  }
-  private createGroups(value: any, property: JsonObjectProperty) {
-    for (let i = 0; i < value.length; i++) {
-      const obj = value[i];
-      if (!!obj && obj.getType) {
-        if (!!this.translation && !!this.translation.canShowElementGroup && !this.translation.canShowElementGroup(obj)) continue;
-        let name = obj["name"];
-        let text = name;
-        if (!name) {
-          const index = "[" + i.toString() + "]";
-          name = property.name + index;
-          text = editorLocalization.getPropertyName(property.name) + index;
-        }
-        this.addNewGroup(new TranslationGroup(name, obj, this.translation, text));
-      }
+  private createGroup(obj: any, property: JsonObjectProperty, index: number): void {
+    if (!!this.translation && !!this.translation.canShowElementGroup && !this.translation.canShowElementGroup(obj)) return;
+    let name = obj["name"];
+    let text = name;
+    if (!name) {
+      const indexText = "[" + index.toString() + "]";
+      name = property.name + indexText;
+      text = editorLocalization.getPropertyName(property.name) + indexText;
     }
+    this.addNewGroup(new TranslationGroup(name, obj, this.translation, text));
   }
   private addNewGroup(group: TranslationGroup): void {
     group.setParent(this);
@@ -637,30 +618,34 @@ export class TranslationGroup extends TranslationItemBase {
   private createItemValuesLocale() {
     const inEditMode = !!this.translation?.isEditMode;
     const editLocale = this.translation?.getEditLocale();
-    for (var i = 0; i < this.obj.length; i++) {
-      var val = this.obj[i];
-      var canAdd =
-        this.showAllStrings || !val.locText.isEmpty || isNaN(val.value);
-      if (inEditMode && val.locText.getLocaleText(editLocale)) {
-        canAdd = false;
-      }
-      if (!canAdd) continue;
-      var item = new TranslationItem(
-        val.value,
-        val.locText,
-        val.value,
-        this.translation,
-        val
-      );
-      this.itemValues.push(item);
-      this.addCustomPropertiesForItemValue(this.obj[i], item);
-    }
+    let textItem: TranslationItem;
+    forEachItemValueString(this.obj, {
+      onText: (val: ItemValue): boolean => {
+        var canAdd =
+          this.showAllStrings || !val.locText.isEmpty || isNaN(val.value);
+        if (inEditMode && val.locText.getLocaleText(editLocale)) {
+          canAdd = false;
+        }
+        if (!canAdd) return false;
+        textItem = new TranslationItem(
+          val.value,
+          val.locText,
+          val.value,
+          this.translation,
+          val
+        );
+        this.itemValues.push(textItem);
+        return true;
+      },
+      onStrings: (val: ItemValue, props: Array<JsonObjectProperty>): void => this.addCustomPropertiesForItemValue(val, textItem, props)
+    });
   }
   private addCustomPropertiesForItemValue(
     itemValue: any,
-    textItem: TranslationItem
+    textItem: TranslationItem,
+    properties: Array<JsonObjectProperty>
   ) {
-    var locProperties = this.getLocalizedProperties(itemValue);
+    var locProperties = this.getLocalizedProperties(itemValue, properties);
     for (var i = 0; i < locProperties.length; i++) {
       if (locProperties[i].name == "text") continue;
       var item = this.createTranslationItem(itemValue, locProperties[i]);
@@ -673,27 +658,31 @@ export class TranslationGroup extends TranslationItemBase {
   }
 }
 
-// The owner of a used-strings tree (see TranslationBase.createUsedStringsRoot): a read-only
-// used-strings filter (showAllStrings = false) independent of the owner model's own filters.
-// The visibility rules (canShowProperty, canShowElementGroup) still delegate to the owner,
-// so the tree covers exactly the strings the owner's surface can show.
-class TranslationUsedStringsOwner implements ITranslationLocales {
-  constructor(private owner: TranslationBase) { }
+// The owner of a tree the strings grid does not show: the used-strings tree of the counts (see
+// TranslationBase.createUsedStringsRoot) and the whole-survey tree of a bulk operation (see
+// createWholeSurveyRoot). The tree has a strings filter of its own (showAllStrings), independent of
+// the owner model's one, and is never cut down to the grid's page scope. The visibility rules
+// (canShowProperty, the element scope of canShowElementGroupCore) still delegate to the owner, so
+// the tree covers exactly the strings the owner's surface can show, and a write through the tree
+// reports to the owner's tranlationChangedCallback, as a write through the grid's tree does.
+class TranslationTreeOwner implements ITranslationLocales {
+  constructor(private owner: TranslationBase, public readonly showAllStrings: boolean) { }
   public get locales(): Array<string> { return []; }
-  public get showAllStrings(): boolean { return false; }
   public get readOnly(): boolean { return true; }
   public getLocaleName(loc: string): string { return this.owner.getLocaleName(loc); }
   public availableTranlationsChangedCallback: () => void;
-  public tranlationChangedCallback: (locale: string, name: string, value: string, context: any) => void;
+  public get tranlationChangedCallback(): (locale: string, name: string, value: string, context: any) => void {
+    return this.owner.tranlationChangedCallback;
+  }
   public translateItemAfterRender(): void { }
   public fireOnObjCreating(): void { }
   public removeLocale(): void { }
   public canShowProperty(obj: Base, prop: JsonObjectProperty, isEmpty: boolean, isShowing: boolean): boolean {
     return this.owner.canShowProperty(obj, prop, isEmpty, isShowing);
   }
-  // The element strings dialog scopes its tree to an element - the used-strings tree built over
-  // the same owner must stay within the same scope. The grid's page scope is not applied here:
-  // the tree covers the whole survey by design (see createUsedStringsRoot).
+  // The element strings dialog scopes its tree to an element - a tree built over the same owner
+  // must stay within the same scope. The grid's page scope is not applied here: the tree covers
+  // the whole survey by design.
   public canShowElementGroup(obj: Base): boolean {
     return this.owner.canShowElementGroupCore(obj);
   }
@@ -734,7 +723,7 @@ export class TranslationBase extends Base implements ITranslationLocales {
   public setMachineTranslationFromLocale?: (locale: string) => void;
   // Suppresses the reaction on the real survey's property-change notifications while the model
   // itself is writing into it (the grid edit's own echo must not refresh/rebuild the grid).
-  protected _syncing: boolean = false;
+  protected readonly syncing = new Scope();
   private surveyValue: SurveyModel;
   private settingsSurveyValue: SurveyModel;
   private onBaseObjCreatingCallback: (obj: Base) => void;
@@ -794,10 +783,10 @@ export class TranslationBase extends Base implements ITranslationLocales {
   @property({
     onSet: (val: PageModel, target: TranslationBase) => {
       if (!!val) target.lastFilteredPageName = val.name;
-      if (!target.isPageFilterResetSuspended) target.reset();
+      if (!target.pageFilterResetSuspended.isActive) target.reset();
     }
   }) filteredPage: PageModel;
-  private isPageFilterResetSuspended = false;
+  private readonly pageFilterResetSuspended = new Scope();
   // The name of the last page the grid was scoped to: a grid that must stay scoped (see
   // canShowAllPages) goes back to it after the survey is replaced or the filter is cleared.
   private lastFilteredPageName: string = "";
@@ -805,7 +794,8 @@ export class TranslationBase extends Base implements ITranslationLocales {
   public limitAllPagesOnLargeSurvey: boolean = false;
   // False when the strings grid must be scoped to a single page: building and rendering it over the
   // whole survey takes about 1 ms per element, so a large multi-page survey gets no "All Pages"
-  // (see settings.translation.maxElementsForAllPages).
+  // (see settings.translation.maxElementsForAllPages). Collapsed page panels are not rendered, but
+  // their string matrices are built, and the build is most of that time.
   public get canShowAllPages(): boolean {
     if (!this.limitAllPagesOnLargeSurvey || !this.survey || this.survey.pages.length < 2) return true;
     const max = settings.translation.maxElementsForAllPages;
@@ -823,28 +813,33 @@ export class TranslationBase extends Base implements ITranslationLocales {
     if (!!this.filteredPage && pages.indexOf(this.filteredPage) > -1) return;
     const lastPage = !!this.lastFilteredPageName ? this.survey.getPageByName(this.lastFilteredPageName) : null;
     // The caller builds the tree right after, so the filter's own rebuild is suspended.
-    this.isPageFilterResetSuspended = true;
-    try {
+    this.pageFilterResetSuspended.run(() => {
       this.filteredPage = lastPage || pages[0];
-    } finally {
-      this.isPageFilterResetSuspended = false;
-    }
+    });
   }
-  private isPageScopeIgnored = false;
-  // A tree over the whole survey with the model's own filters, whatever page the grid is scoped to.
-  protected createWholeSurveyRoot(): TranslationGroup {
-    this.isPageScopeIgnored = true;
-    try {
-      const root = new TranslationGroup("survey", this.survey, this);
-      root.setAsRoot();
-      return root;
-    } finally {
-      this.isPageScopeIgnored = false;
-    }
+  // A tree over the whole survey, whatever page the grid is scoped to, with the model's visibility
+  // rules and the given strings filter (by default the model's own one).
+  protected createWholeSurveyRoot(showAllStrings: boolean = this.showAllStrings): TranslationGroup {
+    return this.createDetachedRoot({ obj: this.survey, name: "survey" }, showAllStrings);
   }
-  // The tree the bulk operations work on (see isPageScopeForced).
-  protected getBulkOperationsRoot(): TranslationGroup {
-    return this.isPageScopeForced ? this.createWholeSurveyRoot() : this.root;
+  // A tree the strings grid does not show (see TranslationTreeOwner). Built by the constructor; see
+  // reset for why setAsRoot needs no rebuild.
+  private createDetachedRoot(info: { obj: Base, name: string }, showAllStrings: boolean): TranslationGroup {
+    const root = new TranslationGroup(info.name, info.obj, new TranslationTreeOwner(this, showAllStrings));
+    root.setAsRoot();
+    return root;
+  }
+  // Whether the bulk operations cover more than the grid's page scope (see isPageScopeForced).
+  protected get isBulkScopeWiderThanGrid(): boolean {
+    return this.isPageScopeForced;
+  }
+  // The tree the bulk operations work on: the grid's own one, unless it is scoped to a page the
+  // operation must not stop at, or the operation asks for another strings filter. Then it gets a tree
+  // of its own over the whole survey. Only the side-by-side mode asks for another filter (its CSV
+  // download), and every bulk operation of that mode covers the whole survey.
+  protected getBulkOperationsRoot(showAllStrings: boolean = this.showAllStrings): TranslationGroup {
+    if (!this.isBulkScopeWiderThanGrid && showAllStrings === this.showAllStrings) return this.root;
+    return this.createWholeSurveyRoot(showAllStrings);
   }
   // The locales stored anywhere in the survey, in the form TranslationGroup.fillLocales gives them
   // (no default locale key), without building a tree over the whole survey.
@@ -859,19 +854,30 @@ export class TranslationBase extends Base implements ITranslationLocales {
   // onSet would rebuild the tree over the old survey (or the old filter) just before the survey
   // setter rebuilds it again.
   public setSurveyAndClearPageFilter(survey: SurveyModel): void {
-    this.isPageFilterResetSuspended = true;
-    try {
+    this.pageFilterResetSuspended.run(() => {
       this.filteredPage = null;
-    } finally {
-      this.isPageFilterResetSuspended = false;
-    }
+    });
     this.survey = survey;
   }
+  // The strings survey's builder (see TranslationTable): it outlives the strings survey, which is
+  // rebuilt on every reset, and keeps which page panels are expanded.
+  private stringsTableValue: TranslationTable;
+  public get stringsTable(): TranslationTable {
+    if (!this.stringsTableValue) {
+      this.stringsTableValue = this.createStringsTable();
+    }
+    return this.stringsTableValue;
+  }
+  // The grouped table of the grid view, the same in both modes.
+  protected createStringsTable(): TranslationTable {
+    return new TranslationTable(this);
+  }
   @property() stringsSurvey: SurveyModel;
-  @property() stringsHeaderSurvey: SurveyModel;
-  private stringsSurveyInstanceId = 0;
+  // The surveys of the tab, its dialogs and their models are numbered across all the models: a dialog
+  // that is still leaving never shares an input id with the one replacing it.
+  private static surveyInstanceCount = 0;
   protected makeSurveyIdSpaceUnique(survey: SurveyModel): void {
-    survey.elementIdPrefix = (survey.elementIdPrefix || "") + (++this.stringsSurveyInstanceId) + "-";
+    survey.elementIdPrefix = (survey.elementIdPrefix || "") + (++TranslationBase.surveyInstanceCount) + "-";
   }
   @property({ defaultValue: true }) isEmpty: boolean;
   // The edit mode (a dialog editing a single locale over a working copy of the strings) is a
@@ -881,13 +887,7 @@ export class TranslationBase extends Base implements ITranslationLocales {
   // Suppresses the model's reaction on the real survey's property-change notifications
   // while fn runs bulk writes; callers rebuild/refresh the grid themselves afterwards.
   public runWithoutSurveyReaction(fn: () => void): void {
-    const wasSyncing = this._syncing;
-    this._syncing = true;
-    try {
-      fn();
-    } finally {
-      this._syncing = wasSyncing;
-    }
+    this.syncing.run(fn);
   }
 
   public makeObservable(onBaseObjCreating: (obj: Base) => void) {
@@ -923,6 +923,47 @@ export class TranslationBase extends Base implements ITranslationLocales {
   // settings survey (the multiple-languages locales matrix, the side-by-side language dropdowns).
   protected createSettingsSurvey(): SurveyModel {
     return undefined;
+  }
+  // The "Actions" group of the settings survey, the same in both modes: the "Actions" caption and
+  // the CSV import and download buttons. The settings survey JSON adds the panel
+  // (getTranslationActionsPanelJSON); this sets it up. The buttons are created when the panel first
+  // asks for them (see getCsvActions) - it runs in the base constructor.
+  protected setupCsvActionsPanel(survey: SurveyModel): void {
+    const caption = <QuestionHtmlModel>survey.getQuestionByName(translationActionsCaptionName);
+    if (!!caption) caption.html = escapeHtml(editorLocalization.getString("ed.translationActions"), false);
+    setupTranslationButtonsPanel(survey, translationActionsPanelName, () => this.getCsvActions());
+    survey.onUpdateQuestionCssClasses.add((_, options) => {
+      if (options.question.name === translationActionsCaptionName) options.cssClasses.root += " st-language-settings__caption";
+    });
+  }
+  private csvActionsValue: Array<Action>;
+  private importCsvAction: Action;
+  public getCsvActions(): Array<Action> {
+    return this.getActionsOnce(() => this.csvActionsValue, () => {
+      const appearance = getTranslationPanelButtonAppearance("neutral", "secondary");
+      this.importCsvAction = createTranslationCsvAction(translationCsvActions.sidePanel.import, () => this.importFromCSVFileDOM(), appearance);
+      const downloadCsvAction = createTranslationCsvAction(translationCsvActions.sidePanel.download, () => this.exportToCSVFileUI(), appearance);
+      this.csvActionsValue = [this.importCsvAction, downloadCsvAction];
+      this.updateCsvActions();
+    }) || [];
+  }
+  // The side panel buttons are created when a panel first asks for them: the settings survey is built
+  // in the base constructor, before a subclass sets its fields. create() sets the list getValue()
+  // reads. A disposed model creates nothing: getValue() stays undefined.
+  protected getActionsOnce<T>(getValue: () => T, create: () => void): T {
+    if (!getValue() && !this.isDisposed) {
+      create();
+    }
+    return getValue();
+  }
+  // Called when readOnly changes. The translation plugin keeps readOnly equal to the creator's one
+  // (ICreatorPlugin.onReadOnlyChanged), so the buttons follow the creator while the tab is open.
+  protected updateReadOnlyActions(): void {
+    this.updateCsvActions();
+  }
+  private updateCsvActions(): void {
+    if (!this.csvActionsValue || this.isDisposed) return;
+    this.importCsvAction.enabled = !this.readOnly;
   }
   // The locale a row of a settings survey matrix stands for (the languages matrices of both
   // modes): the matrix value is a plain array following the visible rows order, and the default
@@ -975,79 +1016,40 @@ export class TranslationBase extends Base implements ITranslationLocales {
   private resetStringsSurvey() {
     if (!this.hasStringsSurveyUI) return;
     this.stringsSurvey = this.createStringsSurvey();
-    this.stringsHeaderSurvey = this.createStringsHeaderSurvey();
     this.updateReadOnly();
   }
   protected getSurveyStringsArea(): string { return undefined; }
-  protected getSurveyStringsHeaderArea(): string { return undefined; }
   protected onSurveyStringsCreated(survey: SurveyModel): void { }
-  protected onSurveyStringsHeaderCreated(survey: SurveyModel): void { }
-  private createStringsSurvey(): SurveyModel {
-    // widthMode is fixed to what "auto" resolves to here (every strings-grid matrix needs a responsive
-    // width): with "auto", endLoadingFromJson computes it by reading every element of the grid under a
-    // dependency collector, which takes most of the build time on a large survey.
-    var json = { autoGrowComment: true, allowResizeComment: false, widthMode: "responsive" };
-    setSurveyJSONForPropertyGrid(json, false);
-    const survey: SurveyModel = this.options.createSurvey(json, "translation_strings", this, (survey: SurveyModel): void => {
-      this.makeSurveyIdSpaceUnique(survey);
-      survey.lazyRenderEnabled = true;
-      survey.skeletonComponentName = "sd-translation-line-skeleton";
-      survey.startLoadingFromJson();
-      survey.css = translationCss;
-      survey.addNewPage("page");
-      this.addTranslationGroupIntoStringsSurvey(survey.pages[0], this.root);
-      survey.data = this.getStringsSurveyData(survey);
-      survey.endLoadingFromJson();
-      this.onSurveyStringsCreated(survey);
-    }, this.getSurveyStringsArea());
-    const getTransationItem = (question: QuestionMatrixDropdownModel, rowName: any): TranslationItem => {
-      var itemValue = ItemValue.getItemByValue(question.rows, rowName);
-      return !!itemValue ? itemValue["translationData"] : null;
-    };
-    survey.onMatrixCellCreated.add((sender: SurveyModel, options: any) => {
-      if (options.cell.question instanceof QuestionCommentModel) {
-        const cellQuestion = <QuestionCommentModel>options.cell.question;
-        const item = getTransationItem(options.question, options.row.name);
-        this.setPlaceHolder(cellQuestion, item, options.columnName);
-        let isMultiLine = false;
-        if (!!item) {
-          cellQuestion.maxLength = item.maxLength;
-          const loc = item.locString;
-          isMultiLine = loc.getIsMultiple();
-          cellQuestion.acceptCarriageReturn = isMultiLine || (<LocalizableString>loc).allowLineBreaks;
-        }
-        if (!isMultiLine) {
-          cellQuestion.rows = 1;
-        }
-      }
-    });
-    survey.onMatrixCellValueChanging.add((_: SurveyModel, options: any) => {
-      const item = getTransationItem(options.question, options.row.name);
-      if (!!item) {
-        options.value = this.getProcessedTranslationItemText(options.columnName, item.locString, options.value, item.context);
-      }
-    });
-    survey.onMatrixCellValueChanged.add((sender: SurveyModel, options: any) => {
-      const item = getTransationItem(options.question, options.row.name);
-      if (!!item) {
-        this.setItemLocText(item, options.columnName, options.value);
-        const colName = options.columnName;
-        options.row.cells.forEach(cell => {
-          if (colName === getDefaultLocaleName() || cell.column.name.indexOf(colName + "-") === 0)
-            this.setPlaceHolder(<QuestionCommentModel>cell.question, item, cell.column.name);
-        });
-      }
-    });
-    survey.onUpdatePanelCssClasses.add((sender: SurveyModel, options) => {
-      if (options.panel["__translationHasIndent"]) {
-        options.cssClasses.panel.content += " st-panel-indent";
-      }
-    });
-    survey.currentPage = survey.pages[0];
-    return survey;
+  protected createStringsSurvey(): SurveyModel {
+    return this.stringsTable.createSurvey(this.root, (survey: SurveyModel): void => this.onSurveyStringsCreated(survey),
+      this.getSurveyStringsArea());
   }
-  private setPlaceHolder(cellQuestion: QuestionCommentModel, item: TranslationItem, locale: string) {
-    cellQuestion.placeholder = item.getPlaceholder(locale);
+  // A survey of the tab, created through the creator (the area lets it be customized), with an
+  // element id space of its own.
+  public createTabSurvey(json: any, reason: string, onCreating: (survey: SurveyModel) => void, area?: string): SurveyModel {
+    return this.options.createSurvey(json, reason, this, (survey: SurveyModel): void => {
+      this.makeSurveyIdSpaceUnique(survey);
+      onCreating(survey);
+    }, area);
+  }
+  // An empty Target cell shows the text it is translated from, muted (the cell placeholder), or the
+  // text of its root language ("pt" for "pt-br"); a Source cell shows the text the string is displayed
+  // by (a choice's value, a question's name).
+  public getStringsCellPlaceholder(item: TranslationItem, columnName: string): string {
+    const locales = this.getTableLocales();
+    const target = locales.targets.filter(loc => this.getLocaleColumnName(loc) === columnName)[0];
+    if (target === undefined) return item.getPlaceholder(columnName);
+    return this.getUntranslatedTargetText(item, target, locales.source) || item.getPlaceholder(columnName, true);
+  }
+  // getUntranslatedText has no answer for the default locale (it is the source everywhere else): the
+  // machine-translation dialog translates into it from another language.
+  private getUntranslatedTargetText(item: TranslationItem, target: string, source: string): string {
+    if (!!target) return item.getUntranslatedText(target, source);
+    return !item.getLocText("") ? item.getTextToTranslateFrom(source) : "";
+  }
+  // The text the group counts of the strings table measure.
+  public getTargetText(item: TranslationItem, locale: string): string {
+    return item.locString.getLocaleText(locale);
   }
   // The single write path for translation item edits on the real survey; subclasses hook it
   // to react to the change. No-op writes are filtered out.
@@ -1060,18 +1062,13 @@ export class TranslationBase extends Base implements ITranslationLocales {
     } else if ((newText || "") === current) return;
     item.setLocText(locale, newText);
   }
-  protected setItemLocText(item: TranslationItem, locale: string, text: string): void {
-    this._syncing = true;
-    try {
-      this.performItemLocTextAction(item, locale, text);
-    } finally {
-      this._syncing = false;
-    }
+  public setItemLocText(item: TranslationItem, locale: string, text: string): void {
+    this.syncing.run(() => this.performItemLocTextAction(item, locale, text));
   }
   // Called (through the plugin's onDesignerSurveyPropertyChanged hook) when the real survey changes
   // while the tab is active: the element strings dialogs write to it, and external code can too.
   public onCreatorSurveyPropertyChanged(obj: Base, propName: string): void {
-    if (this._syncing || this.isDisposed) return;
+    if (this.syncing.isActive || this.isDisposed) return;
     const locStr = this.getLocStrByName(obj, propName);
     if (!locStr) {
       // Not a localizable string - a structural change (element added/removed, etc.).
@@ -1113,163 +1110,40 @@ export class TranslationBase extends Base implements ITranslationLocales {
     }
     return undefined;
   }
-  private createStringsHeaderSurvey() {
-    let json = {};
-    setSurveyJSONForPropertyGrid(json, false);
-    const survey: SurveyModel = this.options.createSurvey(json, "translation_strings_header", this, (survey: SurveyModel): void => {
-      this.makeSurveyIdSpaceUnique(survey);
-      survey.css = translationCss;
-      const newPage = survey.addNewPage("page");
-
-      const matrix = <QuestionMatrixDropdownModel>(Serializer.createClass("matrixdropdown"));
-      matrix.name = "stringsHeader";
-      matrix.titleLocation = "hidden";
-      this.addLocaleColumns(matrix);
-
-      newPage.addQuestion(matrix, 0);
-      survey.currentPage = survey.pages[0];
-      this.onSurveyStringsHeaderCreated(survey);
-    }, this.getSurveyStringsHeaderArea());
-    return survey;
-  }
-  private addTranslationGroupIntoStringsSurvey(
-    panel: PanelModelBase,
-    group: TranslationGroup) {
-    for (var i = 0; i < group.items.length; i++) {
-      if (group.items[i].isGroup) continue;
-      let item = <TranslationItem>group.items[i];
-      let matrix = <QuestionMatrixDropdownModel>(
-        Serializer.createClass("matrixdropdown")
-      );
-      matrix.cellType = "comment";
-      matrix.titleLocation = "hidden";
-      matrix.name = group.fullName + i;
-      matrix.showHeader = false;
-      panel.addQuestion(matrix);
-      this.addLocaleColumns(matrix);
-      // let matrix = <QuestionMatrixDropdownModel>panel.questions[0];
-      var itemValue = new ItemValue(item.name, item.text);
-      itemValue["translationData"] = item;
-      matrix.rows.push(itemValue);
-    }
-    for (var i = 0; i < group.items.length; i++) {
-      if (!group.items[i].isGroup) continue;
-      let item = <TranslationGroup>group.items[i];
-      var pnl = <PanelModel>Serializer.createClass("panel");
-      pnl.name = item.name;
-      panel.addElement(pnl);
-      pnl.title = item.text;
-      if (item.hasIndent) {
-        pnl["__translationHasIndent"] = true;
-      }
-      this.addTranslationGroupIntoStringsSurvey(pnl, item);
-    }
-  }
-  protected getLocaleColumnName(loc: string): string {
+  public getLocaleColumnName(loc: string): string {
     return !loc ? getDefaultLocaleName() : loc;
   }
-  // Shows a source column before the target column (removing a previously added source column
-  // first); no source column when the locales are equal. Shared by the machine-translation
-  // dialog (a read-only source) and the side-by-side grid (an editable one, like any locale
-  // column in the standard mode).
-  public updateMatrixSourceColumn(matrix: QuestionMatrixDropdownModel, sourceLoc: string, targetLoc: string, isReadOnly: boolean = false): void {
-    if (matrix.columns.length === 2) {
-      matrix.columns.splice(0, 1);
-    }
-    const loc = sourceLoc || "";
-    if (loc === (targetLoc || "")) return;
-    const column = new MatrixDropdownColumn(this.getLocaleColumnName(loc), this.getLocaleName(loc));
-    column.readOnly = isReadOnly;
-    matrix.columns.splice(0, 0, column);
-  }
-  // Columns are [Source, Target], or a single column: the target one when the locales are equal,
-  // the source one when there is no target language at all (hasTarget = false).
-  public updateSourceTargetHeaderColumns(matrix: QuestionMatrixDropdownModel, sourceLoc: string, targetLoc: string, hasTarget: boolean = true): void {
-    const cols = matrix.columns;
-    if (cols.length > 1) {
-      cols[0].title = this.getSourceTargetHeaderTitle("translationSource", sourceLoc || "");
-      cols[1].title = this.getSourceTargetHeaderTitle("translationTarget", targetLoc);
-    } else {
-      cols[0].title = hasTarget
-        ? this.getSourceTargetHeaderTitle("translationTarget", targetLoc)
-        : this.getSourceTargetHeaderTitle("translationSource", sourceLoc || "");
-    }
-  }
-  private getSourceTargetHeaderTitle(strName: string, locale: string): string {
-    return editorLocalization.getString("ed." + strName) + this.getLocaleName(locale);
-  }
-  protected addLocaleColumns(matrix: QuestionMatrixDropdownModel): void {
+  // The locale columns of the strings table and their roles (see ITranslationTableLocales). With the
+  // source/target pair: [Source, Target]; the Target alone when the languages are the same; the Source
+  // alone when no target language is selected (editable, exactly as it is next to a target column).
+  // Otherwise the column locales of the mode, the source being the default locale.
+  public getTableLocales(): ITranslationTableLocales {
+    const source = this.sourceLocale || "";
     if (this.useSourceTargetColumns) {
-      const target = this.targetLocale || "";
-      // No target language selected - nothing is being translated, so the grid holds the source
-      // column alone (editable, exactly as it is next to a target column).
-      const hasTarget = !!target;
-      const loc = hasTarget ? target : (this.sourceLocale || "");
-      matrix.addColumn(this.getLocaleColumnName(loc), this.getLocaleName(loc));
-      if (hasTarget) {
-        this.updateMatrixSourceColumn(matrix, this.sourceLocale, target);
-      }
-      if (matrix.name === "stringsHeader") {
-        this.updateSourceTargetHeaderColumns(matrix, this.sourceLocale, target, hasTarget);
-      }
-      return;
+      const target = this.getTargetColumnLocale();
+      if (target === undefined) return { columns: [source], source: source, targets: [] };
+      return { columns: source !== target ? [source, target] : [target], source: source, targets: [target] };
     }
-    this.getColumnLocales().forEach(loc => {
-      matrix.addColumn(this.getLocaleColumnName(loc), this.getLocaleName(loc));
-    });
+    const columns = this.getColumnLocales();
+    return { columns: columns, source: source, targets: columns.filter(loc => loc !== source) };
   }
-  // The locale columns of the strings grid when the source/target pair is not used. The
-  // multiple-languages mode shows its ordered selected locales (or the single edit locale in the
-  // machine-translation dialog).
+  // The Target column's locale with the source/target pair; undefined while no target language is selected. The
+  // side-by-side models use "" for "no target", the machine-translation dialog can translate into the default
+  // locale (see Translation).
+  protected getTargetColumnLocale(): string {
+    return this.targetLocale || undefined;
+  }
+  // The locale columns of the strings table when the source/target pair is not used. The
+  // multiple-languages tab shows its ordered selected locales.
   protected getColumnLocales(): Array<string> {
     return [""];
   }
-  private getStringsSurveyData(survey: SurveyModel): any {
-    var res = {};
-    var questions = survey.getAllQuestions();
-    for (var i = 0; i < questions.length; i++) {
-      res[questions[i].name] = this.getStringsQuestionData(
-        <QuestionMatrixDropdownModel>questions[i]
-      );
-    }
-    return res;
-  }
   public updateStringsSurveyData(): void {
-    const survey = this.stringsSurvey;
-    if (survey) {
-      survey.data = this.getStringsSurveyData(survey);
-    }
+    if (!!this.stringsTableValue)this.stringsTableValue.updateData();
   }
-  private getStringsQuestionData(matrix: QuestionMatrixDropdownModel): any {
-    var res = {};
-    for (var i = 0; i < matrix.rows.length; i++) {
-      var itemValue = matrix.rows[i];
-      var item: TranslationItem = itemValue["translationData"];
-      var value = item.toJSON();
-      if (!Helpers.isValueEmpty(value)) {
-        res[itemValue.value] = value;
-      }
-    }
-    return res;
-  }
-  protected updateHeaderStringsSurveyColumns(): void {
-    if (!this.stringsHeaderSurvey) return;
-    let matrix = <QuestionMatrixDropdownModel>(
-      this.stringsHeaderSurvey.getQuestionByName("stringsHeader")
-    );
-    matrix.columns = [];
-    this.addLocaleColumns(matrix);
-  }
+  // The columns and the group counts of the strings survey.
   protected updateStringsSurveyColumns(): void {
-    if (!this.stringsSurvey) return;
-    var questions = this.stringsSurvey.getAllQuestions();
-    for (var i = 0; i < questions.length; i++) {
-      var matrix = <QuestionMatrixDropdownModel>questions[i];
-      matrix.beginUpdate();
-      matrix.columns = [];
-      this.addLocaleColumns(matrix);
-      matrix.endUpdate();
-    }
+    if (!!this.stringsTableValue)this.stringsTableValue.updateColumns();
   }
   private addLocaleIntoChoices(
     loc: string,
@@ -1283,7 +1157,6 @@ export class TranslationBase extends Base implements ITranslationLocales {
   protected onPropertyValueChanged(name: string, oldValue: any, newValue: any) {
     super.onPropertyValueChanged(name, oldValue, newValue);
     if (name === "locales") {
-      this.updateHeaderStringsSurveyColumns();
       this.updateStringsSurveyColumns();
     }
     if (name === "useSourceTargetColumns" ||
@@ -1291,9 +1164,8 @@ export class TranslationBase extends Base implements ITranslationLocales {
       this.updateStringsSurveyColumnsAndData();
     }
   }
-  // Re-runs the column setup on the header and data matrices, keeping the entered values.
+  // Re-runs the column setup on the string matrices, keeping the entered values.
   protected updateStringsSurveyColumnsAndData(): void {
-    this.updateHeaderStringsSurveyColumns();
     this.updateStringsSurveyColumns();
     this.updateStringsSurveyData();
   }
@@ -1303,7 +1175,12 @@ export class TranslationBase extends Base implements ITranslationLocales {
   public set survey(val: SurveyModel) {
     this.surveyValue = val;
     this.setVisibleLocales([]);
+    this.onSurveyReplaced();
     this.reset();
+  }
+  // Called when another survey is assigned, before the model is rebuilt over it.
+  protected onSurveyReplaced(): void {
+    if (!!this.stringsTableValue)this.stringsTableValue.resetPageState();
   }
   // The object the translation tree is built over. Overridden to scope the strings grid
   // to a single element (the side-by-side matrix strings popup).
@@ -1323,7 +1200,7 @@ export class TranslationBase extends Base implements ITranslationLocales {
   }
   public canShowElementGroup(obj: Base): boolean {
     if (!this.canShowElementGroupCore(obj)) return false;
-    if (!this.isFirstPageFiltered || this.isPageScopeIgnored) return true;
+    if (!this.isFirstPageFiltered) return true;
     // The tree is rooted on the survey while the grid is scoped to the first page - every other
     // page is left out of it.
     const el = <any>obj;
@@ -1355,6 +1232,7 @@ export class TranslationBase extends Base implements ITranslationLocales {
     if (this.stringsSurvey) {
       this.stringsSurvey.readOnly = this.readOnly;
     }
+    this.updateReadOnlyActions();
   }
   public canShowProperty(obj: Base, prop: JsonObjectProperty, isEmpty: boolean, isShowing: boolean = true): boolean {
     const result = isShowing && (!isEmpty || SurveyHelper.isPropertyVisible(obj, prop, this.options));
@@ -1397,21 +1275,36 @@ export class TranslationBase extends Base implements ITranslationLocales {
       return getLocString("ed.translationsPlaceholderDescriptionMobile");
     return getLocString("ed.translationsPlaceholderDescription");
   }
-  // The locale columns of the CSV export: every locale with a stored string, the default one
-  // first, filtered by localeInitialVisibleCallback. The multiple-languages mode overrides this with
-  // its ordered visible-locales list.
-  protected getExportLocales(): Array<string> {
+  // The locale columns of the CSV export: every locale with a stored string in the exported tree, the
+  // default one first, filtered by localeInitialVisibleCallback. The multiple-languages mode overrides
+  // this with its ordered visible-locales list.
+  protected getExportLocales(root: TranslationGroup = this.root): Array<string> {
     const res: Array<string> = [""];
-    if (!!this.root) {
-      this.root.fillLocales(res);
+    if (!!root) {
+      root.fillLocales(res);
     }
     if (!this.localeInitialVisibleCallback) return res;
     return res.filter(loc => !loc || this.localeInitialVisibleCallback(loc));
   }
-  // A UI-less model over the same survey for whole-survey bulk operations (CSV import, locale
-  // deletion, export from a page-scoped grid).
+  // The strings filter of the CSV export: the grid's own one (see getBulkOperationsRoot).
+  protected get exportsAllStrings(): boolean {
+    return this.showAllStrings;
+  }
+  // The models created over this one - the side-by-side dialogs' models and the headless model of the
+  // CSV import - go through here: a child shows the strings this one shows, takes the same locales, and
+  // is read-only when this one is. The multiple-languages machine-translation dialog (TranslationEditor)
+  // builds its model itself and gets the visibility callback only.
+  protected createChildTranslation<T extends TranslationBase>(create: () => T): T {
+    const child = create();
+    child.translationStringVisibilityCallback = this.translationStringVisibilityCallback;
+    child.localeInitialVisibleCallback = this.localeInitialVisibleCallback;
+    child.readOnly = this.readOnly;
+    return child;
+  }
+  // A UI-less model over the same survey for the CSV import, which covers the whole survey whatever the
+  // grid shows.
   protected createHeadlessTranslation(): TranslationBase {
-    return new TranslationBase(this.survey, this.options, false);
+    return this.createChildTranslation(() => new TranslationBase(this.survey, this.options, false));
   }
   // The applied machine translation reaches the real survey directly, so the model rebuilds its
   // surface afterwards. The editor class lives in translation.ts, which imports this module -
@@ -1427,26 +1320,23 @@ export class TranslationBase extends Base implements ITranslationLocales {
   // languages matrix and element indicators, and the auto-translate string sets. Covers the
   // whole survey unless rootInfo narrows it to an element.
   protected createUsedStringsRoot(rootInfo?: { obj: Base, name: string }): TranslationGroup {
-    const info = rootInfo || { obj: this.survey, name: "survey" };
-    // Built by the constructor; see reset for why setAsRoot needs no rebuild.
-    const root = new TranslationGroup(info.name, info.obj, new TranslationUsedStringsOwner(this));
-    root.setAsRoot();
-    return root;
+    return this.createDetachedRoot(rootInfo || { obj: this.survey, name: "survey" }, false);
   }
   public exportToCSV(): string {
     if (!this.root) {
       this.reset();
     }
+    const root = this.getBulkOperationsRoot(this.exportsAllStrings);
     let res = [];
     let headerRow = [];
-    const visibleLocales = this.getExportLocales();
+    const visibleLocales = this.getExportLocales(root);
     headerRow.push("description ↓ - language →"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
     for (let i = 0; i < visibleLocales.length; i++) {
       headerRow.push(!!visibleLocales[i] ? visibleLocales[i] : getDefaultLocaleName());
     }
     res.push(headerRow);
     let itemsHash = <HashTable<TranslationItem>>{};
-    this.fillItemsHash("", this.getBulkOperationsRoot(), itemsHash);
+    this.fillItemsHash("", root, itemsHash);
     for (let key in itemsHash) {
       let row = [key];
       let item: TranslationItem = itemsHash[key];
@@ -1478,20 +1368,25 @@ export class TranslationBase extends Base implements ITranslationLocales {
   public importFromNestedArray(rows: string[][]) {
     let locales = rows.shift().slice(1);
     locales = locales.map((loc) => (loc === getDefaultLocaleName() || loc === "default") ? "" : loc);
+    // The headless model's setter builds its tree, after the child got the visibility callback.
     const translation = this.createHeadlessTranslation();
-    translation.showAllStrings = true;
-    let itemsHash = <HashTable<TranslationItem>>{};
-    this.fillItemsHash("", translation.root, itemsHash);
-    // The reaction on the own writes is suppressed - the grid is rebuilt by the reset below.
-    this.runWithoutSurveyReaction(() => {
-      rows.forEach((row) => {
-        let name = row.shift().trim();
-        if (!name) return;
-        let item = itemsHash[name];
-        if (!item) return;
-        this.updateItemWithStrings(name, item, row, locales);
+    try {
+      translation.showAllStrings = true;
+      let itemsHash = <HashTable<TranslationItem>>{};
+      this.fillItemsHash("", translation.root, itemsHash);
+      // The reaction on the own writes is suppressed - the grid is rebuilt by the reset below.
+      this.runWithoutSurveyReaction(() => {
+        rows.forEach((row) => {
+          let name = row.shift().trim();
+          if (!name) return;
+          let item = itemsHash[name];
+          if (!item) return;
+          this.updateItemWithStrings(name, item, row, locales);
+        });
       });
-    });
+    } finally {
+      translation.dispose();
+    }
     this.reset();
     if (this.importFinishedCallback)this.importFinishedCallback();
   }
@@ -1568,13 +1463,13 @@ export class TranslationBase extends Base implements ITranslationLocales {
   }
   public dispose(): void {
     this.isEmpty = true;
+    if (!!this.stringsTableValue) {
+      this.stringsTableValue.dispose();
+      this.stringsTableValue = undefined;
+    }
     if (!!this.stringsSurvey) {
       this.stringsSurvey.dispose();
       this.stringsSurvey = undefined;
-    }
-    if (!!this.stringsHeaderSurvey) {
-      this.stringsHeaderSurvey.dispose();
-      this.stringsHeaderSurvey = undefined;
     }
     if (!!this.settingsSurveyValue) {
       this.settingsSurveyValue.dispose();
@@ -1587,8 +1482,8 @@ export class TranslationBase extends Base implements ITranslationLocales {
   }
 }
 
-// The top navigation bar of a strings-grid header survey: hosts the machine-translation
-// button and the other dialog actions in the machine-translation and element strings dialogs.
+// The top navigation bar of a strings survey: hosts the toolbar of the machine-translation dialog
+// ("Translate from", the machine-translation button, the CSV import and export) above the table.
 export function createStringsHeaderNavigationBar(survey: SurveyModel): SurveyElementActionContainer {
   const navigationBar = new SurveyElementActionContainer();
   survey.createNavigationBarCallback = () => navigationBar;
@@ -1627,7 +1522,11 @@ export function runItemsMachineTranslation(
   if (items.length === 0) return;
   const strings = items.map(item => item.getTextToTranslateFrom(fromLocale));
   const callback = (translated: Array<string>): void => {
-    if (!Array.isArray(translated)) return;
+    // No result is a completed request too: the caller may be waiting for it (a disabled button).
+    if (!Array.isArray(translated)) {
+      onCompleted();
+      return;
+    }
     for (let i = 0; i < Math.min(items.length, translated.length); i++) {
       if (!!translated[i]) {
         applyTranslation(items[i], translated[i]);
