@@ -7,8 +7,12 @@ export type FixtureKey = typeof FIXTURE_KEYS[number];
 export const GROUPS = ["load", "select", "edit", "tabs", "designer", "output"] as const;
 export type Group = typeof GROUPS[number];
 
-export type Suite = "core" | "react";
-export const SUITES: ReadonlyArray<Suite> = ["core", "react"];
+// The browser suites, one per UI of the creator: React 19, Vue 3, Angular and survey-creator-js (Preact, through
+// survey-js-ui). Named as survey-library names its suites; the js suite by its package.
+export type BrowserSuite = "react" | "vue3" | "angular" | "survey-creator-js";
+export type Suite = "core" | BrowserSuite;
+export const BROWSER_SUITES: ReadonlyArray<BrowserSuite> = ["react", "vue3", "angular", "survey-creator-js"];
+export const SUITES: ReadonlyArray<Suite> = ["core"].concat(BROWSER_SUITES) as Array<Suite>;
 
 export interface ScenarioIdInfo {
   id: string;
@@ -56,14 +60,30 @@ add(["react"], "huge", "designer", ["collapse-all", "expand-all", "object-select
 // output
 add(["core"], "huge", "output", ["text", "dispose"]);
 
+// The other UI suites, as survey-library splits its browser column (03): survey-creator-js runs React's ids (it renders
+// survey-creator-react's components with Preact); vue3 and angular run RENDER_SUBSET, the loads with paint and the
+// actions whose cost is mostly rendering: the property grid of a selection, a question added to the huge designer, an
+// inline title typed, the tabs that render the most (Preview, Translation, back to Designer, Theme), and the adorner
+// and popup state of the designer. The model work of the rest (the logic and JSON tabs, the property edits, delete)
+// core and React measure already.
+export const RENDER_SUBSET: ReadonlyArray<string> = [
+  "huge/load/paint", "typical/load/paint",
+  "huge/select/element@q3978", "typical/select/element@matrixdynamic1",
+  "huge/edit/add-question", "typical/edit/title-type",
+  "huge/tabs/preview", "huge/tabs/translation", "huge/tabs/designer", "typical/tabs/theme",
+  "huge/designer/collapse-all", "huge/designer/expand-all", "huge/designer/object-selector"
+];
+const idsBySuite: { [suite in Suite]: ReadonlyArray<string> } = {
+  "core": core, "react": react, "vue3": RENDER_SUBSET, "angular": RENDER_SUBSET, "survey-creator-js": react
+};
+
 export const SCENARIO_IDS: ReadonlyArray<ScenarioIdInfo> = Array.from(new Set(core.concat(react))).sort().map((id: string): ScenarioIdInfo => {
-  const suites: Array<Suite> = [];
-  if (core.indexOf(id) > -1) suites.push("core");
-  if (react.indexOf(id) > -1) suites.push("react");
+  const suites: Array<Suite> = SUITES.filter((suite: Suite) => idsBySuite[suite].indexOf(id) > -1);
   return { id: id, suites: suites };
 });
 
-// The remedy of 00, The scenarios, when a suite runs over its expected time (core 6 min, react 10 min here): the ids
+// The remedy of 00, The scenarios, when a suite runs over its expected time (core 6 min, react 10 min here; the other
+// UI suites are measured in README.md): the ids
 // to cut, in order. First the typical/select targets (core-only ones first), second the typical twins of huge
 // operations. A cut is reported; nothing reads this list at run time.
 export const CUT_ORDER: ReadonlyArray<string> = [
