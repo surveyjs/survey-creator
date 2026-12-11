@@ -15,7 +15,7 @@ import { dependencyInfo, reportedPackages } from "./node/deps.ts";
 import { parseOnly, readEnv } from "./node/env.ts";
 import { followLink, resolveTargetDir, runnerCreatorCoreBuild, runnerRoot, suiteOf, uiTargets, libraryUiLink, runnerUiBuild, uiSrc } from "./node/build.ts";
 import { importRunnerModules } from "./node/modules.ts";
-import { VENDORED, SOURCE_COMMIT, diffHunks, splitLines } from "./sync.ts";
+import { VENDORED, SOURCE_COMMIT, SUITES_COMMIT, sourceCommit, diffHunks, splitLines } from "./sync.ts";
 
 // The cases of survey-library's perf/harness/harness.test.ts that apply to the copied files, and the creator's own:
 // requires, the ids and their pattern, splitOnly, the funnels, the target dirs.
@@ -295,8 +295,11 @@ describe("the copied harness", () => {
   test("VENDORED.md lists the files of sync.ts, with their source commit and mode", () => {
     const md = fs.readFileSync(path.join(runnerRoot, "perf", "harness", "VENDORED.md"), "utf8");
     const rows = md.split(/\r?\n/).filter((line: string) => /^\| `/.test(line)).map((line: string) => line.split("|").map((c: string) => c.trim()));
-    expect(rows.map((r: Array<string>) => [r[1], r[2], r[3]])).toEqual(VENDORED.map((v: any) => ["`" + v.file + "`", "`perf/" + v.file + "@" + SOURCE_COMMIT + "`", v.mode]));
+    expect(rows.map((r: Array<string>) => [r[1], r[2], r[3]])).toEqual(VENDORED.map((v: any) => ["`" + v.file + "`", "`perf/" + v.file + "@" + sourceCommit(v) + "`", v.mode]));
     VENDORED.forEach((v: any) => expect(fs.existsSync(path.join(runnerRoot, "perf", v.file)), v.file).toBe(true));
+    // The files of the vue3, angular and survey-creator-js suites come from the library commit after the one of C02.
+    ["browser/angular-entry.ts", "vue3/package.json", "angular/package.json", "browser/pages/vue3.html", "browser/pages/angular.html", "browser/pages/js-ui.html"]
+      .forEach((file: string) => expect(VENDORED.filter((v: any) => v.file === file).map(sourceCommit), file).toEqual([SUITES_COMMIT]));
   });
   test("sync.ts hunks: line endings are no difference; a change shows its old and new lines with context", () => {
     expect(diffHunks(splitLines("a\r\nb\r\n"), splitLines("a\nb\n"))).toEqual([]);
