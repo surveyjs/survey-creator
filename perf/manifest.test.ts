@@ -3,9 +3,9 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { manifest, contractVersion, resultSchema, product, scenarioTimeoutMs } from "./manifest.ts";
-import { SUITES, SCENARIO_IDS, idsOfSuite } from "./harness/ids.ts";
-import type { ScenarioIdInfo } from "./harness/ids.ts";
-import { runnerRoot, targetVariables, creatorCoreSrc, uiSrc, runnerCreatorCoreBuild, runnerUiBuild, bundledCoreParts } from "./harness/node/build.ts";
+import { SUITES, BROWSER_SUITES, SCENARIO_IDS, idsOfSuite } from "./harness/ids.ts";
+import type { ScenarioIdInfo, BrowserSuite } from "./harness/ids.ts";
+import { runnerRoot, targetVariables, creatorCoreSrc, uiSrc, runnerCreatorCoreBuild, runnerUiBuild, bundledCoreParts, uiTargets } from "./harness/node/build.ts";
 import { allScenarios } from "./scenarios/index.ts";
 import type { PerfScenario } from "./harness/scenario.ts";
 
@@ -77,10 +77,15 @@ describe("the runner contract (perf/manifest.ts)", () => {
       expect(fs.existsSync(path.join(runnerRoot, s.cwd)), s.cwd).toBe(true);
       expect(fs.existsSync(path.join(runnerRoot, s.script)), s.script).toBe(true);
     });
-    // A caller runs `node <root>/<script> <args>` in <root>/<cwd>: Playwright reads -c from cwd.
-    const react = m.suites.react;
-    expect(react.args.slice(0, 2)).toEqual(["test", "-c"]);
-    expect(fs.existsSync(path.join(runnerRoot, react.cwd, react.args[2]))).toBe(true);
+    // A caller runs `node <root>/<script> <args>` in <root>/<cwd>: Playwright reads -c from cwd, the UI package's
+    // config, which names the suite.
+    BROWSER_SUITES.forEach((suite: BrowserSuite) => {
+      const s = m.suites[suite];
+      expect(s.cwd, suite).toBe("packages/" + uiTargets[suite].ui);
+      expect(s.script, suite).toBe("node_modules/@playwright/test/cli.js");
+      expect(s.args.slice(0, 2)).toEqual(["test", "-c"]);
+      expect(fs.existsSync(path.join(runnerRoot, s.cwd, s.args[2])), suite).toBe(true);
+    });
     expect(m.machine.chromium).toBeNull();
     expect(m.machine.key).toMatch(/-x$/);
   });
@@ -102,10 +107,20 @@ describe("the runner contract (perf/manifest.ts)", () => {
   test("the manifest's variables, folders and inputs are the ones the suites use (harness/node/build.ts)", () => {
     const m = manifest();
     const rel = (dirs: Array<string>): Array<string> => dirs.map((d: string) => path.relative(runnerRoot, d).split(path.sep).join("/"));
-    expect(m.builds.map((b: any) => b.env)).toEqual([targetVariables.creatorCore, targetVariables.ui]);
-    expect(m.library.builds.map((b: any) => b.env)).toEqual([targetVariables.core, targetVariables.libraryUi]);
-    expect(m.builds.map((b: any) => b.src)).toEqual([rel(creatorCoreSrc), rel(uiSrc)]);
-    expect(m.builds.map((b: any) => b.dir)).toEqual(rel([runnerCreatorCoreBuild, runnerUiBuild]));
+    // survey-core and creator-core for every suite, then one library UI and one creator UI build per browser suite.
+    const browser = BROWSER_SUITES.slice();
+    expect(m.builds.map((b: any) => b.env)).toEqual([targetVariables.creatorCore].concat(browser.map(() => targetVariables.ui)));
+    expect(m.library.builds.map((b: any) => b.env)).toEqual([targetVariables.core].concat(browser.map(() => targetVariables.libraryUi)));
+    expect(m.builds.map((b: any) => b.src)).toEqual([rel(creatorCoreSrc)].concat(browser.map((s: BrowserSuite) => rel(uiSrc(s)))));
+    expect(m.builds.map((b: any) => b.dir)).toEqual(rel([runnerCreatorCoreBuild].concat(browser.map(runnerUiBuild))));
+    expect(m.builds.map((b: any) => b.suites)).toEqual([undefined].concat(browser.map((s: BrowserSuite) => [s]) as any));
+    expect(m.library.builds.map((b: any) => b.package)).toEqual(["survey-core"].concat(browser.map((s: BrowserSuite) => uiTargets[s].libraryUi)));
+    expect(m.library.builds.map((b: any) => b.suites)).toEqual([undefined].concat(browser.map((s: BrowserSuite) => [s]) as any));
+    // A target variable has one build in each suite (CONTRACT.md).
+    SUITES.forEach((suite: string) => {
+      const envs = m.library.builds.concat(m.builds as any).filter((b: any) => !b.suites || b.suites.indexOf(suite) > -1).map((b: any) => b.env);
+      expect(new Set(envs).size, suite).toBe(envs.length);
+    });
     // `bundles` are the survey-core subpaths creator-core's src imports: rollup keeps only the bare survey-core external.
     const imported = new Set<string>();
     const walk = (d: string): void => fs.readdirSync(d, { withFileTypes: true }).forEach((e: any) => {
