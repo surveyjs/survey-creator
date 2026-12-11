@@ -7,14 +7,15 @@ import { sampleLoop, scenarioDriver } from "./sample.ts";
 import type { SampleDriver } from "./sample.ts";
 import { installFunnels } from "./counters.ts";
 import { installCreatorFunnels, installSurveysCreated, surveyFunnels } from "./funnels.ts";
-import { SCENARIO_IDS, FIXTURE_KEYS, GROUPS, CUT_ORDER, idsOfSuite, splitOnly, suitesOf, TYPICAL_SELECT_CORE, TYPICAL_SELECT_REACT } from "./ids.ts";
+import { SCENARIO_IDS, FIXTURE_KEYS, GROUPS, CUT_ORDER, SUITES, BROWSER_SUITES, RENDER_SUBSET, idsOfSuite, splitOnly, suitesOf, TYPICAL_SELECT_CORE,
+  TYPICAL_SELECT_REACT } from "./ids.ts";
 import { defineScenarios, fixtureOfId, missingRequirement, hasRequirement, scenarioIdPattern } from "./scenario.ts";
 import { machineKey, slug } from "./node/machine.ts";
 import { dependencyInfo, reportedPackages } from "./node/deps.ts";
 import { parseOnly, readEnv } from "./node/env.ts";
-import { followLink, resolveTargetDir, runnerCreatorCoreBuild, runnerRoot } from "./node/build.ts";
+import { followLink, resolveTargetDir, runnerCreatorCoreBuild, runnerRoot, suiteOf, uiTargets, libraryUiLink, runnerUiBuild, uiSrc } from "./node/build.ts";
 import { importRunnerModules } from "./node/modules.ts";
-import { VENDORED, SOURCE_COMMIT, diffHunks, splitLines } from "./sync.ts";
+import { VENDORED, SOURCE_COMMIT, SUITES_COMMIT, sourceCommit, diffHunks, splitLines } from "./sync.ts";
 
 // The cases of survey-library's perf/harness/harness.test.ts that apply to the copied files, and the creator's own:
 // requires, the ids and their pattern, splitOnly, the funnels, the target dirs.
@@ -131,7 +132,7 @@ describe("ids", () => {
     ids.forEach((id: string) => expect(scenarioIdPattern.test(id), id).toBe(true));
     ids.forEach((id: string) => expect(FIXTURE_KEYS as ReadonlyArray<string>).toContain(fixtureOfId(id)));
     SCENARIO_IDS.forEach((s: any) => expect(s.suites.length, s.id).toBeGreaterThan(0));
-    expect(idsOfSuite("core").length + idsOfSuite("react").length).toBe(SCENARIO_IDS.reduce((n: number, s: any) => n + s.suites.length, 0));
+    expect(SUITES.reduce((n: number, suite: any) => n + idsOfSuite(suite).length, 0)).toBe(SCENARIO_IDS.reduce((n: number, s: any) => n + s.suites.length, 0));
   });
   test("the phase-1 list of 00, The scenarios", () => {
     expect(idsOfSuite("core")).toEqual([
@@ -152,6 +153,19 @@ describe("ids", () => {
     ]);
     expect(TYPICAL_SELECT_CORE.length).toBe(8);
     TYPICAL_SELECT_REACT.forEach((t: string) => expect(TYPICAL_SELECT_CORE).toContain(t));
+  });
+  test("the other UI suites: survey-creator-js runs React's ids, vue3 and angular the render subset", () => {
+    expect(SUITES).toEqual(["core", "react", "vue3", "angular", "survey-creator-js"]);
+    expect(BROWSER_SUITES).toEqual(["react", "vue3", "angular", "survey-creator-js"]);
+    expect(idsOfSuite("survey-creator-js")).toEqual(idsOfSuite("react"));
+    expect(idsOfSuite("vue3")).toEqual([
+      "huge/designer/collapse-all", "huge/designer/expand-all", "huge/designer/object-selector", "huge/edit/add-question", "huge/load/paint",
+      "huge/select/element@q3978", "huge/tabs/designer", "huge/tabs/preview", "huge/tabs/translation",
+      "typical/edit/title-type", "typical/load/paint", "typical/select/element@matrixdynamic1", "typical/tabs/theme"
+    ]);
+    expect(idsOfSuite("angular")).toEqual(idsOfSuite("vue3"));
+    // Every id of the subset is a React id: the other suites add no operation of their own.
+    RENDER_SUBSET.forEach((id: string) => expect(idsOfSuite("react")).toContain(id));
   });
   test("the pattern: the fixture keys and the groups of 00, an optional @target", () => {
     expect(scenarioIdPattern.test("typical/select/element@matrix_1")).toBe(true);
@@ -181,8 +195,10 @@ describe("ids", () => {
     // A suite with none of the ids runs nothing and lists the others as notInSuite.
     expect(splitOnly(["huge/load/json"], "react")).toEqual({ run: [], notInSuite: ["huge/load/json"] });
     expect(splitOnly(["huge/load/paint", "huge/load/json"], "core")).toEqual({ run: ["huge/load/json"], notInSuite: ["huge/load/paint"] });
-    expect(suitesOf("huge/tabs/preview")).toEqual(["core", "react"]);
-    expect(suitesOf("huge/designer/collapse-all")).toEqual(["react"]);
+    expect(suitesOf("huge/tabs/preview")).toEqual(["core", "react", "vue3", "angular", "survey-creator-js"]);
+    expect(suitesOf("huge/tabs/logic")).toEqual(["core", "react", "survey-creator-js"]);
+    expect(suitesOf("huge/designer/collapse-all")).toEqual(["react", "vue3", "angular", "survey-creator-js"]);
+    expect(splitOnly(["huge/tabs/logic", "huge/tabs/preview"], "vue3")).toEqual({ run: ["huge/tabs/preview"], notInSuite: ["huge/tabs/logic"] });
   });
 });
 
@@ -210,6 +226,26 @@ describe("environment", () => {
     expect(() => followLink(link)).toThrow(/^Dangling link .*survey-core -> .*target: the target does not exist/);
     expect(() => followLink(path.join(dir, "node_modules", "nothing"))).toThrow(/^Missing .*nothing/);
     fs.rmSync(dir, { recursive: true, force: true });
+  });
+  test("the UI targets of each browser suite: the library UI through the creator UI package's junction", () => {
+    expect(Object.keys(uiTargets)).toEqual(BROWSER_SUITES);
+    const pkg = (name: string): string => path.join(runnerRoot, "packages", name);
+    expect(libraryUiLink("react")).toBe(path.join(pkg("survey-creator-react"), "node_modules", "survey-react-ui"));
+    expect(libraryUiLink("vue3")).toBe(path.join(pkg("survey-creator-vue"), "node_modules", "survey-vue3-ui"));
+    expect(libraryUiLink("angular")).toBe(path.join(pkg("survey-creator-angular"), "node_modules", "survey-angular-ui"));
+    expect(libraryUiLink("survey-creator-js")).toBe(path.join(pkg("survey-creator-js"), "node_modules", "survey-js-ui"));
+    expect(runnerUiBuild("vue3")).toBe(path.join(pkg("survey-creator-vue"), "build"));
+    expect(runnerUiBuild("angular")).toBe(path.join(pkg("survey-creator-angular"), "build"));
+    // survey-creator-js compiles survey-creator-react's components: its build is stale after a change there too.
+    expect(uiSrc("survey-creator-js")).toEqual(["survey-creator-js/src", "survey-creator-js/entries", "survey-creator-react/src"].map(pkg));
+    expect(uiSrc("react")).toEqual([path.join(pkg("survey-creator-react"), "src")]);
+    expect(resolveTargetDir("ui", "", "angular")).toEqual({ dir: runnerUiBuild("angular"), isRunnerBuild: true });
+    expect(resolveTargetDir("ui", runnerUiBuild("react"), "vue3").isRunnerBuild).toBe(false);
+  });
+  test("the browser suite of a process is PERF_SUITE, which perfConfig(suite) sets", () => {
+    expect(suiteOf({ PERF_SUITE: "vue3" })).toBe("vue3");
+    expect(() => suiteOf({})).toThrow(/PERF_SUITE must be one of react, vue3, angular, survey-creator-js/);
+    expect(() => suiteOf({ PERF_SUITE: "core" })).toThrow(/PERF_SUITE must be one of/);
   });
 });
 
@@ -259,8 +295,11 @@ describe("the copied harness", () => {
   test("VENDORED.md lists the files of sync.ts, with their source commit and mode", () => {
     const md = fs.readFileSync(path.join(runnerRoot, "perf", "harness", "VENDORED.md"), "utf8");
     const rows = md.split(/\r?\n/).filter((line: string) => /^\| `/.test(line)).map((line: string) => line.split("|").map((c: string) => c.trim()));
-    expect(rows.map((r: Array<string>) => [r[1], r[2], r[3]])).toEqual(VENDORED.map((v: any) => ["`" + v.file + "`", "`perf/" + v.file + "@" + SOURCE_COMMIT + "`", v.mode]));
+    expect(rows.map((r: Array<string>) => [r[1], r[2], r[3]])).toEqual(VENDORED.map((v: any) => ["`" + v.file + "`", "`perf/" + v.file + "@" + sourceCommit(v) + "`", v.mode]));
     VENDORED.forEach((v: any) => expect(fs.existsSync(path.join(runnerRoot, "perf", v.file)), v.file).toBe(true));
+    // The files of the vue3, angular and survey-creator-js suites come from the library commit after the one of C02.
+    ["browser/angular-entry.ts", "vue3/package.json", "angular/package.json", "browser/pages/vue3.html", "browser/pages/angular.html", "browser/pages/js-ui.html"]
+      .forEach((file: string) => expect(VENDORED.filter((v: any) => v.file === file).map(sourceCommit), file).toEqual([SUITES_COMMIT]));
   });
   test("sync.ts hunks: line endings are no difference; a change shows its old and new lines with context", () => {
     expect(diffHunks(splitLines("a\r\nb\r\n"), splitLines("a\nb\n"))).toEqual([]);

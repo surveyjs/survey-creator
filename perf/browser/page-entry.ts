@@ -6,30 +6,53 @@ import { installCreatorFunnels } from "../harness/funnels.ts";
 import { median, round2 } from "../harness/stats.ts";
 import type { PerfContext, PerfFixture, PerfScenario, BrowserReset } from "../harness/scenario.ts";
 import { missingRequirement } from "../harness/scenario.ts";
-import { page, settle, frame, delay, registerThemes } from "./page-helpers.ts";
+import { page, settle, frame, delay, registerThemes, pageFramework } from "./page-helpers.ts";
 
-// The page harness of the react suite (03), adapted from survey-library perf/browser/page-entry.ts and bundled into
-// perf/results/.cache/perf-page.js with every build external: scenarios get survey-core, the creator and its React
-// UI only from the page's globals (Survey, SurveyCreatorCore, SurveyCreator). It exposes window.PerfPage to the spec.
-// The settle, the counters and the clock follow 03; the samples, their order and maxMs are the shared sample loop's.
+// The page harness of the browser suites (03), adapted from survey-library perf/browser/page-entry.ts and bundled into
+// perf/results/.cache/perf-page.js with every build external: scenarios get survey-core, the creator and its UI only
+// from the page's globals (Survey, SurveyCreatorCore, and SurveyCreator in React and survey-creator-js). It exposes
+// window.PerfPage to the spec. The settle, the counters and the clock follow 03; the samples, their order and maxMs
+// are the shared sample loop's.
 const W: any = globalThis;
 const now = (): number => performance.now();
 
-// Page ready (03): the UMD globals, React 19 with createPortal and flushSync, a stylesheet that defines .svc-creator,
-// the fonts.
-function ready(): Array<string> {
+// What each framework's page must define: [global, member] pairs.
+const uiGlobals: { [framework: string]: Array<[string, string]> } = {
+  "react": [["SurveyReact", "Survey"], ["SurveyCreator", "SurveyCreatorComponent"], ["SurveyCreator", "SurveyCreator"]],
+  "vue3": [["SurveyVue", "SurveyComponent"], ["SurveyVue", "surveyPlugin"], ["SurveyCreatorVue", "SurveyCreatorComponent"],
+    ["SurveyCreatorVue", "surveyCreatorPlugin"]],
+  "angular": [["SurveyNgPerf", "render"], ["SurveyNgPerf", "unmount"]],
+  "survey-creator-js": [["SurveyUI", "renderSurvey"], ["SurveyUI", "unmountComponentAtNode"], ["SurveyCreator", "renderSurveyCreator"],
+    ["SurveyCreator", "SurveyCreator"]]
+};
+
+// Page ready (03): the UMD globals, the framework (React 19 with createPortal and flushSync, Vue 3's app API, the
+// Angular app booted), a stylesheet that defines .svc-creator, the fonts.
+async function ready(): Promise<Array<string>> {
   const problems: Array<string> = [];
-  const globals: Array<[string, string]> = [["Survey", "Model"], ["SurveyReact", "Survey"], ["SurveyCreatorCore", "SurveyCreatorModel"],
-    ["SurveyCreator", "SurveyCreatorComponent"]];
+  const framework = pageFramework();
+  const globals: Array<[string, string]> = [["Survey", "Model"], ["SurveyCreatorCore", "SurveyCreatorModel"]].concat(uiGlobals[framework]) as Array<[string, string]>;
   globals.forEach((g: [string, string]) => {
     if (!W[g[0]] || !W[g[0]][g[1]]) problems.push("window." + g[0] + "." + g[1] + " is missing");
   });
   if (!W.SurveyTheme || typeof W.SurveyTheme !== "object" || Object.keys(W.SurveyTheme).length === 0) problems.push("window.SurveyTheme is missing");
   if (!W.SurveyCreatorCore || typeof W.SurveyCreatorCore.registerSurveyTheme !== "function") problems.push("SurveyCreatorCore.registerSurveyTheme is missing");
-  if (!W.React || typeof W.React.version !== "string" || W.React.version.split(".")[0] !== "19") problems.push("React is not 19: " + (W.React && W.React.version));
-  if (!W.ReactDOMClient || typeof W.ReactDOMClient.createRoot !== "function") problems.push("ReactDOMClient.createRoot is not a function");
-  if (!W.ReactDOM || typeof W.ReactDOM.createPortal !== "function") problems.push("ReactDOM.createPortal is not a function");
-  if (!W.ReactDOM || typeof W.ReactDOM.flushSync !== "function") problems.push("ReactDOM.flushSync is not a function");
+  if (framework === "react") {
+    if (!W.React || typeof W.React.version !== "string" || W.React.version.split(".")[0] !== "19") problems.push("React is not 19: " + (W.React && W.React.version));
+    if (!W.ReactDOMClient || typeof W.ReactDOMClient.createRoot !== "function") problems.push("ReactDOMClient.createRoot is not a function");
+    if (!W.ReactDOM || typeof W.ReactDOM.createPortal !== "function") problems.push("ReactDOM.createPortal is not a function");
+    if (!W.ReactDOM || typeof W.ReactDOM.flushSync !== "function") problems.push("ReactDOM.flushSync is not a function");
+  }
+  if (framework === "vue3" && (!W.Vue || typeof W.Vue.createApp !== "function" || String(W.Vue.version).split(".")[0] !== "3")) {
+    problems.push("Vue is not 3: " + (W.Vue && W.Vue.version));
+  }
+  if (framework === "angular") {
+    try {
+      await W.SurveyNgPerf.ready;
+    } catch(e: any) {
+      problems.push("the Angular app did not start: " + String(e && e.message ? e.message : e));
+    }
+  }
   const hasRule = Array.prototype.some.call(document.styleSheets, (sheet: any) => {
     try {
       return Array.prototype.some.call(sheet.cssRules, (rule: any) => (rule.selectorText || "").indexOf(".svc-creator") > -1);
@@ -88,9 +111,10 @@ function getScenario(id: string): PerfScenario {
   return Object.assign({}, s, b);
 }
 
-// The requirement check of a scenario (harness/scenario.ts) against the page's builds and a creator made for it.
+// The requirement check of a scenario (harness/scenario.ts) against the page's builds and a creator made for it, of the
+// class createCreator (options.ts) makes.
 function skipReason(scenario: PerfScenario): string {
-  const probe = new W.SurveyCreator.SurveyCreator({});
+  const probe = new (W.SurveyCreator ? W.SurveyCreator.SurveyCreator : W.SurveyCreatorCore.SurveyCreatorModel)({});
   try {
     return missingRequirement({ Survey: W.Survey, Creator: W.SurveyCreatorCore, instances: { SurveyCreatorModel: probe } }, scenario.requires);
   } finally {
