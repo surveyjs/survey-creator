@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "declarationDir": "./build/ai-prompts"
+  },
+  "include": [
+    "./src/entries/ai-prompts.ts",
+    "./src/plugins/ai/prompts/raw.d.ts"
+  ]
+}

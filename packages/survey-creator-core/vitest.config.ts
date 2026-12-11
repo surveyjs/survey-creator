@@ -82,6 +82,7 @@ const collaborationSuiteAliases = [
 // tests-ai -> src/entries/index.ts (like collaboration: the AI plugin imports the creator by package name)
 const aiSuiteAliases = [
   ...sharedAliases,
+  { find: /^survey-creator-core\/ai-prompts$/, replacement: resolve(root, "src/entries/ai-prompts.ts") },
   { find: /^survey-creator-core\/ai$/, replacement: resolve(root, "src/entries/ai.ts") },
   { find: /^survey-creator-core$/, replacement: resolve(root, "src/entries/index.ts") },
 ];
