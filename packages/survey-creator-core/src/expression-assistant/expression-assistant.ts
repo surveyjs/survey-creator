@@ -517,13 +517,14 @@ export function showExpressionAssistant(options: IExpressionAssistantOptions): E
 export function createExpressionAssistantTitleAction(obj: Base, question: Question, getDisplayText?: (expression: string) => string,
   aiFeature?: IExpressionAssistantFeature): IAction {
   const creator = getExpressionAssistantCreator(obj);
-  if (!isExpressionAssistantAvailable(creator)) return undefined;
+  if (!creator) return undefined;
   const propertyName = (<any>question).property?.name;
   if (!propertyName) return undefined;
   // a provider (a plugin) that answers this property opens its own UI - a target with its own AI part (aiFeature:
   // a Filter Control preset) too, the plugin has a context of its own for it; one that does not leaves the property
-  // to the dialog (or to no button)
-  const byProvider = isExpressionAssistantProviderAvailable(creator, obj, propertyName);
+  // to the dialog (or to no button). A registered provider gets the button even when it does not answer yet: it may
+  // answer later (an AI plugin whose onPrompt handler comes after the property grid is built)
+  const byProvider = !!creator.expressionAssistantProvider;
   if (!byProvider && !isExpressionAssistantEventAvailable(creator)) return undefined;
   const res: IAction = {
     id: "property-grid-expression-assistant",
@@ -558,8 +559,8 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
       });
     }
   };
-  // a provider's button follows the provider (its options may change while the property grid is open); the
-  // dialog's button stays as on master (no visible updater)
+  // a provider's button follows the provider (its options and handlers may change while the property grid is open);
+  // the dialog's button stays as on master (no visible updater)
   if (byProvider) {
     res.visible = <any>new ComputedUpdater<boolean>(() =>
       isExpressionAssistantProviderAvailable(creator, obj, propertyName) || isExpressionAssistantEventAvailable(creator));

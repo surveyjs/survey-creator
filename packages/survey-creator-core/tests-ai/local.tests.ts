@@ -4,6 +4,7 @@ import { surveyCorePrompts } from "survey-core/ai-prompts";
 import { CreatorAIPlugin, openAIChat } from "survey-creator-core/ai";
 import { creatorPrompts } from "survey-creator-core/ai-prompts";
 import { CreatorTester } from "../tests/creator-tester";
+import { PropertyGridModelTester } from "../tests/property-grid/property-grid.base";
 
 export * from "../src/components/link-value";
 
@@ -39,6 +40,18 @@ describe("CreatorAIPlugin with prompts: the prompt is built here and goes to onP
     ai.onPrompt.add(handler);
     ai.dispose();
     expect(ai.onPrompt.isEmpty, "#4").toBe(true);
+  });
+  test("an expression editor built before the onPrompt handler: its AI button follows the handler", () => {
+    const { creator, ai } = setup();
+    const grid = new PropertyGridModelTester(creator.survey.getQuestionByName("age"), creator);
+    const action = () => grid.survey.getQuestionByName("visibleIf").getTitleToolbar().getActionById("property-grid-expression-assistant");
+    expect(!!action() && action().visible, "#1: no handler yet").toBe(false);
+    const handler = () => { };
+    ai.onPrompt.add(handler);
+    expect(!!action() && action().visible, "#2: the handler came").toBe(true);
+    ai.onPrompt.remove(handler);
+    expect(!!action() && action().visible, "#3: the handler went").toBe(false);
+    ai.dispose();
   });
   test("a conversation: onPrompt gets the expression context's prompt and its answer shows; prompts win over serviceUrl", async () => {
     const fetchSpy = vi.fn();

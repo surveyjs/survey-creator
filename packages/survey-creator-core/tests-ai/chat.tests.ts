@@ -257,20 +257,21 @@ describe("AI chat window: lifetime and entry point (UX.md sec. 5, sec. 8)", () =
     expect(model.latestProposal.proposal.closed).toBe(true);
   });
   test("the title action appears with aiServiceUrl, is hidden with aiEnabled: false, and opens the chat", () => {
+    // the plugin's button exists hidden while the plugin cannot answer: it shows when the plugin can
     const actionOf = (creator: CreatorTester) => {
       const grid = new PropertyGridModelTester(creator.survey.getQuestionByName("q"), creator);
-      return grid.survey.getQuestionByName("visibleIf").getTitleActions().filter((a: any) => a.id === "property-grid-expression-assistant")[0];
+      return grid.survey.getQuestionByName("visibleIf").getTitleToolbar().getActionById("property-grid-expression-assistant");
     };
     const off = createAICreator({ aiServiceUrl: "http://x", aiEnabled: false });
     off.JSON = json;
-    expect(actionOf(off)).toBeUndefined();
+    expect(!!actionOf(off) && actionOf(off).visible).toBe(false);
     const none = createAICreator();
     none.JSON = json;
-    expect(actionOf(none)).toBeUndefined();
+    expect(!!actionOf(none) && actionOf(none).visible).toBe(false);
     const on = createAICreator({ aiServiceUrl: "http://x" });
     on.JSON = json;
     const action = actionOf(on);
-    expect(action).toBeDefined();
+    expect(action.visible).toBe(true);
     action.action();
     const session = getAIChatSession(on);
     expect(session).toBeInstanceOf(AIChatModel);
