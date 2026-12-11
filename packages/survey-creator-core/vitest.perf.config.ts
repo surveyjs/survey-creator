@@ -13,7 +13,9 @@ export default defineConfig({
   test: {
     name: "perf-test",
     include: ["../../perf/**/*.test.ts"],
-    exclude: ["../../perf/results/**", "**/node_modules/**"],
+    // "**" does not reach above the root: the pinned frameworks' node_modules (perf/angular has zod's tests) need
+    // their own pattern.
+    exclude: ["../../perf/results/**", "../../perf/**/node_modules/**", "**/node_modules/**"],
     environment: "node",
     globals: false,
     testTimeout: 120000,
