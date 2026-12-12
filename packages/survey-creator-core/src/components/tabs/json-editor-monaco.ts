@@ -2,7 +2,7 @@ import { DomWindowHelper } from "survey-core";
 import { SurveyCreatorModel } from "../../creator-base";
 import { ICreatorPlugin, settings } from "../../creator-settings";
 import { SurveyTextWorker } from "../../textWorker";
-import { hasSameJsonTokens } from "./json-editor-formatter";
+import { SurveyJSON5 } from "../../json5";
 import {
   JsonEditorBaseModel,
   TabJsonEditorBasePlugin
@@ -11,6 +11,15 @@ import "./json-editor-monaco.scss";
 
 function getMonaco(): any {
   return DomWindowHelper.getWindow()?.["monaco"];
+}
+// the texts mean the same, whatever white space lies between their tokens
+function isSameJson(text: string, other: string): boolean {
+  if (text === other) return true;
+  try {
+    return JSON.stringify(new SurveyJSON5().parse(text)) === JSON.stringify(new SurveyJSON5().parse(other));
+  } catch{
+    return false;
+  }
 }
 
 export class MonacoJsonEditorModel extends JsonEditorBaseModel {
@@ -84,8 +93,8 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
 
   protected onTextChanged(): void {
     // the formatting changes only the white space between tokens; a keystroke made while it waits
-    // for the worker changes a token, and is an edit
-    if (!this.formatting || !hasSameJsonTokens(this.formatting.text, this.text)) {
+    // for the worker changes what the text means, and is an edit
+    if (!this.formatting || !isSameJson(this.formatting.text, this.text)) {
       this.isJSONChanged = true;
     }
     super.onTextChanged();
@@ -126,6 +135,8 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
   protected restoreEditorView(data: any): void {
     this.monacoEditor.restoreViewState(data.viewState);
     SurveyTextWorker.newLineChar = this.textModel.getEOL();
+    // Monaco formats the white space only, so the tab opened again shows the text formatted
+    this.applyFormattedText();
   }
   public dispose(): void {
     const unusedState = this.editorState;
