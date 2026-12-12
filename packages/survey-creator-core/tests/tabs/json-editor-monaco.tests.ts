@@ -359,3 +359,61 @@ test("Monaco: the text is formatted when the tab is opened again", async () => {
   expect(model.isJSONChanged).toBeFalsy();
   expect(model.hasErrors).toBeFalsy();
 });
+
+// the document formatting waits for the JSON worker; the user may type meanwhile
+test("Monaco: a keystroke made while the text is formatted reaches the survey", async () => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  creator.activeTab = "json";
+  const plugin = <TabJsonEditorMonacoPlugin>creator.getPlugin("json");
+  (<MonacoJsonEditorModel>plugin.model).init(document.createElement("div"));
+  creator.activeTab = "designer";
+  creator.activeTab = "json";
+  const model = <MonacoJsonEditorModel>plugin.model;
+  model.init(document.createElement("div"));
+  const textModel = monaco.instance.getModel();
+  textModel.edit(textModel.getValue().replace("q1", "q3"));
+  expect(model.isJSONChanged).toBeTruthy();
+  await monaco.instance.formatting;
+  creator.activeTab = "designer";
+  expect(creator.survey.getAllQuestions().map(q => q.name)).toEqual(["q3"]);
+});
+
+test("Monaco: the white space typed while the text is formatted is no edit", async () => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  creator.activeTab = "json";
+  const model = <MonacoJsonEditorModel>(<TabJsonEditorMonacoPlugin>creator.getPlugin("json")).model;
+  model.init(document.createElement("div"));
+  const textModel = monaco.instance.getModel();
+  creator.getActionBarItem("svc-json-format").action();
+  textModel.edit(textModel.getValue().replace("{", "{ "));
+  expect(model.isJSONChanged).toBeFalsy();
+  await monaco.instance.formatting;
+  expect(model.isJSONChanged).toBeFalsy();
+});
+
+test("Monaco: a build without the format action opens the tab again and leaves the text to the format action as it is", () => {
+  const create = monaco.editor.create;
+  monaco.editor.create = (element: HTMLElement, options: any) => {
+    const editor = create(element, options);
+    editor.getAction = () => null;
+    return editor;
+  };
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  creator.activeTab = "json";
+  const plugin = <TabJsonEditorMonacoPlugin>creator.getPlugin("json");
+  (<MonacoJsonEditorModel>plugin.model).init(document.createElement("div"));
+  const compact = "{\"elements\":[{\"type\":\"text\",\"name\":\"q2\"}]}";
+  monaco.instance.getModel().edit(compact);
+  creator.activeTab = "designer";
+  creator.activeTab = "json";
+  const model = <MonacoJsonEditorModel>plugin.model;
+  model.init(document.createElement("div"));
+  expect(model.text).toBe(compact);
+  expect(model.hasErrors).toBeFalsy();
+  creator.getActionBarItem("svc-json-format").action();
+  expect(model.text).toBe(compact);
+  expect(model.isJSONChanged).toBeFalsy();
+});

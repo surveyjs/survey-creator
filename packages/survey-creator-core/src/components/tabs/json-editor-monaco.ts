@@ -2,6 +2,7 @@ import { DomWindowHelper } from "survey-core";
 import { SurveyCreatorModel } from "../../creator-base";
 import { ICreatorPlugin, settings } from "../../creator-settings";
 import { SurveyTextWorker } from "../../textWorker";
+import { hasSameJsonTokens } from "./json-editor-formatter";
 import {
   JsonEditorBaseModel,
   TabJsonEditorBasePlugin
@@ -34,12 +35,22 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
     this.processErrors(value);
     this.isProcessingImmediately = false;
   }
-  private isFormatting: boolean = false;
+  // the text the running document formatting has started from
+  private formatting: { text: string };
+  // Monaco formats asynchronously: the JSON worker computes the edits
   protected applyFormattedText(): boolean {
     if (this.readOnly) return false;
-    const onFormatted = () => { this.isFormatting = false; };
-    this.isFormatting = true;
-    this.monacoEditor.getAction("editor.action.formatDocument").run().then(onFormatted, onFormatted);
+    // a Monaco build without the format contribution has no such action
+    const action = this.monacoEditor.getAction("editor.action.formatDocument");
+    if (!action) return false;
+    const formatting = { text: this.text };
+    const onFormatted = () => {
+      if (this.formatting === formatting) {
+        this.formatting = undefined;
+      }
+    };
+    this.formatting = formatting;
+    action.run().then(onFormatted, onFormatted);
     return false;
   }
 
@@ -72,10 +83,9 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
   }
 
   protected onTextChanged(): void {
-    // the formatting applies all its edits as one change
-    if (this.isFormatting) {
-      this.isFormatting = false;
-    } else {
+    // the formatting changes only the white space between tokens; a keystroke made while it waits
+    // for the worker changes a token, and is an edit
+    if (!this.formatting || !hasSameJsonTokens(this.formatting.text, this.text)) {
       this.isJSONChanged = true;
     }
     super.onTextChanged();

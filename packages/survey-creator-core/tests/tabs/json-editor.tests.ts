@@ -360,14 +360,14 @@ test("format action keeps the JSON tab unchanged when the text was applied", () 
   expect(model.text).toBe(formattedJsonText);
   expect(model.isJSONChanged).toBeFalsy();
 });
-test("format action writes JSON5 when the creator does not generate valid JSON", () => {
+test("format action changes only the white space, whatever JSON the creator writes", () => {
   const creator: CreatorTester = new CreatorTester({ generateValidJSON: false } as any);
   creator.JSON = { elements: [{ type: "text", name: "q1" }] };
   creator.activeTab = "json";
   const model = (<TabJsonEditorTextareaPlugin>creator.getPlugin("json")).model;
   model.text = compactJsonText;
   creator.getActionBarItem("svc-json-format").action();
-  expect(model.text).toBe("{\n  elements: [\n    {\n      type: \"text\",\n      name: \"q1\"\n    }\n  ]\n}");
+  expect(model.text).toBe(formattedJsonText);
 });
 test("import json from file", (done) => {
   const creator: CreatorTester = new CreatorTester();
@@ -461,23 +461,56 @@ test("The text is linted once per change - allowingDeactivate reuses the last wo
 // does; undoManager and isFocused are plain fields a test can replace.
 // The session keeps the text and its undo history, so a session moved to another editor keeps
 // them the way an Ace session does; edit is a keystroke the history records.
+// A change joins the open undo group while mergeUndoDeltas is set, as in Ace; a keystroke leaves
+// its group open, startNewGroup closes it. The selection and the scroll belong to the session.
 function createAceSessionMock(text: string = ""): any {
   let onChange: () => void = () => { };
+  let isGroupOpen = false;
   const undoStack: Array<string> = [];
   const undoManager = {
-    reset() { undoStack.length = 0; }, markClean() { }, isClean: () => true,
-    hasUndo: () => undoStack.length > 0, hasRedo: () => false
+    reset() { undoStack.length = 0; isGroupOpen = false; }, markClean() { }, isClean: () => true,
+    hasUndo: () => undoStack.length > 0, hasRedo: () => false,
+    startNewGroup() { isGroupOpen = false; },
+    get steps() { return undoStack.length; }
+  };
+  const doc = {
+    getNewLineCharacter: () => "\n",
+    indexToPosition(index: number) {
+      const before = session.value.substring(0, index);
+      return { row: before.split("\n").length - 1, column: index - (before.lastIndexOf("\n") + 1) };
+    },
+    positionToIndex(position: any) {
+      let lineStart = 0;
+      for (let i = 0; i < position.row; i++) lineStart = session.value.indexOf("\n", lineStart) + 1;
+      return lineStart + position.column;
+    }
+  };
+  const selection: any = {
+    range: { start: { row: 0, column: 0 }, end: { row: 0, column: 0 } }, backwards: false,
+    getRange: () => selection.range, isBackwards: () => selection.backwards,
+    setSelectionRange(range: any, backwards: boolean) { selection.range = range; selection.backwards = !!backwards; }
   };
   const session: any = {
-    value: text, annotations: [], undoManager: undoManager,
+    value: text, annotations: [], undoManager: undoManager, mergeUndoDeltas: false, scrollTop: 0, selection: selection,
     on(name: string, handler: () => void) { if (name === "change") onChange = handler; },
     off(name: string, handler: () => void) { if (name === "change" && onChange === handler) onChange = () => { }; },
     setValue(newText: string) { session.value = newText; onChange(); },
-    edit(newText: string) { undoStack.push(session.value); session.setValue(newText); },
-    undo() { if (undoStack.length > 0) session.setValue(undoStack.pop()); },
-    setUseWorker() { }, setMode() { }, getUndoManager: () => undoManager,
+    edit(newText: string) { undoStack.push(session.value); isGroupOpen = true; session.setValue(newText); },
+    replace(range: any, newText: string) {
+      if (!(session.mergeUndoDeltas && isGroupOpen)) undoStack.push(session.value);
+      isGroupOpen = true;
+      session.mergeUndoDeltas = true;
+      const start = doc.positionToIndex(range.start);
+      const end = doc.positionToIndex(range.end);
+      session.setValue(session.value.substring(0, start) + newText + session.value.substring(end));
+    },
+    undo() { isGroupOpen = false; if (undoStack.length > 0) session.setValue(undoStack.pop()); },
+    setUseWorker() { }, setMode() { }, getUndoManager: () => undoManager, getDocument: () => doc,
     setAnnotations(list: Array<any>) { session.annotations = list; },
-    doc: { getNewLineCharacter: () => "\n" },
+    documentToScreenRow: (row: number) => row,
+    getScrollTop: () => session.scrollTop,
+    setScrollTop(top: number) { session.scrollTop = top; },
+    doc: doc,
   };
   return session;
 }
@@ -490,9 +523,10 @@ function createAceMock(): any {
     get undoManager() { return editor.session.undoManager; },
     getValue: () => editor.session.value,
     setValue(text: string) { editor.session.setValue(text); },
+    getSelection: () => editor.session.selection,
     // the text a keystroke leaves behind: the "change" it fires rebuilds the list a second later
     setValueSilently(text: string) { editor.session.value = text; },
-    renderer: { updateFull() { }, scrollCursorIntoView() { } },
+    renderer: { updateFull() { }, scrollCursorIntoView() { }, lineHeight: 16 },
     resize() { }, focus() { }, isFocused: () => false, gotoLine() { },
     getAnnotations: () => editor.session.annotations,
   };
@@ -1310,6 +1344,70 @@ test("Ace: the survey changed on another tab starts the undo history anew", () =
   } finally {
     delete (<any>window).ace;
   }
+});
+
+test("Ace: the text is formatted when the tab is opened again, with the selection, the scroll and the undo history kept", () => {
+  (<any>window).ace = { createEditSession: (text: string) => createAceSessionMock(text) };
+  try {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+    creator.activeTab = "json";
+    const plugin = <TabJsonEditorAcePlugin>creator.getPlugin("json");
+    const firstEditor = createAceMock();
+    (<AceJsonEditorModel>plugin.model).init(firstEditor);
+    const session = firstEditor.getSession();
+    const original = session.value;
+    const compact = "{\"elements\":[{\"type\":\"text\",\"name\":\"q2\"}]}";
+    session.edit(compact);
+    const qColumn = compact.indexOf("q2");
+    session.selection.setSelectionRange({ start: { row: 0, column: qColumn }, end: { row: 0, column: qColumn + 2 } }, true);
+    creator.activeTab = "designer";
+    expect(creator.survey.getAllQuestions().map(q => q.name)).toEqual(["q2"]);
+
+    creator.activeTab = "json";
+    const model = <AceJsonEditorModel>plugin.model;
+    model.init(createAceMock());
+    const formatted = JSON.stringify(JSON.parse(compact), null, 2);
+    expect(model.text).toBe(formatted);
+    const range = session.selection.getRange();
+    expect(session.doc.positionToIndex(range.start)).toBe(formatted.indexOf("q2"));
+    expect(session.doc.positionToIndex(range.end)).toBe(formatted.indexOf("q2") + 2);
+    expect(session.selection.isBackwards()).toBeTruthy();
+    expect(range.start.row).toBe(4);
+    expect(session.scrollTop).toBe(4 * 16);
+    expect(model.isJSONChanged).toBeFalsy();
+    session.undo();
+    expect(model.text).toBe(original);
+  } finally {
+    delete (<any>window).ace;
+  }
+});
+
+test("Ace: the format action takes no undo step of its own and keeps the comments", () => {
+  const creator = new CreatorTester();
+  const model = new AceJsonEditorModel(creator);
+  const ace = createAceMock();
+  model.init(ace);
+  const session = ace.getSession();
+  const original = session.value;
+  session.edit("{\"a\":1, // one\n\"b\":Infinity}");
+  model.formatText();
+  expect(model.text).toBe("{\n  \"a\": 1, // one\n  \"b\": Infinity\n}");
+  expect(session.mergeUndoDeltas).toBeFalsy();
+  expect(session.undoManager.steps).toBe(1);
+  session.undo();
+  expect(model.text).toBe(original);
+});
+
+test("Ace: the format action leaves an empty undo history empty", () => {
+  const creator = new CreatorTester();
+  const model = new AceJsonEditorModel(creator);
+  const ace = createAceMock();
+  model.init(ace);
+  model.text = "{\"a\":1}";
+  model.formatText();
+  expect(model.text).toBe("{\n  \"a\": 1\n}");
+  expect(ace.getSession().undoManager.hasUndo()).toBeFalsy();
 });
 
 test("Ace: the session of a closed tab no longer reaches its disposed model", () => {
