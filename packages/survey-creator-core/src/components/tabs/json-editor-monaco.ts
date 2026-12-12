@@ -1,12 +1,11 @@
 import { DomWindowHelper } from "survey-core";
 import { SurveyCreatorModel } from "../../creator-base";
-import { ICreatorPlugin } from "../../creator-settings";
+import { ICreatorPlugin, settings } from "../../creator-settings";
 import { SurveyTextWorker } from "../../textWorker";
 import {
   JsonEditorBaseModel,
   TabJsonEditorBasePlugin
 } from "./json-editor-plugin";
-import { IJsonFormatEdit, mapOffsetThroughJsonFormatEdits } from "./json-editor-formatter";
 import "./json-editor-monaco.scss";
 
 function getMonaco(): any {
@@ -35,42 +34,13 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
     this.processErrors(value);
     this.isProcessingImmediately = false;
   }
-  protected applyFormatEdits(edits: Array<IJsonFormatEdit>): void {
-    const editor = this.monacoEditor;
-    const textModel = editor.getModel();
-    const toRange = (edit: IJsonFormatEdit): any => {
-      const start = textModel.getPositionAt(edit.start);
-      const end = textModel.getPositionAt(edit.end);
-      return { startLineNumber: start.lineNumber, startColumn: start.column, endLineNumber: end.lineNumber, endColumn: end.column };
-    };
-    const operations = edits.map(edit => ({ range: toRange(edit), text: edit.text }));
-    const selection = editor.getSelection();
-    const anchor = !!selection ? textModel.getOffsetAt({ lineNumber: selection.selectionStartLineNumber, column: selection.selectionStartColumn }) : 0;
-    const active = !!selection ? textModel.getOffsetAt({ lineNumber: selection.positionLineNumber, column: selection.positionColumn }) : 0;
-    const cursorTop = !!selection ? editor.getTopForLineNumber(selection.positionLineNumber) - editor.getScrollTop() : 0;
-    this.isProcessingImmediately = true;
-    if (!textModel.canUndo() && !textModel.canRedo()) {
-      textModel.applyEdits(operations);
-    } else {
-      if (textModel.canUndo()) {
-        textModel.popStackElement();
-      } else {
-        editor.pushUndoStop();
-      }
-      editor.executeEdits(MonacoJsonEditorModel.markerOwner, operations);
-      editor.pushUndoStop();
-    }
-    if (!!selection) {
-      const newAnchor = textModel.getPositionAt(mapOffsetThroughJsonFormatEdits(anchor, edits));
-      const newActive = textModel.getPositionAt(mapOffsetThroughJsonFormatEdits(active, edits));
-      editor.setSelection({
-        selectionStartLineNumber: newAnchor.lineNumber, selectionStartColumn: newAnchor.column,
-        positionLineNumber: newActive.lineNumber, positionColumn: newActive.column
-      });
-      editor.setScrollTop(editor.getTopForLineNumber(newActive.lineNumber) - cursorTop);
-    }
-    this.processErrors(this.text);
-    this.isProcessingImmediately = false;
+  private isFormatting: boolean = false;
+  protected applyFormattedText(): boolean {
+    if (this.readOnly) return false;
+    const onFormatted = () => { this.isFormatting = false; };
+    this.isFormatting = true;
+    this.monacoEditor.getAction("editor.action.formatDocument").run().then(onFormatted, onFormatted);
+    return false;
   }
 
   public init(element: HTMLElement): void {
@@ -79,6 +49,7 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
     if (!this.textModel) {
       this.textModel = !!this.editorState ? this.editorState.data.textModel : monaco.editor.createModel("", "json");
     }
+    this.textModel.updateOptions({ tabSize: settings.jsonEditor.indentation, insertSpaces: true });
     this.monacoEditor = monaco.editor.create(element, this.getEditorOptions());
     this.changeSubscription = this.monacoEditor.onDidChangeModelContent(() => {
       this.onTextChanged();
@@ -101,7 +72,12 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
   }
 
   protected onTextChanged(): void {
-    this.isJSONChanged = true;
+    // the formatting applies all its edits as one change
+    if (this.isFormatting) {
+      this.isFormatting = false;
+    } else {
+      this.isJSONChanged = true;
+    }
     super.onTextChanged();
   }
   protected setErrors(errors: any[]): void {

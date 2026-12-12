@@ -7,7 +7,6 @@ import {
   JsonEditorBaseModel,
   TabJsonEditorBasePlugin
 } from "./json-editor-plugin";
-import { IJsonFormatEdit, mapOffsetThroughJsonFormatEdits } from "./json-editor-formatter";
 import "./json-editor-ace.scss";
 import { DomWindowHelper } from "survey-core";
 export class AceJsonEditorModel extends JsonEditorBaseModel {
@@ -31,41 +30,11 @@ export class AceJsonEditorModel extends JsonEditorBaseModel {
     this.processErrors(value);
     this.isProcessingImmediately = false;
   }
-  // Ace joins a change into the last undo group while session.mergeUndoDeltas is set, and opens a
-  // new group after undoManager.startNewGroup()
-  protected applyFormatEdits(edits: Array<IJsonFormatEdit>): void {
-    const editor = this.aceEditor;
-    const session = editor.getSession();
-    const doc = session.getDocument();
-    const undoManager = session.getUndoManager();
-    const canGroup = typeof undoManager.startNewGroup === "function";
-    const selection = editor.getSelection();
-    const range = selection.getRange();
-    const backwards = selection.isBackwards();
-    const start = doc.positionToIndex(range.start);
-    const end = doc.positionToIndex(range.end);
-    const lineHeight = editor.renderer.lineHeight;
-    const lead = backwards ? range.start : range.end;
-    const cursorTop = session.documentToScreenRow(lead.row, lead.column) * lineHeight - session.getScrollTop();
-    const hasHistory = undoManager.hasUndo() || undoManager.hasRedo();
+  protected replaceText(value: string): void {
     this.isProcessingImmediately = true;
-    session.mergeUndoDeltas = true;
-    for (let i = edits.length - 1; i >= 0; i--) {
-      const edit = edits[i];
-      session.replace({ start: doc.indexToPosition(edit.start), end: doc.indexToPosition(edit.end) }, edit.text);
-    }
-    if (!hasHistory) undoManager.reset();
-    if (canGroup) undoManager.startNewGroup();
-    session.mergeUndoDeltas = false;
-    const newRange = {
-      start: doc.indexToPosition(mapOffsetThroughJsonFormatEdits(start, edits)),
-      end: doc.indexToPosition(mapOffsetThroughJsonFormatEdits(end, edits))
-    };
-    selection.setSelectionRange(newRange, backwards);
-    const newLead = backwards ? newRange.start : newRange.end;
-    session.setScrollTop(session.documentToScreenRow(newLead.row, newLead.column) * lineHeight - cursorTop);
-    editor.renderer.updateFull(true);
-    this.processErrors(this.text);
+    this.aceEditor.setValue(value, -1);
+    this.aceEditor.renderer.updateFull(true);
+    this.processErrors(value);
     this.isProcessingImmediately = false;
   }
 
