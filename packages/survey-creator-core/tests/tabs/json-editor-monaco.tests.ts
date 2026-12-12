@@ -387,7 +387,8 @@ test("Monaco: the white space typed while the text is formatted is no edit", asy
   model.init(document.createElement("div"));
   const textModel = monaco.instance.getModel();
   creator.getActionBarItem("svc-json-format").action();
-  textModel.edit(textModel.getValue().replace("{", "{ "));
+  // a space after the opening brace
+  textModel.edit("{ " + textModel.getValue().substring(1));
   expect(model.isJSONChanged).toBeFalsy();
   await monaco.instance.formatting;
   expect(model.isJSONChanged).toBeFalsy();

@@ -93,6 +93,6 @@ test("JSON formatter tells a change of the white space from a change of a token"
   expect(hasSameJsonTokens(text, text.replace("1", "12"))).toBeFalsy();
   expect(hasSameJsonTokens(text, text.replace("x y", "x  y"))).toBeFalsy();
   expect(hasSameJsonTokens(text, text.replace("// one", "// one more"))).toBeFalsy();
-  expect(hasSameJsonTokens(text, text.replace("}", ",\"c\":2}"))).toBeFalsy();
+  expect(hasSameJsonTokens(text, text.slice(0, -1) + ",\"c\":2}")).toBeFalsy();
   expect(hasSameJsonTokens(text, "{\"a\":\"open")).toBeFalsy();
 });
