@@ -6,6 +6,7 @@ import {
   JsonEditorBaseModel,
   TabJsonEditorBasePlugin
 } from "./json-editor-plugin";
+import { IJsonFormatEdit, mapOffsetThroughJsonFormatEdits } from "./json-editor-formatter";
 import "./json-editor-monaco.scss";
 
 function getMonaco(): any {
@@ -34,12 +35,40 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
     this.processErrors(value);
     this.isProcessingImmediately = false;
   }
-  protected replaceText(value: string): void {
-    const textModel = this.monacoEditor.getModel();
+  protected applyFormatEdits(edits: Array<IJsonFormatEdit>): void {
+    const editor = this.monacoEditor;
+    const textModel = editor.getModel();
+    const toRange = (edit: IJsonFormatEdit): any => {
+      const start = textModel.getPositionAt(edit.start);
+      const end = textModel.getPositionAt(edit.end);
+      return { startLineNumber: start.lineNumber, startColumn: start.column, endLineNumber: end.lineNumber, endColumn: end.column };
+    };
+    const operations = edits.map(edit => ({ range: toRange(edit), text: edit.text }));
+    const selection = editor.getSelection();
+    const anchor = !!selection ? textModel.getOffsetAt({ lineNumber: selection.selectionStartLineNumber, column: selection.selectionStartColumn }) : 0;
+    const active = !!selection ? textModel.getOffsetAt({ lineNumber: selection.positionLineNumber, column: selection.positionColumn }) : 0;
+    const cursorTop = !!selection ? editor.getTopForLineNumber(selection.positionLineNumber) - editor.getScrollTop() : 0;
     this.isProcessingImmediately = true;
-    this.monacoEditor.pushUndoStop();
-    this.monacoEditor.executeEdits(MonacoJsonEditorModel.markerOwner, [{ range: textModel.getFullModelRange(), text: value }]);
-    this.monacoEditor.pushUndoStop();
+    if (!textModel.canUndo() && !textModel.canRedo()) {
+      textModel.applyEdits(operations);
+    } else {
+      if (textModel.canUndo()) {
+        textModel.popStackElement();
+      } else {
+        editor.pushUndoStop();
+      }
+      editor.executeEdits(MonacoJsonEditorModel.markerOwner, operations);
+      editor.pushUndoStop();
+    }
+    if (!!selection) {
+      const newAnchor = textModel.getPositionAt(mapOffsetThroughJsonFormatEdits(anchor, edits));
+      const newActive = textModel.getPositionAt(mapOffsetThroughJsonFormatEdits(active, edits));
+      editor.setSelection({
+        selectionStartLineNumber: newAnchor.lineNumber, selectionStartColumn: newAnchor.column,
+        positionLineNumber: newActive.lineNumber, positionColumn: newActive.column
+      });
+      editor.setScrollTop(editor.getTopForLineNumber(newActive.lineNumber) - cursorTop);
+    }
     this.processErrors(this.text);
     this.isProcessingImmediately = false;
   }
