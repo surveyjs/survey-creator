@@ -10,7 +10,7 @@ import { getLocString } from "../../editorLocalization";
 import { settings } from "../../creator-settings";
 import { DomWindowHelper } from "survey-core";
 import { CreatorDomHelper } from "../../dom-helper";
-import { SurveyJSON5 } from "../../json5";
+import { applyJsonFormatEdits, getJsonFormatEdits, IJsonFormatEdit } from "./json-editor-formatter";
 
 const maxErrorLength = 150;
 export interface IJsonEditorState {
@@ -44,9 +44,6 @@ export abstract class JsonEditorBaseModel extends Base {
   }
   protected abstract getText(): string;
   protected abstract setText(val: string): void;
-  protected replaceText(val: string): void {
-    this.setText(val);
-  }
   protected onEditorActivated(): void { }
   public editorState: IJsonEditorState;
   public saveEditorState(): IJsonEditorState {
@@ -98,24 +95,19 @@ export abstract class JsonEditorBaseModel extends Base {
       this.isJSONChanged = isJSONChanged;
     }
   }
-  private applyFormattedText(): boolean {
+  // The formatting takes no undo step of its own: its edits join the user's last step, since edits
+  // kept out of a history that has steps would shift the text under them. Undo takes the formatting
+  // back with the user's last edit; with no history at all the formatting stays out of it.
+  // true: the text has been formatted, synchronously
+  protected applyFormattedText(): boolean {
     if (this.readOnly) return false;
-    const text = this.text;
-    const formatted = this.getFormattedText(text);
-    if (formatted === undefined || formatted === text.replace(/\r\n/g, "\n")) return false;
-    this.replaceText(formatted);
+    const edits = getJsonFormatEdits(this.text, settings.jsonEditor.indentation);
+    if (!edits || edits.length === 0) return false;
+    this.applyFormatEdits(edits);
     return true;
   }
-  private getFormattedText(text: string): string {
-    if (!text) return undefined;
-    let json: any;
-    try {
-      json = new SurveyJSON5().parse(text);
-    } catch{
-      return undefined;
-    }
-    const indent = settings.jsonEditor.indentation;
-    return this.creator.generateValidJSON ? JSON.stringify(json, null, indent) : new SurveyJSON5().stringify(json, null, indent);
+  protected applyFormatEdits(edits: Array<IJsonFormatEdit>): void {
+    this.setText(applyJsonFormatEdits(this.text, edits));
   }
   private cancelScheduledProcessing(): void {
     if (this.jsonEditorChangedTimeoutId !== -1) {

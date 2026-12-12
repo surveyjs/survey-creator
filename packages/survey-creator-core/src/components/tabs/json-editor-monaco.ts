@@ -1,7 +1,8 @@
 import { DomWindowHelper } from "survey-core";
 import { SurveyCreatorModel } from "../../creator-base";
-import { ICreatorPlugin } from "../../creator-settings";
+import { ICreatorPlugin, settings } from "../../creator-settings";
 import { SurveyTextWorker } from "../../textWorker";
+import { hasSameJsonTokens } from "./json-editor-formatter";
 import {
   JsonEditorBaseModel,
   TabJsonEditorBasePlugin
@@ -34,14 +35,23 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
     this.processErrors(value);
     this.isProcessingImmediately = false;
   }
-  protected replaceText(value: string): void {
-    const textModel = this.monacoEditor.getModel();
-    this.isProcessingImmediately = true;
-    this.monacoEditor.pushUndoStop();
-    this.monacoEditor.executeEdits(MonacoJsonEditorModel.markerOwner, [{ range: textModel.getFullModelRange(), text: value }]);
-    this.monacoEditor.pushUndoStop();
-    this.processErrors(this.text);
-    this.isProcessingImmediately = false;
+  // the text the running document formatting has started from
+  private formatting: { text: string };
+  // Monaco formats asynchronously: the JSON worker computes the edits
+  protected applyFormattedText(): boolean {
+    if (this.readOnly) return false;
+    // a Monaco build without the format contribution has no such action
+    const action = this.monacoEditor.getAction("editor.action.formatDocument");
+    if (!action) return false;
+    const formatting = { text: this.text };
+    const onFormatted = () => {
+      if (this.formatting === formatting) {
+        this.formatting = undefined;
+      }
+    };
+    this.formatting = formatting;
+    action.run().then(onFormatted, onFormatted);
+    return false;
   }
 
   public init(element: HTMLElement): void {
@@ -50,6 +60,7 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
     if (!this.textModel) {
       this.textModel = !!this.editorState ? this.editorState.data.textModel : monaco.editor.createModel("", "json");
     }
+    this.textModel.updateOptions({ tabSize: settings.jsonEditor.indentation, insertSpaces: true });
     this.monacoEditor = monaco.editor.create(element, this.getEditorOptions());
     this.changeSubscription = this.monacoEditor.onDidChangeModelContent(() => {
       this.onTextChanged();
@@ -72,7 +83,11 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
   }
 
   protected onTextChanged(): void {
-    this.isJSONChanged = true;
+    // the formatting changes only the white space between tokens; a keystroke made while it waits
+    // for the worker changes a token, and is an edit
+    if (!this.formatting || !hasSameJsonTokens(this.formatting.text, this.text)) {
+      this.isJSONChanged = true;
+    }
     super.onTextChanged();
   }
   protected setErrors(errors: any[]): void {
