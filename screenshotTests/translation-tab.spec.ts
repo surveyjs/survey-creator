@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect, url, getTabbedMenuItemByText, getBarItemByTitle, setJSON, getListItemByText, compareScreenshot, hideContentBehindPopup, showContentBehindPopup, loadCreatorLocales } from "./helper";
+import { test, expect, url, getTabbedMenuItemByText, getBarItemByTitle, setJSON, setCreatorProp, getListItemByText, compareScreenshot, hideContentBehindPopup, showContentBehindPopup, loadCreatorLocales } from "./helper";
 
 const title = "Translation tab Screenshot";
 
@@ -63,6 +63,26 @@ test.describe(title, () => {
     await page.getByRole("button", { name: "Used Strings Only" }).click();
     await getListItemByText(page, "All Strings").click();
     await compareScreenshot(page, stringsView, "translation-tab-show-all-strings.png", { maxDiffPixels: 50 });
+  });
+
+  test("side-by-side: the required mark of a matrix column title", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await setJSON(page, {
+      locale: "de",
+      elements: [
+        {
+          type: "matrixdynamic",
+          name: "q1",
+          rowCount: 1,
+          columns: [{ name: "col1", title: { default: "Column 1", de: "Spalte 1" }, isRequired: true }]
+        }
+      ]
+    });
+    await setCreatorProp(page, "translationMode", "sideBySide");
+    await getTabbedMenuItemByText(page, "Translation").click();
+    const columnTitle = page.locator(".st-side-by-side__target .sd-table__cell--column-title");
+    await expect(columnTitle.locator(".sv-string-editor")).toHaveText("Spalte 1");
+    await compareScreenshot(page, columnTitle, "translation-side-by-side-matrix-column-required.png");
   });
 
   test("tranlation property grid", async ({ page }) => {

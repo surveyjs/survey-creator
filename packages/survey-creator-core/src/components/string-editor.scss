@@ -45,7 +45,10 @@
   width: 100%;
 }
 
-.svc-matrix-cell {
+// A column title shares its line with the required mark that survey-core renders after it.
+// The designer wraps the cell in svc-matrix-cell; the translation panes render it without a wrapper.
+.svc-matrix-cell,
+.sd-table__cell--column-title {
   .svc-string-editor__content {
     width: auto;
   }
