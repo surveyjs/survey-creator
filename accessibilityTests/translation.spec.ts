@@ -111,7 +111,7 @@ test.describe("translation a11y", () => {
     await page.locator(".svc-side-bar").getByRole("button", { name: "Clear all" }).click();
     const alert = page.locator(".sv-popup.svc-creator-confirm-dialog");
     await waitForDialogShown(alert);
-    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations?");
+    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations in this language?");
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
   });
 });

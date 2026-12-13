@@ -196,7 +196,7 @@ test.describe(title, () => {
     await sidebar.getByRole("button", { name: "Clear all" }).click();
     const alert = page.locator(".svc-creator-confirm-dialog");
     await expect(alert).toBeVisible();
-    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations?");
+    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations in this language?");
     await expect(alert.locator(".svc-creator-confirm-dialog__message")).toHaveText("You will not be able to restore it");
     await expect(alert.locator(".svc-creator-confirm-dialog__icon--danger")).toBeVisible();
     await alert.getByRole("button", { name: "Cancel" }).click();

@@ -157,7 +157,7 @@ export var enStrings = {
     translationView: "View",
     translationTranslateManually: "Translate manually",
     translationClearAll: "Clear all",
-    translationClearAllTitle: "Clear all translations?",
+    translationClearAllTitle: "Clear all translations in this language?",
     translationClearAllMessage: "You will not be able to restore it",
     translationActions: "Actions",
     translationDownloadCSV: "Download as CSV",

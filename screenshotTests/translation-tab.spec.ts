@@ -234,7 +234,7 @@ test.describe(title, () => {
     await expect(progress).toHaveText("6 of 9 strings translated");
     await sidebar.getByRole("button", { name: "Clear all" }).click();
     const alert = page.locator(".sv-popup.svc-creator-confirm-dialog");
-    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations?");
+    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations in this language?");
     await waitForAlert(page, alert);
     await hideContentBehindPopup(page);
     await compareScreenshot(page, alert.locator(".sv-popup__container"), "translation-side-by-side-clear-all-alert.png");
