@@ -72,6 +72,8 @@ export class TestDefaultComponent implements OnInit {
     (<any>window).creator = this.creator;
     (<any>window).Survey = Survey;
     (<any>window).SurveyCreatorCore = SurveyCreatorCore;
+    // as the React and JS test pages, which load survey-core/themes as a script
+    (<any>window).SurveyTheme = SurveyThemes;
     (<any>window).SurveyCreatorUIPreset = SurveyCreatorUIPreset;
   }
   protected getSlk(): boolean { return true; }

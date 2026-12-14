@@ -64,3 +64,5 @@ packages/survey-creator-core/promts/
 promts/
 perf/results/
 perf/react19/node_modules/
+perf/vue3/node_modules/
+perf/angular/node_modules/
