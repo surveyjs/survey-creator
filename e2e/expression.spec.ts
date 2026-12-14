@@ -125,6 +125,34 @@ test.describe("Expression question banner", () => {
     await expect(banner).toBeHidden();
   });
 
+  test("A narrow banner editor hides the function button, then the variable button; the field keeps the same room", async ({ page }) => {
+    const wrapper = page.locator(".svc-question__content--expression .svc-carry-forward-panel-wrapper");
+    const content = page.locator(".svc-question__content--expression");
+    const field = content.locator(".svc-expression-banner__field");
+    // the renderers with no in-place editor show the expression as text
+    if (await field.count() === 0) return;
+    const check = async (width: string, buttons: Array<string>) => {
+      await wrapper.evaluate((el: HTMLElement, width: string) => { el.style.width = width; }, width);
+      const text = field.locator(".svc-expression-banner__text");
+      await expect(text).toHaveCSS("--ctr-expression-editor-toolbar-button-count", String(buttons.length));
+      const fieldPadding = await text.evaluate((el: HTMLElement) => getComputedStyle(el).paddingRight);
+      await field.click();
+      const textarea = content.locator("textarea.svc-expression-editor__input");
+      await expect(textarea).toBeFocused();
+      for (const name of ["Insert question or variable", "Insert function"]) {
+        const button = content.getByRole("button", { name: name });
+        if (buttons.indexOf(name) > -1) await expect(button).toBeVisible(); else await expect(button).toBeHidden();
+      }
+      // the text stays in place when the editor takes the field's place
+      expect(await textarea.evaluate((el: HTMLElement) => getComputedStyle(el).paddingRight)).toBe(fieldPadding);
+      await textarea.press("Escape");
+      await expect(field).toBeFocused();
+    };
+    await check("", ["Insert question or variable", "Insert function"]);
+    await check("270px", ["Insert question or variable"]);
+    await check("220px", []);
+  });
+
   test("A long question name in the expression wraps inside the banner", async ({ page }) => {
     // A name has no line break opportunities: the browser cannot wrap it without help
     const name = "total_price_including_taxes_and_shipping_for_all_items_in_the_cart";

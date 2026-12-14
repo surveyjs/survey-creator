@@ -12,6 +12,8 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
   private focusedEditor: QuestionExpressionEditModel;
   // the edit mode was left with a key: the focus goes back to the field
   private isFieldFocusPending: boolean = false;
+  // the field's text keeps room for the toolbar buttons the editor shows at its width
+  private textResizeObserver: ResizeObserver;
 
   private get banner(): ExpressionBannerModel {
     return this.props.expression;
@@ -27,6 +29,21 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
     super.componentDidUpdate(prevProps, prevState);
     this.updateFocus();
   }
+  componentWillUnmount(): void {
+    super.componentWillUnmount();
+    this.setTextElement(null);
+  }
+  // The field's text mounts while the edit mode is off. Its border box: the padding fitToolbar sets changes
+  // the content box, not the border box, so it doesn't trigger the observer again.
+  private setTextElement = (element: HTMLDivElement | null): void => {
+    this.textResizeObserver?.disconnect();
+    this.textResizeObserver = undefined;
+    if (!element) return;
+    QuestionExpressionEditModel.fitToolbar(element);
+    if (typeof ResizeObserver === "undefined") return;
+    this.textResizeObserver = new ResizeObserver(() => QuestionExpressionEditModel.fitToolbar(element));
+    this.textResizeObserver.observe(element, { box: "border-box" });
+  };
   private updateFocus(): void {
     const editor = this.banner?.editor;
     if (!!editor) {
@@ -86,7 +103,7 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
         <div ref={this.fieldRef} className={banner.fieldCss} role="button" tabIndex={0}
           aria-label={banner.fieldLabel} aria-describedby={banner.textId}
           onClick={this.onFieldClick} onKeyDown={this.onFieldKeyDown}>
-          <div className={banner.textCss} id={banner.textId} style={style}>{banner.fieldText}</div>
+          <div ref={this.setTextElement} className={banner.textCss} id={banner.textId} style={style}>{banner.fieldText}</div>
         </div>
       </div>
     );

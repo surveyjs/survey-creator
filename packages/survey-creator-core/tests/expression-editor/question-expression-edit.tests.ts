@@ -243,6 +243,84 @@ describe("expressionedit question", () => {
     expression.readOnly = false;
     expect(expression.editor.readOnly).toBe(false);
   });
+  test("a narrow input hides the function button, then the variable button, and keeps room only for the buttons it shows", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
+    const editor = question.editor;
+    const textarea = document.createElement("textarea");
+    const mirror = document.createElement("div");
+    // 16px of padding at the start, base unit 8px: the text keeps 128px beside a 40px button and 8px of the toolbar's padding
+    textarea.style.paddingLeft = "16px";
+    textarea.style.borderWidth = "0";
+    textarea.style.setProperty("--sjs2-base-unit-size", "8px");
+    document.body.appendChild(textarea);
+    let width = 0;
+    Object.defineProperty(textarea, "offsetWidth", { get: () => width });
+    const visibleIds = () => editor.toolbar.actions.filter(a => a.visible).map(a => a.id);
+    const countOnInput = () => textarea.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count");
+    try {
+      // not laid out: everything stays as it is
+      question.updateMirror(textarea, mirror);
+      expect(editor.toolbarButtonLimit).toBeUndefined();
+      expect(visibleIds()).toEqual(["expression-insert-variable", "expression-insert-function"]);
+      expect(countOnInput()).toBe("");
+      width = 300;
+      question.updateMirror(textarea, mirror);
+      expect(editor.toolbarButtonLimit).toBe(2);
+      expect(visibleIds()).toEqual(["expression-insert-variable", "expression-insert-function"]);
+      expect(countOnInput()).toBe("2");
+      // 2 buttons need 248px: 16 + 128 + 2 * 40 + 8 + 16
+      width = 247;
+      question.updateMirror(textarea, mirror);
+      expect(editor.toolbarButtonLimit).toBe(1);
+      expect(visibleIds()).toEqual(["expression-insert-variable"]);
+      expect(countOnInput()).toBe("1");
+      width = 208;
+      question.updateMirror(textarea, mirror);
+      expect(visibleIds()).toEqual(["expression-insert-variable"]);
+      width = 207;
+      question.updateMirror(textarea, mirror);
+      expect(editor.toolbarButtonLimit).toBe(0);
+      expect(visibleIds()).toEqual([]);
+      expect(countOnInput()).toBe("0");
+      // hidden (no width): it keeps the buttons it had
+      width = 0;
+      question.updateMirror(textarea, mirror);
+      expect(editor.toolbarButtonLimit).toBe(0);
+      // read-only hides them all and gives the limit's buttons back after
+      width = 247;
+      question.updateMirror(textarea, mirror);
+      question.readOnly = true;
+      expect(visibleIds()).toEqual([]);
+      question.readOnly = false;
+      expect(visibleIds()).toEqual(["expression-insert-variable"]);
+      width = 400;
+      question.updateMirror(textarea, mirror);
+      expect(visibleIds()).toEqual(["expression-insert-variable", "expression-insert-function"]);
+    } finally {
+      textarea.remove();
+    }
+  });
+  test("fitToolbar: the padding at the input's start in a right-to-left input, the input's borders", () => {
+    const element = document.createElement("div");
+    element.style.paddingRight = "16px";
+    element.style.paddingLeft = "100px";
+    element.style.borderLeftWidth = "1px";
+    element.style.borderRightWidth = "1px";
+    element.style.borderStyle = "solid";
+    element.style.direction = "rtl";
+    document.body.appendChild(element);
+    Object.defineProperty(element, "offsetWidth", { get: () => 249 });
+    try {
+      // the base unit is 8px when the page sets none: 249 - 2 - 32 = 215px leave 127px beside 2 buttons
+      expect(QuestionExpressionEditModel.fitToolbar(element)).toBe(1);
+      expect(QuestionExpressionEditModel.fitToolbar(element, 1)).toBe(1);
+      expect(element.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count")).toBe("1");
+      expect(QuestionExpressionEditModel.fitToolbar(undefined, 2, 2)).toBe(2);
+    } finally {
+      element.remove();
+    }
+  });
   test("keys go to the engine first", () => {
     const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
