@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, ViewChild } from "@angular/core";
+import { Component, Input } from "@angular/core";
 import { AngularComponentFactory, BaseAngular, SurveyBaseProviders } from "survey-angular-ui";
 import { TranslationBase, TranslationSideBySide } from "survey-creator-core";
 
@@ -16,22 +16,6 @@ export class TranslationTabComponent extends BaseAngular<TranslationBase> {
   }
   public get sideBySideModel(): TranslationSideBySide | undefined {
     return this.model.isSideBySideForm ? <TranslationSideBySide>this.model : undefined;
-  }
-  // The setters also fire with undefined when *ngIf removes the panes, which detaches the listeners.
-  @ViewChild("sourceScrollContainer") set sourceScrollContainer(ref: ElementRef<HTMLElement> | undefined) {
-    this.sideBySideModel?.setSourceScrollElement(ref ? ref.nativeElement : undefined as any);
-  }
-  @ViewChild("targetScrollContainer") set targetScrollContainer(ref: ElementRef<HTMLElement> | undefined) {
-    this.sideBySideModel?.setTargetScrollElement(ref ? ref.nativeElement : undefined as any);
-  }
-  // The template is rendered into an embedded view, and the model-driven updates run change
-  // detection on that view alone (see BaseAngular.detectChanges) - the component's own view,
-  // which owns the @ViewChild queries above, would be refreshed only once, before a target
-  // language is selected and its pane exists. Refreshing it after the embedded view keeps
-  // the queries - and the pane registration - up to date.
-  protected override detectChanges(): void {
-    super.detectChanges();
-    this.changeDetectorRef.detectChanges();
   }
   // The strings-grid model: the tab model itself in the default mode and in the side-by-side grid view.
   public get stringsModel(): TranslationBase | undefined {

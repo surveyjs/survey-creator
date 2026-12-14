@@ -3,7 +3,7 @@ import { SurveyCreatorModel } from "../../creator-base";
 import { ICreatorPlugin } from "../../creator-settings";
 import { editorLocalization } from "../../editorLocalization";
 import { SidebarPageModel } from "../side-bar/side-bar-page-model";
-import { Translation, TranslationBase, createImportCSVAction, createExportCSVAction } from "./translation";
+import { Translation, TranslationBase } from "./translation";
 import { TranslationSideBySide } from "./translation-side-by-side";
 import { TabControlModel } from "../side-bar/tab-control-model";
 import { isDefaultLocale } from "../../survey-helper";
@@ -13,9 +13,6 @@ export class TabTranslationPlugin implements ICreatorPlugin {
   private filterStringsAction: Action;
   private filterPageAction: Action;
   private mergeLocaleWithDefaultAction: Action;
-  private importCsvAction: Action;
-  private exportCsvAction: Action;
-  private translateStringsAction: Action;
   private sidebarTab: SidebarPageModel;
   private _showOneCategoryInPropertyGrid: boolean = true;
   private tabControlModel: TabControlModel;
@@ -108,9 +105,6 @@ export class TabTranslationPlugin implements ICreatorPlugin {
     this.filterStringsAction.visible = true;
     this.updateFilterStrigsAction(true);
 
-    this.importCsvAction.visible = true;
-    this.exportCsvAction.visible = true;
-
     this.setFilterPageActionItems();
 
     model.onPropertyChanged.add((sender, options) => {
@@ -138,9 +132,11 @@ export class TabTranslationPlugin implements ICreatorPlugin {
   // The all/used strings mode of the element strings blocks. The tab model is disposed with the
   // tab, so the user's choice is kept here, next to the machine-translation source locale.
   private showAllElementStrings: boolean = false;
+  // The source and target languages of the side-by-side mode, kept the same way: a tab switch
+  // restores them. Undefined until the user picks a language - the defaults apply then.
+  private sideBySideLocales: { source: string, target: string };
   private activateSideBySide(): void {
-    const model = new TranslationSideBySide(this.creator.survey, this.creator,
-      this.creator.translationSideBySideView, this.creator.translationFormViewOrientation);
+    const model = new TranslationSideBySide(this.creator.survey, this.creator, this.creator.translationSideBySideView);
     this.model = model;
     model.limitAllPagesOnLargeSurvey = true;
     this.wireModelCallbacks(model);
@@ -160,8 +156,9 @@ export class TabTranslationPlugin implements ICreatorPlugin {
 
     model.reset();
 
-    model.sourceLocale = "";
-    model.targetLocale = this.calcDefaultTargetLocale();
+    const locales = this.getInitialSideBySideLocales();
+    model.sourceLocale = locales.source;
+    model.targetLocale = locales.target;
     model.updateSettingsSurveyValues();
 
     this.filterPageAction.visible = true;
@@ -177,21 +174,6 @@ export class TabTranslationPlugin implements ICreatorPlugin {
       model.rebuildInstances();
       this.updateSideBySidePagesAction();
     }
-    this.importCsvAction.visible = true;
-    this.exportCsvAction.visible = true;
-    // The dialog is useful even without a machine-translation handler: it lists the strings
-    // left to translate and hosts the CSV import/export actions.
-    this.translateStringsAction.visible = true;
-    // A fresh updater on every activation: it must track the locales of the model created
-    // above - the previous model was disposed with the tab and no longer notifies.
-    // Assigning a new ComputedUpdater disposes the previous one (see processComputedUpdater).
-    this.translateStringsAction.enabled = <any>(new ComputedUpdater(() => {
-      if (this.creator.readOnly) return false;
-      // There must be something to translate into: an explicit target language that
-      // differs from the source one.
-      const target = model.targetLocale || "";
-      return !!target && target !== (model.sourceLocale || "");
-    }));
 
     model.onPropertyChanged.add((sender, options) => {
       if (options.name === "view") {
@@ -205,6 +187,9 @@ export class TabTranslationPlugin implements ICreatorPlugin {
       }
       if (options.name === "showAllStrings") {
         this.updateFilterStrigsAction();
+      }
+      if (options.name === "sourceLocale" || options.name === "targetLocale") {
+        this.sideBySideLocales = { source: model.sourceLocale || "", target: model.targetLocale || "" };
       }
     });
     this.creator.sidebar.hideSideBarVisibilityControlActions = this.showOneCategoryInPropertyGrid;
@@ -251,9 +236,6 @@ export class TabTranslationPlugin implements ICreatorPlugin {
     this.mergeLocaleWithDefaultAction.title = undefined;
     this.mergeLocaleWithDefaultAction.tooltip = undefined;
     this.mergeLocaleWithDefaultAction.visible = false;
-    this.importCsvAction.visible = false;
-    this.exportCsvAction.visible = false;
-    this.translateStringsAction.visible = false;
     this.creator.sidebar.hideSideBarVisibilityControlActions = false;
     this.creator.sidebar.useMinWidth = false;
     this.creator.sidebar.header.reset();
@@ -346,31 +328,6 @@ export class TabTranslationPlugin implements ICreatorPlugin {
     });
     items.push(this.mergeLocaleWithDefaultAction);
 
-    this.importCsvAction = createImportCSVAction(() => { this.model.importFromCSVFileDOM(); }, true);
-    this.importCsvAction.enabled = <any>(new ComputedUpdater(() => !this.creator.readOnly));
-    this.importCsvAction.visible = false;
-    items.push(this.importCsvAction);
-
-    this.exportCsvAction = createExportCSVAction(() => { this.model.exportToCSVFileUI(); });
-    this.exportCsvAction.visible = false;
-    items.push(this.exportCsvAction);
-
-    this.translateStringsAction = new Action({
-      id: "svc-translation-dialog",
-      iconName: "icon-language",
-      iconSize: "auto",
-      locTitleName: "ed.translateRemainingStrings",
-      locTooltipName: "ed.translateRemainingStrings",
-      visible: false,
-      mode: "small",
-      component: "sv-action-bar-item",
-      action: () => {
-        this.showTranslateStringsDialog();
-      }
-    });
-    this.translateStringsAction.enabled = <any>(new ComputedUpdater(() => !this.creator.readOnly));
-    items.push(this.translateStringsAction);
-
     return items;
   }
 
@@ -452,24 +409,25 @@ export class TabTranslationPlugin implements ICreatorPlugin {
     const canShowAllPages = !this.model || this.model.canShowAllPages;
     (<ListModel>this.filterPageAction.data).setItems(canShowAllPages ? [<IAction>{ id: null, title: this.showAllPagesText }].concat(pageItems) : pageItems, false);
   }
-  // The initial target language is taken from survey.locale, and only from it: the model does not
-  // write the survey locale back and does not follow its later changes. An empty survey locale
+  // Until the user picks a language (see getInitialSideBySideLocales), the initial target language
+  // is taken from survey.locale, and only from it: the model does not write the survey locale back
+  // and does not follow its later changes. An empty survey locale
   // (or the explicit name of the default one) means the default language, which is never a
   // translation target - the tab opens with no target selected then.
   private calcDefaultTargetLocale(): string {
     const locale = this.creator.survey.locale;
     return isDefaultLocale(locale) ? "" : locale;
   }
-  private showTranslateStringsDialog(): void {
-    const model = <TranslationSideBySide>this.model;
-    if (!model) return;
-    const editor = model.createTranslationEditor(model.targetLocale || "");
-    editor.onApply = () => {
-      model.reset();
-      model.rebuildInstances();
-    };
-    editor.setFromLocale(model.sourceLocale || "");
-    editor.showDialog();
+  // The languages the side-by-side mode opens with: the ones picked before the last tab switch, or
+  // the defaults. The survey may have changed in between (another tab, a new JSON): a source
+  // language without strings left falls back to the default one, and a target equal to the source
+  // is dropped. Any other target stays - a translation can be started for a language with no strings.
+  private getInitialSideBySideLocales(): { source: string, target: string } {
+    const stored = this.sideBySideLocales;
+    if (!stored) return { source: "", target: this.calcDefaultTargetLocale() };
+    const isUsed = !isDefaultLocale(stored.source) && this.creator.survey.getUsedLocales().indexOf(stored.source) > -1;
+    const source = isUsed ? stored.source : "";
+    return { source: source, target: stored.target !== source ? stored.target : "" };
   }
   private updateFilterStrigsAction(updateSelectedItem: boolean = false) {
     const title = this.getFilterStringsActionTitle();

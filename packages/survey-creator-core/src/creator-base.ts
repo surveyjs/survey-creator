@@ -229,21 +229,32 @@ export class SurveyCreatorModel extends Base
    * @see clearTranslationsOnSourceTextChange
    */
   @property({ defaultValue: false }) showTranslationTab: boolean;
-  // Specifies how the Translation tab edits translations:
-  // "multipleLanguages" - a grid of translatable strings with a column per selected language,
-  // "sideBySide" - two design-mode instances of the edited survey rendered side by side:
-  // a read-only source language on the left and an inline-editable target language on the right.
+  /**
+   * Specifies how users translate survey text in the Translations tab. Applies when [`showTranslationTab`](#showTranslationTab) is `true`.
+   *
+   * Possible values:
+   *
+   * - `"multipleLanguages"` (default)\
+   * Users add and edit translations in a table with one column per selected language.
+   *
+   * - `"sideBySide"`\
+   * Users translate from one source language into one target language at a time in [Form or Grid view](#translationSideBySideView).
+   */
   public translationMode: "multipleLanguages" | "sideBySide" = "multipleLanguages";
-  // How the side-by-side Translation tab renders its editing surface; applies only if
-  // translationMode is "sideBySide": "form" - two design-mode survey instances side by side,
-  // "grid" - a translation grid with a source and a target locale column. Users can
-  // switch the view with a button group in the Translation property grid, which updates this property.
+  /**
+   * Specifies the initial view of the Translations tab. Applies when [`translationMode`](#translationMode) is `"sideBySide"`.
+   *
+   * Possible values:
+   *
+   * - `"form"` (default)\
+   * Displays a read-only source form and an editable target form where users enter or update translations.
+   *
+   * - `"grid"`\
+   * Displays the strings in a table with a source language column and a target language column.
+   *
+   * When users switch between Form and Grid in the Translations tab, this property is updated.
+   */
   public translationSideBySideView: "form" | "grid" = "form";
-  // How the two panes of the form view are arranged; applies only if translationMode is
-  // "sideBySide" and translationSideBySideView is "form":
-  // "horizontal" - the source pane left of the target pane, "vertical" - the source pane
-  // above the target pane. Default value: "horizontal".
-  public translationFormViewOrientation: "horizontal" | "vertical" = "horizontal";
   /**
    * Specifies whether to display the [Logic](https://surveyjs.io/survey-creator/documentation/end-user-guide/user-interface#logic-tab) tab.
    *
@@ -3089,7 +3100,6 @@ export class SurveyCreatorModel extends Base
     hash["theme"] = "theme-tab";
     hash["translation_settings"] = "translation-tab:language-list";
     hash["translation_strings"] = "translation-tab:table";
-    hash["translation_strings_header"] = "translation-tab:table-header";
     hash["translation_source"] = "translation-tab:source-survey";
     hash["translation_target"] = "translation-tab:target-survey";
     hash["cells-editor"] = "matrix-cell-values-popup-editor";

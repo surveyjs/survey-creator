@@ -38,6 +38,10 @@ export * from "../components/tabs/logic";
 export * from "../components/tabs/translation";
 export * from "../components/tabs/translation-dropdown";
 export * from "../components/tabs/translation-side-by-side";
+// The types of the public stringsTable and untranslatedStringsModel members. Named exports: the rest of
+// these modules is internal.
+export { TranslationTable } from "../components/tabs/translation-table";
+export { TranslationUntranslatedStrings } from "../components/tabs/translation-untranslated-strings";
 export * from "../components/tabs/translation-theme";
 export * from "../components/tabs/translation-plugin";
 export * from "../components/tabs/designer";

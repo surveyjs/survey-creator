@@ -1,8 +1,8 @@
 import { ItemValue, QuestionDropdownModel } from "survey-core";
 import { TranslationBase, TranslationGroup } from "../../src/components/tabs/translation";
 import { TranslationSideBySide, getTranslationLocaleProgress } from "../../src/components/tabs/translation-side-by-side";
-import { TabTranslationPlugin } from "../../src/components/tabs/translation-plugin";
 import { CreatorTester } from "../creator-tester";
+import { getTranslationModel } from "./translation-test-kit";
 
 // Shared by the "translation tree is built once" tests of the default and side-by-side modes:
 // the survey they run on, normalized snapshots of the model state (no object identities and no
@@ -53,12 +53,8 @@ export function createTreeOnceCreator(options: any = {}, activate: boolean = tru
   if (activate) creator.activeTab = "translation";
   return creator;
 }
-export function getTranslationPlugin(creator: CreatorTester): TabTranslationPlugin {
-  return <TabTranslationPlugin>creator.getPlugin("translation");
-}
-export function getTranslationModel(creator: CreatorTester): TranslationBase {
-  return getTranslationPlugin(creator).model;
-}
+// Moved to the toolkit; re-exported for the tests that import them from here.
+export { getTranslationModel, getTranslationPlugin } from "./translation-test-kit";
 
 // One line per group: its full name, then its items with their stored texts (if any).
 export function getTreeSnapshot(root: TranslationGroup): Array<string> {
@@ -116,9 +112,10 @@ export function getSideBySideSnapshot(creator: CreatorTester): any {
 }
 
 // Counts TranslationGroup.fillItems calls on roots, by kind. A root is recognized by its object:
-// the creator's survey (the main tree of the model, or the used-strings tree when its owner is
-// the used-strings owner), another survey (the side-by-side pane copies), or one of the pages
-// passed in (a page-scoped main tree).
+// the creator's survey (the main tree of the model, or the used-strings tree when its owner is a
+// tree owner with the used-strings filter), another survey (the side-by-side pane copies), or one of
+// the pages passed in (a page-scoped main tree). A whole-survey tree of a bulk operation has a tree
+// owner too: with the used-strings filter it counts as used, with all strings as other.
 export interface ITreeBuildCounts { main: number, used: number, copy: number, page: number, other: number }
 export function countRootBuilds(creator: CreatorTester, fn: () => void, pages: Array<any> = []): ITreeBuildCounts {
   const spy = vi.spyOn(<any>TranslationGroup.prototype, "fillItems");
@@ -129,7 +126,7 @@ export function countRootBuilds(creator: CreatorTester, fn: () => void, pages: A
     spy.mock.contexts.forEach((group: any) => {
       const owner = group.translation;
       const obj = group.obj;
-      const isUsedOwner = !!owner && owner.constructor.name === "TranslationUsedStringsOwner";
+      const isUsedOwner = !!owner && owner.constructor.name === "TranslationTreeOwner" && !owner.showAllStrings;
       if (obj === creator.survey) {
         if (owner === model) res.main++;
         else if (isUsedOwner) res.used++;
