@@ -28,7 +28,7 @@ import {
 import { escapeHtml } from "../../utils/html";
 import { TranslationElementStrings } from "./translation-element-strings";
 import { SideBySideProgress } from "./translation-side-by-side-progress";
-import { SideBySidePanes, panelHasTranslatableStrings } from "./translation-side-by-side-panes";
+import { SideBySidePanes, elementHasHeaderStrings } from "./translation-side-by-side-panes";
 
 // The package entry exports this module with export *: the element strings dialog's model and its
 // switch name moved to a file of their own and stay public through here.
@@ -540,7 +540,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     this.updateElementTranslationStates();
   }
   // The form view's per-element indicator: every target-pane element with a title row (the
-  // survey, pages, panels with strings, questions) shows the translation state of the strings
+  // survey, pages and panels with a title or a description, questions) shows the translation state of the strings
   // its translate action covers - the element's own strings, including the ones reachable
   // only through its strings dialog (matrix column choices, validators, survey-level
   // strings), but not the nested elements, which show indicators of their own. Counts are keyed
@@ -1109,12 +1109,13 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
         () => this.showQuestionStringsDialog(options.question), options.question));
     });
     survey.onGetPageTitleActions.add((_, options) => {
+      if (!elementHasHeaderStrings(options.page)) return;
       options.actions.push(this.createTranslateAction("svc-translate-page",
         () => this.showPageStringsDialog(options.page), options.page));
     });
     survey.onGetPanelTitleActions.add((_, options) => {
       if (isContentElement(options.panel)) return;
-      if (!panelHasTranslatableStrings(options.panel)) return;
+      if (!elementHasHeaderStrings(options.panel)) return;
       options.actions.push(this.createTranslateAction("svc-translate-panel",
         () => this.showPanelStringsDialog(options.panel), options.panel));
     });
