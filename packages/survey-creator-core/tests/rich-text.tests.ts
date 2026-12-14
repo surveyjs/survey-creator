@@ -592,6 +592,85 @@ describe("rich text registration", () => {
       expect(cellsFor(translation, "text", "title")[0].isReadOnly).toBe(true);
     });
   });
+
+  test("rejected plain text is not written back as HTML", () => {
+    const creator = new CreatorTester();
+    creator.survey.onTextMarkdown.add((_, options) => {
+      options.html = "<b>" + options.text + "</b>";
+    });
+    creator.survey.title = "Hello";
+    creator.onPropertyDisplayCustomError.add((_, options) => {
+      options.error = "bad";
+    });
+    const editor = new StringEditorViewModelBase(creator.survey.locTitle, creator);
+    expect(creator.survey.locTitle.hasHtml).toBe(true);
+    expect(editor.editAsText).toBe(true);
+
+    const htmlWrites: string[] = [];
+    const target: any = {
+      innerText: "Hello",
+      textContent: "Hello",
+      parentElement: { click: () => { } },
+      focus: () => { },
+      setAttribute: () => { },
+      removeAttribute: () => { }
+    };
+    Object.defineProperty(target, "innerHTML", {
+      get: () => "<b>Hello</b>",
+      set: (value: string) => { htmlWrites.push(value); },
+      configurable: true
+    });
+    editor.onFocus({ target });
+    target.innerText = "Hello <img src=x onerror=alert(1)>";
+    target.textContent = target.innerText;
+    editor.onBlur({ target });
+
+    expect(htmlWrites).toEqual([]);
+    expect(target.innerText).toBe("Hello <img src=x onerror=alert(1)>");
+    expect(creator.survey.title).toBe("Hello");
+  });
+
+  test("rejected rich text is written back as markup", () => {
+    const creator = new CreatorTester();
+    creator.registerRichTextEditor(createFakeEditor());
+    creator.JSON = { elements: [{ type: "html", name: "q", html: "<p>Hello</p>" }] };
+    creator.onPropertyDisplayCustomError.add((_, options) => {
+      options.error = "bad";
+    });
+    const question = creator.survey.getQuestionByName("q");
+    const model = new StringEditorViewModelBase(question.locHtml, creator);
+    model.setLocString(question.locHtml);
+    const element = document.createElement("div");
+    element.innerHTML = "<p>Hello there</p>";
+    document.body.appendChild(element);
+    model.onFocus({ target: element });
+    model.onBlur({ target: element, relatedTarget: null });
+
+    expect(question.html).toBe("<p>Hello</p>");
+    expect(element.querySelector("p")?.textContent).toBe("Hello there");
+    expect(element.textContent).not.toContain("<");
+    element.remove();
+  });
+
+  test("Escape restores rich markup, not the visible text", () => {
+    const creator = new CreatorTester();
+    creator.registerRichTextEditor(createFakeEditor());
+    creator.JSON = { elements: [{ type: "html", name: "q", html: "<p>Hello</p>" }] };
+    const question = creator.survey.getQuestionByName("q");
+    const model = new StringEditorViewModelBase(question.locHtml, creator);
+    model.setLocString(question.locHtml);
+    const element = document.createElement("div");
+    element.innerHTML = "<p>Hello</p>";
+    document.body.appendChild(element);
+    model.onFocus({ target: element });
+    element.innerHTML = "<p>Changed</p>";
+    model.blurEditor = () => model.onBlur({ target: element, relatedTarget: null });
+    model.onKeyDown(keyEvent(27, { target: element }));
+
+    expect(question.html).toBe("<p>Hello</p>");
+    expect(element.querySelector("p")?.textContent).toBe("Hello");
+    element.remove();
+  });
 });
 
 function cellsFor(translation: Translation, ownerType: string, propertyName: string): QuestionCommentModel[] {

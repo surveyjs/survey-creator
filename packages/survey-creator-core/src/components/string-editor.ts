@@ -1,4 +1,4 @@
-import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, sanitizeEditableContent, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
+import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
 import { editorLocalization } from "../editorLocalization";
 import { clearNewLines } from "../utils/utils";
@@ -250,6 +250,10 @@ export class StringEditorViewModelBase extends Base {
   private blurredByEscape: boolean = false;
   private focusedProgram: boolean = false;
   private valueBeforeEdit: string;
+  // HTML snapshot for Escape. Kept separate from valueBeforeEdit so plain text never flows into innerHTML.
+  private markupBeforeEdit: string;
+  // Set by getClearedText when the value being edited is markup (rich text or markdown HTML), not DOM text.
+  private markupToRestore: string;
   private connector: StringEditorConnector;
 
   public getEditorElement: () => HTMLElement;
@@ -372,7 +376,12 @@ export class StringEditorViewModelBase extends Base {
   public onFocus(event: any): void {
     const text = this.locString.hasHtml ? event.target.innerHTML : event.target.innerText;
     if (!this.focusedProgram) {
-      this.valueBeforeEdit = text;
+      if (this.richTextMode !== "none" || this.locString.hasHtml) {
+        this.markupBeforeEdit = event.target.innerHTML;
+      } else {
+        this.markupBeforeEdit = undefined;
+        this.valueBeforeEdit = text;
+      }
       this.focusedProgram = false;
     }
     if (this.maxLength > 0) {
@@ -526,20 +535,29 @@ export class StringEditorViewModelBase extends Base {
   }
 
   // Rich mode and markdown both display markup. Plain strings display text.
+  // Callers must pass markup here, not text read from the DOM: text written to innerHTML is parsed as HTML.
   private restoreEditorContent(target: HTMLElement, value: string): void {
     if (!target) return;
     if (this.richTextMode !== "none" || this.locString.hasHtml) {
-      target.innerHTML = sanitizeEditableContent(value);
+      target.innerHTML = value;
     } else {
       target.innerText = value;
     }
+  }
+  private restoreEditorText(target: HTMLElement, text: string): void {
+    if (!target) return;
+    target.innerText = text;
   }
   public onBlur(event: any): void {
     if (this.isFocusWithinRichText(event)) return;
     this.detachRichTextEditor();
     if (this.blurredByEscape) {
       this.blurredByEscape = false;
-      this.restoreEditorContent(event.target, this.valueBeforeEdit);
+      if (this.markupBeforeEdit !== undefined) {
+        this.restoreEditorContent(event.target, this.markupBeforeEdit);
+      } else {
+        this.restoreEditorText(event.target, this.valueBeforeEdit);
+      }
       this.errorText = null;
       this.focused = false;
       getNodeSelection(event.target)?.removeAllRanges();
@@ -564,7 +582,11 @@ export class StringEditorViewModelBase extends Base {
       } else {
         this.creator?.notify(this.errorText, "error");
         this.focusedProgram = true;
-        this.restoreEditorContent(event.target, clearedText);
+        if (this.markupToRestore !== undefined) {
+          this.restoreEditorContent(event.target, this.markupToRestore);
+        } else {
+          this.restoreEditorText(event.target, clearedText);
+        }
         event.target.focus();
         return;
       }
@@ -582,8 +604,10 @@ export class StringEditorViewModelBase extends Base {
     return !!related && typeof related.closest === "function" && !!related.closest(".svc-surface-btn__title-button");
   }
   private getClearedText(target: HTMLElement): string {
+    this.markupToRestore = undefined;
     if (this.richTextMode !== "none" && this.creator?.richTextEditor) {
-      return this.getRichClearedText(target);
+      this.markupToRestore = this.getRichClearedText(target);
+      return this.markupToRestore;
     }
     let html = target.innerHTML;
     // innerText depends on layout: on blur a single-line editor loses "white-space: pre-wrap" (it is set on :focus-within only)
@@ -605,18 +629,36 @@ export class StringEditorViewModelBase extends Base {
       this.creator.onHtmlToMarkdown.fire(this.creator, options);
       mdText = options.text;
     }
-    let clearedText;
+    // markup is only HTML or markdown produced as markup. textContent/innerText stay out of it,
+    // so a rejected edit can write markup back with innerHTML without parsing typed text as HTML.
+    let markup: string = undefined;
     if (mdText) {
-      clearedText = mdText;
-    } else {
-      clearedText = this.locString.hasHtml && !this.editAsText ? html : text;
-      const txt = clearNewLines(clearedText);
+      markup = mdText;
+    } else if (this.locString.hasHtml && !this.editAsText) {
+      markup = html;
+      const txt = clearNewLines(markup);
       if (!this.locString.allowLineBreaks || !txt) {
-        clearedText = txt;
+        markup = txt;
       }
     }
     const owner = this.locString.owner as any;
-
+    if (markup !== undefined) {
+      const changingOptions = {
+        obj: owner,
+        propertyName: this.locString.name,
+        value: this.locString.text,
+        newValue: markup,
+        doValidation: false
+      };
+      if (this.creator)this.creator.onValueChangingCallback(changingOptions);
+      this.markupToRestore = changingOptions.newValue;
+      return this.markupToRestore;
+    }
+    let clearedText = text;
+    const txt = clearNewLines(clearedText);
+    if (!this.locString.allowLineBreaks || !txt) {
+      clearedText = txt;
+    }
     const changingOptions = {
       obj: owner,
       propertyName: this.locString.name,
