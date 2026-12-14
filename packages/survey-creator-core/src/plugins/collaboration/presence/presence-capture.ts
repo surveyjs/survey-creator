@@ -1,5 +1,5 @@
 import { DomDocumentHelper, DomWindowHelper, EventBase } from "survey-core";
-import { SurveyCreatorModel } from "survey-creator-core";
+import { SurveyCreatorModel, TranslationTable } from "survey-creator-core";
 import { buildLocator } from "../journal/journal-locator";
 import { encodeLogicRuleAnchor, logicRuleKey, openLogicRule } from "./logic-rules";
 import { emptyPresenceState, encodeAnchor, encodeEditFocus, getCanvasElement, IPresenceFocus, IPresenceState, PRESENCE_SELECTORS } from "./presence-state";
@@ -243,7 +243,7 @@ export class PresenceCapture {
     survey.onFocusInQuestion.add((_s: unknown, o: any) => {
       if (this.disposed || !o?.question) return;
       const matrix = o.question.parentQuestion;
-      const item = matrix?.rows?.[0]?.["translationData"];
+      const item = TranslationTable.getRowItem(matrix);
       if (!matrix?.name || !item) return;
       // Cell questions are named after their column (the locale); scan the
       // row's cells as a fallback should that convention ever change.

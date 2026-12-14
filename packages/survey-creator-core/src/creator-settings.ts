@@ -114,7 +114,9 @@ export var settings = {
     maximumRateValues: 0,
     generalTabName: "general",
     defaultExpandedTabName: "general",
-    allowExpandMultipleCategories: false
+    allowExpandMultipleCategories: false,
+    // the expression editor grows with its content up to this many rows, then scrolls
+    expressionEditorMaxRows: 10
   },
   toolbox: {
     /*
@@ -214,6 +216,8 @@ export interface ICreatorPlugin {
   dispose?: () => void;
   onDesignerSurveyPropertyChanged?: (obj: Base, propName: string) => void;
   onLocaleChanged?: () => void;
+  // Called on every registered plugin, active or not, after creator.readOnly changes.
+  onReadOnlyChanged?: () => void;
   getLicenseText?: (hasCreatorLicense: boolean, creatorKeyDateString: string) => string;
   addFooterActions?: () => void;
   model: Base;

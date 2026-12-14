@@ -1,0 +1,414 @@
+@use "../variables" as *;
+
+// the toolbar's buttons (ExpressionEditorModel.toolbar): change it when a button is added or removed
+$expression-editor-toolbar-button-count: 2;
+// the popups' widths follow the creator's scale, as their paddings do
+$expression-editor-problem-max-width: calc(var(--sjs2-base-unit-size, 8px) * 40);
+// the suggestions and the pickers: a fixed width, so a popup does not resize as the focused row and its details
+// change; a function's expanded details (ExpressionFunctionDetails) make the suggestions and the function picker wider
+$expression-editor-suggestions-width: calc(var(--sjs2-base-unit-size, 8px) * 45);
+$expression-editor-picker-width: calc(var(--sjs2-base-unit-size, 8px) * 45);
+$expression-editor-details-expanded-width: calc(var(--sjs2-base-unit-size, 8px) * 60);
+// the pickers: a fixed height too; the list takes the height the other parts leave
+$expression-editor-picker-height: calc(var(--sjs2-base-unit-size, 8px) * 70);
+// the selection for browsers without color-mix: Windows' default Highlight, translucent
+$expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
+
+// the popovers over the text: the signature hint and the problem's box
+@mixin expression-editor-popover($padding) {
+  position: absolute;
+  z-index: 3;
+  padding: $padding;
+  border-radius: var(--sjs2-radius-x100, 4px);
+  background: var(--sjs2-color-bg-basic-primary, #fff);
+  box-shadow: var(--sjs2-shadow-medium, 0 2px 6px rgba(0, 0, 0, 0.15));
+}
+
+// a block under a list: the suggestions' lines, the picker's details
+@mixin expression-editor-section {
+  @include sjs2--typography--small;
+  padding: var(--sjs2-spacing-x100, 8px) var(--sjs2-spacing-x200, 16px);
+  border-top: var(--sjs2-border-width-x100, 1px) solid var(--sjs2-color-border-basic-secondary, #dcdcdc);
+  color: var(--sjs2-color-fg-basic-secondary, #00000091);
+}
+
+// the lines under the suggestions list
+@mixin expression-editor-footer {
+  @include expression-editor-section;
+}
+
+// The expression editor: a transparent textarea over a mirror that draws the tokens and the problems.
+// The mirror copies the textarea's metrics at runtime (QuestionExpressionEditModel.updateMirror).
+.svc-expression-editor {
+  // the toolbar's buttons and its padding: the input keeps this much free on its right
+  --ctr-expression-editor-toolbar-width: calc(#{$expression-editor-toolbar-button-count} * var(--sjs2-size-x500, 40px) + 2 * var(--sjs2-spacing-x050, 4px));
+  position: relative;
+  align-items: stretch;
+}
+
+.svc-expression-editor__field {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.svc-expression-editor__mirror {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  border-style: solid;
+  border-color: transparent;
+  color: var(--sjs2-color-component-input-default-value);
+}
+
+.svc-expression-editor__input {
+  position: relative;
+  display: block;
+  color: transparent;
+  caret-color: var(--sjs2-color-component-input-default-value);
+  background: transparent;
+  resize: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+
+  // the selected text stays hidden: the mirror under it draws the tokens. A ::selection that sets
+  // only color drops the browser's highlight, so the background is set too; it is translucent,
+  // or it would cover the mirror's text.
+  &::selection {
+    color: transparent;
+    background-color: $expression-editor-selection-fallback;
+    background-color: color-mix(in srgb, Highlight 35%, transparent);
+  }
+}
+
+.svc-expression-editor--with-toolbar .svc-expression-editor__input {
+  padding-inline-end: calc(var(--sjs2-layout-component-input-medium-content-padding-horizontal) + var(--ctr-expression-editor-toolbar-width));
+}
+
+// an empty inline: unlike an inline-block, it adds no place to wrap the line, so the mirror wraps where the textarea does
+.svc-expression-editor__caret {
+  display: inline;
+}
+
+// the token and problem colors are set, with their values, in ctr-colors.scss
+.svc-expression-token--variable {
+  color: var(--ctr-expression-editor-token-variable-color);
+}
+
+.svc-expression-token--function {
+  color: var(--ctr-expression-editor-token-function-color);
+}
+
+.svc-expression-token--operator,
+.svc-expression-token--keyword {
+  color: var(--ctr-expression-editor-token-operator-color);
+}
+
+.svc-expression-token--string {
+  color: var(--ctr-expression-editor-token-string-color);
+}
+
+.svc-expression-token--number {
+  color: var(--ctr-expression-editor-token-number-color);
+}
+
+.svc-expression-token--bracket,
+.svc-expression-token--punctuation {
+  color: var(--ctr-expression-editor-token-punctuation-color);
+}
+
+.svc-expression-editor__problem {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--ctr-expression-editor-problem-color);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 2px;
+}
+
+// the floating toolbar: on the top-right edge, over the padding the input keeps free for it
+.svc-expression-editor__toolbar {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  z-index: 2;
+  display: flex;
+  padding: var(--sjs2-spacing-x050, 4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity $creator-transition-duration;
+
+  .sd-action-bar {
+    width: auto;
+    gap: 0;
+  }
+}
+
+.svc-expression-editor:hover,
+.svc-expression-editor:focus-within {
+  .svc-expression-editor__toolbar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+// moved to the caret by updateCaretAnchor: the suggestions open under it, the signature hint above it
+.svc-expression-editor__anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+// the suggestions' target: the caret's line. The list opens under it, or above it when there is no room
+.svc-expression-editor__popup-target {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+}
+
+.svc-expression-editor__signature {
+  @include sjs2--typography--default-code;
+  @include expression-editor-popover(var(--sjs2-spacing-x050, 4px) var(--sjs2-spacing-x100, 8px));
+  bottom: 100%;
+  left: 0;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sjs2-color-fg-basic-secondary, #00000091);
+}
+
+.svc-expression-editor__signature-current {
+  font-weight: var(--sjs2-typography-font-weight-strong, 600);
+  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+}
+
+.svc-expression-editor__problem-popup {
+  @include sjs2--typography--small;
+  @include expression-editor-popover(var(--sjs2-spacing-x100, 8px));
+  // below the wavy underline, not over it
+  margin-top: var(--sjs2-spacing-x100, 8px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sjs2-spacing-x050, 4px);
+  max-width: $expression-editor-problem-max-width;
+  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+
+  // covers the gap above the box: the pointer moving from the underline to a fix stays on the box
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: var(--sjs2-spacing-x100, 8px);
+  }
+}
+
+.svc-expression-editor__fix {
+  @include sjs2--typography--small;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--sjs2-color-fg-brand-primary, #19b394);
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+// the suggestions: the title, its detail dimmed after it, the focused row's description under the list
+// The width is the content's: survey-core sets an inline width on the container (auto, or narrower at the
+// window's edge), which the content follows (max-width)
+.svc-expression-editor__suggestions {
+  .sv-popup__body-content {
+    width: $expression-editor-suggestions-width;
+    max-width: 100%;
+  }
+}
+
+.svc-expression-editor__suggestions.svc-expression-editor__popup--details-expanded {
+  .sv-popup__body-content {
+    width: $expression-editor-details-expanded-width;
+  }
+}
+
+.svc-expression-editor__suggestion {
+  display: flex;
+  align-items: center;
+  gap: var(--sjs2-spacing-x100, 8px);
+  min-width: 0;
+}
+
+// a function's or an operator's icon before the title
+.svc-expression-editor__suggestion-icon {
+  display: block;
+  flex-shrink: 0;
+  width: var(--sjs2-size-x300, 24px);
+  height: var(--sjs2-size-x300, 24px);
+
+  use {
+    fill: var(--sjs2-color-fg-basic-secondary, #00000091);
+  }
+}
+
+// the function picker's highlighted row: the icon takes the row's text color, as survey-core's list icons do
+.sv-list__item--selected .svc-expression-editor__suggestion-icon use {
+  fill: currentColor;
+}
+
+// a row with no icon (true, false) lines up with the rows that have one
+.sv-list:has(.svc-expression-editor__suggestion-icon) .svc-expression-editor__suggestion:not(:has(.svc-expression-editor__suggestion-icon)) {
+  padding-inline-start: calc(var(--sjs2-size-x300, 24px) + var(--sjs2-spacing-x100, 8px));
+}
+
+.svc-expression-editor__suggestion-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.6;
+}
+
+.svc-expression-editor__suggestion-description,
+.svc-expression-editor__suggestion-details {
+  @include expression-editor-footer;
+}
+
+// a function's description (ExpressionFunctionDescription): under the suggestions and in the function picker
+.svc-expression-editor__function {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sjs2-spacing-x050, 4px);
+  overflow-wrap: anywhere;
+}
+
+// Creator's own font: the code font (--sjs2-typography-font-family-code) is not loaded in Creator
+.svc-expression-editor__function-signature,
+.svc-expression-editor__function-parameter-name {
+  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+}
+
+.svc-expression-editor__function-parameters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sjs2-spacing-x050, 4px);
+}
+
+// inline text: the description starts on the name's line and wraps under it
+.svc-expression-editor__function-parameter {
+  display: block;
+}
+
+.svc-expression-editor__function-parameter-description {
+  margin-inline-start: var(--sjs2-spacing-x100, 8px);
+}
+
+// Show details / Hide details (ExpressionFunctionDetails.toggleAction): the last line, at its start
+.svc-expression-editor__function-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+// a toolbar button's picker: the search box, the list, the highlighted row's details and Cancel / Apply.
+// The popup does not scroll: survey-core makes its container shorter where the window has no room, and the
+// picker takes that height (max-height). Only the list, and long details, scroll inside it.
+.svc-expression-editor__picker-popup .sv-popup__scrolling-content {
+  overflow: hidden;
+}
+
+.svc-expression-editor__picker {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: $expression-editor-picker-width;
+  max-width: 100%;
+  height: $expression-editor-picker-height;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  // the popup is drawn inside the toolbar's action, whose nowrap would keep a long description on one line
+  white-space: normal;
+
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+.svc-expression-editor__popup--details-expanded .svc-expression-editor__picker {
+  width: $expression-editor-details-expanded-width;
+}
+
+.svc-expression-editor__picker-search {
+  padding: var(--sjs2-spacing-x100, 8px);
+  border-bottom: var(--sjs2-border-width-x100, 1px) solid var(--sjs2-color-border-basic-secondary, #dcdcdc);
+}
+
+.svc-expression-editor__picker-search-input {
+  @include sjs2--typography--default;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--sjs2-spacing-x050, 4px) var(--sjs2-spacing-x100, 8px);
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+}
+
+// the list takes the height the search box, the details and the buttons leave: they stay in view.
+// This block is the list's one scroller, not survey-core's list inside it: the rows are no Tab stops, and a
+// browser makes a scroller with nothing to focus a Tab stop. The renderer takes this block out of the Tab order.
+.svc-expression-editor__picker > .svc-expression-editor__picker-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+
+  .sv-list__container {
+    height: auto;
+  }
+
+  .sv-list {
+    overflow: visible;
+  }
+}
+
+// a long description scrolls inside its block: the list keeps at least half of the picker
+.svc-expression-editor__picker > .svc-expression-editor__picker-details {
+  @include expression-editor-section;
+  flex-shrink: 1;
+  min-height: 0;
+  max-height: 50%;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.svc-expression-editor__picker-title {
+  color: var(--sjs2-color-fg-basic-primary, #000000e5);
+}
+
+.svc-expression-editor__picker-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--sjs2-spacing-x100, 8px);
+  border-top: var(--sjs2-border-width-x100, 1px) solid var(--sjs2-color-border-basic-secondary, #dcdcdc);
+
+  .sd-action-bar {
+    width: auto;
+    gap: var(--sjs2-spacing-x100, 8px);
+  }
+}

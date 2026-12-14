@@ -8,7 +8,8 @@ import { IRichTextEditorHandle, richTextModeForProperty } from "../rich-text";
 import { ItemValueWrapperViewModel } from "./item-value";
 import { QuestionAdornerViewModel } from "./question";
 import { QuestionRatingAdornerViewModel } from "./question-rating";
-import { DomDocumentHelper, DomWindowHelper } from "survey-core";
+import { DomDocumentHelper, DomWindowHelper, SurveyModel } from "survey-core";
+import { getTranslationSurface, ITranslationSurface } from "./tabs/translation-surface";
 
 export abstract class StringItemsNavigatorBase {
   constructor(protected question: any) { }
@@ -261,6 +262,10 @@ export class StringEditorViewModelBase extends Base {
   @property() richTextToolbar: ActionContainer;
   @property({ defaultValue: false }) richTextToolbarOpen: boolean;
   private richTextDetach: () => void;
+  // The muted look of an untranslated string of a translation pane (see isUntranslatedString), kept
+  // as a property so that a renderer that tracks the view model's properties only (Vue) re-renders
+  // the class when the text is written outside this editor: undo, Auto-translate All, a dialog.
+  @property({ defaultValue: false }) private isUntranslated: boolean;
   compostionInProgress: boolean;
 
   constructor(private locString: LocalizableString, private creator?: SurveyCreatorModel) {
@@ -268,6 +273,8 @@ export class StringEditorViewModelBase extends Base {
     this.locString = locString;
     this.updateRichTextMode();
     this.addCreatorEvents();
+    // The renderers listen through setLocString, which they call right after creating the model.
+    this.updateIsUntranslated();
   }
   private onLocaleChanged = () => {
     this.resetPropertyValue("placeholderValue");
@@ -281,6 +288,7 @@ export class StringEditorViewModelBase extends Base {
   public detachFromUI() {
     this.detachRichTextEditor();
     this.removeCreatorEvents();
+    this.removeLocStringEvents();
     this.connector?.onDoActivate.remove(this.activate);
     this.getEditorElement = undefined;
     this.blurEditor = undefined;
@@ -297,6 +305,23 @@ export class StringEditorViewModelBase extends Base {
   private removeCreatorEvents() {
     this.creator?.onLocaleChanded.remove(this.onLocaleChanged);
   }
+  // Only a string of a translation pane can be untranslated: the designer's editors do not listen.
+  private addLocStringEvents() {
+    this.removeLocStringEvents();
+    if (this.canBeUntranslated) {
+      this.locString.onStringChanged.add(this.onLocStringChanged);
+    }
+    this.updateIsUntranslated();
+  }
+  private removeLocStringEvents() {
+    this.locString?.onStringChanged.remove(this.onLocStringChanged);
+  }
+  private onLocStringChanged = () => {
+    this.updateIsUntranslated();
+  };
+  private updateIsUntranslated() {
+    this.isUntranslated = this.isUntranslatedString;
+  }
   public activate = () => {
     const element = this.getEditorElement();
     if (element && element.offsetParent != null) {
@@ -310,6 +335,7 @@ export class StringEditorViewModelBase extends Base {
   public setLocString(locString: LocalizableString) {
     const locStringChanged = this.locString !== locString;
     this.removeCreatorEvents();
+    this.removeLocStringEvents();
     this.connector?.onDoActivate.remove(this.activate);
     this.locString = locString;
     if (locStringChanged) {
@@ -319,6 +345,7 @@ export class StringEditorViewModelBase extends Base {
     this.connector.onDoActivate.add(this.activate);
     this.addCreatorEvents();
     this.updateRichTextMode();
+    this.addLocStringEvents();
   }
   public checkConstraints(event: any) {
     if (event.keyCode == 13 && !this.locString.allowLineBreaks) {
@@ -522,8 +549,10 @@ export class StringEditorViewModelBase extends Base {
     let clearedText = this.getClearedText(event.target);
     this.errorText = this.getErrorTextOnChanged(clearedText);
 
-    if (this.locString.text != clearedText &&
-      !(!this.locString.text && clearedText == this.locString.calculatedText)) {
+    // An untranslated string of a translation pane shows a text that is not its own (the source
+    // language's one): leaving it unchanged must not store that text as the translation.
+    const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText;
+    if (this.locString.text != clearedText && !isShownTextUnchanged) {
       if (!this.errorText) {
         if (this.isFocusMovingToAddQuestionButton(event)) {
           const text = clearedText;
@@ -616,9 +645,27 @@ export class StringEditorViewModelBase extends Base {
   // True for a string of a translation side-by-side pane copy: an edit there is always a
   // locale-text edit, never a choice-value one, whatever creator.inplaceEditChoiceValues says.
   private get isTranslationSurfaceString(): boolean {
+    return !!this.getTranslationSurface();
+  }
+  // True for a string of the translation side-by-side target pane that has no text in the
+  // language being translated into: the pane shows the source text in its place, muted.
+  private get isUntranslatedString(): boolean {
+    return this.canBeUntranslated && this.getTranslationSurface().isUntranslatedString(this.locString);
+  }
+  private get canBeUntranslated(): boolean {
+    const surface = this.getTranslationSurface();
+    return !!surface && !!surface.isUntranslatedString;
+  }
+  // The translation surface the string is shown on: the survey of its owner (the survey itself, the
+  // question of a choice, or an element).
+  private getTranslationSurface(): ITranslationSurface {
     const owner = <any>this.locString.owner;
-    const survey = !!owner && !!owner.locOwner ? owner.locOwner.survey : undefined;
-    return !!survey && !!survey.isTranslationSurface;
+    if (!owner) return undefined;
+    let survey: SurveyModel;
+    if (owner.isSurvey) survey = owner;
+    else if (!!owner.locOwner) survey = owner.locOwner.survey;
+    else survey = owner.survey;
+    return getTranslationSurface(survey);
   }
   private setValueIntoLocStr(clearedText: any, target: HTMLElement): void {
     if (this.isInplaceForEditValues) {
@@ -783,7 +830,8 @@ export class StringEditorViewModelBase extends Base {
       text == "" && this.placeholder == "" && "svc-string-editor--hidden",
       !this.contentEditable && "svc-string-editor--readonly",
       !!this.errorText && "svc-string-editor--error",
-      !!this.locString.allowLineBreaks && "svc-string-editor--multiline"
+      !!this.locString.allowLineBreaks && "svc-string-editor--multiline",
+      this.isUntranslated && "svc-string-editor--untranslated"
     );
   }
 }

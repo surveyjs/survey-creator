@@ -184,6 +184,22 @@ export var turkishStrings = {
     expressionSyntaxError: "Sözdizimi hatası.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Anlamsal hata.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "{0} demek istediniz?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Soru veya değişken ekle",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Ekle fonksiyonu",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Arama yapmak için yazın...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Öneriler",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "İade: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Detayları göster",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Detayları gizle",
     // "Toolbox"
     toolbox: "Araç Kutusu",
     // [Auto-translated] "Search"
@@ -240,6 +256,10 @@ export var turkishStrings = {
     translationShowAllStrings: "Tüm yazıları göster",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Yalnızca Kullanılan Dizeler",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Kullanılan Dizeler",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Gösterilecek dizeler",
     // "All Pages"
     translationShowAllPages: "Tüm sayfaları göster",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var turkishStrings = {
     translationSource: "Kaynak: ",
     // [Auto-translated] "Target: "
     translationTarget: "Hedef: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Kaynak dil",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var turkishStrings = {
     translationProgress: "{0} {1} teller çevrildi",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Seçilen dil için tüm çevrilmiş dizeleri silmek istediğinizden emin misiniz?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Form Görünümü",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Şebeke Görünümü",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Form",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Grid",
+    // [Auto-translated] "View"
+    translationView: "Görüntüle",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Manuel çeviri",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Tümünü temizle",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Bu dildeki tüm çevirileri temizleyebilelim mi?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Geri yükleyemeyeceksiniz",
+    // [Auto-translated] "Actions"
+    translationActions: "Eylemler",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "CSV olarak indir",
     // [Auto-translated] "Translate strings"
     translateStrings: "Çeviri dizeleri",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var turkishStrings = {
     surveyJsonImportButton: "Ithalat",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Panoya kopyala",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "JSON Formatı",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Tema ayarlarını varsayılana sıfırla",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -1332,6 +1372,8 @@ export var turkishStrings = {
     ruleIsNotSet: "Kural yanlış",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Anket sonuçlarına ekle",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Sadece anket tamamlandığında hesap yapın",
     // "Make the title and description visible"
     showTitle: "Başlığı göster/gizle",
     // "Select a survey language"
@@ -3236,6 +3278,8 @@ export var turkishStrings = {
     calculatedValues: "Özelleştirilebilir değişkenler, form hesaplamalarında kullanılan ara veya yardımcı değişkenler olarak işlev görür. Yanıtlayan girdilerini kaynak değerler olarak alırlar. Her özelleştirilebilen değişkenin benzersiz bir adı ve temel aldığı bir ifadesi vardır.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "İfadenin hesaplanan değerinin anket sonuçlarıyla birlikte kaydedilmesini isteyip istemediğinizi seçin.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Seçildiğinde, değer katılımcı anketi tamamlayana kadar boş kalır. Yanıtlar değiştikçe değerin güncellenmesi gerekiyorsa veya anket sırasında bir koşul, tetikleyici ya da başka bir ifade kullanıyorsa bu ayarı kapalı bırakın.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Tetikleyici, bir ifadeyi temel alan bir olay veya koşuldur. İfade \"true\" olarak değerlendirildikten sonra, bir tetikleyici bir eylemi başlatır. Böyle bir eylemin isteğe bağlı olarak etkilediği bir hedef sorusu olabilir.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -4539,6 +4583,300 @@ export var turkishStrings = {
         title: "Sütun 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Doğum tarihinden itibaren tam yıl sayısını hesaplar.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Doğum tarihi, genellikle {doğum tarihi} gibi bir sormadan okunur."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Bireysel veya diziler halinde sağlanan sayıların ortalamasını hesaplar.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Ortalamanın tek tek numaraları veya sayı dizileri."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Bir öğe koleksiyonundaki belirli bir veri alanındaki sayıların ortalamasını hesaplar.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Çoklu Seçim Matris, Dinamik Matrix veya Dinamik Panel cevabı gibi okunacak öğeler koleksiyonu '{orders}' olarak referans verilir.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Ortalama alınacak veri alanının tırnak içinde belirtilen adı, örneğin ''nicelik'' adlı bir matris sütunu veya panel sorusu gibi.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Öğeleri alan değerlerine göre seçen bir ifade, örneğin '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Bireysel değerleri ve dizi öğelerini birlikte sayar, iç içe dizilerle ilgili öğeler dahil. 'null' ve 'undefined' kelimelerini atlar.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Sayılması gereken bireysel değerler veya değer dizileri."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Belirtilen veri alanında boş olmayan değere sahip olan öğe sayısını sayar.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Çoklu Seçim Matris, Dinamik Matrix veya Dinamik Panel cevabı gibi okunacak öğeler koleksiyonu '{orders}' olarak referans verilir.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Bir değeri kontrol etmek için tırnak içinde belirtilen veri alanının adı, örneğin ''nicelik'' adlı bir matris sütunu veya panel sorusu.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Öğeleri alan değerlerine göre seçen bir ifade, örneğin '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Geçerli tarih ve saati döndürür."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Modası geçmiş. Bunun yerine year() fonksiyonunu kullanın."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Bir tarihi belirli bir zaman birimi sayısı kadar kaydırır.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Değişim tarihi.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Eklenecek birim sayısı. Çıkarmak için negatif sayı kullanın.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Toplamak veya çıkarmak için birim. 'Gün' (varsayılan), 'saatler', 'dakikalar', 'saniyeler', 'aylar' veya 'yıllar' kullanın."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "İstenen birimdeki iki tarih arasındaki farkı ölçer.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Karşılaştırma için başlangıç tarihi.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Karşılaştırmanın bitiş tarihi.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Sonucun birimi. 'Gün' (varsayılan), 'saatler', 'dakikalar', 'saniyeler', 'aylar' veya 'yıllar' kullanın."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Ayın gününü bir tarihten 1'den 31'e kadar bir sayı olarak çıkarır.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} gibi bir tarih değeri. Atlanmışsa veya boşsa bugünün tarihini kullanır."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Modası geçmiş. Bunun yerine diffDays() fonksiyonunu kullanın."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Bir sorunun cevabı için görüntü metnini arar.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Sorunun alıntılanan adı, örneğin 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Bir seçeneğin depolanan değeri gibi aranacak cevap. Atlanmış veya boş olan mevcut cevabı kullanır."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Bir soru için bir yanıtlayıcının girdiği yorumu döndürür: verilen bir seçimin yorumu veya 'Diğer' maddesi ile soru yorumunun yorumu.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Alıntı: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Bir değeri JavaScript Tarihine dönüştürür.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Bir tarih sorusunun cevabı veya tarih dizisi, örneğin '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Modası geçmiş. Bunun yerine year() fonksiyonunu kullanın."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Anket verisi anahtarı tuttuğunda true döndürür, değeri boş olsa bile (\"\", null, {} veya []), anahtar eksik ise false döndürür.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Tırnak içinde tırnak işareti bulunan bir değer adı veya yol: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Bir koşula dayalı olarak iki değer arasında seçim yapar.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Hangi değerin döndürüleceğini belirleyen bir ifade.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Durum doğru olduğunda elde edilen sonuç.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Koşul yanlış olduğunda elde edilen sonuç."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Belirtilen sayfa veya paneldeki her soru doğrulamayı geçerse true döndürür.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Doğrulanacak sayfa veya panelin tırnak içinde belirtilen adı, örneğin 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Anket salt okunur görüntüleme modundayken veya önizleme modundayken true döndürür."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Bireysel argümanlar ve dizi öğeleri arasında en büyük sayıyı bulur.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Karşılaştırılacak bireysel sayılar veya sayı dizileri."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Bir veri alanındaki en büyük sayıyı bulur. O sayıyı veya aynı öğedeki başka bir alandan bir değeri döndürür.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Çoklu Seçim Matris, Dinamik Matrix veya Dinamik Panel cevabı gibi okunacak öğeler koleksiyonu '{orders}' olarak referans verilir.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Karşılaştırılacak veri alanının tırnak içinde belirtilen adı, örneğin ''price'' adlı bir matris sütunu veya panel sorusu.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Tırnak içinde belirtilen bir veri alanı adı veya filtre ifadesi. Bir alan adı ilettiğinizde, sonuç en büyük sayıya sahip öğeden gelir.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Öğeleri alan değerlerine göre seçen bir ifade, örneğin '{price} > 0'. 'returnFieldOrFilter' bir veri alanı belirttiğinde bu parametreyi kullanın."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Bireysel argümanlar ve dizi öğeleri arasında en küçük sayıyı bulur.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Karşılaştırılacak bireysel sayılar veya sayı dizileri."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Bir veri alanındaki en küçük sayıyı bulur. O sayıyı veya aynı öğedeki başka bir alandan bir değeri döndürür.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Çoklu Seçim Matris, Dinamik Matrix veya Dinamik Panel cevabı gibi okunacak öğeler koleksiyonu '{orders}' olarak referans verilir.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Karşılaştırılacak veri alanının tırnak içinde belirtilen adı, örneğin ''price'' adlı bir matris sütunu veya panel sorusu.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Tırnak içinde belirtilen veri alanı adı veya filtre ifadesi. Bir alan adı ilettiğinizde, sonuç en küçük sayıya sahip öğeden gelir.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Öğeleri alan değerlerine göre seçen bir ifade, örneğin '{price} > 0'. 'returnFieldOrFilter' bir veri alanı belirttiğinde bu parametreyi kullanın."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Ayı bir tarihten 1 (Ocak) ile 12 (Aralık) arasındaki sayı olarak çıkarır.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} gibi bir tarih değeri. Atlanmışsa veya boşsa bugünün tarihini kullanır."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Modası geçmiş. Bunun yerine '{$q 1.visible}' gibi bir özellik referansı kullanın.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Sorunun alıntılanan adı, örneğin 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Okunacak özelliğin tırnak içinde belirtilen adı, örneğin 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Bir sayıyı belirtilen hassasiyette en yakın değere yuvarlar.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Yuvarlanacak sayı.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Ondalık basamak sayısı. Tam sayıya yuvarlamak için varsayılan olarak 0 olur."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Sıfır tabanlı karakter pozisyonları kullanarak metnin bir bölümünü çıkarır.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Çıkarılacak metin. Sayılar, karakterler çıkarılmadan önce dizelere dönüştürülür.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "İlk dahil edilen karakterin sıfır tabanlı konumu.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "İlk çıkarılan karakterin sıfır tabanlı konumu. Varsayılan olarak metnin sonuna gelir."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "İç içe dizileri de içeren bireysel argümanlar ve dizilerden sayılar ekler.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Toplanacak bireysel sayılar veya sayı dizileri."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Bir öğe koleksiyonundaki belirtilen bir veri alanındaki sayıları ekler.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Çoklu Seçim Matris, Dinamik Matrix veya Dinamik Panel cevabı gibi okunacak öğeler koleksiyonu '{orders}' olarak referans verilir.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Toplamlanacak veri alanının tırnak içinde belirtilen adı, örneğin ''total'' adlı bir matris sütunu veya panel sorusu.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Öğeleri alan değerlerine göre seçen bir ifade, örneğin '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Bugünün tarihini, saat '00:00:00.000' olarak ayarlanmış şekilde döndürür. Gün ekleyebilir veya çıkarabilirsiniz.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Bugünden itibaren kaydırmak için günler. Varsayılan değerler 0. Dün için -1 kullanın."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Belirtilen ondalık basamak sayısını aşan rakamları atar.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Kesilecek sayı.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Tutulacak ondalık basamak sayısı. Varsayılan olarak sadece tam sayı kısmı tutmak için 0 olarak ayarlanır."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Bir tarihten haftanın gününü 0 (Pazar) ile 6 (Cumartesi) arasındaki sayı olarak çıkarır.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} gibi bir tarih değeri. Atlanmışsa veya boşsa bugünün tarihini kullanır."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Bir tarihten takvim yılını çıkarır.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} gibi bir tarih değeri. Atlanmışsa veya boşsa bugünün tarihini kullanır."
+      }
+    }
   }
 };
 

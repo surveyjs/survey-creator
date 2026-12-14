@@ -34,6 +34,15 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
     this.processErrors(value);
     this.isProcessingImmediately = false;
   }
+  protected replaceText(value: string): void {
+    const textModel = this.monacoEditor.getModel();
+    this.isProcessingImmediately = true;
+    this.monacoEditor.pushUndoStop();
+    this.monacoEditor.executeEdits(MonacoJsonEditorModel.markerOwner, [{ range: textModel.getFullModelRange(), text: value }]);
+    this.monacoEditor.pushUndoStop();
+    this.processErrors(this.text);
+    this.isProcessingImmediately = false;
+  }
 
   public init(element: HTMLElement): void {
     this.disposeEditor();

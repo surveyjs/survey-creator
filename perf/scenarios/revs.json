@@ -1,23 +1,23 @@
 {
   "huge/designer/collapse-all": {
     "rev": 1,
-    "hash": "9d0f71fc6158c3d6c8036e89ea71e22dc1af5a9f"
+    "hash": "1cf698fc6cfcdd4530e9feeeffa7b3a2b77ccc62"
   },
   "huge/designer/expand-all": {
     "rev": 1,
-    "hash": "9d0f71fc6158c3d6c8036e89ea71e22dc1af5a9f"
+    "hash": "1cf698fc6cfcdd4530e9feeeffa7b3a2b77ccc62"
   },
   "huge/designer/object-selector": {
     "rev": 1,
-    "hash": "862ece71e4ea908571c802870c67f11db4bacb90"
+    "hash": "8da02ca2ddf1424412e455f9b8b60bdba44f5872"
   },
   "huge/edit/add-question": {
     "rev": 1,
-    "hash": "ad546b823c1abd48ff1fe4064843b78535328304"
+    "hash": "e7264c579c8191257b20c9c320bf8c1ba39e5577"
   },
   "huge/edit/property": {
     "rev": 1,
-    "hash": "60b2b34cd99771340abce997b052f0cdb5ee3950"
+    "hash": "51077e18c979e20e0d2518102768d21309902955"
   },
   "huge/load/json": {
     "rev": 1,
@@ -25,7 +25,7 @@
   },
   "huge/load/paint": {
     "rev": 1,
-    "hash": "4bbf4bbc95c1d12f9a2e50892364d9ecbc468f5d"
+    "hash": "6d69196e436cbf50eb50558fdf19c7ff1060c827"
   },
   "huge/output/dispose": {
     "rev": 1,
@@ -37,31 +37,31 @@
   },
   "huge/select/element@q3978": {
     "rev": 1,
-    "hash": "4011e570d84f8e4426f8b6d13aa17a0bc0bfe0e9"
+    "hash": "5cb19e714c1492000722ded9791126b3420c8925"
   },
   "huge/tabs/designer": {
     "rev": 1,
-    "hash": "95467b358c6ff61467d1f16c4ad63d2e1726f14f"
+    "hash": "9ad5548ad23d46aa3bed19af9b15895ee51da33e"
   },
   "huge/tabs/json": {
     "rev": 1,
-    "hash": "59cc22a238f843a7ff18f4ef1df107df95a353a8"
+    "hash": "6c4ae7ff069becf0ab41d6a0dc62be6d2cf1bc70"
   },
   "huge/tabs/logic": {
     "rev": 1,
-    "hash": "59cc22a238f843a7ff18f4ef1df107df95a353a8"
+    "hash": "6c4ae7ff069becf0ab41d6a0dc62be6d2cf1bc70"
   },
   "huge/tabs/preview": {
     "rev": 1,
-    "hash": "59cc22a238f843a7ff18f4ef1df107df95a353a8"
+    "hash": "6c4ae7ff069becf0ab41d6a0dc62be6d2cf1bc70"
   },
   "huge/tabs/roundtrip": {
     "rev": 1,
-    "hash": "b3fec6b84c373859518ee86a99718f8d160ebf2e"
+    "hash": "c6afc52b7c8a32f22fdb44678b38a2b6557b8336"
   },
   "huge/tabs/translation": {
     "rev": 1,
-    "hash": "59cc22a238f843a7ff18f4ef1df107df95a353a8"
+    "hash": "6c4ae7ff069becf0ab41d6a0dc62be6d2cf1bc70"
   },
   "locales/load/json": {
     "rev": 1,
@@ -69,11 +69,11 @@
   },
   "locales/tabs/translation": {
     "rev": 1,
-    "hash": "59cc22a238f843a7ff18f4ef1df107df95a353a8"
+    "hash": "6c4ae7ff069becf0ab41d6a0dc62be6d2cf1bc70"
   },
   "typical/edit/add-question": {
     "rev": 1,
-    "hash": "ad546b823c1abd48ff1fe4064843b78535328304"
+    "hash": "e7264c579c8191257b20c9c320bf8c1ba39e5577"
   },
   "typical/edit/convert@dropdown1": {
     "rev": 1,
@@ -81,15 +81,15 @@
   },
   "typical/edit/delete": {
     "rev": 1,
-    "hash": "186f1bf77e25a51540f67d075ef45257288e9408"
+    "hash": "8c1a0884cc4308bc0f6622f8e3c73757afeaee92"
   },
   "typical/edit/property": {
     "rev": 1,
-    "hash": "60b2b34cd99771340abce997b052f0cdb5ee3950"
+    "hash": "51077e18c979e20e0d2518102768d21309902955"
   },
   "typical/edit/title-type": {
     "rev": 1,
-    "hash": "811058046dc568fb60d8d20940be3088ae507b66"
+    "hash": "6af197712b418536e739953a5688ca342b33bc76"
   },
   "typical/edit/undo-redo": {
     "rev": 1,
@@ -101,7 +101,7 @@
   },
   "typical/load/paint": {
     "rev": 1,
-    "hash": "4bbf4bbc95c1d12f9a2e50892364d9ecbc468f5d"
+    "hash": "6d69196e436cbf50eb50558fdf19c7ff1060c827"
   },
   "typical/select/element@checkbox1": {
     "rev": 1,
@@ -113,7 +113,7 @@
   },
   "typical/select/element@matrixdynamic1": {
     "rev": 1,
-    "hash": "4011e570d84f8e4426f8b6d13aa17a0bc0bfe0e9"
+    "hash": "5cb19e714c1492000722ded9791126b3420c8925"
   },
   "typical/select/element@page1": {
     "rev": 1,
@@ -129,14 +129,14 @@
   },
   "typical/select/element@survey": {
     "rev": 1,
-    "hash": "4011e570d84f8e4426f8b6d13aa17a0bc0bfe0e9"
+    "hash": "5cb19e714c1492000722ded9791126b3420c8925"
   },
   "typical/select/element@text1": {
     "rev": 1,
-    "hash": "4011e570d84f8e4426f8b6d13aa17a0bc0bfe0e9"
+    "hash": "5cb19e714c1492000722ded9791126b3420c8925"
   },
   "typical/tabs/theme": {
     "rev": 1,
-    "hash": "c303e9e168ffa29d900c9434a4cfa9881e8d8cfa"
+    "hash": "59a190f450c549b44c5eb41dce82ce7c9448a644"
   }
 }

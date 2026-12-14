@@ -1,0 +1,3 @@
+<ng-template #template>
+  <div class="svc-expression-editor__mirror" #mirror aria-hidden="true"><ng-container *ngFor="let segment of getSegments(); trackBy: trackByIndex"><span *ngIf="segment.isCaret" [attr.class]="segment.cssClass"></span><span *ngIf="!segment.isCaret" [attr.class]="segment.cssClass" [attr.data-problem-index]="segment.problemIndex">{{ segment.text }}</span></ng-container></div>
+</ng-template>

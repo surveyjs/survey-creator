@@ -4,6 +4,7 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import copy from "rollup-plugin-copy";
 import generatePackageJson from "rollup-plugin-generate-package-json";
+import { failOnCircularImport } from "../../rollup.circular-imports.mjs";
 const json = require("./publish/package.json");
 const packageJson = require("./package.json");
 json.version = packageJson.version;
@@ -40,6 +41,7 @@ export default defineConfig(({ mode }) => {
           "survey-creator-core",
           "survey-vue3-ui",
         ],
+        onwarn: failOnCircularImport,
 
         plugins: [
           copy({

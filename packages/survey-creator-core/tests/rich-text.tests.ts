@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { ActionContainer, LocalizableString, QuestionCommentModel, QuestionMatrixDropdownModel, QuestionTextBase, Serializer } from "survey-core";
 import { Translation } from "../src/components/tabs/translation";
+import { TranslationTable } from "../src/components/tabs/translation-table";
 import { editorLocalization } from "../src/editorLocalization";
 import { PropertyGridEditorCollection } from "../src/property-grid";
 import { CreatorTester } from "./creator-tester";
@@ -41,7 +42,7 @@ function createModeEditor(): { editor: ICreatorRichTextEditor, sanitized: Array<
       do {
         previous = text;
         text = text.replace(/<[^>]*>/g, "");
-      } while (text !== previous);
+      } while(text !== previous);
       if (!text.trim()) return "";
       if (String(html).indexOf("<") < 0) return html;
       return "SAN:" + html;
@@ -597,17 +598,13 @@ function cellsFor(translation: Translation, ownerType: string, propertyName: str
   const found: QuestionCommentModel[] = [];
   translation.stringsSurvey.getAllQuestions().forEach(question => {
     if (!(question instanceof QuestionMatrixDropdownModel)) return;
-    question.rows.forEach(row => {
-      const item = (<any>row).translationData;
-      const type = item && item.context && item.context.getType && item.context.getType();
-      const locName = item && item.locString && item.locString.name;
-      if (type !== ownerType || locName !== propertyName) return;
-      question.visibleRows.forEach(visible => {
-        const name = (<any>visible).rowName || (visible as any).value || ((<any>visible).item && (<any>visible).item.value);
-        if (name !== row.value) return;
-        visible.cells.forEach(cell => {
-          if (cell.question instanceof QuestionCommentModel) found.push(cell.question);
-        });
+    const item = TranslationTable.getRowItem(question);
+    const type = item && item.context && item.context.getType && item.context.getType();
+    const locName = item && item.locString && item.locString.name;
+    if (type !== ownerType || locName !== propertyName) return;
+    question.visibleRows.forEach(visible => {
+      visible.cells.forEach(cell => {
+        if (cell.question instanceof QuestionCommentModel) found.push(cell.question);
       });
     });
   });

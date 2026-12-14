@@ -867,7 +867,7 @@ test("LogicPlugin Manual Entry: fastEntryAction enabled", () => {
 test("getNewName get new element name", (): any => {
   const creator = new CreatorTester({ showSurveyHeader: false });
   creator.JSON = { pages: [{ name: "page1" }] };
-  const getNewName = (elementType: string, isPanel?: boolean) => { return creator["getNewName"](elementType, isPanel); };
+  const getNewName = (elementType: string, isPanel?: boolean) => { return creator["nameGenerator"].getNewName(elementType, isPanel); };
 
   let elementType = "rating";
   expect(getNewName(elementType)).toBe("question1");

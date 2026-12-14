@@ -184,6 +184,22 @@ export var bgStrings = {
     expressionSyntaxError: "Синтактична грешка.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Семантична грешка.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Имаше предвид {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Вмъкнете въпрос или променлива",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Функция за вмъкване",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Въведете за търсене...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Предложения",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Връщания: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Покажи подробности",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Скриване на детайли",
     // "Toolbox"
     toolbox: "Кутия с инструменти",
     // [Auto-translated] "Search"
@@ -240,6 +256,10 @@ export var bgStrings = {
     translationShowAllStrings: "Всички низове",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Само използвани низове",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Използвани низове",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Низове за показване",
     // "All Pages"
     translationShowAllPages: "Всички страници",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var bgStrings = {
     translationSource: "Източник: ",
     // [Auto-translated] "Target: "
     translationTarget: "Цел: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Елемент",
+    // [Auto-translated] "String"
+    translationColumnString: "Струна",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Изходен език",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var bgStrings = {
     translationProgress: "{0} от {1} струни преведени",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Сигурни ли сте, че искате да изтриете всички преведени низове за избрания език?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Изглед на формата",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Изглед на мрежата",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Форма",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Мрежа",
+    // [Auto-translated] "View"
+    translationView: "Изглед",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Превод ръчно",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Изчисти всичко",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Да изчистим всички преводи на този език?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Няма да можете да го възстановите",
+    // [Auto-translated] "Actions"
+    translationActions: "Действия",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Изтеглете като CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Превод на низове",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var bgStrings = {
     surveyJsonImportButton: "Внос",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Копиране в системния буфер",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Формат JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Връщане на настройките на тема в начално състояние по подразбиране",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -1332,6 +1372,8 @@ export var bgStrings = {
     ruleIsNotSet: "Правилото е некоректно.",
     // "Add to the survey results"
     includeIntoResult: "Включете в резултатите от анкетата",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Изчисляване само при завършване на проучването",
     // "Make the title and description visible"
     showTitle: "Показване на заглавието",
     // "Select a survey language"
@@ -3236,6 +3278,8 @@ export var bgStrings = {
     calculatedValues: "Персонализираните променливи служат като междинни или спомагателни променливи, използвани в изчисленията на формуляра. Те приемат входните данни на респондентите като изходни стойности. Всяка персонализирана променлива има уникално име и израз, на който се базира.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Изберете дали искате изчислената стойност на израза да бъде записана заедно с резултатите от проучването.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Когато е избрано, стойността остава празна, докато респондентът не завърши анкетата. Оставете тази настройка изключена, ако стойността трябва да се актуализира при промяна на отговорите или ако условие, тригер или друг израз я използва по време на анкетата.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Превключвателят е събитие или условие, което се основава на израз. След като изразът е оценен като \"true\", спусъкът задейства действие. Такова действие може по избор да има целеви въпрос, който засяга.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -4539,6 +4583,300 @@ export var bgStrings = {
         title: "Колона 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Изчислява броя на пълните години от датата на раждане.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Датата на раждане, обикновено се чете от въпрос като {birthdate}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Изчислява средната стойност на числата, предоставени поотделно или в масиви.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Отделни числа или масиви от числа за осредняване."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Изчислява средната стойност на числата от определено поле с данни в колекция от елементи.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Колекцията от елементи за четене, като Multi-Select Matrix, Dynamic Matrix или Dynamic Panel отговор, посочена като '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Цитираното име на полето с данни да бъде средно, като например матрична колона или панелен въпрос с име ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Израз, който избира елементи според стойностите им на полетата, като '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Брои отделни стойности и елементи от масива заедно, включително елементи в вложени масиви. Пропуска 'null' и 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Отделни стойности или масиви от стойности за броене."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Брои колко елемента имат непразна стойност в посоченото поле с данни.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Колекцията от елементи за четене, като Multi-Select Matrix, Dynamic Matrix или Dynamic Panel отговор, посочена като '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Цитираното име на полето с данни за проверка на стойност, като например матрична колона или панелен въпрос, наречен \"quantity\".",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Израз, който избира елементи според стойностите им на полетата, като '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Връща текущата дата и час."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Остарял. Използвайте функцията година() вместо това."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Измества датата с даден брой времеви единици.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Датата за смяна.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Брой единици за събиране. Използвайте отрицателно число за изваждане.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Единица за добавяне или изваждане. Използвайте 'дни' (по подразбиране), 'часове', 'минути', 'секунди', 'месеци' или 'години'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Измерва разликата между две дати в поисканата единица.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Началната дата за сравнението.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Крайната дата за сравнението.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Единица на резултата. Използвайте 'дни' (по подразбиране), 'часове', 'минути', 'секунди', 'месеци' или 'години'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Извлича деня от месеца от дата като число от 1 до 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Стойност на дата, като {startDate}. Използва днешната дата, ако е пропусната или празна."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Остарял. Използвайте функцията diffDays() вместо това."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Търси текста на дисплея за отговор на въпрос.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Цитираното име на въпроса, като например 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Отговорът за търсене, например съхранената стойност на избора. Използва текущия отговор, ако е пропуснат или празен."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Връща коментара, който респондентът е въвел за въпрос: този на даден избор или към елемента \"Други\" и коментара към въпроса.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Цитирано: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Преобразува стойност в JavaScript Date.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Отговор на въпрос за дата или низ от дата, като например '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Остарял. Използвайте функцията година() вместо това."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Връща true, когато данните от проучването държат ключа, дори когато стойността му е празна (\"\", null, {} или []), и false, когато ключът липсва.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Име на стойност или път, цитирано: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Избира между две стойности въз основа на условие.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Израз, който определя коя стойност да се върне.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Резултатът, когато условието е вярно.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Резултатът, когато условието е невярно."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Връща true, ако всеки въпрос в посочената страница или панел премине валидация.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Цитираното име на страницата или панела за валидация, например 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Връща true, когато анкетата е в режим само за четене или в режим на предварителен преглед."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Намира най-голямото число сред отделни аргументи и елементи от масива.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Отделни числа или масиви от числа за сравнение."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Намира най-голямото число в поле с данни. Връща това число или стойност от друго поле в същия елемент.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Колекцията от елементи за четене, като Multi-Select Matrix, Dynamic Matrix или Dynamic Panel отговор, посочена като '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Цитираното име на полето с данни за сравнение, като например матрична колона или панелен въпрос с име \"цена\".",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Цитирано име на поле с данни или израз за филтър. Ако подадете име на поле, резултатът идва от елемента с най-голям брой.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Израз, който избира елементи според стойностите им на полето, като например '{price} > 0'. Използвайте този параметър, когато 'returnFieldOrFilter' задава поле с данни."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Намира най-малкото число сред отделни аргументи и елементи от масива.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Отделни числа или масиви от числа за сравнение."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Намира най-малкото число в поле с данни. Връща това число или стойност от друго поле в същия елемент.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Колекцията от елементи за четене, като Multi-Select Matrix, Dynamic Matrix или Dynamic Panel отговор, посочена като '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Цитираното име на полето с данни за сравнение, като например матрична колона или панелен въпрос с име \"цена\".",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Цитирано име на поле с данни или филтърен израз. Ако подадете име на поле, резултатът идва от елемента с най-малкото число.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Израз, който избира елементи според стойностите им на полето, като например '{price} > 0'. Използвайте този параметър, когато 'returnFieldOrFilter' задава поле с данни."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Извлича месеца от дата като число от 1 (януари) до 12 (декември).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Стойност на дата, като {startDate}. Използва днешната дата, ако е пропусната или празна."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Остарял. Използвайте препратка към свойство като '{$q 1.visible}' вместо това.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Цитираното име на въпроса, като например 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Цитираното име на свойството, което трябва да се чете, например 'видим'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Закръгля число до най-близката стойност с зададената прецизност.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Числото за закръгляне.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Брой десетични знаци. По подразбиране е 0 за закръгляне до цяло число."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Извлича част от текста, използвайки позиции на символи, базирани на нула.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Текстът за извличане. Числата се преобразуват в низове преди да се извлекат символите.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Нулева позиция на първия символ за включване.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Позиция на първия символ, който трябва да бъде пропуснат, базирана на нула. По подразбиране е в края на текста."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Добавя числа от отделни аргументи и масиви, включително вложени масиви.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Отделни числа или масиви от числа за събиране."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Добавя числата от зададено поле с данни в колекция от елементи.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Колекцията от елементи за четене, като Multi-Select Matrix, Dynamic Matrix или Dynamic Panel отговор, посочена като '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Цитираното име на полето с данни, което трябва да се сумира, като например матрична колона или панелен въпрос с име \"total\".",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Израз, който избира елементи според стойностите им на полетата, като '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Връща днешната дата с зададено време на '00:00:00.000'. Можете да добавяте или изваждате дни.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Дни за преместване от днес. По подразбиране е 0. Използвай -1 за вчера."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Изхвърля цифри над зададения брой десетични знаци.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Броят за съкращаване.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Брой десетични знаци за запазване. По подразбиране е 0, за да се запази само цялоточислената част."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Извлича деня от седмицата от дата като число от 0 (неделя) до 6 (събота).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Стойност на дата, като {startDate}. Използва днешната дата, ако е пропусната или празна."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Извлича календарната година от дата.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Стойност на дата, като {startDate}. Използва днешната дата, ако е пропусната или празна."
+      }
+    }
   }
 };
 

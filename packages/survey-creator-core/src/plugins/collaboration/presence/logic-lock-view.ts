@@ -1,5 +1,7 @@
 import { Action, IAction, QuestionHtmlModel } from "survey-core";
 import { getCollabString } from "../collaboration-strings";
+// A pure function, inlined into the collaboration bundle: survey-creator-core does not export it.
+import { escapeHtml } from "../../../utils/html";
 import { logicRuleKey, visibleLogicItems } from "./logic-rules";
 import { IPresencePeer, presenceAvatarCss, presenceColorSlot, presenceInitials } from "./presence-state";
 
@@ -78,6 +80,8 @@ export class LogicLockView {
       // The markup is final: no {variable} processing of the holder's name.
       plate.ignoreHtmlProgressing = true;
     }
+    // The holder's name comes from the transport (a connection URL parameter):
+    // it is text, never markup.
     const name = owner.name || "?";
     const avatarCss = presenceAvatarCss(presenceColorSlot(owner.clientId)) + " svc-collab-rule-lock__avatar";
     plate.html =
@@ -135,11 +139,4 @@ export class LogicLockView {
     chip.visible = !!owner;
     if (parts.remove) parts.remove.visible = !owner;
   }
-}
-
-// The holder's name comes from the transport (a connection URL parameter):
-// it is text, never markup.
-function escapeHtml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }

@@ -16,15 +16,38 @@ export const equalizerTargetSide = 1;
 // a row that shrank (an edit that removed text, a skeleton replaced by the real row) is picked
 // up as well. One ResizeObserver over all paired nodes schedules the pass; without it (jsdom)
 // the equalizer is a no-op until `update()` is called explicitly.
+//
+// The same pass publishes the width of each translate action of the target pane on the header that
+// holds the action's title, as --st-title-action-width: the description under the title keeps
+// clear of the action column by that much (translation.scss). The widths are written first, since
+// a narrower description is a taller row, and the observer watches the actions too, so a state
+// change that resizes an action reaches its description.
+// For a frameless question inside a panel it also decides whether the action may move out into the
+// frame's side padding (--st-title-action-overhang): only when the question ends its line of the row.
+// A question that shares its row with the next one ends beside it; once the row wraps in a narrow
+// pane, the same question spans the line and ends at the content edge. CSS cannot tell the two apart.
+export const titleActionWidthVariable = "--st-title-action-width";
+export const titleActionOverhangVariable = "--st-title-action-overhang";
+interface ITitleAction {
+  action: HTMLElement;
+  header: HTMLElement;
+  // The element's wrapper in its row, for a frameless question: its line end is checked.
+  lineWrapper?: HTMLElement;
+}
+// One side of a node's bounding box, 0 without a layout (no getBoundingClientRect).
+function measureRect(key: "height" | "width" | "right"): (node: HTMLElement) => number {
+  return (node: HTMLElement): number => typeof node.getBoundingClientRect === "function" ? node.getBoundingClientRect()[key] : 0;
+}
 export class TranslationRowEqualizer {
   private pairs: { [key: string]: Array<HTMLElement> } = {};
+  private titleActions: Array<ITitleAction> = [];
   private observer: ResizeObserver;
   private frameHandle: any;
   private isDisposed = false;
-  // The measurement of a node's natural height; replaceable by tests that have no layout.
-  public measureHeight: (node: HTMLElement) => number = (node: HTMLElement): number => {
-    return typeof node.getBoundingClientRect === "function" ? node.getBoundingClientRect().height : 0;
-  };
+  // The measurements of a node's natural box; each is replaceable by tests that have no layout.
+  public measureHeight: (node: HTMLElement) => number = measureRect("height");
+  public measureWidth: (node: HTMLElement) => number = measureRect("width");
+  public measureRight: (node: HTMLElement) => number = measureRect("right");
 
   public get isObserving(): boolean {
     return !!this.observer;
@@ -40,6 +63,16 @@ export class TranslationRowEqualizer {
     nodes[side] = node;
     const observer = this.getObserver();
     if (!!observer) observer.observe(node);
+    this.scheduleUpdate();
+  }
+  // Registers a translate action and the header its width is published on, and for a frameless
+  // question its wrapper in the row; the same action again is a no-op.
+  public setTitleAction(action: HTMLElement, header: HTMLElement, lineWrapper?: HTMLElement): void {
+    if (!action || !header || this.isDisposed) return;
+    if (this.titleActions.some(item => item.action === action)) return;
+    this.titleActions.push({ action: action, header: header, lineWrapper: lineWrapper });
+    const observer = this.getObserver();
+    if (!!observer) observer.observe(action);
     this.scheduleUpdate();
   }
   public getNode(key: string, side: number): HTMLElement {
@@ -74,6 +107,7 @@ export class TranslationRowEqualizer {
   public update(): void {
     this.cancelScheduledUpdate();
     if (this.isDisposed) return;
+    this.updateTitleActionWidths();
     const keys = Object.keys(this.pairs);
     keys.forEach(key => {
       const nodes = this.pairs[key];
@@ -103,13 +137,50 @@ export class TranslationRowEqualizer {
       });
     });
   }
-  // Drops every pair and restores the natural heights.
+  // Reads every width, then writes them; an action that left the DOM is dropped, and one that is not
+  // laid out publishes nothing.
+  private updateTitleActionWidths(): void {
+    this.titleActions = this.titleActions.filter(item => {
+      if (item.action.isConnected !== false) return true;
+      this.releaseTitleAction(item);
+      return false;
+    });
+    const widths = this.titleActions.map(item => this.measureWidth(item.action) || 0);
+    const insides = this.titleActions.map(item => this.endsInsideItsLine(item.lineWrapper));
+    this.titleActions.forEach((item, index) => {
+      const width = widths[index];
+      if (width > 0) {
+        item.header.style.setProperty(titleActionWidthVariable, width + "px");
+      } else {
+        item.header.style.removeProperty(titleActionWidthVariable);
+      }
+      if (insides[index]) {
+        item.header.style.setProperty(titleActionOverhangVariable, "0px");
+      } else {
+        item.header.style.removeProperty(titleActionOverhangVariable);
+      }
+    });
+  }
+  // The wrapper ends before the right edge of its row: another element follows it on its line.
+  private endsInsideItsLine(wrapper: HTMLElement): boolean {
+    const row = !!wrapper ? wrapper.parentElement : null;
+    if (!row) return false;
+    return this.measureRight(row) - this.measureRight(wrapper) >= 1;
+  }
+  private releaseTitleAction(item: ITitleAction): void {
+    item.header.style.removeProperty(titleActionWidthVariable);
+    item.header.style.removeProperty(titleActionOverhangVariable);
+    if (!!this.observer)this.observer.unobserve(item.action);
+  }
+  // Drops every pair and restores the natural heights, and the full-width descriptions.
   public clear(): void {
     this.cancelScheduledUpdate();
     Object.keys(this.pairs).forEach(key => this.pairs[key].forEach(node => {
       if (!!node)this.releaseNode(node);
     }));
     this.pairs = {};
+    this.titleActions.forEach(item => this.releaseTitleAction(item));
+    this.titleActions = [];
   }
   public dispose(): void {
     this.clear();

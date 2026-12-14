@@ -74,6 +74,12 @@ import { QuestionRatingAdornerDesignerComponent, QuestionRatingDesignerComponent
 import { TranslationDropdownQuestionComponent } from "./adorners/translation-dropdown-question.component";
 import { CreatorLogoImageComponent } from "./header/logo-image.component";
 import { QuestionSpinEditorComponent } from "./custom-questions/spin-editor.component";
+import { QuestionExpressionEditComponent } from "./custom-questions/expression-editor.component";
+import { ExpressionEditorMirrorComponent } from "./custom-questions/expression-editor-mirror.component";
+import { ExpressionEditorSuggestionComponent } from "./custom-questions/expression-editor-suggestion.component";
+import { ExpressionEditorSuggestionsComponent } from "./custom-questions/expression-editor-suggestions.component";
+import { ExpressionFunctionDescriptionComponent } from "./custom-questions/expression-function-description.component";
+import { ExpressionEditorPickerComponent } from "./custom-questions/expression-editor-picker.component";
 import { SpinEditorButtonComponent } from "./custom-questions/spin-editor-button.component";
 import { ColorItemComponent } from "./custom-questions/color-item.component";
 import { QuestionColorComponent } from "./custom-questions/color.component";
@@ -95,7 +101,7 @@ import { ImageItemDragActionComponent } from "./adorners/image-item-drag-action.
     AdaptiveToolboxComponent, ToolboxToolComponent, ToolboxItemComponent, ToolboxItemGroupComponent, ToolboxListComponent, ToolboxCategoryComponent, StringEditorComponent, PageNavigatorComponent, PageNavigatorItemComponent,
     QuestionDropdownDesignerComponent, QuestionDropdownAdornerDesignerComponent, QuestionImageDesignerComponent, QuestionImageAdornerDesignerComponent, QuestionHtmlDesignerComponent, QuestionHtmlAdornerDesignerComponent, TranslationDropdownQuestionComponent,
     ItemValueDesignerComponent, ImageItemValueDesignerComponent, LogicOperatorComponent, MatrixCellComponent, QuestionEditorComponent, CellQuestionDropdownComponent, CreatorRowComponent, CellQuestionComponent, QuestionWidgetDesignerComponent, CreatorLogoImageComponent,
-    QuestionRatingAdornerDesignerComponent, QuestionRatingDesignerComponent, QuestionSpinEditorComponent, SpinEditorButtonComponent, ColorItemComponent, QuestionColorComponent, SwatchComponent, QuestionFileEditorComponent, FileEditorButtonComponent, AddQuestionButtonComponent, QuestionBannerComponent, JsonErrorItemComponent,
+    QuestionRatingAdornerDesignerComponent, QuestionRatingDesignerComponent, QuestionSpinEditorComponent, SpinEditorButtonComponent, QuestionExpressionEditComponent, ExpressionEditorMirrorComponent, ExpressionEditorSuggestionComponent, ExpressionEditorSuggestionsComponent, ExpressionFunctionDescriptionComponent, ExpressionEditorPickerComponent, ColorItemComponent, QuestionColorComponent, SwatchComponent, QuestionFileEditorComponent, FileEditorButtonComponent, AddQuestionButtonComponent, QuestionBannerComponent, JsonErrorItemComponent,
     TranslateFromAction, TranslationLocaleItemComponent, QuestionElementContentComponent, PageElementContentComponent, PageWrapperComponent, ComponentContainerComponent, VariablesViewerComponent,
     IconItemComponent, SideBarLaunchCardComponent, ContainerTabComponent, ImageItemDragActionComponent],
 
@@ -107,7 +113,7 @@ import { ImageItemDragActionComponent } from "./adorners/image-item-drag-action.
     AdaptiveToolboxComponent, ToolboxToolComponent, ToolboxItemComponent, ToolboxItemGroupComponent, ToolboxListComponent, ToolboxCategoryComponent, StringEditorComponent, PageNavigatorComponent, PageNavigatorItemComponent,
     QuestionDropdownDesignerComponent, QuestionDropdownAdornerDesignerComponent, QuestionImageDesignerComponent, QuestionImageAdornerDesignerComponent, QuestionHtmlDesignerComponent, QuestionHtmlAdornerDesignerComponent, TranslationDropdownQuestionComponent,
     ItemValueDesignerComponent, ImageItemValueDesignerComponent, LogicOperatorComponent, MatrixCellComponent, QuestionEditorComponent, CellQuestionDropdownComponent, CreatorRowComponent, CellQuestionComponent, QuestionWidgetDesignerComponent, CreatorLogoImageComponent,
-    QuestionRatingAdornerDesignerComponent, QuestionRatingDesignerComponent, QuestionSpinEditorComponent, SpinEditorButtonComponent, ColorItemComponent, QuestionColorComponent, SwatchComponent, QuestionFileEditorComponent, FileEditorButtonComponent, AddQuestionButtonComponent, QuestionBannerComponent, JsonErrorItemComponent, TranslateFromAction, TranslationLocaleItemComponent, QuestionElementContentComponent, PageElementContentComponent, ComponentContainerComponent, VariablesViewerComponent,
+    QuestionRatingAdornerDesignerComponent, QuestionRatingDesignerComponent, QuestionSpinEditorComponent, SpinEditorButtonComponent, QuestionExpressionEditComponent, ExpressionEditorMirrorComponent, ExpressionEditorSuggestionComponent, ExpressionEditorSuggestionsComponent, ExpressionFunctionDescriptionComponent, ExpressionEditorPickerComponent, ColorItemComponent, QuestionColorComponent, SwatchComponent, QuestionFileEditorComponent, FileEditorButtonComponent, AddQuestionButtonComponent, QuestionBannerComponent, JsonErrorItemComponent, TranslateFromAction, TranslationLocaleItemComponent, QuestionElementContentComponent, PageElementContentComponent, ComponentContainerComponent, VariablesViewerComponent,
     IconItemComponent, SideBarLaunchCardComponent, ContainerTabComponent, ImageItemDragActionComponent],
   providers: [],
 })

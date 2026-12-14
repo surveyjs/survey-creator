@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Vue 3 for the perf page only, installed by the vue3 perf suite into perf/vue3/node_modules. The pins of survey-library perf/vue3.",
+  "dependencies": {
+    "vue": "3.5.44"
+  }
+}

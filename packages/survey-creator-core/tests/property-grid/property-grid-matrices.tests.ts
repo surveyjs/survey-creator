@@ -253,6 +253,34 @@ test("calculatedValues property editor", () => {
   expect(survey.calculatedValues).toHaveLength(2);
   expect(survey.calculatedValues[1].name).toEqual("var2");
 });
+test("calculatedValues property editor: calculateOnComplete in the detail panel", () => {
+  // survey-core may still hide calculateOnComplete in its Serializer (visible: false); show it for the test
+  const prop = Serializer.findProperty("calculatedvalue", "calculateOnComplete");
+  const oldVisible = prop.visible;
+  prop.visible = true;
+  try {
+    const survey = new SurveyModel({
+      calculatedValues: [{ name: "var1", expression: "{q1} + 1", includeIntoResult: true }]
+    });
+    const propertyGrid = new PropertyGridModelTester(survey);
+    const matrix = <QuestionMatrixDynamicModel>propertyGrid.survey.getQuestionByName("calculatedValues");
+    const row = matrix.visibleRows[0];
+    row.showDetailPanel();
+    const panel = row.detailPanel;
+    const names = panel.questions.map(q => q.name);
+    expect(names.indexOf("calculateOnComplete")).toBe(names.indexOf("includeIntoResult") + 1);
+    const question = panel.getQuestionByName("calculateOnComplete");
+    expect(question.getType()).toBe("boolean");
+    expect(question.title).toBe("Calculate only on survey completion");
+    expect(question.description).toBe("When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey.");
+    expect(question.value).toBe(false);
+    question.value = true;
+    expect(survey.calculatedValues[0].calculateOnComplete).toBe(true);
+    expect(survey.toJSON().calculatedValues[0].calculateOnComplete).toBe(true);
+  } finally {
+    prop.visible = oldVisible;
+  }
+});
 
 test("htmlConditions property editor", () => {
   var survey = new SurveyModel();
