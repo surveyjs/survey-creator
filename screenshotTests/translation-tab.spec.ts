@@ -507,6 +507,29 @@ test.describe(title, () => {
     await compareScreenshot(page, page.locator(".spg-root-modern.st-properties"), "translation-property-grid.png");
   });
 
+  test("tranlation property grid with a scrollbar, multiple languages mode", async ({ page }) => {
+    // A low window makes the languages list taller than the side panel: its scrollbar must sit at the
+    // panel edge, not inside the side padding of the panel content.
+    await page.setViewportSize({ width: 1600, height: 450 });
+    await openTranslation(page, {
+      pages: [{
+        name: "page1",
+        elements: [{
+          type: "text",
+          name: "question1",
+          title: { default: "Question 1", fr: "Question 1 fr", de: "Frage 1", es: "Pregunta 1", it: "Domanda 1" }
+        }]
+      }]
+    }, { mode: "multipleLanguages" });
+    const root = page.locator(".spg-root-modern.st-properties");
+    const scroller = root.locator(".sv-scroll__scroller").first();
+    await expect.poll(() => scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    // The scrollbar shows while the pointer is over the panel: the pointer rests on the "Actions" caption, plain text.
+    await root.locator(".st-language-settings__caption").hover();
+    await expect(root.locator(".sv-scroll__scrollbar").first()).toBeVisible();
+    await compareScreenshot(page, root, "translation-property-grid-scrollbar.png");
+  });
+
   test("tranlation property grid + onMachineTranslate", async ({ page }) => {
     await page.setViewportSize({ width: 2560, height: 1440 });
     await setMachineTranslationHandler(page);
