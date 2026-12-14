@@ -261,6 +261,8 @@ export class SurveyLogicUI extends SurveyLogic {
       };
       // the expression assistant checks a result against what saving this rule writes
       res.expressionEditor.getExpressionCheckInput = () => res.itemEditor.getExpressionCheckInput();
+      // the text editor's names and problems follow the rule's actions
+      res.itemEditor.editSurvey.onValueChanged.add(() => res.expressionEditor.onExpressionCheckInputChanged());
       res.expressionEditor.getExpressionDisplayText = (expression: string): string => {
         const text = this.getExpressionAsDisplayText(expression);
         return !!this.options ? this.options.onLogicGetTitleCallback(expression, text, text, item) : text;

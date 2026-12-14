@@ -3,6 +3,7 @@ import { CreatorTester } from "../creator-tester";
 import { QuestionExpressionEditModel } from "../../src/custom-questions/question-expression-edit";
 import { ConditionEditor } from "../../src/property-grid/condition-survey";
 import { SurveyLogicUI } from "../../src/components/tabs/logic-ui";
+import { TabLogicPlugin } from "../../src/components/tabs/logic-plugin";
 import { editorLocalization } from "../../src/editorLocalization";
 import { createCreator, input } from "./helpers";
 
@@ -310,5 +311,54 @@ describe("the condition editor's text editor", () => {
     expect(textEditorOf(popup).hasToolbar).toBe(false);
     // the rows stay editable
     expect(popup.editSurvey.readOnly).toBe(false);
+  });
+  describe("the problems follow a new scope without a focus", () => {
+    const priceJson = { elements: [
+      { type: "matrixdynamic", name: "m", cellType: "text", columns: [{ name: "price" }, { name: "c2" }] },
+      { type: "text", name: "q1", visibleIf: "{row.price} + 1 > 2" }] };
+    function createRuleEditor(creator: CreatorTester, sites: () => Array<any>): { editor: ConditionEditor, question: QuestionExpressionEditModel } {
+      const editor = new ConditionEditor(creator.survey, null, creator);
+      editor.isModal = false;
+      editor.getExpressionCheckInput = () => <any>{ sites: sites() };
+      editor.text = "{row.price} + 1 > 2";
+      const question = textEditorOf(editor);
+      expect(question.visible).toBe(true);
+      expect(question.visibleProblems.map(p => p.message)).toEqual([editorLocalization.getString("ed.expressionUnknownVariable")["format"]("row.price")]);
+      return { editor, question };
+    }
+    test("the same text set again", () => {
+      const creator = createCreator(priceJson, true);
+      let sites: Array<any> = [];
+      const { editor, question } = createRuleEditor(creator, () => sites);
+      sites = [{ obj: getColumn(creator, "c2"), propertyName: "visibleIf" }];
+      editor.text = "{row.price} + 1 > 2";
+      expect(question.editor.owner.obj).toBe(getColumn(creator, "c2"));
+      expect(question.visibleProblems).toEqual([]);
+    });
+    test("the builder, then the text mode again", () => {
+      const creator = createCreator(priceJson, true);
+      let sites: Array<any> = [];
+      const { editor, question } = createRuleEditor(creator, () => sites);
+      sites = [{ obj: getColumn(creator, "c2"), propertyName: "visibleIf" }];
+      editor.setIsFastEntry(false);
+      editor.setIsFastEntry(true);
+      expect(question.visibleProblems).toEqual([]);
+    });
+    test("the Logic tab: the rule's action moves to a matrix column", () => {
+      const creator = createCreator(priceJson, true);
+      const plugin = <TabLogicPlugin>creator.getPlugin("logic");
+      plugin.activate();
+      const logic = plugin.model;
+      logic.editItem(logic.items[0]);
+      const question = textEditorOf(logic.expressionEditor);
+      expect(question.visible).toBe(true);
+      expect(question.visibleProblems).toHaveLength(1);
+      const panel = logic.itemEditor.panels[0];
+      panel.getQuestionByName("logicTypeName").value = "column_visibility";
+      panel.getQuestionByName("elementSelector").value = "m.c2";
+      // compared by reference: a failed toBe on a survey element breaks vitest's diff
+      expect(question.editor.owner.obj === getColumn(creator, "c2")).toBe(true);
+      expect(question.visibleProblems).toEqual([]);
+    });
   });
 });

@@ -328,7 +328,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   public set context(val: Question) {
     if (val === this.context) return;
     this.contextValue = val;
-    this.textEditorScope = undefined;
+    this.resetTextEditorScope();
     this.updateNamesOnContextChanged();
     if (this.onContextChanged) {
       this.onContextChanged(val);
@@ -376,6 +376,15 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   // or all its actions are there) takes the element its first action changes there, so {row.*} and
   // {panel.*} are offered; any other rule takes the survey, as the rows do, so no action's own
   // question is left out of the names.
+  // The scope is found again, and the text editor's lists and problems with it (they are cached by the text)
+  private resetTextEditorScope(): void {
+    this.textEditorScope = undefined;
+    if (!!this.textEditor)this.textEditor.invalidateEditor();
+  }
+  // The Logic tab calls it when the rule's actions change: they may move the rule into a matrix or out of it
+  public onExpressionCheckInputChanged(): void {
+    if (!!this.textEditor && this.textEditor.visible)this.resetTextEditorScope();
+  }
   private getTextEditorScope(): { obj: Base, propertyName: string } {
     if (!this.textEditorScope) {
       this.textEditorScope = this.createTextEditorScope();
@@ -889,7 +898,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
     this.title = this.isReady ? this.text : editorLocalization.getString("pe.ruleIsNotSet");
   }
   private showTextEditor(expression: string) {
-    this.textEditorScope = undefined;
+    this.resetTextEditorScope();
     this.panel.visible = false;
     this.textEditor.value = expression;
     this.textEditor.visible = true;

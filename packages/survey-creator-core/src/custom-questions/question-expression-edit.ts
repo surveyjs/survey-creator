@@ -307,10 +307,13 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     super.onFocus(event);
     this.isEditorFocused = true;
     // the survey may have changed since the last focus
-    if (!!this.editorValue) {
-      this.editorValue.invalidateLists();
-      this.updateProblems();
-    }
+    this.invalidateEditor();
+  }
+  // The survey or the owner's scope changed: the lists are read again and the text is checked again
+  public invalidateEditor(): void {
+    if (!this.editorValue) return;
+    this.editorValue.invalidateLists();
+    this.updateProblems();
   }
   protected onBlurCore(event: any): void {
     super.onBlurCore(event);
