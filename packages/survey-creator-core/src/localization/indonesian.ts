@@ -240,6 +240,10 @@ export var indonesianStrings = {
     translationShowAllStrings: "Tampilkan seluruh string",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Hanya String yang Digunakan",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Senar Bekas",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "String yang ditampilkan",
     // "All Pages"
     translationShowAllPages: "Tampilkan seluruh halaman",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var indonesianStrings = {
     translationSource: "Sumber: ",
     // [Auto-translated] "Target: "
     translationTarget: "Target: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Elemen",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Bahasa sumber",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var indonesianStrings = {
     translationProgress: "{0} dari {1} string diterjemahkan",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Apakah Anda yakin ingin menghapus semua string terjemahan untuk bahasa yang dipilih?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Tampilan Formulir",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Tampilan Grid",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Bentuk",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Grid",
+    // [Auto-translated] "View"
+    translationView: "Lihat",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Terjemahkan secara manual",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Hapus semua",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Menghapus semua terjemahan dalam bahasa ini?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Anda tidak akan bisa mengembalikannya",
+    // [Auto-translated] "Actions"
+    translationActions: "Tindakan",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Unduh sebagai CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Terjemahkan string",
     // [Auto-translated] "Survey Strings"

@@ -240,6 +240,10 @@ export let svStrings = {
     translationShowAllStrings: "Visa alla strängar",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Endast använda strängar",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Använda strängar",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Strängar att visa",
     // "All Pages"
     translationShowAllPages: "Visa alla sidor",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export let svStrings = {
     translationSource: "Källa: ",
     // [Auto-translated] "Target: "
     translationTarget: "Mål: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Källspråk",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export let svStrings = {
     translationProgress: "{0} av {1} strängar översatta",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Är du säker på att du vill radera alla översatta strängar för det valda språket?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Formulärvy",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Rutnätsvy",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Form",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Rutnät",
+    // [Auto-translated] "View"
+    translationView: "Visa",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Översätt manuellt",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Rensa allt",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Rensa alla översättningar på det här språket?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Du kommer inte att kunna återställa den",
+    // [Auto-translated] "Actions"
+    translationActions: "Åtgärder",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Ladda ner som CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Översätt strängar",
     // [Auto-translated] "Survey Strings"

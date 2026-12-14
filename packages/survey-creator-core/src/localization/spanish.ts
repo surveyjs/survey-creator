@@ -240,6 +240,10 @@ export var spanishTranslation = {
     translationShowAllStrings: "Mostrar todos los textos",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Sólo textos utilizados",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Cuerdas usadas",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Cadenas para mostrar",
     // "All Pages"
     translationShowAllPages: "Mostrar todas las páginas",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var spanishTranslation = {
     translationSource: "Fuente: ",
     // [Auto-translated] "Target: "
     translationTarget: "Blanco: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Elemento",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Idioma fuente",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var spanishTranslation = {
     translationProgress: "{0} de {1} cuerdas traducidas",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "¿Estás seguro de que quieres eliminar todas las cadenas traducidas del idioma seleccionado?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Vista de Formulario",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Vista de cuadrícula",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Forma",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Cuadrícula",
+    // [Auto-translated] "View"
+    translationView: "Ver",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Traducir manualmente",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Borrar todo",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "¿Borrar todas las traducciones en este idioma?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "No podrás restaurarlo",
+    // [Auto-translated] "Actions"
+    translationActions: "Acciones",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Descargar como CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Traducir cadenas",
     // [Auto-translated] "Survey Strings"

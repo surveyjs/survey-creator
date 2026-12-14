@@ -240,6 +240,10 @@ export var arStrings = {
     translationShowAllStrings: "Show all strings",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "سلاسل مستعملة فقط",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "الأوتار المستخدمة",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "سلاسل للعرض",
     // "All Pages"
     translationShowAllPages: "Show all pages",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var arStrings = {
     translationSource: "مصدر: ",
     // [Auto-translated] "Target: "
     translationTarget: "هدف: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "عنصر",
+    // [Auto-translated] "String"
+    translationColumnString: "السلسلة الوترية",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "لغة المصدر",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var arStrings = {
     translationProgress: "{0} {1} الوترية المترجمة",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "هل أنت متأكد أنك ترغب في حذف جميع السلاسل المترجمة للغة المحددة؟",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "عرض النموذج",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "عرض الشبكة",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "الشكل",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "الشبكة",
+    // [Auto-translated] "View"
+    translationView: "عرض",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "الترجمة يدويا",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "مسح الكل",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "هل تمسح جميع الترجمات بهذه اللغة؟",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "لن تتمكن من استعادته",
+    // [Auto-translated] "Actions"
+    translationActions: "الإجراءات",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "تحميل كملف CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "ترجمة السلاسل النصية",
     // [Auto-translated] "Survey Strings"

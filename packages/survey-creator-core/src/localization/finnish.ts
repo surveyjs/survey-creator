@@ -240,6 +240,10 @@ export var fiStrings = {
     translationShowAllStrings: "Näytä kaikki merkkijonot",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Vain käytetyt merkkijonot",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Käytetyt merkkijonot",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Näytettävät merkkijonot",
     // "All Pages"
     translationShowAllPages: "Näytä kaikki sivut",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var fiStrings = {
     translationSource: "Lähde: ",
     // [Auto-translated] "Target: "
     translationTarget: "Kohde: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Elementti",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Lähdekieli",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var fiStrings = {
     translationProgress: "{0} {1} kieliä käännetty",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Oletko varma, että haluat poistaa kaikki käännetyt merkkijonot valitulta kieleleltä?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Muotonäkymä",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Ruudukkonäkymä",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Muoto",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Ruudukko",
+    // [Auto-translated] "View"
+    translationView: "Näytä",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Käännä manuaalisesti",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Tyhjennä kaikki",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Tyhjennetäänkö kaikki käännökset tällä kielellä?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Et pysty palauttamaan sitä",
+    // [Auto-translated] "Actions"
+    translationActions: "Toiminta",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Lataa CSV-muodossa",
     // [Auto-translated] "Translate strings"
     translateStrings: "Käännä merkkijonot",
     // [Auto-translated] "Survey Strings"

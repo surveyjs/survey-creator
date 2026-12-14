@@ -240,6 +240,10 @@ export var koreanStrings = {
     translationShowAllStrings: "모든 문자열",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "사용된 문자열만",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "사용한 문자열",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "표시할 문자열",
     // [Auto-translated] "All Pages"
     translationShowAllPages: "모든 페이지",
     // [Auto-translated] "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var koreanStrings = {
     translationSource: "근원: ",
     // [Auto-translated] "Target: "
     translationTarget: "과녁: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "원소",
+    // [Auto-translated] "String"
+    translationColumnString: "스트링",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "원천 언어",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var koreanStrings = {
     translationProgress: "번역된 {1} 줄의 {0}",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "선택한 언어에 대해 모든 번역된 문자열을 삭제하고 싶으신가요?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "폼 뷰",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "격자 뷰",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "형식",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "그리드",
+    // [Auto-translated] "View"
+    translationView: "보기",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "수동으로 번역하기",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "모두 지우기",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "이 언어로 된 모든 번역을 지우나요?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "복원할 수 없을 거예요",
+    // [Auto-translated] "Actions"
+    translationActions: "행동",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "CSV 형식으로 다운로드",
     // [Auto-translated] "Translate strings"
     translateStrings: "문자열 번역",
     // [Auto-translated] "Survey Strings"

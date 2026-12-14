@@ -240,6 +240,10 @@ export var turkishStrings = {
     translationShowAllStrings: "Tüm yazıları göster",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Yalnızca Kullanılan Dizeler",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Kullanılan Dizeler",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Gösterilecek dizeler",
     // "All Pages"
     translationShowAllPages: "Tüm sayfaları göster",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var turkishStrings = {
     translationSource: "Kaynak: ",
     // [Auto-translated] "Target: "
     translationTarget: "Hedef: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Kaynak dil",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var turkishStrings = {
     translationProgress: "{0} {1} teller çevrildi",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Seçilen dil için tüm çevrilmiş dizeleri silmek istediğinizden emin misiniz?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Form Görünümü",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Şebeke Görünümü",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Form",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Grid",
+    // [Auto-translated] "View"
+    translationView: "Görüntüle",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Manuel çeviri",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Tümünü temizle",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Bu dildeki tüm çevirileri temizleyebilelim mi?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Geri yükleyemeyeceksiniz",
+    // [Auto-translated] "Actions"
+    translationActions: "Eylemler",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "CSV olarak indir",
     // [Auto-translated] "Translate strings"
     translateStrings: "Çeviri dizeleri",
     // [Auto-translated] "Survey Strings"

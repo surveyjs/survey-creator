@@ -240,6 +240,10 @@ export var jaStrings = {
     translationShowAllStrings: "すべての文字列を表示する",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "使用される文字列のみ",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "使用済み文字列",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "表示する文字列",
     // "All Pages"
     translationShowAllPages: "すべてのページを表示する",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var jaStrings = {
     translationSource: "源：",
     // [Auto-translated] "Target: "
     translationTarget: "ターゲット：",
+    // [Auto-translated] "Element"
+    translationColumnElement: "要素",
+    // [Auto-translated] "String"
+    translationColumnString: "ストリング",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "出典言語",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var jaStrings = {
     translationProgress: "翻訳された文字列{1}の音{0}",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "選択した言語の翻訳文字列をすべて削除したいと確信していますか?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "フォームビュー",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "グリッドビュー",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "形式",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "グリッド",
+    // [Auto-translated] "View"
+    translationView: "View",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "手動で翻訳する",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "すべてクリア",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "この言語のすべての翻訳をクリアしますか?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "復元することはできません",
+    // [Auto-translated] "Actions"
+    translationActions: "行動",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "CSV としてダウンロード",
     // [Auto-translated] "Translate strings"
     translateStrings: "文字列を翻訳する",
     // [Auto-translated] "Survey Strings"

@@ -240,6 +240,10 @@ export var polishStrings = {
     translationShowAllStrings: "Wszystkie struny",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Tylko używane ciągi",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Używane struny",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Ciągi do pokazania",
     // [Auto-translated] "All Pages"
     translationShowAllPages: "Wszystkie strony",
     // [Auto-translated] "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var polishStrings = {
     translationSource: "Źródło: ",
     // [Auto-translated] "Target: "
     translationTarget: "Cel: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Pierwiastek",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Język źródłowy",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var polishStrings = {
     translationProgress: "{0} {1} przetłumaczonych strun",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Czy jesteś pewien, że chcesz usunąć wszystkie przetłumaczone ciągi znaków dla wybranego języka?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Widok formy",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Widok siatki",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Forma",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Siatka",
+    // [Auto-translated] "View"
+    translationView: "Zobacz",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Tłumaczenie ręcznie",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Wyczyść wszystko",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Wyczyścić wszystkie tłumaczenia w tym języku?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Nie będziesz mógł go przywrócić",
+    // [Auto-translated] "Actions"
+    translationActions: "Działania",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Pobierz jako plik CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Tłumaczenie ciągów znaków",
     // [Auto-translated] "Survey Strings"

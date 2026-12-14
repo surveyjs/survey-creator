@@ -240,6 +240,10 @@ export var catalanTranslation = {
     translationShowAllStrings: "Mostrar todos los textos",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Sólo textos utilizados",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Cordes usades",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Cadenes per mostrar",
     // "All Pages"
     translationShowAllPages: "Mostrar todas las pàgines",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var catalanTranslation = {
     translationSource: "Fuente: ",
     // [Auto-translated] "Target: "
     translationTarget: "Blanco: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Llengua d'origen",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var catalanTranslation = {
     translationProgress: "{0} de {1} cordes traduïdes",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Estàs segur que vols eliminar totes les cadenes traduïdes de l'idioma seleccionat?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Vista de formulari",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Vista de quadrícula",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Forma",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Quadrícula",
+    // [Auto-translated] "View"
+    translationView: "Veure",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Traduir manualment",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Esborrar-ho tot",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Aclarir totes les traduccions en aquest idioma?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "No podràs restaurar-lo",
+    // [Auto-translated] "Actions"
+    translationActions: "Accions",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Descarrega com a CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Traducció de cadenes",
     // [Auto-translated] "Survey Strings"

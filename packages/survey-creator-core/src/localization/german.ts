@@ -240,6 +240,10 @@ export var germanTranslation = {
     translationShowAllStrings: "Alle Texte anzeigen",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Verwendete Texte",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Verwendete Saiten",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Zu zeigende Saiten",
     // "All Pages"
     translationShowAllPages: "Alle Seiten anzeigen",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var germanTranslation = {
     translationSource: "Quelle: ",
     // [Auto-translated] "Target: "
     translationTarget: "Ziel: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Quellsprache",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var germanTranslation = {
     translationProgress: "{0} {1} Strings übersetzt",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Bist du sicher, dass du alle übersetzten Zeichenketten für die ausgewählte Sprache löschen möchtest?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Formularansicht",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Gitteransicht",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Form",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Raster",
+    // [Auto-translated] "View"
+    translationView: "Ansicht",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Manuell übersetzen",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Alles löschen",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Alle Übersetzungen in dieser Sprache klären?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Du wirst es nicht wiederherstellen können",
+    // [Auto-translated] "Actions"
+    translationActions: "Maßnahmen",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Als CSV herunterladen",
     // [Auto-translated] "Translate strings"
     translateStrings: "Strings übersetzen",
     // [Auto-translated] "Survey Strings"

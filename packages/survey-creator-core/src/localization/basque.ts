@@ -244,6 +244,10 @@ export var euStrings = {
     translationShowAllStrings: "Kate guztiak",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Erabilitako kateak soilik",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Erabilitako hariak",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Erakutsi beharreko kateak",
     // "All Pages"
     translationShowAllPages: "Orrialde guztiak",
     // "No strings to translate. Please change the filter."
@@ -268,6 +272,10 @@ export var euStrings = {
     translationSource: "Iturria: ",
     // "Target: "
     translationTarget: "Helburua: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Elementua",
+    // [Auto-translated] "String"
+    translationColumnString: "Katea",
     // "Source language"
     translationSourceLanguage: "Iturburu-hizkuntza",
     // "Target language"
@@ -280,6 +288,20 @@ export var euStrings = {
     translationSideBySideViewForm: "Inprimaki-ikuspegia",
     // "Grid View"
     translationSideBySideViewGrid: "Sare-ikuspegia",
+    // [Auto-translated] "View"
+    translationView: "Ikusi",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Itzuli eskuz",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Denak garbitu",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Hizkuntza honetako itzulpen guztiak garbitu?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Ezingo duzu berreskuratu",
+    // [Auto-translated] "Actions"
+    translationActions: "Ekintzak",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Deskargatu CSV gisa",
     // "Translate strings"
     translateStrings: "Itzuli kateak",
     // "Survey Strings"

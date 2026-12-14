@@ -240,6 +240,10 @@ export var danishStrings = {
     translationShowAllStrings: "Vis alle tekststrenge",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Kun brugte strenge",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Brugte strenge",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Strenge at vise",
     // "All Pages"
     translationShowAllPages: "Vis alle sider",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var danishStrings = {
     translationSource: "Kilde: ",
     // [Auto-translated] "Target: "
     translationTarget: "Mål: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Kildesprog",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var danishStrings = {
     translationProgress: "{0} af {1} strenge oversat",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Er du sikker på, at du ønsker at slette alle oversatte strenge for det valgte sprog?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Formvisning",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Gittervisning",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Form",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Gitter",
+    // [Auto-translated] "View"
+    translationView: "Se",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Oversæt manuelt",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Ryd alt",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Rydde alle oversættelser på dette sprog?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Du vil ikke kunne gendanne det",
+    // [Auto-translated] "Actions"
+    translationActions: "Handlinger",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Download som CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Oversæt strenge",
     // [Auto-translated] "Survey Strings"

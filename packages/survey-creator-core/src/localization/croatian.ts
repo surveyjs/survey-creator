@@ -240,6 +240,10 @@ export var hrStrings = {
     translationShowAllStrings: "Pokažite sve žice",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Samo korišteni nizovi",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Korišteni stringovi",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Nizovi za prikaz",
     // "All Pages"
     translationShowAllPages: "Pokažite sve stranice",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var hrStrings = {
     translationSource: "Izvor: ",
     // [Auto-translated] "Target: "
     translationTarget: "Cilj: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Izvorni jezik",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var hrStrings = {
     translationProgress: "{0} {1} prevedenih žica",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Jeste li sigurni da želite izbrisati sve prevedene nizove za odabrani jezik?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Prikaz forme",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Prikaz mreže",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Oblik",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Mreža",
+    // [Auto-translated] "View"
+    translationView: "Pogled",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Prevedite ručno",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Očisti sve",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Očistiti sve prijevode na ovom jeziku?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Nećete ga moći vratiti",
+    // [Auto-translated] "Actions"
+    translationActions: "Akcije",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Preuzmi kao CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Prevedite stringove",
     // [Auto-translated] "Survey Strings"

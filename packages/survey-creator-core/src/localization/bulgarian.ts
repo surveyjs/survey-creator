@@ -240,6 +240,10 @@ export var bgStrings = {
     translationShowAllStrings: "Всички низове",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Само използвани низове",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Използвани низове",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Низове за показване",
     // "All Pages"
     translationShowAllPages: "Всички страници",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var bgStrings = {
     translationSource: "Източник: ",
     // [Auto-translated] "Target: "
     translationTarget: "Цел: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Елемент",
+    // [Auto-translated] "String"
+    translationColumnString: "Струна",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Изходен език",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var bgStrings = {
     translationProgress: "{0} от {1} струни преведени",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Сигурни ли сте, че искате да изтриете всички преведени низове за избрания език?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Изглед на формата",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Изглед на мрежата",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Форма",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Мрежа",
+    // [Auto-translated] "View"
+    translationView: "Изглед",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Превод ръчно",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Изчисти всичко",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Да изчистим всички преводи на този език?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Няма да можете да го възстановите",
+    // [Auto-translated] "Actions"
+    translationActions: "Действия",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Изтеглете като CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Превод на низове",
     // [Auto-translated] "Survey Strings"

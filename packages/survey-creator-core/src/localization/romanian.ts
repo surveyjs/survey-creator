@@ -240,6 +240,10 @@ export const roStrings = {
     translationShowAllStrings: "Toate șirurile",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Doar șirurile folosite",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Corzi folosite",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Șiruri de arătat",
     // "All Pages"
     translationShowAllPages: "Toate paginile",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export const roStrings = {
     translationSource: "Sursă: ",
     // "Target: "
     translationTarget: "Țintă: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Limba sursă",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export const roStrings = {
     translationProgress: "{0} {1} corzi traduse",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Ești sigur că dorești să ștergi toate șirurile traduse pentru limba selectată?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Vizualizarea formularului",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Vizualizare în grilă",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Formă",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Grid",
+    // [Auto-translated] "View"
+    translationView: "Vizualizare",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Traduce manual",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Curăță totul",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Ștergi toate traducerile în această limbă?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Nu vei putea să-l restaurezi",
+    // [Auto-translated] "Actions"
+    translationActions: "Acțiuni",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Descarcă ca CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Translatează corzile",
     // [Auto-translated] "Survey Strings"

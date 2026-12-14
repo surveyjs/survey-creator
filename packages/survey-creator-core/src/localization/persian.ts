@@ -240,6 +240,10 @@ export var persianStrings = {
     translationShowAllStrings: "نمایش تمام عبارات",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "فقط از عبارات استفاده کنید",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "سیم های استفاده شده",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "رشته هایی که باید نمایش داده شوند",
     // "All Pages"
     translationShowAllPages: "نمایش تمام صفحات",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var persianStrings = {
     translationSource: "منبع: ",
     // [Auto-translated] "Target: "
     translationTarget: "هدف: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "عنصر",
+    // [Auto-translated] "String"
+    translationColumnString: "ریسمان",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "زبان مبدأ",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var persianStrings = {
     translationProgress: "{0} از رشته های {1} ترجمه شده",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "آیا مطمئن هستید که می خواهید تمام رشته های ترجمه شده زبان انتخاب شده را حذف کنید؟",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "نمای فرم",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "نمای شبکه ای",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "فرم",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "شبکه",
+    // [Auto-translated] "View"
+    translationView: "مشاهده",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "ترجمه دستی",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "پاک کردن همه",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "آیا همه ترجمه ها به این زبان پاک می شوند؟",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "شما قادر به بازیابی آن نخواهید بود",
+    // [Auto-translated] "Actions"
+    translationActions: "اقدامات",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "دانلود به صورت CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "رشته های ترجمه",
     // [Auto-translated] "Survey Strings"

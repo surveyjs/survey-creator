@@ -240,6 +240,10 @@ export var traditionalChineseTranslation = {
     translationShowAllStrings: "所有字串",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "僅使用的字串",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "已使用字串",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "顯示字串",
     // [Auto-translated] "All Pages"
     translationShowAllPages: "所有頁面",
     // [Auto-translated] "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var traditionalChineseTranslation = {
     translationSource: "源：",
     // [Auto-translated] "Target: "
     translationTarget: "目標：",
+    // [Auto-translated] "Element"
+    translationColumnElement: "元素",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "原始語言",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var traditionalChineseTranslation = {
     translationProgress: "{0}{1}字串翻譯",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "你確定要刪除所選語言的所有翻譯字串嗎？",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "形態檢視",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "格狀視圖",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "形式",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "格網",
+    // [Auto-translated] "View"
+    translationView: "檢視",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "手動翻譯",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "清除所有",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "清除所有此語言的翻譯？",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "你將無法將其恢復",
+    // [Auto-translated] "Actions"
+    translationActions: "行動",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "下載為 CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "翻譯字串",
     // [Auto-translated] "Survey Strings"
