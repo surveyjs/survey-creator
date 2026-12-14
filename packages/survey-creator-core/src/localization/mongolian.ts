@@ -240,6 +240,10 @@ export var mnStrings = {
     translationShowAllStrings: "Бүх текст",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Зөвхөн байгаа текстүүд",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Ашигласан утаснууд",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Харуулах мөрүүд",
     // "All Pages"
     translationShowAllPages: "Бүх хуудас",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var mnStrings = {
     translationSource: "Эх сурвалж: ",
     // [Auto-translated] "Target: "
     translationTarget: "Зорилго: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Элемент",
+    // [Auto-translated] "String"
+    translationColumnString: "Утас",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Эх хэл",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var mnStrings = {
     translationProgress: "{0} {1} утсыг орчуулсан",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Та сонгосон хэлний бүх орчуулсан мөрүүдийг устгахыг хүсэж байгаа гэдэгтээ итгэлтэй байна уу?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Хэлбэрийн үзэмж",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Сүлжээний харагдац",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Хэлбэр",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Тор",
+    // [Auto-translated] "View"
+    translationView: "Үзэх",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Гараар орчуулах",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Бүгдийг арилгах",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Энэ хэл дээрх бүх орчуулгыг цэвэрлэх үү?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Та үүнийг сэргээж чадахгүй",
+    // [Auto-translated] "Actions"
+    translationActions: "Үйл ажиллагаа",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "CSV хэлбэрээр татаж авах",
     // [Auto-translated] "Translate strings"
     translateStrings: "Strings-ийг орчуулах",
     // [Auto-translated] "Survey Strings"

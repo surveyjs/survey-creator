@@ -240,6 +240,10 @@ export var slStrings = {
     translationShowAllStrings: "Vsi nizi",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Samo uporabljeni nizi",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Uporabljene strune",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Nizi za prikaz",
     // "All Pages"
     translationShowAllPages: "Vse strani",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var slStrings = {
     translationSource: "Vir: ",
     // "Target: "
     translationTarget: "Cilj: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "Struna",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Izvorni jezik",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var slStrings = {
     translationProgress: "{0} {1} prevedenih nizov",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Ste prepričani, da želite izbrisati vse prevedene nize za izbrani jezik?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Pogled na obrazec",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Mrežni pogled",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Oblika",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Mreža",
+    // [Auto-translated] "View"
+    translationView: "Poglej",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Ročno prevajanje",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Počisti vse",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Očistiti vse prevode v tem jeziku?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Ne boste ga mogli obnoviti",
+    // [Auto-translated] "Actions"
+    translationActions: "Dejanja",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Prenesi kot CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Prevajaj nize",
     // [Auto-translated] "Survey Strings"

@@ -240,6 +240,10 @@ export var huStrings = {
     translationShowAllStrings: "Összes szöveg mutatása",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Csak használt karakterláncok",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Használt karakterláncok",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Megjelenítendő karakterláncok",
     // "All Pages"
     translationShowAllPages: "Összes lap mutatása",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var huStrings = {
     translationSource: "Forrás: ",
     // [Auto-translated] "Target: "
     translationTarget: "Cél: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Elem",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Forrásnyelv",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var huStrings = {
     translationProgress: "{0} {1} húr fordítása",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Biztos vagy benne, hogy törölni szeretnéd az összes lefordított stringet a kiválasztott nyelvhez?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Űrlap nézet",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Rácsnézet",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Forma",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Rács",
+    // [Auto-translated] "View"
+    translationView: "Megtekintés",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Kézi fordítás",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Összes törlése",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Törölni az összes fordítást ezen a nyelven?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Nem fogja tudni visszaállítani",
+    // [Auto-translated] "Actions"
+    translationActions: "Akciók",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Letöltés CSV-ként",
     // [Auto-translated] "Translate strings"
     translateStrings: "Fordítás húrok",
     // [Auto-translated] "Survey Strings"

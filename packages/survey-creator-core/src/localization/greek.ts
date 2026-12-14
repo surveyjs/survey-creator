@@ -240,6 +240,10 @@ export var grStrings = {
     translationShowAllStrings: "Όλες οι Συμβολοσειρές",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Μόνο Χρησιμοποιούμενες Συμβολοσειρές",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Χρησιμοποιημένες Χορδές",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Συμβολοσειρές προς εμφάνιση",
     // "All Pages"
     translationShowAllPages: "Όλες οι Σελίδες",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var grStrings = {
     translationSource: "Πηγή: ",
     // "Target: "
     translationTarget: "Προορισμός: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Στοιχείο",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Γλώσσα-πηγή",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var grStrings = {
     translationProgress: "{0} μεταφρασμένων συμβολοσειρών {1}",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Είστε βέβαιοι ότι θέλετε να διαγράψετε όλες τις μεταφρασμένες συμβολοσειρές για την επιλεγμένη γλώσσα;",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Προβολή φόρμας",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Προβολή πλέγματος",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Μορφή",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Πλέγμα",
+    // [Auto-translated] "View"
+    translationView: "Προβολή",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Μετάφραση χειροκίνητα",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Καθαρισμός όλων",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Να καθαριστούν όλες οι μεταφράσεις σε αυτή τη γλώσσα;",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Δεν θα μπορέσεις να το επαναφέρεις",
+    // [Auto-translated] "Actions"
+    translationActions: "Ενέργειες",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Λήψη ως CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Μετάφραση συμβολοσειρών",
     // [Auto-translated] "Survey Strings"

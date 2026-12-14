@@ -240,6 +240,10 @@ export var czStrings = {
     translationShowAllStrings: "Zobrazit všechny řetězce",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Pouze použité řetězce",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Použité struny",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Řetězce k zobrazení",
     // "All Pages"
     translationShowAllPages: "Zobrazit všechny stránky",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var czStrings = {
     translationSource: "Zdroj: ",
     // [Auto-translated] "Target: "
     translationTarget: "Cíl: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Prvek",
+    // [Auto-translated] "String"
+    translationColumnString: "Struna",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Zdrojový jazyk",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var czStrings = {
     translationProgress: "{0} {1} přeložených strun",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Jste si jistý, že chcete smazat všechny přeložené řetězce pro vybraný jazyk?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Zobrazení formuláře",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Pohled na mřížku",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Forma",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Mřížka",
+    // [Auto-translated] "View"
+    translationView: "Zobrazit",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Ruční překlad",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Vymazat vše",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Vymazat všechny překlady v tomto jazyce?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Nebudete ho moci obnovit",
+    // [Auto-translated] "Actions"
+    translationActions: "Akce",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Stáhnout jako CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Překlad řetězců",
     // [Auto-translated] "Survey Strings"

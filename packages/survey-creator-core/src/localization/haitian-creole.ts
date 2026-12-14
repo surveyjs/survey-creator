@@ -240,6 +240,10 @@ export var htStrings = {
     translationShowAllStrings: "Tout fisèl",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Itilize kòd sèlman",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Kòd Itilize",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Kòd pou montre",
     // "All Pages"
     translationShowAllPages: "Tout Paj",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var htStrings = {
     translationSource: "Sous:",
     // "Target: "
     translationTarget: "Sib:",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Eleman",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Lang sous la",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var htStrings = {
     translationProgress: "{0} nan {1} strings tradui",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Èske ou sèten ou vle efase tout fisèl tradui pou lang lan chwazi?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Fòm View",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Gade kadriyaj",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Fòm",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Kadriyaj",
+    // [Auto-translated] "View"
+    translationView: "Gade",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Tradui manyèlman",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Netwaye tout bagay",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Èske tout tradiksyon nan lang sa a klè?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Ou pap kapab retabli li",
+    // [Auto-translated] "Actions"
+    translationActions: "Aksyon",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Telechaje kòm CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Tradwi strings",
     // [Auto-translated] "Survey Strings"

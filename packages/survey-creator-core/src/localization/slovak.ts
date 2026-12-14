@@ -240,6 +240,10 @@ export var skStrings = {
     translationShowAllStrings: "Zobraziť všetky reťazce",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Iba použité reťazce",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Použité struny",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Reťazce na zobrazenie",
     // "All Pages"
     translationShowAllPages: "Zobraziť všetky stránky",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var skStrings = {
     translationSource: "Zdroj: ",
     // [Auto-translated] "Target: "
     translationTarget: "Cieľ: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Prvok",
+    // [Auto-translated] "String"
+    translationColumnString: "Struna",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Zdrojový jazyk",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var skStrings = {
     translationProgress: "{0} {1} preložených strunov",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Ste si istý, že chcete vymazať všetky preložené reťazce pre vybraný jazyk?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Zobrazenie formulára",
-    // [Auto-translated] "Grid View"
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Forma",
+    // [Auto-translated] "Grid"
     translationSideBySideViewGrid: "Mriežka",
+    // [Auto-translated] "View"
+    translationView: "Zobraziť",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Prekladajte manuálne",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Vymazať všetko",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Vymazať všetky preklady v tomto jazyku?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Nebudete ho môcť obnoviť",
+    // [Auto-translated] "Actions"
+    translationActions: "Akcie",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Stiahnuť ako CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Prekladajte reťazce",
     // [Auto-translated] "Survey Strings"

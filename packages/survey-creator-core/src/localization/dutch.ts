@@ -240,6 +240,10 @@ export var nlStrings = {
     translationShowAllStrings: "Toon alle snaren",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Alleen gebruikte tekenreeksen",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Gebruikte snaren",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Strijkers om te tonen",
     // "All Pages"
     translationShowAllPages: "Toon alle paginas",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var nlStrings = {
     translationSource: "Bron: ",
     // [Auto-translated] "Target: "
     translationTarget: "Doel: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Brontaal",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var nlStrings = {
     translationProgress: "{0} van {1} snaren vertaald",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Weet je zeker dat je alle vertaalde strings voor de geselecteerde taal wilt verwijderen?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Formulierweergave",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Rasterweergave",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Vorm",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Raster",
+    // [Auto-translated] "View"
+    translationView: "Bekijken",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Handmatig vertalen",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Alles wissen",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Alle vertalingen in deze taal wissen?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Je zult het niet kunnen herstellen",
+    // [Auto-translated] "Actions"
+    translationActions: "Acties",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Download als CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Vertaal snaren",
     // [Auto-translated] "Survey Strings"

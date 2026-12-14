@@ -240,6 +240,10 @@ export var simplifiedChineseTranslation = {
     translationShowAllStrings: "全部名词",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "仅使用的字符串",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "已用弦",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "显示字符串",
     // "All Pages"
     translationShowAllPages: "全部页面",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var simplifiedChineseTranslation = {
     translationSource: "源：",
     // [Auto-translated] "Target: "
     translationTarget: "目标：",
+    // [Auto-translated] "Element"
+    translationColumnElement: "元素",
+    // [Auto-translated] "String"
+    translationColumnString: "弦",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "源语言",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var simplifiedChineseTranslation = {
     translationProgress: "翻译{1}弦的{0}",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "你确定要删除所选语言的所有翻译字符串吗？",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "表单视图",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "网格视图",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "形式",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "网格",
+    // [Auto-translated] "View"
+    translationView: "查看",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "手动翻译",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "清除所有",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "清除所有该语言的翻译？",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "你将无法恢复它",
+    // [Auto-translated] "Actions"
+    translationActions: "行动",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "下载为 CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "平译字符串",
     // [Auto-translated] "Survey Strings"

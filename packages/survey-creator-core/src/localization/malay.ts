@@ -240,6 +240,10 @@ export var msStrings = {
     translationShowAllStrings: "Tunjukkan semua rentetan",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Rentetan yang Digunakan Sahaja",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Tali Terpakai",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Tali untuk dipamerkan",
     // "All Pages"
     translationShowAllPages: "Tunjukkan semua halaman",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var msStrings = {
     translationSource: "Sumber: ",
     // [Auto-translated] "Target: "
     translationTarget: "Sasaran: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Elemen",
+    // [Auto-translated] "String"
+    translationColumnString: "Rentetan",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Bahasa sumber",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var msStrings = {
     translationProgress: "{0} rentetan {1} diterjemahkan",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Adakah anda pasti ingin memadam semua rentetan terjemahan untuk bahasa yang dipilih?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Paparan Borang",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Paparan Grid",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Bentuk",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Grid",
+    // [Auto-translated] "View"
+    translationView: "Lihat",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Terjemah secara manual",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Kosongkan semua",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Kosongkan semua terjemahan dalam bahasa ini?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Anda tidak akan dapat memulihkannya",
+    // [Auto-translated] "Actions"
+    translationActions: "Tindakan",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Muat turun sebagai CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Terjemahkan rentetan",
     // [Auto-translated] "Survey Strings"

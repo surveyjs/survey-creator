@@ -240,6 +240,10 @@ export var hebrewStrings = {
     translationShowAllStrings: "כל המחרוזות",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "רק מחרוזות בשימוש",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "מיתרים משומשים",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "מחרוזות להצגה",
     // "All Pages"
     translationShowAllPages: "כל הדפים",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var hebrewStrings = {
     translationSource: "מקור: ",
     // [Auto-translated] "Target: "
     translationTarget: "יעד: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "אלמנט",
+    // [Auto-translated] "String"
+    translationColumnString: "מיתר",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "שפת המקור",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var hebrewStrings = {
     translationProgress: "{0} המיתרים {1} מתורגמים",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "האם אתה בטוח שאתה רוצה למחוק את כל המחרוזות המתורגמות לשפה שנבחרה?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "תצוגת טופס",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "תצוגת רשת",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "צורה",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "רשת",
+    // [Auto-translated] "View"
+    translationView: "תצוגה",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "תרגום ידני",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "נקה הכל",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "לנקות את כל התרגומים בשפה הזו?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "לא תוכל לשחזר אותו",
+    // [Auto-translated] "Actions"
+    translationActions: "פעולות",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "הורד כ-CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "תרגם מחרוזות",
     // [Auto-translated] "Survey Strings"

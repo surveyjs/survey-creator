@@ -240,6 +240,10 @@ export var frenchTranslation = {
     translationShowAllStrings: "Afficher tous les termes",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Termes utilisés uniquement",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Cordes utilisées",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Ficelles à montrer",
     // "All Pages"
     translationShowAllPages: "Afficher toutes les pages",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export var frenchTranslation = {
     translationSource: "Source: ",
     // [Auto-translated] "Target: "
     translationTarget: "Cible: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Élément",
+    // [Auto-translated] "String"
+    translationColumnString: "Corde",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Langue source",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export var frenchTranslation = {
     translationProgress: "{0} de {1} cordes traduites",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Êtes-vous certain de vouloir supprimer toutes les chaînes de caractères traduites pour la langue choisie ?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Vue de formulaire",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Vue en grille",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Forme",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Grille",
+    // [Auto-translated] "View"
+    translationView: "Voir",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "Traduire manuellement",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "Tout effacer",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "Effacer toutes les traductions dans cette langue ?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "Vous ne pourrez pas le restaurer",
+    // [Auto-translated] "Actions"
+    translationActions: "Actions",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Télécharger en CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Traduction des cordes",
     // [Auto-translated] "Survey Strings"

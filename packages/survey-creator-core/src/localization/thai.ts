@@ -240,6 +240,10 @@ export const thStrings = {
     translationShowAllStrings: "แสดงสตริงทั้งหมด",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "แสดงสตริงที่ใช้เท่านั้น",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "สตริงที่ใช้",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "สตริงที่จะแสดง",
     // "All Pages"
     translationShowAllPages: "แสดงทุกหน้า",
     // "No strings to translate. Please change the filter."
@@ -264,6 +268,10 @@ export const thStrings = {
     translationSource: "ต้นทาง: ",
     // "Target: "
     translationTarget: "ปลายทาง: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "ธาตุ",
+    // [Auto-translated] "String"
+    translationColumnString: "สตริง",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "ภาษาต้นทาง",
     // [Auto-translated] "Target language"
@@ -272,10 +280,24 @@ export const thStrings = {
     translationProgress: "{0}สตริง{1}ที่แปลแล้ว",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "คุณแน่ใจหรือไม่ว่าต้องการลบสตริงที่แปลทั้งหมดสําหรับภาษาที่เลือก?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "มุมมองฟอร์ม",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "มุมมองกริด",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "รูปแบบ",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "กริด",
+    // [Auto-translated] "View"
+    translationView: "ดู",
+    // [Auto-translated] "Translate manually"
+    translationTranslateManually: "แปลด้วยตนเอง",
+    // [Auto-translated] "Clear all"
+    translationClearAll: "ล้างทั้งหมด",
+    // [Auto-translated] "Clear all translations in this language?"
+    translationClearAllTitle: "ล้างการแปลทั้งหมดในภาษานี้ไหม?",
+    // [Auto-translated] "You will not be able to restore it"
+    translationClearAllMessage: "คุณจะไม่สามารถกู้คืนได้",
+    // [Auto-translated] "Actions"
+    translationActions: "การดําเนินการ",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "ดาวน์โหลดเป็นไฟล์ CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "แปลสตริง",
     // [Auto-translated] "Survey Strings"
