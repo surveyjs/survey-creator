@@ -184,6 +184,22 @@ export let svStrings = {
     expressionSyntaxError: "Syntaxfel.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semantiskt fel.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Menade du {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Infoga fråga eller variabel",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Infoga-funktion",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Skriv för att söka...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Förslag",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Returer: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Visa detaljer",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Dölj detaljer",
     // "Toolbox"
     toolbox: "Verktygslista",
     // [Auto-translated] "Search"

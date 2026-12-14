@@ -184,6 +184,22 @@ export var msStrings = {
     expressionSyntaxError: "Ralat sintaks.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Ralat semantik.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Maksud kamu {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Masukkan soalan atau pembolehubah",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Fungsi Sisipkan",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Taip untuk mencari...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Cadangan",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Pemulangan: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Tunjukkan butiran",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Sembunyikan butiran",
     // "Toolbox"
     toolbox: "Kotak Alat",
     // [Auto-translated] "Search"

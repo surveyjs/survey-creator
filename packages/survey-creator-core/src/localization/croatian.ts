@@ -184,6 +184,22 @@ export var hrStrings = {
     expressionSyntaxError: "Sintaksna pogreška.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semantička pogreška.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Jesi li mislio {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Umetnite pitanje ili varijablu",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Funkcija umetanja",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Upišite za pretraživanje...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Prijedlozi",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Povrati: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Prikaži detalje",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Sakrij detalje",
     // "Toolbox"
     toolbox: "Alatni okvir",
     // [Auto-translated] "Search"

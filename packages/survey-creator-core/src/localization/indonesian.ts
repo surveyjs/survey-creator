@@ -184,6 +184,22 @@ export var indonesianStrings = {
     expressionSyntaxError: "Kesalahan sintaks.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Kesalahan semantik.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Maksudmu {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Sisipkan pertanyaan atau variabel",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Fungsi Sisipkan",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Ketik untuk mencari...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Saran",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Pengembalian: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Tampilkan detail",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Sembunyikan detail",
     // "Toolbox"
     toolbox: "Kotak Perkakas",
     // [Auto-translated] "Search"

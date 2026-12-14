@@ -184,6 +184,22 @@ export var bgStrings = {
     expressionSyntaxError: "Синтактична грешка.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Семантична грешка.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Имаше предвид {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Вмъкнете въпрос или променлива",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Функция за вмъкване",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Въведете за търсене...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Предложения",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Връщания: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Покажи подробности",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Скриване на детайли",
     // "Toolbox"
     toolbox: "Кутия с инструменти",
     // [Auto-translated] "Search"

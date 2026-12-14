@@ -184,6 +184,22 @@ export var ruStrings = {
     expressionSyntaxError: "Ошибка в синтаксисе.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Семантическая ошибка.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Ты имел в виду {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Вставьте вопрос или переменную",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Функция вставки",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Введите для поиска...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Предложения",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Возврат: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Подробнее показать",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Скрыть детали",
     // "Toolbox"
     toolbox: "Панель инструментов",
     // [Auto-translated] "Search"

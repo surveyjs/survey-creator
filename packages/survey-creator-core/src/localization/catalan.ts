@@ -184,6 +184,22 @@ export var catalanTranslation = {
     expressionSyntaxError: "Error de sintaxi.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Error semàntic.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Volies dir {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Insereix pregunta o variable",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Funció d'inserció",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Escriu per cercar...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Suggeriments",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Retorns: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Detalls de l'espectacle",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Amaga detalls",
     // "Toolbox"
     toolbox: "Caja de herramientas",
     // [Auto-translated] "Search"

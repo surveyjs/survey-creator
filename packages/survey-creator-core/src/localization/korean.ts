@@ -184,6 +184,22 @@ export var koreanStrings = {
     expressionSyntaxError: "문법 오류입니다.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "의미 오류입니다.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "{0}를 말한 거야?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "질문 또는 변수 삽입",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "삽입 함수",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "검색하려면 입력하세요...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "제안",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "반품: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "상세 정보 보기",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "세부 정보 숨기기",
     // "Toolbox"
     toolbox: "도구상자",
     // [Auto-translated] "Search"

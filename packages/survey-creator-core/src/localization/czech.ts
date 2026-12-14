@@ -184,6 +184,22 @@ export var czStrings = {
     expressionSyntaxError: "Chyba syntaxe.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Sémantická chyba.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Myslel jsi {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Vložit otázku nebo proměnnou",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Funkce vložení",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Zadejte pro vyhledávání...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Návrhy",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Vrácení: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Zobrazit podrobnosti",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Skrýt podrobnosti",
     // "Toolbox"
     toolbox: "Sada nástrojů",
     // [Auto-translated] "Search"

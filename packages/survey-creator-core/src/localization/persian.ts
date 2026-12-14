@@ -184,6 +184,22 @@ export var persianStrings = {
     expressionSyntaxError: "خطای نحوی.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "خطای معنایی.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "منظورت {0}؟",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "وارد کردن سوال یا متغیر",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "تابع درج",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "برای جستجو تایپ کنید...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "پیشنهادات",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "بازگشت کالا: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "جزئیات نمایش",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "پنهان کردن جزئیات",
     // "Toolbox"
     toolbox: "جعبه ابزار",
     // [Auto-translated] "Search"

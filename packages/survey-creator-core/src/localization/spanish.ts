@@ -184,6 +184,22 @@ export var spanishTranslation = {
     expressionSyntaxError: "Error de sintaxis.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Error semántico.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "¿Te referías a {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Insertar pregunta o variable",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Función de inserción",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Escribe para buscar...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Sugerencias",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Regresos: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Detalles del programa",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Ocultar detalles",
     // "Toolbox"
     toolbox: "Caja de herramientas",
     // [Auto-translated] "Search"

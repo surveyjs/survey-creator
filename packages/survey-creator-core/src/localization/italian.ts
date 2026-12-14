@@ -184,6 +184,22 @@ export var italianTranslation = {
     expressionSyntaxError: "Errore di sintassi.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Errore semantico.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Intendevi {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Inserisci domanda o variabile",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Funzione Inserisci",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Digita per cercare...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Suggerimenti",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Ritorni: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Dettagli dello show",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Nascondi i dettagli",
     // [Auto-translated] "Toolbox"
     toolbox: "Cassetta degli attrezzi",
     // [Auto-translated] "Search"

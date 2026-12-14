@@ -184,6 +184,22 @@ export var polishStrings = {
     expressionSyntaxError: "Błąd składniowy.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Błąd semantyczny.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Mówiłeś o {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Wstaw pytanie lub zmienną",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Funkcja wstaw",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Wpisz, aby wyszukać...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Sugestie",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Zwroty: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Pokaż szczegóły",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Ukryj szczegóły",
     // "Toolbox"
     toolbox: "Paleta",
     // [Auto-translated] "Search"

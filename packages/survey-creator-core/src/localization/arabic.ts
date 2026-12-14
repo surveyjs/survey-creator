@@ -184,6 +184,22 @@ export var arStrings = {
     expressionSyntaxError: "خطأ في النحو.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "خطأ دلالي.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "هل كنت تقصد {0}؟",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "إدراج سؤال أو متغير",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "وظيفة الإدراج",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "اكتب للبحث...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "اقتراحات",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "الإرجاع: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "عرض التفاصيل",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "إخفاء التفاصيل",
     // [Auto-translated] "Toolbox"
     toolbox: "صندوق الأدوات",
     // [Auto-translated] "Search"

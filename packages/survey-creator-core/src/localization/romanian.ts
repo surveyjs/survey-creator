@@ -184,6 +184,22 @@ export const roStrings = {
     expressionSyntaxError: "Eroare de sintaxă.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Eroare semantică.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Te refereai la {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Inserează întrebare sau variabilă",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Funcția Insert",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Tastați pentru a căuta...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Sugestii",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Retururi: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Detalii emisiunii",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Ascunde detalii",
     // "Toolbox"
     toolbox: "Cutia de instrumente",
     // [Auto-translated] "Search"

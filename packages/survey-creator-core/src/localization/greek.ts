@@ -184,6 +184,22 @@ export var grStrings = {
     expressionSyntaxError: "Συντακτικό σφάλμα.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Σημασιολογικό σφάλμα.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Εννοούσες {0};",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Εισαγωγή ερώτησης ή μεταβλητής",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Συνάρτηση Insert",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Πληκτρολογήστε για αναζήτηση...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Προτάσεις",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Επιστροφές: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Δείτε λεπτομέρειες",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Απόκρυψη λεπτομερειών",
     // "Toolbox"
     toolbox: "Εργαλειοθήκη",
     // [Auto-translated] "Search"

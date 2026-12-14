@@ -188,6 +188,22 @@ export var euStrings = {
     expressionSyntaxError: "Sintaxi-errorea.",
     // "Semantic error."
     expressionSemanticsError: "Errore semantikoa.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Esan nahi zenuen {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Sartu galdera edo aldagaia",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Txertatu funtzioa",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Idatzi bilatzeko...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Gomendioak",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Itzulketak: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Erakutsi xehetasunak",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Xehetasunak ezkutatu",
     // "Toolbox"
     toolbox: "Tresna-kutxa",
     // "Search"

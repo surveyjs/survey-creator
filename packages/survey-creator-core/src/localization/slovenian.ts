@@ -184,6 +184,22 @@ export var slStrings = {
     expressionSyntaxError: "Sintaktična napaka.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semantična napaka.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Si mislil {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Vstavi vprašanje ali spremenljivko",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Funkcija vstavljanja",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Vnesite za iskanje...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Predlogi",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Vračila: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Prikaži podrobnosti",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Skrij podrobnosti",
     // "Toolbox"
     toolbox: "Orodjarna",
     // [Auto-translated] "Search"

@@ -184,6 +184,22 @@ export var nlStrings = {
     expressionSyntaxError: "Syntaxisfout.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semantische fout.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Bedoelde je {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Vraag of variabele invoegen",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Invoegfunctie",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Typ om te zoeken...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Suggesties",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Retouren: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Details weergeven",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Details verbergen",
     // "Toolbox"
     toolbox: "Gereedschap",
     // [Auto-translated] "Search"

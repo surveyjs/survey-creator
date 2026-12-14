@@ -184,6 +184,22 @@ export var jaStrings = {
     expressionSyntaxError: "構文の誤りです。",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "意味誤りです。",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "{0}って言いたかったの?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "質問または変数を挿入",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Insert関数",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "検索するには入力してください...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "提案",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "返品:{0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "詳細を表示",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "詳細を非表示",
     // "Toolbox"
     toolbox: "ツールボックス",
     // [Auto-translated] "Search"

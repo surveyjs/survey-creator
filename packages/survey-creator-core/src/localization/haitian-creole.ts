@@ -184,6 +184,22 @@ export var htStrings = {
     expressionSyntaxError: "Erè sentaks",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Erè semantik",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Ou te vle di {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Mete kesyon oswa varyab",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Fonksyon insert",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Tape pou chèche...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Sijesyon",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Retounen: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Detay montre a",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Kache detay yo",
     // "Toolbox"
     toolbox: "Bwat zouti",
     // [Auto-translated] "Search"

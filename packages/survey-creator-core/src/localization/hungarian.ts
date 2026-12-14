@@ -184,6 +184,22 @@ export var huStrings = {
     expressionSyntaxError: "Szintaktishiba.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Szemantikai hiba.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Úgy értetted, {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Kérdés vagy változó beszúrása",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Beszúrás függvény",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Írd be a kereséshez...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Javaslatok",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Visszatérítés: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Részletek megjelenítése",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Részletek elrejtése",
     // "Toolbox"
     toolbox: "Eszköztár",
     // [Auto-translated] "Search"

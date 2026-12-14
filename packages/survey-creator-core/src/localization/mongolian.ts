@@ -184,6 +184,22 @@ export var mnStrings = {
     expressionSyntaxError: "Синтаксын алдаа.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Семантик алдаа.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Чи {0} гэсэн үг үү?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Асуулт эсвэл хувьсагч оруулах",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Оруулах функц",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Хайлт хийхийн тулд бичнэ үү...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Зөвлөмжүүд",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Буцаалт: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Дэлгэрэнгүй үзэх",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Дэлгэрэнгүйг нуух",
     // "Toolbox"
     toolbox: "Хэрэглүүр",
     // [Auto-translated] "Search"

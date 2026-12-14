@@ -184,6 +184,22 @@ export var nbStrings = {
     expressionSyntaxError: "Syntaksfeil.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semantisk feil.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Mente du {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Sett inn spørsmål eller variabel",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Sett inn funksjon",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Skriv for å søke...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Forslag",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Avkastning: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Vis detaljer",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Skjul detaljer",
     // "Toolbox"
     toolbox: "Verktøyliste",
     // [Auto-translated] "Search"

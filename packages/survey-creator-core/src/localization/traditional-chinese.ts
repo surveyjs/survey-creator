@@ -184,6 +184,22 @@ export var traditionalChineseTranslation = {
     expressionSyntaxError: "語法錯誤。",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "語意錯誤。",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "你是說{0}嗎？",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "插入問題或變數",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "插入函數",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "輸入搜尋...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "建議",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "退貨次數：{0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "節目詳情",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "隱藏詳細資訊",
     // "Toolbox"
     toolbox: "工具箱",
     // [Auto-translated] "Search"

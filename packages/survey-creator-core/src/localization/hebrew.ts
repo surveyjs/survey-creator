@@ -184,6 +184,22 @@ export var hebrewStrings = {
     expressionSyntaxError: "שגיאת תחביר.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "טעות סמנטית.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "התכוונת {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "הכנס שאלה או משתנה",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "פונקציית Insert",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "הקלד כדי לחפש...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "הצעות",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "החזרות: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "פרטי הצג",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "הסתר פרטים",
     // "Toolbox"
     toolbox: "ארגז הכלים",
     // [Auto-translated] "Search"

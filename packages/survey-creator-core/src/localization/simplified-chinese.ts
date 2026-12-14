@@ -184,6 +184,22 @@ export var simplifiedChineseTranslation = {
     expressionSyntaxError: "语法错误。",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "语义错误。",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "你是说{0}吗？",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "插入问题或变量",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "插入函数",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "输入以进行搜索...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "建议",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "退货次数：{0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "展示详情",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "隐藏详细信息",
     // "Toolbox"
     toolbox: "工具箱",
     // [Auto-translated] "Search"

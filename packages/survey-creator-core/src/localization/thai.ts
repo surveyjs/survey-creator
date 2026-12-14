@@ -184,6 +184,22 @@ export const thStrings = {
     expressionSyntaxError: "ข้อผิดพลาดทางไวยากรณ์",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "ข้อผิดพลาดทางความหมาย",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "คุณหมายถึง{0}เหรอ?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "แทรกคําถามหรือตัวแปร",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "ฟังก์ชันแทรก",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "พิมพ์เพื่อค้นหา...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "ข้อเสนอแนะ",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "คืนสินค้า: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "แสดงรายละเอียด",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "ซ่อนรายละเอียด",
     // "Toolbox"
     toolbox: "กล่องเครื่องมือ",
     // [Auto-translated] "Search"

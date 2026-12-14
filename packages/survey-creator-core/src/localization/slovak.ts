@@ -184,6 +184,22 @@ export var skStrings = {
     expressionSyntaxError: "Syntaktická chyba.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Sémantická chyba.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Myslel si {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Vložiť otázku alebo premennú",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Funkcia vloženia",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Zadajte na vyhľadávanie...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Návrhy",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Vrátenie: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Zobraziť detaily",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Skryť detaily",
     // "Toolbox"
     toolbox: "Súprava nástrojov",
     // [Auto-translated] "Search"

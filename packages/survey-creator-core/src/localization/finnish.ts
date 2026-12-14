@@ -184,6 +184,22 @@ export var fiStrings = {
     expressionSyntaxError: "Syntaksivirhe.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semanttinen virhe.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Tarkoititko {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Lisää kysymys tai muuttuja",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Lisää-toiminto",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Kirjoita hakua varten...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Ehdotuksia",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Palautukset: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Näytä tiedot",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Piilota tiedot",
     // "Toolbox"
     toolbox: "Työkalupakki",
     // [Auto-translated] "Search"

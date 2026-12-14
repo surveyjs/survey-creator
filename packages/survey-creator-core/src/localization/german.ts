@@ -184,6 +184,22 @@ export var germanTranslation = {
     expressionSyntaxError: "Syntaxfehler.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semantischer Fehler.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Meintest du {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Frage oder Variable einfügen",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Einfügefunktion",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Geben Sie ein, um zu suchen...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Vorschläge",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Rückgaben: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Details anzeigen",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Details ausblenden",
     // "Toolbox"
     toolbox: "Werkzeugleiste",
     // [Auto-translated] "Search"

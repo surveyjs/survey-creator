@@ -184,6 +184,22 @@ export var danishStrings = {
     expressionSyntaxError: "Syntaksfejl.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semantisk fejl.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Mente du {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Indsæt spørgsmål eller variabel",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Indsætsfunktion",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Skriv for at søge...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Forslag",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Returneringer: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Vis detaljer",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Skjul detaljer",
     // "Toolbox"
     toolbox: "Værktøjskasse",
     // [Auto-translated] "Search"

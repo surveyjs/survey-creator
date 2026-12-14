@@ -184,6 +184,22 @@ export var turkishStrings = {
     expressionSyntaxError: "Sözdizimi hatası.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Anlamsal hata.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "{0} demek istediniz?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Soru veya değişken ekle",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Ekle fonksiyonu",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Arama yapmak için yazın...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Öneriler",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "İade: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Detayları göster",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Detayları gizle",
     // "Toolbox"
     toolbox: "Araç Kutusu",
     // [Auto-translated] "Search"
