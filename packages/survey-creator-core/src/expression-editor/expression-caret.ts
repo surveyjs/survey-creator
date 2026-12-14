@@ -52,15 +52,15 @@ export function getCaretContext(text: string, tokens: Array<IExpressionToken>, c
       const valueContext = getValueContext(tokens, t.start);
       if (!valueContext) return undefined;
       valueContext.from = t.start;
-      valueContext.to = t.end;
+      // an unclosed string runs to the end of the text: only the word being typed is replaced
+      valueContext.to = isClosedString(t) ? t.end : getWordEnd(text, caret);
       valueContext.filter = text.substring(t.start + 1, caret);
       return valueContext;
     }
   }
   let wordStart = caret;
   while(wordStart > 0 && isWordChar(text[wordStart - 1])) wordStart--;
-  let wordEnd = caret;
-  while(wordEnd < text.length && isWordChar(text[wordEnd])) wordEnd++;
+  const wordEnd = getWordEnd(text, caret);
   const prefix = text.substring(wordStart, caret);
   const valueContext = getValueContext(tokens, wordStart);
   if (!!valueContext) {
@@ -136,6 +136,10 @@ export function getAcceptedText(text: string, context: ICaretContext, item: IExp
 // The end of a variable name typed before its end delimiter
 export function getNameEnd(text: string, pos: number, max: number): number {
   while(pos < max && !/\s/.test(text[pos]) && nameStopChars.indexOf(text[pos]) < 0) pos++;
+  return pos;
+}
+function getWordEnd(text: string, pos: number): number {
+  while(pos < text.length && isWordChar(text[pos])) pos++;
   return pos;
 }
 

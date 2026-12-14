@@ -747,6 +747,14 @@ describe("Expression editor: insert and caret", () => {
     editor.acceptSuggestion();
     expect(editor.text).toBe("{colors} anyof ['red', 'green']");
   });
+  test("accepting a value typed in an unclosed string keeps the text after it", () => {
+    const creator = createCreator(fruitJson);
+    const editor = createEditor(creator, "target", "visibleIf");
+    type(editor, "{fruit} = 'a| and {age} > 1");
+    editor.requestSuggestions();
+    editor.acceptSuggestion(editor.getSuggestions().items.filter(i => i.id === "value:apple")[0]);
+    expect(editor.text).toBe("{fruit} = 'apple' and {age} > 1");
+  });
 });
 
 describe("Expression editor: problems", () => {

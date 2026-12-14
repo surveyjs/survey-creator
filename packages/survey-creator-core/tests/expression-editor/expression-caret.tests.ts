@@ -81,6 +81,17 @@ describe("Expression editor: the caret context", () => {
     });
     expect(context("{fruit} > |").kind).toBe("identifiers");
   });
+  test("in an unclosed quoted value: the word at the caret is replaced, not the text after it", () => {
+    // the string token runs to the end of the text
+    expect(brief(context("{fruit} = 'a| and {age} > 1"))).toEqual({
+      kind: "values", from: 10, to: 12, filter: "a", variable: "{fruit}", listedValues: [], wrapInArray: false
+    });
+    expect(context("{fruit} = 'ap|ple and {age} > 1").to).toBe(16);
+    expect(context("{fruit} = '| and {age} > 1").to).toBe(11);
+    // at the end of the text: up to its end
+    expect(context("{fruit} = 'ap|").to).toBe(13);
+    expect(context("{fruit} = 'ap|ple").to).toBe(16);
+  });
   test("in an array of values: the values listed already, not those of a nested array", () => {
     expect(context("{fruit} anyof ['a', |]").listedValues).toEqual(["a"]);
     expect(context("{fruit} anyof ['A', ['b'], 2, |, 'it\\'s', true]").listedValues).toEqual(["a", "2", "it's", "true"]);
