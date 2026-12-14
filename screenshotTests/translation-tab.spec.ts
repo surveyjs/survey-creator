@@ -223,13 +223,14 @@ test.describe(title, () => {
     await compareScreenshot(page, table, "translation-side-by-side-grid-single-page.png");
   });
 
-  test("side by side: the form view with every translate action state, and the side panel", async ({ page }) => {
+  test("side by side: the form view with the translate action states, and the side panel", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1100 });
     await setMachineTranslationHandler(page);
     await openTranslation(page, formViewJSON);
     const target = page.locator(".st-side-by-side__target");
     await expect(target.locator(".sd-header__text .svc-translation-state--translated")).toBeVisible();
-    await expect(target.locator(".sd-page__title .svc-translation-state--none")).toBeVisible();
+    // The page has no title and no description: no header row and no action.
+    await expect(target.locator(".sd-page__title")).toHaveCount(0);
     await expect(target.locator("[data-name=q1] .svc-translation-state--translated")).toBeVisible();
     await expect(target.locator("[data-name=q2] .svc-translation-state--untranslated")).toHaveText("0/2");
     await expect(target.locator("[data-name=q3] .svc-translation-state--untranslated")).toHaveText("3/4");
@@ -376,7 +377,8 @@ test.describe(title, () => {
       }]
     }, { targetLocale: "ar" });
     const target = page.locator(".st-side-by-side__target");
-    await expect(target.locator(".svc-translation-state")).toHaveCount(4);
+    // The survey, the panel and the question: page1 has no title and no description, so no action.
+    await expect(target.locator(".svc-translation-state")).toHaveCount(3);
     await expect.poll(() => target.locator(".svc-translation-state").first().evaluate(el => getComputedStyle(el).direction)).toBe("rtl");
     // Mirrored: every action sits at the inline end, left of its title.
     await expect.poll(() => target.locator(".svc-translation-state").evaluateAll(actions => actions.every(action => {
@@ -418,7 +420,7 @@ test.describe(title, () => {
     await compareScreenshot(page, ".st-side-by-side", "translation-side-by-side-choices-show-more.png");
   });
 
-  test("side by side: empty survey and page titles show placeholders with translate actions", async ({ page }) => {
+  test("side by side: an empty survey title shows a placeholder with a translate action, an empty page has no header", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 700 });
     await openTranslation(page, {
       locale: "de",
@@ -427,9 +429,8 @@ test.describe(title, () => {
     });
     const target = page.locator(".st-side-by-side__target");
     await expect(target.locator("[aria-placeholder='Survey Title']")).toBeVisible();
-    await expect(target.locator("[aria-placeholder='Page 1']")).toBeVisible();
     await expect(target.locator(".sd-container-modern__title .svc-translation-state--untranslated")).toBeVisible();
-    await expect(target.locator(".sd-page__title .svc-translation-state--none")).toBeVisible();
+    await expect(target.locator(".sd-page__title")).toHaveCount(0);
     await movePointerAway(page);
     await compareScreenshot(page, ".st-side-by-side", "translation-side-by-side-empty.png");
   });

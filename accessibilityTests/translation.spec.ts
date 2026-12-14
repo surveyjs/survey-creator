@@ -6,7 +6,7 @@ import {
 } from "../e2e/designer/translation-helper";
 
 // Two pages, German target: q1 is translated, q2 (title and two choices) is not, q3 partly (1/2);
-// the pages have no titles, so their actions have nothing to translate.
+// the pages have no titles and no descriptions, so they show no header rows and no actions.
 const sideBySideJSON = {
   locale: "de",
   pages: [
@@ -59,16 +59,15 @@ test.describe("translation a11y", () => {
     await page.locator(".st-translation-group--single").waitFor();
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
   });
-  test("Check translation side-by-side form view with every translate action state and the side panel buttons", async ({ page }) => {
+  test("Check translation side-by-side form view with the translate action states and the side panel buttons", async ({ page }) => {
     // A machine-translation handler, so the side panel shows Auto-translate All too.
     await setMachineTranslationHandler(page);
     await openSideBySide(page);
     const target = page.locator(".st-side-by-side__target");
-    // Every translate action is a button named by its state, in each of the three states.
+    // Every translate action is a button named by its state.
     await expect(target.locator("[data-name=q1]").getByRole("button", { name: "All strings are translated" })).toBeVisible();
     await expect(target.locator("[data-name=q2]").getByRole("button", { name: "0/3", exact: true })).toBeVisible();
     await expect(target.locator("[data-name=q3]").getByRole("button", { name: "1/2", exact: true })).toBeVisible();
-    await expect(target.locator(".sd-page__title").getByRole("button", { name: "No strings to translate" })).toBeVisible();
     const sidebar = page.locator(".svc-side-bar");
     for (const name of ["Auto-translate All", "Translate manually", "Clear all", "Import from CSV", "Download as CSV"]) {
       await expect(sidebar.getByRole("button", { name })).toBeVisible();
