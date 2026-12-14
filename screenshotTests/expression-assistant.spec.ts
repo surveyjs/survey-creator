@@ -34,6 +34,8 @@ test.describe(title, () => {
     await description.fill("show when q1 is maybe");
     await dialog.getByRole("button", { name: "Generate" }).click();
     await dialog.locator(".svc-expression-assistant__findings").waitFor();
+    // Refine renders where Generate was, under the mouse: whether it shows hovered depends on timing
+    await page.mouse.move(0, 0);
     await compareScreenshot(page, dialog.locator(".sv-popup__container"), "expression-assistant-review-warning.png");
   });
 });
