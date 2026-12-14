@@ -5,6 +5,7 @@ import { onTestFinished, vi } from "vitest";
 import { ExpressionEditorModel } from "../src/expression-editor/expression-editor";
 import { ExpressionBannerModel } from "../src/components/expression-banner";
 import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
+import { QuestionExpressionEditModel } from "../src/custom-questions/question-expression-edit";
 
 // In-place editing of an Expression question's expression in its banner
 function createExpressionAdorner(json: any, name: string = "q1"): { creator: CreatorTester, question: any, adorner: QuestionAdornerViewModel } {
@@ -617,4 +618,218 @@ test("Expression question: the params always carry the banner, with no action, a
   expect("actionText" in params).toBe(false);
   expect("onClick" in params).toBe(false);
   expect(spy).not.toHaveBeenCalled();
+});
+
+// The renderer hooks: a renderer renders the field and the editor and calls the model from these points
+function createBannerField(): { field: HTMLElement, text: HTMLElement } {
+  const field = document.createElement("div");
+  field.tabIndex = 0;
+  const text = document.createElement("div");
+  field.appendChild(text);
+  document.body.appendChild(field);
+  onTestFinished(() => field.remove());
+  return { field, text };
+}
+// jsdom has no ResizeObserver: the stub records what is observed
+function useStubResizeObserver(): Array<{ callback: () => void, elements: Array<Element>, options: any, disconnected: boolean }> {
+  const observers: Array<{ callback: () => void, elements: Array<Element>, options: any, disconnected: boolean }> = [];
+  const win: any = window;
+  const prevResizeObserver = win.ResizeObserver;
+  win.ResizeObserver = class {
+    private entry: any;
+    constructor(callback: () => void) {
+      this.entry = { callback: callback, elements: [], options: undefined, disconnected: false };
+      observers.push(this.entry);
+    }
+    observe(element: Element, options: any) { this.entry.elements.push(element); this.entry.options = options; }
+    disconnect() { this.entry.disconnected = true; }
+  };
+  onTestFinished(() => { win.ResizeObserver = prevResizeObserver; });
+  return observers;
+}
+test("Expression question: Enter, Space and Spacebar on the banner field start the edit mode", (): any => {
+  useFakeFocusTimers();
+  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const banner = adorner.expressionBanner;
+  ["Tab", "a", "Escape", "ArrowDown", "Delete"].forEach(key => {
+    let prevented = 0;
+    expect(banner.onFieldKeyDown({ key: key, preventDefault: () => prevented++ })).toBe(false);
+    expect(prevented).toBe(0);
+    expect(banner.isEditing).toBe(false);
+  });
+  ["Enter", " ", "Spacebar"].forEach(key => {
+    let prevented = 0;
+    // Space would scroll the page
+    expect(banner.onFieldKeyDown({ key: key, preventDefault: () => prevented++ })).toBe(true);
+    expect(prevented).toBe(1);
+    expect(banner.isEditing).toBe(true);
+    banner.cancelEditing();
+  });
+  expect(banner.onFieldKeyDown(<any>undefined)).toBe(false);
+});
+test("Expression question: the banner field gets the focus back after Esc and Ctrl+Enter, not after a blur", (): any => {
+  useFakeFocusTimers();
+  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const banner = adorner.expressionBanner;
+  const outside = document.createElement("button");
+  document.body.appendChild(outside);
+  onTestFinished(() => outside.remove());
+  const leaveBy = (end: () => void): HTMLElement => {
+    banner.startEditing();
+    outside.focus();
+    end();
+    // the field renders again in the editor's place
+    const { field, text } = createBannerField();
+    banner.afterRenderField(field, text);
+    return field;
+  };
+  let field = leaveBy(() => expect(banner.onEditorKeyDown({ key: "Escape" })).toBe(true));
+  expect(document.activeElement).toBe(field);
+  banner.beforeDestroyField();
+
+  field = leaveBy(() => expect(banner.onEditorKeyDown({ key: "Enter", ctrlKey: true })).toBe(true));
+  expect(document.activeElement).toBe(field);
+  // the focus went back once: the next render of the field leaves it where it is
+  outside.focus();
+  banner.afterRenderField(field, field.firstElementChild as HTMLElement);
+  expect(document.activeElement).toBe(outside);
+  banner.beforeDestroyField();
+
+  // the focus left the editor for another element: it stays there
+  field = leaveBy(() => banner.onEditorFocusOut({ target: outside, relatedTarget: outside }, document.createElement("div")));
+  expect(banner.isEditing).toBe(false);
+  expect(document.activeElement).toBe(outside);
+  banner.beforeDestroyField();
+  // a key the banner doesn't handle
+  field = leaveBy(() => {
+    expect(banner.onEditorKeyDown({ key: "Enter" })).toBe(false);
+    banner.cancelEditing();
+  });
+  expect(document.activeElement).toBe(outside);
+});
+test("Expression question: the banner focuses the editor once per edit session", (): any => {
+  useFakeFocusTimers();
+  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] });
+  const banner = adorner.expressionBanner;
+  // no editor: nothing to focus
+  banner.afterRenderEditor();
+  const focusEvents: Array<any> = [];
+  const startSession = () => {
+    banner.startEditing();
+    banner.editor.onEditorTextUpdated.add((_, options) => { if (options.focus) focusEvents.push(options); });
+  };
+  startSession();
+  banner.afterRenderEditor();
+  expect(focusEvents).toEqual([{ text: "1 + 1", selectionStart: 5, selectionEnd: 5, focus: true }]);
+  // the editor renders again in the same session: the focus is where the user put it
+  banner.afterRenderEditor();
+  banner.afterRenderEditor();
+  expect(focusEvents.length).toBe(1);
+  banner.cancelEditing();
+  banner.afterRenderEditor();
+  expect(focusEvents.length).toBe(1);
+
+  startSession();
+  banner.afterRenderEditor();
+  expect(focusEvents.length).toBe(2);
+  banner.afterRenderEditor();
+  expect(focusEvents.length).toBe(2);
+});
+test("Expression question: the banner field fits the toolbar on render and on resize, until it goes", (): any => {
+  const observers = useStubResizeObserver();
+  const fitSpy = vi.spyOn(QuestionExpressionEditModel, "fitToolbar");
+  onTestFinished(() => fitSpy.mockRestore());
+  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const banner = adorner.expressionBanner;
+  const { field, text } = createBannerField();
+  banner.afterRenderField(field, text);
+  expect(fitSpy).toHaveBeenCalledTimes(1);
+  expect(fitSpy).toHaveBeenLastCalledWith(text);
+  expect(observers.length).toBe(1);
+  // the padding fitToolbar sets changes the content box, not the border box
+  expect(observers[0].elements).toEqual([text]);
+  expect(observers[0].options).toEqual({ box: "border-box" });
+  observers[0].callback();
+  expect(fitSpy).toHaveBeenCalledTimes(2);
+  expect(fitSpy).toHaveBeenLastCalledWith(text);
+  // the same field rendered again: nothing new to observe
+  banner.afterRenderField(field, text);
+  expect(observers.length).toBe(1);
+  expect(fitSpy).toHaveBeenCalledTimes(2);
+
+  // a new field in its place: the old observer goes with it
+  const second = createBannerField();
+  banner.afterRenderField(second.field, second.text);
+  expect(observers[0].disconnected).toBe(true);
+  expect(observers.length).toBe(2);
+  expect(observers[1].elements).toEqual([second.text]);
+  expect(fitSpy).toHaveBeenCalledTimes(3);
+  banner.beforeDestroyField();
+  expect(observers[1].disconnected).toBe(true);
+  banner.beforeDestroyField();
+
+  // dispose disconnects the observer with no beforeDestroyField
+  const third = createBannerField();
+  banner.afterRenderField(third.field, third.text);
+  expect(observers.length).toBe(3);
+  expect(fitSpy).toHaveBeenCalledTimes(4);
+  adorner.dispose();
+  expect(banner.isDisposed).toBe(true);
+  expect(observers[2].disconnected).toBe(true);
+  // a renderer that calls the hook after the banner is disposed observes nothing
+  banner.afterRenderField(third.field, third.text);
+  expect(observers.length).toBe(3);
+  expect(fitSpy).toHaveBeenCalledTimes(4);
+});
+test("Expression question: the banner field gets the focus when it renders while the edit ends, not after a key of the editor's list", (): any => {
+  useFakeFocusTimers();
+  const { adorner } = createExpressionAdorner({ elements: [{ type: "text", name: "a" }, { type: "expression", name: "q1", expression: "1" }] });
+  const banner = adorner.expressionBanner;
+  const outside = document.createElement("button");
+  document.body.appendChild(outside);
+  onTestFinished(() => outside.remove());
+  // a renderer that renders the field as soon as the edit mode turns off
+  let rendered: HTMLElement;
+  banner.registerFunctionOnPropertyValueChanged("editor", () => {
+    if (!!banner.editor) return;
+    const { field, text } = createBannerField();
+    rendered = field;
+    banner.afterRenderField(field, text);
+    banner.beforeDestroyField();
+  }, "test");
+  banner.startEditing();
+  outside.focus();
+  expect(banner.onEditorKeyDown({ key: "Escape" })).toBe(true);
+  expect(document.activeElement).toBe(rendered);
+  banner.unRegisterFunctionOnPropertyValueChanged("editor", "test");
+
+  // Esc closes the open list of variables: the edit goes on, and the field doesn't take the focus later
+  banner.startEditing();
+  banner.editor.onFocus({});
+  typeInExpressionEditor(adorner, "1 + ");
+  typeInExpressionEditor(adorner, "1 + {");
+  expect(banner.editor.editor.isSuggestionsVisible).toBe(true);
+  expect(banner.onEditorKeyDown({ key: "Escape" })).toBe(false);
+  expect(banner.isEditing).toBe(true);
+  outside.focus();
+  banner.cancelEditing();
+  const { field, text } = createBannerField();
+  banner.afterRenderField(field, text);
+  expect(document.activeElement).toBe(outside);
+});
+test("Expression question: with no ResizeObserver the banner field fits the toolbar once", (): any => {
+  const win: any = window;
+  const prevResizeObserver = win.ResizeObserver;
+  delete win.ResizeObserver;
+  onTestFinished(() => { win.ResizeObserver = prevResizeObserver; });
+  const fitSpy = vi.spyOn(QuestionExpressionEditModel, "fitToolbar");
+  onTestFinished(() => fitSpy.mockRestore());
+  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const banner = adorner.expressionBanner;
+  const { field, text } = createBannerField();
+  banner.afterRenderField(field, text);
+  expect(fitSpy).toHaveBeenCalledTimes(1);
+  expect(fitSpy).toHaveBeenLastCalledWith(text);
+  banner.beforeDestroyField();
+  adorner.dispose();
 });

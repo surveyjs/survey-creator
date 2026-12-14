@@ -16,11 +16,20 @@ const erroredExpressionPropertyName = "errored_expression";
 // shows the expression instead: a one-line summary (text), and the whole expression in a read-only field that
 // turns into the editor in place when the property can be edited (canEdit, checked when the edit starts).
 // The question's adorner creates the model for an Expression question and disposes it when it lets the question go.
-// The renderer shows the field (fieldText, fieldCss, textCss) and starts the edit mode from it (a click, Enter or
-// Space), shows the editor question while the edit mode is on, and passes the editor's keys and focus changes here.
+// The renderer shows the field (fieldText, fieldCss, textCss) and starts the edit mode from it (a click calls
+// startEditing, keys go to onFieldKeyDown), shows the editor question while the edit mode is on, and passes the
+// editor's keys and focus changes here. The model keeps the focus and the toolbar fit: the renderer calls
+// afterRenderField / beforeDestroyField when the field mounts and goes, and afterRenderEditor after the editor renders.
 export class ExpressionBannerModel extends Base {
   // the editor's text when the edit mode started
   private editStartText: string;
+  // the editor the focus was put in: once per edit session
+  private focusedEditor: QuestionExpressionEditModel;
+  // the edit mode was left with a key: the focus goes back to the field once it renders again
+  private isFieldFocusPending: boolean = false;
+  // the field's text keeps room for the toolbar buttons the editor shows at its width
+  private fieldTextElement: HTMLElement;
+  private fieldTextResizeObserver: ResizeObserver;
 
   // selectQuestion: the adorner selects the question when the edit mode starts, if it can
   constructor(public readonly creator: SurveyCreatorModel, public readonly question: Question, private selectQuestion: () => void) {
@@ -136,8 +145,18 @@ export class ExpressionBannerModel extends Base {
   public cancelEditing(): void {
     this.endEditing();
   }
-  // The keys the editor doesn't handle itself (it stops them): Esc cancels, Ctrl+Enter commits.
-  // Returns true when the key is handled.
+  // The field's keys: Enter and Space start the edit mode. Returns true when the key is handled.
+  public onFieldKeyDown(event: { key: string, preventDefault?: () => void }): boolean {
+    if (!event) return false;
+    const key = event.key;
+    if (key !== "Enter" && key !== " " && key !== "Spacebar") return false;
+    // Space would scroll the page
+    event.preventDefault?.();
+    this.startEditing();
+    return true;
+  }
+  // The keys the editor doesn't handle itself (it stops them): Esc cancels, Ctrl+Enter commits, and the focus goes
+  // back to the field once it renders again (afterRenderField). Returns true when the key is handled.
   public onEditorKeyDown(event: { key: string, ctrlKey?: boolean, metaKey?: boolean, shiftKey?: boolean, altKey?: boolean, preventDefault?: () => void, stopPropagation?: () => void }): boolean {
     const editor = this.editor;
     if (!editor || !event) return false;
@@ -146,12 +165,15 @@ export class ExpressionBannerModel extends Base {
     if (!!engine && (engine.isSuggestionsVisible || engine.isToolbarListVisible)) return false;
     const key = event.key;
     const isCtrl = !!event.ctrlKey || !!event.metaKey;
-    if ((key === "Escape" || key === "Esc") && !isCtrl && !event.shiftKey && !event.altKey) {
+    const isCancel = (key === "Escape" || key === "Esc") && !isCtrl && !event.shiftKey && !event.altKey;
+    const isCommit = key === "Enter" && isCtrl && !event.shiftKey && !event.altKey;
+    if (!isCancel && !isCommit) return false;
+    // set before the edit ends: a renderer may render the field again while it ends
+    this.isFieldFocusPending = true;
+    if (isCancel) {
       this.cancelEditing();
-    } else if (key === "Enter" && isCtrl && !event.shiftKey && !event.altKey) {
-      this.commitEditing();
     } else {
-      return false;
+      this.commitEditing();
     }
     event.preventDefault?.();
     event.stopPropagation?.();
@@ -170,22 +192,56 @@ export class ExpressionBannerModel extends Base {
     }
     this.commitEditing();
   }
-  // The renderer calls it once it shows the editor: the focus goes to the textarea, with the caret at the end
-  public focusEditor(): void {
+  // The renderer calls it after the idle field renders: field is the element with the field's keys, text the element
+  // with fieldText and textCss. The text keeps room for the toolbar buttons the editor shows at the field's width,
+  // and again when it resizes. The observer watches the border box: the padding fitToolbar sets changes the content
+  // box, so it doesn't trigger the observer again. With no ResizeObserver (jsdom) only this first fit runs.
+  // The same elements again change nothing but the focus: a renderer may call it after every render.
+  public afterRenderField(field: HTMLElement, text: HTMLElement): void {
+    if (this.isDisposed) return;
+    if (this.isFieldFocusPending && !!field) {
+      this.isFieldFocusPending = false;
+      field.focus();
+    }
+    if (text === this.fieldTextElement) return;
+    this.beforeDestroyField();
+    if (!text) return;
+    this.fieldTextElement = text;
+    QuestionExpressionEditModel.fitToolbar(text);
+    if (typeof ResizeObserver === "undefined") return;
+    this.fieldTextResizeObserver = new ResizeObserver(() => QuestionExpressionEditModel.fitToolbar(text));
+    this.fieldTextResizeObserver.observe(text, { box: "border-box" });
+  }
+  // The renderer calls it before the idle field goes (the editor takes its place, the banner unmounts)
+  public beforeDestroyField(): void {
+    this.fieldTextResizeObserver?.disconnect();
+    this.fieldTextResizeObserver = undefined;
+    this.fieldTextElement = undefined;
+  }
+  // The renderer calls it after the editor renders, the first time and on redraws: the focus goes to the textarea,
+  // with the caret at the end, once per edit session
+  public afterRenderEditor(): void {
     const editor = this.editor;
-    const engine = editor?.editor;
-    if (!engine) return;
-    const length = engine.text.length;
-    editor.onEditorTextUpdated.fire(editor, { text: engine.text, selectionStart: length, selectionEnd: length, focus: true });
+    if (!editor || editor === this.focusedEditor) return;
+    this.focusedEditor = editor;
+    this.focusEditor();
   }
   // The text being edited is dropped: the property keeps the committed value
   public dispose(): void {
     this.endEditing();
+    this.beforeDestroyField();
     super.dispose();
   }
 
   private get designer(): TabDesignerPlugin {
     return this.creator.getPlugin<TabDesignerPlugin>("designer", false);
+  }
+  private focusEditor(): void {
+    const editor = this.editor;
+    const engine = editor?.editor;
+    if (!engine) return;
+    const length = engine.text.length;
+    editor.onEditorTextUpdated.fire(editor, { text: engine.text, selectionStart: length, selectionEnd: length, focus: true });
   }
   private updateText(): void {
     this.setPropertyValue("text", this.getText());
@@ -257,6 +313,7 @@ export class ExpressionBannerModel extends Base {
     if (designer?.editingExpressionBanner === this) designer.editingExpressionBanner = undefined;
     this.setPropertyValue("editor", undefined);
     this.editStartText = undefined;
+    this.focusedEditor = undefined;
     const survey = <SurveyModel>editor.survey;
     editor.dispose();
     if (!!survey) survey.dispose();
