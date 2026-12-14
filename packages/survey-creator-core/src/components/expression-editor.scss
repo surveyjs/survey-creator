@@ -59,6 +59,13 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   text-align: start;
 }
 
+// The editor in the banner: its popups (pickers, suggestions, signature hint, problem box) render inside it, and
+// its toolbar's z-index makes the pickers stack within the editor. The editor stacks over the designer's elements
+// around it, whose titles have a z-index of up to 12 (string-editor.scss), and under the page navigator (15).
+.svc-expression-banner .svc-expression-editor {
+  z-index: 13;
+}
+
 .svc-expression-banner__field {
   cursor: text;
 }

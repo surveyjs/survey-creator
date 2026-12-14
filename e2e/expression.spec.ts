@@ -151,6 +151,40 @@ test.describe("Expression question banner", () => {
     expect(widths.textScroll).toBeLessThanOrEqual(widths.textClient);
   });
 
+  test("The variable picker of the banner editor is drawn over the next question", async ({ page }) => {
+    // room for the popup to open down, over the next question
+    await page.setViewportSize({ width: 1280, height: 1100 });
+    await page.evaluate(() => {
+      window["creator"].JSON = {
+        elements: [
+          { type: "expression", name: "total", expression: "{age} * 2" },
+          { type: "text", name: "age", title: "Your age" }
+        ]
+      };
+    });
+    const field = page.locator(".svc-question__content--expression .svc-expression-banner__field");
+    // the renderers with no in-place editor show the expression as text
+    if (await field.count() === 0) return;
+    await field.click();
+    await page.locator(".svc-question__content--expression").getByRole("button", { name: "Insert question or variable" }).click();
+    const popupContent = page.locator(".sv-popup__container").filter({ visible: true });
+    await expect(popupContent).toBeVisible();
+    const title = page.locator(".svc-question__content--text .sd-question__title");
+    const popupBox = (await popupContent.boundingBox())!;
+    const titleBox = (await title.boundingBox())!;
+    // the popup covers the title
+    const x = Math.max(popupBox.x, titleBox.x) + 4;
+    const y = titleBox.y + titleBox.height / 2;
+    expect(x).toBeLessThan(popupBox.x + popupBox.width);
+    expect(y).toBeGreaterThan(popupBox.y);
+    expect(y).toBeLessThan(popupBox.y + popupBox.height);
+    const isPopupOnTop = await page.evaluate(({ x, y }) => {
+      const el = document.elementFromPoint(x, y);
+      return !!el && !!el.closest(".sv-popup__container");
+    }, { x, y });
+    expect(isPopupOnTop).toBe(true);
+  });
+
   test("A long expression makes the banner field taller, as the editor that opens in its place", async ({ page }) => {
     const field = page.locator(".svc-question__content--expression .svc-expression-banner__field");
     // the renderers with no in-place editor show the expression as text
