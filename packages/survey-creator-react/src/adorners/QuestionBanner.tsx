@@ -1,28 +1,38 @@
-import { QuestionBannerParams, QuestionExpressionEditModel } from "survey-creator-core";
+import { ExpressionBannerModel, QuestionBannerParams, QuestionExpressionEditModel } from "survey-creator-core";
+import { Base } from "survey-core";
 import * as React from "react";
-import { ReactElementFactory } from "survey-react-ui";
+import { ReactElementFactory, SurveyElementBase } from "survey-react-ui";
 import { ActionButton } from "../ActionButton";
 import { SurveyQuestionExpressionEdit } from "../custom-questions/ExpressionEditor";
 
-export class QuestionBanner extends React.Component<QuestionBannerParams, any> {
+// Redraws on the changes of the expression banner's model: the edit mode, the field's text and its problem
+export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any> {
   private fieldRef: React.RefObject<HTMLDivElement> = React.createRef();
   // the editor the focus was put in: once per edit session
   private focusedEditor: QuestionExpressionEditModel;
   // the edit mode was left with a key: the focus goes back to the field
   private isFieldFocusPending: boolean = false;
 
+  private get banner(): ExpressionBannerModel {
+    return this.props.expression;
+  }
+  protected getStateElement(): Base {
+    return this.banner;
+  }
   componentDidMount(): void {
+    super.componentDidMount();
     this.updateFocus();
   }
-  componentDidUpdate(): void {
+  componentDidUpdate(prevProps: any, prevState: any): void {
+    super.componentDidUpdate(prevProps, prevState);
     this.updateFocus();
   }
   private updateFocus(): void {
-    const editor = this.props.expressionEditor;
+    const editor = this.banner?.editor;
     if (!!editor) {
       if (editor !== this.focusedEditor) {
         this.focusedEditor = editor;
-        this.props.expressionAdorner.focusExpressionEditor();
+        this.banner.focusEditor();
       }
       return;
     }
@@ -33,34 +43,34 @@ export class QuestionBanner extends React.Component<QuestionBannerParams, any> {
     }
   }
   private onFieldClick = (): void => {
-    this.props.expressionAdorner.startExpressionEditing();
+    this.banner.startEditing();
   };
   private onFieldKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
     if (event.key !== "Enter" && event.key !== " " && event.key !== "Spacebar") return;
     // Space would scroll the page
     event.preventDefault();
-    this.props.expressionAdorner.startExpressionEditing();
+    this.banner.startEditing();
   };
   private onEditorKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (this.props.expressionAdorner.onExpressionEditorKeyDown(event)) {
+    if (this.banner.onEditorKeyDown(event)) {
       this.isFieldFocusPending = true;
     }
   };
   private onEditorBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
-    this.props.expressionAdorner.onExpressionEditorFocusOut(event, event.currentTarget);
+    this.banner.onEditorFocusOut(event, event.currentTarget);
   };
-  render(): React.JSX.Element {
+  protected renderElement(): React.JSX.Element {
     return (
       <div className="svc-carry-forward-panel-wrapper"><div className="svc-carry-forward-panel">
-        {!!this.props.expressionAdorner ? this.renderExpression() : <span>{this.props.text}{" "}</span>}
+        {!!this.banner ? this.renderExpression(this.banner) : <span>{this.props.text}{" "}</span>}
         {this.props.actionText ?
           <span className="svc-carry-forward-panel__link">
             <ActionButton click={() => this.props.onClick()} text={this.props.actionText}></ActionButton>
           </span> : null}
       </div></div>);
   }
-  protected renderExpression(): React.JSX.Element {
-    const editor = this.props.expressionEditor;
+  protected renderExpression(banner: ExpressionBannerModel): React.JSX.Element {
+    const editor = banner.editor;
     if (!!editor) {
       return (
         <div className="svc-expression-banner" onKeyDown={this.onEditorKeyDown} onBlur={this.onEditorBlur}>
@@ -70,13 +80,13 @@ export class QuestionBanner extends React.Component<QuestionBannerParams, any> {
       );
     }
     // the field shows as many lines as the editor grows to
-    const style = { "--ctr-expression-banner-max-rows": this.props.expressionFieldMaxRows } as React.CSSProperties;
+    const style = { "--ctr-expression-banner-max-rows": banner.fieldMaxRows } as React.CSSProperties;
     return (
       <div className="svc-expression-banner">
-        <div ref={this.fieldRef} className={this.props.expressionFieldCss} role="button" tabIndex={0}
-          aria-label={this.props.expressionFieldLabel} aria-describedby={this.props.expressionTextId}
+        <div ref={this.fieldRef} className={banner.fieldCss} role="button" tabIndex={0}
+          aria-label={banner.fieldLabel} aria-describedby={banner.textId}
           onClick={this.onFieldClick} onKeyDown={this.onFieldKeyDown}>
-          <div className={this.props.expressionTextCss} id={this.props.expressionTextId} style={style}>{this.props.expressionFieldText}</div>
+          <div className={banner.textCss} id={banner.textId} style={style}>{banner.fieldText}</div>
         </div>
       </div>
     );

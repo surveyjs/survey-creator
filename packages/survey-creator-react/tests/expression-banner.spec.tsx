@@ -110,7 +110,7 @@ describe("Expression banner in the designer", () => {
     expect(creator.selectedElement?.name).toBe("total");
 
     act(() => {
-      adorner.cancelExpressionEditing();
+      adorner.expressionBanner.cancelEditing();
     });
     const space = keyDown(fieldOf("total"), { key: " " });
     expect(space.defaultPrevented).toBe(true);
