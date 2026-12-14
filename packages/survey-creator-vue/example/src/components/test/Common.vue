@@ -9,6 +9,8 @@ import { registerSurveyTheme, SurveyCreatorModel, registerCreatorTheme, type ICr
 import SurveyThemes from "survey-core/themes";
 registerSurveyTheme(SurveyThemes);
 registerCreatorTheme(SurveyThemes);
+// as the React and JS test pages, which load survey-core/themes as a script
+(window as any).SurveyTheme = SurveyThemes;
 import "survey-core/survey.i18n";
 import "survey-creator-core/survey-creator-core.i18n";
 import { nextTick, ref, shallowRef } from "vue";

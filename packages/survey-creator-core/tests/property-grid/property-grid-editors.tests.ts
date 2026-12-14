@@ -2722,3 +2722,26 @@ test("multiplevalues property with dependsOn drops only the values that are no l
   Serializer.removeProperty("question", "tags");
   Serializer.removeProperty("question", "mode");
 });
+test("Expression and condition editors are expressionedit, host events see the same name and title actions", () => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "text", name: "q2" }] };
+  const created: Array<string> = [];
+  creator.onPropertyEditorCreated.add((_, options) => {
+    if (["visibleIf", "defaultValueExpression"].indexOf(options.property.name) > -1) {
+      created.push(options.editor.name + ":" + options.editor.getType());
+    }
+  });
+  const titleActions: Array<string> = [];
+  creator.onPropertyEditorUpdateTitleActions.add((_, options) => {
+    if (options.property.name === "visibleIf") {
+      titleActions.push(options.editor.name + ":" + options.editor.getType() + ":" + options.titleActions.map(a => a.id).join(","));
+    }
+  });
+  creator.selectQuestionByName("q1");
+  const condition = creator.propertyGrid.getQuestionByName("visibleIf");
+  condition.getTitleToolbar();
+  expect(created).toEqual(["visibleIf:expressionedit", "defaultValueExpression:expressionedit"]);
+  expect(titleActions).toEqual(["visibleIf:expressionedit:property-grid-help,property-grid-clear,property-grid-setup"]);
+  expect(condition.rows).toBe(2);
+  expect(condition.textUpdateMode).toBe("onBlur");
+});

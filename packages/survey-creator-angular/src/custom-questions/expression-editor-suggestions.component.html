@@ -1,0 +1,9 @@
+<ng-template #template>
+  <sv-ng-list [model]="model"></sv-ng-list>
+  <ng-container *ngIf="editor as editor">
+    <div *ngIf="functionDescription as functionDescription" class="svc-expression-editor__suggestion-details">
+      <svc-expression-function-description [description]="functionDescription" [details]="editor.functionDetails"></svc-expression-function-description>
+    </div>
+  </ng-container>
+  <div *ngIf="!functionDescription && !!description" class="svc-expression-editor__suggestion-description">{{ description }}</div>
+</ng-template>

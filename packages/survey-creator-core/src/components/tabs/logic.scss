@@ -309,6 +309,11 @@
 .svc-logic-question-text-editor {
   margin-top: var(--sjs2-spacing-x200);
 }
+// The condition's text editor grows with its text: from its rows up to expressionEditorMaxRows (the
+// Angular and Vue fallbacks, a plain textarea, grow with survey-core's autoGrow)
+.sd-comment.sl-comment.svc-logic-question-text-editor {
+  height: auto;
+}
 // The AI line has a title and its action only: without an input to size it, the question
 // would shrink to its title, so it takes the whole row and its empty content is hidden
 .svc-logic-question-ai-prompt {
