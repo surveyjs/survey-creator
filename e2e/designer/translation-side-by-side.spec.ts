@@ -1132,9 +1132,10 @@ test.describe(title + " containers", () => {
 
   test("page strings dialog: own strings only, edits the title translation", async ({ page }) => {
     await openTranslation(page, containersJson);
-    // page1 has no header row (no title, no description) - page2 has a title.
+    // page1 has no header row (no title, no description) - page2 has a title. The pages
+    // dropdown names a page by its title, so page2 is listed as "Page 2 title".
     await getBarItemByTitle(page, "page1").click();
-    await getListItemByText(page, "page2").click();
+    await getListItemByText(page, "Page 2 title").click();
     const target = page.locator(".st-side-by-side__target");
     await target.locator(".sd-page__title .svc-translation-state--untranslated").click();
     const dialog = getStringsDialog(page);
