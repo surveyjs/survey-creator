@@ -18,6 +18,7 @@ import { getPredefinedBackgoundColorsChoices, getPredefinedColorsItemValues } fr
 import { UIPreset, PredefinedCreatorPresets } from "../../ui-presets-creator/presets";
 import { ComponentContainerModel } from "../component-container/component-container";
 import { ISurveyPropertyGridDefinition } from "../../question-editor/definition";
+import type { ExpressionBannerModel } from "../expression-banner";
 export class TabDesignerPlugin implements ICreatorPlugin {
   public model: TabDesignerViewModel;
   public propertyGridViewModel: PropertyGridViewModel;
@@ -37,6 +38,8 @@ export class TabDesignerPlugin implements ICreatorPlugin {
   private tabControlModelValue: TabControlModel;
   private prevActivePage: string;
   private presetModel: CreatorPresetsModel;
+  // internal: the Expression question banner in the edit mode, one at a time (ExpressionBannerModel)
+  public editingExpressionBanner: ExpressionBannerModel;
 
   public get tabControlModel() {
     return this.tabControlModelValue;

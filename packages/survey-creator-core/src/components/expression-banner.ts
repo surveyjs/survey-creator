@@ -10,13 +10,11 @@ import { validateExpressionText } from "../expression-editor/expression-validati
 const maxTextLength = 100;
 // the in-place editor's rows: it grows from them as the expression gets longer
 const editorRows = 1;
-// The banner that edits its expression, per creator: one at a time
-const editingBanners = new WeakMap<SurveyCreatorModel, ExpressionBannerModel>();
 const erroredExpressionPropertyName = "errored_expression";
 
 // An Expression question renders nothing in the designer (its value is calculated at runtime), so its banner
-// shows the expression instead: a one-line summary (text), or, when the property can be edited (canEdit), the whole
-// expression in a read-only field that turns into the editor in place.
+// shows the expression instead: a one-line summary (text), and the whole expression in a read-only field that
+// turns into the editor in place when the property can be edited (canEdit, checked when the edit starts).
 // The question's adorner creates the model for an Expression question and disposes it when it lets the question go.
 // The renderer shows the field (fieldText, fieldCss, textCss) and starts the edit mode from it (a click, Enter or
 // Space), shows the editor question while the edit mode is on, and passes the editor's keys and focus changes here.
@@ -75,9 +73,10 @@ export class ExpressionBannerModel extends Base {
     const creator = this.creator;
     const el: any = this.question;
     if (!el || creator.readOnly || !creator.isSidebarVisible) return false;
+    // Banners live on the designer tab: it holds the edit session.
     // setSidebarEnabled(false) collapses the sidebar and keeps it closed: no property is edited then.
-    const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
-    if (!!designer && !designer.isSidebarEnabled) return false;
+    const designer = this.designer;
+    if (!designer || !designer.isSidebarEnabled) return false;
     const prop = Serializer.findProperty(el.getType(), "expression");
     if (!SurveyHelper.isPropertyVisible(el, prop, creator) || !creator.isCanModifyProperty(el, "expression")) return false;
     // the property grid hides the editor by the property's visibleIf and disables it by its enableIf
@@ -94,12 +93,12 @@ export class ExpressionBannerModel extends Base {
 
   public startEditing(): void {
     if (this.isEditing || this.isDisposed || !this.canEdit()) return;
-    const creator = this.creator;
-    const editingBanner = editingBanners.get(creator);
+    const designer = this.designer;
+    const editingBanner = designer.editingExpressionBanner;
     if (!!editingBanner && editingBanner !== this) editingBanner.commitEditing();
     this.selectQuestion();
     const editor = this.createEditor();
-    editingBanners.set(creator, this);
+    designer.editingExpressionBanner = this;
     this.setPropertyValue("editor", editor);
   }
   // Writes the text through the path of a property grid edit: onBeforePropertyChanged, one undo step,
@@ -185,6 +184,9 @@ export class ExpressionBannerModel extends Base {
     super.dispose();
   }
 
+  private get designer(): TabDesignerPlugin {
+    return this.creator.getPlugin<TabDesignerPlugin>("designer", false);
+  }
   private updateText(): void {
     this.setPropertyValue("text", this.getText());
     this.setPropertyValue("fieldText", this.getEditorText());
@@ -251,7 +253,8 @@ export class ExpressionBannerModel extends Base {
   private endEditing(): void {
     const editor = this.editor;
     if (!editor) return;
-    if (editingBanners.get(this.creator) === this) editingBanners.delete(this.creator);
+    const designer = this.designer;
+    if (designer?.editingExpressionBanner === this) designer.editingExpressionBanner = undefined;
     this.setPropertyValue("editor", undefined);
     this.editStartText = undefined;
     const survey = <SurveyModel>editor.survey;

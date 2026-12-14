@@ -3,6 +3,8 @@ import { Serializer } from "survey-core";
 import { CreatorTester } from "./creator-tester";
 import { onTestFinished, vi } from "vitest";
 import { ExpressionEditorModel } from "../src/expression-editor/expression-editor";
+import { ExpressionBannerModel } from "../src/components/expression-banner";
+import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
 
 // In-place editing of an Expression question's expression in its banner
 function createExpressionAdorner(json: any, name: string = "q1"): { creator: CreatorTester, question: any, adorner: QuestionAdornerViewModel } {
@@ -81,21 +83,20 @@ test("Expression question: the banner field is not editable when the expression 
   let params = adorner.createBannerParams();
   expect(adorner.isBannerShowing).toBe(true);
   expect(params.text).toBe("1 + 1");
-  expect(params.expression).toBeUndefined();
+  expect(params.expression.canEdit()).toBe(false);
 
   canShowExpression = true;
-  params = adorner.createBannerParams();
-  expect(params.expression).toBe(adorner.expressionBanner);
+  expect(adorner.expressionBanner.canEdit()).toBe(true);
 
   creator.removeSidebar = true;
-  expect(adorner.createBannerParams().expression).toBeUndefined();
+  expect(adorner.expressionBanner.canEdit()).toBe(false);
   creator.removeSidebar = false;
-  expect(adorner.createBannerParams().expression).toBe(adorner.expressionBanner);
+  expect(adorner.expressionBanner.canEdit()).toBe(true);
 
   creator.readOnly = true;
   params = adorner.createBannerParams();
   expect(params.text).toBe("1 + 1");
-  expect(params.expression).toBeUndefined();
+  expect(params.expression.canEdit()).toBe(false);
 });
 test("Expression question: the banner field is not editable while the sidebar is disabled", (): any => {
   const creator = new CreatorTester();
@@ -108,14 +109,14 @@ test("Expression question: the banner field is not editable while the sidebar is
   expect(creator.showSidebar).toBe(false);
   const params = adorner.createBannerParams();
   expect(params.text).toBe("1 + 1");
-  expect(params.expression).toBeUndefined();
+  expect(params.expression.canEdit()).toBe(false);
   adorner.expressionBanner.startEditing();
   expect(adorner.expressionBanner.isEditing).toBe(false);
   expect(creator.showSidebar).toBe(false);
   expect(creator.selectedElementName).toBe("q1");
 
   creator.setSidebarEnabled(true);
-  expect(adorner.createBannerParams().expression).toBe(adorner.expressionBanner);
+  expect(adorner.expressionBanner.canEdit()).toBe(true);
 });
 test("Expression question: the banner field is not editable when the expression cannot be modified", (): any => {
   const creator = new CreatorTester();
@@ -130,13 +131,13 @@ test("Expression question: the banner field is not editable when the expression 
   creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] };
   const q1 = creator.survey.getQuestionByName("q1");
   const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  expect(adorner.createBannerParams().expression).toBeUndefined();
+  expect(adorner.expressionBanner.canEdit()).toBe(false);
 
   expressionReadOnly = false;
-  expect(adorner.createBannerParams().expression).toBe(adorner.expressionBanner);
+  expect(adorner.expressionBanner.canEdit()).toBe(true);
 
   allowEdit = false;
-  expect(adorner.createBannerParams().expression).toBeUndefined();
+  expect(adorner.expressionBanner.canEdit()).toBe(false);
 });
 test("Expression question: the banner field is not editable when the expression property is invisible or read-only in metadata", (): any => {
   const prop = Serializer.findProperty("expression", "expression");
@@ -151,12 +152,12 @@ test("Expression question: the banner field is not editable when the expression 
   const q2 = creator.survey.getQuestionByName("q2");
   creator.selectElement(q1);
   const adorner = new QuestionAdornerViewModel(creator, q2, <any>undefined);
-  expect(adorner.createBannerParams().expression).toBe(adorner.expressionBanner);
+  expect(adorner.expressionBanner.canEdit()).toBe(true);
 
   prop.visible = false;
   let params = adorner.createBannerParams();
   expect(params.text).toBe("1 + 1");
-  expect(params.expression).toBeUndefined();
+  expect(params.expression.canEdit()).toBe(false);
   adorner.expressionBanner.startEditing();
   expect(adorner.expressionBanner.isEditing).toBe(false);
   expect(creator.selectedElementName).toBe("q1");
@@ -165,13 +166,13 @@ test("Expression question: the banner field is not editable when the expression 
   prop.readOnly = true;
   params = adorner.createBannerParams();
   expect(params.text).toBe("1 + 1");
-  expect(params.expression).toBeUndefined();
+  expect(params.expression.canEdit()).toBe(false);
   adorner.expressionBanner.startEditing();
   expect(adorner.expressionBanner.isEditing).toBe(false);
   expect(creator.selectedElementName).toBe("q1");
 
   prop.readOnly = false;
-  expect(adorner.createBannerParams().expression).toBe(adorner.expressionBanner);
+  expect(adorner.expressionBanner.canEdit()).toBe(true);
 });
 test("Expression question: the banner field follows the expression property's visibleIf and enableIf", (): any => {
   useFakeFocusTimers();
@@ -193,31 +194,31 @@ test("Expression question: the banner field follows the expression property's vi
   const q2 = creator.survey.getQuestionByName("q2");
   creator.selectElement(q1);
   const adorner = new QuestionAdornerViewModel(creator, q2, <any>undefined);
-  expect(adorner.createBannerParams().expression).toBe(adorner.expressionBanner);
+  expect(adorner.expressionBanner.canEdit()).toBe(true);
   expect(checkedObj).toBe(q2);
 
   isVisible = false;
-  expect(adorner.createBannerParams().expression).toBeUndefined();
+  expect(adorner.expressionBanner.canEdit()).toBe(false);
   adorner.expressionBanner.startEditing();
   expect(adorner.expressionBanner.isEditing).toBe(false);
   expect(creator.selectedElementName).toBe("q1");
 
   isVisible = true;
   isEnabled = false;
-  expect(adorner.createBannerParams().expression).toBeUndefined();
+  expect(adorner.expressionBanner.canEdit()).toBe(false);
   adorner.expressionBanner.startEditing();
   expect(adorner.expressionBanner.isEditing).toBe(false);
   expect(creator.selectedElementName).toBe("q1");
 
   isEnabled = true;
-  expect(adorner.createBannerParams().expression).toBe(adorner.expressionBanner);
+  expect(adorner.expressionBanner.canEdit()).toBe(true);
 
   // a set overriding property disables the editor in the property grid
   prop.overridingProperty = "readOnly";
   q2.readOnly = true;
-  expect(adorner.createBannerParams().expression).toBeUndefined();
+  expect(adorner.expressionBanner.canEdit()).toBe(false);
   q2.readOnly = false;
-  expect(adorner.createBannerParams().expression).toBe(adorner.expressionBanner);
+  expect(adorner.expressionBanner.canEdit()).toBe(true);
 
   adorner.expressionBanner.startEditing();
   expect(adorner.expressionBanner.isEditing).toBe(true);
@@ -493,7 +494,7 @@ test("Expression question: no in-place edit when the expression cannot be edited
   useFakeFocusTimers();
   const checkNoEditing = () => {
     const params = adorner.createBannerParams();
-    expect(params.expression).toBeFalsy();
+    expect(params.expression.canEdit()).toBe(false);
     const selected = creator.selectedElement;
     adorner.expressionBanner.startEditing();
     expect(adorner.expressionBanner.isEditing).toBe(false);
@@ -508,7 +509,7 @@ test("Expression question: no in-place edit when the expression cannot be edited
   creator.setSidebarEnabled(false);
   checkNoEditing();
   creator.setSidebarEnabled(true);
-  expect(adorner.createBannerParams().expression).toBe(adorner.expressionBanner);
+  expect(adorner.expressionBanner.canEdit()).toBe(true);
 
   // editing is no longer allowed when the edit is committed: the text is dropped
   adorner.expressionBanner.startEditing();
@@ -546,7 +547,12 @@ test("Expression question: only one banner is in the edit mode at a time", (): a
   otherAdorner.expressionBanner.startEditing();
   expect(adorner2.expressionBanner.isEditing).toBe(true);
   expect(otherAdorner.expressionBanner.isEditing).toBe(true);
+  // the designer tab holds the session
+  const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
+  expect(designer.editingExpressionBanner).toBe(adorner2.expressionBanner);
   otherAdorner.expressionBanner.cancelEditing();
+  adorner2.expressionBanner.cancelEditing();
+  expect(designer.editingExpressionBanner).toBeUndefined();
 });
 test("Expression question: idle banners create no expression editor engine", (): any => {
   useFakeFocusTimers();
@@ -599,4 +605,16 @@ test("Expression question: the banner field's problem flag is checked when the e
   expect(adorner.createBannerParams().expression.fieldCss).not.toContain("sd-formbox--error");
   expect(spy).toHaveBeenCalledTimes(2);
   expect(adorner.createBannerParams().expression.textId).toBe(question.id + "_expression_banner");
+});
+test("Expression question: the params always carry the banner, with no action, and don't call canEdit", (): any => {
+  const { creator, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] });
+  const spy = vi.spyOn(ExpressionBannerModel.prototype, "canEdit");
+  onTestFinished(() => spy.mockRestore());
+  creator.readOnly = true;
+  const params = adorner.createBannerParams();
+  expect(params.expression).toBe(adorner.expressionBanner);
+  expect(params.text).toBe("1 + 1");
+  expect("actionText" in params).toBe(false);
+  expect("onClick" in params).toBe(false);
+  expect(spy).not.toHaveBeenCalled();
 });

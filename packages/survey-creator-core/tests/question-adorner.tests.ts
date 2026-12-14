@@ -1953,7 +1953,7 @@ test("Expression question: the banner shows its expression", (): any => {
   const params = adorner.createBannerParams();
   expect(params.text).toBe("{price} * {quantity}");
   // no action under the expression: the field edits it in place
-  expect(params.actionText).toBe("");
+  expect(params.actionText).toBeUndefined();
   expect(params.expression).toBe(adorner.expressionBanner);
   expect(params.expression.fieldText).toBe("{price} * {quantity}");
   expect(params.expression.fieldLabel).toBe("Edit expression");
@@ -2107,11 +2107,15 @@ test("Expression question: detaching the adorner while editing disposes of the e
   expect(banner2.isDisposed).toBe(true);
   expect(adorner2.expressionBanner).not.toBe(banner2);
   expect(adorner2.expressionBanner.isEditing).toBe(false);
-  // the creator's slot is free for another banner
+  // the designer tab's slot is free for another banner
+  const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
+  expect(designer.editingExpressionBanner).toBeUndefined();
   adorner2.expressionBanner.startEditing();
+  expect(designer.editingExpressionBanner).toBe(adorner2.expressionBanner);
   expect(adorner2.expressionBanner.editor.editor.text).toBe("5");
   const banner3 = adorner2.expressionBanner;
   adorner2.dispose();
+  expect(designer.editingExpressionBanner).toBeUndefined();
   expect(banner3.isEditing).toBe(false);
   expect(banner3.isDisposed).toBe(true);
   expect(adorner2.expressionBanner).toBeUndefined();

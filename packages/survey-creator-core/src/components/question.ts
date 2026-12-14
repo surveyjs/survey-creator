@@ -46,10 +46,10 @@ import { ExpressionBannerModel } from "./expression-banner";
 
 export interface QuestionBannerParams {
   text: string;
-  actionText: string;
-  onClick: () => void;
-  // An Expression question's banner whose expression can be edited in place: the renderer shows the model's field,
-  // and its editor while the edit mode is on
+  // the Expression question's banner has no action
+  actionText?: string;
+  onClick?: () => void;
+  // An Expression question's banner: the renderer shows the model's field, and its editor while the edit mode is on
   expression?: ExpressionBannerModel;
 }
 
@@ -298,12 +298,8 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   private createExpressionParams(): QuestionBannerParams {
     const banner = this.expressionBanner;
     if (!banner) return null;
-    // An empty actionText renders no action under the expression: the field edits it in place
-    const res: QuestionBannerParams = { text: this.expressionBannerText || banner.placeholder, actionText: "", onClick: () => { } };
-    if (banner.canEdit()) {
-      res.expression = banner;
-    }
-    return res;
+    // no action under the expression: the field edits it in place, when canEdit() allows it
+    return { text: this.expressionBannerText || banner.placeholder, expression: banner };
   }
   private createCarryForwardParams(): QuestionBannerParams {
     if (!this.isUsingCarryForward) return null;
