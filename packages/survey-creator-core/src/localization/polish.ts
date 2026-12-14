@@ -240,8 +240,6 @@ export var polishStrings = {
     saved: "Zapisano",
     // [Auto-translated] "Error! Editor content is not saved."
     saveError: "Błąd! Zawartość edytora nie jest zapisywana.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Ustawienia językowe",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Ustawienia motywu",
     // [Auto-translated] "Add Language"

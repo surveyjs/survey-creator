@@ -240,8 +240,6 @@ export const thStrings = {
     saved: "บันทึกแล้ว",
     // "Error! Editor content is not saved."
     saveError: "ข้อผิดพลาด! เนื้อหาของตัวแก้ไขไม่ได้รับการบันทึก",
-    // "Language Settings"
-    translationPropertyGridTitle: "การตั้งค่าภาษา",
     // "Theme Settings"
     themePropertyGridTitle: "การตั้งค่าธีม",
     // [Auto-translated] "Add Language"

@@ -240,8 +240,6 @@ export var mnStrings = {
     saved: "Хадгалсан",
     // "Error! Editor content is not saved."
     saveError: "Алдаа! Зассан агуулга хадгалагдаагүй байна.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Хэлний тохиргоо",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Сэдвийн тохиргоо",
     // [Auto-translated] "Add Language"

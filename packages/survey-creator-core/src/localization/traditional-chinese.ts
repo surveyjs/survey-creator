@@ -240,8 +240,6 @@ export var traditionalChineseTranslation = {
     saved: "已保存",
     // [Auto-translated] "Error! Editor content is not saved."
     saveError: "錯誤！不保存編輯器內容。",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "語言設置",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "主題設置",
     // [Auto-translated] "Add Language"

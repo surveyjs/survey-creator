@@ -240,8 +240,6 @@ export let svStrings = {
     saved: "Sparat",
     // "Error! Editor content is not saved."
     saveError: "Fel! Innehållet i enkäten är inte sparat.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Språkinställningar",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Tema Inställningar",
     // [Auto-translated] "Add Language"

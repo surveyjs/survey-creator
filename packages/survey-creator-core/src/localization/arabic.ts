@@ -240,8 +240,6 @@ export var arStrings = {
     saved: "تم الحفظ",
     // [Auto-translated] "Error! Editor content is not saved."
     saveError: "خطأ! محتوى المحرر لا يتم حفظه.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "إعدادات اللغة",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "إعدادات النسق",
     // [Auto-translated] "Add Language"

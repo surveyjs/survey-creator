@@ -240,8 +240,6 @@ export var slStrings = {
     saved: "Shranjeno",
     // "Error! Editor content is not saved."
     saveError: "Napaka! Vsebina urejevalnika ni shranjena.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Jezikovne nastavitve",
     // "Theme Settings"
     themePropertyGridTitle: "Nastavitve teme",
     // [Auto-translated] "Add Language"

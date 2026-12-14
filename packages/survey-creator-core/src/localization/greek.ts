@@ -240,8 +240,6 @@ export var grStrings = {
     saved: "Αποθηκεύτηκε",
     // "Error! Editor content is not saved."
     saveError: "Σφάλμα! Το περιεχόμενο δεν αποθηκεύτηκε.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Ρυθμίσεις Γλώσσας",
     // "Theme Settings"
     themePropertyGridTitle: "Ρυθμίσεις Θέματος",
     // "Add Language"

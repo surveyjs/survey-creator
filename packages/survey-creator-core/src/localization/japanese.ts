@@ -240,8 +240,6 @@ export var jaStrings = {
     saved: "保存済み",
     // "Error! Editor content is not saved."
     saveError: "エラー！ エディタのコンテンツは保存されません。",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "言語設定",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "テーマ設定",
     // [Auto-translated] "Add Language"

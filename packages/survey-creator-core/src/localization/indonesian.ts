@@ -240,8 +240,6 @@ export var indonesianStrings = {
     saved: "Tersimpan",
     // "Error! Editor content is not saved."
     saveError: "Error! Konten editor tidak berhasil disimpan.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Pengaturan Bahasa",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Pengaturan Tema",
     // [Auto-translated] "Add Language"

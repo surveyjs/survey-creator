@@ -240,8 +240,6 @@ export var nlStrings = {
     saved: "Opgeslagen",
     // "Error! Editor content is not saved."
     saveError: "Fout! De inhoud van de editor wordt niet opgeslagen.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Taalinstellingen",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Thema-instellingen",
     // [Auto-translated] "Add Language"

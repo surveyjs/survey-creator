@@ -240,8 +240,6 @@ export var fiStrings = {
     saved: "Tallennettu",
     // "Error! Editor content is not saved."
     saveError: "Virhe! Editorin sisältöä ei ole tallennettu.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Kieliasetukset",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Teeman asetukset",
     // [Auto-translated] "Add Language"

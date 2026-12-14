@@ -240,8 +240,6 @@ export var czStrings = {
     saved: "Uloženo",
     // "Error! Editor content is not saved."
     saveError: "Chyba! Obsah editoru není uložen.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Nastavení jazyka",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Nastavení motivu",
     // [Auto-translated] "Add Language"

@@ -240,8 +240,6 @@ export var spanishTranslation = {
     saved: "Guardado",
     // "Error! Editor content is not saved."
     saveError: "¡Error!El contenido del editor no se ha guardado",
-    // "Language Settings"
-    translationPropertyGridTitle: "Opciones de lenguaje",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Configuración del tema",
     // [Auto-translated] "Add Language"

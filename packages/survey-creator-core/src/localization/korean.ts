@@ -240,8 +240,6 @@ export var koreanStrings = {
     saved: "저장됨",
     // [Auto-translated] "Error! Editor content is not saved."
     saveError: "오류! 편집기 컨텐츠는 저장되지 않습니다.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "언어 설정",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "테마 설정",
     // [Auto-translated] "Add Language"

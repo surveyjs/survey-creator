@@ -240,8 +240,6 @@ export var ruStrings = {
     saved: "Сохраненный",
     // "Error! Editor content is not saved."
     saveError: "Ошибка! Содержание редактора не сохранено.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Языковые настройки",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Настройки темы",
     // [Auto-translated] "Add Language"

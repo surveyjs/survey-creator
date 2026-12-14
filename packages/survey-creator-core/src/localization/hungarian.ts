@@ -240,8 +240,6 @@ export var huStrings = {
     saved: "Mentve",
     // "Error! Editor content is not saved."
     saveError: "Hiba! A szerkesztő értéke nem került mentésre.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Nyelvi beállítások",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Téma beállítások",
     // [Auto-translated] "Add Language"

@@ -53,7 +53,7 @@ export class TabTranslationPlugin implements ICreatorPlugin {
     this.showOneCategoryInPropertyGrid = creator.showOneCategoryInPropertyGrid;
     this.tabControlModel = new TabControlModel(this.creator.sidebar);
     this.sidebarTab = this.creator.sidebar.addPage("translation");
-    this.sidebarTab.locTitleName = "ed.translationPropertyGridTitle";
+    this.sidebarTab.locTitleName = "ed.translationLanguages";
     this.createActions().forEach(action => creator.toolbar.actions.push(action));
   }
   private wireModelCallbacks(model: TranslationBase): void {
@@ -277,7 +277,6 @@ export class TabTranslationPlugin implements ICreatorPlugin {
 
       this.tabControlModel.topToolbar.setItems([action]);
       this.creator.sidebar.header.title = languagesString;
-      this.creator.sidebar.header.subTitle = this.sidebarTab.caption;
     }
   }
   private createMergeLocaleWithDefaultActionTitleUpdater(): any {

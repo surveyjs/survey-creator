@@ -240,8 +240,6 @@ export var germanTranslation = {
     saved: "Gespeichert",
     // "Error! Editor content is not saved."
     saveError: "Fehler! Der Inhalt des Editors wurde nicht gespeichert.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Übersetzungseinstellungen",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Theme-Einstellungen",
     // [Auto-translated] "Add Language"

@@ -240,8 +240,6 @@ export var turkishStrings = {
     saved: "Kaydedildi",
     // "Error! Editor content is not saved."
     saveError: "Hata! Editor içerisi kaydedilmedi.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Dil Ayarları",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Tema Ayarları",
     // [Auto-translated] "Add Language"
