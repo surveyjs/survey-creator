@@ -529,7 +529,7 @@ export class StringEditorViewModelBase extends Base {
   private restoreEditorContent(target: HTMLElement, value: string): void {
     if (!target) return;
     if (this.richTextMode !== "none" || this.locString.hasHtml) {
-      target.innerHTML = value;
+      target.innerHTML = sanitizeEditableContent(value);
     } else {
       target.innerText = value;
     }
