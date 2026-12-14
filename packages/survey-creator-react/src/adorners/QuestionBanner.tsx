@@ -91,8 +91,7 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
     if (!!editor) {
       return (
         <div className="svc-expression-banner" onKeyDown={this.onEditorKeyDown} onBlur={this.onEditorBlur}>
-          {/* the editor's own survey: the question component renders only with a creator, and this one uses none of it */}
-          <SurveyQuestionExpressionEdit question={editor} creator={editor.survey} isDisplayMode={false}></SurveyQuestionExpressionEdit>
+          <SurveyQuestionExpressionEdit question={editor} isDisplayMode={false}></SurveyQuestionExpressionEdit>
         </div>
       );
     }

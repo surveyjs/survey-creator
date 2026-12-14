@@ -402,6 +402,17 @@ describe("Expression editor (expressionedit)", () => {
     expect(container.querySelector("textarea")).toBeTruthy();
     expect(container.querySelector(".svc-expression-editor")).toBeNull();
   });
+  test("it renders with no creator: it needs only the question", () => {
+    const question = createQuestion();
+    question.value = "{age} > 1";
+    act(() => {
+      ReactDOM.render(React.createElement(SurveyQuestionExpressionEdit, { question: question, isDisplayMode: false }), container);
+    });
+    const textarea = container.querySelector("textarea");
+    expect(textarea).toBeTruthy();
+    expect(textarea.value).toBe("{age} > 1");
+    expect(container.querySelector(".svc-expression-editor")).toBeTruthy();
+  });
   test("the function picker: the search box, the rows, the highlighted function's description and Cancel / Apply", () => {
     FunctionFactory.Instance.register({
       name: "testPickerFn", func: () => 1, description: "Counts the unicorns", returnType: "number",

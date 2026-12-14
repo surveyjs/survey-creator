@@ -44,7 +44,8 @@ export class ExpressionBannerModel extends Base {
   public get placeholder(): string {
     return this.creator.getLocString("ed.expressionBannerPlaceholder");
   }
-  // the field's accessible name
+  // The field's accessible name. The key's name is from the time the banner had a link to the property grid:
+  // every language has a translation of it, and its text names the field too
   public get fieldLabel(): string {
     return this.creator.getLocString("ed.expressionBannerLinkText");
   }
@@ -60,7 +61,7 @@ export class ExpressionBannerModel extends Base {
   public get textCss(): string {
     return toCssClasses(this.getCommentCss().control, "svc-expression-banner__text");
   }
-  // the field's name is the link's text: the expression describes it
+  // the id of the field's text: the expression describes the field (aria-describedby)
   public get textId(): string {
     return this.question.id + "_expression_banner";
   }

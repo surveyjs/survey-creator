@@ -298,7 +298,7 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   private createExpressionParams(): QuestionBannerParams {
     const banner = this.expressionBanner;
     if (!banner) return null;
-    // An empty actionText renders the banner without a link: the field edits the expression in place
+    // An empty actionText renders no action under the expression: the field edits it in place
     const res: QuestionBannerParams = { text: this.expressionBannerText || banner.placeholder, actionText: "", onClick: () => { } };
     if (banner.canEdit()) {
       res.expression = banner;

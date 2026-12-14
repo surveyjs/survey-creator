@@ -87,7 +87,7 @@ test.describe("Expression question banner", () => {
     }, json);
   });
 
-  test("The banner has no link", async ({ page }) => {
+  test("The banner shows the expression with no action under it", async ({ page }) => {
     const banner = page.locator(".svc-question__content--expression .svc-carry-forward-panel");
     await expect(banner).toContainText("{price} * {quantity}");
     await expect(banner.locator(".svc-carry-forward-panel__link")).toHaveCount(0);

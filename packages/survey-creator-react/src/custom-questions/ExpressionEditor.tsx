@@ -59,6 +59,11 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
   protected get question(): QuestionExpressionEditModel {
     return this.questionBase as QuestionExpressionEditModel;
   }
+  // The base class renders a question only with a creator. This editor uses none: the designer's banner renders it
+  // with no creator.
+  protected canRender(): boolean {
+    return !!this.questionBase;
+  }
   componentDidMount(): void {
     super.componentDidMount();
     this.question.onEditorTextUpdated.add(this.onTextUpdated);
