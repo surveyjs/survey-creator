@@ -66,4 +66,13 @@ export class DropdownChoicesViewModel extends Base {
     }
     return this.collapseActionValue;
   }
+  // The action's title is a ComputedUpdater subscribed to question.renderedChoices: dispose it
+  // so it does not re-run against a host whose question is gone (#8141).
+  public dispose(): void {
+    if (!!this.collapseActionValue) {
+      this.collapseActionValue.dispose();
+      this.collapseActionValue = undefined;
+    }
+    super.dispose();
+  }
 }
