@@ -164,6 +164,24 @@ test.describe(title, () => {
     await compareScreenshot(page, stringsView, "translation-tab-show-all-strings.png", { maxDiffPixels: 50 });
   });
 
+  test("side by side: the required mark of a matrix column title", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openTranslation(page, {
+      locale: "de",
+      elements: [
+        {
+          type: "matrixdynamic",
+          name: "q1",
+          rowCount: 1,
+          columns: [{ name: "col1", title: { default: "Column 1", de: "Spalte 1" }, isRequired: true }]
+        }
+      ]
+    });
+    const columnTitle = page.locator(".st-side-by-side__target .sd-table__cell--column-title");
+    await expect(columnTitle.locator(".sv-string-editor")).toHaveText("Spalte 1");
+    await compareScreenshot(page, columnTitle, "translation-side-by-side-matrix-column-required.png");
+  });
+
   test("side by side: the target language dropdown with a selected language", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openTranslation(page, sideBySideJSON);
