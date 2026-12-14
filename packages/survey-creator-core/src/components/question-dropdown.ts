@@ -94,6 +94,14 @@ export class QuestionDropdownAdornerViewModel extends QuestionAdornerViewModel i
     }
     super.detachElement(surveyElement);
   }
+  // React unmounts the adorner (for example, when the question is deleted) with detachFromUI, not
+  // dispose: the collapse action must not stay subscribed to the detached question (#8277).
+  public detachFromUI(): void {
+    if (!!this.choicesModel) {
+      this.choicesModel.resetCollapseAction();
+    }
+    super.detachFromUI();
+  }
   public dispose(): void {
     if (!!this.choicesModel) {
       this.choicesModel.dispose();

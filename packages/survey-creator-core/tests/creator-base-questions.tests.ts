@@ -1937,6 +1937,47 @@ test("QuestionDropdownAdornerViewModel: the collapse action is disposed with the
   expect(() => { question.choices = question.choices.slice(1); }).not.toThrow();
   expect(question.choices).toHaveLength(13);
 });
+test("QuestionDropdownAdornerViewModel: the collapse action is disposed when the adorner is detached from UI, Bug#8277", (): any => {
+  const creator: CreatorTester = new CreatorTester();
+  const choices = Array.from({ length: 14 }, (_, i) => ({ value: "c" + (i + 1), text: "Choice " + (i + 1) }));
+  creator.JSON = { elements: [{ type: "dropdown", name: "q", choices: choices }] };
+  const question = <QuestionDropdownModel>creator.survey.getQuestionByName("q");
+  const model = new QuestionDropdownAdornerViewModel(creator, question, null);
+  const action = model.collapseAction;
+  expect(action.title).toBe("Show more");
+  // Deleting the question unmounts its React adorner, which only detaches the model from UI.
+  creator.deleteElement(question);
+  model.detachFromUI();
+  expect(() => { question.choices = question.choices.slice(1); }).not.toThrow();
+  expect(action.isDisposed).toBeTruthy();
+  creator.undo();
+  expect(creator.survey.getQuestionByName("q")).toBe(question);
+  expect(() => { question.choices = question.choices.slice(1); }).not.toThrow();
+  expect(question.choices).toHaveLength(12);
+});
+test("QuestionDropdownAdornerViewModel: a re-attached adorner creates a new working collapse action, Bug#8277", (): any => {
+  const creator: CreatorTester = new CreatorTester();
+  const choices = Array.from({ length: 14 }, (_, i) => ({ value: "c" + (i + 1), text: "Choice " + (i + 1) }));
+  creator.JSON = { elements: [{ type: "dropdown", name: "q", choices: choices }] };
+  const question = <QuestionDropdownModel>creator.survey.getQuestionByName("q");
+  const model = new QuestionDropdownAdornerViewModel(creator, question, null);
+  const oldAction = model.collapseAction;
+  expect(oldAction.title).toBe("Show more");
+  // React unmounts and mounts the same adorner component again: detachFromUI, then attachToUI.
+  model.detachFromUI();
+  model.attachToUI(question);
+  const action = model.collapseAction;
+  expect(action).not.toBe(oldAction);
+  expect(oldAction.isDisposed).toBeTruthy();
+  expect(action.isDisposed).toBeFalsy();
+  expect(action.title).toBe("Show more");
+  action.action();
+  expect(action.title).toBe("Show less");
+  question.choices = question.choices.slice(0, 2);
+  expect(model.needToCollapse).toBeFalsy();
+  model.dispose();
+  expect(action.isDisposed).toBeTruthy();
+});
 test("Check QuestionDropdownAdornerViewModel with unset maxVisibleChoices", (): any => {
   const creator: CreatorTester = new CreatorTester();
   creator.maxVisibleChoices = -1;
