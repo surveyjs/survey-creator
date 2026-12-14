@@ -79,6 +79,11 @@ describe("Expression banner in the designer", () => {
     expect(container.querySelector("#" + field.getAttribute("aria-describedby")).textContent).toBe("{price} * 2");
     expect(field.textContent).toBe("{price} * 2");
     expect(bannerOf("total").querySelector("textarea")).toBeNull();
+    // no link under the field: the field opens the editor
+    expect(bannerOf("total").querySelector(".svc-carry-forward-panel__link")).toBeNull();
+    // the field grows with the text up to the lines the editor grows to
+    const text = container.querySelector("#" + field.getAttribute("aria-describedby")) as HTMLElement;
+    expect(text.style.getPropertyValue("--ctr-expression-banner-max-rows")).toBe("10");
     expect(html(bannerOf("total"))).toMatchSnapshot();
   });
   test("a click on the field opens the editor, selects the question and focuses the textarea at the end", () => {
@@ -209,19 +214,6 @@ describe("Expression banner in the designer", () => {
       textareaOf("total").dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true }));
     });
     expect(adorner.collapsed).toBe(collapsed);
-    expect(document.activeElement).toBe(textareaOf("total"));
-  });
-  test("the link doesn't take the focus from the open editor", () => {
-    render();
-    act(() => {
-      Simulate.click(fieldOf("total"));
-    });
-    const link = bannerOf("total").querySelector(".svc-carry-forward-panel__link") as HTMLElement;
-    const mouseDown = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
-    act(() => {
-      link.querySelector(".svc-action-button").dispatchEvent(mouseDown);
-    });
-    expect(mouseDown.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(textareaOf("total"));
   });
   test("a pointer drag in the textarea doesn't start dragging the question, the drag area does", () => {

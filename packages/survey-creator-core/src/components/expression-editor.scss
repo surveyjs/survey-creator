@@ -52,10 +52,10 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
 
 // An Expression question's banner in the designer: the expression in a read-only field that turns into the
 // editor on a click. The field has the classes of the editor's box and keeps the space of its toolbar, so the
-// text stays in place when the editor takes its place.
+// text stays in place when the editor takes its place. A long expression makes the field taller, up to the
+// lines the editor grows to (--ctr-expression-banner-max-rows); the rest is cut with an ellipsis.
 .svc-expression-banner {
   width: 100%;
-  margin-bottom: var(--sjs2-spacing-x100, 8px);
   text-align: start;
 }
 
@@ -65,6 +65,11 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
 
 .svc-expression-banner__text {
   padding-inline-end: calc(var(--sjs2-layout-component-input-medium-content-padding-horizontal) + var(--ctr-expression-editor-toolbar-width));
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--ctr-expression-banner-max-rows, 10);
+  line-clamp: var(--ctr-expression-banner-max-rows, 10);
+  overflow: hidden;
   white-space: pre-wrap;
   overflow-wrap: break-word;
   cursor: text;

@@ -354,7 +354,10 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
 
   // Auto-grow: never below rows, scrolls past maxRows
   public get maxRows(): number {
-    return Math.max(this.rows || 1, settings.propertyGrid.expressionEditorMaxRows || 0);
+    return QuestionExpressionEditModel.getMaxRows(this.rows);
+  }
+  public static getMaxRows(rows: number): number {
+    return Math.max(rows || 1, settings.propertyGrid.expressionEditorMaxRows || 0);
   }
   public fitHeight(element: HTMLElement, getComputedStyle?: (el: Element) => any): void {
     if (!element || !this.renderedAutoGrow) return;

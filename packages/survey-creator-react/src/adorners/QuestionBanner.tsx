@@ -49,17 +49,12 @@ export class QuestionBanner extends React.Component<QuestionBannerParams, any> {
   private onEditorBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
     this.props.expressionAdorner.onExpressionEditorFocusOut(event, event.currentTarget);
   };
-  // a click on the link keeps the focus in the open editor
-  private onLinkMouseDown = (event: React.MouseEvent): void => {
-    if (!!this.props.expressionEditor) event.preventDefault();
-  };
-
   render(): React.JSX.Element {
     return (
       <div className="svc-carry-forward-panel-wrapper"><div className="svc-carry-forward-panel">
         {!!this.props.expressionAdorner ? this.renderExpression() : <span>{this.props.text}{" "}</span>}
         {this.props.actionText ?
-          <span className="svc-carry-forward-panel__link" onMouseDown={this.onLinkMouseDown}>
+          <span className="svc-carry-forward-panel__link">
             <ActionButton click={() => this.props.onClick()} text={this.props.actionText}></ActionButton>
           </span> : null}
       </div></div>);
@@ -74,12 +69,14 @@ export class QuestionBanner extends React.Component<QuestionBannerParams, any> {
         </div>
       );
     }
+    // the field shows as many lines as the editor grows to
+    const style = { "--ctr-expression-banner-max-rows": this.props.expressionFieldMaxRows } as React.CSSProperties;
     return (
       <div className="svc-expression-banner">
         <div ref={this.fieldRef} className={this.props.expressionFieldCss} role="button" tabIndex={0}
-          aria-label={this.props.actionText} aria-describedby={this.props.expressionTextId}
+          aria-label={this.props.expressionFieldLabel} aria-describedby={this.props.expressionTextId}
           onClick={this.onFieldClick} onKeyDown={this.onFieldKeyDown}>
-          <div className={this.props.expressionTextCss} id={this.props.expressionTextId}>{this.props.text}</div>
+          <div className={this.props.expressionTextCss} id={this.props.expressionTextId} style={style}>{this.props.expressionFieldText}</div>
         </div>
       </div>
     );

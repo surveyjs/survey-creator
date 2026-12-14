@@ -1953,7 +1953,11 @@ test("Expression question: the banner shows its expression", (): any => {
   expect(adorner.isBannerShowing).toBe(true);
   const params = adorner.createBannerParams();
   expect(params.text).toBe("{price} * {quantity}");
-  expect(params.actionText).toBe("Edit expression");
+  // no link: the field edits the expression in place
+  expect(params.actionText).toBe("");
+  expect(params.expressionAdorner).toBe(adorner);
+  expect(params.expressionFieldText).toBe("{price} * {quantity}");
+  expect(params.expressionFieldLabel).toBe("Edit expression");
 
   const price = creator.survey.getQuestionByName("price");
   const priceAdorner = new QuestionAdornerViewModel(creator, price, <any>undefined);
@@ -1968,7 +1972,7 @@ test("Expression question: the banner shows a placeholder when the expression is
   expect(adorner.isBannerShowing).toBe(true);
   const params = adorner.createBannerParams();
   expect(params.text).toBe("No expression set");
-  expect(params.actionText).toBe("Edit expression");
+  expect(params.expressionFieldText).toBe("No expression set");
 });
 test("Expression question: the banner text updates when the expression changes", (): any => {
   const creator = new CreatorTester();
@@ -2005,40 +2009,30 @@ test("Expression question: the banner shortens long and multiline expressions", 
   expect(text.length).toBe(100);
   expect(text).toBe(longExpression.substring(0, 97) + "...");
 });
-test("Expression question: clicking the banner link opens the sidebar and focuses the expression editor", (): any => {
+test("Expression question: the banner field shows the whole expression, up to the editor's max rows", (): any => {
   const creator = new CreatorTester();
-  creator.JSON = {
-    elements: [
-      { type: "text", name: "q1" },
-      { type: "expression", name: "q2", expression: "{q1} + 1" }
-    ]
-  };
+  const longExpression = "iif({q1} > 10, " + "{a} + ".repeat(30) + "{b}, 0)";
+  creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "iif({a} > 1,\n    {b},\n\t{c})" }] };
   const q1 = creator.survey.getQuestionByName("q1");
-  const q2 = creator.survey.getQuestionByName("q2");
-  creator.selectElement(q1);
-  creator.setShowSidebar(false);
-  expect(creator.showSidebar).toBe(false);
-  const propertyGrid = creator["designerPropertyGrid"];
-  const log: Array<{ propertyName: string, focus: boolean }> = [];
-  const originalSelectProperty = propertyGrid.selectProperty.bind(propertyGrid);
-  propertyGrid.selectProperty = (propertyName: string, focus: boolean) => {
-    log.push({ propertyName, focus });
-    originalSelectProperty(propertyName, focus);
-  };
-  const adorner = new QuestionAdornerViewModel(creator, q2, <any>undefined);
-  // The click starts the focus timers of the creator and the grid: they must not run after the test
-  vi.useFakeTimers();
-  onTestFinished(() => {
-    vi.clearAllTimers();
-    vi.useRealTimers();
-  });
-  adorner.createBannerParams().onClick();
-  expect(creator.showSidebar).toBe(true);
-  expect(creator.selectedElementName).toBe("q2");
-  expect(log).toEqual([{ propertyName: "expression", focus: true }]);
-  propertyGrid.selectProperty = originalSelectProperty;
+  const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
+  // the field keeps the line breaks, as the editor does: the text stays in place when the editor opens
+  expect(adorner.createBannerParams().expressionFieldText).toBe("iif({a} > 1,\n    {b},\n\t{c})");
+  let changedCount = 0;
+  adorner.registerFunctionOnPropertyValueChanged("expressionFieldText", () => changedCount++);
+  q1.expression = longExpression;
+  expect(changedCount).toBe(1);
+  expect(adorner.createBannerParams().expressionFieldText).toBe(longExpression);
+  adorner.startExpressionEditing();
+  expect(adorner.expressionEditor.editor.text).toBe(longExpression);
+  expect(adorner.createBannerParams().expressionFieldMaxRows).toBe(adorner.expressionEditor.maxRows);
+  expect(adorner.expressionEditor.maxRows).toBe(10);
+  adorner.cancelExpressionEditing();
+
+  // a string literal's line break: the editor's \n escape
+  q1.expression = "'a\nb'";
+  expect(adorner.createBannerParams().expressionFieldText).toBe("'a\\nb'");
 });
-test("Expression question: the banner has no link when the expression property is hidden or the creator is read-only", (): any => {
+test("Expression question: the banner field is not editable when the expression property is hidden or the creator is read-only", (): any => {
   const creator = new CreatorTester();
   let canShowExpression = false;
   creator.onPropertyShowing.add((_, options) => {
@@ -2050,24 +2044,21 @@ test("Expression question: the banner has no link when the expression property i
   let params = adorner.createBannerParams();
   expect(adorner.isBannerShowing).toBe(true);
   expect(params.text).toBe("1 + 1");
-  expect(params.actionText).toBe("");
+  expect(params.expressionAdorner).toBeUndefined();
 
   canShowExpression = true;
   params = adorner.createBannerParams();
-  expect(params.actionText).toBe("Edit expression");
+  expect(params.expressionAdorner).toBe(adorner);
 
   creator.removeSidebar = true;
-  expect(adorner.createBannerParams().actionText).toBe("");
+  expect(adorner.createBannerParams().expressionAdorner).toBeUndefined();
   creator.removeSidebar = false;
-  expect(adorner.createBannerParams().actionText).toBe("Edit expression");
+  expect(adorner.createBannerParams().expressionAdorner).toBe(adorner);
 
   creator.readOnly = true;
   params = adorner.createBannerParams();
   expect(params.text).toBe("1 + 1");
-  expect(params.actionText).toBe("");
-  const selected = creator.selectedElement;
-  params.onClick();
-  expect(creator.selectedElement).toBe(selected);
+  expect(params.expressionAdorner).toBeUndefined();
 });
 test("Expression question inside a custom component: no banner", (): any => {
   ComponentCollection.Instance.add({
@@ -2086,7 +2077,7 @@ test("Expression question inside a custom component: no banner", (): any => {
     ComponentCollection.Instance.clear();
   }
 });
-test("Expression question: the banner has no link while the sidebar is disabled", (): any => {
+test("Expression question: the banner field is not editable while the sidebar is disabled", (): any => {
   const creator = new CreatorTester();
   creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "expression", name: "q2", expression: "1 + 1" }] };
   const q1 = creator.survey.getQuestionByName("q1");
@@ -2097,15 +2088,16 @@ test("Expression question: the banner has no link while the sidebar is disabled"
   expect(creator.showSidebar).toBe(false);
   const params = adorner.createBannerParams();
   expect(params.text).toBe("1 + 1");
-  expect(params.actionText).toBe("");
-  params.onClick();
+  expect(params.expressionAdorner).toBeUndefined();
+  adorner.startExpressionEditing();
+  expect(adorner.isExpressionEditing).toBe(false);
   expect(creator.showSidebar).toBe(false);
   expect(creator.selectedElementName).toBe("q1");
 
   creator.setSidebarEnabled(true);
-  expect(adorner.createBannerParams().actionText).toBe("Edit expression");
+  expect(adorner.createBannerParams().expressionAdorner).toBe(adorner);
 });
-test("Expression question: the banner has no link when the expression cannot be modified", (): any => {
+test("Expression question: the banner field is not editable when the expression cannot be modified", (): any => {
   const creator = new CreatorTester();
   let expressionReadOnly = true;
   let allowEdit = true;
@@ -2118,13 +2110,13 @@ test("Expression question: the banner has no link when the expression cannot be 
   creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] };
   const q1 = creator.survey.getQuestionByName("q1");
   const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  expect(adorner.createBannerParams().actionText).toBe("");
+  expect(adorner.createBannerParams().expressionAdorner).toBeUndefined();
 
   expressionReadOnly = false;
-  expect(adorner.createBannerParams().actionText).toBe("Edit expression");
+  expect(adorner.createBannerParams().expressionAdorner).toBe(adorner);
 
   allowEdit = false;
-  expect(adorner.createBannerParams().actionText).toBe("");
+  expect(adorner.createBannerParams().expressionAdorner).toBeUndefined();
 });
 test("Expression question: the banner shows an expression stored as a number", (): any => {
   const creator = new CreatorTester();
@@ -2149,16 +2141,6 @@ test("Expression question: an adorner moved to another question shows that quest
   new QuestionAdornerViewModel(creator, q1, <any>undefined);
   adorner.attachToUI(q2);
   expect(adorner.createBannerParams().text).toBe("{b} * 2");
-});
-test("Expression question: the banner link of a detached adorner does nothing", (): any => {
-  const creator = new CreatorTester();
-  creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "expression", name: "q2", expression: "1 + 1" }] };
-  creator.selectElement(creator.survey.getQuestionByName("q1"));
-  const adorner = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q2"), <any>undefined);
-  const params = adorner.createBannerParams();
-  adorner.detachFromUI();
-  params.onClick();
-  expect(creator.selectedElementName).toBe("q1");
 });
 
 // In-place editing of an Expression question's expression in its banner
@@ -2542,23 +2524,6 @@ test("Expression question: detaching the adorner while editing disposes of the e
   expect(adorner2.expressionEditor.editor.text).toBe("5");
   adorner2.dispose();
   expect(adorner2.isExpressionEditing).toBe(false);
-});
-test("Expression question: the banner link selects the expression property without the focus while editing", (): any => {
-  useFakeFocusTimers();
-  const { creator, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
-  const propertyGrid = creator["designerPropertyGrid"];
-  const log: Array<{ propertyName: string, focus: boolean }> = [];
-  const originalSelectProperty = propertyGrid.selectProperty.bind(propertyGrid);
-  propertyGrid.selectProperty = (propertyName: string, focus: boolean) => {
-    log.push({ propertyName, focus });
-    originalSelectProperty(propertyName, focus);
-  };
-  onTestFinished(() => { propertyGrid.selectProperty = originalSelectProperty; });
-  adorner.startExpressionEditing();
-  log.length = 0;
-  adorner.createBannerParams().onClick();
-  expect(log).toEqual([{ propertyName: "expression", focus: false }]);
-  expect(adorner.isExpressionEditing).toBe(true);
 });
 test("Expression question: a double-click inside the banner doesn't collapse the question", (): any => {
   const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });

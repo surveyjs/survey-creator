@@ -419,21 +419,5 @@ test.describe(title, () => {
       await expect(editor).toHaveValue("{q1} = 'apple' or {q1}");
       await expect(editor).toBeFocused();
     });
-
-    test("the designer's Expression banner opens the property grid on the expression editor", async ({ page }) => {
-      await page.goto(url);
-      await setJSON(page, {
-        elements: [
-          { type: "text", name: "price" },
-          { type: "expression", name: "total", expression: "{price} * 2" }
-        ]
-      });
-      const banner = page.locator(".svc-question__content--expression .svc-carry-forward-panel");
-      await banner.getByRole("button", { name: "Edit expression" }).click();
-      const editor = page.getByRole("textbox", { name: "Expression", exact: true });
-      await expect(editor).toBeFocused();
-      await expect(editor).toHaveValue("{price} * 2");
-      await expect(page.locator(".spg-question[data-name='expression'] .svc-expression-editor__toolbar")).toBeVisible();
-    });
   });
 });
