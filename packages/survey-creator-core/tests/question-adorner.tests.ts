@@ -1,5 +1,5 @@
 import { QuestionAdornerViewModel } from "../src/components/question";
-import { Action, ComponentCollection, PopupDropdownViewModel, QuestionMatrixDropdownModel, QuestionMatrixModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
+import { Action, ComponentCollection, PopupDropdownViewModel, QuestionMatrixDropdownModel, QuestionMatrixModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, Serializer, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
 import { CreatorTester } from "./creator-tester";
 import { PageAdorner } from "../src/components/page";
 import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
@@ -2117,6 +2117,98 @@ test("Expression question: the banner field is not editable when the expression 
 
   allowEdit = false;
   expect(adorner.createBannerParams().expressionAdorner).toBeUndefined();
+});
+test("Expression question: the banner field is not editable when the expression property is invisible or read-only in metadata", (): any => {
+  const prop = Serializer.findProperty("expression", "expression");
+  const { visible, readOnly } = prop;
+  onTestFinished(() => {
+    prop.visible = visible;
+    prop.readOnly = readOnly;
+  });
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "expression", name: "q2", expression: "1 + 1" }] };
+  const q1 = creator.survey.getQuestionByName("q1");
+  const q2 = creator.survey.getQuestionByName("q2");
+  creator.selectElement(q1);
+  const adorner = new QuestionAdornerViewModel(creator, q2, <any>undefined);
+  expect(adorner.createBannerParams().expressionAdorner).toBe(adorner);
+
+  prop.visible = false;
+  let params = adorner.createBannerParams();
+  expect(params.text).toBe("1 + 1");
+  expect(params.expressionAdorner).toBeUndefined();
+  adorner.startExpressionEditing();
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(creator.selectedElementName).toBe("q1");
+
+  prop.visible = true;
+  prop.readOnly = true;
+  params = adorner.createBannerParams();
+  expect(params.text).toBe("1 + 1");
+  expect(params.expressionAdorner).toBeUndefined();
+  adorner.startExpressionEditing();
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(creator.selectedElementName).toBe("q1");
+
+  prop.readOnly = false;
+  expect(adorner.createBannerParams().expressionAdorner).toBe(adorner);
+});
+test("Expression question: the banner field follows the expression property's visibleIf and enableIf", (): any => {
+  useFakeFocusTimers();
+  const prop = Serializer.findProperty("expression", "expression");
+  const { visibleIf, enableIf, overridingProperty } = prop;
+  onTestFinished(() => {
+    prop.visibleIf = visibleIf;
+    prop.enableIf = enableIf;
+    prop.overridingProperty = overridingProperty;
+  });
+  let isVisible = true;
+  let isEnabled = true;
+  let checkedObj: any;
+  prop.visibleIf = (obj: any): boolean => { checkedObj = obj; return isVisible; };
+  prop.enableIf = (obj: any): boolean => { checkedObj = obj; return isEnabled; };
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "expression", name: "q2", expression: "1 + 1" }] };
+  const q1 = creator.survey.getQuestionByName("q1");
+  const q2 = creator.survey.getQuestionByName("q2");
+  creator.selectElement(q1);
+  const adorner = new QuestionAdornerViewModel(creator, q2, <any>undefined);
+  expect(adorner.createBannerParams().expressionAdorner).toBe(adorner);
+  expect(checkedObj).toBe(q2);
+
+  isVisible = false;
+  expect(adorner.createBannerParams().expressionAdorner).toBeUndefined();
+  adorner.startExpressionEditing();
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(creator.selectedElementName).toBe("q1");
+
+  isVisible = true;
+  isEnabled = false;
+  expect(adorner.createBannerParams().expressionAdorner).toBeUndefined();
+  adorner.startExpressionEditing();
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(creator.selectedElementName).toBe("q1");
+
+  isEnabled = true;
+  expect(adorner.createBannerParams().expressionAdorner).toBe(adorner);
+
+  // a set overriding property disables the editor in the property grid
+  prop.overridingProperty = "readOnly";
+  q2.readOnly = true;
+  expect(adorner.createBannerParams().expressionAdorner).toBeUndefined();
+  q2.readOnly = false;
+  expect(adorner.createBannerParams().expressionAdorner).toBe(adorner);
+
+  adorner.startExpressionEditing();
+  expect(adorner.isExpressionEditing).toBe(true);
+  expect(creator.selectedElementName).toBe("q2");
+
+  // the property became disabled while editing: the typed text is dropped
+  typeInExpressionEditor(adorner, "2 + 2");
+  isEnabled = false;
+  adorner.commitExpressionEditing();
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(q2.expression).toBe("1 + 1");
 });
 test("Expression question: the banner shows an expression stored as a number", (): any => {
   const creator = new CreatorTester();

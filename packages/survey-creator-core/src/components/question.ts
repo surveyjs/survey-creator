@@ -503,7 +503,11 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
     if (!!designer && !designer.isSidebarEnabled) return false;
     const prop = Serializer.findProperty(el.getType(), "expression");
-    return SurveyHelper.isPropertyVisible(el, prop, creator) && creator.isCanModifyProperty(el, "expression");
+    if (!SurveyHelper.isPropertyVisible(el, prop, creator) || !creator.isCanModifyProperty(el, "expression")) return false;
+    // the property grid hides the editor by the property's visibleIf and disables it by its enableIf
+    // (propertyVisibleIf, propertyEnableIf): the field follows them
+    if (!prop.isVisible("", el) || !prop.isEnable(el)) return false;
+    return !prop.overridingProperty || !el[prop.overridingProperty];
   }
   private createCarryForwardParams(): QuestionBannerParams {
     if (!this.isUsingCarryForward) return null;
