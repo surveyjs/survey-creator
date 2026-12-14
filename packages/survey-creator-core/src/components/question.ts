@@ -25,7 +25,8 @@ import {
   QuestionCompositeModel,
   QuestionMatrixDynamicModel,
   Base,
-  defaultActionBarCss
+  defaultActionBarCss,
+  SurveyModel
 } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
 import { isContentElement } from "../utils/creator-utils";
@@ -43,14 +44,28 @@ import { QuestionToolbox, QuestionToolboxItem } from "../toolbox";
 import { SurveyHelper } from "../survey-helper";
 import type { TabDesignerPlugin } from "./tabs/designer-plugin";
 import { DomDocumentHelper } from "survey-core";
+import { QuestionExpressionEditModel } from "../custom-questions/question-expression-edit";
+import { editorTextToExpression, expressionToEditorText } from "../expression-editor/expression-text-escapes";
+import { validateExpressionText } from "../expression-editor/expression-validation";
 
 export interface QuestionBannerParams {
   text: string;
   actionText: string;
   onClick: () => void;
+  // An Expression question's banner whose expression can be edited in place. The renderer shows the text
+  // in a read-only field (expressionFieldCss, expressionTextCss) that starts the edit mode on the adorner,
+  // and the editor question instead while the edit mode is on.
+  expressionAdorner?: QuestionAdornerViewModel;
+  expressionEditor?: QuestionExpressionEditModel;
+  expressionFieldCss?: string;
+  expressionTextCss?: string;
+  expressionTextId?: string;
 }
 
 const maxExpressionBannerTextLength = 100;
+// The adorner whose banner edits its expression, per creator: one at a time
+const expressionEditingAdorners = new WeakMap<SurveyCreatorModel, QuestionAdornerViewModel>();
+const erroredExpressionPropertyName = "errored_expression";
 
 interface IConvertToSelection {
   item?: QuestionToolboxItem;
@@ -245,10 +260,29 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   }
   private updateExpressionBannerText(): void {
     this.setPropertyValue("expressionBannerText", this.getExpressionBannerText());
+    this.resetPropertyValue("expressionHasProblem");
+  }
+  // Whether the expression has a problem the editor marks: the banner's field shows it. Stored as the text is,
+  // checked again when the expression changes, not on each render.
+  private get expressionHasProblem(): boolean {
+    return this.getPropertyValue("expressionHasProblem", undefined, () => this.calcExpressionHasProblem());
+  }
+  private calcExpressionHasProblem(): boolean {
+    if (this.erroredExpression !== undefined) return true;
+    const expression = (<any>this.surveyElement)?.expression;
+    if (expression === undefined || expression === null || expression === "") return false;
+    return !!validateExpressionText(this.surveyElement, "expression", String(expression), this.creator);
+  }
+  // The text of an edit that was not written for an error: the property grid keeps it in the same field
+  // and shows it in its editor (PropertyGridModel.updateErroredValueCache)
+  private get erroredExpression(): string {
+    return (<any>this.surveyElement)?.[erroredExpressionPropertyName];
   }
   private getExpressionBannerText(): string {
+    const errored = this.erroredExpression;
     // JSON can store the expression as a number or a boolean
-    const expression: string = String((<any>this.surveyElement)?.expression ?? "").replace(/\s+/g, " ").trim();
+    const source = errored !== undefined ? editorTextToExpression(errored) : (<any>this.surveyElement)?.expression;
+    const expression: string = String(source ?? "").replace(/\s+/g, " ").trim();
     if (expression.length <= maxExpressionBannerTextLength) return expression;
     return expression.substring(0, maxExpressionBannerTextLength - 3) + "...";
   }
@@ -277,18 +311,171 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   }
   private createExpressionParams(): QuestionBannerParams {
     if (!this.isExpressionQuestion) return null;
-    return {
+    const canEdit = this.canEditExpression();
+    const res: QuestionBannerParams = {
       text: this.expressionBannerText || this.creator.getLocString("ed.expressionBannerPlaceholder"),
       // An empty actionText renders the banner without a link.
-      actionText: this.canEditExpression() ? this.creator.getLocString("ed.expressionBannerLinkText") : "",
+      actionText: canEdit ? this.creator.getLocString("ed.expressionBannerLinkText") : "",
       onClick: () => {
         if (!this.canEditExpression()) return;
         if (!this.creator.showSidebar) {
           this.creator.setShowSidebar(true, true);
         }
-        this.creator.selectElement(this.surveyElement, "expression");
+        // the in-place editor keeps the focus
+        this.creator.selectElement(this.surveyElement, "expression", !this.isExpressionEditing);
       }
     };
+    if (canEdit) {
+      res.expressionAdorner = this;
+      // read here, while the adorner renders: the renderer redraws when the edit mode starts or ends
+      res.expressionEditor = this.expressionEditor;
+      const css = this.getExpressionFieldCss();
+      res.expressionFieldCss = toCssClasses(css.root, "svc-expression-banner__field", this.expressionHasProblem && css.onError);
+      res.expressionTextCss = toCssClasses(css.control, "svc-expression-banner__text");
+      // the field's name is the link's text: the expression describes it
+      res.expressionTextId = this.surveyElement.id + "_expression_banner";
+    }
+    return res;
+  }
+  // The idle field looks like the editor's field: the classes of a comment box, as the editor gets them
+  private getExpressionFieldCss(): { root?: string, control?: string, onError?: string } {
+    const survey: any = this.surveyElement?.getSurvey();
+    const css = !!survey && typeof survey.getCss === "function" ? survey.getCss() : undefined;
+    return (!!css && css.comment) || {};
+  }
+
+  // In-place editing of the expression. The renderer starts the edit mode from the idle field (a click,
+  // Enter or Space), shows the editor question, and passes the editor's keys and focus changes here.
+  // the editor's text when the edit mode started. No initializer: attachElement runs in the base constructor.
+  private expressionEditStartText: string;
+  public get expressionEditor(): QuestionExpressionEditModel {
+    return this.getPropertyValue("expressionEditor");
+  }
+  public get isExpressionEditing(): boolean {
+    return !!this.expressionEditor;
+  }
+  public startExpressionEditing(): void {
+    if (this.isExpressionEditing || !this.isExpressionQuestion || !this.canEditExpression()) return;
+    const creator = this.creator;
+    const editingAdorner = expressionEditingAdorners.get(creator);
+    if (!!editingAdorner && editingAdorner !== this) editingAdorner.commitExpressionEditing();
+    if (this.canSelectElement() && creator.selectedElement !== this.surveyElement) {
+      // no focus: it goes to the editor
+      creator.selectElement(this.surveyElement, undefined, false);
+    }
+    const editor = this.createExpressionEditor();
+    expressionEditingAdorners.set(creator, this);
+    this.setPropertyValue("expressionEditor", editor);
+  }
+  // Writes the text through the path of a property grid edit: onBeforePropertyChanged, one undo step,
+  // onModified. As in the property grid, text with an error (the editor's checks, onPropertyDisplayCustomError)
+  // is not written: it is kept for the next edit, and the banner shows it with the error style.
+  public commitExpressionEditing(): void {
+    const editor = this.expressionEditor;
+    if (!editor) return;
+    const engine = editor.editor;
+    const text = !!engine ? engine.text : (editor.value || "");
+    const startText = this.expressionEditStartText;
+    this.endExpressionEditing();
+    // nothing typed: a value set meanwhile (by a collaborator, by code) stays
+    if (text === startText) return;
+    const el: any = this.surveyElement;
+    // editing is no longer allowed (a collaboration lock, a read-only creator): the text is dropped
+    if (!el || el.isDisposed || !this.canEditExpression()) return;
+    const oldValue = el.expression;
+    const newValue = editorTextToExpression(text);
+    if (!!this.getExpressionError(newValue)) {
+      el[erroredExpressionPropertyName] = text;
+      this.updateExpressionBannerText();
+      return;
+    }
+    if (el[erroredExpressionPropertyName] !== undefined) {
+      delete el[erroredExpressionPropertyName];
+      this.updateExpressionBannerText();
+    }
+    if (newValue === String(oldValue ?? "")) return;
+    const options = { obj: el, propertyName: "expression", value: oldValue, newValue: newValue, doValidation: false };
+    this.creator.onValueChangingCallback(options);
+    el.expression = options.newValue;
+  }
+  // The property grid's check of a value (PropertyGridModel.validateQuestionValue): the host's error wins
+  private getExpressionError(value: string): string {
+    const el = this.surveyElement;
+    const error = validateExpressionText(el, "expression", value, this.creator);
+    const customError = this.creator.onGetErrorTextOnValidationCallback("expression", el, value);
+    return customError || (!!error ? error.message : "");
+  }
+  // The property keeps its value
+  public cancelExpressionEditing(): void {
+    this.endExpressionEditing();
+  }
+  // The keys the editor doesn't handle itself (it stops them): Esc cancels, Ctrl+Enter commits.
+  // Returns true when the key is handled.
+  public onExpressionEditorKeyDown(event: { key: string, ctrlKey?: boolean, metaKey?: boolean, shiftKey?: boolean, altKey?: boolean, preventDefault?: () => void, stopPropagation?: () => void }): boolean {
+    const editor = this.expressionEditor;
+    if (!editor || !event) return false;
+    const engine = editor.editor;
+    // a list of the editor is open: the key is the list's
+    if (!!engine && (engine.isSuggestionsVisible || engine.isToolbarListVisible)) return false;
+    const key = event.key;
+    const isCtrl = !!event.ctrlKey || !!event.metaKey;
+    if ((key === "Escape" || key === "Esc") && !isCtrl && !event.shiftKey && !event.altKey) {
+      this.cancelExpressionEditing();
+    } else if (key === "Enter" && isCtrl && !event.shiftKey && !event.altKey) {
+      this.commitExpressionEditing();
+    } else {
+      return false;
+    }
+    event.preventDefault?.();
+    event.stopPropagation?.();
+    return true;
+  }
+  // The renderer calls it when the focus leaves an element of the editor: container holds the textarea,
+  // the toolbar with its pickers and the problem's box. The edit is committed when the focus leaves it.
+  public onExpressionEditorFocusOut(event: { target?: any, relatedTarget?: any }, container: HTMLElement): void {
+    if (!this.isExpressionEditing || !event) return;
+    const next = event.relatedTarget;
+    if (!!next) {
+      if (!!container && container.contains(next)) return;
+    } else if (!!event.target && event.target.isConnected === false) {
+      // an element removed by a redraw (a closed picker's search box): the focus didn't go anywhere
+      return;
+    }
+    this.commitExpressionEditing();
+  }
+  // The renderer calls it once it shows the editor: the focus goes to the textarea, with the caret at the end
+  public focusExpressionEditor(): void {
+    const editor = this.expressionEditor;
+    const engine = editor?.editor;
+    if (!engine) return;
+    const length = engine.text.length;
+    editor.onEditorTextUpdated.fire(editor, { text: engine.text, selectionStart: length, selectionEnd: length, focus: true });
+  }
+  private createExpressionEditor(): QuestionExpressionEditModel {
+    const el: any = this.surveyElement;
+    const editor = new QuestionExpressionEditModel("expression");
+    // a survey of its own gives the editor the classes of a comment box, as the designer survey has them
+    editor.setSurveyImpl(new SurveyModel());
+    editor.titleLocation = "hidden";
+    editor.title = editorLocalization.getPropertyNameInEditor(el.getType(), "expression");
+    // a short expression stays on one line, as in the idle field
+    editor.rows = 1;
+    editor.textUpdateMode = "onBlur";
+    const errored = this.erroredExpression;
+    editor.value = errored !== undefined ? errored : expressionToEditorText(el.expression === undefined || el.expression === null ? "" : String(el.expression));
+    editor.setEditorOwner(el, "expression", false, this.creator);
+    this.expressionEditStartText = editor.ensureEditor().text;
+    return editor;
+  }
+  private endExpressionEditing(): void {
+    const editor = this.expressionEditor;
+    if (!editor) return;
+    if (expressionEditingAdorners.get(this.creator) === this) expressionEditingAdorners.delete(this.creator);
+    this.setPropertyValue("expressionEditor", undefined);
+    this.expressionEditStartText = undefined;
+    const survey = <SurveyModel>editor.survey;
+    editor.dispose();
+    if (!!survey) survey.dispose();
   }
   private canEditExpression(): boolean {
     const creator = this.creator;
@@ -369,9 +556,12 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     // detachElement is skipped for an element that is disposed or adorned by
     // a newer adorner by now.
     this.creator.onPermissionsChanged.remove(this.permissionsChangedHandler);
+    this.endExpressionEditing();
     super.detachFromUI();
   }
   protected detachElement(surveyElement: SurveyElement): void {
+    // the text being edited is dropped: the property keeps the committed value
+    this.endExpressionEditing();
     if (surveyElement) {
       if (this.surveyElement instanceof QuestionHtmlModel) {
         surveyElement.unRegisterFunctionOnPropertyValueChanged("html", "isEmptyAdorner");
@@ -393,9 +583,12 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     }
     this.resetPropertyValue("isEmptyElement");
     this.resetPropertyValue("expressionBannerText");
+    this.resetPropertyValue("expressionHasProblem");
     super.detachElement(this.element);
   }
   protected attachElement(surveyElement: SurveyElement): void {
+    // the editor of the previous element is left when its detach was skipped (a newer adorner owns it)
+    this.endExpressionEditing();
     super.attachElement(surveyElement);
     if (surveyElement) {
       if (
@@ -431,8 +624,11 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
       }, "isRequiredAdorner");
       // The text cached for the previous element stays when its detach was skipped (a newer adorner owns it)
       this.resetPropertyValue("expressionBannerText");
+      this.resetPropertyValue("expressionHasProblem");
       if (this.isExpressionQuestion) {
         surveyElement.registerFunctionOnPropertyValueChanged("expression", () => {
+          // a new value replaces the text that was not written
+          delete (<any>surveyElement)[erroredExpressionPropertyName];
           this.updateExpressionBannerText();
         }, "expressionBannerAdorner");
       }

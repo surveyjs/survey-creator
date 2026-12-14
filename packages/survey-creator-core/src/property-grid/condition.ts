@@ -1,4 +1,4 @@
-import { Base, ConditionsParser, JsonObjectProperty, Operand, Question } from "survey-core";
+import { Base, JsonObjectProperty, Question } from "survey-core";
 import {
   PropertyGridEditorCollection,
   IPropertyEditorSetup,
@@ -12,6 +12,7 @@ import { createExpressionAssistantTitleAction, getExpressionAssistantCreator } f
 import { createFilterExpressionFeature } from "../expression-assistant/filter-expression-feature";
 import { validateExpressionText } from "../expression-editor/expression-validation";
 import { QuestionExpressionEditModel } from "../custom-questions/question-expression-edit";
+import { editorTextToExpression, expressionToEditorText } from "../expression-editor/expression-text-escapes";
 
 export class PropertyGridEditorExpression extends PropertyGridEditor {
   public fit(prop: JsonObjectProperty): boolean {
@@ -58,10 +59,10 @@ export class PropertyGridEditorExpression extends PropertyGridEditor {
       question.setEditorOwner(obj, prop.name, prop.type === "condition", options);
     }
     question.valueToDataCallback = (val: any): any => {
-      return this.processExpression(val, true);
+      return editorTextToExpression(val);
     };
     question.valueFromDataCallback = (val: any): any => {
-      return this.processExpression(val, false);
+      return expressionToEditorText(val);
     };
     question.registerFunctionOnPropertiesValueChanged(["errors"], () => {
       this.updateTextUpdateMode(question);
@@ -69,42 +70,6 @@ export class PropertyGridEditorExpression extends PropertyGridEditor {
   }
   private updateTextUpdateMode(question: Question) {
     question.textUpdateMode = question.errors.length > 0 ? "onTyping" : "onBlur";
-  }
-  private processExpression(val: string, valueToData: boolean): string {
-    if (!val) return val;
-    const operand = new ConditionsParser().parseExpression(val);
-    if (!operand) return val;
-    const list = new Array<Operand>();
-    operand.addOperandsToList(list);
-    const replacedText = new Array<any>();
-    for (let i = 0; i < list.length; i++) {
-      const op = list[i];
-      if (op.getType() === "const") {
-        const constVal = (<any>op).correctValue;
-        if (typeof constVal === "string") {
-          const newVal = valueToData ? this.valueToData(constVal) : this.valueFromData(constVal);
-          if (newVal !== constVal) {
-            replacedText.push({ oldText: constVal, newText: newVal });
-          }
-        }
-      }
-    }
-    replacedText.forEach((item) => {
-      val = val.replace(item.oldText, item.newText);
-    });
-    return val;
-  }
-  private valueToData(val: string): string {
-    if (!val) return val;
-    return val.replace(/\\n/g, "\n")
-      .replace(/\\r/g, "\r")
-      .replace(/\\t/g, "\t");
-  }
-  private valueFromData(val: string): string {
-    if (!val) return val;
-    return val.replace(/\n/g, "\\n")
-      .replace(/\r/g, "\\r")
-      .replace(/\t/g, "\\t");
   }
 }
 export class PropertyGridEditorCondition extends PropertyGridEditorExpression {

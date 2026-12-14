@@ -39,11 +39,35 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
 
 // The expression editor: a transparent textarea over a mirror that draws the tokens and the problems.
 // The mirror copies the textarea's metrics at runtime (QuestionExpressionEditModel.updateMirror).
-.svc-expression-editor {
+.svc-expression-editor,
+.svc-expression-banner {
   // the toolbar's buttons and its padding: the input keeps this much free on its right
   --ctr-expression-editor-toolbar-width: calc(#{$expression-editor-toolbar-button-count} * var(--sjs2-size-x500, 40px) + 2 * var(--sjs2-spacing-x050, 4px));
+}
+
+.svc-expression-editor {
   position: relative;
   align-items: stretch;
+}
+
+// An Expression question's banner in the designer: the expression in a read-only field that turns into the
+// editor on a click. The field has the classes of the editor's box and keeps the space of its toolbar, so the
+// text stays in place when the editor takes its place.
+.svc-expression-banner {
+  width: 100%;
+  margin-bottom: var(--sjs2-spacing-x100, 8px);
+  text-align: start;
+}
+
+.svc-expression-banner__field {
+  cursor: text;
+}
+
+.svc-expression-banner__text {
+  padding-inline-end: calc(var(--sjs2-layout-component-input-medium-content-padding-horizontal) + var(--ctr-expression-editor-toolbar-width));
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  cursor: text;
 }
 
 .svc-expression-editor__field {

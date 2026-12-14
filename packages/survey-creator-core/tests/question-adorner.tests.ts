@@ -6,6 +6,7 @@ import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
 import { QuestionToolboxItem } from "../src/toolbox";
 import { DropIndicatorPosition } from "../src/drag-drop-enums";
 import { onTestFinished, vi } from "vitest";
+import { ExpressionEditorModel } from "../src/expression-editor/expression-editor";
 export * from "../src/localization/german";
 
 test("Collapse action updates when the adorner is re-attached after expandCollapseButtonVisibility changes", (): any => {
@@ -2158,4 +2159,473 @@ test("Expression question: the banner link of a detached adorner does nothing", 
   adorner.detachFromUI();
   params.onClick();
   expect(creator.selectedElementName).toBe("q1");
+});
+
+// In-place editing of an Expression question's expression in its banner
+function createExpressionAdorner(json: any, name: string = "q1"): { creator: CreatorTester, question: any, adorner: QuestionAdornerViewModel } {
+  const creator = new CreatorTester();
+  creator.JSON = json;
+  const question = creator.survey.getQuestionByName(name);
+  const adorner = new QuestionAdornerViewModel(creator, question, <any>undefined);
+  return { creator, question, adorner };
+}
+function typeInExpressionEditor(adorner: QuestionAdornerViewModel, text: string): void {
+  adorner.expressionEditor.onInput({ target: { value: text, selectionStart: text.length } });
+}
+function useFakeFocusTimers(): void {
+  // selecting the question starts the focus timers of the creator and the grid: they must not run after the test
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+}
+test("Expression question: clicking the banner field starts the edit mode, a commit makes one undo step", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({
+    elements: [{ type: "text", name: "a" }, { type: "expression", name: "q1", expression: "{a} + 1" }]
+  });
+  let modifiedCount = 0;
+  creator.onModified.add(() => modifiedCount++);
+  const changing: Array<string> = [];
+  creator.onBeforePropertyChanged.add((_, options) => {
+    if (options.propertyName === "expression") changing.push(options.oldValue + " -> " + options.newValue);
+  });
+  expect(creator.undoRedoManager.canUndo()).toBe(false);
+  let params = adorner.createBannerParams();
+  expect(params.expressionAdorner).toBe(adorner);
+  expect(params.expressionEditor).toBeFalsy();
+  expect(adorner.isExpressionEditing).toBe(false);
+
+  adorner.startExpressionEditing();
+  expect(adorner.isExpressionEditing).toBe(true);
+  // the element is selected too, without taking the focus
+  expect(creator.selectedElementName).toBe("q1");
+  const editor = adorner.expressionEditor;
+  expect(editor.getType()).toBe("expressionedit");
+  expect(editor.editorOwner.obj).toBe(question);
+  expect(editor.editorOwner.propertyName).toBe("expression");
+  expect(editor.editor.text).toBe("{a} + 1");
+  params = adorner.createBannerParams();
+  expect(params.expressionEditor).toBe(editor);
+  // a second start keeps the same editor
+  adorner.startExpressionEditing();
+  expect(adorner.expressionEditor).toBe(editor);
+
+  typeInExpressionEditor(adorner, "{a} * 2");
+  // nothing is written while the user types
+  expect(question.expression).toBe("{a} + 1");
+  expect(modifiedCount).toBe(0);
+  adorner.commitExpressionEditing();
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(editor.isDisposed).toBe(true);
+  expect(question.expression).toBe("{a} * 2");
+  expect(adorner.createBannerParams().text).toBe("{a} * 2");
+  expect(modifiedCount).toBe(1);
+  expect(changing).toEqual(["{a} + 1 -> {a} * 2"]);
+
+  creator.undo();
+  expect(question.expression).toBe("{a} + 1");
+  expect(adorner.createBannerParams().text).toBe("{a} + 1");
+  expect(creator.undoRedoManager.canUndo()).toBe(false);
+});
+test("Expression question: the in-place commit takes the value onBeforePropertyChanged sets and skips an unchanged text", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] });
+  let modifiedCount = 0;
+  creator.onModified.add(() => modifiedCount++);
+  adorner.startExpressionEditing();
+  adorner.commitExpressionEditing();
+  expect(modifiedCount).toBe(0);
+  expect(creator.undoRedoManager.canUndo()).toBe(false);
+
+  creator.onBeforePropertyChanged.add((_, options) => {
+    if (options.propertyName === "expression") options.newValue = options.newValue + " + 0";
+  });
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "2");
+  adorner.commitExpressionEditing();
+  expect(question.expression).toBe("2 + 0");
+  expect(modifiedCount).toBe(1);
+});
+test("Expression question: the in-place editor keeps the \\n escapes of the property grid", (): any => {
+  useFakeFocusTimers();
+  const { question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1" }] });
+  question.expression = "'a\nb'";
+  adorner.startExpressionEditing();
+  expect(adorner.expressionEditor.editor.text).toBe("'a\\nb'");
+  typeInExpressionEditor(adorner, "'c\\td'");
+  adorner.commitExpressionEditing();
+  expect(question.expression).toBe("'c\td'");
+});
+test("Expression question: Esc cancels the in-place edit with no undo step and no change event", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({ elements: [{ type: "text", name: "a" }, { type: "expression", name: "q1", expression: "1 + 1" }] });
+  let modifiedCount = 0;
+  creator.onModified.add(() => modifiedCount++);
+  let changingCount = 0;
+  creator.onBeforePropertyChanged.add(() => changingCount++);
+  adorner.startExpressionEditing();
+  const editor = adorner.expressionEditor;
+  typeInExpressionEditor(adorner, "1 + 2");
+  let prevented = 0;
+  const event = { key: "Escape", preventDefault: () => prevented++, stopPropagation: () => { } };
+  expect(adorner.onExpressionEditorKeyDown(event)).toBe(true);
+  expect(prevented).toBe(1);
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(editor.isDisposed).toBe(true);
+  expect(question.expression).toBe("1 + 1");
+  expect(adorner.createBannerParams().text).toBe("1 + 1");
+  expect(modifiedCount).toBe(0);
+  expect(changingCount).toBe(0);
+  expect(creator.undoRedoManager.canUndo()).toBe(false);
+
+  // the next session starts from the property's value
+  adorner.startExpressionEditing();
+  expect(adorner.expressionEditor.editor.text).toBe("1 + 1");
+  // the keys go to the editor while its suggestions are open
+  adorner.expressionEditor.onFocus({});
+  // a "{" typed after the text opens the list of variables
+  typeInExpressionEditor(adorner, "1 + ");
+  typeInExpressionEditor(adorner, "1 + {");
+  expect(adorner.expressionEditor.editor.isSuggestionsVisible).toBe(true);
+  expect(adorner.onExpressionEditorKeyDown({ key: "Escape" })).toBe(false);
+  expect(adorner.isExpressionEditing).toBe(true);
+});
+test("Expression question: Ctrl+Enter commits the in-place edit, Enter does not", (): any => {
+  useFakeFocusTimers();
+  const { question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "2");
+  expect(adorner.onExpressionEditorKeyDown({ key: "Enter" })).toBe(false);
+  expect(adorner.onExpressionEditorKeyDown({ key: "Enter", shiftKey: true })).toBe(false);
+  expect(adorner.isExpressionEditing).toBe(true);
+  expect(adorner.onExpressionEditorKeyDown({ key: "Enter", ctrlKey: true })).toBe(true);
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(question.expression).toBe("2");
+
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "3");
+  expect(adorner.onExpressionEditorKeyDown({ key: "Enter", metaKey: true })).toBe(true);
+  expect(question.expression).toBe("3");
+  expect(adorner.onExpressionEditorKeyDown({ key: "Escape" })).toBe(false);
+});
+test("Expression question: the in-place edit is committed when the focus leaves the editor", (): any => {
+  useFakeFocusTimers();
+  const { question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const container = document.createElement("div");
+  const textarea = document.createElement("textarea");
+  const toolbarButton = document.createElement("button");
+  container.appendChild(textarea);
+  container.appendChild(toolbarButton);
+  const outside = document.createElement("button");
+  document.body.appendChild(container);
+  document.body.appendChild(outside);
+  onTestFinished(() => {
+    container.remove();
+    outside.remove();
+  });
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "2");
+  // the focus moves within the editor: to its toolbar, a picker or a fix
+  adorner.onExpressionEditorFocusOut({ target: textarea, relatedTarget: toolbarButton }, container);
+  expect(adorner.isExpressionEditing).toBe(true);
+  // an element removed by a redraw loses the focus to nowhere
+  const removed = document.createElement("button");
+  adorner.onExpressionEditorFocusOut({ target: removed, relatedTarget: null }, container);
+  expect(adorner.isExpressionEditing).toBe(true);
+  expect(question.expression).toBe("1");
+
+  adorner.onExpressionEditorFocusOut({ target: toolbarButton, relatedTarget: outside }, container);
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(question.expression).toBe("2");
+
+  // a click on the page's empty space
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "3");
+  adorner.onExpressionEditorFocusOut({ target: textarea, relatedTarget: null }, container);
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(question.expression).toBe("3");
+});
+test("Expression question: an invalid in-place edit is kept, not written, as in the property grid", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({
+    elements: [{ type: "text", name: "a" }, { type: "expression", name: "q1", expression: "{a} + 1" }]
+  });
+  let modifiedCount = 0;
+  creator.onModified.add(() => modifiedCount++);
+  const fieldCss = adorner.createBannerParams().expressionFieldCss;
+  expect(fieldCss).toContain("svc-expression-banner__field");
+  expect(fieldCss).toContain("sd-formbox");
+  expect(fieldCss).not.toContain("sd-formbox--error");
+  expect(adorner.createBannerParams().expressionTextCss).toContain("sd-formbox__input");
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "{a} +");
+  adorner.commitExpressionEditing();
+  expect(adorner.isExpressionEditing).toBe(false);
+  // the property grid's place for the text: its editor shows it too
+  expect(question.expression).toBe("{a} + 1");
+  expect(question.errored_expression).toBe("{a} +");
+  expect(modifiedCount).toBe(0);
+  expect(creator.undoRedoManager.canUndo()).toBe(false);
+  let params = adorner.createBannerParams();
+  expect(params.text).toBe("{a} +");
+  expect(params.expressionFieldCss).toContain("sd-formbox--error");
+  // the next edit starts from it; nothing typed keeps it
+  adorner.startExpressionEditing();
+  expect(adorner.expressionEditor.editor.text).toBe("{a} +");
+  adorner.commitExpressionEditing();
+  expect(question.errored_expression).toBe("{a} +");
+  // a valid text is written and drops it
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "{a} + 2");
+  adorner.commitExpressionEditing();
+  expect(question.expression).toBe("{a} + 2");
+  expect(question.errored_expression).toBeUndefined();
+  params = adorner.createBannerParams();
+  expect(params.text).toBe("{a} + 2");
+  expect(params.expressionFieldCss).not.toContain("sd-formbox--error");
+  expect(modifiedCount).toBe(1);
+
+  // a value set elsewhere replaces the kept text
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "{a} *");
+  adorner.commitExpressionEditing();
+  expect(question.errored_expression).toBe("{a} *");
+  question.expression = "{a} * 3";
+  expect(question.errored_expression).toBeUndefined();
+  expect(adorner.createBannerParams().text).toBe("{a} * 3");
+  expect(adorner.createBannerParams().expressionFieldCss).not.toContain("sd-formbox--error");
+
+  // an expression from the JSON: the editor's checks mark it
+  question.expression = "{unknown} + 1";
+  expect(adorner.createBannerParams().expressionFieldCss).not.toContain("sd-formbox--error");
+  // unknown variables only with expressionsValidateVariables. The flag is checked again when the
+  // expression changes, not on each render.
+  creator.expressionsValidateVariables = true;
+  question.expression = "{unknown} + 2";
+  expect(adorner.createBannerParams().expressionFieldCss).toContain("sd-formbox--error");
+});
+test("Expression question: the host's onPropertyDisplayCustomError blocks an in-place edit", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const log: Array<string> = [];
+  creator.onPropertyDisplayCustomError.add((_, options) => {
+    log.push(options.propertyName + ": " + options.value);
+    if (options.value === "13") options.error = "Not 13";
+  });
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "13");
+  adorner.commitExpressionEditing();
+  expect(log).toEqual(["expression: 13"]);
+  expect(question.expression).toBe("1");
+  expect(question.errored_expression).toBe("13");
+  expect(adorner.createBannerParams().expressionFieldCss).toContain("sd-formbox--error");
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "12");
+  adorner.commitExpressionEditing();
+  expect(question.expression).toBe("12");
+});
+test("Expression question: no in-place edit when the expression cannot be edited", (): any => {
+  let expressionReadOnly = true;
+  const { creator, adorner } = createExpressionAdorner({ elements: [{ type: "text", name: "q0" }, { type: "expression", name: "q1", expression: "1 + 1" }] });
+  creator.onPropertyGetReadOnly.add((_, options) => {
+    if (options.property.name === "expression") options.readOnly = expressionReadOnly;
+  });
+  creator.selectElement(creator.survey.getQuestionByName("q0"));
+  useFakeFocusTimers();
+  const checkNoEditing = () => {
+    const params = adorner.createBannerParams();
+    expect(params.expressionAdorner).toBeFalsy();
+    const selected = creator.selectedElement;
+    adorner.startExpressionEditing();
+    expect(adorner.isExpressionEditing).toBe(false);
+    expect(adorner.expressionEditor).toBeFalsy();
+    expect(creator.selectedElement).toBe(selected);
+  };
+  checkNoEditing();
+  expressionReadOnly = false;
+  creator.readOnly = true;
+  checkNoEditing();
+  creator.readOnly = false;
+  creator.setSidebarEnabled(false);
+  checkNoEditing();
+  creator.setSidebarEnabled(true);
+  expect(adorner.createBannerParams().expressionAdorner).toBe(adorner);
+
+  // editing is no longer allowed when the edit is committed: the text is dropped
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "5");
+  expressionReadOnly = true;
+  adorner.commitExpressionEditing();
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(creator.survey.getQuestionByName("q1").expression).toBe("1 + 1");
+});
+test("Expression question: only one banner is in the edit mode at a time", (): any => {
+  useFakeFocusTimers();
+  const creator = new CreatorTester();
+  creator.JSON = {
+    elements: [
+      { type: "expression", name: "q1", expression: "1" },
+      { type: "expression", name: "q2", expression: "2" }
+    ]
+  };
+  const q1 = creator.survey.getQuestionByName("q1");
+  const q2 = creator.survey.getQuestionByName("q2");
+  const adorner1 = new QuestionAdornerViewModel(creator, q1, <any>undefined);
+  const adorner2 = new QuestionAdornerViewModel(creator, q2, <any>undefined);
+  adorner1.startExpressionEditing();
+  typeInExpressionEditor(adorner1, "10");
+  const editor1 = adorner1.expressionEditor;
+  adorner2.startExpressionEditing();
+  expect(adorner1.isExpressionEditing).toBe(false);
+  expect(editor1.isDisposed).toBe(true);
+  expect(q1.expression).toBe("10");
+  expect(adorner2.isExpressionEditing).toBe(true);
+  expect(creator.selectedElementName).toBe("q2");
+
+  // another creator's banner is not affected
+  const { adorner: otherAdorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  otherAdorner.startExpressionEditing();
+  expect(adorner2.isExpressionEditing).toBe(true);
+  expect(otherAdorner.isExpressionEditing).toBe(true);
+  otherAdorner.cancelExpressionEditing();
+});
+test("Expression question: idle banners create no expression editor engine", (): any => {
+  useFakeFocusTimers();
+  const creator = new CreatorTester();
+  const elements: Array<any> = [];
+  for (let i = 1; i <= 20; i++) elements.push({ type: "expression", name: "q" + i, expression: "{q1} + " + i });
+  creator.JSON = { elements: elements };
+  const engineSpy = vi.spyOn(ExpressionEditorModel.prototype, "resetText");
+  onTestFinished(() => engineSpy.mockRestore());
+  const adorners = creator.survey.getAllQuestions().map(q => new QuestionAdornerViewModel(creator, q, <any>undefined));
+  adorners.forEach(a => {
+    const params = a.createBannerParams();
+    expect(params.expressionAdorner).toBe(a);
+    expect(params.expressionEditor).toBeFalsy();
+    expect(a.expressionEditor).toBeFalsy();
+  });
+  expect(engineSpy).not.toHaveBeenCalled();
+  adorners[3].startExpressionEditing();
+  expect(adorners[3].expressionEditor.editor).toBeTruthy();
+  expect(engineSpy).toHaveBeenCalledTimes(1);
+  expect(adorners.filter(a => !!a.expressionEditor).length).toBe(1);
+});
+test("Expression question: detaching the adorner while editing disposes of the editor and keeps the committed value", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  let modifiedCount = 0;
+  creator.onModified.add(() => modifiedCount++);
+  adorner.startExpressionEditing();
+  const editor = adorner.expressionEditor;
+  const engine = editor.editor;
+  typeInExpressionEditor(adorner, "2");
+  adorner.detachFromUI();
+  expect(adorner.isExpressionEditing).toBe(false);
+  expect(editor.isDisposed).toBe(true);
+  expect(engine.isDisposed).toBe(true);
+  expect(question.expression).toBe("1");
+  expect(modifiedCount).toBe(0);
+
+  // a newer adorner of the question: the old one is moved to another question
+  const adorner2 = new QuestionAdornerViewModel(creator, question, <any>undefined);
+  adorner2.startExpressionEditing();
+  const editor2 = adorner2.expressionEditor;
+  new QuestionAdornerViewModel(creator, question, <any>undefined);
+  creator.JSON = { elements: [{ type: "expression", name: "q2", expression: "5" }] };
+  adorner2.attachToUI(creator.survey.getQuestionByName("q2"));
+  expect(editor2.isDisposed).toBe(true);
+  expect(adorner2.isExpressionEditing).toBe(false);
+  // the creator's slot is free for another banner
+  adorner2.startExpressionEditing();
+  expect(adorner2.expressionEditor.editor.text).toBe("5");
+  adorner2.dispose();
+  expect(adorner2.isExpressionEditing).toBe(false);
+});
+test("Expression question: the banner link selects the expression property without the focus while editing", (): any => {
+  useFakeFocusTimers();
+  const { creator, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const propertyGrid = creator["designerPropertyGrid"];
+  const log: Array<{ propertyName: string, focus: boolean }> = [];
+  const originalSelectProperty = propertyGrid.selectProperty.bind(propertyGrid);
+  propertyGrid.selectProperty = (propertyName: string, focus: boolean) => {
+    log.push({ propertyName, focus });
+    originalSelectProperty(propertyName, focus);
+  };
+  onTestFinished(() => { propertyGrid.selectProperty = originalSelectProperty; });
+  adorner.startExpressionEditing();
+  log.length = 0;
+  adorner.createBannerParams().onClick();
+  expect(log).toEqual([{ propertyName: "expression", focus: false }]);
+  expect(adorner.isExpressionEditing).toBe(true);
+});
+test("Expression question: a double-click inside the banner doesn't collapse the question", (): any => {
+  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const content = document.createElement("div");
+  content.className = "svc-question__content";
+  const banner = document.createElement("div");
+  banner.className = "svc-carry-forward-panel";
+  const textarea = document.createElement("textarea");
+  banner.appendChild(textarea);
+  content.appendChild(banner);
+  const collapsed = adorner.collapsed;
+  adorner.dblclick({ target: textarea, stopPropagation: () => { } });
+  expect(adorner.collapsed).toBe(collapsed);
+  adorner.dblclick({ target: banner, stopPropagation: () => { } });
+  expect(adorner.collapsed).toBe(collapsed);
+});
+test("Expression question: the creator's shortcuts skip the keys of the in-place editor's textarea", (): any => {
+  const { creator, question } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  creator.selectElement(question);
+  const textarea = document.createElement("textarea");
+  const executed: Array<string> = [];
+  ["delete", "undo", "redo"].forEach(name => {
+    const shortcut = creator["shortcuts"][name];
+    expect(shortcut).toBeTruthy();
+    const execute = shortcut.execute;
+    shortcut.execute = (...args: any[]) => { executed.push(name); };
+    onTestFinished(() => { shortcut.execute = execute; });
+  });
+  const keys = [
+    { keyCode: 46 }, { keyCode: 27 }, { keyCode: 13 }, { keyCode: 37 }, { keyCode: 40 },
+    { keyCode: 90, ctrlKey: true }, { keyCode: 89, ctrlKey: true }, { keyCode: 90, metaKey: true }
+  ];
+  keys.forEach(key => creator["onKeyDownHandler"](<any>{ ...key, target: textarea }));
+  expect(executed).toEqual([]);
+  expect(creator.survey.getQuestionByName("q1")).toBe(question);
+  // the same keys on a non-text element run the shortcuts
+  creator["onKeyDownHandler"](<any>{ keyCode: 46, target: document.createElement("div") });
+  expect(executed).toEqual(["delete"]);
+});
+test("Expression question: an in-place session with nothing typed keeps a value set meanwhile", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  adorner.startExpressionEditing();
+  // a collaborator or code changes the value while the editor is open
+  question.expression = "2";
+  let modifiedCount = 0;
+  creator.onModified.add(() => modifiedCount++);
+  adorner.commitExpressionEditing();
+  expect(question.expression).toBe("2");
+  expect(modifiedCount).toBe(0);
+  // text typed in the session is written
+  adorner.startExpressionEditing();
+  typeInExpressionEditor(adorner, "3");
+  question.expression = "4";
+  adorner.commitExpressionEditing();
+  expect(question.expression).toBe("3");
+});
+test("Expression question: the banner field's problem flag is checked when the expression changes, not on each render", (): any => {
+  const { question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1 +" }] });
+  const spy = vi.spyOn(question, "validateExpression");
+  onTestFinished(() => spy.mockRestore());
+  adorner.createBannerParams();
+  adorner.createBannerParams();
+  adorner.createBannerParams();
+  expect(spy).toHaveBeenCalledTimes(1);
+  question.expression = "1 + 2";
+  expect(adorner.createBannerParams().expressionFieldCss).not.toContain("sd-formbox--error");
+  expect(spy).toHaveBeenCalledTimes(2);
+  expect(adorner.createBannerParams().expressionTextId).toBe(question.id + "_expression_banner");
 });
