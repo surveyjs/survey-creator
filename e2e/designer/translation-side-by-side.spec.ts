@@ -162,7 +162,7 @@ test.describe(title, () => {
     const contentBox = await page.locator(".st-side-by-side").boundingBox();
     const sourceBox = await page.locator(".st-side-by-side__source").boundingBox();
     expect(Math.abs(sourceBox!.width - contentBox!.width)).toBeLessThanOrEqual(2);
-    await expect(sidebar.getByRole("button", { name: "Translate manually" })).toBeDisabled();
+    await expect(sidebar.getByRole("button", { name: "Translate Manually" })).toBeDisabled();
 
     // Selecting a language again brings the pane back with its inline editors.
     await openLocaleDropdown(page, "Target language");
@@ -182,7 +182,7 @@ test.describe(title, () => {
     await expect(sidebar.getByRole("button", { name: /strings translated/ })).toHaveCount(0);
     // Without a machine-translation handler there is no Autotranslate all.
     await expect(sidebar.getByRole("button", { name: "Auto-translate All" })).toHaveCount(0);
-    const buttons = ["Translate manually", "Clear all", "Import from CSV", "Download as CSV"];
+    const buttons = ["Translate Manually", "Clear All", "Import from CSV", "Download as CSV"];
     const dropdownBox = await sidebar.locator(".spg-question[data-name=targetLocale]").boundingBox();
     for (const name of buttons) {
       const box = await sidebar.getByRole("button", { name: name }).boundingBox();
@@ -193,10 +193,10 @@ test.describe(title, () => {
     await expect(sidebar.locator(".st-language-settings__caption")).toHaveText("Actions");
 
     // Cancelled - the language keeps its strings.
-    await sidebar.getByRole("button", { name: "Clear all" }).click();
+    await sidebar.getByRole("button", { name: "Clear All" }).click();
     const alert = page.locator(".svc-creator-confirm-dialog");
     await expect(alert).toBeVisible();
-    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations in this language?");
+    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations for Deutsch?");
     await expect(alert.locator(".svc-creator-confirm-dialog__message")).toHaveText("You will not be able to restore it");
     await expect(alert.locator(".svc-creator-confirm-dialog__icon--danger")).toBeVisible();
     await alert.getByRole("button", { name: "Cancel" }).click();
@@ -205,11 +205,11 @@ test.describe(title, () => {
 
     // Applied - the language's texts are gone; it stays the one being translated, so the target
     // pane is still there and the progress starts over.
-    await sidebar.getByRole("button", { name: "Clear all" }).click();
+    await sidebar.getByRole("button", { name: "Clear All" }).click();
     await alert.getByRole("button", { name: "Clear" }).click();
     await expect(alert).toHaveCount(0);
     await expect(progress).toHaveText(/^0 of \d+ strings translated$/);
-    await expect(sidebar.getByRole("button", { name: "Clear all" })).toBeDisabled();
+    await expect(sidebar.getByRole("button", { name: "Clear All" })).toBeDisabled();
     await expect(page.locator(".st-side-by-side__target")).toBeVisible();
     expect((await getJSON(page)).pages[0].elements[0].title.de).toBeUndefined();
   });
@@ -219,7 +219,7 @@ test.describe(title, () => {
     const sidebar = page.locator(".svc-side-bar");
     const progress = sidebar.locator(".st-language-settings__progress");
     const before = await progress.textContent();
-    await sidebar.getByRole("button", { name: "Translate manually" }).click();
+    await sidebar.getByRole("button", { name: "Translate Manually" }).click();
     const dialog = getUntranslatedDialog(page);
     await expect(dialog).toBeVisible();
     await expect(dialog.locator(".sv-popup__body-header")).toHaveText("Untranslated strings");
@@ -400,7 +400,7 @@ test.describe(title, () => {
     await openTranslation(page);
     const sidebar = page.locator(".svc-side-bar");
     const progress = sidebar.locator(".st-language-settings__progress");
-    const clearAll = sidebar.getByRole("button", { name: "Clear all" });
+    const clearAll = sidebar.getByRole("button", { name: "Clear All" });
     const targetTitle = getTargetTextEditor(page, "Frage 1");
     await clearAll.click();
     await page.locator(".svc-creator-confirm-dialog").getByRole("button", { name: "Clear" }).click();
@@ -479,7 +479,7 @@ test.describe(title, () => {
   // focuses its first cell only after the popup has recorded where the focus was.
   test("Translate manually from the keyboard: closing the Untranslated strings dialog gives the focus back to the button", async ({ page }) => {
     await openTranslation(page);
-    const button = page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" });
+    const button = page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" });
     const dialog = getUntranslatedDialog(page);
     await button.focus();
     await page.keyboard.press("Enter");
@@ -527,7 +527,7 @@ test.describe(title, () => {
     // it is opened through the API, as a flyout.
     await page.evaluate(() => (window as any).creator.sidebar.expandSidebar());
     await expect(page.locator(".svc-side-bar--mobile .svc-side-bar__container")).toBeVisible();
-    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" }).click();
     const untranslatedDialog = getUntranslatedDialog(page);
     await expect(untranslatedDialog).toHaveClass(/sv-popup--modal-overlay/);
     await waitForDialogOpened(untranslatedDialog);
