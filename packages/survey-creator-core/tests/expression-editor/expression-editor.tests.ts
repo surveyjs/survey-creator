@@ -193,6 +193,17 @@ describe("Expression editor: suggestions", () => {
     type(editor, "{row.c2} = |");
     expect(ids(editor.getSuggestions())).toEqual(["value:1", "value:2", "value:other"]);
   });
+  test("a select cell with choicesByUrl and a detail panel question get no matrix choices, as survey-core gives them none", () => {
+    const creator = createCreator({ elements: [{ type: "matrixdynamic", name: "m", choices: [1, 2], detailPanelMode: "underRow",
+      columns: [{ name: "c1" }, { name: "c2", cellType: "dropdown", choicesByUrl: { url: "http://example.com/x" } }],
+      detailElements: [{ type: "dropdown", name: "d" }] }] });
+    const column = (<any>creator.survey.getQuestionByName("m")).columns[0];
+    const editor = createEditor(creator, column, "visibleIf");
+    type(editor, "{row.c2} = |");
+    expect(ids(editor.getSuggestions())).toEqual([]);
+    type(editor, "{row.d} = |");
+    expect(ids(editor.getSuggestions())).toEqual([]);
+  });
   test("a dynamic panel's template question offers {panel.*}", () => {
     const creator = createCreator({ elements: [{ type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "t1" }, { type: "text", name: "t2" }] }] });
     const t2 = (<any>creator.survey.getQuestionByName("pd")).template.getQuestionByName("t2");

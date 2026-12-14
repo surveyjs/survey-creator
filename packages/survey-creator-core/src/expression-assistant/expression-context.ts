@@ -68,14 +68,16 @@ export function getMatrixEntryCellQuestion(matrix: any, name: string): Question 
 }
 
 // The values a cell of the matrix offers. cell is a column, its cell question or a question of the detail
-// panel. A select cell without choices of its own shows the matrix's, as survey-core's
-// onUpdateSelectBaseCellQuestion gives them; its Other and None items stay its own.
+// panel. A column's select cell with neither choices nor choicesByUrl of its own shows the matrix's, as
+// survey-core's onUpdateSelectBaseCellQuestion gives them; its Other and None items stay its own. A detail
+// panel question never gets them.
 export function getCellChoices(matrix: any, cell: any): Array<IExpressionContextChoice> {
   const question: any = cell instanceof MatrixDropdownColumn ? cell.templateQuestion : cell;
   const own = getExpressionChoices(question);
   if (!question || !Serializer.isDescendantOf(question.getType(), "selectbase")) return own;
   if (!matrix || matrix === question || typeof matrix.isDescendantOf !== "function" || !matrix.isDescendantOf("matrixdropdownbase")) return own;
-  if ((Array.isArray(question.choices) && question.choices.length > 0) || !!question.choicesFromQuestion) return own;
+  if (!(matrix.columns || []).some((column: MatrixDropdownColumn) => column.templateQuestion === question)) return own;
+  if ((Array.isArray(question.choices) && question.choices.length > 0) || question.isChoicesUrlEmpty === false || !!question.choicesFromQuestion) return own;
   const res = (toExpressionChoices(matrix.choices) || []).concat(own || []);
   return res.length > 0 ? res : undefined;
 }
