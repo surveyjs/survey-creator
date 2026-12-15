@@ -4,7 +4,8 @@ import { ISurveyCreatorOptions } from "../creator-settings";
 
 const limitHandlerKey = "datetimepickerLimit";
 // The min and max editors are the same picker as the question being edited.
-const copiedSettings = ["pickerType", "timeView", "datePattern", "timePattern", "step", "firstDayOfWeek"];
+export const datetimePickerLimitCopiedSettings = ["pickerType", "timeView", "datePattern", "timePattern", "step", "firstDayOfWeek"];
+const watchedProperties = datetimePickerLimitCopiedSettings.concat(["min", "max"]);
 
 // min and max are picked with a datetimepicker that uses the edited question's picker settings.
 // The min editor stops at the current max, the max editor starts at the current min.
@@ -18,23 +19,26 @@ export class PropertyGridEditorDateTimePickerLimit extends PropertyGridEditor {
     return json;
   }
   public onCreated(obj: Base, question: Question, prop: JsonObjectProperty, options: ISurveyCreatorOptions): void {
-    const key = limitHandlerKey + question.uniqueId;
+    const key = this.getHandlerKey(question);
     const update = (): void => {
       this.applyLimits(obj, question, prop.name);
     };
     update();
-    copiedSettings.concat("min", "max").forEach(name => {
+    watchedProperties.forEach(name => {
       obj.registerFunctionOnPropertyValueChanged(name, update, key);
     });
   }
   public onDisposing(obj: Base, question: Question, prop: JsonObjectProperty): void {
-    const key = limitHandlerKey + question.uniqueId;
-    copiedSettings.concat("min", "max").forEach(name => {
+    const key = this.getHandlerKey(question);
+    watchedProperties.forEach(name => {
       obj.unRegisterFunctionOnPropertyValueChanged(name, key);
     });
   }
+  private getHandlerKey(question: Question): string {
+    return limitHandlerKey + question.uniqueId;
+  }
   private applyLimits(obj: Base, target: any, propName: string): void {
-    copiedSettings.forEach(name => {
+    datetimePickerLimitCopiedSettings.forEach(name => {
       target[name] = obj[name];
     });
     if (propName === "min") {

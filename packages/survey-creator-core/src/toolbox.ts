@@ -408,13 +408,9 @@ export class QuestionToolbox
     matrix: ["matrix", "matrixdropdown", "matrixdynamic"],
     misc: ["html", "expression", "image", "signaturepad", "filter"]
   };
-  private _orderedQuestions = [
-    "radiogroup", "rating", "slider", "checkbox", "dropdown", "tagbox", "boolean", "file", "imagepicker", "ranking",
-    "text", "comment", "multipletext", "datetimepicker",
-    "panel", "paneldynamic",
-    "matrix", "matrixdropdown", "matrixdynamic",
-    "html", "expression", "image", "signaturepad", "filter"
-  ];
+  private _orderedQuestions = Object.values(QuestionToolbox.defaultCategories).reduce((result: Array<string>, items) => {
+    return result.concat(items);
+  }, []);
   private _containerElementValue: HTMLElement;
   private _rootElementValue: HTMLElement;
   //The JSON that has been generated for the default toolbox items, see updateDefaultJson

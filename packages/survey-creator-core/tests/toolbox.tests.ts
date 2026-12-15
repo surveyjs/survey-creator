@@ -156,12 +156,11 @@ test("toolbox default categories actions separator", (): any => {
 
 test("toolbox default categories", (): any => {
   var toolbox = new QuestionToolbox(undefined, undefined, true);
-  expect(toolbox.categories.length).toBe(5);
-  expect(toolbox.categories[0].items.length).toBe(10);
-  expect(toolbox.categories[1].items.length).toBe(4);
-  expect(toolbox.categories[2].items.length).toBe(2);
-  expect(toolbox.categories[3].items.length).toBe(3);
-  expect(toolbox.categories[4].items.length).toBe(5);
+  const categoryNames = Object.keys(QuestionToolbox.defaultCategories);
+  expect(toolbox.categories.map(category => category.name)).toEqual(categoryNames);
+  categoryNames.forEach((name, index) => {
+    expect(toolbox.categories[index].items.length).toBe(QuestionToolbox.defaultCategories[name].length);
+  });
 });
 
 test("filter is the last item of the misc category", (): any => {
@@ -169,7 +168,7 @@ test("filter is the last item of the misc category", (): any => {
   const misc = toolbox.categories.filter(c => c.name === "misc")[0];
   expect(misc.items[misc.items.length - 1].id, "#1").toBe("filter");
   expect(misc.items[misc.items.length - 1].iconName, "#2").toBe("icon-filter");
-  expect(toolbox.categories.length, "#3: no extra category").toBe(5);
+  expect(toolbox.categories.length, "#3: no extra category").toBe(Object.keys(QuestionToolbox.defaultCategories).length);
   expect(misc.items[misc.items.length - 1].title, "#4").toBe("Filter");
 });
 

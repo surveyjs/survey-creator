@@ -41,36 +41,35 @@ if (!ComponentCollection.Instance.getCustomQuestionByName(json.name)) {
   ComponentCollection.Instance.add(json as any);
 }
 
-// The format fields of the regional format. They inherit the value of the format locale, so the
-// editor shows the inherited value as a placeholder instead of writing it into the survey JSON.
-const regionalFormatFormatFields: Array<keyof ILocaleData> = [
+// survey-core marks every regional format property with the "regionalFormat" category, which the
+// generator would render as a panel inside the panel this editor already creates. The properties
+// are re-declared here in the general category, so that they appear directly under the regional
+// format category of the survey settings. The list is explicit: a property that survey-core
+// adds later is shown only after it is added here.
+const regionalFormatPropertyNames = [
+  "locale",
   "datePattern",
   "timePattern",
+  "firstDayOfWeek",
   "decimalSeparator",
   "thousandsSeparator",
   "currencySymbol",
   "currencyPattern"
 ];
 
-// survey-core marks every regional format property with the "regionalFormat" category, which the
-// generator would render as a panel inside the panel this editor already creates. The properties
-// are re-declared here in the general category, so that they appear directly under the regional
-// format category of the survey settings. The list is explicit: a property that survey-core
-// adds later is shown only after it is added here.
+// These fields inherit the value of the format locale, so the editor shows the inherited value
+// as a placeholder instead of writing it into the survey JSON. locale selects the region, and
+// firstDayOfWeek is a number, so neither of them is a placeholder.
+const regionalFormatFormatFields: Array<keyof ILocaleData> = regionalFormatPropertyNames.filter(
+  (name): name is keyof ILocaleData => name !== "locale" && name !== "firstDayOfWeek"
+);
+
 const regionalFormatPropertyGridDefinition: ISurveyPropertyGridDefinition = {
   generateOtherTab: false,
   classes: {
     "regionalformat@regionalFormat": {
-      properties: [
-        "locale",
-        "datePattern",
-        "timePattern",
-        "firstDayOfWeek",
-        "decimalSeparator",
-        "thousandsSeparator",
-        "currencySymbol",
-        "currencyPattern"
-      ].map(name => { return { name: name, tab: creatorSettings.propertyGrid.generalTabName }; })
+      properties: regionalFormatPropertyNames
+        .map(name => { return { name: name, tab: creatorSettings.propertyGrid.generalTabName }; })
     }
   }
 };

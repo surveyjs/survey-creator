@@ -1,5 +1,6 @@
 import { InputMaskCurrency, InputMaskDateTime, PanelModel, Question, QuestionTextModel, Serializer, SurveyModel, getLocaleDataValue } from "survey-core";
 import { PropertyGridModelTester } from "./property-grid.base";
+import { datetimePickerLimitCopiedSettings } from "../../src/property-grid/datetimepicker-limit";
 import { CreatorTester } from "../creator-tester";
 import { editorLocalization } from "../../src/editorLocalization";
 
@@ -263,16 +264,10 @@ test("Date time picker pattern is a text input, min and max use the picker", () 
   expect(maxQuestion.title).toBe("Max");
   expect(minQuestion["allowClear"]).toBe(false);
   expect(maxQuestion["allowClear"]).toBe(false);
-  expect(minQuestion["pickerType"]).toBe("date");
-  expect(maxQuestion["pickerType"]).toBe("date");
-  expect(minQuestion["timeView"]).toBe("list");
-  expect(maxQuestion["timeView"]).toBe("list");
-  expect(minQuestion["timePattern"]).toBe("HH:MM");
-  expect(maxQuestion["timePattern"]).toBe("HH:MM");
-  expect(minQuestion["step"]).toBe(30);
-  expect(maxQuestion["step"]).toBe(30);
-  expect(minQuestion["datePattern"]).toBe("dd.mm.yyyy");
-  expect(maxQuestion["datePattern"]).toBe("dd.mm.yyyy");
+  datetimePickerLimitCopiedSettings.forEach(name => {
+    expect(minQuestion[name]).toBe(question[name]);
+    expect(maxQuestion[name]).toBe(question[name]);
+  });
   expect(minQuestion["max"]).toBe("2026-06-01");
   expect(maxQuestion["min"]).toBe("2026-01-02");
   minQuestion.value = "2026-02-01";
