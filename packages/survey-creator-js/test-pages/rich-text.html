@@ -40,7 +40,6 @@
     serializer.findProperty("page", "description").type = "html";
     serializer.findProperty("question", "title").type = "inlinehtml";
     serializer.findProperty("itemvalue", "text").type = "inlinehtml";
-    creator.registerRichTextEditor(RichText);
     var areas = ["designer-tab", "preview-tab", "theme-tab", "translation-tab:source-survey", "translation-tab:target-survey", "matrix-cell-question-popup-editor"];
     creator.onSurveyInstanceCreated.add(function (_, options) {
       if (areas.indexOf(options.area) > -1) {

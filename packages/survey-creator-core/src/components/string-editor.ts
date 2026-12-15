@@ -1,10 +1,9 @@
-import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
+import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, EventBase, CharacterCounter, toCssClasses, RichText, type IRichTextEditorHandle } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
 import { editorLocalization } from "../editorLocalization";
 import { clearNewLines } from "../utils/utils";
 import { getNextColumnTitle, getNextItemText, getNextItemValue, getNextValue } from "../utils/creator-utils";
 import { getNodeSelection, select } from "../utils/html-element-utils";
-import { IRichTextEditorHandle, richTextModeForProperty } from "../rich-text";
 import { ItemValueWrapperViewModel } from "./item-value";
 import { QuestionAdornerViewModel } from "./question";
 import { QuestionRatingAdornerViewModel } from "./question-rating";
@@ -358,7 +357,7 @@ export class StringEditorViewModelBase extends Base {
 
     if (event.ctrlKey || event.metaKey) {
       // Ctrl+Z/Ctrl+Y stay blocked: Creator undo applies to the committed value.
-      // In rich mode Ctrl+B/Ctrl+I are left for the registered editor.
+      // In rich mode Ctrl+B/Ctrl+I are left for the rich text editor.
       const blocked = this.richTextMode === "none" ? [89, 90, 66, 73] : [89, 90];
       if (blocked.indexOf(event.keyCode) !== -1) {
         event.stopImmediatePropagation();
@@ -418,14 +417,14 @@ export class StringEditorViewModelBase extends Base {
     }
   }
   private resolveRichTextMode(): "none" | "inline" | "block" {
-    if (!this.creator?.richTextEditor || !this.creator.isRichStringsEnabled()) return "none";
-    return richTextModeForProperty(this.locString.owner, this.locString.name);
+    if (!this.creator?.enableRichTextEdit) return "none";
+    return RichText.getStringEditMode(this.locString.owner as Base, this.locString.name, this.locString);
   }
   private attachRichTextEditor(element: HTMLElement): void {
-    if (this.richTextMode === "none" || this.richTextDetach || !element || !this.creator?.richTextEditor) return;
+    if (this.richTextMode === "none" || this.richTextDetach || !element || !this.creator?.enableRichTextEdit) return;
     // Focus attaches the editor. The toolbar stays hidden until text is selected.
     let handle: IRichTextEditorHandle;
-    handle = this.creator.richTextEditor.attachEditor(element, {
+    handle = RichText.attachEditor(element, {
       mode: this.richTextMode,
       onState: () => {
         if (!this.richTextDetach) return;
@@ -477,7 +476,7 @@ export class StringEditorViewModelBase extends Base {
     if (options.text !== null) {
       clearedText = options.text;
     } else {
-      clearedText = this.creator.richTextEditor.sanitizeHtml(html, { inline: this.richTextMode === "inline" }) || "";
+      clearedText = RichText.sanitizeHtml(html, { inline: this.richTextMode === "inline" }) || "";
     }
     const changingOptions = {
       obj: this.locString.owner as any,
@@ -605,7 +604,7 @@ export class StringEditorViewModelBase extends Base {
   }
   private getClearedText(target: HTMLElement): string {
     this.markupToRestore = undefined;
-    if (this.richTextMode !== "none" && this.creator?.richTextEditor) {
+    if (this.richTextMode !== "none" && this.creator?.enableRichTextEdit) {
       this.markupToRestore = this.getRichClearedText(target);
       return this.markupToRestore;
     }

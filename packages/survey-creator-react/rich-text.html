@@ -36,7 +36,6 @@
     SurveyCreatorCore.registerCreatorTheme(SurveyTheme);
 
     var creator = new SurveyCreator.SurveyCreator({ showLogicTab: false });
-    creator.registerRichTextEditor(SurveyRichText.RichText);
     creator.onSurveyInstanceCreated.add(function (_sender, options) {
       options.survey.onTextMarkdown.add(SurveyRichText.RichText.renderStringHandler);
     });

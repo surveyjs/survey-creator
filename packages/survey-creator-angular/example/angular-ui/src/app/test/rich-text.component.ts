@@ -17,7 +17,6 @@ export class TestRichTextComponent extends TestDefaultComponent {
     Serializer.findProperty("page", "description").type = "html";
     Serializer.findProperty("question", "title").type = "inlinehtml";
     Serializer.findProperty("itemvalue", "text").type = "inlinehtml";
-    this.creator.registerRichTextEditor(RichText);
     this.creator.onSurveyInstanceCreated.add((_, options) => {
       if (richStringAreas.indexOf(options.area) > -1) {
         options.survey.onTextMarkdown.add(RichText.renderStringHandler);

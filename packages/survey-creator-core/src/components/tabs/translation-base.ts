@@ -4,6 +4,7 @@ import {
   QuestionMatrixDynamicModel,
   Helpers,
   MatrixCells,
+  RichText,
   Question, QuestionPanelDynamicModel,
   DomDocumentHelper, DomWindowHelper, QuestionHtmlModel, Scope
 } from "survey-core";
@@ -14,7 +15,6 @@ import { unparse, parse } from "papaparse";
 import { editorLocalization, getLocString } from "../../editorLocalization";
 import { EmptySurveyCreatorOptions, ISurveyCreatorOptions, settings } from "../../creator-settings";
 import { SurveyHelper, getDefaultLocaleName, isDefaultLocale } from "../../survey-helper";
-import { richTextModeForProperty } from "../../rich-text";
 import { CreatorDomHelper } from "../../dom-helper";
 import { ITranslationTableLocales, TranslationTable } from "./translation-table";
 import {
@@ -1057,19 +1057,16 @@ export class TranslationBase extends Base implements ITranslationLocales {
   // "inline" / "block" when the string is edited as rich text. A list of strings (LocalizableStrings)
   // stays plain: one cell cannot edit several texts.
   public getRichTextMode(item: TranslationItem): "none" | "inline" | "block" {
-    const creator = this.options as any;
-    if (!item || !creator || typeof creator.isRichStringsEnabled !== "function" || !creator.isRichStringsEnabled()) return "none";
+    if (!item || !this.options?.enableRichTextEdit) return "none";
     const loc = <LocalizableString>item.locString;
     if (!loc || (typeof loc.getIsMultiple === "function" && loc.getIsMultiple())) return "none";
-    return richTextModeForProperty(item.context, loc.name);
+    return RichText.getStringEditMode(item.context, loc.name, loc);
   }
   // A rich-text placeholder is shown as plain text: the cell placeholder cannot render markup.
   private plainRichPlaceholder(text: string, item: TranslationItem): string {
     const mode = this.getRichTextMode(item);
     if (mode === "none" || !text) return text || "";
-    const editor = (this.options as any).richTextEditor;
-    if (!editor) return text;
-    const html = editor.sanitizeHtml(text, { inline: mode === "inline" });
+    const html = RichText.sanitizeHtml(text, { inline: mode === "inline" });
     if (!html) return "";
     const document = DomDocumentHelper.getDocument();
     if (!document) return html;

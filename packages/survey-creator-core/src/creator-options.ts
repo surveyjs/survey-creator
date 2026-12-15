@@ -469,6 +469,8 @@ export interface ICreatorOptions {
    */
   pageEditMode?: "standard" | "single" | "bypage";
   enableLinkFileEditor?: boolean;
+  // Rich editing of properties whose serializer type is "html" or "inlinehtml".
+  enableRichTextEdit?: boolean;
   /**
    * Specifies the visibility of the buttons that expand and collapse survey elements on the design surface.
    *

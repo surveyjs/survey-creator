@@ -1,11 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { ActionContainer, LocalizableString, QuestionCommentModel, QuestionMatrixDropdownModel, QuestionTextBase, Serializer } from "survey-core";
+import { LocalizableString, QuestionCommentModel, QuestionMatrixDropdownModel, QuestionTextBase, Serializer } from "survey-core";
 import { Translation } from "../src/components/tabs/translation";
 import { TranslationTable } from "../src/components/tabs/translation-table";
 import { editorLocalization } from "../src/editorLocalization";
 import { PropertyGridEditorCollection } from "../src/property-grid";
 import { CreatorTester } from "./creator-tester";
-import { ICreatorRichTextEditor } from "../src/rich-text";
 import { StringEditorViewModelBase } from "../src/components/string-editor";
 
 class RichTextQuestionStub extends QuestionCommentModel {
@@ -19,37 +18,6 @@ const richTextAreas = [
   "designer-tab", "preview-tab", "theme-tab", "translation-tab:source-survey",
   "translation-tab:target-survey", "matrix-cell-question-popup-editor"
 ];
-
-function createFakeEditor(): ICreatorRichTextEditor {
-  return {
-    attachEditor: () => ({ toolbar: new ActionContainer(), detach: () => { } }),
-    sanitizeHtml: (html: string) => html
-  };
-}
-
-function createModeEditor(): { editor: ICreatorRichTextEditor, sanitized: Array<{ html: string, inline?: boolean }>, attached: string[] } {
-  const sanitized: Array<{ html: string, inline?: boolean }> = [];
-  const attached: string[] = [];
-  const editor: ICreatorRichTextEditor = {
-    attachEditor: (_element, options) => {
-      attached.push(options.mode);
-      return { toolbar: new ActionContainer(), detach: () => { attached.push("detach-" + options.mode); } };
-    },
-    sanitizeHtml: (html, options) => {
-      sanitized.push({ html: html, inline: options?.inline });
-      let text = String(html || "");
-      let previous: string;
-      do {
-        previous = text;
-        text = text.replace(/<[^>]*>/g, "");
-      } while(text !== previous);
-      if (!text.trim()) return "";
-      if (String(html).indexOf("<") < 0) return html;
-      return "SAN:" + html;
-    }
-  };
-  return { editor, sanitized, attached };
-}
 
 function keyEvent(keyCode: number, extra: { ctrlKey?: boolean, target: HTMLElement }): any {
   const event = {
@@ -113,55 +81,48 @@ const htmlSurvey = {
   ]
 };
 
-describe("rich text registration", () => {
-  test("registerRichTextEditor stores and clears a fake editor", () => {
+describe("rich text editing", () => {
+  test("enableRichTextEdit is on by default and follows the creator option", () => {
     const creator = new CreatorTester();
-    const editor = createFakeEditor();
-    expect(creator.richTextEditor).toBeUndefined();
-    expect(creator.isRichStringsEnabled()).toBe(false);
-    creator.registerRichTextEditor(editor);
-    expect(creator.richTextEditor).toBe(editor);
-    creator.registerRichTextEditor(undefined);
-    expect(creator.richTextEditor).toBeUndefined();
-    expect(creator.isRichStringsEnabled()).toBe(false);
+    expect(creator.enableRichTextEdit).toBe(true);
+    creator.enableRichTextEdit = false;
+    expect(creator.enableRichTextEdit).toBe(false);
+
+    const disabled = new CreatorTester({ enableRichTextEdit: false });
+    expect(disabled.enableRichTextEdit).toBe(false);
   });
 
-  test("rich strings turn on when an editor is registered, and onTextMarkdown does not change that", () => {
+  test("onTextMarkdown does not change enableRichTextEdit", () => {
     const creator = new CreatorTester();
     attachSampleHandler(creator);
     creator.JSON = htmlSurvey;
     expect(creator.survey.onTextMarkdown.isEmpty).toBe(false);
-    expect(creator.isRichStringsEnabled()).toBe(false);
-
-    creator.registerRichTextEditor(createFakeEditor());
-    expect(creator.isRichStringsEnabled()).toBe(true);
+    expect(creator.enableRichTextEdit).toBe(true);
     creator.survey.onTextMarkdown.clear();
-    expect(creator.isRichStringsEnabled()).toBe(true);
+    expect(creator.enableRichTextEdit).toBe(true);
   });
 
-  test("an onHtmlToMarkdown handler does not enable or disable rich strings", () => {
+  test("an onHtmlToMarkdown handler does not change enableRichTextEdit", () => {
     const creator = new CreatorTester();
-    creator.registerRichTextEditor(createFakeEditor());
     creator.onHtmlToMarkdown.add((_sender, options) => {
       options.text = options.html;
     });
     creator.JSON = { elements: [{ type: "text", name: "q", title: "Plain" }] };
-    expect(creator.isRichStringsEnabled()).toBe(true);
+    expect(creator.enableRichTextEdit).toBe(true);
 
     creator.survey.onTextMarkdown.add(() => { });
-    expect(creator.isRichStringsEnabled()).toBe(true);
+    expect(creator.enableRichTextEdit).toBe(true);
     creator.survey.onTextMarkdown.clear();
-    expect(creator.isRichStringsEnabled()).toBe(true);
+    expect(creator.enableRichTextEdit).toBe(true);
   });
 
   test("sample wiring renders HTML on designer, preview, theme and popup surveys, and not on internal surveys", () => {
     const creator = new CreatorTester();
-    creator.registerRichTextEditor(createFakeEditor());
     attachSampleHandler(creator);
     creator.JSON = htmlSurvey;
 
     const question = creator.survey.getQuestionByName("q");
-    expect(creator.isRichStringsEnabled()).toBe(true);
+    expect(creator.enableRichTextEdit).toBe(true);
     expect(creator.survey.locTitle.renderedHtml).toBe("RICH:<strong>Survey</strong>");
     expect(question.locTitle.renderedHtml).toBe("RICH:<em>Q</em>");
     expect(creator.survey.getQuestionByName("choices").choices[0].locText.renderedHtml).toBe("RICH:<strong>Bold</strong> choice");
@@ -210,7 +171,6 @@ describe("rich text registration", () => {
           ]
         }]
       };
-      creator.registerRichTextEditor(createModeEditor().editor);
       const question = creator.survey.getQuestionByName("q");
       const choice = creator.survey.getQuestionByName("colors").choices[0];
 
@@ -227,20 +187,19 @@ describe("rich text registration", () => {
       expect(new StringEditorViewModelBase(creator.survey.locTitle, creator).richTextMode).toBe("none");
       creator.inplaceEditChoiceValues = true;
       expect(new StringEditorViewModelBase(choice.locText, creator).richTextMode).toBe("inline");
+      creator.enableRichTextEdit = false;
+      expect(new StringEditorViewModelBase(creator.survey.locDescription, creator).richTextMode).toBe("none");
     });
   });
 
-  test("rich string editor saves sanitizeHtml, and an onHtmlToMarkdown handler overrides it", () => {
+  test("rich string editor saves sanitized HTML, and an onHtmlToMarkdown handler overrides it", () => {
     const creator = new CreatorTester();
     creator.JSON = { elements: [{ type: "text", name: "q", title: "old" }] };
-    const { editor, sanitized } = createModeEditor();
-    creator.registerRichTextEditor(editor);
     const editorModel = new StringEditorViewModelBase(creator.survey.locCompletedHtml, creator);
     editorModel.setLocString(creator.survey.locCompletedHtml);
 
     editorModel.onBlur({ target: { innerHTML: "<em>word</em>", innerText: "word", textContent: "word" } });
-    expect(creator.survey.completedHtml).toBe("SAN:<em>word</em>");
-    expect(sanitized[0]).toEqual({ html: "<em>word</em>", inline: false });
+    expect(creator.survey.completedHtml).toBe("<em>word</em>");
 
     editorModel.onBlur({ target: { innerHTML: "Tom & Jerry", innerText: "Tom & Jerry", textContent: "Tom & Jerry" } });
     expect(creator.survey.completedHtml).toBe("Tom & Jerry");
@@ -248,11 +207,15 @@ describe("rich text registration", () => {
     editorModel.onBlur({ target: { innerHTML: "<br>", innerText: "", textContent: "" } });
     expect(creator.survey.locCompletedHtml.text).toBe("");
 
+    editorModel.onBlur({ target: { innerHTML: "<p>a</p><p>b</p>", innerText: "ab", textContent: "ab" } });
+    expect(creator.survey.completedHtml).toBe("<p>a</p><p>b</p>");
+
     Serializer.addProperty("survey", { name: "promo:inlinehtml" });
     try {
-      const inline = new StringEditorViewModelBase(new LocalizableString(creator.survey, false, "promo"), creator);
-      inline.onBlur({ target: { innerHTML: "<em>t</em>", innerText: "t", textContent: "t" } });
-      expect(sanitized[sanitized.length - 1].inline).toBe(true);
+      const loc = new LocalizableString(creator.survey, false, "promo");
+      const inline = new StringEditorViewModelBase(loc, creator);
+      inline.onBlur({ target: { innerHTML: "<p>a</p><p>b</p>", innerText: "ab", textContent: "ab" } });
+      expect(loc.text).toBe("a<br>b");
     } finally {
       Serializer.removeProperty("survey", "promo");
     }
@@ -260,12 +223,10 @@ describe("rich text registration", () => {
     creator.onHtmlToMarkdown.add((_sender, options) => {
       options.text = String(options.html).toUpperCase();
     });
-    const before = sanitized.length;
     const overridden = new StringEditorViewModelBase(creator.survey.locCompletedHtml, creator);
     overridden.setLocString(creator.survey.locCompletedHtml);
     overridden.onBlur({ target: { innerHTML: "<em>word</em>", innerText: "word", textContent: "word" } });
     expect(creator.survey.completedHtml).toBe("<EM>WORD</EM>");
-    expect(sanitized.length).toBe(before);
 
     const untouched = new CreatorTester();
     untouched.JSON = { elements: [{ type: "text", name: "q", title: "keep" }] };
@@ -277,8 +238,6 @@ describe("rich text registration", () => {
   test("rich string editor allows Ctrl+B/Ctrl+I, still blocks Ctrl+Z, and Enter commits outside a list item", () => {
     const creator = new CreatorTester();
     creator.JSON = { elements: [{ type: "text", name: "q", title: "Title" }] };
-    const { editor, attached } = createModeEditor();
-    creator.registerRichTextEditor(editor);
     const model = new StringEditorViewModelBase(creator.survey.locCompletedHtml, creator);
     model.setLocString(creator.survey.locCompletedHtml);
     const element = document.createElement("div");
@@ -319,13 +278,12 @@ describe("rich text registration", () => {
     expect(commit.stopped).toBe(true);
 
     model.onFocus({ target: element });
-    expect(attached).toContain("block");
+    expect(model.richTextToolbar).toBeTruthy();
     model.onBlur({ target: element, relatedTarget: null });
-    expect(attached).toContain("detach-block");
+    expect(model.richTextToolbar).toBeUndefined();
 
     withExampleTypes(() => {
       const inlineCreator = new CreatorTester();
-      inlineCreator.registerRichTextEditor(editor);
       inlineCreator.JSON = { elements: [{ type: "text", name: "q", title: "Title" }] };
       const title = inlineCreator.survey.getQuestionByName("q").locTitle;
       const inline = new StringEditorViewModelBase(title, inlineCreator);
@@ -345,7 +303,6 @@ describe("rich text registration", () => {
   test("Enter on rich html keeps the markup rendered", () => {
     const creator = new CreatorTester();
     creator.JSON = { elements: [{ type: "html", name: "q", html: "<p>Hello</p>" }] };
-    creator.registerRichTextEditor(createFakeEditor());
     const question = creator.survey.getQuestionByName("q");
     const model = new StringEditorViewModelBase(question.locHtml, creator);
     model.setLocString(question.locHtml);
@@ -358,34 +315,20 @@ describe("rich text registration", () => {
     model.blurEditor = () => model.onBlur({ target: element, relatedTarget: null });
     model.onKeyDownCapture(keyEvent(13, { target: element }));
 
-    expect(question.html).toBe("<p>Hello</p>");
+    expect(question.html).toBe("Hello");
     expect(element.querySelector("p")?.textContent).toBe("Hello");
     expect(element.textContent).not.toContain("<");
 
     element.innerHTML = "<p>Hello <strong>there</strong></p>";
     model.onKeyDownCapture(keyEvent(13, { target: element }));
-    expect(question.html).toBe("<p>Hello <strong>there</strong></p>");
+    expect(question.html).toBe("Hello <strong>there</strong>");
     expect(element.querySelector("strong")?.textContent).toBe("there");
     element.remove();
   });
 
-  test("string editor keeps the rich toolbar closed until text is selected", () => {
+  test("string editor keeps the rich toolbar closed until text is selected", async () => {
     const creator = new CreatorTester();
     creator.JSON = { completedHtml: "Hello world" };
-    let open = false;
-    let notify: (() => void) | undefined;
-    const editor: ICreatorRichTextEditor = {
-      attachEditor: (_element, options) => {
-        notify = options.onState;
-        return {
-          toolbar: new ActionContainer(),
-          get toolbarOpen() { return open; },
-          detach: () => { notify = undefined; }
-        };
-      },
-      sanitizeHtml: (html: string) => html
-    };
-    creator.registerRichTextEditor(editor);
     const model = new StringEditorViewModelBase(creator.survey.locCompletedHtml, creator);
     model.setLocString(creator.survey.locCompletedHtml);
     const element = document.createElement("div");
@@ -396,29 +339,36 @@ describe("rich text registration", () => {
     expect(model.richTextToolbarOpen).toBe(false);
     expect(model.richTextContentClass).toBe("sd-rich-text sd-rich-text--toolbar-on-selection");
 
-    open = true;
-    notify();
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(model.richTextToolbarOpen).toBe(true);
     expect(model.richTextContentClass).toBe("sd-rich-text sd-rich-text--toolbar-on-selection sd-rich-text--toolbar-open");
 
-    open = false;
-    notify();
+    selection.removeAllRanges();
+    document.dispatchEvent(new Event("selectionchange"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(model.richTextToolbarOpen).toBe(false);
     expect(model.richTextContentClass).toBe("sd-rich-text sd-rich-text--toolbar-on-selection");
 
     model.onBlur({ target: element, relatedTarget: null });
     expect(model.richTextToolbar).toBeUndefined();
     expect(model.richTextToolbarOpen).toBe(false);
-    open = true;
-    if (notify) notify();
+    selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(model.richTextToolbarOpen).toBe(false);
+    element.remove();
   });
 
-  test("without the sample handler, registering an editor does not render HTML strings", () => {
+  test("without the sample handler, rich editing does not render HTML strings", () => {
     const creator = new CreatorTester();
-    creator.registerRichTextEditor(createFakeEditor());
     creator.JSON = htmlSurvey;
-    expect(creator.isRichStringsEnabled()).toBe(true);
+    expect(creator.enableRichTextEdit).toBe(true);
     expect(creator.survey.locTitle.hasHtml).toBe(false);
     expect(creator.survey.getQuestionByName("q").locTitle.hasHtml).toBe(false);
     expect(creator.survey.locTitle.renderedHtml).not.toContain("RICH:");
@@ -427,7 +377,6 @@ describe("rich text registration", () => {
   test("property grid uses a richtext question for the example html and inlinehtml properties", () => {
     withExampleTypes(() => {
       const creator = new CreatorTester();
-      creator.registerRichTextEditor(createModeEditor().editor);
       creator.JSON = {
         pages: [{ name: "page1", elements: [{ type: "text", name: "q" }, { type: "radiogroup", name: "colors", choices: ["red"] }] }]
       };
@@ -461,7 +410,7 @@ describe("rich text registration", () => {
       expect(choiceText.type).toBe("richtext");
       expect(choiceText.acceptCarriageReturn).toBe(false);
 
-      const plain = new CreatorTester();
+      const plain = new CreatorTester({ enableRichTextEdit: false });
       const plainDescription = PropertyGridEditorCollection.getJSON(plain.survey, Serializer.findProperty("survey", "description"), plain);
       expect(plainDescription.type).toBe("comment");
       expect(plainDescription.allowResize).toBe(true);
@@ -479,7 +428,6 @@ describe("rich text registration", () => {
       expect(before.type).toBe("comment");
 
       description.type = "html";
-      creator.registerRichTextEditor(createModeEditor().editor);
       const after = PropertyGridEditorCollection.getJSON(creator.survey, description, creator);
       expect(after.type).toBe("richtext");
       expect(after.acceptCarriageReturn).toBe(true);
@@ -499,7 +447,6 @@ describe("rich text registration", () => {
     PropertyGridEditorCollection.clearHash();
     try {
       const creator = new CreatorTester();
-      creator.registerRichTextEditor(createFakeEditor());
       creator.JSON = {};
       creator.selectElement(creator.survey);
       const editor = creator.propertyGrid.getQuestionByName("test") as QuestionTextBase;
@@ -526,7 +473,6 @@ describe("rich text registration", () => {
   test("translation cells follow the example property types and store HTML unchanged", () => {
     withExampleTypes(() => {
       const creator = new CreatorTester();
-      creator.registerRichTextEditor(createModeEditor().editor);
       creator.JSON = {
         title: "Survey",
         description: "<p>Done</p>",
@@ -632,7 +578,6 @@ describe("rich text registration", () => {
 
   test("rejected rich text is written back as markup", () => {
     const creator = new CreatorTester();
-    creator.registerRichTextEditor(createFakeEditor());
     creator.JSON = { elements: [{ type: "html", name: "q", html: "<p>Hello</p>" }] };
     creator.onPropertyDisplayCustomError.add((_, options) => {
       options.error = "bad";
@@ -641,20 +586,19 @@ describe("rich text registration", () => {
     const model = new StringEditorViewModelBase(question.locHtml, creator);
     model.setLocString(question.locHtml);
     const element = document.createElement("div");
-    element.innerHTML = "<p>Hello there</p>";
+    element.innerHTML = "<p>Hello <strong>there</strong></p>";
     document.body.appendChild(element);
     model.onFocus({ target: element });
     model.onBlur({ target: element, relatedTarget: null });
 
     expect(question.html).toBe("<p>Hello</p>");
-    expect(element.querySelector("p")?.textContent).toBe("Hello there");
+    expect(element.querySelector("strong")?.textContent).toBe("there");
     expect(element.textContent).not.toContain("<");
     element.remove();
   });
 
   test("Escape restores rich markup, not the visible text", () => {
     const creator = new CreatorTester();
-    creator.registerRichTextEditor(createFakeEditor());
     creator.JSON = { elements: [{ type: "html", name: "q", html: "<p>Hello</p>" }] };
     const question = creator.survey.getQuestionByName("q");
     const model = new StringEditorViewModelBase(question.locHtml, creator);

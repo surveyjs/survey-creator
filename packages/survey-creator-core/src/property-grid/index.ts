@@ -23,7 +23,8 @@ import {
   PageModel,
   GetMatrixRowActionsEvent,
   QuestionTextModel,
-  IAction
+  IAction,
+  RichText
 } from "survey-core";
 import { editorLocalization, getLocString } from "../editorLocalization";
 import { EditableObject } from "../editable-object";
@@ -42,7 +43,6 @@ import { QuestionFactory } from "survey-core";
 import { SurveyHelper } from "../survey-helper";
 import { ISurveyPropertyGridDefinition } from "../question-editor/definition";
 import { parsePropertyDescription } from "./description-parser";
-import { richTextModeForProperty } from "../rich-text";
 import { QuestionFileEditorModel } from "../custom-questions/question-file";
 import { getAcceptedTypesByContentMode } from "../utils/utils";
 import { QuestionLinkValueModel } from "../components/link-value";
@@ -1922,9 +1922,8 @@ export abstract class PropertyGridEditorStringBase extends PropertyGridEditor {
   }
 }
 function applyRichTextPropertyEditor(obj: Base, prop: JsonObjectProperty, options: ISurveyCreatorOptions, json: any): any {
-  const creator = options as any;
-  if (!creator || typeof creator.isRichStringsEnabled !== "function" || !creator.isRichStringsEnabled()) return json;
-  const mode = richTextModeForProperty(obj, prop.name);
+  if (!options?.enableRichTextEdit) return json;
+  const mode = RichText.getStringEditMode(obj, prop.name, obj.getLocalizableString(prop.name));
   if (mode === "none") return json;
   json.type = "richtext";
   json.acceptCarriageReturn = mode === "block";

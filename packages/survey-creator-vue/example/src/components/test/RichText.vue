@@ -15,7 +15,6 @@ onMounted(() => {
   Serializer.findProperty("page", "description").type = "html";
   Serializer.findProperty("question", "title").type = "inlinehtml";
   Serializer.findProperty("itemvalue", "text").type = "inlinehtml";
-  creator.registerRichTextEditor(RichText);
   creator.onSurveyInstanceCreated.add((_: any, options: any) => {
     if (richStringAreas.indexOf(options.area) > -1) {
       options.survey.onTextMarkdown.add(RichText.renderStringHandler);
