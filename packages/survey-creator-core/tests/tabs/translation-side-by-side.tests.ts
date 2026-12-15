@@ -663,6 +663,18 @@ test("TranslationDropdownViewModel: item components, collapse behavior and share
   tagboxVM.dispose();
 });
 
+test("TranslationDropdownViewModel: the collapse action is disposed with the view model, Bug#8141", () => {
+  const creator = createSideBySideCreator(dropdownChoicesJSON);
+  const model = getSideBySideModel(creator);
+  const targetQ5 = <QuestionDropdownModel>model.targetSurvey.getQuestionByName("q5");
+  const targetVM = new TranslationDropdownViewModel(targetQ5, model);
+  const action = targetVM.collapseAction;
+  expect(action.title).toBe("Show more");
+  targetVM.dispose();
+  expect(action.isDisposed).toBeTruthy();
+  expect(() => { targetQ5.choices = targetQ5.choices.slice(1); }).not.toThrow();
+});
+
 test("dropdown choice strings: editable in the target pane only, edits forward to the real survey", () => {
   const creator = createSideBySideCreator(dropdownChoicesJSON);
   const model = getSideBySideModel(creator);
