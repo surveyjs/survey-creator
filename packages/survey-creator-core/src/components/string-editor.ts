@@ -418,7 +418,7 @@ export class StringEditorViewModelBase extends Base {
   }
   private resolveRichTextMode(): "none" | "inline" | "block" {
     if (!this.creator?.enableRichTextEdit) return "none";
-    return RichText.getStringEditMode(this.locString.owner as Base, this.locString.name, this.locString);
+    return RichText.getStringEditMode(this.locString.owner as unknown as Base, this.locString.name, this.locString);
   }
   private attachRichTextEditor(element: HTMLElement): void {
     if (this.richTextMode === "none" || this.richTextDetach || !element || !this.creator?.enableRichTextEdit) return;
