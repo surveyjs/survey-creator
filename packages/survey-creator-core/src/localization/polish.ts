@@ -302,12 +302,12 @@ export var polishStrings = {
     translationSideBySideViewGrid: "Siatka",
     // [Auto-translated] "View"
     translationView: "Zobacz",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Tłumaczenie ręcznie",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Tłumaczenie ręczne",
+    // [Auto-translated] "Clear All"
     translationClearAll: "Wyczyść wszystko",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Wyczyścić wszystkie tłumaczenia w tym języku?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Wyczyścić wszystkie tłumaczenia dla {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Nie będziesz mógł go przywrócić",
     // [Auto-translated] "Actions"

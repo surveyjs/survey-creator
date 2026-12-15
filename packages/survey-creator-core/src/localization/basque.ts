@@ -306,12 +306,12 @@ export var euStrings = {
     translationSideBySideViewGrid: "Sare-ikuspegia",
     // [Auto-translated] "View"
     translationView: "Ikusi",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Itzuli eskuz",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Denak garbitu",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Hizkuntza honetako itzulpen guztiak garbitu?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Itzulpen guztiak garbitu {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Ezingo duzu berreskuratu",
     // [Auto-translated] "Actions"

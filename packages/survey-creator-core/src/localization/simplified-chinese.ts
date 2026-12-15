@@ -302,12 +302,12 @@ export var simplifiedChineseTranslation = {
     translationSideBySideViewGrid: "网格",
     // [Auto-translated] "View"
     translationView: "查看",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "手动翻译",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "清除所有",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "清除所有该语言的翻译？",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "清除所有翻译{0}？",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "你将无法恢复它",
     // [Auto-translated] "Actions"

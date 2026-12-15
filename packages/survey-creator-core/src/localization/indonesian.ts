@@ -302,12 +302,12 @@ export var indonesianStrings = {
     translationSideBySideViewGrid: "Grid",
     // [Auto-translated] "View"
     translationView: "Lihat",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Terjemahkan secara manual",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Hapus semua",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Menghapus semua terjemahan dalam bahasa ini?",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Terjemahkan Secara Manual",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Bersihkan Semua",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Menghapus semua terjemahan untuk {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Anda tidak akan bisa mengembalikannya",
     // [Auto-translated] "Actions"

@@ -302,12 +302,12 @@ export var turkishStrings = {
     translationSideBySideViewGrid: "Grid",
     // [Auto-translated] "View"
     translationView: "Görüntüle",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Manuel çeviri",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Tümünü temizle",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Bu dildeki tüm çevirileri temizleyebilelim mi?",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Manuel Çeviri",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Tümünü Temizle",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Tüm çevirileri temizle{0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Geri yükleyemeyeceksiniz",
     // [Auto-translated] "Actions"

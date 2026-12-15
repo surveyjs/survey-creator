@@ -302,12 +302,12 @@ export var jaStrings = {
     translationSideBySideViewGrid: "グリッド",
     // [Auto-translated] "View"
     translationView: "View",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "手動で翻訳する",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "手動で翻訳",
+    // [Auto-translated] "Clear All"
     translationClearAll: "すべてクリア",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "この言語のすべての翻訳をクリアしますか?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "{0}の翻訳をすべてクリアしますか?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "復元することはできません",
     // [Auto-translated] "Actions"

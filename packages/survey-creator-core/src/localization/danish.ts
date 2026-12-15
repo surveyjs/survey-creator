@@ -302,12 +302,12 @@ export var danishStrings = {
     translationSideBySideViewGrid: "Gitter",
     // [Auto-translated] "View"
     translationView: "Se",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Oversæt manuelt",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Ryd alt",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Rydde alle oversættelser på dette sprog?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Rydde alle oversættelser for {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Du vil ikke kunne gendanne det",
     // [Auto-translated] "Actions"

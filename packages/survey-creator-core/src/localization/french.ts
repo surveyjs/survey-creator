@@ -302,12 +302,12 @@ export var frenchTranslation = {
     translationSideBySideViewGrid: "Grille",
     // [Auto-translated] "View"
     translationView: "Voir",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Traduire manuellement",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Tout effacer",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Effacer toutes les traductions dans cette langue ?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Effacer toutes les traductions pour {0} ?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Vous ne pourrez pas le restaurer",
     // [Auto-translated] "Actions"
