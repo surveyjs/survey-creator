@@ -119,7 +119,7 @@ import { SvComponent } from "survey-vue3-ui";
 import { QuestionAdornerViewModel } from "survey-creator-core";
 import { computed, onMounted, onUpdated, ref } from "vue";
 import { useCreatorModel } from "@/creator-model";
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   createModel: () => QuestionAdornerViewModel;
   element: any;
   adornerComponent?: string;
@@ -129,7 +129,10 @@ const props = defineProps<{
   getPlaceholderComponentData?: (adorner: QuestionAdornerViewModel) => any;
   componentName: string;
   componentData: any;
-}>();
+}>(), {
+  // Absent Boolean props are cast to false. Content stays visible unless a caller opts out.
+  showQuestionContent: true,
+});
 const root = ref();
 
 const model = useCreatorModel(
