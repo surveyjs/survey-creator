@@ -159,16 +159,16 @@ test.describe(title, () => {
     expect(await getVisibleToolboxToolsCount(page)).toEqual(0);
 
     await categoriesHeader.nth(0).click();
-    await expect(categories.nth(0).locator(":scope>.svc-toolbox__tool")).toHaveCount(18);
-    expect(await getVisibleToolboxToolsCount(page)).toEqual(18);
+    await expect(categories.nth(0).locator(":scope>.svc-toolbox__tool")).toHaveCount(19);
+    expect(await getVisibleToolboxToolsCount(page)).toEqual(19);
 
     await categoriesHeader.nth(1).click();
     await expect(categories.nth(1).locator(":scope>.svc-toolbox__tool")).toHaveCount(3);
-    expect(await getVisibleToolboxToolsCount(page)).toEqual(21);
+    expect(await getVisibleToolboxToolsCount(page)).toEqual(22);
 
     await categoriesHeader.nth(2).click();
     await expect(categories.nth(2).locator(":scope>.svc-toolbox__tool")).toHaveCount(2);
-    expect(await getVisibleToolboxToolsCount(page)).toEqual(23);
+    expect(await getVisibleToolboxToolsCount(page)).toEqual(24);
   });
 
   test("Categories keepAllCategoriesExpanded property", async ({ page }) => {
@@ -186,7 +186,7 @@ test.describe(title, () => {
 
     await expect(categoriesHeader).toHaveCount(3);
     await expect(collapsibleCategories).toHaveCount(0);
-    expect(await getVisibleToolboxToolsCount(page)).toEqual(23);
+    expect(await getVisibleToolboxToolsCount(page)).toEqual(24);
 
     await categoriesHeader.nth(0).hover({ force: true });
     await expect(categoriesHeader.nth(0).locator(collapsedCategoriesClassName)).toHaveCount(0);
@@ -195,7 +195,7 @@ test.describe(title, () => {
     await categoriesHeader.nth(0).click();
     await expect(categoriesHeader).toHaveCount(3);
     await expect(collapsibleCategories).toHaveCount(0);
-    expect(await getVisibleToolboxToolsCount(page)).toEqual(23);
+    expect(await getVisibleToolboxToolsCount(page)).toEqual(24);
 
     await categoriesHeader.nth(1).hover({ force: true });
     await expect(categoriesHeader.nth(1).locator(collapsedCategoriesClassName)).toHaveCount(0);
@@ -204,7 +204,7 @@ test.describe(title, () => {
     await categoriesHeader.nth(1).click();
     await expect(categoriesHeader).toHaveCount(3);
     await expect(collapsibleCategories).toHaveCount(0);
-    expect(await getVisibleToolboxToolsCount(page)).toEqual(23);
+    expect(await getVisibleToolboxToolsCount(page)).toEqual(24);
 
     await categoriesHeader.nth(2).hover({ force: true });
     await expect(categoriesHeader.nth(2).locator(collapsedCategoriesClassName)).toHaveCount(0);
@@ -213,7 +213,7 @@ test.describe(title, () => {
     await categoriesHeader.nth(2).click();
     await expect(categoriesHeader).toHaveCount(3);
     await expect(collapsibleCategories).toHaveCount(0);
-    expect(await getVisibleToolboxToolsCount(page)).toEqual(23);
+    expect(await getVisibleToolboxToolsCount(page)).toEqual(24);
   });
 
   test("add question from toolbox popup items", async ({ page }) => {
