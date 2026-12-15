@@ -1937,6 +1937,47 @@ test("QuestionDropdownAdornerViewModel: the collapse action is disposed with the
   expect(() => { question.choices = question.choices.slice(1); }).not.toThrow();
   expect(question.choices).toHaveLength(13);
 });
+test("QuestionDropdownAdornerViewModel: the collapse action does not throw when the adorner is detached from UI, Bug#8277", (): any => {
+  const creator: CreatorTester = new CreatorTester();
+  const choices = Array.from({ length: 14 }, (_, i) => ({ value: "c" + (i + 1), text: "Choice " + (i + 1) }));
+  creator.JSON = { elements: [{ type: "dropdown", name: "q", choices: choices }] };
+  const question = <QuestionDropdownModel>creator.survey.getQuestionByName("q");
+  const model = new QuestionDropdownAdornerViewModel(creator, question, null);
+  const action = model.collapseAction;
+  expect(action.title).toBe("Show more");
+  // Deleting the question unmounts its React adorner, which only detaches the model from UI.
+  creator.deleteElement(question);
+  model.detachFromUI();
+  expect(() => { question.choices = question.choices.slice(1); }).not.toThrow();
+  expect(action.isDisposed).toBeFalsy();
+  creator.undo();
+  expect(creator.survey.getQuestionByName("q")).toBe(question);
+  expect(() => { question.choices = question.choices.slice(1); }).not.toThrow();
+  expect(question.choices).toHaveLength(12);
+});
+test("QuestionDropdownAdornerViewModel: the rendered collapse action keeps working after the adorner is re-attached, Bug#8277", (): any => {
+  const creator: CreatorTester = new CreatorTester();
+  const choices = Array.from({ length: 14 }, (_, i) => ({ value: "c" + (i + 1), text: "Choice " + (i + 1) }));
+  creator.JSON = { elements: [{ type: "dropdown", name: "q", choices: choices }] };
+  const question = <QuestionDropdownModel>creator.survey.getQuestionByName("q");
+  const model = new QuestionDropdownAdornerViewModel(creator, question, null);
+  // The first render passes this action to the button.
+  const action = model.collapseAction;
+  expect(action.title).toBe("Show more");
+  // React StrictMode unmounts and mounts the same adorner component again (detachFromUI, then
+  // attachToUI) and does not render it again: the button keeps the action it got first.
+  model.detachFromUI();
+  model.attachToUI(question);
+  expect(model.collapseAction).toBe(action);
+  expect(action.isDisposed).toBeFalsy();
+  expect(action.title).toBe("Show more");
+  action.action();
+  expect(action.title).toBe("Show less");
+  question.choices = question.choices.slice(0, 2);
+  expect(model.needToCollapse).toBeFalsy();
+  model.dispose();
+  expect(action.isDisposed).toBeTruthy();
+});
 test("Check QuestionDropdownAdornerViewModel with unset maxVisibleChoices", (): any => {
   const creator: CreatorTester = new CreatorTester();
   creator.maxVisibleChoices = -1;
