@@ -650,7 +650,7 @@ test.describe(title, () => {
     await expect(target.locator(".sd-header__text .svc-translation-state--translated")).toBeVisible();
   });
 
-  test("translate action: the language icon, translated/total, the language icon with a check", async ({ page }) => {
+  test("translate action: translated/total, the language icon with a check", async ({ page }) => {
     await openTranslation(page, {
       locale: "de",
       pages: [{
@@ -665,11 +665,8 @@ test.describe(title, () => {
       }]
     });
     const target = page.locator(".st-side-by-side__target");
-    // Nothing to translate - the page has no title: the language icon alone.
-    const none = target.locator(".sd-page__title .svc-translation-state--none button");
-    await expect(none).toBeVisible();
-    await expect(none.locator("svg")).toHaveCount(1);
-    await expect(none.locator(".sd-action__title")).toHaveCount(0);
+    // The page has no title and no description: no header row and no action.
+    await expect(target.locator(".sd-page__title")).toHaveCount(0);
     // Some strings untranslated: translated/total and no icon.
     const progress = target.locator("[data-name=q2] .svc-translation-state--untranslated button");
     await expect(progress).toHaveText("2/3");
@@ -718,7 +715,9 @@ test.describe(title, () => {
       }]
     });
     const target = page.locator(".st-side-by-side__target");
-    await expect(target.locator(".svc-translation-state")).toHaveCount(8);
+    // The survey, both panels, the dynamic panel and the three questions: page1 has no title and
+    // no description, so it shows no header row and no action.
+    await expect(target.locator(".svc-translation-state")).toHaveCount(7);
     const getGeometry = () => getActionGeometry(page);
     // The widths are published in the equalizer's pass, after the first render.
     await expect.poll(async () => (await getGeometry()).filter(item => item.title.indexOf("Template question") === 0)[0].descriptionGap).toBe(24);
@@ -1084,7 +1083,7 @@ test.describe(title + " containers", () => {
     await page.goto(url);
   });
 
-  test("empty survey and page titles show placeholders with translate actions; a panel without strings is ignored", async ({ page }) => {
+  test("an empty survey title shows a placeholder with a translate action; a page and a panel without strings are ignored", async ({ page }) => {
     await openTranslation(page, containersJson);
     const target = page.locator(".st-side-by-side__target");
     // The button's accessible name is its state tooltip, and the name repeats across element
@@ -1092,10 +1091,11 @@ test.describe(title + " containers", () => {
     // title - the placeholder hosts the translate action (untranslated: the description).
     await expect(target.locator("[aria-placeholder='Survey Title']")).toBeVisible();
     await expect(target.locator(".sd-container-modern__title").locator(".svc-translation-state--untranslated")).toBeVisible();
-    // page1 has no title either; it stores no strings of its own at all (the nested panel
-    // strings belong to the panel's action), so its button reads the "nothing" state.
-    await expect(target.locator("[aria-placeholder='Page 1']")).toBeVisible();
-    await expect(target.locator(".sd-page__title").getByRole("button", { name: "No strings to translate" })).toBeVisible();
+    // page1 has neither a title nor a description (the nested panel strings belong to the panel's
+    // action): no header row in either pane - no placeholder, no action.
+    await expect(target.locator("[aria-placeholder='Page 1']")).toHaveCount(0);
+    await expect(target.locator(".sd-page__title")).toHaveCount(0);
+    await expect(page.locator(".st-side-by-side__source .sd-page__title")).toHaveCount(0);
     // panel1 (description only) gets a forced title row with a placeholder and the action;
     // panel2 has neither a title nor a description - no placeholder, no action.
     await expect(target.locator("[aria-placeholder='Panel Title']")).toHaveCount(1);
@@ -1130,24 +1130,28 @@ test.describe(title + " containers", () => {
     await expect(target.locator(".sd-container-modern__title .svc-translation-state--translated")).toBeVisible();
   });
 
-  test("page strings dialog: an empty page falls back to the all-strings mode and edits the title", async ({ page }) => {
+  test("page strings dialog: own strings only, edits the title translation", async ({ page }) => {
     await openTranslation(page, containersJson);
+    // page1 has no header row (no title, no description) - page2 has a title. The pages
+    // dropdown names a page by its title, so page2 is listed as "Page 2 title".
+    await getBarItemByTitle(page, "page1").click();
+    await getListItemByText(page, "Page 2 title").click();
     const target = page.locator(".st-side-by-side__target");
-    await target.locator(".sd-page__title").getByRole("button", { name: "No strings to translate" }).click();
+    await target.locator(".sd-page__title .svc-translation-state--untranslated").click();
     const dialog = getStringsDialog(page);
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator("table tr").filter({ hasText: "Question 1" })).toHaveCount(0);
-    // page1 stores no strings, so the used-only default would show an empty table - the dialog
-    // opens on All Strings and Used Strings cannot bring the empty table back.
-    await expect(dialog.locator(".sv-popup__body-header")).toHaveText("page1");
-    await expect(getStringsFilterRadio(page, "All Strings")).toBeChecked();
-    await expect(getStringsFilterRadio(page, "Used Strings")).toBeDisabled();
-    await getTargetCell(getStringRow(dialog, "Page title")).fill("Seite 1");
+    await expect(getStringsFilterRadio(page, "Used Strings")).toBeChecked();
+    // Scoped to the page's own strings - no rows of its question.
+    await expect(dialog.locator("table tr").filter({ hasText: "q3" })).toHaveCount(0);
+    const row = getStringRow(dialog, "Page title");
+    await expect(getSourceCell(row)).toHaveValue("Page 2 title");
+    await getTargetCell(row).fill("Seite 2");
     await page.keyboard.press("Tab");
     const resultJson = await getJSON(page);
-    expect(resultJson.pages[0].title.de).toEqual("Seite 1");
+    expect(resultJson.pages[1].title.de).toEqual("Seite 2");
     await clickDone(getStringsDialog(page));
-    await expect(target.locator(".sv-string-editor").getByText("Seite 1")).toBeVisible();
+    await expect(target.locator(".sv-string-editor").getByText("Seite 2")).toBeVisible();
+    await expect(target.locator(".sd-page__title .svc-translation-state--translated")).toBeVisible();
   });
 
   test("panel strings dialog: available through the forced title row, edits the description translation", async ({ page }) => {
