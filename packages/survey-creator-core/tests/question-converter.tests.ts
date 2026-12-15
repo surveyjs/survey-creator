@@ -533,6 +533,22 @@ test("Convert default matrix dropdown into single matrix, Bug#5025", () => {
   expect(matrix3.columns[1].name).toBe("Column 2");
   expect(matrix3.rows[1].value).toBe("Row 2");
 });
+test("Convert matrix dropdown into single matrix keeps single-select columns of the default json, Bug#8261", () => {
+  const survey = new SurveyModel({
+    elements: [
+      { type: "matrixdropdown", name: "q1", rows: ["row1"] }
+    ]
+  });
+  const q1 = survey.getQuestionByName("q1");
+  const defaultJSON = {
+    type: "matrix",
+    columns: [{ value: "column1", text: "Column 1" }, { value: "column2", text: "Column 2" }, "column3"]
+  };
+  const q2 = <QuestionMatrixModel>QuestionConverter.convertObject(q1, "matrix", { name: "q1", rows: ["row1"] }, defaultJSON);
+  expect(q2.getType()).toBe("matrix");
+  expect(q2.columns.map(col => col.value)).toEqual(["column1", "column2", "column3"]);
+  expect(q2.columns.map(col => col.text)).toEqual(["Column 1", "Column 2", "column3"]);
+});
 test("Convert checkbox to radiogroup and back, keep nested panel and collapse choice adorner, Bug#7803", () => {
   const creator = new CreatorTester();
   creator.maxChoiceContentNestingLevel = 1;

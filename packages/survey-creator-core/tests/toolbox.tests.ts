@@ -380,6 +380,20 @@ test("toolbox categories defineCategories, #2", (): any => {
   expect(items[0].name).toBe("rating");
   expect(items[1].name).toBe("matrix");
 });
+test("toolbox category without a title and without a translation shows its name", (): any => {
+  const toolbox = new QuestionToolbox(["text", "matrix", "matrixdropdown", "panel"]);
+  toolbox.defineCategories([
+    { category: "general", items: ["text"] },
+    { category: "Matrix", items: ["matrix", "matrixdropdown"] },
+    { category: "matrix-custom", items: ["panel"] }
+  ]);
+  expect(toolbox.categories).toHaveLength(3);
+  expect(toolbox.categories[0].title).toBe("General");
+  expect(toolbox.categories[1].title).toBe("Matrix");
+  expect(toolbox.categories[2].title).toBe("matrix-custom");
+  toolbox.categories[2].title = "Custom matrices";
+  expect(toolbox.categories[2].title).toBe("Custom matrices");
+});
 
 test("toolbox copied questions", (): any => {
   var toolbox = new QuestionToolbox(["text", "dropdown"]);

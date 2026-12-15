@@ -30,6 +30,13 @@ export class AceJsonEditorModel extends JsonEditorBaseModel {
     this.processErrors(value);
     this.isProcessingImmediately = false;
   }
+  protected replaceText(value: string): void {
+    this.isProcessingImmediately = true;
+    this.aceEditor.setValue(value, -1);
+    this.aceEditor.renderer.updateFull(true);
+    this.processErrors(value);
+    this.isProcessingImmediately = false;
+  }
 
   public init(aceEditor: any): void {
     const window = DomWindowHelper.getWindow();

@@ -11,11 +11,20 @@ import { headCommit } from "./node/git.ts";
 // its hunks, for a person to read. It exits 0 either way: the sibling checkout may be on any branch. It only reads
 // the checkout; nothing in perf/ imports from it at run time.
 export const SOURCE_COMMIT = "5f2307e29";
+// The library commit the vue3, angular and survey-creator-js suites were taken from (the library's Vue 3, Angular and
+// survey-js-ui suites), with the files they changed.
+export const SUITES_COMMIT = "eda3f9337";
 
 export interface Vendored {
   // The path under perf/, the same in both repositories.
   file: string;
   mode: "verbatim" | "adapted";
+  // The library commit it was copied from, when it is not SOURCE_COMMIT.
+  commit?: string;
+}
+
+export function sourceCommit(v: Vendored): string {
+  return v.commit || SOURCE_COMMIT;
 }
 
 export const VENDORED: ReadonlyArray<Vendored> = [
@@ -26,21 +35,27 @@ export const VENDORED: ReadonlyArray<Vendored> = [
   { file: "harness/node/git.ts", mode: "verbatim" },
   { file: "harness/node/fixture-hash.ts", mode: "verbatim" },
   { file: "harness/node/deps.ts", mode: "adapted" },
-  { file: "harness/node/result.ts", mode: "adapted" },
+  { file: "harness/node/result.ts", mode: "adapted", commit: SUITES_COMMIT },
   { file: "harness/node/env.ts", mode: "adapted" },
-  { file: "harness/node/build.ts", mode: "adapted" },
+  { file: "harness/node/build.ts", mode: "adapted", commit: SUITES_COMMIT },
   { file: "fixtures/random.ts", mode: "verbatim" },
-  { file: "scenarios/revs.ts", mode: "adapted" },
+  { file: "scenarios/revs.ts", mode: "adapted", commit: SUITES_COMMIT },
   { file: "core/run.ts", mode: "adapted" },
   { file: "react19/package.json", mode: "adapted" },
-  { file: "browser/paths.ts", mode: "adapted" },
-  { file: "browser/global-setup.ts", mode: "adapted" },
-  { file: "browser/page-helpers.ts", mode: "adapted" },
-  { file: "browser/page-entry.ts", mode: "adapted" },
-  { file: "browser/suite.perf.spec.ts", mode: "adapted" },
-  { file: "browser/perf-reporter.ts", mode: "adapted" },
-  { file: "browser/playwright.perf.base.cjs", mode: "adapted" },
-  { file: "browser/pages/react.html", mode: "adapted" }
+  { file: "vue3/package.json", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "angular/package.json", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "browser/paths.ts", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "browser/global-setup.ts", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "browser/page-helpers.ts", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "browser/angular-entry.ts", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "browser/page-entry.ts", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "browser/suite.perf.spec.ts", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "browser/perf-reporter.ts", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "browser/playwright.perf.base.cjs", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "browser/pages/react.html", mode: "adapted" },
+  { file: "browser/pages/vue3.html", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "browser/pages/angular.html", mode: "adapted", commit: SUITES_COMMIT },
+  { file: "browser/pages/js-ui.html", mode: "adapted", commit: SUITES_COMMIT }
 ];
 
 // Line endings are not a difference: a Windows checkout has CRLF, the server LF.
@@ -123,7 +138,8 @@ function main(argv: Array<string>): number {
   }
   const at = argv.indexOf("--from");
   const from = path.resolve(at > -1 && argv[at + 1] ? argv[at + 1] : path.join(runnerRoot, "..", "survey-library"));
-  console.log("survey-library: " + from + " at " + (headCommit(from) || "(no git checkout)") + "; copied from perf/@" + SOURCE_COMMIT);
+  console.log("survey-library: " + from + " at " + (headCommit(from) || "(no git checkout)") + "; copied from perf/@" + SOURCE_COMMIT +
+    ", the files of the other UI suites from perf/@" + SUITES_COMMIT);
   const results = compareVendored(from);
   results.forEach((r: SyncResult) => {
     if (r.state === "missing") {

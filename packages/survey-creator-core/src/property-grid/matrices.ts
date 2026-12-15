@@ -433,7 +433,7 @@ export abstract class PropertyGridEditorMatrix extends PropertyGridEditor {
       this.filterPropertyNames(propNames, options)
     );
     for (var i = 0; i < res.length; i++) {
-      if (res[i].cellType == "comment") {
+      if (res[i].cellType == "comment" || res[i].cellType == "expressionedit") {
         res[i].cellType = "text";
       }
     }
@@ -1142,6 +1142,10 @@ export class PropertyGridEditorFilterPresetPermission extends PropertyGridEditor
   // No default: a boolean question's default would be written into a preset that has no permission.
   public getJSON(obj: Base, prop: JsonObjectProperty, options: ISurveyCreatorOptions): any {
     return { type: "boolean", renderAs: "checkbox", titleLocation: "hidden" };
+  }
+  // Checkboxes in a row sit closer together, as with PropertyGridEditorBoolean.
+  public isSupportGrouping(): boolean {
+    return true;
   }
   public onCreated(obj: Base, question: Question, prop: JsonObjectProperty): void {
     const controlPropName = filterPresetControlPermissions[prop.name];

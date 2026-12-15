@@ -17,7 +17,7 @@ This includes built-in labels, messages, and controls provided by SurveyJS. For 
 - Survey content\
 This includes question titles, descriptions, placeholders, answer choices, and other custom texts. These must be translated manually by the form designer.
 
-The Translations tab displays all survey text in a table, where each row contains a survey element to translate and each column represents a different language.
+The Translations tab displays all survey text in a table, where each row contains one string of a survey element (for example, a question title or a choice) and each language has its own column.
 
 <img src="images/eud-localization-translation-tab.png" width="1544" height="880" alt="Translations tab">
 
@@ -49,7 +49,7 @@ To start translating your form into additional languages, follow these steps:
 
 <img src="images/eud-localization-select-locale.png" width="1544" height="378" alt="Add a language in the Translations tab">
 
-The first column in the table always shows the survey's default language, which is usually English. Each additional column shows another language you've chosen. Each row represents a survey element that can be translated.
+The **Question** and **String** columns show which element and which of its texts a row contains. The language columns start with the survey's default language, which is usually English. Each additional column shows another language you've chosen.
 
 Cells for newly added languages display fallback values&mdash;either texts from the default language or default SurveyJS strings (for example, standard validation messages).
 
@@ -75,7 +75,7 @@ Initially, the table shows only your custom survey content (question titles, des
 
 If your team is working on translations in different locations or offline, you can export the survey text to a CSV file and import translations from a CSV file as well.
 
-Click **Export to CSV** to download all the survey text for translation, or click **Import from CSV** to upload translated text back into the survey.
+Click **Download as CSV** to download all the survey text for translation, or click **Import from CSV** to upload translated text back into the survey. Both buttons are in the **Actions** group at the bottom of the right-side panel, whichever layout your Translations tab uses.
 
 <img src="images/eud-localization-import-export.png" width="1544" height="314" alt="Import and export translation strings">
 

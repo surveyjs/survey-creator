@@ -322,6 +322,53 @@ test("import export copy actions", () => {
   expect(exportAction.visible).toBeTruthy();
   expect(copyAction.visible).toBeTruthy();
 });
+const compactJsonText = "{\"elements\":[{\"type\":\"text\",\"name\":\"q1\"}]}";
+const formattedJsonText = JSON.stringify(JSON.parse(compactJsonText), null, 2);
+test("format action formats the JSON text", () => {
+  const creator: CreatorTester = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  const editorPlugin = <TabJsonEditorTextareaPlugin>creator.getPlugin("json");
+  const formatAction = creator.getActionBarItem("svc-json-format");
+  expect(formatAction.visible).toBeFalsy();
+  expect(formatAction.iconName).toBe("icon-format-24x24");
+  expect(formatAction.locTooltipName).toBe("ed.surveyJsonFormatButton");
+
+  creator.activeTab = "json";
+  expect(formatAction.visible).toBeTruthy();
+  const model = editorPlugin.model;
+  model.text = compactJsonText;
+  model.isJSONChanged = true;
+  formatAction.action();
+  expect(model.text).toBe(formattedJsonText);
+  expect(model.isJSONChanged).toBeTruthy();
+
+  model.text = "{\"elements\":[{\"type\":\"text\",";
+  formatAction.action();
+  expect(model.text).toBe("{\"elements\":[{\"type\":\"text\",");
+
+  creator.readOnly = true;
+  expect(formatAction.visible).toBeFalsy();
+});
+test("format action keeps the JSON tab unchanged when the text was applied", () => {
+  const creator: CreatorTester = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  creator.activeTab = "json";
+  const model = (<TabJsonEditorTextareaPlugin>creator.getPlugin("json")).model;
+  model.text = compactJsonText;
+  model.isJSONChanged = false;
+  creator.getActionBarItem("svc-json-format").action();
+  expect(model.text).toBe(formattedJsonText);
+  expect(model.isJSONChanged).toBeFalsy();
+});
+test("format action writes JSON5 when the creator does not generate valid JSON", () => {
+  const creator: CreatorTester = new CreatorTester({ generateValidJSON: false } as any);
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  creator.activeTab = "json";
+  const model = (<TabJsonEditorTextareaPlugin>creator.getPlugin("json")).model;
+  model.text = compactJsonText;
+  creator.getActionBarItem("svc-json-format").action();
+  expect(model.text).toBe("{\n  elements: [\n    {\n      type: \"text\",\n      name: \"q1\"\n    }\n  ]\n}");
+});
 test("import json from file", (done) => {
   const creator: CreatorTester = new CreatorTester();
   const editorPlugin: TabJsonEditorTextareaPlugin = <TabJsonEditorTextareaPlugin>creator.getPlugin("json");

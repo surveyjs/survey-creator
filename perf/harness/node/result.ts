@@ -7,7 +7,7 @@ import type { DepsInfo } from "./deps.ts";
 
 // The result file of one suite run: survey-library's schema 2 with the creator's additions (00, Result file). A
 // schema-2 reader ignores the additions: product, build.creatorCore, build.libraryUi and info.versionMismatch.
-export type Suite = "core" | "react";
+export type Suite = "core" | "react" | "vue3" | "angular" | "survey-creator-js";
 
 // survey-core's checkLibraryVersion message when survey-core and the creator differ (00, Measurement rules).
 export interface VersionMismatch {

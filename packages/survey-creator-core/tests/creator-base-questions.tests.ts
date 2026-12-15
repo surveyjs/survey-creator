@@ -1924,6 +1924,19 @@ test("Check QuestionDropdownAdornerViewModel", (): any => {
   model.dispose();
   expect(question["onPropChangeFunctions"].filter(propertiesFilter).length).toBe(0);
 });
+test("QuestionDropdownAdornerViewModel: the collapse action is disposed with the adorner, Bug#8141", (): any => {
+  const creator: CreatorTester = new CreatorTester();
+  const choices = Array.from({ length: 14 }, (_, i) => ({ value: "c" + (i + 1), text: "Choice " + (i + 1) }));
+  creator.JSON = { elements: [{ type: "dropdown", name: "q", choices: choices }] };
+  const question = <QuestionDropdownModel>creator.survey.getQuestionByName("q");
+  const model = new QuestionDropdownAdornerViewModel(creator, question, null);
+  const action = model.collapseAction;
+  expect(action.title).toBe("Show more");
+  model.dispose();
+  expect(action.isDisposed).toBeTruthy();
+  expect(() => { question.choices = question.choices.slice(1); }).not.toThrow();
+  expect(question.choices).toHaveLength(13);
+});
 test("Check QuestionDropdownAdornerViewModel with unset maxVisibleChoices", (): any => {
   const creator: CreatorTester = new CreatorTester();
   creator.maxVisibleChoices = -1;

@@ -1,5 +1,5 @@
 import { QuestionAdornerViewModel } from "../src/components/question";
-import { Action, ComponentCollection, PopupDropdownViewModel, QuestionMatrixDropdownModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
+import { Action, ComponentCollection, PopupDropdownViewModel, QuestionMatrixDropdownModel, QuestionMatrixModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
 import { CreatorTester } from "./creator-tester";
 import { PageAdorner } from "../src/components/page";
 import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
@@ -465,6 +465,30 @@ test("Check question converter selected item for customized subitems (types)", (
   const listSubtype = popupSubtype.contentComponentData.model;
   expect(listSubtype.selectedItem.id).toBe("matrixdropdown");
 
+  surveySettings.animationEnabled = true;
+});
+
+test("Convert To: multi-select and dynamic matrices convert into a single-select matrix, Bug#8261", (): any => {
+  surveySettings.animationEnabled = false;
+  ["matrixdropdown", "matrixdynamic"].forEach(fromType => {
+    const creator = new CreatorTester();
+    creator.clickToolboxItem(creator.toolbox.getItemByName(fromType).json);
+    const question = creator.selectedElement;
+    expect(question.getType()).toBe(fromType);
+    const questionAdorner = new QuestionAdornerViewModel(creator, question, <any>undefined);
+    const popup = questionAdorner.actionContainer.getActionById("convertTo").popupModel;
+    new PopupDropdownViewModel(popup); // need for popupModel.onShow
+    popup.show();
+    const list = popup.contentComponentData.model;
+    list.onItemClick(list.actions.filter(action => action.id === "matrix")[0]);
+
+    const matrix = <QuestionMatrixModel>creator.selectedElement;
+    expect(matrix.getType(), fromType).toBe("matrix");
+    expect(matrix.name, fromType).toBe(question.name);
+    expect(matrix.columns.map(col => col.value), fromType).toEqual(["column1", "column2", "column3"]);
+    expect(matrix.columns[1].text, fromType).toBe("Column 2");
+    expect(creator.survey.getAllQuestions()).toHaveLength(1);
+  });
   surveySettings.animationEnabled = true;
 });
 
