@@ -32,14 +32,18 @@ export class DropdownChoicesViewModel extends Base {
   private get isSingleSelect(): boolean {
     return this.question.isDescendantOf("dropdown");
   }
+  // The host's question is undefined while the host is detached from UI (React unmounts the
+  // adorner with detachFromUI, not dispose). The collapse action's title updater can still run
+  // then, so these members must not read the question (#8277).
   public get needToCollapse(): boolean {
     const count = this.host.maxVisibleChoices;
-    return count > 0 && this.question.renderedChoices.length > count;
+    return count > 0 && !!this.question && this.question.renderedChoices.length > count;
   }
   public get isCollapseView(): boolean {
     return this.host.isCollapsed() && this.needToCollapse;
   }
   public getRenderedItems(): Array<ItemValue> {
+    if (!this.question) return [];
     return this.isCollapseView ?
       this.question.renderedChoices.slice(0, this.host.maxVisibleChoices) :
       this.question.renderedChoices;
@@ -67,16 +71,14 @@ export class DropdownChoicesViewModel extends Base {
     return this.collapseActionValue;
   }
   // The action's title is a ComputedUpdater subscribed to question.renderedChoices: dispose it
-  // so it does not re-run against a host whose question is gone (#8141, #8277). The next
-  // collapseAction read creates a new action, for a host that gets its question back.
-  public resetCollapseAction(): void {
+  // so it does not re-run against a host whose question is gone (#8141). Do not dispose it on
+  // detach from UI: React StrictMode unmounts and mounts the adorner again without a new render,
+  // so the rendered button keeps this action and must still work (#8277).
+  public dispose(): void {
     if (!!this.collapseActionValue) {
       this.collapseActionValue.dispose();
       this.collapseActionValue = undefined;
     }
-  }
-  public dispose(): void {
-    this.resetCollapseAction();
     super.dispose();
   }
 }
