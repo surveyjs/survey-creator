@@ -69,6 +69,7 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
     this.question.onEditorTextUpdated.add(this.onTextUpdated);
     const textarea = this.textareaRef.current;
     if (!textarea) return;
+    this.question.fitEditorToolbar(textarea);
     this.question.updateMirror(textarea, this.mirrorRef.current);
     this.fitHeight();
     if (typeof ResizeObserver !== "undefined") {
@@ -79,6 +80,7 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
         this.resizeFrame = requestAnimationFrame(() => {
           this.resizeFrame = undefined;
           if (!this.textareaRef.current) return;
+          this.question.fitEditorToolbar(this.textareaRef.current);
           this.question.updateMirror(this.textareaRef.current, this.mirrorRef.current);
           this.fitHeight();
           this.updateAnchors();

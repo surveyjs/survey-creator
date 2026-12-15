@@ -2,6 +2,7 @@ import { Base, DomDocumentHelper, EventBase, ITextArea, QuestionCommentModel, Qu
 import { ISurveyCreatorOptions, settings } from "../creator-settings";
 import { ExpressionEditorModel, IExpressionEditorOwner, IExpressionProblem, IExpressionProblemFix } from "../expression-editor/expression-editor";
 import { ExpressionTokenType } from "../expression-editor/expression-tokens";
+import { expressionToolbarButtonCount, parsePxLength } from "./expression-toolbar-fit";
 import "../components/expression-editor.scss";
 
 export interface IExpressionEditTextUpdatedEvent {
@@ -33,13 +34,12 @@ const problemPopupClass = "svc-expression-editor__problem-popup";
 function isInProblemPopup(element: any): boolean {
   return !!element && typeof element.closest === "function" && !!element.closest("." + problemPopupClass);
 }
-// The toolbar's geometry in base units (--sjs2-base-unit-size), as expression-editor.scss draws it: a button
-// (--sjs2-size-x500) and the toolbar's padding on both sides (--sjs2-spacing-x050). The buttons
-// ($expression-editor-toolbar-button-count) hide, the function button first, while the text has less room than
+// The toolbar's geometry, as expression-editor.scss draws it: a button (--sjs2-size-x500) and the toolbar's padding on
+// each side (--sjs2-spacing-x050). fitToolbar reads both tokens from the input; these are their defaults in base units
+// (--sjs2-base-unit-size for the button, --sjs2-base-unit-spacing for the padding). The buttons hide, the function button first, while the text has less room than
 // toolbarMinTextWidthUnits beside them.
-const toolbarButtonCount = 2;
 const toolbarButtonUnits = 5;
-const toolbarPaddingUnits = 1;
+const toolbarSidePaddingUnits = 0.5;
 const toolbarMinTextWidthUnits = 16;
 const toolbarButtonCountVariable = "--ctr-expression-editor-toolbar-button-count";
 const mirrorStyleProps = [
@@ -471,11 +471,6 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   // wraps at the same places.
   public updateMirror(textarea: HTMLTextAreaElement, mirror: HTMLElement): void {
     if (!textarea || !mirror) return;
-    // the padding the mirror copies keeps room for the buttons that show
-    const editor = this.editorValue;
-    if (!!editor && this.hasToolbar) {
-      editor.toolbarButtonLimit = QuestionExpressionEditModel.fitToolbar(textarea, editor.toolbar.actions.length, editor.toolbarButtonLimit);
-    }
     const style: any = DomDocumentHelper.getComputedStyle(textarea);
     if (!style) return;
     const mirrorStyle: any = mirror.style;
@@ -485,20 +480,33 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     if (scrollbarWidth > 0) mirrorStyle.paddingRight = (parseFloat(style.paddingRight) || 0) + scrollbarWidth + "px";
     this.syncMirrorScroll(textarea, mirror);
   }
+  // The renderers call it where the textarea's width can change, on mount and on resize, before updateMirror: the
+  // editor's toolbar shows the buttons the textarea has room for (ExpressionEditorModel.toolbarButtonLimit), and the
+  // textarea's padding, which the mirror copies, keeps room for them.
+  public fitEditorToolbar(textarea: HTMLElement): void {
+    const editor = this.editorValue;
+    if (!textarea || !editor || !this.hasToolbar) return;
+    editor.toolbarButtonLimit = QuestionExpressionEditModel.fitToolbar(textarea, editor.toolbar.actions.length, editor.toolbarButtonLimit);
+  }
   // The toolbar buttons an input (the editor's textarea, the banner's read-only field) has room for, of count:
   // the text keeps toolbarMinTextWidthUnits. Sets the number on the input, whose padding keeps room for them
   // (expression-editor.scss). An input that is not laid out (no width) keeps the number it has: current.
-  public static fitToolbar(input: HTMLElement, count: number = toolbarButtonCount, current?: number): number {
+  public static fitToolbar(input: HTMLElement, count: number = expressionToolbarButtonCount, current?: number): number {
     if (!input || !input.offsetWidth) return current;
     const style: any = DomDocumentHelper.getComputedStyle(input);
     if (!style) return current;
     const unit = parseFloat(style.getPropertyValue("--sjs2-base-unit-size")) || 8;
+    // the theme's tokens, as the SCSS draws the toolbar with them
+    let button = parsePxLength(style.getPropertyValue("--sjs2-size-x500"));
+    if (button === undefined) button = toolbarButtonUnits * unit;
+    let sidePadding = parsePxLength(style.getPropertyValue("--sjs2-spacing-x050"));
+    if (sidePadding === undefined) sidePadding = toolbarSidePaddingUnits * (parseFloat(style.getPropertyValue("--sjs2-base-unit-spacing")) || unit);
     // the padding at the input's start: the end's has the toolbar's room in it
     const padding = parseFloat(style.direction === "rtl" ? style.paddingRight : style.paddingLeft) || 0;
     const borders = (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0);
     const width = input.offsetWidth - borders - 2 * padding;
     let res = count;
-    while(res > 0 && width - (res * toolbarButtonUnits + toolbarPaddingUnits) * unit < toolbarMinTextWidthUnits * unit) res--;
+    while(res > 0 && width - res * button - 2 * sidePadding < toolbarMinTextWidthUnits * unit) res--;
     input.style.setProperty(toolbarButtonCountVariable, String(res));
     return res;
   }

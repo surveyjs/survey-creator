@@ -9,6 +9,9 @@ import { QuestionExpressionEditModel } from "../src/custom-questions/question-ex
 // registers the property grid's expression editor
 import "../src/property-grid/condition";
 import { settings as creatorSettings } from "../src/creator-settings";
+import { expressionToolbarButtonCount, parsePxLength } from "../src/custom-questions/expression-toolbar-fit";
+import * as fs from "fs";
+import * as path from "path";
 
 // In-place editing of an Expression question's expression in its banner
 function createExpressionAdorner(json: any, name: string = "q1"): { creator: CreatorTester, question: any, adorner: QuestionAdornerViewModel } {
@@ -1082,4 +1085,117 @@ test("Expression question: the banner field and its editor get the designer surv
   expect(new SurveyModel().css.comment.root).not.toContain("my-comment");
   banner.cancelEditing();
   expect(JSON.stringify(creator.survey.css)).toBe(designerCss);
+});
+function createFitInput(): { input: HTMLElement, setWidth: (width: number) => void } {
+  const input = document.createElement("div");
+  input.style.paddingLeft = "16px";
+  input.style.borderWidth = "0";
+  input.style.setProperty("--sjs2-base-unit-size", "8px");
+  document.body.appendChild(input);
+  onTestFinished(() => input.remove());
+  let width = 0;
+  Object.defineProperty(input, "offsetWidth", { get: () => width });
+  return { input, setWidth: (val: number) => width = val };
+}
+test("Expression toolbar fit: the button size and the toolbar's padding come from the theme's tokens", (): any => {
+  const { input, setWidth } = createFitInput();
+  const fit = () => QuestionExpressionEditModel.fitToolbar(input);
+  // the defaults: 2 buttons need 16 + 128 + 2 * 40 + 2 * 4 + 16 = 248px
+  setWidth(248);
+  expect(fit()).toBe(2);
+  setWidth(247);
+  expect(fit()).toBe(1);
+  // a 48px button and 8px of padding on each side: 2 buttons need 16 + 128 + 2 * 48 + 2 * 8 + 16 = 272px, one 224px.
+  // A browser gives the theme's tokens as calc()s with the base unit in them
+  const tokens = [["48px", "8px"], ["calc(8px * 6)", "calc(8px * 1)"], ["calc(96px / 2)", "calc(0.5 * 16px)"]];
+  for (const [size, spacing] of tokens) {
+    input.style.setProperty("--sjs2-size-x500", size);
+    input.style.setProperty("--sjs2-spacing-x050", spacing);
+    setWidth(271);
+    expect(fit(), size).toBe(1);
+    expect(input.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count")).toBe("1");
+    setWidth(272);
+    expect(fit(), size).toBe(2);
+    setWidth(223);
+    expect(fit(), size).toBe(0);
+    setWidth(224);
+    expect(fit(), size).toBe(1);
+  }
+  // only the button's size changes: 2 buttons need 16 + 128 + 2 * 48 + 2 * 4 + 16 = 264px
+  input.style.removeProperty("--sjs2-spacing-x050");
+  setWidth(263);
+  expect(fit()).toBe(1);
+  setWidth(264);
+  expect(fit()).toBe(2);
+  // tokens the fit can't read: the defaults in base units, the padding's in the spacing unit if there is one
+  input.style.setProperty("--sjs2-size-x500", "3rem");
+  input.style.setProperty("--sjs2-spacing-x050", "calc(1rem + 2px)");
+  setWidth(247);
+  expect(fit()).toBe(1);
+  setWidth(248);
+  expect(fit()).toBe(2);
+  // a 12px spacing unit: 6px of padding on each side, 2 buttons need 16 + 128 + 2 * 40 + 2 * 6 + 16 = 252px
+  input.style.setProperty("--sjs2-base-unit-spacing", "12px");
+  setWidth(251);
+  expect(fit()).toBe(1);
+  setWidth(252);
+  expect(fit()).toBe(2);
+});
+test("Expression toolbar fit: a length token in px", (): any => {
+  expect(parsePxLength("40px")).toBe(40);
+  expect(parsePxLength(" 4.5px ")).toBe(4.5);
+  expect(parsePxLength("calc(8px * 5)")).toBe(40);
+  expect(parsePxLength("calc(8px * 0.50)")).toBe(4);
+  expect(parsePxLength("calc(0.5 * 8px)")).toBe(4);
+  expect(parsePxLength("calc(10px * 3 / 2)")).toBe(15);
+  // what the fit can't read
+  expect(parsePxLength("")).toBeUndefined();
+  expect(parsePxLength(undefined)).toBeUndefined();
+  expect(parsePxLength("5")).toBeUndefined();
+  expect(parsePxLength("2.5rem")).toBeUndefined();
+  expect(parsePxLength("calc(8px * 2px)")).toBeUndefined();
+  expect(parsePxLength("calc(2 / 8px)")).toBeUndefined();
+  expect(parsePxLength("calc(8px / 0)")).toBeUndefined();
+  expect(parsePxLength("calc(8px + 2px)")).toBeUndefined();
+  expect(parsePxLength("calc(var(--sjs2-base-unit-size) * 5)")).toBeUndefined();
+  expect(parsePxLength("calc(8px * (5))")).toBeUndefined();
+});
+test("Expression toolbar fit: the button count of expression-editor.scss is the constant, and the engine's toolbar has as many", (): any => {
+  const scss = fs.readFileSync(path.resolve(__dirname, "../src/components/expression-editor.scss"), "utf8");
+  const match = /\$expression-editor-toolbar-button-count:\s*(\d+)\s*;/.exec(scss);
+  expect(match).toBeTruthy();
+  expect(Number(match[1])).toBe(expressionToolbarButtonCount);
+  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  adorner.expressionBanner.startEditing();
+  expect(adorner.expressionBanner.editor.ensureEditor().toolbar.actions.length).toBe(expressionToolbarButtonCount);
+  adorner.expressionBanner.cancelEditing();
+});
+test("Expression toolbar fit: the editor's fit is a call of its own, updateMirror only syncs the mirror", (): any => {
+  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const banner = adorner.expressionBanner;
+  banner.startEditing();
+  const question = banner.editor;
+  const engine = question.ensureEditor();
+  const { input: textarea, setWidth } = createFitInput();
+  const mirror = document.createElement("div");
+  const countOnInput = () => textarea.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count");
+  // one button needs 16 + 128 + 40 + 2 * 4 + 16 = 208px
+  setWidth(220);
+  question.updateMirror(<HTMLTextAreaElement>textarea, mirror);
+  expect(engine.toolbarButtonLimit).toBeUndefined();
+  expect(countOnInput()).toBe("");
+  // the mirror still copies the textarea's metrics
+  expect(mirror.style.paddingLeft).toBe("16px");
+  question.fitEditorToolbar(textarea);
+  expect(engine.toolbarButtonLimit).toBe(1);
+  expect(countOnInput()).toBe("1");
+  expect(engine.toolbar.actions.filter(a => a.visible).map(a => a.id)).toEqual(["expression-insert-variable"]);
+  // nothing to fit: no textarea, or no toolbar
+  expect(() => question.fitEditorToolbar(undefined)).not.toThrow();
+  expect(engine.toolbarButtonLimit).toBe(1);
+  question.readOnly = true;
+  setWidth(400);
+  question.fitEditorToolbar(textarea);
+  expect(engine.toolbarButtonLimit).toBe(1);
+  banner.cancelEditing();
 });

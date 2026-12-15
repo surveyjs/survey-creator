@@ -79,6 +79,14 @@ $svc-collapse-fade-out-duration: var(--sjs-svc-collapse-fade-out-duration, 150ms
 $svc-collapse-move-out-duration: var(--sjs-svc-collapse-move-out-duration, 250ms);
 $svc-collapse-move-out-delay: var(--sjs-svc-collapse-move-out-delay, 100ms);
 
+// Stacking levels on the designer surface, lowest first: a title editor's box (.svc-string-editor__content in
+// string-editor.scss, a stacking context: the z-indexes inside it order only its own parts), the expression editor in
+// an Expression question's banner (expression-editor.scss), which draws its pickers over the titles and over the
+// outline of the questions in a panel (12, question.scss), and the page navigator (page-navigator-item.scss)
+$creator-z-index-title-editor: 10;
+$creator-z-index-expression-banner-editor: 13;
+$creator-z-index-page-navigator: 15;
+
 // Single source for `.svc-creator--disable-animations` and `@media (prefers-reduced-motion: reduce)`.
 // Include it from a stylesheet that loads after the animated rules.
 @mixin disableCreatorAnimations {

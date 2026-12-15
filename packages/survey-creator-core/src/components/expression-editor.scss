@@ -1,7 +1,7 @@
 @use "../variables" as *;
 
-// the toolbar's buttons (ExpressionEditorModel.toolbar): change it, and toolbarButtonCount in
-// question-expression-edit.ts, when a button is added or removed
+// the toolbar's buttons (ExpressionEditorModel.toolbar): change it, and expressionToolbarButtonCount in
+// expression-toolbar-fit.ts, when a button is added or removed (a test checks they agree)
 $expression-editor-toolbar-button-count: 2;
 // the popups' widths follow the creator's scale, as their paddings do
 $expression-editor-problem-max-width: calc(var(--sjs2-base-unit-size, 8px) * 40);
@@ -67,9 +67,9 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
 
 // The editor in the banner: its popups (pickers, suggestions, signature hint, problem box) render inside it, and
 // its toolbar's z-index makes the pickers stack within the editor. The editor stacks over the designer's elements
-// around it, whose titles have a z-index of up to 12 (string-editor.scss), and under the page navigator (15).
+// around it, the titles included, and under the page navigator (the levels in variables.scss).
 .svc-expression-banner .svc-expression-editor {
-  z-index: 13;
+  z-index: $creator-z-index-expression-banner-editor;
 }
 
 .svc-expression-banner__field {

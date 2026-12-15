@@ -41,7 +41,7 @@
 .svc-string-editor__content {
   display: inline-block;
   position: relative;
-  z-index: 10;
+  z-index: $creator-z-index-title-editor;
   width: 100%;
 }
 
