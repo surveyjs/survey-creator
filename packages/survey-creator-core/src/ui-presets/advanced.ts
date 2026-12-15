@@ -242,6 +242,9 @@ export const Advanced = {
               "text"
             ]
           },
+          qrcode: {
+            properties: ["text", "qrSize", "altText"]
+          },
           "itemvalue[]@choices": {
             properties: ["visibleIf", "enableIf"],
             tabs: [{ name: "general" }]

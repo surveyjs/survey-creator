@@ -417,6 +417,9 @@ const defaultProperties: ISurveyPropertiesDefinition = {
       "altText"
     ]
   },
+  qrcode: {
+    properties: ["text", "qrSize", "altText"]
+  },
   "itemvalue[]@choices": {
     properties: ["visibleIf", "enableIf"],
     tabs: [{ name: "general" }]
