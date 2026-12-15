@@ -256,13 +256,11 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
         this.creator.selectElement(surveyElement, undefined, false);
       }
     });
-    banner.registerFunctionOnPropertyValueChanged("text", () => {
+    // the summary changes with the field's text
+    banner.registerFunctionOnPropertyValueChanged("fieldText", () => {
       this.setPropertyValue("expressionBannerText", banner.text);
     }, "adorner");
     this.setPropertyValue("expressionBanner", banner);
-    surveyElement.registerFunctionOnPropertyValueChanged("expression", () => {
-      this.expressionBanner?.onExpressionChanged();
-    }, "expressionBannerAdorner");
   }
   // The text being edited is dropped: the property keeps the committed value
   private disposeExpressionBanner(): void {
@@ -374,7 +372,6 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     super.detachFromUI();
   }
   protected detachElement(surveyElement: SurveyElement): void {
-    this.disposeExpressionBanner();
     if (surveyElement) {
       if (this.surveyElement instanceof QuestionHtmlModel) {
         surveyElement.unRegisterFunctionOnPropertyValueChanged("html", "isEmptyAdorner");
@@ -383,7 +380,6 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
         surveyElement.unRegisterFunctionOnPropertiesValueChanged(["rows", "elements"], "isEmptyAdorner");
       }
       surveyElement.unRegisterFunctionOnPropertyValueChanged("isRequired", "isRequiredAdorner");
-      surveyElement.unRegisterFunctionOnPropertyValueChanged("expression", "expressionBannerAdorner");
       surveyElement.unRegisterFunctionOnPropertiesValueChanged(["inputType", "rateType"], "inputTypeAdorner");
       if (!!surveyElement["setCanShowOptionItemCallback"]) {
         (<any>surveyElement).setCanShowOptionItemCallback(undefined);

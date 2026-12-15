@@ -6,6 +6,7 @@ import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
 import { QuestionToolboxItem } from "../src/toolbox";
 import { DropIndicatorPosition } from "../src/drag-drop-enums";
 import { onTestFinished, vi } from "vitest";
+import { createExpressionAdorner, typeInExpressionEditor, useFakeFocusTimers } from "./expression-banner-helpers";
 export * from "../src/localization/german";
 
 test("Collapse action updates when the adorner is re-attached after expandCollapseButtonVisibility changes", (): any => {
@@ -2056,25 +2057,6 @@ test("Expression question: an adorner moved to another question shows that quest
   expect(adorner.createBannerParams().text).toBe("{b} * 2");
 });
 
-// In-place editing of an Expression question's expression in its banner
-function createExpressionAdorner(json: any, name: string = "q1"): { creator: CreatorTester, question: any, adorner: QuestionAdornerViewModel } {
-  const creator = new CreatorTester();
-  creator.JSON = json;
-  const question = creator.survey.getQuestionByName(name);
-  const adorner = new QuestionAdornerViewModel(creator, question, <any>undefined);
-  return { creator, question, adorner };
-}
-function typeInExpressionEditor(adorner: QuestionAdornerViewModel, text: string): void {
-  adorner.expressionBanner.editor.onInput({ target: { value: text, selectionStart: text.length } });
-}
-function useFakeFocusTimers(): void {
-  // selecting the question starts the focus timers of the creator and the grid: they must not run after the test
-  vi.useFakeTimers();
-  onTestFinished(() => {
-    vi.clearAllTimers();
-    vi.useRealTimers();
-  });
-}
 test("Expression question: detaching the adorner while editing disposes of the editor and keeps the committed value", (): any => {
   useFakeFocusTimers();
   const { creator, question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
@@ -2107,15 +2089,15 @@ test("Expression question: detaching the adorner while editing disposes of the e
   expect(banner2.isDisposed).toBe(true);
   expect(adorner2.expressionBanner).not.toBe(banner2);
   expect(adorner2.expressionBanner.isEditing).toBe(false);
-  // the designer tab's slot is free for another banner
+  // the disposed banner leaves the designer tab
   const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
-  expect(designer.editingExpressionBanner).toBeUndefined();
+  expect(designer.expressionBanners.has(banner2)).toBe(false);
   adorner2.expressionBanner.startEditing();
-  expect(designer.editingExpressionBanner).toBe(adorner2.expressionBanner);
+  expect(adorner2.expressionBanner.isEditing).toBe(true);
   expect(adorner2.expressionBanner.editor.editor.text).toBe("5");
   const banner3 = adorner2.expressionBanner;
   adorner2.dispose();
-  expect(designer.editingExpressionBanner).toBeUndefined();
+  expect(designer.expressionBanners.has(banner3)).toBe(false);
   expect(banner3.isEditing).toBe(false);
   expect(banner3.isDisposed).toBe(true);
   expect(adorner2.expressionBanner).toBeUndefined();

@@ -12,26 +12,8 @@ import { settings as creatorSettings } from "../src/creator-settings";
 import { expressionToolbarButtonCount, parsePxLength } from "../src/custom-questions/expression-toolbar-fit";
 import * as fs from "fs";
 import * as path from "path";
+import { createExpressionAdorner, typeInExpressionEditor, useFakeFocusTimers } from "./expression-banner-helpers";
 
-// In-place editing of an Expression question's expression in its banner
-function createExpressionAdorner(json: any, name: string = "q1"): { creator: CreatorTester, question: any, adorner: QuestionAdornerViewModel } {
-  const creator = new CreatorTester();
-  creator.JSON = json;
-  const question = creator.survey.getQuestionByName(name);
-  const adorner = new QuestionAdornerViewModel(creator, question, <any>undefined);
-  return { creator, question, adorner };
-}
-function typeInExpressionEditor(adorner: QuestionAdornerViewModel, text: string): void {
-  adorner.expressionBanner.editor.onInput({ target: { value: text, selectionStart: text.length } });
-}
-function useFakeFocusTimers(): void {
-  // selecting the question starts the focus timers of the creator and the grid: they must not run after the test
-  vi.useFakeTimers();
-  onTestFinished(() => {
-    vi.clearAllTimers();
-    vi.useRealTimers();
-  });
-}
 test("Expression question: the banner shows a placeholder when the expression is empty", (): any => {
   const creator = new CreatorTester();
   creator.JSON = { elements: [{ type: "expression", name: "q1" }] };
@@ -556,12 +538,8 @@ test("Expression question: only one banner is in the edit mode at a time", (): a
   otherAdorner.expressionBanner.startEditing();
   expect(adorner2.expressionBanner.isEditing).toBe(true);
   expect(otherAdorner.expressionBanner.isEditing).toBe(true);
-  // the designer tab holds the session
-  const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
-  expect(designer.editingExpressionBanner).toBe(adorner2.expressionBanner);
   otherAdorner.expressionBanner.cancelEditing();
   adorner2.expressionBanner.cancelEditing();
-  expect(designer.editingExpressionBanner).toBeUndefined();
 });
 test("Expression question: idle banners create no expression editor engine", (): any => {
   useFakeFocusTimers();
@@ -673,7 +651,6 @@ test("Expression question: Enter, Space and Spacebar on the banner field start t
     expect(banner.isEditing).toBe(true);
     banner.cancelEditing();
   });
-  expect(banner.onFieldKeyDown(<any>undefined)).toBe(false);
 });
 test("Expression question: the banner field gets the focus back after Esc and Ctrl+Enter, not after a blur", (): any => {
   useFakeFocusTimers();
@@ -751,19 +728,19 @@ test("Expression question: the banner field fits the toolbar on render and on re
   const banner = adorner.expressionBanner;
   const { field, text } = createBannerField();
   banner.afterRenderField(field, text);
-  expect(fitSpy).toHaveBeenCalledTimes(1);
-  expect(fitSpy).toHaveBeenLastCalledWith(text);
+  // the observer's first call, before the paint, makes the first fit
+  expect(fitSpy).toHaveBeenCalledTimes(0);
   expect(observers.length).toBe(1);
   // the padding fitToolbar sets changes the content box, not the border box
   expect(observers[0].elements).toEqual([text]);
   expect(observers[0].options).toEqual({ box: "border-box" });
   observers[0].callback();
-  expect(fitSpy).toHaveBeenCalledTimes(2);
+  expect(fitSpy).toHaveBeenCalledTimes(1);
   expect(fitSpy).toHaveBeenLastCalledWith(text);
   // the same field rendered again: nothing new to observe
   banner.afterRenderField(field, text);
   expect(observers.length).toBe(1);
-  expect(fitSpy).toHaveBeenCalledTimes(2);
+  expect(fitSpy).toHaveBeenCalledTimes(1);
 
   // a new field in its place: the old observer goes with it
   const second = createBannerField();
@@ -771,7 +748,6 @@ test("Expression question: the banner field fits the toolbar on render and on re
   expect(observers[0].disconnected).toBe(true);
   expect(observers.length).toBe(2);
   expect(observers[1].elements).toEqual([second.text]);
-  expect(fitSpy).toHaveBeenCalledTimes(3);
   banner.beforeDestroyField();
   expect(observers[1].disconnected).toBe(true);
   banner.beforeDestroyField();
@@ -780,14 +756,13 @@ test("Expression question: the banner field fits the toolbar on render and on re
   const third = createBannerField();
   banner.afterRenderField(third.field, third.text);
   expect(observers.length).toBe(3);
-  expect(fitSpy).toHaveBeenCalledTimes(4);
   adorner.dispose();
   expect(banner.isDisposed).toBe(true);
   expect(observers[2].disconnected).toBe(true);
   // a renderer that calls the hook after the banner is disposed observes nothing
   banner.afterRenderField(third.field, third.text);
   expect(observers.length).toBe(3);
-  expect(fitSpy).toHaveBeenCalledTimes(4);
+  expect(fitSpy).toHaveBeenCalledTimes(1);
 });
 test("Expression question: the banner field gets the focus when it renders while the edit ends, not after a key of the editor's list", (): any => {
   useFakeFocusTimers();

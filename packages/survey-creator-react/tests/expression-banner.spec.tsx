@@ -105,9 +105,11 @@ describe("Expression banner in the designer", () => {
     try {
       render();
       const count = (name: string) => (fieldOf(name).firstElementChild as HTMLElement).style.getPropertyValue("--ctr-expression-editor-toolbar-button-count");
-      expect(count("total")).toBe("2");
       const observer = observers.filter(o => o.elements[0] === fieldOf("total").firstElementChild)[0];
       expect(observer.options).toEqual({ box: "border-box" });
+      // a browser calls the observer once the field is laid out: the first fit
+      observer.callback();
+      expect(count("total")).toBe("2");
       // no padding in jsdom: the text keeps 128px beside a 40px button and the toolbar's 8px padding
       width = 176;
       observer.callback();

@@ -36,8 +36,8 @@ function isInProblemPopup(element: any): boolean {
 }
 // The toolbar's geometry, as expression-editor.scss draws it: a button (--sjs2-size-x500) and the toolbar's padding on
 // each side (--sjs2-spacing-x050). fitToolbar reads both tokens from the input; these are their defaults in base units
-// (--sjs2-base-unit-size for the button, --sjs2-base-unit-spacing for the padding). The buttons hide, the function button first, while the text has less room than
-// toolbarMinTextWidthUnits beside them.
+// (--sjs2-base-unit-size for the button, --sjs2-base-unit-spacing for the padding). The buttons hide, the function
+// button first, while the text has less room than toolbarMinTextWidthUnits beside them.
 const toolbarButtonUnits = 5;
 const toolbarSidePaddingUnits = 0.5;
 const toolbarMinTextWidthUnits = 16;
@@ -486,15 +486,16 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   public fitEditorToolbar(textarea: HTMLElement): void {
     const editor = this.editorValue;
     if (!textarea || !editor || !this.hasToolbar) return;
-    editor.toolbarButtonLimit = QuestionExpressionEditModel.fitToolbar(textarea, editor.toolbar.actions.length, editor.toolbarButtonLimit);
+    const limit = QuestionExpressionEditModel.fitToolbar(textarea);
+    if (limit !== undefined) editor.toolbarButtonLimit = limit;
   }
-  // The toolbar buttons an input (the editor's textarea, the banner's read-only field) has room for, of count:
-  // the text keeps toolbarMinTextWidthUnits. Sets the number on the input, whose padding keeps room for them
-  // (expression-editor.scss). An input that is not laid out (no width) keeps the number it has: current.
-  public static fitToolbar(input: HTMLElement, count: number = expressionToolbarButtonCount, current?: number): number {
-    if (!input || !input.offsetWidth) return current;
+  // The toolbar buttons an input (the editor's textarea, the banner's read-only field) has room for: the text
+  // keeps toolbarMinTextWidthUnits. Sets the number on the input, whose padding keeps room for them
+  // (expression-editor.scss). Undefined for an input that is not laid out (no width): it keeps the number it has.
+  public static fitToolbar(input: HTMLElement): number {
+    if (!input || !input.offsetWidth) return undefined;
     const style: any = DomDocumentHelper.getComputedStyle(input);
-    if (!style) return current;
+    if (!style) return undefined;
     const unit = parseFloat(style.getPropertyValue("--sjs2-base-unit-size")) || 8;
     // the theme's tokens, as the SCSS draws the toolbar with them
     let button = parsePxLength(style.getPropertyValue("--sjs2-size-x500"));
@@ -505,9 +506,12 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     const padding = parseFloat(style.direction === "rtl" ? style.paddingRight : style.paddingLeft) || 0;
     const borders = (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0);
     const width = input.offsetWidth - borders - 2 * padding;
-    let res = count;
+    let res = expressionToolbarButtonCount;
     while(res > 0 && width - res * button - 2 * sidePadding < toolbarMinTextWidthUnits * unit) res--;
-    input.style.setProperty(toolbarButtonCountVariable, String(res));
+    // a resize of the height alone fits again: the same number changes no style
+    if (input.style.getPropertyValue(toolbarButtonCountVariable) !== String(res)) {
+      input.style.setProperty(toolbarButtonCountVariable, String(res));
+    }
     return res;
   }
   public syncMirrorScroll(textarea: HTMLTextAreaElement, mirror: HTMLElement): void {

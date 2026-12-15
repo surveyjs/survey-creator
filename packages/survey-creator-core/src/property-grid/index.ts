@@ -1003,9 +1003,10 @@ export class PropertyGridModel {
     owner.onPropertyChanged.add(this.onColumnOwnerPropertyChanged);
   }
   private setObj(value: Base) {
+    removeErroredValueListener(this.objValue, this.onErroredValueChanged);
     this.objValue = value;
+    addErroredValueListener(value, this.onErroredValueChanged);
     this.connectColumnOwner();
-    this.connectErroredValueListener();
     if (this.onSetNewObjectCallback) {
       this.onSetNewObjectCallback();
     }
@@ -1390,18 +1391,12 @@ export class PropertyGridModel {
       }
     });
   }
-  private connectedErroredValueObj: Base;
-  private connectErroredValueListener(): void {
-    removeErroredValueListener(this.connectedErroredValueObj, this.onErroredValueChanged);
-    this.connectedErroredValueObj = this.obj;
-    addErroredValueListener(this.obj, this.onErroredValueChanged);
-  }
   // The errored text of the grid's object changed elsewhere (the designer's in-place expression editor).
   // The editor shows it with its error, as after an edit in the grid, or shows the property's value again.
   // Neither writes to the object: the value is taken as the survey's data and the editor is validated.
   // The cache stays as the other side wrote it, even when the grid's editor finds no error in the text.
   private onErroredValueChanged = (obj: Base, propertyName: string): void => {
-    if (this.isSyncingErroredValue || !this.surveyValue || obj !== this.obj) return;
+    if (this.isSyncingErroredValue || !this.surveyValue) return;
     const question: any = this.surveyValue.getQuestionByName(propertyName);
     if (!question || !question.property || question.property.name !== propertyName || (question.obj || this.obj) !== obj) return;
     const erroredValue = getErroredValue(obj, propertyName);

@@ -313,9 +313,9 @@ describe("expressionedit question", () => {
     try {
       // the base unit is 8px when the page sets none: 249 - 2 - 32 = 215px leave 127px beside 2 buttons
       expect(QuestionExpressionEditModel.fitToolbar(element)).toBe(1);
-      expect(QuestionExpressionEditModel.fitToolbar(element, 1)).toBe(1);
       expect(element.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count")).toBe("1");
-      expect(QuestionExpressionEditModel.fitToolbar(undefined, 2, 2)).toBe(2);
+      // an input that is not laid out keeps the number it has
+      expect(QuestionExpressionEditModel.fitToolbar(undefined)).toBeUndefined();
     } finally {
       element.remove();
     }

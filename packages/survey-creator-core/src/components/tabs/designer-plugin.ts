@@ -22,9 +22,6 @@ import type { ExpressionBannerModel } from "../expression-banner";
 
 // The properties whose changes add, remove or rename the names an expression refers to
 const surveyStructureProperties = ["pages", "elements", "templateElements", "calculatedValues", "name", "valueName"];
-function isSurveyStructureProperty(propName: string): boolean {
-  return surveyStructureProperties.indexOf(propName) > -1;
-}
 
 export class TabDesignerPlugin implements ICreatorPlugin {
   public model: TabDesignerViewModel;
@@ -45,9 +42,8 @@ export class TabDesignerPlugin implements ICreatorPlugin {
   private tabControlModelValue: TabControlModel;
   private prevActivePage: string;
   private presetModel: CreatorPresetsModel;
-  // internal: the Expression question banner in the edit mode, one at a time (ExpressionBannerModel)
-  public editingExpressionBanner: ExpressionBannerModel;
-  // internal: the live Expression question banners. Their problem flags follow the survey's structure.
+  // internal: the live Expression question banners. Their problem flags follow the survey's structure, and one
+  // of them is in the edit mode at a time.
   public expressionBanners: Set<ExpressionBannerModel> = new Set<ExpressionBannerModel>();
 
   public get tabControlModel() {
@@ -461,7 +457,7 @@ export class TabDesignerPlugin implements ICreatorPlugin {
     if (!!this.model) {
       this.model.onDesignerSurveyPropertyChanged(obj, propName);
     }
-    if (this.expressionBanners.size > 0 && isSurveyStructureProperty(propName)) {
+    if (this.expressionBanners.size > 0 && surveyStructureProperties.indexOf(propName) > -1) {
       // a question, panel or calculated value was added, removed or renamed: an expression's names may be
       // known or unknown now. The flags are checked again when a banner renders.
       this.expressionBanners.forEach(banner => banner.resetProblem());

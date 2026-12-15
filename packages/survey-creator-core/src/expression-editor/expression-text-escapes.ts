@@ -3,13 +3,14 @@ import { ConditionsParser, Operand } from "survey-core";
 // An expression's string constants keep line breaks and tabs. An editor shows them as the \n, \r and \t
 // escapes, so the text stays on its lines: the property grid and the designer's in-place editor.
 export function expressionToEditorText(val: string): string {
-  return processStringConstants(val, false);
+  return processStringConstants(val, false, /[\n\r\t]/);
 }
 export function editorTextToExpression(val: string): string {
-  return processStringConstants(val, true);
+  return processStringConstants(val, true, /\\[nrt]/);
 }
-function processStringConstants(val: string, valueToData: boolean): string {
-  if (!val) return val;
+// candidates: a text with none of them has nothing to replace, and is not parsed
+function processStringConstants(val: string, valueToData: boolean, candidates: RegExp): string {
+  if (!val || !candidates.test(val)) return val;
   const operand = new ConditionsParser().parseExpression(val);
   if (!operand) return val;
   const list = new Array<Operand>();
