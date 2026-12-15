@@ -70,7 +70,7 @@ test.describe("translation a11y", () => {
     await expect(target.locator("[data-name=q3]").getByRole("button", { name: "1/2", exact: true })).toBeVisible();
     await expect(target.locator(".sd-page__title").getByRole("button", { name: "No strings to translate" })).toBeVisible();
     const sidebar = page.locator(".svc-side-bar");
-    for (const name of ["Auto-translate All", "Translate manually", "Clear all", "Import from CSV", "Download as CSV"]) {
+    for (const name of ["Auto-translate All", "Translate Manually", "Clear All", "Import from CSV", "Download as CSV"]) {
       await expect(sidebar.getByRole("button", { name })).toBeVisible();
     }
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
@@ -99,7 +99,7 @@ test.describe("translation a11y", () => {
   });
   test("Check translation side-by-side Untranslated strings dialog with several pages", async ({ page }) => {
     await openSideBySide(page);
-    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" }).click();
     const dialog = getUntranslatedDialog(page);
     await waitForDialogShown(dialog);
     await expect(dialog.locator(".st-translation-group")).toHaveCount(2);
@@ -108,10 +108,10 @@ test.describe("translation a11y", () => {
   });
   test("Check translation side-by-side Clear all translations alert", async ({ page }) => {
     await openSideBySide(page);
-    await page.locator(".svc-side-bar").getByRole("button", { name: "Clear all" }).click();
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Clear All" }).click();
     const alert = page.locator(".sv-popup.svc-creator-confirm-dialog");
     await waitForDialogShown(alert);
-    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations in this language?");
+    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations for Deutsch?");
     await checkA11y(page, ["#survey-creator", ".svc-creator"], { axeOptions });
   });
 });

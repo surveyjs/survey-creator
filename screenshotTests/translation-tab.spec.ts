@@ -237,7 +237,7 @@ test.describe(title, () => {
     const sidebar = page.locator(".svc-side-bar");
     await expect(sidebar.locator(".st-language-settings__progress")).toHaveText("6 of 9 strings translated");
     await expect(sidebar.getByRole("button", { name: "Auto-translate All" })).toBeEnabled();
-    await expect(sidebar.getByRole("button", { name: "Clear all" })).toBeEnabled();
+    await expect(sidebar.getByRole("button", { name: "Clear All" })).toBeEnabled();
     await movePointerAway(page);
     await compareScreenshot(page, ".svc-creator", "translation-side-by-side.png");
     await compareScreenshot(page, sidebar, "translation-side-by-side-side-panel.png");
@@ -250,9 +250,9 @@ test.describe(title, () => {
     const sidebar = page.locator(".svc-side-bar");
     const progress = sidebar.locator(".st-language-settings__progress");
     await expect(progress).toHaveText("6 of 9 strings translated");
-    await sidebar.getByRole("button", { name: "Clear all" }).click();
+    await sidebar.getByRole("button", { name: "Clear All" }).click();
     const alert = page.locator(".sv-popup.svc-creator-confirm-dialog");
-    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations in this language?");
+    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations for Français?"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
     await waitForAlert(page, alert);
     await hideContentBehindPopup(page);
     await compareScreenshot(page, alert.locator(".sv-popup__container"), "translation-side-by-side-clear-all-alert.png");
@@ -261,7 +261,7 @@ test.describe(title, () => {
     await alert.getByRole("button", { name: "Clear" }).click();
     await expect(alert).toHaveCount(0);
     await expect(progress).toHaveText("0 of 9 strings translated");
-    await expect(sidebar.getByRole("button", { name: "Clear all" })).toBeDisabled();
+    await expect(sidebar.getByRole("button", { name: "Clear All" })).toBeDisabled();
     await movePointerAway(page);
     await compareScreenshot(page, sidebar, "translation-side-by-side-side-panel-nothing-translated.png");
   });
@@ -297,7 +297,7 @@ test.describe(title, () => {
   test("side by side: the Untranslated strings dialog of a single page is sized by its content", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openTranslation(page, formViewJSON);
-    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" }).click();
     const dialog = getUntranslatedDialog(page);
     await expect(dialog.locator(".st-translation-group--single")).toHaveCount(1);
     await expect(getTargetCell(dialog)).toHaveCount(3);
@@ -314,7 +314,7 @@ test.describe(title, () => {
   test("side by side: the Untranslated strings dialog of several pages takes the full height, one group collapsed", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openTranslation(page, twoPagesTitledJSON);
-    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" }).click();
     const dialog = getUntranslatedDialog(page);
     const groupTitles = dialog.locator(".st-translation-group .st-panel__title");
     await expect(groupTitles).toHaveCount(2);
@@ -457,7 +457,7 @@ test.describe(title, () => {
     await openTranslation(page, twoPagesTitledJSON, { mobile: true });
     // The tab adds no button for the side panel in the mobile view: it is opened through the API.
     await page.evaluate(() => (window as any).creator.sidebar.expandSidebar());
-    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" }).click();
     const dialog = getUntranslatedDialog(page);
     await expect(dialog).toHaveClass(/sv-popup--modal-overlay/);
     await expect(getTargetCell(dialog).first()).toBeVisible();

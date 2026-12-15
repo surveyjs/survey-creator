@@ -383,7 +383,8 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     showConfirmDialog(this.options, {
       category: "danger",
       iconName: "icon-delete-24x24",
-      title: editorLocalization.getString("ed.translationClearAllTitle"),
+      // {0} is the name of the cleared language, as the target language list shows it.
+      title: editorLocalization.getString("ed.translationClearAllTitle")["format"](this.getLocaleName(locale)),
       message: editorLocalization.getString("ed.translationClearAllMessage"),
       applyText: editorLocalization.getString("pe.clear"),
       // survey-core's own "Cancel": the creator has no string of its own for it.
