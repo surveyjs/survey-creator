@@ -1312,6 +1312,35 @@ test("Ace: the survey changed on another tab starts the undo history anew", () =
   }
 });
 
+// only Monaco formats the text of a tab opened again: its formatting changes the white space only
+test("Ace: the tab opened again keeps the text as it is written", () => {
+  (<any>window).ace = { createEditSession: (text: string) => createAceSessionMock(text) };
+  try {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+    creator.activeTab = "json";
+    const plugin = <TabJsonEditorAcePlugin>creator.getPlugin("json");
+    const firstEditor = createAceMock();
+    (<AceJsonEditorModel>plugin.model).init(firstEditor);
+    const session = firstEditor.getSession();
+    const edited = "{\"elements\":[{\"type\":\"text\", // renamed\n\"name\":\"q2\"}]}";
+    session.edit(edited);
+    creator.activeTab = "designer";
+    expect(creator.survey.getAllQuestions().map(q => q.name)).toEqual(["q2"]);
+
+    creator.activeTab = "json";
+    const model = <AceJsonEditorModel>plugin.model;
+    const editor = createAceMock();
+    model.init(editor);
+    expect(editor.getSession()).toBe(session);
+    expect(model.text).toBe(edited);
+    expect(model.isJSONChanged).toBeFalsy();
+    expect(model.hasErrors).toBeFalsy();
+  } finally {
+    delete (<any>window).ace;
+  }
+});
+
 test("Ace: the session of a closed tab no longer reaches its disposed model", () => {
   (<any>window).ace = { createEditSession: (text: string) => createAceSessionMock(text) };
   try {

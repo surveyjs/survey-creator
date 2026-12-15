@@ -63,9 +63,7 @@ export abstract class JsonEditorBaseModel extends Base {
     this.editorState = undefined;
     if (!!state && state.creatorText === text) {
       this.restoreEditorView(state.data);
-      if (!this.applyFormattedText()) {
-        this.processErrors(this.text);
-      }
+      this.processErrors(this.text);
     } else {
       this.text = text;
     }
@@ -98,7 +96,8 @@ export abstract class JsonEditorBaseModel extends Base {
       this.isJSONChanged = isJSONChanged;
     }
   }
-  private applyFormattedText(): boolean {
+  // true: the text has been formatted, synchronously
+  protected applyFormattedText(): boolean {
     if (this.readOnly) return false;
     const text = this.text;
     const formatted = this.getFormattedText(text);
