@@ -300,12 +300,12 @@ export var grStrings = {
     translationSideBySideViewGrid: "Πλέγμα",
     // [Auto-translated] "View"
     translationView: "Προβολή",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Μετάφραση χειροκίνητα",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Καθαρισμός όλων",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Να καθαριστούν όλες οι μεταφράσεις σε αυτή τη γλώσσα;",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Μετάφραση Χειροκίνητα",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Καθαρισμός Όλων",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Να καθαρίσω όλες τις μεταφράσεις για {0};",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Δεν θα μπορέσεις να το επαναφέρεις",
     // [Auto-translated] "Actions"

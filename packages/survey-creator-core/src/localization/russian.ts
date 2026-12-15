@@ -300,12 +300,12 @@ export var ruStrings = {
     translationSideBySideViewGrid: "Сетка",
     // [Auto-translated] "View"
     translationView: "Просмотр",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Перевод вручную",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Очистить всё",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Очистить все переводы на этом языке?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Очистить все переводы для {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Вы не сможете его восстановить",
     // [Auto-translated] "Actions"

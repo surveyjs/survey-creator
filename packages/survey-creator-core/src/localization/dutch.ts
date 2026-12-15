@@ -300,12 +300,12 @@ export var nlStrings = {
     translationSideBySideViewGrid: "Raster",
     // [Auto-translated] "View"
     translationView: "Bekijken",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Handmatig vertalen",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Alles wissen",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Alle vertalingen in deze taal wissen?",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Alles schoonmaken",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Alle vertalingen voor {0} wissen?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Je zult het niet kunnen herstellen",
     // [Auto-translated] "Actions"

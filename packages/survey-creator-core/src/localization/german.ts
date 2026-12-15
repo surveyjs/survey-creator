@@ -300,12 +300,12 @@ export var germanTranslation = {
     translationSideBySideViewGrid: "Raster",
     // [Auto-translated] "View"
     translationView: "Ansicht",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Manuell übersetzen",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Alles löschen",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Alle Übersetzungen in dieser Sprache klären?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Alle Übersetzungen für {0} löschen?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Du wirst es nicht wiederherstellen können",
     // [Auto-translated] "Actions"

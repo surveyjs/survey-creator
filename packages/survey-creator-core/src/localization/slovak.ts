@@ -300,12 +300,12 @@ export var skStrings = {
     translationSideBySideViewGrid: "Mriežka",
     // [Auto-translated] "View"
     translationView: "Zobraziť",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Prekladajte manuálne",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Prekladať manuálne",
+    // [Auto-translated] "Clear All"
     translationClearAll: "Vymazať všetko",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Vymazať všetky preklady v tomto jazyku?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Vymazať všetky preklady pre {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Nebudete ho môcť obnoviť",
     // [Auto-translated] "Actions"

@@ -300,12 +300,12 @@ export var msStrings = {
     translationSideBySideViewGrid: "Grid",
     // [Auto-translated] "View"
     translationView: "Lihat",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Terjemah secara manual",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Terjemah Secara Manual",
+    // [Auto-translated] "Clear All"
     translationClearAll: "Kosongkan semua",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Kosongkan semua terjemahan dalam bahasa ini?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Bersihkan semua terjemahan untuk {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Anda tidak akan dapat memulihkannya",
     // [Auto-translated] "Actions"

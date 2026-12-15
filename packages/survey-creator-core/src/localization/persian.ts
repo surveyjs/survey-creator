@@ -300,12 +300,12 @@ export var persianStrings = {
     translationSideBySideViewGrid: "شبکه",
     // [Auto-translated] "View"
     translationView: "مشاهده",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "ترجمه دستی",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "پاک کردن همه",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "آیا همه ترجمه ها به این زبان پاک می شوند؟",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "همه ترجمه ها را برای {0} پاک کنید؟",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "شما قادر به بازیابی آن نخواهید بود",
     // [Auto-translated] "Actions"

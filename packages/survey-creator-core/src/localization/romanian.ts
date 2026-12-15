@@ -300,12 +300,12 @@ export const roStrings = {
     translationSideBySideViewGrid: "Grid",
     // [Auto-translated] "View"
     translationView: "Vizualizare",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Traduce manual",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Curăță totul",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Ștergi toate traducerile în această limbă?",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Șterge totul",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Ștergi toate traducerile pentru {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Nu vei putea să-l restaurezi",
     // [Auto-translated] "Actions"

@@ -300,12 +300,12 @@ export var hebrewStrings = {
     translationSideBySideViewGrid: "רשת",
     // [Auto-translated] "View"
     translationView: "תצוגה",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "תרגום ידני",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "נקה הכל",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "לנקות את כל התרגומים בשפה הזו?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "נקה את כל התרגומים עבור {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "לא תוכל לשחזר אותו",
     // [Auto-translated] "Actions"
