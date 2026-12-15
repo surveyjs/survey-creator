@@ -161,7 +161,21 @@ test("toolbox default categories", (): any => {
   expect(toolbox.categories[1].items.length).toBe(3);
   expect(toolbox.categories[2].items.length).toBe(2);
   expect(toolbox.categories[3].items.length).toBe(3);
-  expect(toolbox.categories[4].items.length).toBe(5);
+  const qrcodeRegistered = ElementFactory.Instance.getAllTypes().indexOf("qrcode") > -1;
+  expect(toolbox.categories[4].items.length).toBe(qrcodeRegistered ? 6 : 5);
+});
+
+test("qrcode is in the misc category, before filter", (): any => {
+  if (ElementFactory.Instance.getAllTypes().indexOf("qrcode") < 0) return;
+  const toolbox = new QuestionToolbox(undefined, undefined, true);
+  const misc = toolbox.categories.filter(c => c.name === "misc")[0];
+  const names = misc.items.map(item => item.id);
+  expect(names.indexOf("qrcode") > -1).toBeTruthy();
+  expect(names.indexOf("qrcode") < names.indexOf("filter")).toBeTruthy();
+  const item = toolbox.getItemByName("qrcode");
+  expect(item.title).toBe("QR Code");
+  expect(item.iconName).toBe("icon-qrcode");
+  expect(item.json.text).toBe("https://surveyjs.io");
 });
 
 test("filter is the last item of the misc category", (): any => {

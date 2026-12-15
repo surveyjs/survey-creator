@@ -44,6 +44,7 @@ export var enStrings = {
     boolean: "Yes/No (Boolean)",
     expression: "Expression (read-only)",
     signaturepad: "Signature",
+    qrcode: "QR Code",
     filter: "Filter",
     buttongroup: "Button Group"
   },
@@ -426,6 +427,11 @@ export var enStrings = {
       minWidth: "Minimum question width",
       maxWidth: "Maximum question width",
       textUpdateMode: "Update input field value"
+    },
+    qrcode: {
+      text: "Text to encode",
+      qrSize: "QR code size",
+      altText: "Alt text"
     },
     signaturepad: {
       signatureWidth: "Signature area width",
@@ -1692,6 +1698,11 @@ export var enStrings = {
     },
     image: {
       contentMode: "The \"Auto\" option automatically determines the suitable mode for display - Image, Video, or YouTube - based on the source URL provided."
+    },
+    qrcode: {
+      text: "The string encoded in the QR code. Insert a question name in curly brackets to include its value, for example {ticket}.",
+      qrSize: "Width and height of the QR code image, in pixels.",
+      altText: "A text alternative for the QR code image. When empty, the encoded text is used."
     },
     imagepicker: {
       imageHeight: "Overrides the minimum and maximum height values.",

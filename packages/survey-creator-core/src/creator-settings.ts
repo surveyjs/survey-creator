@@ -150,6 +150,9 @@ export var settings = {
         imageHeight: "auto",
         imageWidth: "100%"
       },
+      qrcode: {
+        text: "https://surveyjs.io"
+      },
       matrix: {
         columns: localizableJSON("defaultJson.columns"),
         rows: localizableJSON("defaultJson.rows")
