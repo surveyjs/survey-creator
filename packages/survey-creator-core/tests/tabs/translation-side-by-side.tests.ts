@@ -2324,7 +2324,7 @@ test("side panel: the panels, the buttons and their look", () => {
   expect(buttons.actions.map((action: any) => action.id)).toEqual(["svc-translation-auto-translate-all", "svc-translation-translate-manually", "svc-translation-clear-all"]);
   // Stacked by css, never measured into a "more" menu.
   expect(buttons instanceof AdaptiveActionContainer).toBeFalsy();
-  expect(buttons.actions.map((action: any) => action.title)).toEqual(["Auto-translate All", "Translate manually", "Clear all"]);
+  expect(buttons.actions.map((action: any) => action.title)).toEqual(["Auto-translate All", "Translate Manually", "Clear All"]);
   // survey-core's medium actions: primary, brand secondary, neutral secondary.
   const css = (id: string): string => getSettingsAction(creator, id).getActionBarItemCss();
   expect(css("svc-translation-auto-translate-all")).toContain("sd-action--brand sd-action--primary sd-action--medium");
@@ -2488,7 +2488,7 @@ test("side panel: Clear all shows the danger alert, clears only the target langu
     const alert = getConfirmDialogContent(dialogs[0]);
     expect(alert.iconName).toBe("icon-delete-24x24");
     expect(alert.iconClass).toContain("svc-creator-confirm-dialog__icon--danger");
-    expect(alert.title).toBe("Clear all translations in this language?");
+    expect(alert.title).toBe("Clear all translations for Deutsch?");
     expect(alert.message).toBe("You will not be able to restore it");
     expect(dialogs[0].options.showCloseButton).toBeFalsy();
     const apply = dialogs[0].footerToolbar.getActionById("apply");
