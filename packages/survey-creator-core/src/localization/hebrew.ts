@@ -240,8 +240,6 @@ export var hebrewStrings = {
     saved: "נשמר",
     // "Error! Editor content is not saved."
     saveError: "שגיאה! התוכן של העורך לא נשמר.",
-    // "Language Settings"
-    translationPropertyGridTitle: "הגדרות שפה",
     // "Theme Settings"
     themePropertyGridTitle: "הגדרות ערכת העיצוב",
     // [Auto-translated] "Add Language"

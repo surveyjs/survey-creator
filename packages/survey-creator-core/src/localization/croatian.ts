@@ -240,8 +240,6 @@ export var hrStrings = {
     saved: "Spremiti",
     // "Error! Editor content is not saved."
     saveError: "Pogreška! Sadržaj urednika nije spremljen.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Jezične postavke",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Postavke teme",
     // [Auto-translated] "Add Language"

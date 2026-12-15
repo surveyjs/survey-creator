@@ -240,8 +240,6 @@ export var bgStrings = {
     saved: "Запазен",
     // "Error! Editor content is not saved."
     saveError: "Грешка! Съдържанието на редактора не е запазено.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Езикови настройки",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Настройки на тема",
     // [Auto-translated] "Add Language"

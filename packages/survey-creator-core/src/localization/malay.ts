@@ -240,8 +240,6 @@ export var msStrings = {
     saved: "Disimpan",
     // "Error! Editor content is not saved."
     saveError: "Ralat! Kandungan editor tidak disimpan.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Seting Bahasa",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Seting Tema",
     // [Auto-translated] "Add Language"

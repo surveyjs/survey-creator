@@ -240,8 +240,6 @@ export var htStrings = {
     saved: "Sove",
     // "Error! Editor content is not saved."
     saveError: "Erè! Kontni editè a pa sove.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Anviwònman Lang",
     // "Theme Settings"
     themePropertyGridTitle: "Anviwònman tèm",
     // "Add Language"

@@ -240,8 +240,6 @@ export var nbStrings = {
     saved: "Lagret",
     // "Error! Editor content is not saved."
     saveError: "Feil! Skjema innhold er ikke lagret.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Språkinnstillinger",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Tema innstillinger",
     // [Auto-translated] "Add Language"

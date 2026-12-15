@@ -240,8 +240,6 @@ export var frenchTranslation = {
     saved: "Sauvegardé",
     // "Error! Editor content is not saved."
     saveError: "Erreur! Le contenu de l'éditeur n'a pas été sauvegardé.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Paramètres de langue",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Paramètres du thème",
     // [Auto-translated] "Add Language"

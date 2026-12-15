@@ -240,8 +240,6 @@ export var simplifiedChineseTranslation = {
     saved: "已保存",
     // "Error! Editor content is not saved."
     saveError: "错误，未保存",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "语言设置",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "主题设置",
     // [Auto-translated] "Add Language"

@@ -132,7 +132,6 @@ export var enStrings = {
     saving: "Saving",
     saved: "Saved",
     saveError: "Error! Editor content is not saved.",
-    translationPropertyGridTitle: "Language Settings",
     themePropertyGridTitle: "Theme Settings",
     addLanguageTooltip: "Add Language",
     translationLanguages: "Languages",

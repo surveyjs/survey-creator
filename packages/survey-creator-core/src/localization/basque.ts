@@ -244,8 +244,6 @@ export var euStrings = {
     saved: "Gordeta",
     // "Error! Editor content is not saved."
     saveError: "Errorea! Editorearen edukia ez da gorde.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Hizkuntza-ezarpenak",
     // "Theme Settings"
     themePropertyGridTitle: "Gaiaren ezarpenak",
     // "Add Language"

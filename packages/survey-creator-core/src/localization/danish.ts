@@ -240,8 +240,6 @@ export var danishStrings = {
     saved: "Gemt",
     // "Error! Editor content is not saved."
     saveError: "Fejl! Undersøgelsen er ikke blevet gemt.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Sprogindstillinger",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Temaindstillinger",
     // [Auto-translated] "Add Language"

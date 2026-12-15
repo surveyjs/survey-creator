@@ -240,8 +240,6 @@ export var skStrings = {
     saved: "Uložené",
     // "Error! Editor content is not saved."
     saveError: "Chyba! Obsah editora sa neuložil.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Nastavenia jazyka",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Nastavenia motívu",
     // [Auto-translated] "Add Language"

@@ -240,8 +240,6 @@ export var persianStrings = {
     saved: "ذخیره شد",
     // "Error! Editor content is not saved."
     saveError: "خطا! محتوای ویرایشگر ذخیره نشده است.",
-    // "Language Settings"
-    translationPropertyGridTitle: "تنظیمات زبان",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "تنظیمات تم",
     // [Auto-translated] "Add Language"

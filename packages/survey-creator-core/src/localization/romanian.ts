@@ -240,8 +240,6 @@ export const roStrings = {
     saved: "Salvat",
     // "Error! Editor content is not saved."
     saveError: "Eroare! Conținutul editorului nu este salvat.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Setări de limbă",
     // "Theme Settings"
     themePropertyGridTitle: "Setări de temă",
     // [Auto-translated] "Add Language"
