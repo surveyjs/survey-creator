@@ -163,7 +163,7 @@ export var spanishTranslation = {
     // "Zoom In"
     zoomInTooltip: "Acercar",
     // "Zoom to 100%"
-    zoom100Tooltip: "Ampliar al 100%",
+    zoom100Tooltip: "Zoom al 100%",
     // "Zoom Out"
     zoomOutTooltip: "Alejar",
     // "Lock expand/collapse state for questions"
@@ -217,7 +217,7 @@ export var spanishTranslation = {
     // "Start configuring your form"
     propertyGridPlaceholderTitle: "Empiece a configurar su formulario",
     // "Click any category icon to explore survey settings. Additional settings will become available once you add a survey element to the design surface."
-    propertyGridPlaceholderDescription: "Haga clic en cualquier icono de categoría para explorar la configuración de la encuesta. Los ajustes adicionales estarán disponibles una vez que agregue un elemento de topografía a la superficie de diseño.",
+    propertyGridPlaceholderDescription: "Haga clic en cualquier icono de categoría para explorar la configuración de la encuesta. Los ajustes adicionales estarán disponibles una vez que agregue un elemento de la encuesta a la superficie de diseño.",
     // "Survey Results "
     surveyResults: "Resultado de la encuesta:",
     // "As Table"
@@ -309,7 +309,7 @@ export var spanishTranslation = {
     // "Clear all translations in this language?"
     translationClearAllTitle: "¿Borrar todas las traducciones en este idioma?",
     // "You will not be able to restore it"
-    translationClearAllMessage: "No podrá restaurarlas",
+    translationClearAllMessage: "No podrá restaurarlo",
     // "Actions"
     translationActions: "Acciones",
     // "Download as CSV"
@@ -335,7 +335,7 @@ export var spanishTranslation = {
     // "Import"
     surveyJsonImportButton: "Importar",
     // "Copy to clipboard"
-    surveyJsonCopyButton: "Copiar en el portapapeles",
+    surveyJsonCopyButton: "Copiar al portapapeles",
     // "Format JSON"
     surveyJsonFormatButton: "Dar formato al JSON",
     // "Reset theme settings to default"
