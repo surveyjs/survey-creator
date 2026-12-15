@@ -19,6 +19,13 @@ import { UIPreset, PredefinedCreatorPresets } from "../../ui-presets-creator/pre
 import { ComponentContainerModel } from "../component-container/component-container";
 import { ISurveyPropertyGridDefinition } from "../../question-editor/definition";
 import type { ExpressionBannerModel } from "../expression-banner";
+
+// The properties whose changes add, remove or rename the names an expression refers to
+const surveyStructureProperties = ["pages", "elements", "templateElements", "calculatedValues", "name", "valueName"];
+function isSurveyStructureProperty(propName: string): boolean {
+  return surveyStructureProperties.indexOf(propName) > -1;
+}
+
 export class TabDesignerPlugin implements ICreatorPlugin {
   public model: TabDesignerViewModel;
   public propertyGridViewModel: PropertyGridViewModel;
@@ -40,6 +47,8 @@ export class TabDesignerPlugin implements ICreatorPlugin {
   private presetModel: CreatorPresetsModel;
   // internal: the Expression question banner in the edit mode, one at a time (ExpressionBannerModel)
   public editingExpressionBanner: ExpressionBannerModel;
+  // internal: the live Expression question banners. Their problem flags follow the survey's structure.
+  public expressionBanners: Set<ExpressionBannerModel> = new Set<ExpressionBannerModel>();
 
   public get tabControlModel() {
     return this.tabControlModelValue;
@@ -451,6 +460,11 @@ export class TabDesignerPlugin implements ICreatorPlugin {
   public onDesignerSurveyPropertyChanged(obj: Base, propName: string): void {
     if (!!this.model) {
       this.model.onDesignerSurveyPropertyChanged(obj, propName);
+    }
+    if (this.expressionBanners.size > 0 && isSurveyStructureProperty(propName)) {
+      // a question, panel or calculated value was added, removed or renamed: an expression's names may be
+      // known or unknown now. The flags are checked again when a banner renders.
+      this.expressionBanners.forEach(banner => banner.resetProblem());
     }
   }
   public update(): void {

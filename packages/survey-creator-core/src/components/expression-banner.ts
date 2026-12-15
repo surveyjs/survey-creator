@@ -6,11 +6,11 @@ import { SurveyHelper } from "../survey-helper";
 import { QuestionExpressionEditModel } from "../custom-questions/question-expression-edit";
 import { editorTextToExpression, expressionToEditorText } from "../expression-editor/expression-text-escapes";
 import { validateExpressionText } from "../expression-editor/expression-validation";
+import { addErroredValueListener, getErroredValue, removeErroredValueListener, setErroredValue } from "../property-grid/errored-value-cache";
 
 const maxTextLength = 100;
 // the in-place editor's rows: it grows from them as the expression gets longer
 const editorRows = 1;
-const erroredExpressionPropertyName = "errored_expression";
 
 // An Expression question renders nothing in the designer (its value is calculated at runtime), so its banner
 // shows the expression instead: a one-line summary (text), and the whole expression in a read-only field that
@@ -34,6 +34,8 @@ export class ExpressionBannerModel extends Base {
   // selectQuestion: the adorner selects the question when the edit mode starts, if it can
   constructor(public readonly creator: SurveyCreatorModel, public readonly question: Question, private selectQuestion: () => void) {
     super();
+    addErroredValueListener(question, this.onErroredValueChanged);
+    this.designer?.expressionBanners.add(this);
   }
   public getType(): string {
     return "expressionbanner";
@@ -95,9 +97,17 @@ export class ExpressionBannerModel extends Base {
   }
   // The adorner calls it when the question's expression changes
   public onExpressionChanged(): void {
-    // a new value replaces the text that was not written
-    delete (<any>this.question)[erroredExpressionPropertyName];
-    this.updateText();
+    if (this.erroredExpression !== undefined) {
+      // a new value replaces the text that was not written; the cache's listener updates the text
+      setErroredValue(this.question, "expression", undefined);
+    } else {
+      this.updateText();
+    }
+  }
+  // The designer tab calls it when a question, panel or calculated value is added, removed or renamed:
+  // the problem flag is checked again when it is next read
+  public resetProblem(): void {
+    this.resetPropertyValue("hasProblem");
   }
 
   public startEditing(): void {
@@ -120,22 +130,20 @@ export class ExpressionBannerModel extends Base {
     const text = !!engine ? engine.text : (editor.value || "");
     const startText = this.editStartText;
     this.endEditing();
-    // nothing typed: a value set meanwhile (by a collaborator, by code) stays
-    if (text === startText) return;
+    // Nothing typed: a value set meanwhile (by a collaborator, by code) stays. A kept text is checked again
+    // (a new question or calculated value may have made it valid); a value set meanwhile has dropped it.
+    if (text === startText && this.erroredExpression === undefined) return;
     const el: any = this.question;
     // editing is no longer allowed (a collaboration lock, a read-only creator): the text is dropped
     if (!el || el.isDisposed || !this.canEdit()) return;
     const oldValue = el.expression;
     const newValue = editorTextToExpression(text);
+    // the cache's listeners update the text, and the property grid's editor
     if (!!this.getError(newValue)) {
-      el[erroredExpressionPropertyName] = text;
-      this.updateText();
+      setErroredValue(el, "expression", text);
       return;
     }
-    if (el[erroredExpressionPropertyName] !== undefined) {
-      delete el[erroredExpressionPropertyName];
-      this.updateText();
-    }
+    setErroredValue(el, "expression", undefined);
     if (newValue === String(oldValue ?? "")) return;
     const options = { obj: el, propertyName: "expression", value: oldValue, newValue: newValue, doValidation: false };
     this.creator.onValueChangingCallback(options);
@@ -230,6 +238,8 @@ export class ExpressionBannerModel extends Base {
   public dispose(): void {
     this.endEditing();
     this.beforeDestroyField();
+    removeErroredValueListener(this.question, this.onErroredValueChanged);
+    this.designer?.expressionBanners.delete(this);
     super.dispose();
   }
 
@@ -243,6 +253,11 @@ export class ExpressionBannerModel extends Base {
     const length = engine.text.length;
     editor.onEditorTextUpdated.fire(editor, { text: engine.text, selectionStart: length, selectionEnd: length, focus: true });
   }
+  // the text of an edit that was not written changed: here, or in the property grid
+  private onErroredValueChanged = (obj: Base, propertyName: string): void => {
+    if (propertyName !== "expression") return;
+    this.updateText();
+  };
   private updateText(): void {
     this.setPropertyValue("text", this.getText());
     this.setPropertyValue("fieldText", this.getEditorText());
@@ -259,10 +274,10 @@ export class ExpressionBannerModel extends Base {
     if (expression === undefined || expression === null || expression === "") return false;
     return !!validateExpressionText(this.question, "expression", String(expression), this.creator);
   }
-  // The text of an edit that was not written for an error: the property grid keeps it in the same field
-  // and shows it in its editor (PropertyGridModel.updateErroredValueCache)
+  // The text of an edit that was not written for an error: the property grid keeps it in the same place
+  // and shows it in its editor (errored-value-cache)
   private get erroredExpression(): string {
-    return (<any>this.question)[erroredExpressionPropertyName];
+    return getErroredValue(this.question, "expression");
   }
   private getText(): string {
     const errored = this.erroredExpression;
@@ -294,8 +309,13 @@ export class ExpressionBannerModel extends Base {
   private createEditor(): QuestionExpressionEditModel {
     const el: any = this.question;
     const editor = new QuestionExpressionEditModel("expression");
-    // a survey of its own gives the editor the classes of a comment box, as the designer survey has them
-    editor.setSurveyImpl(new SurveyModel());
+    // A survey of its own gives the editor the classes of a comment box. They are copied from the designer
+    // survey, as the idle field reads them there, so a host's classes stay when the field turns into the editor.
+    // The copy is the editor survey's own: the designer survey keeps its classes.
+    const survey = new SurveyModel();
+    const designerSurvey: any = el.getSurvey();
+    if (!!designerSurvey && !!designerSurvey.css) survey.css = designerSurvey.css;
+    editor.setSurveyImpl(survey);
     editor.titleLocation = "hidden";
     editor.title = editorLocalization.getPropertyNameInEditor(el.getType(), "expression");
     // a short expression stays on one line, as in the idle field; a longer one grows up to maxRows

@@ -1,11 +1,14 @@
 import { QuestionAdornerViewModel } from "../src/components/question";
-import { Serializer } from "survey-core";
+import { CalculatedValue, Serializer, SurveyModel } from "survey-core";
 import { CreatorTester } from "./creator-tester";
 import { onTestFinished, vi } from "vitest";
 import { ExpressionEditorModel } from "../src/expression-editor/expression-editor";
 import { ExpressionBannerModel } from "../src/components/expression-banner";
 import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
 import { QuestionExpressionEditModel } from "../src/custom-questions/question-expression-edit";
+// registers the property grid's expression editor
+import "../src/property-grid/condition";
+import { settings as creatorSettings } from "../src/creator-settings";
 
 // In-place editing of an Expression question's expression in its banner
 function createExpressionAdorner(json: any, name: string = "q1"): { creator: CreatorTester, question: any, adorner: QuestionAdornerViewModel } {
@@ -476,7 +479,9 @@ test("Expression question: the host's onPropertyDisplayCustomError blocks an in-
   adorner.expressionBanner.startEditing();
   typeInExpressionEditor(adorner, "13");
   adorner.expressionBanner.commitEditing();
-  expect(log).toEqual(["expression: 13"]);
+  // the banner checks the text, then the property grid's editor checks it again to show its error
+  expect(log).toEqual(["expression: 13", "expression: 13"]);
+  expect(creator.propertyGrid.getQuestionByName("expression").errors[0].text).toBe("Not 13");
   expect(question.expression).toBe("1");
   expect(question.errored_expression).toBe("13");
   expect(adorner.createBannerParams().expression.fieldCss).toContain("sd-formbox--error");
@@ -832,4 +837,249 @@ test("Expression question: with no ResizeObserver the banner field fits the tool
   expect(fitSpy).toHaveBeenLastCalledWith(text);
   banner.beforeDestroyField();
   adorner.dispose();
+});
+
+// The errored text cache: the property grid and the banner share it
+test("Expression question: the property grid's editor shows the text of an invalid in-place edit", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({
+    elements: [{ type: "text", name: "a" }, { type: "expression", name: "q1", expression: "{a} + 1" }]
+  });
+  adorner.expressionBanner.startEditing();
+  const gridEditor = creator.propertyGrid.getQuestionByName("expression");
+  expect(gridEditor.value).toBe("{a} + 1");
+  typeInExpressionEditor(adorner, "{a} +");
+  adorner.expressionBanner.commitEditing();
+  expect(question.errored_expression).toBe("{a} +");
+  expect(gridEditor.value).toBe("{a} +");
+  expect(gridEditor.errors).toHaveLength(1);
+});
+test("Expression question: the banner and the property grid share the errored text both ways, and a valid value drops it on both", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({
+    elements: [{ type: "text", name: "a" }, { type: "expression", name: "q1", expression: "{a} + 1" }]
+  });
+  let modifiedCount = 0;
+  creator.onModified.add(() => modifiedCount++);
+  const banner = adorner.expressionBanner;
+  creator.selectElement(question);
+  const gridEditor = creator.propertyGrid.getQuestionByName("expression");
+  const isFieldErrored = (): boolean => banner.fieldCss.indexOf("sd-formbox--error") > -1;
+  expect(isFieldErrored()).toBe(false);
+
+  // the grid writes the text: the idle banner shows it with the error style
+  gridEditor.value = "{a} *";
+  expect(question.expression).toBe("{a} + 1");
+  expect(question.errored_expression).toBe("{a} *");
+  expect(banner.text).toBe("{a} *");
+  expect(banner.fieldText).toBe("{a} *");
+  expect(isFieldErrored()).toBe(true);
+  // the grid's valid text is the property's value: nothing is written, the banner shows the value again
+  gridEditor.value = "{a} + 1";
+  expect(question.errored_expression).toBeUndefined();
+  expect(banner.text).toBe("{a} + 1");
+  expect(isFieldErrored()).toBe(false);
+  expect(gridEditor.errors).toHaveLength(0);
+  expect(modifiedCount).toBe(0);
+  // a valid value from the grid drops it on both
+  gridEditor.value = "{a} *";
+  expect(isFieldErrored()).toBe(true);
+  gridEditor.value = "{a} * 2";
+  expect(question.expression).toBe("{a} * 2");
+  expect(question.errored_expression).toBeUndefined();
+  expect(banner.text).toBe("{a} * 2");
+  expect(isFieldErrored()).toBe(false);
+  expect(modifiedCount).toBe(1);
+
+  // the grid's text again: the banner's next edit starts from it
+  gridEditor.value = "{a} -";
+  expect(banner.text).toBe("{a} -");
+  banner.startEditing();
+  expect(banner.editor.editor.text).toBe("{a} -");
+  // a valid value from the banner drops it on both
+  typeInExpressionEditor(adorner, "{a} - 3");
+  banner.commitEditing();
+  expect(question.expression).toBe("{a} - 3");
+  expect(question.errored_expression).toBeUndefined();
+  expect(gridEditor.value).toBe("{a} - 3");
+  expect(gridEditor.errors).toHaveLength(0);
+  expect(isFieldErrored()).toBe(false);
+  expect(modifiedCount).toBe(2);
+
+  // the banner writes the text: the grid's editor shows it with its error
+  banner.startEditing();
+  typeInExpressionEditor(adorner, "{a} /");
+  banner.commitEditing();
+  expect(gridEditor.value).toBe("{a} /");
+  expect(gridEditor.errors).toHaveLength(1);
+  // the banner's valid text is the property's value: nothing is written, the grid shows the value again
+  banner.startEditing();
+  typeInExpressionEditor(adorner, "{a} - 3");
+  banner.commitEditing();
+  expect(question.errored_expression).toBeUndefined();
+  expect(gridEditor.value).toBe("{a} - 3");
+  expect(gridEditor.errors).toHaveLength(0);
+  expect(isFieldErrored()).toBe(false);
+
+  // the errored text of either side adds no undo step, no onModified and nothing to the JSON
+  expect(modifiedCount).toBe(2);
+  banner.startEditing();
+  typeInExpressionEditor(adorner, "{a} %");
+  banner.commitEditing();
+  gridEditor.value = "{a} ^";
+  expect(question.errored_expression).toBe("{a} ^");
+  expect(banner.text).toBe("{a} ^");
+  expect(modifiedCount).toBe(2);
+  expect(JSON.stringify(creator.JSON)).not.toContain("errored");
+  creator.undo();
+  expect(question.expression).toBe("{a} * 2");
+  expect(question.errored_expression).toBeUndefined();
+  expect(banner.text).toBe("{a} * 2");
+  expect(isFieldErrored()).toBe(false);
+  expect(gridEditor.value).toBe("{a} * 2");
+  expect(gridEditor.errors).toHaveLength(0);
+});
+test("Expression question: a kept text that a new name made valid is written by an edit with nothing typed", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({
+    elements: [{ type: "text", name: "a" }, { type: "expression", name: "q1", expression: "{a} + 1" }]
+  });
+  creator.expressionsValidateVariables = true;
+  const banner = adorner.expressionBanner;
+  banner.startEditing();
+  typeInExpressionEditor(adorner, "{x} + 1");
+  banner.commitEditing();
+  expect(question.errored_expression).toBe("{x} + 1");
+  creator.survey.calculatedValues.push(new CalculatedValue("x", "1"));
+  // the field shows text that is not saved: it keeps the error style
+  expect(banner.fieldCss).toContain("sd-formbox--error");
+  banner.startEditing();
+  banner.commitEditing();
+  expect(question.expression).toBe("{x} + 1");
+  expect(question.errored_expression).toBeUndefined();
+  expect(banner.fieldCss).not.toContain("sd-formbox--error");
+});
+
+// The problem flag follows the survey's structure. By default the creator removes a deleted question from the
+// expressions that refer to it (settings.logic.updateExpressionsOnDeleting): these tests keep the expressions.
+function keepExpressionsOnDeleting(): void {
+  creatorSettings.logic.updateExpressionsOnDeleting.question = false;
+  onTestFinished(() => { creatorSettings.logic.updateExpressionsOnDeleting.question = true; });
+}
+test("Expression question: deleting a question the expression refers to sets the banner's problem flag", (): any => {
+  const { creator, adorner } = createExpressionAdorner({
+    elements: [{ type: "text", name: "a" }, { type: "text", name: "b" }, { type: "expression", name: "q1", expression: "{a} + 1" }]
+  });
+  keepExpressionsOnDeleting();
+  creator.expressionsValidateVariables = true;
+  const banner = adorner.expressionBanner;
+  expect(banner.fieldCss).not.toContain("sd-formbox--error");
+  creator.deleteElement(creator.survey.getQuestionByName("a"));
+  expect(banner.fieldCss).toContain("sd-formbox--error");
+  creator.undo();
+  expect(banner.fieldCss).not.toContain("sd-formbox--error");
+});
+test("Expression question: a new calculated value or a rename that makes an unknown name valid clears the banner's problem flag", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = {
+    elements: [{ type: "text", name: "a" }, { type: "expression", name: "q1", expression: "{x} + 1" }, { type: "expression", name: "q2", expression: "{y} + 1" }]
+  };
+  creator.expressionsValidateVariables = true;
+  const banner1 = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q1"), <any>undefined).expressionBanner;
+  const banner2 = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q2"), <any>undefined).expressionBanner;
+  expect(banner1.fieldCss).toContain("sd-formbox--error");
+  expect(banner2.fieldCss).toContain("sd-formbox--error");
+  creator.survey.calculatedValues.push(new CalculatedValue("x", "1"));
+  expect(banner1.fieldCss).not.toContain("sd-formbox--error");
+  expect(banner2.fieldCss).toContain("sd-formbox--error");
+  // a question renamed to the unknown name
+  creator.survey.getQuestionByName("a").name = "y";
+  expect(banner2.fieldCss).not.toContain("sd-formbox--error");
+});
+test("Expression question: an unrelated property change doesn't check the banner's problem flag again", (): any => {
+  const { creator, question, adorner } = createExpressionAdorner({
+    elements: [{ type: "text", name: "a" }, { type: "expression", name: "q1", expression: "{a} + 1" }]
+  });
+  creator.expressionsValidateVariables = true;
+  const banner = adorner.expressionBanner;
+  const spy = vi.spyOn(question, "validateExpression");
+  onTestFinished(() => spy.mockRestore());
+  banner.fieldCss;
+  expect(spy).toHaveBeenCalledTimes(1);
+  const a = creator.survey.getQuestionByName("a");
+  a.title = "A";
+  a.isRequired = true;
+  question.title = "Total";
+  creator.survey.title = "Survey";
+  banner.fieldCss;
+  expect(spy).toHaveBeenCalledTimes(1);
+});
+test("Expression question: deleting a question checks the problem flag of the banners that render again, once each", (): any => {
+  keepExpressionsOnDeleting();
+  const creator = new CreatorTester();
+  const elements: Array<any> = [{ type: "text", name: "a" }, { type: "text", name: "b" }];
+  for (let i = 1; i <= 200; i++) elements.push({ type: "expression", name: "q" + i, expression: "{a} + " + i });
+  creator.JSON = { elements: elements };
+  creator.expressionsValidateVariables = true;
+  const questions = creator.survey.getAllQuestions().filter(q => q.getType() === "expression");
+  const adorners = questions.map(q => new QuestionAdornerViewModel(creator, q, <any>undefined));
+  const spies = questions.map(q => vi.spyOn(q, "validateExpression"));
+  onTestFinished(() => spies.forEach(s => s.mockRestore()));
+  const validationCount = (): number => spies.reduce((sum, s) => sum + s.mock.calls.length, 0);
+  // every banner renders once
+  adorners.forEach(a => a.expressionBanner.fieldCss);
+  expect(validationCount()).toBe(200);
+  // an unrelated question goes: the flags are reset, nothing is checked until a banner renders again
+  creator.deleteElement(creator.survey.getQuestionByName("b"));
+  expect(validationCount()).toBe(200);
+  // 20 banners render again, some of them twice
+  for (let i = 0; i < 20; i++) {
+    adorners[i].expressionBanner.fieldCss;
+    adorners[i].expressionBanner.fieldCss;
+  }
+  expect(validationCount()).toBe(220);
+  // the referenced question goes: the rendered banners show the problem
+  creator.deleteElement(creator.survey.getQuestionByName("a"));
+  expect(adorners[0].expressionBanner.fieldCss).toContain("sd-formbox--error");
+  expect(adorners[199].expressionBanner.fieldCss).toContain("sd-formbox--error");
+  expect(validationCount()).toBe(222);
+  adorners.forEach(a => a.dispose());
+  const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
+  expect(designer.expressionBanners.size).toBe(0);
+});
+
+// The editor's classes follow the designer survey
+test("Expression question: the banner field and its editor get the designer survey's comment classes", (): any => {
+  useFakeFocusTimers();
+  const creator = new CreatorTester();
+  creator.onSurveyInstanceCreated.add((_, options) => {
+    if (options.area !== "designer-tab") return;
+    options.survey.css = { comment: { root: "my-comment", onError: "my-comment--error" } };
+  });
+  creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "1 +" }] };
+  const question = creator.survey.getQuestionByName("q1");
+  const designerComment = creator.survey.css.comment;
+  const designerCss = JSON.stringify(creator.survey.css);
+  const mergeSpy = vi.spyOn(SurveyModel.prototype, "mergeValues");
+  onTestFinished(() => mergeSpy.mockRestore());
+  const adorner = new QuestionAdornerViewModel(creator, question, <any>undefined);
+  const banner = adorner.expressionBanner;
+  // the field: an expression with an error
+  expect(banner.fieldCss).toContain("my-comment");
+  expect(banner.fieldCss).toContain("my-comment--error");
+  // nothing is copied until the edit starts
+  expect(mergeSpy).not.toHaveBeenCalled();
+  banner.startEditing();
+  const editor = banner.editor;
+  expect(editor.textAreaModel.getCssClasses().root).toContain("my-comment");
+  expect(editor.textAreaModel.getCssClasses().root).not.toContain("my-comment--error");
+  editor.addError("Error");
+  expect(editor.textAreaModel.getCssClasses().root).toContain("my-comment--error");
+  // the copy leaves the designer survey and the default classes as they are
+  expect(editor.survey).not.toBe(creator.survey);
+  expect(creator.survey.css.comment).toBe(designerComment);
+  expect(JSON.stringify(creator.survey.css)).toBe(designerCss);
+  expect(new SurveyModel().css.comment.root).not.toContain("my-comment");
+  banner.cancelEditing();
+  expect(JSON.stringify(creator.survey.css)).toBe(designerCss);
 });
