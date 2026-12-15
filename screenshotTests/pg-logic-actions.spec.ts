@@ -104,7 +104,10 @@ test.describe(title, () => {
     await sectionContentElement.locator(".sd-action").nth(1).click();
     await expect(page.locator(".sv-popup--modal-popup .sv-popup__container :focus")).toHaveCount(1);
     await page.locator(".sl-dropdown").first().click();
-    await expect(page.locator(".sd-selectlist__empty-text:visible")).toHaveCount(1);
+    // The empty list has nothing to focus, so 100 ms after it opens its popup takes the focus from the
+    // dropdown, and the dropdown loses its focused (dark) look. The baseline shows that final state: wait
+    // for it, with the list still open, instead of taking the screenshot while the focus is moving
+    await expect(page.locator(".sv-popup:focus .sd-selectlist__empty-text")).toBeVisible();
 
     await hideContentBehindPopup(page);
     await compareScreenshot(page, page.locator(".sv-popup.svc-property-editor.sv-popup--modal-popup .sv-popup__container"), "pg-logic-popup-dropdown-list--empty.png");
