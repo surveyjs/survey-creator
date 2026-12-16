@@ -162,7 +162,7 @@ test.describe(title, () => {
     const contentBox = await page.locator(".st-side-by-side").boundingBox();
     const sourceBox = await page.locator(".st-side-by-side__source").boundingBox();
     expect(Math.abs(sourceBox!.width - contentBox!.width)).toBeLessThanOrEqual(2);
-    await expect(sidebar.getByRole("button", { name: "Translate manually" })).toBeDisabled();
+    await expect(sidebar.getByRole("button", { name: "Translate Manually" })).toBeDisabled();
 
     // Selecting a language again brings the pane back with its inline editors.
     await openLocaleDropdown(page, "Target language");
@@ -182,7 +182,7 @@ test.describe(title, () => {
     await expect(sidebar.getByRole("button", { name: /strings translated/ })).toHaveCount(0);
     // Without a machine-translation handler there is no Autotranslate all.
     await expect(sidebar.getByRole("button", { name: "Auto-translate All" })).toHaveCount(0);
-    const buttons = ["Translate manually", "Clear all", "Import from CSV", "Download as CSV"];
+    const buttons = ["Translate Manually", "Clear All", "Import from CSV", "Download as CSV"];
     const dropdownBox = await sidebar.locator(".spg-question[data-name=targetLocale]").boundingBox();
     for (const name of buttons) {
       const box = await sidebar.getByRole("button", { name: name }).boundingBox();
@@ -193,10 +193,10 @@ test.describe(title, () => {
     await expect(sidebar.locator(".st-language-settings__caption")).toHaveText("Actions");
 
     // Cancelled - the language keeps its strings.
-    await sidebar.getByRole("button", { name: "Clear all" }).click();
+    await sidebar.getByRole("button", { name: "Clear All" }).click();
     const alert = page.locator(".svc-creator-confirm-dialog");
     await expect(alert).toBeVisible();
-    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations in this language?");
+    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations for Deutsch?");
     await expect(alert.locator(".svc-creator-confirm-dialog__message")).toHaveText("You will not be able to restore it");
     await expect(alert.locator(".svc-creator-confirm-dialog__icon--danger")).toBeVisible();
     await alert.getByRole("button", { name: "Cancel" }).click();
@@ -205,11 +205,11 @@ test.describe(title, () => {
 
     // Applied - the language's texts are gone; it stays the one being translated, so the target
     // pane is still there and the progress starts over.
-    await sidebar.getByRole("button", { name: "Clear all" }).click();
+    await sidebar.getByRole("button", { name: "Clear All" }).click();
     await alert.getByRole("button", { name: "Clear" }).click();
     await expect(alert).toHaveCount(0);
     await expect(progress).toHaveText(/^0 of \d+ strings translated$/);
-    await expect(sidebar.getByRole("button", { name: "Clear all" })).toBeDisabled();
+    await expect(sidebar.getByRole("button", { name: "Clear All" })).toBeDisabled();
     await expect(page.locator(".st-side-by-side__target")).toBeVisible();
     expect((await getJSON(page)).pages[0].elements[0].title.de).toBeUndefined();
   });
@@ -219,7 +219,7 @@ test.describe(title, () => {
     const sidebar = page.locator(".svc-side-bar");
     const progress = sidebar.locator(".st-language-settings__progress");
     const before = await progress.textContent();
-    await sidebar.getByRole("button", { name: "Translate manually" }).click();
+    await sidebar.getByRole("button", { name: "Translate Manually" }).click();
     const dialog = getUntranslatedDialog(page);
     await expect(dialog).toBeVisible();
     await expect(dialog.locator(".sv-popup__body-header")).toHaveText("Untranslated strings");
@@ -400,7 +400,7 @@ test.describe(title, () => {
     await openTranslation(page);
     const sidebar = page.locator(".svc-side-bar");
     const progress = sidebar.locator(".st-language-settings__progress");
-    const clearAll = sidebar.getByRole("button", { name: "Clear all" });
+    const clearAll = sidebar.getByRole("button", { name: "Clear All" });
     const targetTitle = getTargetTextEditor(page, "Frage 1");
     await clearAll.click();
     await page.locator(".svc-creator-confirm-dialog").getByRole("button", { name: "Clear" }).click();
@@ -479,7 +479,7 @@ test.describe(title, () => {
   // focuses its first cell only after the popup has recorded where the focus was.
   test("Translate manually from the keyboard: closing the Untranslated strings dialog gives the focus back to the button", async ({ page }) => {
     await openTranslation(page);
-    const button = page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" });
+    const button = page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" });
     const dialog = getUntranslatedDialog(page);
     await button.focus();
     await page.keyboard.press("Enter");
@@ -527,7 +527,7 @@ test.describe(title, () => {
     // it is opened through the API, as a flyout.
     await page.evaluate(() => (window as any).creator.sidebar.expandSidebar());
     await expect(page.locator(".svc-side-bar--mobile .svc-side-bar__container")).toBeVisible();
-    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" }).click();
     const untranslatedDialog = getUntranslatedDialog(page);
     await expect(untranslatedDialog).toHaveClass(/sv-popup--modal-overlay/);
     await waitForDialogOpened(untranslatedDialog);
@@ -650,7 +650,7 @@ test.describe(title, () => {
     await expect(target.locator(".sd-header__text .svc-translation-state--translated")).toBeVisible();
   });
 
-  test("translate action: the language icon, translated/total, the language icon with a check", async ({ page }) => {
+  test("translate action: translated/total, the language icon with a check", async ({ page }) => {
     await openTranslation(page, {
       locale: "de",
       pages: [{
@@ -665,11 +665,8 @@ test.describe(title, () => {
       }]
     });
     const target = page.locator(".st-side-by-side__target");
-    // Nothing to translate - the page has no title: the language icon alone.
-    const none = target.locator(".sd-page__title .svc-translation-state--none button");
-    await expect(none).toBeVisible();
-    await expect(none.locator("svg")).toHaveCount(1);
-    await expect(none.locator(".sd-action__title")).toHaveCount(0);
+    // The page has no title and no description: no header row and no action.
+    await expect(target.locator(".sd-page__title")).toHaveCount(0);
     // Some strings untranslated: translated/total and no icon.
     const progress = target.locator("[data-name=q2] .svc-translation-state--untranslated button");
     await expect(progress).toHaveText("2/3");
@@ -718,7 +715,9 @@ test.describe(title, () => {
       }]
     });
     const target = page.locator(".st-side-by-side__target");
-    await expect(target.locator(".svc-translation-state")).toHaveCount(8);
+    // The survey, both panels, the dynamic panel and the three questions: page1 has no title and
+    // no description, so it shows no header row and no action.
+    await expect(target.locator(".svc-translation-state")).toHaveCount(7);
     const getGeometry = () => getActionGeometry(page);
     // The widths are published in the equalizer's pass, after the first render.
     await expect.poll(async () => (await getGeometry()).filter(item => item.title.indexOf("Template question") === 0)[0].descriptionGap).toBe(24);
@@ -1084,7 +1083,7 @@ test.describe(title + " containers", () => {
     await page.goto(url);
   });
 
-  test("empty survey and page titles show placeholders with translate actions; a panel without strings is ignored", async ({ page }) => {
+  test("an empty survey title shows a placeholder with a translate action; a page and a panel without strings are ignored", async ({ page }) => {
     await openTranslation(page, containersJson);
     const target = page.locator(".st-side-by-side__target");
     // The button's accessible name is its state tooltip, and the name repeats across element
@@ -1092,10 +1091,11 @@ test.describe(title + " containers", () => {
     // title - the placeholder hosts the translate action (untranslated: the description).
     await expect(target.locator("[aria-placeholder='Survey Title']")).toBeVisible();
     await expect(target.locator(".sd-container-modern__title").locator(".svc-translation-state--untranslated")).toBeVisible();
-    // page1 has no title either; it stores no strings of its own at all (the nested panel
-    // strings belong to the panel's action), so its button reads the "nothing" state.
-    await expect(target.locator("[aria-placeholder='Page 1']")).toBeVisible();
-    await expect(target.locator(".sd-page__title").getByRole("button", { name: "No strings to translate" })).toBeVisible();
+    // page1 has neither a title nor a description (the nested panel strings belong to the panel's
+    // action): no header row in either pane - no placeholder, no action.
+    await expect(target.locator("[aria-placeholder='Page 1']")).toHaveCount(0);
+    await expect(target.locator(".sd-page__title")).toHaveCount(0);
+    await expect(page.locator(".st-side-by-side__source .sd-page__title")).toHaveCount(0);
     // panel1 (description only) gets a forced title row with a placeholder and the action;
     // panel2 has neither a title nor a description - no placeholder, no action.
     await expect(target.locator("[aria-placeholder='Panel Title']")).toHaveCount(1);
@@ -1130,24 +1130,28 @@ test.describe(title + " containers", () => {
     await expect(target.locator(".sd-container-modern__title .svc-translation-state--translated")).toBeVisible();
   });
 
-  test("page strings dialog: an empty page falls back to the all-strings mode and edits the title", async ({ page }) => {
+  test("page strings dialog: own strings only, edits the title translation", async ({ page }) => {
     await openTranslation(page, containersJson);
+    // page1 has no header row (no title, no description) - page2 has a title. The pages
+    // dropdown names a page by its title, so page2 is listed as "Page 2 title".
+    await getBarItemByTitle(page, "page1").click();
+    await getListItemByText(page, "Page 2 title").click();
     const target = page.locator(".st-side-by-side__target");
-    await target.locator(".sd-page__title").getByRole("button", { name: "No strings to translate" }).click();
+    await target.locator(".sd-page__title .svc-translation-state--untranslated").click();
     const dialog = getStringsDialog(page);
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator("table tr").filter({ hasText: "Question 1" })).toHaveCount(0);
-    // page1 stores no strings, so the used-only default would show an empty table - the dialog
-    // opens on All Strings and Used Strings cannot bring the empty table back.
-    await expect(dialog.locator(".sv-popup__body-header")).toHaveText("page1");
-    await expect(getStringsFilterRadio(page, "All Strings")).toBeChecked();
-    await expect(getStringsFilterRadio(page, "Used Strings")).toBeDisabled();
-    await getTargetCell(getStringRow(dialog, "Page title")).fill("Seite 1");
+    await expect(getStringsFilterRadio(page, "Used Strings")).toBeChecked();
+    // Scoped to the page's own strings - no rows of its question.
+    await expect(dialog.locator("table tr").filter({ hasText: "q3" })).toHaveCount(0);
+    const row = getStringRow(dialog, "Page title");
+    await expect(getSourceCell(row)).toHaveValue("Page 2 title");
+    await getTargetCell(row).fill("Seite 2");
     await page.keyboard.press("Tab");
     const resultJson = await getJSON(page);
-    expect(resultJson.pages[0].title.de).toEqual("Seite 1");
+    expect(resultJson.pages[1].title.de).toEqual("Seite 2");
     await clickDone(getStringsDialog(page));
-    await expect(target.locator(".sv-string-editor").getByText("Seite 1")).toBeVisible();
+    await expect(target.locator(".sv-string-editor").getByText("Seite 2")).toBeVisible();
+    await expect(target.locator(".sd-page__title .svc-translation-state--translated")).toBeVisible();
   });
 
   test("panel strings dialog: available through the forced title row, edits the description translation", async ({ page }) => {

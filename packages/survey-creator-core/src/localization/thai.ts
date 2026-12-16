@@ -240,8 +240,6 @@ export const thStrings = {
     saved: "บันทึกแล้ว",
     // "Error! Editor content is not saved."
     saveError: "ข้อผิดพลาด! เนื้อหาของตัวแก้ไขไม่ได้รับการบันทึก",
-    // "Language Settings"
-    translationPropertyGridTitle: "การตั้งค่าภาษา",
     // "Theme Settings"
     themePropertyGridTitle: "การตั้งค่าธีม",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export const thStrings = {
     translationSideBySideViewGrid: "กริด",
     // [Auto-translated] "View"
     translationView: "ดู",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "แปลด้วยตนเอง",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "ล้างทั้งหมด",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "ล้างการแปลทั้งหมดในภาษานี้ไหม?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "เคลียร์การแปลทั้งหมดสําหรับ {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "คุณจะไม่สามารถกู้คืนได้",
     // [Auto-translated] "Actions"

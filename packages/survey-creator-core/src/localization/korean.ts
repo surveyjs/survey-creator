@@ -240,8 +240,6 @@ export var koreanStrings = {
     saved: "저장됨",
     // [Auto-translated] "Error! Editor content is not saved."
     saveError: "오류! 편집기 컨텐츠는 저장되지 않습니다.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "언어 설정",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "테마 설정",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var koreanStrings = {
     translationSideBySideViewGrid: "그리드",
     // [Auto-translated] "View"
     translationView: "보기",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "수동으로 번역하기",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "모두 지우기",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "이 언어로 된 모든 번역을 지우나요?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "{0}의 모든 번역을 지우나요?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "복원할 수 없을 거예요",
     // [Auto-translated] "Actions"

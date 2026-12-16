@@ -240,8 +240,6 @@ export var turkishStrings = {
     saved: "Kaydedildi",
     // "Error! Editor content is not saved."
     saveError: "Hata! Editor içerisi kaydedilmedi.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Dil Ayarları",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Tema Ayarları",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var turkishStrings = {
     translationSideBySideViewGrid: "Grid",
     // [Auto-translated] "View"
     translationView: "Görüntüle",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Manuel çeviri",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Tümünü temizle",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Bu dildeki tüm çevirileri temizleyebilelim mi?",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Manuel Çeviri",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Tümünü Temizle",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Tüm çevirileri temizle{0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Geri yükleyemeyeceksiniz",
     // [Auto-translated] "Actions"

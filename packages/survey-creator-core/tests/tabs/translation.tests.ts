@@ -2680,12 +2680,12 @@ test("Merge undo/redo into one transaction", () => {
 test("Change translation sidebar caption in the code, Bug#7154", () => {
   const creator = new CreatorTester({ showTranslationTab: true });
   const sidebar = creator.sidebar.addPage("translation");
-  sidebar.locTitleName = "ed.translationPropertyGridTitle";
-  expect(sidebar.caption).toBe("Language Settings");
+  sidebar.locTitleName = "ed.translationLanguages";
+  expect(sidebar.caption).toBe("Languages");
   sidebar.caption = "test title";
   expect(sidebar.caption).toBe("test title");
   sidebar.caption = "";
-  expect(sidebar.caption).toBe("Language Settings");
+  expect(sidebar.caption).toBe("Languages");
 });
 test("Error on getting placeholder, Bug#7327", () => {
   const creator = new CreatorTester({ showTranslationTab: true });

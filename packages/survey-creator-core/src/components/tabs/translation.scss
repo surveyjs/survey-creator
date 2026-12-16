@@ -26,9 +26,14 @@ $st-border: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-se
 .st-properties {
   background-color: var(--sjs2-color-bg-basic-primary);
   flex-grow: 1;
-  padding-right: var(--sjs2-spacing-x400);
-  padding-left: var(--sjs2-spacing-x400);
-  padding-top: var(--sjs2-spacing-x200);
+
+  // The padding belongs to the page, not to the root: survey-core renders its scroll container
+  // inside the root, so a root padding would put the scrollbar inside the panel, away from its edge.
+  // The same padding as the side-by-side settings page (spg-panel__content).
+  .spg-page {
+    padding-inline: var(--sjs2-spacing-x400);
+    padding-top: var(--sjs2-spacing-x200);
+  }
 
   .spg-table {
     .spg-table__cell:first-of-type {

@@ -100,12 +100,12 @@ export var spanishTranslation = {
     surveySettings: "Opciones encuesta",
     // "Survey settings"
     surveySettingsTooltip: "Configuración de la encuesta",
-    // [Auto-translated] "Theme Settings"
+    // "Theme Settings"
     themeSettings: "Configuración del tema",
-    // [Auto-translated] "Theme settings"
+    // "Theme settings"
     themeSettingsTooltip: "Configuración del tema",
-    // [Auto-translated] "Creator Settings"
-    creatorSettingTitle: "Configuración del creador",
+    // "Creator Settings"
+    creatorSettingTitle: "Configuración de Creator",
     // "Show Panel"
     showPanel: "Mostrar panel",
     // "Hide Panel"
@@ -114,9 +114,9 @@ export var spanishTranslation = {
     prevSelected: "Seleccionar anterior",
     // "Select next"
     nextSelected: "Seleccionar siguiente",
-    // [Auto-translated] "Focus previous"
+    // "Focus previous"
     prevFocus: "Enfoque anterior",
-    // [Auto-translated] "Focus next"
+    // "Focus next"
     nextFocus: "Enfoque siguiente",
     // "Survey"
     surveyTypeName: "Encuesta",
@@ -136,88 +136,88 @@ export var spanishTranslation = {
     saveSurvey: "Guardar la encuesta",
     // "Save Survey"
     saveSurveyTooltip: "Guardar la encuesta",
-    // [Auto-translated] "Save Theme"
+    // "Save Theme"
     saveTheme: "Guardar tema",
-    // [Auto-translated] "Save Theme"
+    // "Save Theme"
     saveThemeTooltip: "Guardar tema",
     // "Hide errors"
     jsonHideErrors: "Ocultar errores",
     // "Show errors"
     jsonShowErrors: "Mostrar errores",
-    // [Auto-translated] "Fix error"
-    jsonFixError: "Error de corrección",
-    // [Auto-translated] "The survey JSON must be an object."
+    // "Fix error"
+    jsonFixError: "Corregir error",
+    // "The survey JSON must be an object."
     jsonRootNotObject: "El JSON de la encuesta debe ser un objeto.",
     // "Undo"
     undo: "Deshacer",
     // "Redo"
     redo: "Rehacer",
-    // [Auto-translated] "Expand"
+    // "Expand"
     expandTooltip: "Expandir",
-    // [Auto-translated] "Collapse"
-    collapseTooltip: "Colapso",
+    // "Collapse"
+    collapseTooltip: "Contraer",
     // "Expand All"
     expandAllTooltip: "Expandir todo",
     // "Collapse All"
     collapseAllTooltip: "Contraer todo",
-    // [Auto-translated] "Zoom In"
+    // "Zoom In"
     zoomInTooltip: "Acercar",
-    // [Auto-translated] "Zoom to 100%"
+    // "Zoom to 100%"
     zoom100Tooltip: "Zoom al 100%",
-    // [Auto-translated] "Zoom Out"
+    // "Zoom Out"
     zoomOutTooltip: "Alejar",
-    // [Auto-translated] "Lock expand/collapse state for questions"
+    // "Lock expand/collapse state for questions"
     lockQuestionsTooltip: "Bloquear el estado de expansión/contracción de las preguntas",
     // "Show more"
     showMoreChoices: "Mostrar más",
     // "Show less"
     showLessChoices: "Mostrar menos",
-    // [Auto-translated] "Unknown function: \"{0}\"."
+    // "Unknown function: \"{0}\"."
     expressionUnknownFunction: "Función desconocida: \"{0}\".",
-    // [Auto-translated] "Unknown functions: \"{0}\"."
+    // "Unknown functions: \"{0}\"."
     expressionUnknownFunctions: "Funciones desconocidas: \"{0}\".",
-    // [Auto-translated] "Unknown variable: \"{0}\"."
+    // "Unknown variable: \"{0}\"."
     expressionUnknownVariable: "Variable desconocida: \"{0}\".",
-    // [Auto-translated] "Unknown variables: \"{0}\"."
+    // "Unknown variables: \"{0}\"."
     expressionUnknownVariables: "Variables desconocidas: \"{0}\".",
-    // [Auto-translated] "Syntax error."
+    // "Syntax error."
     expressionSyntaxError: "Error de sintaxis.",
-    // [Auto-translated] "Semantic error."
+    // "Semantic error."
     expressionSemanticsError: "Error semántico.",
-    // [Auto-translated] "Did you mean {0}?"
-    expressionDidYouMean: "¿Te referías a {0}?",
-    // [Auto-translated] "Insert question or variable"
+    // "Did you mean {0}?"
+    expressionDidYouMean: "¿Quiso decir {0}?",
+    // "Insert question or variable"
     expressionInsertVariable: "Insertar pregunta o variable",
-    // [Auto-translated] "Insert function"
-    expressionInsertFunction: "Función de inserción",
-    // [Auto-translated] "Type to search..."
-    expressionPickerSearchPlaceholder: "Escribe para buscar...",
-    // [Auto-translated] "Suggestions"
+    // "Insert function"
+    expressionInsertFunction: "Insertar función",
+    // "Type to search..."
+    expressionPickerSearchPlaceholder: "Escriba para buscar...",
+    // "Suggestions"
     expressionSuggestions: "Sugerencias",
-    // [Auto-translated] "Returns: {0}"
-    expressionFunctionReturns: "Regresos: {0}", // {0} the function's return type
-    // [Auto-translated] "Show details"
-    expressionShowDetails: "Detalles del programa",
-    // [Auto-translated] "Hide details"
+    // "Returns: {0}"
+    expressionFunctionReturns: "Devuelve: {0}", // {0} the function's return type
+    // "Show details"
+    expressionShowDetails: "Mostrar detalles",
+    // "Hide details"
     expressionHideDetails: "Ocultar detalles",
     // "Toolbox"
     toolbox: "Caja de herramientas",
-    // [Auto-translated] "Search"
+    // "Search"
     toolboxSearch: "Buscar",
-    // [Auto-translated] "Type to search..."
+    // "Type to search..."
     toolboxFilteredTextPlaceholder: "Escriba para buscar...",
-    // [Auto-translated] "No results found"
-    toolboxNoResultsFound: "No se han encontrado resultados",
-    // [Auto-translated] "No properties to display"
+    // "No results found"
+    toolboxNoResultsFound: "No se encontraron resultados",
+    // "No properties to display"
     propertyGridEmptySurveyText: "No hay propiedades que mostrar",
     // "Type to search..."
     propertyGridFilteredTextPlaceholder: "Escribe para buscar...",
-    // [Auto-translated] "No results found"
-    propertyGridNoResultsFound: "No se han encontrado resultados",
-    // [Auto-translated] "Start configuring your form"
-    propertyGridPlaceholderTitle: "Empieza a configurar tu formulario",
-    // [Auto-translated] "Click any category icon to explore survey settings. Additional settings will become available once you add a survey element to the design surface."
-    propertyGridPlaceholderDescription: "Haga clic en cualquier icono de categoría para explorar la configuración de la encuesta. Los ajustes adicionales estarán disponibles una vez que agregue un elemento de topografía a la superficie de diseño.",
+    // "No results found"
+    propertyGridNoResultsFound: "No se encontraron resultados",
+    // "Start configuring your form"
+    propertyGridPlaceholderTitle: "Empiece a configurar su formulario",
+    // "Click any category icon to explore survey settings. Additional settings will become available once you add a survey element to the design surface."
+    propertyGridPlaceholderDescription: "Haga clic en cualquier icono de categoría para explorar la configuración de la encuesta. Los ajustes adicionales estarán disponibles una vez que agregue un elemento de la encuesta a la superficie de diseño.",
     // "Survey Results "
     surveyResults: "Resultado de la encuesta:",
     // "As Table"
@@ -240,15 +240,13 @@ export var spanishTranslation = {
     saved: "Guardado",
     // "Error! Editor content is not saved."
     saveError: "¡Error!El contenido del editor no se ha guardado",
-    // "Language Settings"
-    translationPropertyGridTitle: "Opciones de lenguaje",
-    // [Auto-translated] "Theme Settings"
+    // "Theme Settings"
     themePropertyGridTitle: "Configuración del tema",
-    // [Auto-translated] "Add Language"
+    // "Add Language"
     addLanguageTooltip: "Agregar idioma",
     // "Languages"
     translationLanguages: "Lenguajes",
-    // [Auto-translated] "Are you certain you wish to delete all strings for this language?"
+    // "Are you certain you wish to delete all strings for this language?"
     translationDeleteLanguage: "¿Está seguro de que desea eliminar todas las cadenas de este idioma?",
     // "Select language to translate"
     translationAddLanguage: "Seleccione el idioma para traducir",
@@ -256,10 +254,10 @@ export var spanishTranslation = {
     translationShowAllStrings: "Mostrar todos los textos",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Sólo textos utilizados",
-    // [Auto-translated] "Used Strings"
-    translationUsedStrings: "Cuerdas usadas",
-    // [Auto-translated] "Strings to show"
-    translationStringsFilter: "Cadenas para mostrar",
+    // "Used Strings"
+    translationUsedStrings: "Cadenas usadas",
+    // "Strings to show"
+    translationStringsFilter: "Cadenas que mostrar",
     // "All Pages"
     translationShowAllPages: "Mostrar todas las páginas",
     // "No strings to translate. Please change the filter."
@@ -268,155 +266,155 @@ export var spanishTranslation = {
     translationExportToSCVButton: "Exportar a CSV",
     // "Import from CSV"
     translationImportFromSCVButton: "Importación de CSV",
-    // [Auto-translated] "Auto-translate All"
+    // "Auto-translate All"
     translateUsigAI: "Traducir automáticamente todo",
-    // [Auto-translated] "Translate from: "
+    // "Translate from: "
     translateUsigAIFrom: "Traducir de: ",
-    // [Auto-translated] "Translate remaining strings"
-    translateRemainingStrings: "Trasladar las cadenas restantes",
-    // [Auto-translated] "Untranslated strings"
+    // "Translate remaining strings"
+    translateRemainingStrings: "Traducir las cadenas restantes",
+    // "Untranslated strings"
     translationDialogTitle: "Cadenas sin traducir",
     // "Merge {0} with default locale"
     translationMergeLocaleWithDefault: "Merge {0} con lugar predeterminado",
     // "Translation..."
     translationPlaceHolder: "Traducción...",
-    // [Auto-translated] "Source: "
+    // "Source: "
     translationSource: "Fuente: ",
-    // [Auto-translated] "Target: "
-    translationTarget: "Blanco: ",
-    // [Auto-translated] "Element"
+    // "Target: "
+    translationTarget: "Destino: ",
+    // "Element"
     translationColumnElement: "Elemento",
-    // [Auto-translated] "String"
-    translationColumnString: "String",
-    // [Auto-translated] "Source language"
-    translationSourceLanguage: "Idioma fuente",
-    // [Auto-translated] "Target language"
-    translationTargetLanguage: "Idioma objetivo",
-    // [Auto-translated] "{0} of {1} strings translated"
-    translationProgress: "{0} de {1} cuerdas traducidas",
-    // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
-    translationClearProgress: "¿Estás seguro de que quieres eliminar todas las cadenas traducidas del idioma seleccionado?",
-    // [Auto-translated] "Form"
-    translationSideBySideViewForm: "Forma",
-    // [Auto-translated] "Grid"
+    // "String"
+    translationColumnString: "Cadena",
+    // "Source language"
+    translationSourceLanguage: "Idioma de origen",
+    // "Target language"
+    translationTargetLanguage: "Idioma de destino",
+    // "{0} of {1} strings translated"
+    translationProgress: "{0} de {1} cadenas traducidas",
+    // "Are you certain you wish to delete all translated strings for the selected language?"
+    translationClearProgress: "¿Está seguro de que desea eliminar todas las cadenas traducidas del idioma seleccionado?",
+    // "Form"
+    translationSideBySideViewForm: "Formulario",
+    // "Grid"
     translationSideBySideViewGrid: "Cuadrícula",
-    // [Auto-translated] "View"
+    // "View"
     translationView: "Ver",
-    // [Auto-translated] "Translate manually"
+    // "Translate manually"
     translationTranslateManually: "Traducir manualmente",
-    // [Auto-translated] "Clear all"
+    // "Clear all"
     translationClearAll: "Borrar todo",
-    // [Auto-translated] "Clear all translations in this language?"
+    // "Clear all translations in this language?"
     translationClearAllTitle: "¿Borrar todas las traducciones en este idioma?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "No podrás restaurarlo",
-    // [Auto-translated] "Actions"
+    // "You will not be able to restore it"
+    translationClearAllMessage: "No podrá restaurarlo",
+    // "Actions"
     translationActions: "Acciones",
-    // [Auto-translated] "Download as CSV"
+    // "Download as CSV"
     translationDownloadCSV: "Descargar como CSV",
-    // [Auto-translated] "Translate strings"
+    // "Translate strings"
     translateStrings: "Traducir cadenas",
-    // [Auto-translated] "Survey Strings"
-    translationSurveyStrings: "Cadenas de Encuesta",
-    // [Auto-translated] "No strings to translate"
-    translationStateNothingToTranslate: "No hay cuerdas que traducir",
-    // [Auto-translated] "All strings are translated"
-    translationStateAllTranslated: "Todas las cadenas se traducen",
-    // [Auto-translated] "{0} strings are not translated"
-    translationStateUntranslated: "{0} cadenas no se traducen",
-    // [Auto-translated] "YouTube links are not supported."
+    // "Survey Strings"
+    translationSurveyStrings: "Cadenas de la encuesta",
+    // "No strings to translate"
+    translationStateNothingToTranslate: "No hay cadenas que traducir",
+    // "All strings are translated"
+    translationStateAllTranslated: "Todas las cadenas están traducidas",
+    // "{0} strings are not translated"
+    translationStateUntranslated: "{0} cadenas sin traducir",
+    // "YouTube links are not supported."
     translationYouTubeNotSupported: "Los enlaces de YouTube no son compatibles.",
-    // [Auto-translated] "Export"
+    // "Export"
     themeExportButton: "Exportar",
-    // [Auto-translated] "Import"
-    themeImportButton: "Importación",
-    // [Auto-translated] "Export"
+    // "Import"
+    themeImportButton: "Importar",
+    // "Export"
     surveyJsonExportButton: "Exportar",
-    // [Auto-translated] "Import"
-    surveyJsonImportButton: "Importación",
-    // [Auto-translated] "Copy to clipboard"
-    surveyJsonCopyButton: "Copiar en el portapapeles",
-    // [Auto-translated] "Format JSON"
-    surveyJsonFormatButton: "Formato JSON",
-    // [Auto-translated] "Reset theme settings to default"
-    themeResetButton: "Restablecer la configuración predeterminada del tema",
-    // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
-    themeResetConfirmation: "¿Realmente quieres resetear el tema? Todas tus personalizaciones se perderán.",
-    // [Auto-translated] "Yes, reset the theme"
-    themeResetConfirmationOk: "Sí, restablece el tema",
+    // "Import"
+    surveyJsonImportButton: "Importar",
+    // "Copy to clipboard"
+    surveyJsonCopyButton: "Copiar al portapapeles",
+    // "Format JSON"
+    surveyJsonFormatButton: "Dar formato al JSON",
+    // "Reset theme settings to default"
+    themeResetButton: "Restablecer la configuración del tema a los valores predeterminados",
+    // "Do you really want to reset the theme? All your customizations will be lost."
+    themeResetConfirmation: "¿Realmente desea restablecer el tema? Se perderán todas sus personalizaciones.",
+    // "Yes, reset the theme"
+    themeResetConfirmationOk: "Sí, restablecer el tema",
     // "Add Question"
     addNewQuestion: "Añadir pregunta",
-    // [Auto-translated] "Select question type"
+    // "Select question type"
     selectQuestionType: "Seleccionar tipo de pregunta",
     // "Select page..."
     selectPage: "Seleccionar página ...",
-    // [Auto-translated] "Choices are copied from"
+    // "Choices are copied from"
     carryForwardChoicesCopied: "Las opciones se copian de",
-    // [Auto-translated] "Choices are loaded from a web service."
+    // "Choices are loaded from a web service."
     choicesLoadedFromWebText: "Las opciones se cargan desde un servicio web.",
-    // [Auto-translated] "Go to settings"
+    // "Go to settings"
     choicesLoadedFromWebLinkText: "Ir a la configuración",
-    // [Auto-translated] "Preview of loaded choice options"
-    choicesLoadedFromWebPreviewTitle: "Vista previa de las opciones de elección cargadas",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Sin conjunto de expresiones",
-    // [Auto-translated] "Edit expression"
-    expressionBannerLinkText: "Expresión de edición",
+    // "Preview of loaded choice options"
+    choicesLoadedFromWebPreviewTitle: "Vista previa de las opciones cargadas",
+    // "No expression set"
+    expressionBannerPlaceholder: "No hay ninguna expresión definida",
+    // "Edit expression"
+    expressionBannerLinkText: "Editar expresión",
     // "HTML content will be here."
     htmlPlaceHolder: "Contenido HTML irá aquí.",
     // "Drop a question from the toolbox here."
     panelPlaceHolder: "Arrastra aquí una pregunta desde la caja de herramientas.",
     // "The survey is empty. Drag an element from the toolbox or click the button below."
     surveyPlaceHolder: "La encuesta está vacía. Arrastra una pregunta desde la caja de herramientas o haz click en el botón de abajo.",
-    // [Auto-translated] "The page is empty. Drag an element from the toolbox or click the button below."
+    // "The page is empty. Drag an element from the toolbox or click the button below."
     pagePlaceHolder: "La página está vacía. Arrastre un elemento desde la caja de herramientas o haga clic en el botón de abajo.",
-    // [Auto-translated] "Drag and drop an image here or click the button below and choose an image to upload"
-    imagePlaceHolder: "Arrastre y suelte una imagen aquí o haga clic en el botón de abajo y elija una imagen para cargar",
+    // "Drag and drop an image here or click the button below and choose an image to upload"
+    imagePlaceHolder: "Arrastre y suelte una imagen aquí o haga clic en el botón de abajo y elija una imagen para subir",
     // "Click the \"Add Question\" button below to start creating your form."
     surveyPlaceHolderMobile: "Haga clic en el botón \"Agregar pregunta\" a continuación para comenzar a crear su formulario.",
-    // [Auto-translated] "Your form is empty"
-    surveyPlaceholderTitle: "Tu formulario está vacío",
-    // [Auto-translated] "Your form is empty"
-    surveyPlaceholderTitleMobile: "Tu formulario está vacío",
-    // [Auto-translated] "Drag an element from the toolbox or click the button below."
+    // "Your form is empty"
+    surveyPlaceholderTitle: "Su formulario está vacío",
+    // "Your form is empty"
+    surveyPlaceholderTitleMobile: "Su formulario está vacío",
+    // "Drag an element from the toolbox or click the button below."
     surveyPlaceholderDescription: "Arrastre un elemento desde la caja de herramientas o haga clic en el botón de abajo.",
-    // [Auto-translated] "Drag an element from the toolbox or click the button below."
+    // "Drag an element from the toolbox or click the button below."
     surveyPlaceholderDescriptionMobile: "Arrastre un elemento desde la caja de herramientas o haga clic en el botón de abajo.",
-    // [Auto-translated] "No preview"
+    // "No preview"
     previewPlaceholderTitle: "Sin vista previa",
-    // [Auto-translated] "No preview"
+    // "No preview"
     previewPlaceholderTitleMobile: "Sin vista previa",
-    // [Auto-translated] "The survey doesn't contain any visible elements."
+    // "The survey doesn't contain any visible elements."
     previewPlaceholderDescription: "La encuesta no contiene ningún elemento visible.",
-    // [Auto-translated] "The survey doesn't contain any visible elements."
+    // "The survey doesn't contain any visible elements."
     previewPlaceholderDescriptionMobile: "La encuesta no contiene ningún elemento visible.",
-    // [Auto-translated] "No strings to translate"
-    translationsPlaceholderTitle: "Sin ataduras para traducir",
-    // [Auto-translated] "No strings to translate"
-    translationsPlaceholderTitleMobile: "Sin ataduras para traducir",
-    // [Auto-translated] "Add elements to your form or change the strings filter in the toolbar."
+    // "No strings to translate"
+    translationsPlaceholderTitle: "No hay cadenas que traducir",
+    // "No strings to translate"
+    translationsPlaceholderTitleMobile: "No hay cadenas que traducir",
+    // "Add elements to your form or change the strings filter in the toolbar."
     translationsPlaceholderDescription: "Agregue elementos a su formulario o cambie el filtro de cadenas en la barra de herramientas.",
-    // [Auto-translated] "Add elements to your form or change the strings filter in the toolbar."
+    // "Add elements to your form or change the strings filter in the toolbar."
     translationsPlaceholderDescriptionMobile: "Agregue elementos a su formulario o cambie el filtro de cadenas en la barra de herramientas.",
     // "Click the \"Add Question\" button below to add a new element to the page."
     pagePlaceHolderMobile: "Haga clic en el botón \"Agregar pregunta\" a continuación para agregar un nuevo elemento a la página.",
     // "Click the \"Add Question\" button below to add a new element to the panel."
     panelPlaceHolderMobile: "Haga clic en el botón \"Agregar pregunta\" a continuación para agregar un nuevo elemento al panel.",
-    // [Auto-translated] "Click the button below and choose an image to upload"
-    imagePlaceHolderMobile: "Haga clic en el botón de abajo y elija una imagen para cargar",
-    // [Auto-translated] "Choose Image"
+    // "Click the button below and choose an image to upload"
+    imagePlaceHolderMobile: "Haga clic en el botón de abajo y elija una imagen para subir",
+    // "Choose Image"
     imageChooseImage: "Elegir imagen",
     // "Add {0}"
     addNewTypeQuestion: "Añadir {0}", // {0} is localizable question type
-    // [Auto-translated] "[LOGO]"
+    // "[LOGO]"
     chooseLogoPlaceholder: "[LOGOTIPO]",
-    // [Auto-translated] "Upload logo"
-    chooseLogoAriaLabel: "Logo de subida",
-    // [Auto-translated] "Item "
-    choices_Item: "Artículo ",
-    // [Auto-translated] "Select a file"
+    // "Upload logo"
+    chooseLogoAriaLabel: "Subir logotipo",
+    // "Item "
+    choices_Item: "Elemento ",
+    // "Select a file"
     selectFile: "Seleccionar un archivo",
-    // [Auto-translated] "Remove the file"
+    // "Remove the file"
     removeFile: "Eliminar el archivo",
     lg: {
       // "Add New Rule"
