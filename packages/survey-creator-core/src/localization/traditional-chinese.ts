@@ -1119,8 +1119,8 @@ export var traditionalChineseTranslation = {
     conditionSelectPanel: "選擇面板...",
     // [Auto-translated] "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "按 ctrl+空格鍵獲取表達式完成提示",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "提交前審核",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "在提交前預覽答案",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "由條件啟用",
     // [Auto-translated] "Reset"
@@ -1401,8 +1401,12 @@ export var traditionalChineseTranslation = {
     pageNextText: "後一頁按鈕文本",
     // "\"Complete Survey\" button text"
     completeText: "完成按鈕文本",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "“查看答案”按鈕文本",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "「預覽答案」按鈕文字",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "在導覽中顯示預覽頁面",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "在導覽中預覽頁面標題",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "“編輯答案”按鈕文本",
     // "\"Start Survey\" button text"
@@ -3243,6 +3247,8 @@ export var traditionalChineseTranslation = {
     navigationButtonsLocation: "設置頁面上導航按鈕的位置。",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "啟用僅包含所有問題或已回答問題的預覽頁面。",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "將預覽頁面作為目錄的最後一步，以及「頁面」類型的進度列中新增。",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "適用於調查中的所有問題。此設置可以被較低級別的標題對齊規則覆蓋：面板、頁面或問題。較低級別的設置將覆蓋較高級別的設置。",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

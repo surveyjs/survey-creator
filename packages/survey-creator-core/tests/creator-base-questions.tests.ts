@@ -25,7 +25,6 @@ import {
   PopupDropdownViewModel,
   Question,
   SurveyElement,
-  ElementFactory,
 } from "survey-core";
 import { PageAdorner } from "../src/components/page";
 import { QuestionAdornerViewModel } from "../src/components/question";
@@ -49,7 +48,7 @@ import {
   isStringEditable
 } from "../src/creator-base";
 import { SurveyHelper } from "../src/survey-helper";
-import { CreatorTester } from "./creator-tester";
+import { CreatorTester, toolboxQuestionTypeCount } from "./creator-tester";
 import { EditorLocalization, editorLocalization } from "../src/editorLocalization";
 import { ICreatorPlugin, settings } from "../src/creator-settings";
 import { PropertyGridEditorCollection } from "../src/property-grid/index";
@@ -58,8 +57,6 @@ import { ObjectSelector } from "../src/property-grid/object-selector";
 import { TabDesignerViewModel } from "../src/components/tabs/designer";
 import { ConfigureTablePropertyEditorEvent } from "../src/creator-events-api";
 import { IQuestionToolboxItem } from "../src/toolbox";
-
-const defaultToolboxItemCount = ElementFactory.Instance.getAllTypes().indexOf("qrcode") > -1 ? 24 : 23;
 
 test("ConvertTo, show the current question type selected", (): any => {
   surveySettings.animationEnabled = false;
@@ -78,7 +75,7 @@ test("ConvertTo, show the current question type selected", (): any => {
     undefined
   );
   const items = questionModel.getConvertToTypesActions();
-  expect(items).toHaveLength(defaultToolboxItemCount);
+  expect(items).toHaveLength(toolboxQuestionTypeCount);
   expect(items[0].id).toEqual("radiogroup");
   const popup = questionModel.getActionById("convertTo").popupModel;
   expect(popup).toBeTruthy();
@@ -108,7 +105,7 @@ test("ConvertTo, show it for a panel", (): any => {
     undefined
   );
   const items = panelModel.getConvertToTypesActions();
-  expect(items).toHaveLength(defaultToolboxItemCount);
+  expect(items).toHaveLength(toolboxQuestionTypeCount);
   const popup = panelModel.getActionById("convertTo").popupModel;
   const popupViewModel = new PopupDropdownViewModel(popup); // need for popupModel.onShow
   expect(popup).toBeTruthy();
@@ -151,7 +148,7 @@ test("ConvertTo & addNewQuestion for panel & maxNestedPanels (obsolete)", (): an
   const panel5 = creator.survey.getPanelByName("panel5");
   const panel6 = creator.survey.getQuestionByName("panel6");
   const itemCount = creator.getAvailableToolboxItems().length;
-  expect(itemCount).toBe(defaultToolboxItemCount);
+  expect(itemCount).toBe(toolboxQuestionTypeCount);
   const panel6Model = new QuestionAdornerViewModel(creator, panel6, undefined);
   const panel5Model = new QuestionAdornerViewModel(creator, panel5, undefined);
   expect(creator.getAvailableToolboxItems(panel5)).toHaveLength(itemCount);
@@ -163,7 +160,7 @@ test("ConvertTo & addNewQuestion for panel & maxNestedPanels (obsolete)", (): an
   expect(creator.getAvailableToolboxItems(panel5)).toHaveLength(itemCount - 1);
   expect(creator.getAvailableToolboxItems(panel6)).toHaveLength(itemCount);
   expect(panel6Model.getConvertToTypesActions()).toHaveLength(itemCount);
-  expect(panel5Model.getConvertToTypesActions()).toHaveLength(defaultToolboxItemCount);
+  expect(panel5Model.getConvertToTypesActions()).toHaveLength(toolboxQuestionTypeCount);
   creator.maxNestedPanels = 2;
   expect(creator.dragDropSurveyElements.maxNestedPanels).toBe(2);
   expect(creator.getAvailableToolboxItems(panel5, false)).toHaveLength(itemCount - 1);
@@ -256,21 +253,21 @@ test("ConvertTo & addNewQuestion refresh items", (): any => {
   expect(questionTypeSelectorListModel.actions.length).toBe(0);
 
   convertToAction.popupModel.show();
-  expect(convertToAction.data.actions.length).toBe(defaultToolboxItemCount);
+  expect(convertToAction.data.actions.length).toBe(toolboxQuestionTypeCount);
   convertToAction.popupModel.hide();
 
   questionTypeSelectorModel.popupModel.show();
-  expect(questionTypeSelectorListModel.actions.length).toBe(defaultToolboxItemCount);
+  expect(questionTypeSelectorListModel.actions.length).toBe(toolboxQuestionTypeCount);
   questionTypeSelectorModel.popupModel.hide();
 
   pageModel.addNewQuestion("text", "q2");
 
   convertToAction.popupModel.show();
-  expect(convertToAction.data.actions.length).toBe(22);
+  expect(convertToAction.data.actions.length).toBe(toolboxQuestionTypeCount - 1);
   convertToAction.popupModel.hide();
 
   questionTypeSelectorModel.popupModel.show();
-  expect(questionTypeSelectorListModel.actions.length).toBe(22);
+  expect(questionTypeSelectorListModel.actions.length).toBe(toolboxQuestionTypeCount - 1);
   questionTypeSelectorModel.popupModel.hide();
 
   const q2AdornerModel = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q2"), undefined);
@@ -316,7 +313,7 @@ test("ConvertTo separators", (): any => {
     undefined
   );
   const items = questionModel.getConvertToTypesActions();
-  expect(items).toHaveLength(defaultToolboxItemCount);
+  expect(items).toHaveLength(toolboxQuestionTypeCount);
   expect(items.filter(i => i.id == "text")[0].needSeparator).toBeTruthy();
   expect(items.filter(i => i.id == "comment")[0].needSeparator).toBeFalsy();
   expect(items.filter(i => i.id == "multipletext")[0].needSeparator).toBeFalsy();
@@ -331,7 +328,7 @@ test("ConvertTo separators", (): any => {
     undefined
   );
   const items2 = panelModel.getConvertToTypesActions();
-  expect(items2).toHaveLength(defaultToolboxItemCount);
+  expect(items2).toHaveLength(toolboxQuestionTypeCount);
 });
 test("convertInputType, change inputType for a text question", (): any => {
   surveySettings.animationEnabled = false;
@@ -1939,6 +1936,47 @@ test("QuestionDropdownAdornerViewModel: the collapse action is disposed with the
   expect(action.isDisposed).toBeTruthy();
   expect(() => { question.choices = question.choices.slice(1); }).not.toThrow();
   expect(question.choices).toHaveLength(13);
+});
+test("QuestionDropdownAdornerViewModel: the collapse action does not throw when the adorner is detached from UI, Bug#8277", (): any => {
+  const creator: CreatorTester = new CreatorTester();
+  const choices = Array.from({ length: 14 }, (_, i) => ({ value: "c" + (i + 1), text: "Choice " + (i + 1) }));
+  creator.JSON = { elements: [{ type: "dropdown", name: "q", choices: choices }] };
+  const question = <QuestionDropdownModel>creator.survey.getQuestionByName("q");
+  const model = new QuestionDropdownAdornerViewModel(creator, question, null);
+  const action = model.collapseAction;
+  expect(action.title).toBe("Show more");
+  // Deleting the question unmounts its React adorner, which only detaches the model from UI.
+  creator.deleteElement(question);
+  model.detachFromUI();
+  expect(() => { question.choices = question.choices.slice(1); }).not.toThrow();
+  expect(action.isDisposed).toBeFalsy();
+  creator.undo();
+  expect(creator.survey.getQuestionByName("q")).toBe(question);
+  expect(() => { question.choices = question.choices.slice(1); }).not.toThrow();
+  expect(question.choices).toHaveLength(12);
+});
+test("QuestionDropdownAdornerViewModel: the rendered collapse action keeps working after the adorner is re-attached, Bug#8277", (): any => {
+  const creator: CreatorTester = new CreatorTester();
+  const choices = Array.from({ length: 14 }, (_, i) => ({ value: "c" + (i + 1), text: "Choice " + (i + 1) }));
+  creator.JSON = { elements: [{ type: "dropdown", name: "q", choices: choices }] };
+  const question = <QuestionDropdownModel>creator.survey.getQuestionByName("q");
+  const model = new QuestionDropdownAdornerViewModel(creator, question, null);
+  // The first render passes this action to the button.
+  const action = model.collapseAction;
+  expect(action.title).toBe("Show more");
+  // React StrictMode unmounts and mounts the same adorner component again (detachFromUI, then
+  // attachToUI) and does not render it again: the button keeps the action it got first.
+  model.detachFromUI();
+  model.attachToUI(question);
+  expect(model.collapseAction).toBe(action);
+  expect(action.isDisposed).toBeFalsy();
+  expect(action.title).toBe("Show more");
+  action.action();
+  expect(action.title).toBe("Show less");
+  question.choices = question.choices.slice(0, 2);
+  expect(model.needToCollapse).toBeFalsy();
+  model.dispose();
+  expect(action.isDisposed).toBeTruthy();
 });
 test("Check QuestionDropdownAdornerViewModel with unset maxVisibleChoices", (): any => {
   const creator: CreatorTester = new CreatorTester();

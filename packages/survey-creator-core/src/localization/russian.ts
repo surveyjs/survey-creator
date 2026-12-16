@@ -1118,8 +1118,8 @@ export var ruStrings = {
     conditionSelectPanel: "Выберите панель ...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Нажмите Ctrl+Пробел, чтобы получить подсказки",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Проверка перед отправкой",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Предварительный просмотр ответов перед отправкой",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Включается условием",
     // [Auto-translated] "Reset"
@@ -1400,8 +1400,12 @@ export var ruStrings = {
     pageNextText: "Текст в кнопке 'Следующая страница'",
     // "\"Complete Survey\" button text"
     completeText: "Текст в кнопке 'Завершить'",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "Текст кнопки \"Просмотреть ответы\"",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "Текст кнопки «Предварительный просмотр ответов»",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Показать страницу предварительного просмотра в навигации",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Предварительный просмотр заголовка страницы в навигации",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "Текст кнопки \"Редактировать ответ\"",
     // "\"Start Survey\" button text"
@@ -3242,6 +3246,8 @@ export var ruStrings = {
     navigationButtonsLocation: "Задает расположение кнопок навигации на странице.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Включите страницу предварительного просмотра, на которой отображаются все вопросы или только ответы на них.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Добавляет страницу предварительного просмотра в качестве последнего шага в оглавление и в полосу прогресса типа «Страницы».",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Применяется ко всем вопросам в опросе. Этот параметр может быть переопределен правилами выравнивания заголовков на более низких уровнях: панели, странице или вопросе. Настройки более низкого уровня будут переопределять настройки на более высоком уровне.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

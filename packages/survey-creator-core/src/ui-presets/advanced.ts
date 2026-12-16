@@ -381,6 +381,7 @@ export const Advanced = {
               { name: "tocLocation", tab: "navigation" },
               { name: "showPreviewBeforeComplete", tab: "navigation" },
               { name: "previewMode", tab: "navigation" },
+              { name: "showPreviewInNavigation", tab: "navigation" },
 
               { name: "questionOrder", tab: "question" },
               { name: "questionTitleLocation", tab: "question" },

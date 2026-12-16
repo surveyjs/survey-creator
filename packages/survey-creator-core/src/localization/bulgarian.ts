@@ -1402,6 +1402,10 @@ export var bgStrings = {
     completeText: "Текст на бутона за попълнена анкета",
     // "\"Review Answers\" button text"
     previewText: "Текст на бутона за визуализация на отговорите",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Показване на страницата за визуализация в навигацията",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Преглед на заглавието на страницата в навигацията",
     // "\"Edit Answer\" button text"
     editText: "Редактиране текста на бутона за отговор",
     // "\"Start Survey\" button text"
@@ -3242,6 +3246,8 @@ export var bgStrings = {
     navigationButtonsLocation: "Задава местоположението на бутоните за навигация на страница.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Разрешете страницата за визуализация само с всички въпроси или само с отговор.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Добавя страницата за преглед като последна стъпка към съдържанието и към лентата за напредък от типа \"Страници\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Отнася се за всички въпроси в рамките на проучването. Тази настройка може да бъде заместена от правилата за подравняване на заглавията на по-ниските нива: панел, страница или въпрос. Настройката от по-ниско ниво ще замени тези на по-високо ниво.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

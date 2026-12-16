@@ -1118,8 +1118,8 @@ export var arStrings = {
     conditionSelectPanel: "Select panel...",
     // [Auto-translated] "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "اضغط على ctrl+space للحصول على تلميح إكمال التعبير",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "مراجعة قبل الإرسال",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "معاينة الإجابات قبل الإرسال",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "ممكن بواسطة شرط",
     // [Auto-translated] "Reset"
@@ -1402,6 +1402,10 @@ export var arStrings = {
     completeText: "نص زر إنهاء الإستبيان",
     // "\"Review Answers\" button text"
     previewText: "نص زر المعاينة",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "عرض صفحة المعاينة في التنقل",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "معاينة عنوان الصفحة في التنقل",
     // "\"Edit Answer\" button text"
     editText: "نص زر التعديل",
     // "\"Start Survey\" button text"
@@ -3242,6 +3246,8 @@ export var arStrings = {
     navigationButtonsLocation: "لتعيين موقع أزرار التنقل على الصفحة.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "قم بتمكين صفحة المعاينة مع جميع الأسئلة أو الإجابة عليها فقط.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "يضيف صفحة المعاينة كخطوة أخيرة إلى جدول المحتويات وإلى شريط التقدم من نوع \"الصفحات\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "ينطبق على جميع الأسئلة داخل الاستطلاع. يمكن تجاوز هذا الإعداد من خلال قواعد محاذاة العنوان في المستويات الأدنى: اللوحة أو الصفحة أو السؤال. سيتجاوز إعداد المستوى الأدنى تلك الموجودة في المستوى الأعلى.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
