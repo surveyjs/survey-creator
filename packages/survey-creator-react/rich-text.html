@@ -36,9 +36,6 @@
     SurveyCreatorCore.registerCreatorTheme(SurveyTheme);
 
     var creator = new SurveyCreator.SurveyCreator({ showLogicTab: false });
-    creator.onSurveyInstanceCreated.add(function (_sender, options) {
-      options.survey.onTextMarkdown.add(SurveyRichText.RichText.renderStringHandler);
-    });
     creator.JSON = {
       title: "Rich text demo",
       description: "<p>Survey description with <em>italic</em> text.</p><p>Second paragraph.</p>",

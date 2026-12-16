@@ -32,26 +32,21 @@
   <div id="survey-creator"></div>
 </body>
 <script>
-  function enableCreatorRichText(creator) {
+  function enableCreatorRichText() {
     var RichText = window.SurveyRichText && window.SurveyRichText.RichText;
     if (!RichText) return;
+    // html and inlinehtml render as rich text on their own. There is no renderStringHandler to attach.
     var serializer = Survey.Serializer;
     serializer.findProperty("survey", "description").type = "html";
     serializer.findProperty("page", "description").type = "html";
     serializer.findProperty("question", "title").type = "inlinehtml";
     serializer.findProperty("itemvalue", "text").type = "inlinehtml";
-    var areas = ["designer-tab", "preview-tab", "theme-tab", "translation-tab:source-survey", "translation-tab:target-survey", "matrix-cell-question-popup-editor"];
-    creator.onSurveyInstanceCreated.add(function (_, options) {
-      if (areas.indexOf(options.area) > -1) {
-        options.survey.onTextMarkdown.add(RichText.renderStringHandler);
-      }
-    });
   }
   window.surveyJSFramework = "react";
   SurveyCreatorCore.registerSurveyTheme(SurveyTheme);
     SurveyCreatorCore.registerCreatorTheme(SurveyTheme);
   const creator = new SurveyCreator.SurveyCreator({ expandCollapseButtonVisibility: "never", showLogicTab: true, showTranslationTab: true });
-  enableCreatorRichText(creator);
+  enableCreatorRichText();
   creator.tabResponsivenessMode = "menu";
   creator["animationEnabled"] = false;
   creator.showOneCategoryInPropertyGrid = false;
@@ -65,7 +60,7 @@
       window.updateCreatorModel = (options, json) => {
         window.prevCreator = window.creator;
         const creator = new SurveyCreator.SurveyCreator(options);
-        enableCreatorRichText(creator);
+        enableCreatorRichText();
               creator.JSON = json;
         this.setState({ creator });
         creator.tabResponsivenessMode = "menu";
