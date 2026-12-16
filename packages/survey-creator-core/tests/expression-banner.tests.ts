@@ -403,6 +403,8 @@ test("Expression question: the in-place edit is committed when the focus leaves 
     outside.remove();
   });
   adorner.expressionBanner.startEditing();
+  // the editor renders and takes the focus
+  adorner.expressionBanner.afterRenderEditor();
   typeInExpressionEditor(adorner, "2");
   // the focus moves within the editor: to its toolbar, a picker or a fix
   adorner.expressionBanner.onEditorFocusOut({ target: textarea, relatedTarget: toolbarButton }, container);
@@ -419,10 +421,32 @@ test("Expression question: the in-place edit is committed when the focus leaves 
 
   // a click on the page's empty space
   adorner.expressionBanner.startEditing();
+  adorner.expressionBanner.afterRenderEditor();
   typeInExpressionEditor(adorner, "3");
   adorner.expressionBanner.onEditorFocusOut({ target: textarea, relatedTarget: null }, container);
   expect(adorner.expressionBanner.isEditing).toBe(false);
   expect(question.expression).toBe("3");
+});
+test("Expression question: the focus leaving the field as the editor replaces it doesn't end the edit", (): any => {
+  useFakeFocusTimers();
+  const { question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const banner = adorner.expressionBanner;
+  // preact reuses the banner's element: its focusout listener is on before the focused field goes,
+  // and Chrome fires focusout on the field while it is still in the element
+  const container = document.createElement("div");
+  const field = document.createElement("div");
+  container.appendChild(field);
+  document.body.appendChild(container);
+  onTestFinished(() => container.remove());
+  banner.startEditing();
+  banner.onEditorFocusOut({ target: field, relatedTarget: null }, container);
+  expect(banner.isEditing).toBe(true);
+  // the editor renders and takes the focus: from now on the focus leaving it ends the edit
+  banner.afterRenderEditor();
+  typeInExpressionEditor(adorner, "2");
+  banner.onEditorFocusOut({ target: field, relatedTarget: null }, container);
+  expect(banner.isEditing).toBe(false);
+  expect(question.expression).toBe("2");
 });
 test("Expression question: an invalid in-place edit is kept, not written, as in the property grid", (): any => {
   useFakeFocusTimers();
@@ -621,7 +645,6 @@ test("Expression question: the banner field's problem flag is checked when the e
   question.expression = "1 + 2";
   expect(adorner.createBannerParams().expression.fieldCss).not.toContain("sd-formbox--error");
   expect(spy).toHaveBeenCalledTimes(2);
-  expect(adorner.createBannerParams().expression.textId).toBe(question.id + "_expression_banner");
 });
 test("Expression question: the params always carry the banner, with no action, and don't call canEdit", (): any => {
   const { creator, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] });
@@ -691,6 +714,7 @@ test("Expression question: the banner field gets the focus back after Esc and Ct
   onTestFinished(() => outside.remove());
   const leaveBy = (end: () => void): HTMLElement => {
     banner.startEditing();
+    banner.afterRenderEditor();
     outside.focus();
     end();
     // the field renders again in the editor's place

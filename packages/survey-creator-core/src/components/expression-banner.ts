@@ -50,10 +50,12 @@ export class ExpressionBannerModel extends Base {
   public get placeholder(): string {
     return this.creator.getLocString("ed.expressionBannerPlaceholder");
   }
-  // The field's accessible name. The key's name is from the time the banner had a link to the property grid:
-  // every language has a translation of it, and its text names the field too
+  // The field's accessible name: what it does, then the text it shows. A button's name has to contain its visible
+  // text (WCAG 2.5.3 Label in Name, axe label-content-name-mismatch), so speech input can name it by what it shows.
+  // The key's name is from the time the banner had a link to the property grid: every language has a translation
+  // of it, and its text names the field too.
   public get fieldLabel(): string {
-    return this.creator.getLocString("ed.expressionBannerLinkText");
+    return this.creator.getLocString("ed.expressionBannerLinkText") + ": " + this.fieldText;
   }
   // the most lines the field shows: the editor grows up to as many (QuestionExpressionEditModel.maxRows)
   public get fieldMaxRows(): number {
@@ -66,10 +68,6 @@ export class ExpressionBannerModel extends Base {
   }
   public get textCss(): string {
     return toCssClasses(this.getCommentCss().control, "svc-expression-banner__text");
-  }
-  // the id of the field's text: the expression describes the field (aria-describedby)
-  public get textId(): string {
-    return this.question.id + "_expression_banner";
   }
   public get editor(): QuestionExpressionEditModel {
     return this.getPropertyValue("editor");
@@ -184,7 +182,10 @@ export class ExpressionBannerModel extends Base {
   // The renderer calls it when the focus leaves an element of the editor: container holds the textarea,
   // the toolbar with its pickers and the problem's box. The edit is committed when the focus leaves it.
   public onEditorFocusOut(event: { target?: any, relatedTarget?: any }, container: HTMLElement): void {
-    if (!this.isEditing) return;
+    // The editor hasn't had the focus yet: the focus can't leave it. A renderer may attach the container's listener
+    // before it removes the focused field (preact reuses the banner's element), and Chrome fires focusout on the field
+    // as it goes, while it is still in the container.
+    if (!this.isEditing || this.isEditorFocusPending) return;
     const next = event.relatedTarget;
     if (!!next) {
       if (!!container && container.contains(next)) return;

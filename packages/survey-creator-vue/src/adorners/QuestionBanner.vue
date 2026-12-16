@@ -17,14 +17,12 @@
             :role="banner.isFieldEditable ? 'button' : undefined"
             :tabindex="banner.isFieldEditable ? 0 : undefined"
             :aria-label="banner.isFieldEditable ? banner.fieldLabel : undefined"
-            :aria-describedby="banner.isFieldEditable ? banner.textId : undefined"
             @click="onFieldClick"
             @keydown="onFieldKeyDown"
           >
             <div
               ref="textRef"
               :class="banner.textCss"
-              :id="banner.textId"
               :style="{ '--ctr-expression-banner-max-rows': banner.fieldMaxRows }"
             >{{ banner.fieldText }}</div>
           </div>

@@ -70,7 +70,7 @@ describe("Expression banner in the designer", () => {
     return bannerOf(name).querySelector(".svc-expression-banner__field") as HTMLElement;
   }
   function textOf(name: string): HTMLElement {
-    return root.getElementById(fieldOf(name).getAttribute("aria-describedby") as string) as HTMLElement;
+    return fieldOf(name).querySelector(".svc-expression-banner__text") as HTMLElement;
   }
   function textareaOf(name: string): HTMLTextAreaElement {
     return bannerOf(name).querySelector("textarea") as HTMLTextAreaElement;
@@ -114,9 +114,11 @@ describe("Expression banner in the designer", () => {
     const field = fieldOf("total");
     expect(field.getAttribute("role")).toBe("button");
     expect(field.getAttribute("tabindex")).toBe("0");
-    expect(field.getAttribute("aria-label")).toBe("Edit expression");
+    // the name contains the text the field shows
+    expect(field.getAttribute("aria-label")).toBe("Edit expression: {price} * 2");
+    expect(field.getAttribute("aria-describedby")).toBeNull();
     expect(classes(field)).toEqual(["sd-comment", "sd-formbox", "svc-expression-banner__field"]);
-    // the expression describes the field: the field's only child
+    // the expression: the field's only child
     const text = textOf("total");
     expect(field.children.length).toBe(1);
     expect(field.firstElementChild).toBe(text);
@@ -173,7 +175,6 @@ describe("Expression banner in the designer", () => {
     expect(field.getAttribute("role")).toBeNull();
     expect(field.getAttribute("tabindex")).toBeNull();
     expect(field.getAttribute("aria-label")).toBeNull();
-    expect(field.getAttribute("aria-describedby")).toBeNull();
     await click(field);
     expect(fieldOf("total")).toBe(field);
     expect(textareaOf("total")).toBeNull();
@@ -184,7 +185,7 @@ describe("Expression banner in the designer", () => {
   it("a click on the field opens the editor, selects the question and focuses the textarea at the end", async () => {
     const creator = await render();
     await click(fieldOf("total"));
-    expect(creator.selectedElement?.name).toBe("total");
+    expect(creator.selectedElement).toBe(creator.survey.getQuestionByName("total"));
     const textarea = textareaOf("total");
     expect(textarea).toBeTruthy();
     expect(document.activeElement).toBe(textarea);
@@ -197,7 +198,7 @@ describe("Expression banner in the designer", () => {
     const enter = await keyDown(fieldOf("total"), "Enter");
     expect(enter.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(textareaOf("total"));
-    expect(creator.selectedElement?.name).toBe("total");
+    expect(creator.selectedElement).toBe(creator.survey.getQuestionByName("total"));
 
     adorner.expressionBanner.cancelEditing();
     await settle();

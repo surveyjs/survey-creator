@@ -75,15 +75,15 @@ describe("Expression banner in the designer", () => {
     const field = fieldOf("total");
     expect(field.getAttribute("role")).toBe("button");
     expect(field.getAttribute("tabindex")).toBe("0");
-    expect(field.getAttribute("aria-label")).toBe("Edit expression");
-    // the expression describes the field
-    expect(container.querySelector("#" + field.getAttribute("aria-describedby")).textContent).toBe("{price} * 2");
+    // the name contains the text the field shows
+    expect(field.getAttribute("aria-label")).toBe("Edit expression: {price} * 2");
+    expect(field.getAttribute("aria-describedby")).toBeNull();
     expect(field.textContent).toBe("{price} * 2");
     expect(bannerOf("total").querySelector("textarea")).toBeNull();
     // no action under the field: the field opens the editor
     expect(bannerOf("total").querySelector(".svc-carry-forward-panel__link")).toBeNull();
     // the field grows with the text up to the lines the editor grows to
-    const text = container.querySelector("#" + field.getAttribute("aria-describedby")) as HTMLElement;
+    const text = field.querySelector(".svc-expression-banner__text") as HTMLElement;
     expect(text.style.getPropertyValue("--ctr-expression-banner-max-rows")).toBe("10");
     expect(html(bannerOf("total"))).toMatchSnapshot();
   });
@@ -94,7 +94,6 @@ describe("Expression banner in the designer", () => {
     expect(field.getAttribute("role")).toBeNull();
     expect(field.getAttribute("tabindex")).toBeNull();
     expect(field.getAttribute("aria-label")).toBeNull();
-    expect(field.getAttribute("aria-describedby")).toBeNull();
     act(() => {
       Simulate.click(field);
     });

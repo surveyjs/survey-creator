@@ -134,7 +134,8 @@ test.describe(title, () => {
     await expect(banner).toContainText(startText);
     await expect(banner.locator(".svc-carry-forward-panel__link")).toHaveCount(0);
     await expect(banner.getByRole("button")).toHaveCount(1);
-    await expect(banner.getByRole("button")).toHaveAccessibleName("Edit expression");
+    // the name contains the text the field shows
+    await expect(banner.getByRole("button")).toHaveAccessibleName("Edit expression: " + startText);
   });
 
   test("in place: a read-only creator shows the expression as text, a click opens no editor", async ({ page }) => {
@@ -164,10 +165,20 @@ test.describe(title, () => {
     const textarea = await startEditing(page);
     const box = (await textarea.boundingBox())!;
     const y = box.y + box.height / 2;
-    await page.mouse.move(box.x + 12, y);
+    // The drag starts in the middle of the text. Above the textarea the selection's end goes to the text's start
+    // (Chrome on Linux) or to the pointer's x on the first line (Chrome on Windows): from the middle, text is selected
+    // either way. The mirror draws the text where the textarea has it.
+    const text = await getContent(page).locator(".svc-expression-editor__mirror").evaluate((mirror: HTMLElement) => {
+      const range = document.createRange();
+      range.selectNodeContents(mirror);
+      const rect = range.getBoundingClientRect();
+      return { left: rect.left, right: rect.right };
+    });
+    const middle = (text.left + text.right) / 2;
+    await page.mouse.move(middle, y);
     await page.mouse.down();
-    await page.mouse.move(box.x + 60, y, { steps: 10 });
-    await page.mouse.move(box.x + 120, y, { steps: 10 });
+    await page.mouse.move(middle + 20, y, { steps: 10 });
+    await page.mouse.move(text.right, y, { steps: 10 });
     // on to the first question: a question drag would drop there
     const priceBox = (await page.locator("[data-sv-drop-target-survey-element='price']").boundingBox())!;
     await page.mouse.move(priceBox.x + priceBox.width / 2, priceBox.y + 10, { steps: 10 });
@@ -221,9 +232,15 @@ test.describe(title, () => {
 
   test("in place: Tab to the idle field, Enter opens the editor with the focus in the textarea", async ({ page }) => {
     const field = getField(page);
-    // the tab stop before the field, in the browser's own tab order
-    await field.focus();
-    await page.keyboard.press("Shift+Tab");
+    // The tab stop before the field, in the document's order: the page has no positive tabindex, so it is the tab
+    // order. Focused directly, so the test doesn't depend on what each framework renders before the field.
+    await field.evaluate((el: HTMLElement) => {
+      const root = el.getRootNode() as Document;
+      const selector = "a[href], button, input, select, textarea, [tabindex], [contenteditable='true']";
+      const stops = Array.from(root.querySelectorAll<HTMLElement>(selector))
+        .filter(stop => stop.tabIndex >= 0 && !(stop as any).disabled && stop.getClientRects().length > 0);
+      stops[stops.indexOf(el) - 1].focus();
+    });
     await expect(field).not.toBeFocused();
     await page.keyboard.press("Tab");
     await expect(field).toBeFocused();

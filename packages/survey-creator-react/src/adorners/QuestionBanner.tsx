@@ -78,9 +78,9 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
     return (
       <div className="svc-expression-banner">
         <div ref={this.fieldRef} className={banner.fieldCss} role={isEditable ? "button" : undefined} tabIndex={isEditable ? 0 : undefined}
-          aria-label={isEditable ? banner.fieldLabel : undefined} aria-describedby={isEditable ? banner.textId : undefined}
+          aria-label={isEditable ? banner.fieldLabel : undefined}
           onClick={this.onFieldClick} onKeyDown={this.onFieldKeyDown}>
-          <div className={banner.textCss} id={banner.textId} style={style}>{banner.fieldText}</div>
+          <div className={banner.textCss} style={style}>{banner.fieldText}</div>
         </div>
       </div>
     );

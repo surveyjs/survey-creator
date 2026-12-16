@@ -1957,7 +1957,8 @@ test("Expression question: the banner shows its expression", (): any => {
   expect(params.actionText).toBeUndefined();
   expect(params.expression).toBe(adorner.expressionBanner);
   expect(params.expression.fieldText).toBe("{price} * {quantity}");
-  expect(params.expression.fieldLabel).toBe("Edit expression");
+  // the accessible name contains the text the field shows
+  expect(params.expression.fieldLabel).toBe("Edit expression: {price} * {quantity}");
 
   const price = creator.survey.getQuestionByName("price");
   const priceAdorner = new QuestionAdornerViewModel(creator, price, <any>undefined);
