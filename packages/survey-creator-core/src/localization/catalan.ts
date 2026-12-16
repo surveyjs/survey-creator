@@ -240,8 +240,6 @@ export var catalanTranslation = {
     saved: "Guardado",
     // "Error! Editor content is not saved."
     saveError: "¡Error!El contenido del editor no se ha guardado",
-    // "Language Settings"
-    translationPropertyGridTitle: "Opcions de lenguaje",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Configuració del tema",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var catalanTranslation = {
     translationSideBySideViewGrid: "Quadrícula",
     // [Auto-translated] "View"
     translationView: "Veure",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Traduir manualment",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Esborrar-ho tot",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Aclarir totes les traduccions en aquest idioma?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Pots aclarir totes les traduccions per {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "No podràs restaurar-lo",
     // [Auto-translated] "Actions"

@@ -1,4 +1,4 @@
-import { urlPresets, test, expect, showPresets, doDragDrop, showCreatorSettings, loadCreatorLocales } from "./helper";
+import { urlPresets, test, expect, showPresets, doDragDrop, showCreatorSettings, loadCreatorLocales, toolboxQuestionTypeCount } from "./helper";
 
 const title = "Presets";
 async function getRowsInputValues(matrix: any) {
@@ -258,8 +258,8 @@ test.describe(title, () => {
     await page.getByRole("textbox", { name: "JSON object to apply when users select this toolbox item", exact: true }).blur();
     await page.getByRole("button", { name: "Apply" }).click();
     expect(await items.locator(".sd-table__cell-action--icon-action svg use").filter({ visible: true }).nth(1).getAttribute("xlink:href")).toBe("#icon-arrowleft-16x16");
-    expect(await page.locator(".svc-toolbox__item-title").filter({ visible: true }).nth(24)).toHaveText("Custom 1");
-    expect(await page.locator(".svc-toolbox__item").filter({ visible: true }).nth(24).locator("svg use").nth(0).getAttribute("xlink:href")).toBe("#icon-arrowleft-16x16");
+    expect(await page.locator(".svc-toolbox__item-title").filter({ visible: true }).nth(toolboxQuestionTypeCount)).toHaveText("Custom 1");
+    expect(await page.locator(".svc-toolbox__item").filter({ visible: true }).nth(toolboxQuestionTypeCount).locator("svg use").nth(0).getAttribute("xlink:href")).toBe("#icon-arrowleft-16x16");
 
     await hidden.getByRole("button", { name: "Add new item" }).click();
     await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeFocused();

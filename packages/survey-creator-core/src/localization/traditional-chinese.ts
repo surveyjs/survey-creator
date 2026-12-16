@@ -240,8 +240,6 @@ export var traditionalChineseTranslation = {
     saved: "已保存",
     // [Auto-translated] "Error! Editor content is not saved."
     saveError: "錯誤！不保存編輯器內容。",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "語言設置",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "主題設置",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var traditionalChineseTranslation = {
     translationSideBySideViewGrid: "格網",
     // [Auto-translated] "View"
     translationView: "檢視",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "手動翻譯",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "清除所有",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "清除所有此語言的翻譯？",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "清除全部",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "清除所有翻譯{0}？",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "你將無法將其恢復",
     // [Auto-translated] "Actions"

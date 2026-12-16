@@ -16,6 +16,9 @@ export const urlCreatorThemes = "http://127.0.0.1:8080/test-pages/creator-themes
 export const urlPresets = "http://127.0.0.1:8080/test-pages/presets";
 export const urlRichText = "http://127.0.0.1:8080/test-pages/rich-text";
 
+// Built-in toolbox question types on the default test page.
+export const toolboxQuestionTypeCount = 24;
+
 // Serves a choicesByUrl request from the test itself, so no real web service is contacted.
 // Call it before setJSON. The url does not have to exist: the request never leaves the browser.
 export async function mockChoicesByUrl(page: Page, requestUrl: string, response: any): Promise<void> {

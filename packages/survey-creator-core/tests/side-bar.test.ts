@@ -32,7 +32,7 @@ test("Sidebar: activate tab change", () => {
   expect(creator.sidebar.activePage).toEqual("translation");
   expect(creator.sidebar.pages[4].id).toEqual("translation");
   expect(creator.sidebar.header.title).toEqual("Languages");
-  expect(creator.sidebar.header.subTitle).toEqual("Language Settings");
+  expect(creator.sidebar.header.subTitle).toBeFalsy();
   expect(creator.sidebar.activePage).toEqual("translation");
   expect(creator.sidebar.pages[0].visible).toEqual(false); // propertyGridPlaceholder
   expect(creator.sidebar.pages[1].visible).toEqual(false); // propertyGrid
@@ -223,7 +223,7 @@ test("showOneCategoryInPropertyGrid: switch designer tab and update subTitle", (
 
   creator.activeTab = "translation";
   expect(creator.sidebar.header.componentName).toEqual("svc-side-bar-header");
-  expect(creator.sidebar.header.subTitle).toEqual("Language Settings");
+  expect(creator.sidebar.header.subTitle).toBeFalsy();
   expect(creator.sidebar.header.title).toEqual("Languages");
 
   creator.activeTab = "designer";

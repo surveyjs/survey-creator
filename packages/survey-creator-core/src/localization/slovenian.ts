@@ -240,8 +240,6 @@ export var slStrings = {
     saved: "Shranjeno",
     // "Error! Editor content is not saved."
     saveError: "Napaka! Vsebina urejevalnika ni shranjena.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Jezikovne nastavitve",
     // "Theme Settings"
     themePropertyGridTitle: "Nastavitve teme",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var slStrings = {
     translationSideBySideViewGrid: "Mreža",
     // [Auto-translated] "View"
     translationView: "Poglej",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Ročno prevajanje",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Ročni prevod",
+    // [Auto-translated] "Clear All"
     translationClearAll: "Počisti vse",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Očistiti vse prevode v tem jeziku?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Počistiti vse prevode za {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Ne boste ga mogli obnoviti",
     // [Auto-translated] "Actions"
