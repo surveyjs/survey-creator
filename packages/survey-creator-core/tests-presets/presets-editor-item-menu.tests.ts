@@ -1,6 +1,6 @@
 import { PopupDropdownViewModel, Question } from "survey-core";
 import { CreatorPresetEditorModel } from "../src/ui-preset-editor/presets-editor";
-import { toolboxQuestionTypeCount } from "../tests/toolbox-question-type-count";
+import { toolboxQuestionTypeCount } from "../tests/creator-tester";
 
 class CreatorPresetEditorModelTester extends CreatorPresetEditorModel {
   private getQuestionRowContextActions(question: Question, item_name: string) {

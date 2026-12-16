@@ -13,8 +13,8 @@ import {
   generalGroupName,
   selectedObjectTextSelector,
   objectSelectorButton,
+  toolboxQuestionTypeCount,
 } from "../helper";
-import { toolboxQuestionTypeCount } from "../../packages/survey-creator-core/tests/toolbox-question-type-count";
 import type { Locator, Page } from "@playwright/test";
 
 const title = "Responsiveness";

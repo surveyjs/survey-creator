@@ -13,8 +13,8 @@ import {
   setAllowEditSurveyTitle,
   doDragDrop,
   waitForAnimationFrames,
+  toolboxQuestionTypeCount,
 } from "../helper";
-import { toolboxQuestionTypeCount } from "../../packages/survey-creator-core/tests/toolbox-question-type-count";
 
 const title = "Toolbox";
 const matrixCategoryItemCount = 3;

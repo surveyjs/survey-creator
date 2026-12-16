@@ -1,5 +1,4 @@
-import { urlPresets, test, expect, showPresets, doDragDrop, showCreatorSettings, loadCreatorLocales } from "./helper";
-import { toolboxQuestionTypeCount } from "../packages/survey-creator-core/tests/toolbox-question-type-count";
+import { urlPresets, test, expect, showPresets, doDragDrop, showCreatorSettings, loadCreatorLocales, toolboxQuestionTypeCount } from "./helper";
 
 const title = "Presets";
 async function getRowsInputValues(matrix: any) {
