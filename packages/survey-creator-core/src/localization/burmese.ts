@@ -194,8 +194,6 @@ export var mmStrings = {
     saved: "သိမ်းဆည်းပြီး",
     // "Error! Editor content is not saved."
     saveError: "အမှား! တည်းဖြတ်မှုမရှိသိမ်းဆည်းပါ။",
-    // "Language Settings"
-    translationPropertyGridTitle: "ဘာသာစကားဆက်တင်များ",
     // "Theme Settings"
     themePropertyGridTitle: "အကြောင်းအရာဆက်တင်များ",
     // addLanguageTooltip: "Add Language",

@@ -240,8 +240,6 @@ export let svStrings = {
     saved: "Sparat",
     // "Error! Editor content is not saved."
     saveError: "Fel! Innehållet i enkäten är inte sparat.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Språkinställningar",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Tema Inställningar",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export let svStrings = {
     translationSideBySideViewGrid: "Rutnät",
     // [Auto-translated] "View"
     translationView: "Visa",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Översätt manuellt",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Rensa allt",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Rensa alla översättningar på det här språket?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Rensa alla översättningar för {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Du kommer inte att kunna återställa den",
     // [Auto-translated] "Actions"

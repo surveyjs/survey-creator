@@ -10,8 +10,8 @@ import {
   generalGroupName,
   getVisibleSelectListItemByText,
   mockChoicesByUrl,
+  toolboxQuestionTypeCount,
 } from "../helper";
-import { toolboxQuestionTypeCount } from "../../packages/survey-creator-core/tests/toolbox-question-type-count";
 
 const title = "Question wrapper";
 

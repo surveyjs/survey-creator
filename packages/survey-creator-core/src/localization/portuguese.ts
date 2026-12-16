@@ -240,8 +240,6 @@ export var portugueseTranslation = {
     saved: "Gravado",
     // "Error! Editor content is not saved."
     saveError: "Erro! Conteúdo do editor não foi salvo.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Configurações de Idioma",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Configurações do tema",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var portugueseTranslation = {
     translationSideBySideViewGrid: "Grid",
     // [Auto-translated] "View"
     translationView: "Ver",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Traduzir manualmente",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Limpar tudo",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Apagar todas as traduções nesse idioma?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Limpar todas as traduções para {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Você não conseguirá restaurá-lo",
     // [Auto-translated] "Actions"

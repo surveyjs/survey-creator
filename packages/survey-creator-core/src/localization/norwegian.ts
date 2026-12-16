@@ -240,8 +240,6 @@ export var nbStrings = {
     saved: "Lagret",
     // "Error! Editor content is not saved."
     saveError: "Feil! Skjema innhold er ikke lagret.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Språkinnstillinger",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Tema innstillinger",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var nbStrings = {
     translationSideBySideViewGrid: "Rutenett",
     // [Auto-translated] "View"
     translationView: "Vis",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Oversett manuelt",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Slett alt",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Klarer du alle oversettelser på dette språket?",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Fjern alt",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Klarer du alle oversettelser for {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Du vil ikke kunne gjenopprette det",
     // [Auto-translated] "Actions"

@@ -240,8 +240,6 @@ export var ruStrings = {
     saved: "Сохраненный",
     // "Error! Editor content is not saved."
     saveError: "Ошибка! Содержание редактора не сохранено.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Языковые настройки",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Настройки темы",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var ruStrings = {
     translationSideBySideViewGrid: "Сетка",
     // [Auto-translated] "View"
     translationView: "Просмотр",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Перевод вручную",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Очистить всё",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Очистить все переводы на этом языке?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Очистить все переводы для {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Вы не сможете его восстановить",
     // [Auto-translated] "Actions"

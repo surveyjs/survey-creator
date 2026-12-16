@@ -240,8 +240,6 @@ export var fiStrings = {
     saved: "Tallennettu",
     // "Error! Editor content is not saved."
     saveError: "Virhe! Editorin sisältöä ei ole tallennettu.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Kieliasetukset",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Teeman asetukset",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var fiStrings = {
     translationSideBySideViewGrid: "Ruudukko",
     // [Auto-translated] "View"
     translationView: "Näytä",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Käännä manuaalisesti",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Tyhjennä kaikki",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Tyhjennetäänkö kaikki käännökset tällä kielellä?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Tyhjennetäänkö kaikki käännökset {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Et pysty palauttamaan sitä",
     // [Auto-translated] "Actions"

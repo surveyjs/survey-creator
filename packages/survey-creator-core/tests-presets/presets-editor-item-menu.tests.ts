@@ -82,7 +82,7 @@ const json = {
     ]
   }
 };
-const unsortedToolboxItemCount = 19;
+const toolboxMatrixItemCount = 19;
 
 test("Preset edit, context menu - defaut toolbox matrices", () => {
   const editor = new CreatorPresetEditorModelTester(json);
@@ -90,7 +90,7 @@ test("Preset edit, context menu - defaut toolbox matrices", () => {
   const value = editor.getValue("toolbox_matrix");
   expect(value.filter(v => v.name === "ranking")).toHaveLength(1);
   expect(value.filter(v => v.name === "text")).toHaveLength(0);
-  expect(value).toHaveLength(unsortedToolboxItemCount);
+  expect(value).toHaveLength(toolboxMatrixItemCount);
 
   const cats = editor.getValue("toolbox_categories");
   expect(cats).toHaveLength(2);
@@ -177,7 +177,7 @@ test("Preset edit, categories context menu - remove", () => {
   const unsorted = editor.getValue("toolbox_matrix");
   expect(cats[0].items).toHaveLength(3);
   expect(cats[0].items.filter(i => i.name == "comment")).toHaveLength(1);
-  expect(unsorted).toHaveLength(unsortedToolboxItemCount);
+  expect(unsorted).toHaveLength(toolboxMatrixItemCount);
   actions.filter(a => a.id == "remove-from")[0].action();
 
   const cats2 = editor.getValue("toolbox_categories");
@@ -197,7 +197,7 @@ test("Preset edit, categories context menu - check move to category", () => {
   expect(cats[0].items.filter(i => i.name == "comment")).toHaveLength(1);
   expect(cats[1].items).toHaveLength(2);
   expect(cats[1].items.filter(i => i.name == "comment")).toHaveLength(0);
-  expect(unsorted).toHaveLength(unsortedToolboxItemCount);
+  expect(unsorted).toHaveLength(toolboxMatrixItemCount);
   actions.filter(a => a.id == "move-to-categories")[0].items.filter(a => a.id == "to-containers")[0].action();
 
   const cats2 = editor.getValue("toolbox_categories");
@@ -208,7 +208,7 @@ test("Preset edit, categories context menu - check move to category", () => {
   expect(cats2[1].category).toBe("containers");
   expect(cats2[1].items).toHaveLength(3);
   expect(cats2[1].items.filter(i => i.name == "comment")).toHaveLength(1);
-  expect(unsorted2).toHaveLength(unsortedToolboxItemCount);
+  expect(unsorted2).toHaveLength(toolboxMatrixItemCount);
   expect(unsorted.filter(i => i.name == "comment")).toHaveLength(0);
 });
 
@@ -220,7 +220,7 @@ test("Preset edit, context menu - check move to new category", () => {
   expect(cats).toHaveLength(2);
   expect(cats[0].items).toHaveLength(3);
   expect(cats[0].items.filter(i => i.name == "comment")).toHaveLength(1);
-  expect(unsorted).toHaveLength(unsortedToolboxItemCount);
+  expect(unsorted).toHaveLength(toolboxMatrixItemCount);
   actions.filter(a => a.id == "move-to-new-category")[0].action();
 
   const cats2 = editor.getValue("toolbox_categories");
@@ -231,7 +231,7 @@ test("Preset edit, context menu - check move to new category", () => {
   expect(cats2[2].category).toBe("category1");
   expect(cats2[2].items).toHaveLength(1);
   expect(cats2[2].items.filter(i => i.name == "comment")).toHaveLength(1);
-  expect(unsorted2).toHaveLength(unsortedToolboxItemCount);
+  expect(unsorted2).toHaveLength(toolboxMatrixItemCount);
   expect(unsorted.filter(i => i.name == "comment")).toHaveLength(0);
 });
 
@@ -253,7 +253,7 @@ test("Preset edit (no categories), context menu - defaut toolbox matrices", () =
   const value = editor.getValue("toolbox_matrix");
   expect(value.filter(v => v.name === "ranking")).toHaveLength(1);
   expect(value.filter(v => v.name === "text")).toHaveLength(0);
-  expect(value).toHaveLength(unsortedToolboxItemCount);
+  expect(value).toHaveLength(toolboxMatrixItemCount);
 
   const cats = editor.getValue("toolbox_items");
   expect(cats).toHaveLength(5);
@@ -329,7 +329,7 @@ test("Preset edit (no categories), categories context menu - remove", () => {
   const unsorted = editor.getValue("toolbox_matrix");
   expect(items).toHaveLength(5);
   expect(items.filter(i => i.name == "comment")).toHaveLength(1);
-  expect(unsorted).toHaveLength(unsortedToolboxItemCount);
+  expect(unsorted).toHaveLength(toolboxMatrixItemCount);
   actions.filter(a => a.id == "remove-from")[0].action();
 
   const items2 = editor.getValue("toolbox_categories");

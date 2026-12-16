@@ -54,7 +54,7 @@ const surveyStringsDialogs = [
     prepare: async (_page) => { },
     open: async (page, pages: Array<any>) => {
       await openTranslation(page, { locale: "de", pages });
-      await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+      await page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" }).click();
     },
     close: clickDone
   }

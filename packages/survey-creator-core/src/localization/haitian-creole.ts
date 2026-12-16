@@ -240,8 +240,6 @@ export var htStrings = {
     saved: "Sove",
     // "Error! Editor content is not saved."
     saveError: "Erè! Kontni editè a pa sove.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Anviwònman Lang",
     // "Theme Settings"
     themePropertyGridTitle: "Anviwònman tèm",
     // "Add Language"
@@ -302,12 +300,12 @@ export var htStrings = {
     translationSideBySideViewGrid: "Kadriyaj",
     // [Auto-translated] "View"
     translationView: "Gade",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Tradui manyèlman",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Netwaye tout bagay",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Èske tout tradiksyon nan lang sa a klè?",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Tradui Manyèlman",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Efase Tout",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Efase tout tradiksyon pou {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Ou pap kapab retabli li",
     // [Auto-translated] "Actions"

@@ -240,8 +240,6 @@ export var huStrings = {
     saved: "Mentve",
     // "Error! Editor content is not saved."
     saveError: "Hiba! A szerkesztő értéke nem került mentésre.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Nyelvi beállítások",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Téma beállítások",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var huStrings = {
     translationSideBySideViewGrid: "Rács",
     // [Auto-translated] "View"
     translationView: "Megtekintés",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Kézi fordítás",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Összes törlése",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Törölni az összes fordítást ezen a nyelven?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Törölni az összes fordítást {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Nem fogja tudni visszaállítani",
     // [Auto-translated] "Actions"

@@ -223,13 +223,14 @@ test.describe(title, () => {
     await compareScreenshot(page, table, "translation-side-by-side-grid-single-page.png");
   });
 
-  test("side by side: the form view with every translate action state, and the side panel", async ({ page }) => {
+  test("side by side: the form view with the translate action states, and the side panel", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1100 });
     await setMachineTranslationHandler(page);
     await openTranslation(page, formViewJSON);
     const target = page.locator(".st-side-by-side__target");
     await expect(target.locator(".sd-header__text .svc-translation-state--translated")).toBeVisible();
-    await expect(target.locator(".sd-page__title .svc-translation-state--none")).toBeVisible();
+    // The page has no title and no description: no header row and no action.
+    await expect(target.locator(".sd-page__title")).toHaveCount(0);
     await expect(target.locator("[data-name=q1] .svc-translation-state--translated")).toBeVisible();
     await expect(target.locator("[data-name=q2] .svc-translation-state--untranslated")).toHaveText("0/2");
     await expect(target.locator("[data-name=q3] .svc-translation-state--untranslated")).toHaveText("3/4");
@@ -237,7 +238,7 @@ test.describe(title, () => {
     const sidebar = page.locator(".svc-side-bar");
     await expect(sidebar.locator(".st-language-settings__progress")).toHaveText("6 of 9 strings translated");
     await expect(sidebar.getByRole("button", { name: "Auto-translate All" })).toBeEnabled();
-    await expect(sidebar.getByRole("button", { name: "Clear all" })).toBeEnabled();
+    await expect(sidebar.getByRole("button", { name: "Clear All" })).toBeEnabled();
     await movePointerAway(page);
     await compareScreenshot(page, ".svc-creator", "translation-side-by-side.png");
     await compareScreenshot(page, sidebar, "translation-side-by-side-side-panel.png");
@@ -250,9 +251,9 @@ test.describe(title, () => {
     const sidebar = page.locator(".svc-side-bar");
     const progress = sidebar.locator(".st-language-settings__progress");
     await expect(progress).toHaveText("6 of 9 strings translated");
-    await sidebar.getByRole("button", { name: "Clear all" }).click();
+    await sidebar.getByRole("button", { name: "Clear All" }).click();
     const alert = page.locator(".sv-popup.svc-creator-confirm-dialog");
-    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations in this language?");
+    await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations for Français?"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
     await waitForAlert(page, alert);
     await hideContentBehindPopup(page);
     await compareScreenshot(page, alert.locator(".sv-popup__container"), "translation-side-by-side-clear-all-alert.png");
@@ -261,7 +262,7 @@ test.describe(title, () => {
     await alert.getByRole("button", { name: "Clear" }).click();
     await expect(alert).toHaveCount(0);
     await expect(progress).toHaveText("0 of 9 strings translated");
-    await expect(sidebar.getByRole("button", { name: "Clear all" })).toBeDisabled();
+    await expect(sidebar.getByRole("button", { name: "Clear All" })).toBeDisabled();
     await movePointerAway(page);
     await compareScreenshot(page, sidebar, "translation-side-by-side-side-panel-nothing-translated.png");
   });
@@ -297,7 +298,7 @@ test.describe(title, () => {
   test("side by side: the Untranslated strings dialog of a single page is sized by its content", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openTranslation(page, formViewJSON);
-    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" }).click();
     const dialog = getUntranslatedDialog(page);
     await expect(dialog.locator(".st-translation-group--single")).toHaveCount(1);
     await expect(getTargetCell(dialog)).toHaveCount(3);
@@ -314,7 +315,7 @@ test.describe(title, () => {
   test("side by side: the Untranslated strings dialog of several pages takes the full height, one group collapsed", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openTranslation(page, twoPagesTitledJSON);
-    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" }).click();
     const dialog = getUntranslatedDialog(page);
     const groupTitles = dialog.locator(".st-translation-group .st-panel__title");
     await expect(groupTitles).toHaveCount(2);
@@ -376,7 +377,8 @@ test.describe(title, () => {
       }]
     }, { targetLocale: "ar" });
     const target = page.locator(".st-side-by-side__target");
-    await expect(target.locator(".svc-translation-state")).toHaveCount(4);
+    // The survey, the panel and the question: page1 has no title and no description, so no action.
+    await expect(target.locator(".svc-translation-state")).toHaveCount(3);
     await expect.poll(() => target.locator(".svc-translation-state").first().evaluate(el => getComputedStyle(el).direction)).toBe("rtl");
     // Mirrored: every action sits at the inline end, left of its title.
     await expect.poll(() => target.locator(".svc-translation-state").evaluateAll(actions => actions.every(action => {
@@ -418,7 +420,7 @@ test.describe(title, () => {
     await compareScreenshot(page, ".st-side-by-side", "translation-side-by-side-choices-show-more.png");
   });
 
-  test("side by side: empty survey and page titles show placeholders with translate actions", async ({ page }) => {
+  test("side by side: an empty survey title shows a placeholder with a translate action, an empty page has no header", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 700 });
     await openTranslation(page, {
       locale: "de",
@@ -427,9 +429,8 @@ test.describe(title, () => {
     });
     const target = page.locator(".st-side-by-side__target");
     await expect(target.locator("[aria-placeholder='Survey Title']")).toBeVisible();
-    await expect(target.locator("[aria-placeholder='Page 1']")).toBeVisible();
     await expect(target.locator(".sd-container-modern__title .svc-translation-state--untranslated")).toBeVisible();
-    await expect(target.locator(".sd-page__title .svc-translation-state--none")).toBeVisible();
+    await expect(target.locator(".sd-page__title")).toHaveCount(0);
     await movePointerAway(page);
     await compareScreenshot(page, ".st-side-by-side", "translation-side-by-side-empty.png");
   });
@@ -457,7 +458,7 @@ test.describe(title, () => {
     await openTranslation(page, twoPagesTitledJSON, { mobile: true });
     // The tab adds no button for the side panel in the mobile view: it is opened through the API.
     await page.evaluate(() => (window as any).creator.sidebar.expandSidebar());
-    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate manually" }).click();
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Translate Manually" }).click();
     const dialog = getUntranslatedDialog(page);
     await expect(dialog).toHaveClass(/sv-popup--modal-overlay/);
     await expect(getTargetCell(dialog).first()).toBeVisible();
@@ -505,6 +506,29 @@ test.describe(title, () => {
     await page.locator(".spg-title .sd-action").first().click();
     await page.locator("span", { hasText: "Bahasa Indonesia" }).click();
     await compareScreenshot(page, page.locator(".spg-root-modern.st-properties"), "translation-property-grid.png");
+  });
+
+  test("tranlation property grid with a scrollbar, multiple languages mode", async ({ page }) => {
+    // A low window makes the languages list taller than the side panel: its scrollbar must sit at the
+    // panel edge, not inside the side padding of the panel content.
+    await page.setViewportSize({ width: 1600, height: 450 });
+    await openTranslation(page, {
+      pages: [{
+        name: "page1",
+        elements: [{
+          type: "text",
+          name: "question1",
+          title: { default: "Question 1", fr: "Question 1 fr", de: "Frage 1", es: "Pregunta 1", it: "Domanda 1" }
+        }]
+      }]
+    }, { mode: "multipleLanguages" });
+    const root = page.locator(".spg-root-modern.st-properties");
+    const scroller = root.locator(".sv-scroll__scroller").first();
+    await expect.poll(() => scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    // The scrollbar shows while the pointer is over the panel: the pointer rests on the "Actions" caption, plain text.
+    await root.locator(".st-language-settings__caption").hover();
+    await expect(root.locator(".sv-scroll__scrollbar").first()).toBeVisible();
+    await compareScreenshot(page, root, "translation-property-grid-scrollbar.png");
   });
 
   test("tranlation property grid + onMachineTranslate", async ({ page }) => {

@@ -408,7 +408,7 @@ export class QuestionToolbox
     matrix: ["matrix", "matrixdropdown", "matrixdynamic"],
     misc: ["html", "expression", "image", "signaturepad", "filter"]
   };
-  private _orderedQuestions = Object.values(QuestionToolbox.defaultCategories).reduce((result: Array<string>, items) => {
+  private _orderedQuestions: Array<string> = Object.values(QuestionToolbox.defaultCategories).reduce((result: Array<string>, items) => {
     return result.concat(items);
   }, []);
   private _containerElementValue: HTMLElement;

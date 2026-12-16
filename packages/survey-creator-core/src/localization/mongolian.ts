@@ -240,8 +240,6 @@ export var mnStrings = {
     saved: "Хадгалсан",
     // "Error! Editor content is not saved."
     saveError: "Алдаа! Зассан агуулга хадгалагдаагүй байна.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Хэлний тохиргоо",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Сэдвийн тохиргоо",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var mnStrings = {
     translationSideBySideViewGrid: "Тор",
     // [Auto-translated] "View"
     translationView: "Үзэх",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Гараар орчуулах",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Бүгдийг арилгах",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Энэ хэл дээрх бүх орчуулгыг цэвэрлэх үү?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Бүх орчуулгыг цэвэрлэх {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Та үүнийг сэргээж чадахгүй",
     // [Auto-translated] "Actions"
