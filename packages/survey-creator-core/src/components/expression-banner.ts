@@ -99,6 +99,15 @@ export class ExpressionBannerModel extends Base {
     if (!prop.isVisible("", el) || !prop.isEnable(el)) return false;
     return !prop.overridingProperty || !el[prop.overridingProperty];
   }
+  // Called when the expression may have become editable, or stopped being so (onPermissionsChanged, a disabled sidebar):
+  // the field renders again. An edit the expression no longer allows ends at once, so the user sees the editor close:
+  // its text could not be written when the focus leaves it (commitEditing).
+  public updatePermissions(): void {
+    this.setPropertyValue("permissionsRevision", (this.getPropertyValue("permissionsRevision") || 0) + 1);
+    if (this.isEditing && !this.canEdit()) {
+      this.cancelEditing();
+    }
+  }
   // The designer tab calls it when a question, panel or calculated value is added, removed or renamed:
   // the problem flag is checked again when it is next read, once the change is complete
   public resetProblem(): void {
@@ -127,7 +136,8 @@ export class ExpressionBannerModel extends Base {
     // (a new question or calculated value may have made it valid); a value set meanwhile has dropped it.
     if (text === startText && this.erroredExpression === undefined) return;
     const el: any = this.question;
-    // editing is no longer allowed (a collaboration lock, a read-only creator): the text is dropped
+    // editing is no longer allowed with no notification (a host's answer that changed without
+    // notifyPermissionsChanged): the text is dropped
     if (el.isDisposed || !this.canEdit()) return;
     const oldValue = el.expression;
     const newValue = editorTextToExpression(text);
@@ -263,9 +273,8 @@ export class ExpressionBannerModel extends Base {
       this.updateText();
     }
   }
-  // the field renders again: it may have become editable, or stopped being so
   private onPermissionsChanged = (): void => {
-    this.setPropertyValue("permissionsRevision", (this.getPropertyValue("permissionsRevision") || 0) + 1);
+    this.updatePermissions();
   };
   // the text of an edit that was not written changed: here, or in the property grid
   private onErroredValueChanged = (obj: Base, propertyName: string): void => {

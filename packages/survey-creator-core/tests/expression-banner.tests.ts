@@ -1,5 +1,5 @@
 import { QuestionAdornerViewModel } from "../src/components/question";
-import { CalculatedValue, Serializer, SurveyModel } from "survey-core";
+import { CalculatedValue, ItemValue, Serializer, SurveyModel } from "survey-core";
 import { CreatorTester } from "./creator-tester";
 import { onTestFinished, vi } from "vitest";
 import { ExpressionEditorModel } from "../src/expression-editor/expression-editor";
@@ -564,6 +564,48 @@ test("Expression question: no in-place edit when the expression cannot be edited
   expect(adorner.expressionBanner.isEditing).toBe(false);
   expect(creator.survey.getQuestionByName("q1").expression).toBe("1 + 1");
 });
+test("Expression question: the in-place edit ends at once when a permissions change or a disabled sidebar locks the expression", (): any => {
+  useFakeFocusTimers();
+  let allowEdit = true;
+  const { creator, question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] });
+  creator.onElementAllowOperations.add((_, options) => {
+    options.allowEdit = allowEdit;
+  });
+  const banner = adorner.expressionBanner;
+  let modifiedCount = 0;
+  creator.onModified.add(() => modifiedCount++);
+
+  // a collaborator locks the question: the editor closes, nothing is written or kept
+  banner.startEditing();
+  typeInExpressionEditor(adorner, "5");
+  allowEdit = false;
+  creator.notifyPermissionsChanged();
+  expect(banner.isEditing).toBe(false);
+  expect(banner.isFieldEditable).toBe(false);
+  expect(question.expression).toBe("1 + 1");
+  expect(question.errored_expression).toBeUndefined();
+  expect(banner.fieldText).toBe("1 + 1");
+  // a permissions change that keeps the expression editable keeps the edit
+  allowEdit = true;
+  creator.notifyPermissionsChanged();
+  banner.startEditing();
+  typeInExpressionEditor(adorner, "6");
+  creator.notifyPermissionsChanged();
+  expect(banner.isEditing).toBe(true);
+  banner.commitEditing();
+  expect(question.expression).toBe("6");
+  expect(modifiedCount).toBe(1);
+
+  // the sidebar is disabled
+  banner.startEditing();
+  typeInExpressionEditor(adorner, "7");
+  creator.setSidebarEnabled(false);
+  expect(banner.isEditing).toBe(false);
+  expect(question.expression).toBe("6");
+  expect(modifiedCount).toBe(1);
+  creator.setSidebarEnabled(true);
+  expect(banner.isFieldEditable).toBe(true);
+});
 test("Expression question: only one banner is in the edit mode at a time", (): any => {
   useFakeFocusTimers();
   const creator = new CreatorTester();
@@ -1026,6 +1068,39 @@ test("Expression question: a new calculated value or a rename that makes an unkn
   // a question renamed to the unknown name
   creator.survey.getQuestionByName("a").name = "y";
   expect(banner2.fieldCss).not.toContain("sd-formbox--error");
+});
+test("Expression question: a new or renamed matrix row, matrix column or multiple text item clears the banner's problem flag", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = {
+    elements: [
+      { type: "matrixdropdown", name: "m", rows: ["r1"], columns: [{ name: "c1" }] },
+      { type: "multipletext", name: "mt", items: [{ name: "item1" }] },
+      { type: "expression", name: "q1", expression: "{m.r2.c1} + 1" },
+      { type: "expression", name: "q2", expression: "{m.r3.c1} + 1" },
+      { type: "expression", name: "q3", expression: "{m.r1.c2} + 1" },
+      { type: "expression", name: "q4", expression: "{mt.item2} + 1" }
+    ]
+  };
+  creator.expressionsValidateVariables = true;
+  const banners = ["q1", "q2", "q3", "q4"].map(name =>
+    new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName(name), <any>undefined).expressionBanner);
+  banners.forEach(banner => expect(banner.fieldCss).toContain("sd-formbox--error"));
+  const matrix = creator.survey.getQuestionByName("m");
+  // a new row
+  matrix.rows.push(new ItemValue("r2"));
+  expect(banners[0].fieldCss).not.toContain("sd-formbox--error");
+  expect(banners[1].fieldCss).toContain("sd-formbox--error");
+  // a renamed row: the expression that names it follows the rename, the one that named the new name gets valid
+  matrix.rows[1].value = "r3";
+  expect(banners[1].fieldCss).not.toContain("sd-formbox--error");
+  expect(creator.survey.getQuestionByName("q1").expression).toBe("{m.r3.c1} + 1");
+  expect(banners[0].fieldCss).not.toContain("sd-formbox--error");
+  // a new column
+  matrix.addColumn("c2");
+  expect(banners[2].fieldCss).not.toContain("sd-formbox--error");
+  // a new multiple text item
+  creator.survey.getQuestionByName("mt").addItem("item2");
+  expect(banners[3].fieldCss).not.toContain("sd-formbox--error");
 });
 test("Expression question: an unrelated property change doesn't check the banner's problem flag again", (): any => {
   const { creator, question, adorner } = createExpressionAdorner({

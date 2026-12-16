@@ -20,8 +20,14 @@ import { ComponentContainerModel } from "../component-container/component-contai
 import { ISurveyPropertyGridDefinition } from "../../question-editor/definition";
 import type { ExpressionBannerModel } from "../expression-banner";
 
-// The properties whose changes add, remove or rename the names an expression refers to
-const surveyStructureProperties = ["pages", "elements", "templateElements", "calculatedValues", "name", "valueName"];
+// The properties whose changes add, remove or rename the names an expression refers to: questions, panels and
+// calculated values, and the parts of a question's value an expression can name ({matrix.row.column}, {multipletext.item})
+const surveyStructureProperties = ["pages", "elements", "templateElements", "calculatedValues", "name", "valueName", "rows", "columns", "items"];
+function isSurveyStructureChange(obj: Base, propName: string): boolean {
+  if (surveyStructureProperties.indexOf(propName) > -1) return true;
+  // a renamed matrix row: the rows are item values, the value is the row's name
+  return propName === "value" && (<any>obj).ownerPropertyName === "rows";
+}
 
 export class TabDesignerPlugin implements ICreatorPlugin {
   public model: TabDesignerViewModel;
@@ -129,6 +135,8 @@ export class TabDesignerPlugin implements ICreatorPlugin {
 
   public setSidebarEnabled(value: boolean) {
     this.tabControlModel.expandCollapseAction.enabled = value;
+    // a banner's expression can be edited only while the sidebar is enabled
+    this.expressionBanners.forEach(banner => banner.updatePermissions());
   }
   public get isSidebarEnabled(): boolean {
     return this.tabControlModel.expandCollapseAction.enabled;
@@ -457,9 +465,9 @@ export class TabDesignerPlugin implements ICreatorPlugin {
     if (!!this.model) {
       this.model.onDesignerSurveyPropertyChanged(obj, propName);
     }
-    if (this.expressionBanners.size > 0 && surveyStructureProperties.indexOf(propName) > -1) {
-      // a question, panel or calculated value was added, removed or renamed: an expression's names may be
-      // known or unknown now. The flags are checked again when a banner renders.
+    if (this.expressionBanners.size > 0 && isSurveyStructureChange(obj, propName)) {
+      // a question, panel, calculated value, matrix row or column or multiple text item was added, removed or
+      // renamed: an expression's names may be known or unknown now. The flags are checked again when a banner renders.
       this.expressionBanners.forEach(banner => banner.resetProblem());
     }
   }
