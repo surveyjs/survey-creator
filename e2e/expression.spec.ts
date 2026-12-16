@@ -129,8 +129,6 @@ test.describe("Expression question banner", () => {
     const wrapper = page.locator(".svc-question__content--expression .svc-carry-forward-panel-wrapper");
     const content = page.locator(".svc-question__content--expression");
     const field = content.locator(".svc-expression-banner__field");
-    // the renderers with no in-place editor show the expression as text
-    if (await field.count() === 0) return;
     const check = async (width: string, buttons: Array<string>) => {
       await wrapper.evaluate((el: HTMLElement, width: string) => { el.style.width = width; }, width);
       const text = field.locator(".svc-expression-banner__text");
@@ -165,8 +163,7 @@ test.describe("Expression question banner", () => {
     await wrapper.evaluate((el: HTMLElement) => { el.style.width = "520px"; });
     const widths = await banner.evaluate((el: HTMLElement) => {
       const style = getComputedStyle(el);
-      // the editable field's text (React), or the banner's text
-      const text = (el.querySelector(".svc-expression-banner__text") || el.querySelector("span")) as HTMLElement;
+      const text = el.querySelector(".svc-expression-banner__text") as HTMLElement;
       return {
         text: text.getBoundingClientRect().width,
         textScroll: text.scrollWidth,
@@ -191,8 +188,6 @@ test.describe("Expression question banner", () => {
       };
     });
     const field = page.locator(".svc-question__content--expression .svc-expression-banner__field");
-    // the renderers with no in-place editor show the expression as text
-    if (await field.count() === 0) return;
     await field.click();
     await page.locator(".svc-question__content--expression").getByRole("button", { name: "Insert question or variable" }).click();
     const popupContent = page.locator(".sv-popup__container").filter({ visible: true });
@@ -215,8 +210,6 @@ test.describe("Expression question banner", () => {
 
   test("A long expression makes the banner field taller, as the editor that opens in its place", async ({ page }) => {
     const field = page.locator(".svc-question__content--expression .svc-expression-banner__field");
-    // the renderers with no in-place editor show the expression as text
-    if (await field.count() === 0) return;
     const shortHeight = (await field.boundingBox())!.height;
     await page.evaluate(() => {
       window["creator"].survey.getQuestionByName("total").expression = "iif({price} > 100,\n  {price} * {quantity} * 0.9,\n  {price} * {quantity}\n)";

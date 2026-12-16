@@ -30,8 +30,9 @@ describe("Expression banner in the designer", () => {
     jest.useRealTimers();
   });
 
-  function render(): SurveyCreator {
+  function render(readOnly: boolean = false): SurveyCreator {
     const creator = new SurveyCreator({});
+    creator.readOnly = readOnly;
     creator.JSON = {
       elements: [
         { type: "text", name: "price" },
@@ -85,6 +86,20 @@ describe("Expression banner in the designer", () => {
     const text = container.querySelector("#" + field.getAttribute("aria-describedby")) as HTMLElement;
     expect(text.style.getPropertyValue("--ctr-expression-banner-max-rows")).toBe("10");
     expect(html(bannerOf("total"))).toMatchSnapshot();
+  });
+  test("a creator that can't edit shows the field as text: no button, no tab stop, no editor on a click", () => {
+    render(true);
+    const field = fieldOf("total");
+    expect(field.textContent).toBe("{price} * 2");
+    expect(field.getAttribute("role")).toBeNull();
+    expect(field.getAttribute("tabindex")).toBeNull();
+    expect(field.getAttribute("aria-label")).toBeNull();
+    expect(field.getAttribute("aria-describedby")).toBeNull();
+    act(() => {
+      Simulate.click(field);
+    });
+    expect(textareaOf("total")).toBeNull();
+    expect(fieldOf("total")).toBe(field);
   });
   test("the idle field keeps room for the toolbar buttons the editor shows at its width", () => {
     // jsdom lays out nothing: the width and the resize observer are the test's

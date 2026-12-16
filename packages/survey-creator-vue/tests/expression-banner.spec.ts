@@ -159,12 +159,16 @@ describe("Expression banner in the designer", () => {
     expect(classes(fieldOf("total"))).toEqual(["sd-comment", "sd-formbox", "sd-formbox--error", "svc-expression-banner__field"]);
     expect(textOf("total").textContent).toBe("{price} *");
   });
-  test("a creator that can't edit keeps the field", async () => {
+  test("a creator that can't edit shows the field as text: no button, no tab stop, no editor on a click", async () => {
     const creator = createCreator();
     creator.readOnly = true;
     await render(creator);
     const field = fieldOf("total");
-    expect(field.getAttribute("role")).toBe("button");
+    expect(field.textContent).toBe("{price} * 2");
+    expect(field.getAttribute("role")).toBeNull();
+    expect(field.getAttribute("tabindex")).toBeNull();
+    expect(field.getAttribute("aria-label")).toBeNull();
+    expect(field.getAttribute("aria-describedby")).toBeNull();
     await click(field);
     expect(fieldOf("total")).toBe(field);
     expect(textareaOf("total")).toBeNull();

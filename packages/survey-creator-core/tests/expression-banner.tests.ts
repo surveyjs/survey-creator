@@ -207,6 +207,49 @@ test("Expression question: the banner field follows the expression property's vi
   expect(adorner.expressionBanner.isEditing).toBe(false);
   expect(q2.expression).toBe("1 + 1");
 });
+test("Expression question: the banner field is a button only when its expression can be edited", (): any => {
+  const creator = new CreatorTester();
+  let canShowExpression = true;
+  creator.onPropertyShowing.add((_, options) => {
+    if (options.property.name === "expression") options.show = canShowExpression;
+  });
+  creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] };
+  const banner = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q1"), <any>undefined).expressionBanner;
+  expect(banner.isFieldEditable).toBe(true);
+  // read on each render: it follows canEdit
+  canShowExpression = false;
+  expect(banner.isFieldEditable).toBe(false);
+  canShowExpression = true;
+  expect(banner.isFieldEditable).toBe(true);
+
+  // a read-only creator reloads the survey: the new adorner's banner is not editable
+  creator.readOnly = true;
+  const readOnlyBanner = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q1"), <any>undefined).expressionBanner;
+  expect(readOnlyBanner.isFieldEditable).toBe(false);
+  expect(readOnlyBanner.fieldText).toBe("1 + 1");
+});
+test("Expression question: a permissions change makes the banner field render again, until the banner is disposed", (): any => {
+  const creator = new CreatorTester();
+  let allowEdit = false;
+  creator.onElementAllowOperations.add((_, options) => {
+    options.allowEdit = allowEdit;
+  });
+  creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] };
+  const adorner = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q1"), <any>undefined);
+  const banner = adorner.expressionBanner;
+  expect(banner.isFieldEditable).toBe(false);
+  // a renderer redraws on the banner's property changes: a host's answers have none, notifyPermissionsChanged has
+  let changedCount = 0;
+  banner.onPropertyChanged.add(() => changedCount++);
+  allowEdit = true;
+  creator.notifyPermissionsChanged();
+  expect(changedCount).toBe(1);
+  expect(banner.isFieldEditable).toBe(true);
+
+  adorner.dispose();
+  creator.notifyPermissionsChanged();
+  expect(changedCount).toBe(1);
+});
 test("Expression question: the banner shows an expression stored as a number", (): any => {
   const creator = new CreatorTester();
   creator.JSON = { elements: [{ type: "expression", name: "q1", expression: 5 }] };

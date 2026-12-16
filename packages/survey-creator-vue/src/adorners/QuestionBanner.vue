@@ -14,10 +14,10 @@
           <div
             ref="fieldRef"
             :class="banner.fieldCss"
-            role="button"
-            tabindex="0"
-            :aria-label="banner.fieldLabel"
-            :aria-describedby="banner.textId"
+            :role="banner.isFieldEditable ? 'button' : undefined"
+            :tabindex="banner.isFieldEditable ? 0 : undefined"
+            :aria-label="banner.isFieldEditable ? banner.fieldLabel : undefined"
+            :aria-describedby="banner.isFieldEditable ? banner.textId : undefined"
             @click="onFieldClick"
             @keydown="onFieldKeyDown"
           >

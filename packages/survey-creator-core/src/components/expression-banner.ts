@@ -13,7 +13,7 @@ const editorRows = 1;
 
 // An Expression question renders nothing in the designer (its value is calculated at runtime), so its banner
 // shows the expression instead: the whole expression in a read-only field that turns into the editor in place
-// when the property can be edited (canEdit, checked when the edit starts).
+// when the property can be edited (canEdit, checked when the edit starts; isFieldEditable on each render).
 // The question's adorner creates the model for an Expression question and disposes it when it lets the question go.
 // The renderer shows the field (fieldText, fieldCss, textCss) and starts the edit mode from it (a click calls
 // startEditing, keys go to onFieldKeyDown), shows the editor question while the edit mode is on, and passes the
@@ -35,6 +35,7 @@ export class ExpressionBannerModel extends Base {
     super();
     addErroredValueListener(question, this.onErroredValueChanged);
     question.registerFunctionOnPropertyValueChanged("expression", () => this.onExpressionChanged(), this.expressionListenerKey);
+    creator.onPermissionsChanged.add(this.onPermissionsChanged);
     this.designer?.expressionBanners.add(this);
   }
   public getType(): string {
@@ -75,6 +76,15 @@ export class ExpressionBannerModel extends Base {
   }
   public get isEditing(): boolean {
     return !!this.editor;
+  }
+  // The renderers read it on each render: the field is a button (role, tab stop, label) only when a click can start
+  // the edit mode. Otherwise it is plain text, so a screen reader doesn't announce a button that does nothing.
+  // Not stored: the renderers follow the creator's and the question's properties canEdit reads. The host events'
+  // answers (onElementAllowOperations, onPropertyShowing, onPropertyGetReadOnly) have no notifications of their own:
+  // a host whose answers change calls notifyPermissionsChanged, which changes permissionsRevision.
+  public get isFieldEditable(): boolean {
+    this.getPropertyValue("permissionsRevision");
+    return this.canEdit();
   }
   public canEdit(): boolean {
     const creator = this.creator;
@@ -225,6 +235,7 @@ export class ExpressionBannerModel extends Base {
     this.endEditing();
     this.beforeDestroyField();
     removeErroredValueListener(this.question, this.onErroredValueChanged);
+    this.creator.onPermissionsChanged.remove(this.onPermissionsChanged);
     this.question.unRegisterFunctionOnPropertyValueChanged("expression", this.expressionListenerKey);
     this.designer?.expressionBanners.delete(this);
     super.dispose();
@@ -251,6 +262,10 @@ export class ExpressionBannerModel extends Base {
       this.updateText();
     }
   }
+  // the field renders again: it may have become editable, or stopped being so
+  private onPermissionsChanged = (): void => {
+    this.setPropertyValue("permissionsRevision", (this.getPropertyValue("permissionsRevision") || 0) + 1);
+  };
   // the text of an edit that was not written changed: here, or in the property grid
   private onErroredValueChanged = (obj: Base, propertyName: string): void => {
     if (propertyName !== "expression") return;

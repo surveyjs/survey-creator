@@ -73,10 +73,12 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
     }
     // the field shows as many lines as the editor grows to
     const style = { "--ctr-expression-banner-max-rows": banner.fieldMaxRows } as React.CSSProperties;
+    // a field that can't start the edit mode is plain text
+    const isEditable = banner.isFieldEditable;
     return (
       <div className="svc-expression-banner">
-        <div ref={this.fieldRef}className={banner.fieldCss} role="button" tabIndex={0}
-          aria-label={banner.fieldLabel} aria-describedby={banner.textId}
+        <div ref={this.fieldRef} className={banner.fieldCss} role={isEditable ? "button" : undefined} tabIndex={isEditable ? 0 : undefined}
+          aria-label={isEditable ? banner.fieldLabel : undefined} aria-describedby={isEditable ? banner.textId : undefined}
           onClick={this.onFieldClick} onKeyDown={this.onFieldKeyDown}>
           <div className={banner.textCss} id={banner.textId} style={style}>{banner.fieldText}</div>
         </div>
