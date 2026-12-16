@@ -324,6 +324,12 @@ export class LogicItemEditor extends PropertyEditorSetupValue {
         cssClasses.mainRoot += " svc-logic-question-value sd-element--with-frame sd-question--with-frame";
       }
     }
+    // Rich text is a comment, so the reset above loads defaultCss.comment and drops the names
+    // updateCssClasses adds (editor, area, toolbar, grip). Run it again against defaultCss,
+    // the same classes a rich text question gets in a survey.
+    if (question.getType() === "richtext") {
+      (question as any).updateCssClasses(cssClasses, defaultCss);
+    }
     if (question.name === "removeAction") {
       question.allowRootStyle = false;
       cssClasses.mainRoot += " svc-logic-condition-remove-question";

@@ -3676,6 +3676,26 @@ test("SurveyLogicItem,  setValue css", () => {
   expect(setValueQuestion.cssClasses.mainRoot.indexOf("spg-question") > -1).toBeFalsy();
   ComponentCollection.Instance.clear();
 });
+test("SurveyLogicItem, setValue richtext uses the runtime class names", () => {
+  const survey = new SurveyModel({
+    elements: [
+      { type: "text", name: "q1" },
+      { type: "richtext", name: "q2" }
+    ],
+    triggers: [
+      { type: "setvalue", expression: "{q1}=1", setToName: "q2", setValue: "a" }
+    ]
+  });
+  const runtimeQuestion = new SurveyModel({ elements: [{ type: "richtext", name: "q2" }] }).getQuestionByName("q2");
+  const logic = new SurveyLogicUI(survey);
+  logic.matrixItems.visibleRows[0].showDetailPanel();
+  const triggerEditorPanel = <PanelModel>logic.itemEditor.panels[0].getElementByName("triggerEditorPanel");
+  const setValueQuestion = triggerEditorPanel.getQuestionByName("setValue");
+  expect(setValueQuestion.getType()).toBe("richtext");
+  ["root", "control", "content", "grip", "editor", "area", "display", "toolbar", "footer", "footerSpace", "toolbarStatic"].forEach(key => {
+    expect(setValueQuestion.cssClasses[key]).toBe(runtimeQuestion.cssClasses[key]);
+  });
+});
 test("Test questions css in an action panel", () => {
   const survey = new SurveyModel({
     elements: [
