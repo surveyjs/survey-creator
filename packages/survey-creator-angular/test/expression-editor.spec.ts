@@ -8,6 +8,13 @@ import { ExpressionEditorMirrorComponent } from "../src/custom-questions/express
 
 describe("Expression editor (expressionedit)", () => {
   let fixture: ComponentFixture<any> | undefined;
+  // The creator's CSS is not loaded here: a textarea keeps the browser's default width (about 20 characters), too
+  // narrow for the toolbar's buttons (QuestionExpressionEditModel.fitToolbar). It takes the host's width, as in the
+  // property grid.
+  const inputWidthStyle = document.createElement("style");
+  inputWidthStyle.textContent = ".svc-expression-editor__input { width: 100%; }";
+  beforeAll(() => document.head.appendChild(inputWidthStyle));
+  afterAll(() => inputWidthStyle.remove());
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [SurveyCreatorModule] }).compileComponents();
   });

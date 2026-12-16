@@ -201,9 +201,11 @@ test.describe("Expression question banner", () => {
     expect(x).toBeLessThan(popupBox.x + popupBox.width);
     expect(y).toBeGreaterThan(popupBox.y);
     expect(y).toBeLessThan(popupBox.y + popupBox.height);
-    const isPopupOnTop = await page.evaluate(({ x, y }) => {
-      const el = document.elementFromPoint(x, y);
-      return !!el && !!el.closest(".sv-popup__container");
+    // asked of the popup's root: survey-creator-js renders the creator in a shadow root, and the document's
+    // elementFromPoint gives its host
+    const isPopupOnTop = await popupContent.evaluate((popup, { x, y }) => {
+      const el = (popup.getRootNode() as Document | ShadowRoot).elementFromPoint(x, y);
+      return !!el && popup.contains(el);
     }, { x, y });
     expect(isPopupOnTop).toBe(true);
   });

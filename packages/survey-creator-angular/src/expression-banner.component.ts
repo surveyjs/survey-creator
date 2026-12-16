@@ -51,8 +51,13 @@ export class ExpressionBannerComponent extends BaseAngular<ExpressionBannerModel
     // Space and Enter type in the textarea (the creator's shortcuts skip a textarea for them)
     if (key2clickKeys.indexOf(event.key) > -1) event.stopPropagation();
   }
+  // Decided after the current change detection: Angular removes a destroyed view's nodes before its ngOnDestroy, where
+  // the adorner disposes the banner, and Chrome fires focusout on the focused textarea as it goes (still connected,
+  // with no relatedTarget). By then the banner is disposed, and the text being edited is dropped, not committed.
   public onEditorFocusOut(event: FocusEvent): void {
-    this.model.onEditorFocusOut(event, event.currentTarget as HTMLElement);
+    const banner = this.model;
+    const container = event.currentTarget as HTMLElement;
+    queueMicrotask(() => banner.onEditorFocusOut(event, container));
   }
   // the keyup of the key that closed the editor comes to the field: it must not click or blur it
   public onKeyUp(event: KeyboardEvent): void {

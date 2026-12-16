@@ -273,11 +273,16 @@ test.describe(title, () => {
       const getBox = async () => (await picker.boundingBox())!;
       const buttonBox = (await button.boundingBox())!;
       const collapsed = await getBox();
+      // the popup takes its new width as it renders, and moves to its button a moment later
+      // (survey-core's recalculatePositionAfterRender)
+      const getRight = async () => { const rect = await getBox(); return rect.x + rect.width; };
       await picker.getByRole("button", { name: "Show details" }).click();
       await expect.poll(async () => (await getBox()).width).toBeGreaterThan(collapsed.width);
+      await expect.poll(getRight).toBeCloseTo(buttonBox.x, 0);
       const expanded = await getBox();
       await picker.getByRole("button", { name: "Hide details" }).click();
       await expect.poll(async () => (await getBox()).width).toBe(collapsed.width);
+      await expect.poll(getRight).toBeCloseTo(buttonBox.x, 0);
       const back = await getBox();
       // the popup opens beside its button: the same top, and its edge at the button
       for (const rect of [collapsed, expanded, back]) {
