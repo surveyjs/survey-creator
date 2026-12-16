@@ -7,6 +7,9 @@ import { QuestionLinkValueModel } from "../src/components/link-value";
 
 const dummyQuestion = new QuestionLinkValueModel("q1");
 
+// Built-in toolbox question types. Bump this when survey-core registers another toolbox type.
+export const toolboxQuestionTypeCount = 23;
+
 export class CreatorTester extends SurveyCreatorModel {
   constructor(options: ICreatorOptions = {}, options2?: ICreatorOptions) {
     super(options, options2);
