@@ -1,8 +1,8 @@
 <ng-template #template>
   <div *ngIf="!model.editor" class="svc-expression-banner" (keyup)="onKeyUp($event)">
-    <div #field [class]="model.fieldCss" [attr.role]="model.isFieldEditable ? 'button' : null"
-      [attr.tabindex]="model.isFieldEditable ? 0 : null"
-      [attr.aria-label]="model.isFieldEditable ? model.fieldLabel : null"
+    <div #field [class]="model.fieldCss" [attr.role]="model.fieldRole"
+      [attr.tabindex]="model.fieldTabIndex"
+      [attr.aria-label]="model.fieldAriaLabel"
       (click)="model.startEditing()" (keydown)="model.onFieldKeyDown($event)">
       <div #text [class]="model.textCss"
         [style.--ctr-expression-banner-max-rows]="model.fieldMaxRows">{{ model.fieldText }}</div>

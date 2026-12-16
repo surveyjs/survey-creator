@@ -9,6 +9,7 @@ import { SurveyQuestionExpressionEdit } from "../custom-questions/ExpressionEdit
 // The model keeps the focus, the keys and the toolbar fit: the component calls its hooks.
 export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any> {
   private fieldRef: React.RefObject<HTMLDivElement> = React.createRef();
+  private textRef: React.RefObject<HTMLDivElement> = React.createRef();
 
   private get banner(): ExpressionBannerModel {
     return this.props.expression;
@@ -28,17 +29,8 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
     super.componentWillUnmount();
     this.banner?.beforeDestroyField();
   }
-  // After every render: the adorner can pass a new banner to the same component
   private afterRender(): void {
-    const banner = this.banner;
-    if (!banner) return;
-    const field = this.fieldRef.current;
-    if (!!field) {
-      banner.afterRenderField(field, field.firstElementChild as HTMLElement);
-    } else {
-      banner.beforeDestroyField();
-    }
-    banner.afterRenderEditor();
+    this.banner?.afterRender(this.fieldRef.current, this.textRef.current);
   }
   private onFieldClick = (): void => {
     this.banner.startEditing();
@@ -73,14 +65,12 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
     }
     // the field shows as many lines as the editor grows to
     const style = { "--ctr-expression-banner-max-rows": banner.fieldMaxRows } as React.CSSProperties;
-    // a field that can't start the edit mode is plain text
-    const isEditable = banner.isFieldEditable;
     return (
       <div className="svc-expression-banner">
-        <div ref={this.fieldRef} className={banner.fieldCss} role={isEditable ? "button" : undefined} tabIndex={isEditable ? 0 : undefined}
-          aria-label={isEditable ? banner.fieldLabel : undefined}
+        <div ref={this.fieldRef} className={banner.fieldCss} role={banner.fieldRole} tabIndex={banner.fieldTabIndex}
+          aria-label={banner.fieldAriaLabel}
           onClick={this.onFieldClick} onKeyDown={this.onFieldKeyDown}>
-          <div className={banner.textCss} style={style}>{banner.fieldText}</div>
+          <div ref={this.textRef} className={banner.textCss} style={style}>{banner.fieldText}</div>
         </div>
       </div>
     );

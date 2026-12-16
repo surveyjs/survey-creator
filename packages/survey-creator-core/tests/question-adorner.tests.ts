@@ -2075,13 +2075,13 @@ test("Expression question: detaching the adorner while editing disposes of the e
   expect(adorner2.expressionBanner.isEditing).toBe(false);
   // the disposed banner leaves the designer tab
   const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
-  expect(designer.expressionBanners.has(banner2)).toBe(false);
+  expect(designer["expressionBanners"].has(banner2)).toBe(false);
   adorner2.expressionBanner.startEditing();
   expect(adorner2.expressionBanner.isEditing).toBe(true);
   expect(adorner2.expressionBanner.editor.editor.text).toBe("5");
   const banner3 = adorner2.expressionBanner;
   adorner2.dispose();
-  expect(designer.expressionBanners.has(banner3)).toBe(false);
+  expect(designer["expressionBanners"].has(banner3)).toBe(false);
   expect(banner3.isEditing).toBe(false);
   expect(banner3.isDisposed).toBe(true);
   expect(adorner2.expressionBanner).toBeUndefined();

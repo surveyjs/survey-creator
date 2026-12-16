@@ -2,7 +2,7 @@ import { Base, DomDocumentHelper, EventBase, ITextArea, QuestionCommentModel, Qu
 import { ISurveyCreatorOptions, settings } from "../creator-settings";
 import { ExpressionEditorModel, IExpressionEditorOwner, IExpressionProblem, IExpressionProblemFix } from "../expression-editor/expression-editor";
 import { ExpressionTokenType } from "../expression-editor/expression-tokens";
-import { expressionToolbarButtonCount, parsePxLength } from "./expression-toolbar-fit";
+import { fitExpressionToolbar } from "./expression-toolbar-fit";
 import "../components/expression-editor.scss";
 
 export interface IExpressionEditTextUpdatedEvent {
@@ -34,14 +34,6 @@ const problemPopupClass = "svc-expression-editor__problem-popup";
 function isInProblemPopup(element: any): boolean {
   return !!element && typeof element.closest === "function" && !!element.closest("." + problemPopupClass);
 }
-// The toolbar's geometry, as expression-editor.scss draws it: a button (--sjs2-size-x500) and the toolbar's padding on
-// each side (--sjs2-spacing-x050). fitToolbar reads both tokens from the input; these are their defaults in base units
-// (--sjs2-base-unit-size for the button, --sjs2-base-unit-spacing for the padding). The buttons hide, the function
-// button first, while the text has less room than toolbarMinTextWidthUnits beside them.
-const toolbarButtonUnits = 5;
-const toolbarSidePaddingUnits = 0.5;
-const toolbarMinTextWidthUnits = 16;
-const toolbarButtonCountVariable = "--ctr-expression-editor-toolbar-button-count";
 const mirrorStyleProps = [
   "boxSizing", "fontFamily", "fontSize", "fontWeight", "fontStyle", "fontVariant", "fontStretch", "letterSpacing", "wordSpacing",
   "lineHeight", "textTransform", "textIndent", "tabSize", "whiteSpace", "wordBreak", "overflowWrap",
@@ -486,33 +478,8 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   public fitEditorToolbar(textarea: HTMLElement): void {
     const editor = this.editorValue;
     if (!textarea || !editor || !this.hasToolbar) return;
-    const limit = QuestionExpressionEditModel.fitToolbar(textarea);
+    const limit = fitExpressionToolbar(textarea);
     if (limit !== undefined) editor.toolbarButtonLimit = limit;
-  }
-  // The toolbar buttons an input (the editor's textarea, the banner's read-only field) has room for: the text
-  // keeps toolbarMinTextWidthUnits. Sets the number on the input, whose padding keeps room for them
-  // (expression-editor.scss). Undefined for an input that is not laid out (no width): it keeps the number it has.
-  public static fitToolbar(input: HTMLElement): number {
-    if (!input || !input.offsetWidth) return undefined;
-    const style: any = DomDocumentHelper.getComputedStyle(input);
-    if (!style) return undefined;
-    const unit = parseFloat(style.getPropertyValue("--sjs2-base-unit-size")) || 8;
-    // the theme's tokens, as the SCSS draws the toolbar with them
-    let button = parsePxLength(style.getPropertyValue("--sjs2-size-x500"));
-    if (button === undefined) button = toolbarButtonUnits * unit;
-    let sidePadding = parsePxLength(style.getPropertyValue("--sjs2-spacing-x050"));
-    if (sidePadding === undefined) sidePadding = toolbarSidePaddingUnits * (parseFloat(style.getPropertyValue("--sjs2-base-unit-spacing")) || unit);
-    // the padding at the input's start: the end's has the toolbar's room in it
-    const padding = parseFloat(style.direction === "rtl" ? style.paddingRight : style.paddingLeft) || 0;
-    const borders = (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0);
-    const width = input.offsetWidth - borders - 2 * padding;
-    let res = expressionToolbarButtonCount;
-    while(res > 0 && width - res * button - 2 * sidePadding < toolbarMinTextWidthUnits * unit) res--;
-    // a resize of the height alone fits again: the same number changes no style
-    if (input.style.getPropertyValue(toolbarButtonCountVariable) !== String(res)) {
-      input.style.setProperty(toolbarButtonCountVariable, String(res));
-    }
-    return res;
   }
   public syncMirrorScroll(textarea: HTMLTextAreaElement, mirror: HTMLElement): void {
     if (!textarea || !mirror) return;

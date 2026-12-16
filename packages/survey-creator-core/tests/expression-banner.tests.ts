@@ -5,11 +5,11 @@ import { onTestFinished, vi } from "vitest";
 import { ExpressionEditorModel } from "../src/expression-editor/expression-editor";
 import { ExpressionBannerModel } from "../src/components/expression-banner";
 import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
-import { QuestionExpressionEditModel } from "../src/custom-questions/question-expression-edit";
 // registers the property grid's expression editor
 import "../src/property-grid/condition";
 import { settings as creatorSettings } from "../src/creator-settings";
-import { expressionToolbarButtonCount, parsePxLength } from "../src/custom-questions/expression-toolbar-fit";
+import * as toolbarFit from "../src/custom-questions/expression-toolbar-fit";
+import { expressionToolbarButtonCount, fitExpressionToolbar, parsePxLength } from "../src/custom-questions/expression-toolbar-fit";
 import * as fs from "fs";
 import * as path from "path";
 import { createExpressionAdorner, typeInExpressionEditor, useFakeFocusTimers } from "./expression-banner-helpers";
@@ -215,12 +215,16 @@ test("Expression question: the banner field is a button only when its expression
   });
   creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] };
   const banner = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q1"), <any>undefined).expressionBanner;
+  const fieldAttributes = () => ({ role: banner.fieldRole, tabIndex: banner.fieldTabIndex, ariaLabel: banner.fieldAriaLabel });
   expect(banner.isFieldEditable).toBe(true);
+  expect(fieldAttributes()).toEqual({ role: "button", tabIndex: 0, ariaLabel: "Edit expression: 1 + 1" });
   // read on each render: it follows canEdit
   canShowExpression = false;
   expect(banner.isFieldEditable).toBe(false);
+  expect(fieldAttributes()).toEqual({ role: undefined, tabIndex: undefined, ariaLabel: undefined });
   canShowExpression = true;
   expect(banner.isFieldEditable).toBe(true);
+  expect(fieldAttributes()).toEqual({ role: "button", tabIndex: 0, ariaLabel: "Edit expression: 1 + 1" });
 
   // a read-only creator reloads the survey: the new adorner's banner is not editable
   creator.readOnly = true;
@@ -529,6 +533,18 @@ test("Expression question: the host's onPropertyDisplayCustomError blocks an in-
   adorner.expressionBanner.commitEditing();
   expect(question.expression).toBe("12");
 });
+test("Expression question: the banner field shows the host's onPropertyDisplayCustomError for a loaded expression", (): any => {
+  const creator = new CreatorTester();
+  creator.onPropertyDisplayCustomError.add((_, options) => {
+    if (options.propertyName === "expression" && options.value === "13") options.error = "Not 13";
+  });
+  creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "13" }] };
+  const question = creator.survey.getQuestionByName("q1");
+  const banner = new QuestionAdornerViewModel(creator, question, <any>undefined).expressionBanner;
+  expect(banner.fieldCss).toContain("sd-formbox--error");
+  question.expression = "12";
+  expect(banner.fieldCss).not.toContain("sd-formbox--error");
+});
 test("Expression question: no in-place edit when the expression cannot be edited", (): any => {
   let expressionReadOnly = true;
   const { creator, adorner } = createExpressionAdorner({ elements: [{ type: "text", name: "q0" }, { type: "expression", name: "q1", expression: "1 + 1" }] });
@@ -635,7 +651,21 @@ test("Expression question: only one banner is in the edit mode at a time", (): a
   expect(adorner2.expressionBanner.isEditing).toBe(true);
   expect(otherAdorner.expressionBanner.isEditing).toBe(true);
   otherAdorner.expressionBanner.cancelEditing();
+
+  // a cancelled edit is not committed when another one starts
+  typeInExpressionEditor(adorner2, "20");
   adorner2.expressionBanner.cancelEditing();
+  adorner1.expressionBanner.startEditing();
+  expect(q2.expression).toBe("2");
+  // a banner disposed in the edit mode: its text is dropped, and the next edit starts
+  adorner2.expressionBanner.startEditing();
+  expect(adorner1.expressionBanner.isEditing).toBe(false);
+  typeInExpressionEditor(adorner2, "30");
+  adorner2.dispose();
+  adorner1.expressionBanner.startEditing();
+  expect(adorner1.expressionBanner.isEditing).toBe(true);
+  expect(q2.expression).toBe("2");
+  adorner1.expressionBanner.cancelEditing();
 });
 test("Expression question: idle banners create no expression editor engine", (): any => {
   useFakeFocusTimers();
@@ -788,6 +818,24 @@ test("Expression question: the banner field gets the focus back after Esc and Ct
   });
   expect(document.activeElement).toBe(outside);
 });
+test("Expression question: afterRender hooks the field while it shows and the editor while it does", (): any => {
+  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const banner = adorner.expressionBanner;
+  const afterRenderField = vi.spyOn(banner, "afterRenderField");
+  const beforeDestroyField = vi.spyOn(banner, "beforeDestroyField");
+  const afterRenderEditor = vi.spyOn(banner, "afterRenderEditor");
+  const { field, text } = createBannerField();
+  banner.afterRender(field, text);
+  expect(afterRenderField).toHaveBeenCalledWith(field, text);
+  expect(afterRenderEditor).toHaveBeenCalledTimes(1);
+  vi.clearAllMocks();
+  // the editor in the field's place: no field to hook
+  banner.afterRender();
+  expect(afterRenderField).toHaveBeenCalledTimes(0);
+  expect(beforeDestroyField).toHaveBeenCalledTimes(1);
+  expect(afterRenderEditor).toHaveBeenCalledTimes(1);
+  adorner.dispose();
+});
 test("Expression question: the banner focuses the editor once per edit session", (): any => {
   useFakeFocusTimers();
   const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] });
@@ -818,7 +866,7 @@ test("Expression question: the banner focuses the editor once per edit session",
 });
 test("Expression question: the banner field fits the toolbar on render and on resize, until it goes", (): any => {
   const observers = useStubResizeObserver();
-  const fitSpy = vi.spyOn(QuestionExpressionEditModel, "fitToolbar");
+  const fitSpy = vi.spyOn(toolbarFit, "fitExpressionToolbar");
   onTestFinished(() => fitSpy.mockRestore());
   const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
   const banner = adorner.expressionBanner;
@@ -827,7 +875,7 @@ test("Expression question: the banner field fits the toolbar on render and on re
   // the observer's first call, before the paint, makes the first fit
   expect(fitSpy).toHaveBeenCalledTimes(0);
   expect(observers.length).toBe(1);
-  // the padding fitToolbar sets changes the content box, not the border box
+  // the padding fitExpressionToolbar sets changes the content box, not the border box
   expect(observers[0].elements).toEqual([text]);
   expect(observers[0].options).toEqual({ box: "border-box" });
   observers[0].callback();
@@ -901,7 +949,7 @@ test("Expression question: with no ResizeObserver the banner field fits the tool
   const prevResizeObserver = win.ResizeObserver;
   delete win.ResizeObserver;
   onTestFinished(() => { win.ResizeObserver = prevResizeObserver; });
-  const fitSpy = vi.spyOn(QuestionExpressionEditModel, "fitToolbar");
+  const fitSpy = vi.spyOn(toolbarFit, "fitExpressionToolbar");
   onTestFinished(() => fitSpy.mockRestore());
   const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
   const banner = adorner.expressionBanner;
@@ -1151,7 +1199,7 @@ test("Expression question: deleting a question checks the problem flag of the ba
   expect(validationCount()).toBe(222);
   adorners.forEach(a => a.dispose());
   const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
-  expect(designer.expressionBanners.size).toBe(0);
+  expect(designer["expressionBanners"].size).toBe(0);
 });
 
 // The editor's classes follow the designer survey
@@ -1202,7 +1250,7 @@ function createFitInput(): { input: HTMLElement, setWidth: (width: number) => vo
 }
 test("Expression toolbar fit: the button size and the toolbar's padding come from the theme's tokens", (): any => {
   const { input, setWidth } = createFitInput();
-  const fit = () => QuestionExpressionEditModel.fitToolbar(input);
+  const fit = () => fitExpressionToolbar(input);
   // the defaults: 2 buttons need 16 + 128 + 2 * 40 + 2 * 4 + 16 = 248px
   setWidth(248);
   expect(fit()).toBe(2);

@@ -19,7 +19,7 @@ describe("Expression banner in the designer", () => {
   // the document the adorners render into
   let root: Document;
   // The creator's CSS is not loaded here: the editor's textarea keeps the browser's default width (about 20
-  // characters), too narrow for the toolbar's buttons (QuestionExpressionEditModel.fitToolbar). It takes the
+  // characters), too narrow for the toolbar's buttons (fitExpressionToolbar). It takes the
   // banner's width, as in the designer.
   const inputWidthStyle = document.createElement("style");
   inputWidthStyle.textContent = ".svc-expression-editor__input { width: 100%; }";

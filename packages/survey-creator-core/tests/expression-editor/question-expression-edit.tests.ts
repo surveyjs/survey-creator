@@ -2,6 +2,7 @@ import { PropertyAccessTracker, QuestionTextModel, Serializer, SurveyTriggerRunE
 import { CreatorTester } from "../creator-tester";
 import { settings } from "../../src/creator-settings";
 import { QuestionExpressionEditModel } from "../../src/custom-questions/question-expression-edit";
+import { fitExpressionToolbar } from "../../src/custom-questions/expression-toolbar-fit";
 import { PropertyGridEditorExpression } from "../../src/property-grid/condition";
 import { PropertyGridModelTester } from "../property-grid/property-grid.base";
 import { editorLocalization } from "../../src/editorLocalization";
@@ -300,7 +301,7 @@ describe("expressionedit question", () => {
       textarea.remove();
     }
   });
-  test("fitToolbar: the padding at the input's start in a right-to-left input, the input's borders", () => {
+  test("fitExpressionToolbar: the padding at the input's start in a right-to-left input, the input's borders", () => {
     const element = document.createElement("div");
     element.style.paddingRight = "16px";
     element.style.paddingLeft = "100px";
@@ -312,10 +313,10 @@ describe("expressionedit question", () => {
     Object.defineProperty(element, "offsetWidth", { get: () => 249 });
     try {
       // the base unit is 8px when the page sets none: 249 - 2 - 32 = 215px leave 127px beside 2 buttons
-      expect(QuestionExpressionEditModel.fitToolbar(element)).toBe(1);
+      expect(fitExpressionToolbar(element)).toBe(1);
       expect(element.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count")).toBe("1");
       // an input that is not laid out keeps the number it has
-      expect(QuestionExpressionEditModel.fitToolbar(undefined)).toBeUndefined();
+      expect(fitExpressionToolbar(undefined)).toBeUndefined();
     } finally {
       element.remove();
     }

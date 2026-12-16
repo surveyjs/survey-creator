@@ -14,9 +14,9 @@
           <div
             ref="fieldRef"
             :class="banner.fieldCss"
-            :role="banner.isFieldEditable ? 'button' : undefined"
-            :tabindex="banner.isFieldEditable ? 0 : undefined"
-            :aria-label="banner.isFieldEditable ? banner.fieldLabel : undefined"
+            :role="banner.fieldRole"
+            :tabindex="banner.fieldTabIndex"
+            :aria-label="banner.fieldAriaLabel"
             @click="onFieldClick"
             @keydown="onFieldKeyDown"
           >
@@ -53,17 +53,8 @@ const textRef = ref<HTMLElement>();
 useBase(() => props.model.expression as ExpressionBannerModel);
 const banner = computed(() => props.model.expression);
 
-// After every render: the adorner can pass a new banner to the same component
 const afterRender = (): void => {
-  const model = banner.value;
-  if (!model) return;
-  const field = fieldRef.value;
-  if (field) {
-    model.afterRenderField(field, textRef.value as HTMLElement);
-  } else {
-    model.beforeDestroyField();
-  }
-  model.afterRenderEditor();
+  banner.value?.afterRender(fieldRef.value, textRef.value);
 };
 onMounted(afterRender);
 onUpdated(afterRender);

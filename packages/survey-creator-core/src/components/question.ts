@@ -41,7 +41,7 @@ import { DragDropSurveyElements } from "../dragdrop-survey-elements";
 import { DropIndicatorPosition } from "../drag-drop-enums";
 import { QuestionToolbox, QuestionToolboxItem } from "../toolbox";
 import { SurveyHelper } from "../survey-helper";
-import { DomDocumentHelper } from "survey-core";
+import { DomDocumentHelper, QuestionExpressionModel } from "survey-core";
 import { ExpressionBannerModel } from "./expression-banner";
 
 export interface QuestionBannerParams {
@@ -245,7 +245,7 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     return this.getPropertyValue("expressionBanner");
   }
   private createExpressionBanner(surveyElement: SurveyElement): void {
-    const banner = new ExpressionBannerModel(this.creator, <Question>surveyElement, () => {
+    const banner = new ExpressionBannerModel(this.creator, <QuestionExpressionModel>surveyElement, () => {
       // no focus: it goes to the editor
       if (this.canSelectElement() && this.creator.selectedElement !== surveyElement) {
         this.creator.selectElement(surveyElement, undefined, false);

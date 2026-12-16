@@ -34,17 +34,8 @@ export class ExpressionBannerComponent extends BaseAngular<ExpressionBannerModel
     super.ngOnDestroy();
     this.model?.beforeDestroyField();
   }
-  // After every render: the adorner can pass a new banner to the same component
   private afterRender(): void {
-    const banner = this.model;
-    if (!banner) return;
-    const field = this.fieldRef?.nativeElement;
-    if (!!field) {
-      banner.afterRenderField(field, this.textRef?.nativeElement as HTMLElement);
-    } else {
-      banner.beforeDestroyField();
-    }
-    banner.afterRenderEditor();
+    this.model?.afterRender(this.fieldRef?.nativeElement, this.textRef?.nativeElement);
   }
   public onEditorKeyDown(event: KeyboardEvent): void {
     this.model.onEditorKeyDown(event);

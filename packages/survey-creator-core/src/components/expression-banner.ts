@@ -1,4 +1,4 @@
-import { Base, Question, Serializer, SurveyModel, toCssClasses } from "survey-core";
+import { Base, QuestionExpressionModel, Serializer, SurveyModel, toCssClasses } from "survey-core";
 import type { SurveyCreatorModel } from "../creator-base";
 import type { TabDesignerPlugin } from "./tabs/designer-plugin";
 import { editorLocalization } from "../editorLocalization";
@@ -6,19 +6,22 @@ import { SurveyHelper } from "../survey-helper";
 import { QuestionExpressionEditModel } from "../custom-questions/question-expression-edit";
 import { editorTextToExpression, expressionToEditorText } from "../expression-editor/expression-text-escapes";
 import { validateExpressionText } from "../expression-editor/expression-validation";
+import { fitExpressionToolbar } from "../custom-questions/expression-toolbar-fit";
 import { addErroredValueListener, getErroredValue, removeErroredValueListener, setErroredValue } from "../property-grid/errored-value-cache";
 
 // the in-place editor's rows: it grows from them as the expression gets longer
 const editorRows = 1;
+// the property the banner shows and edits
+const propertyName = "expression";
 
 // An Expression question renders nothing in the designer (its value is calculated at runtime), so its banner
 // shows the expression instead: the whole expression in a read-only field that turns into the editor in place
 // when the property can be edited (canEdit, checked when the edit starts; isFieldEditable on each render).
 // The question's adorner creates the model for an Expression question and disposes it when it lets the question go.
-// The renderer shows the field (fieldText, fieldCss, textCss) and starts the edit mode from it (a click calls
-// startEditing, keys go to onFieldKeyDown), shows the editor question while the edit mode is on, and passes the
-// editor's keys and focus changes here. The model keeps the focus and the toolbar fit: the renderer calls
-// afterRenderField / beforeDestroyField when the field mounts and goes, and afterRenderEditor after the editor renders.
+// The renderer shows the field (fieldText, fieldCss, textCss, fieldRole, fieldTabIndex, fieldAriaLabel) and starts
+// the edit mode from it (a click calls startEditing, keys go to onFieldKeyDown), shows the editor question while the
+// edit mode is on, and passes the editor's keys and focus changes here. The model keeps the focus and the toolbar fit:
+// the renderer calls afterRender after every render and beforeDestroyField when the banner unmounts.
 export class ExpressionBannerModel extends Base {
   // the editor's text when the edit mode started
   private editStartText: string;
@@ -31,12 +34,12 @@ export class ExpressionBannerModel extends Base {
   private fieldTextResizeObserver: ResizeObserver;
 
   // selectQuestion: the adorner selects the question when the edit mode starts, if it can
-  constructor(public readonly creator: SurveyCreatorModel, public readonly question: Question, private selectQuestion: () => void) {
+  constructor(public readonly creator: SurveyCreatorModel, public readonly question: QuestionExpressionModel, private selectQuestion: () => void) {
     super();
     addErroredValueListener(question, this.onErroredValueChanged);
-    question.registerFunctionOnPropertyValueChanged("expression", () => this.onExpressionChanged(), this.expressionListenerKey);
+    question.registerFunctionOnPropertyValueChanged(propertyName, () => this.onExpressionChanged(), this.expressionListenerKey);
     creator.onPermissionsChanged.add(this.onPermissionsChanged);
-    this.designer?.expressionBanners.add(this);
+    this.designer?.registerExpressionBanner(this);
   }
   public getType(): string {
     return "expressionbanner";
@@ -57,6 +60,17 @@ export class ExpressionBannerModel extends Base {
   public get fieldLabel(): string {
     return this.creator.getLocString("ed.expressionBannerLinkText") + ": " + this.fieldText;
   }
+  // The field's attributes: it is a button (role, tab stop, label) only when a click can start the edit mode.
+  // Otherwise it is plain text, so a screen reader doesn't announce a button that does nothing.
+  public get fieldRole(): string {
+    return this.isFieldEditable ? "button" : undefined;
+  }
+  public get fieldTabIndex(): number {
+    return this.isFieldEditable ? 0 : undefined;
+  }
+  public get fieldAriaLabel(): string {
+    return this.isFieldEditable ? this.fieldLabel : undefined;
+  }
   // the most lines the field shows: the editor grows up to as many (QuestionExpressionEditModel.maxRows)
   public get fieldMaxRows(): number {
     return QuestionExpressionEditModel.getMaxRows(editorRows);
@@ -75,29 +89,28 @@ export class ExpressionBannerModel extends Base {
   public get isEditing(): boolean {
     return !!this.editor;
   }
-  // The renderers read it on each render: the field is a button (role, tab stop, label) only when a click can start
-  // the edit mode. Otherwise it is plain text, so a screen reader doesn't announce a button that does nothing.
-  // Not stored: the renderers follow the creator's and the question's properties canEdit reads. The host events'
-  // answers (onElementAllowOperations, onPropertyShowing, onPropertyGetReadOnly) have no notifications of their own:
-  // a host whose answers change calls notifyPermissionsChanged, which changes permissionsRevision.
+  // The field's attributes read it on each render. Not stored: the renderers follow the creator's and the question's
+  // properties canEdit reads. The host events' answers (onElementAllowOperations, onPropertyShowing,
+  // onPropertyGetReadOnly) have no notifications of their own: a host whose answers change calls
+  // notifyPermissionsChanged, which changes permissionsRevision.
   public get isFieldEditable(): boolean {
     this.getPropertyValue("permissionsRevision");
     return this.canEdit();
   }
   public canEdit(): boolean {
     const creator = this.creator;
-    const el: any = this.question;
+    const el = this.question;
     if (creator.readOnly || !creator.isSidebarVisible) return false;
     // Banners live on the designer tab: it holds the edit session.
     // setSidebarEnabled(false) collapses the sidebar and keeps it closed: no property is edited then.
     const designer = this.designer;
     if (!designer || !designer.isSidebarEnabled) return false;
-    const prop = Serializer.findProperty(el.getType(), "expression");
-    if (!SurveyHelper.isPropertyVisible(el, prop, creator) || !creator.isCanModifyProperty(el, "expression")) return false;
+    const prop = Serializer.findProperty(el.getType(), propertyName);
+    if (!SurveyHelper.isPropertyVisible(el, prop, creator) || !creator.isCanModifyProperty(el, propertyName)) return false;
     // the property grid hides the editor by the property's visibleIf and disables it by its enableIf
     // (propertyVisibleIf, propertyEnableIf): the field follows them
     if (!prop.isVisible("", el) || !prop.isEnable(el)) return false;
-    return !prop.overridingProperty || !el[prop.overridingProperty];
+    return !prop.overridingProperty || !(<any>el)[prop.overridingProperty];
   }
   // Called when the expression may have become editable, or stopped being so (onPermissionsChanged, a disabled sidebar):
   // the field renders again. An edit the expression no longer allows ends at once, so the user sees the editor close:
@@ -116,8 +129,8 @@ export class ExpressionBannerModel extends Base {
 
   public startEditing(): void {
     if (this.isEditing || this.isDisposed || !this.canEdit()) return;
-    // one edit at a time
-    this.designer.expressionBanners.forEach(banner => banner !== this && banner.commitEditing());
+    // one edit at a time: the designer commits the edit of another banner
+    this.designer.beginExpressionBannerEdit(this);
     this.selectQuestion();
     const editor = this.createEditor();
     this.isEditorFocusPending = true;
@@ -135,7 +148,7 @@ export class ExpressionBannerModel extends Base {
     // Nothing typed: a value set meanwhile (by a collaborator, by code) stays. A kept text is checked again
     // (a new question or calculated value may have made it valid); a value set meanwhile has dropped it.
     if (text === startText && this.erroredExpression === undefined) return;
-    const el: any = this.question;
+    const el = this.question;
     // editing is no longer allowed with no notification (a host's answer that changed without
     // notifyPermissionsChanged): the text is dropped
     if (el.isDisposed || !this.canEdit()) return;
@@ -143,12 +156,12 @@ export class ExpressionBannerModel extends Base {
     const newValue = editorTextToExpression(text);
     // the cache's listeners update the text, and the property grid's editor
     if (!!this.getError(newValue)) {
-      setErroredValue(el, "expression", text);
+      setErroredValue(el, propertyName, text);
       return;
     }
-    setErroredValue(el, "expression", undefined);
+    setErroredValue(el, propertyName, undefined);
     if (newValue === String(oldValue ?? "")) return;
-    const options = { obj: el, propertyName: "expression", value: oldValue, newValue: newValue, doValidation: false };
+    const options = { obj: el, propertyName: propertyName, value: oldValue, newValue: newValue, doValidation: false };
     this.creator.onValueChangingCallback(options);
     el.expression = options.newValue;
   }
@@ -205,11 +218,21 @@ export class ExpressionBannerModel extends Base {
     }
     this.commitEditing();
   }
+  // The renderer calls it after every render: field and text while the idle field shows, none while the editor does
+  // (a renderer may pass a new banner to the same component)
+  public afterRender(field?: HTMLElement, text?: HTMLElement): void {
+    if (!!field) {
+      this.afterRenderField(field, text);
+    } else {
+      this.beforeDestroyField();
+    }
+    this.afterRenderEditor();
+  }
   // The renderer calls it after the idle field renders: field is the element with the field's keys, text the element
   // with fieldText and textCss. The text keeps room for the toolbar buttons the editor shows at the field's width,
-  // and again when it resizes. The observer watches the border box: the padding fitToolbar sets changes the content
-  // box, so it doesn't trigger the observer again. The observer's first call makes the first fit, before the paint:
-  // with no ResizeObserver (jsdom) it is made here, once.
+  // and again when it resizes. The observer watches the border box: the padding fitExpressionToolbar sets changes the
+  // content box, so it doesn't trigger the observer again. The observer's first call makes the first fit, before the
+  // paint: with no ResizeObserver (jsdom) it is made here, once.
   // The same elements again change nothing but the focus: a renderer may call it after every render.
   public afterRenderField(field: HTMLElement, text: HTMLElement): void {
     if (this.isDisposed) return;
@@ -222,10 +245,10 @@ export class ExpressionBannerModel extends Base {
     if (!text) return;
     this.fieldTextElement = text;
     if (typeof ResizeObserver === "undefined") {
-      QuestionExpressionEditModel.fitToolbar(text);
+      fitExpressionToolbar(text);
       return;
     }
-    this.fieldTextResizeObserver = new ResizeObserver(() => QuestionExpressionEditModel.fitToolbar(text));
+    this.fieldTextResizeObserver = new ResizeObserver(() => fitExpressionToolbar(text));
     this.fieldTextResizeObserver.observe(text, { box: "border-box" });
   }
   // The renderer calls it before the idle field goes (the editor takes its place, the banner unmounts)
@@ -247,8 +270,8 @@ export class ExpressionBannerModel extends Base {
     this.beforeDestroyField();
     removeErroredValueListener(this.question, this.onErroredValueChanged);
     this.creator.onPermissionsChanged.remove(this.onPermissionsChanged);
-    this.question.unRegisterFunctionOnPropertyValueChanged("expression", this.expressionListenerKey);
-    this.designer?.expressionBanners.delete(this);
+    this.question.unRegisterFunctionOnPropertyValueChanged(propertyName, this.expressionListenerKey);
+    this.designer?.unregisterExpressionBanner(this);
     super.dispose();
   }
 
@@ -268,7 +291,7 @@ export class ExpressionBannerModel extends Base {
   private onExpressionChanged(): void {
     if (this.erroredExpression !== undefined) {
       // a new value replaces the text that was not written; the cache's listener updates the text
-      setErroredValue(this.question, "expression", undefined);
+      setErroredValue(this.question, propertyName, undefined);
     } else {
       this.updateText();
     }
@@ -277,8 +300,8 @@ export class ExpressionBannerModel extends Base {
     this.updatePermissions();
   };
   // the text of an edit that was not written changed: here, or in the property grid
-  private onErroredValueChanged = (obj: Base, propertyName: string): void => {
-    if (propertyName !== "expression") return;
+  private onErroredValueChanged = (obj: Base, changedPropertyName: string): void => {
+    if (changedPropertyName !== propertyName) return;
     this.updateText();
   };
   private updateText(): void {
@@ -293,16 +316,16 @@ export class ExpressionBannerModel extends Base {
   private calcHasProblem(): boolean {
     if (this.erroredExpression !== undefined) return true;
     const expression = this.expression;
-    return !!expression && !!validateExpressionText(this.question, "expression", expression, this.creator);
+    return !!expression && !!this.getError(expression);
   }
   // The text of an edit that was not written for an error: the property grid keeps it in the same place
   // and shows it in its editor (errored-value-cache)
   private get erroredExpression(): string {
-    return getErroredValue(this.question, "expression");
+    return getErroredValue(this.question, propertyName);
   }
   // the property's value as text: JSON can store the expression as a number or a boolean
   private get expression(): string {
-    return String((<any>this.question).expression ?? "");
+    return String(this.question.expression ?? "");
   }
   // the editor's text
   private getEditorText(): string {
@@ -312,16 +335,16 @@ export class ExpressionBannerModel extends Base {
   // The property grid's check of a value (PropertyGridModel.validateQuestionValue): the host's error wins
   private getError(value: string): string {
     const el = this.question;
-    const error = validateExpressionText(el, "expression", value, this.creator);
-    const customError = this.creator.onGetErrorTextOnValidationCallback("expression", el, value);
+    const error = validateExpressionText(el, propertyName, value, this.creator);
+    const customError = this.creator.onGetErrorTextOnValidationCallback(propertyName, el, value);
     return customError || (!!error ? error.message : "");
   }
   private getCommentCss(): { root?: string, control?: string, onError?: string } {
     return (<SurveyModel>this.question.getSurvey())?.css?.comment || {};
   }
   private createEditor(): QuestionExpressionEditModel {
-    const el: any = this.question;
-    const editor = new QuestionExpressionEditModel("expression");
+    const el = this.question;
+    const editor = new QuestionExpressionEditModel(propertyName);
     // A survey of its own gives the editor the classes of a comment box. They are copied from the designer
     // survey, as the idle field reads them there, so a host's classes stay when the field turns into the editor.
     // The copy is the editor survey's own: the designer survey keeps its classes.
@@ -331,12 +354,12 @@ export class ExpressionBannerModel extends Base {
     if (!!designerSurvey) survey.css = designerSurvey.css;
     editor.setSurveyImpl(survey);
     editor.titleLocation = "hidden";
-    editor.title = editorLocalization.getPropertyNameInEditor(el.getType(), "expression");
+    editor.title = editorLocalization.getPropertyNameInEditor(el.getType(), propertyName);
     // a short expression stays on one line, as in the idle field; a longer one grows up to maxRows
     editor.rows = editorRows;
     editor.textUpdateMode = "onBlur";
     editor.value = this.getEditorText();
-    editor.setEditorOwner(el, "expression", false, this.creator);
+    editor.setEditorOwner(el, propertyName, false, this.creator);
     this.editStartText = editor.ensureEditor().text;
     return editor;
   }
@@ -344,6 +367,7 @@ export class ExpressionBannerModel extends Base {
     const editor = this.editor;
     if (!editor) return;
     this.setPropertyValue("editor", undefined);
+    this.designer?.endExpressionBannerEdit(this);
     this.editStartText = undefined;
     this.isEditorFocusPending = false;
     const survey = <SurveyModel>editor.survey;

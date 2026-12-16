@@ -48,9 +48,10 @@ export class TabDesignerPlugin implements ICreatorPlugin {
   private tabControlModelValue: TabControlModel;
   private prevActivePage: string;
   private presetModel: CreatorPresetsModel;
-  // internal: the live Expression question banners. Their problem flags follow the survey's structure, and one
-  // of them is in the edit mode at a time.
-  public expressionBanners: Set<ExpressionBannerModel> = new Set<ExpressionBannerModel>();
+  // The live Expression question banners: their problem flags follow the survey's structure, and their fields
+  // follow the sidebar's state. One of them is in the edit mode at a time.
+  private expressionBanners: Set<ExpressionBannerModel> = new Set<ExpressionBannerModel>();
+  private editingExpressionBanner: ExpressionBannerModel;
 
   public get tabControlModel() {
     return this.tabControlModelValue;
@@ -140,6 +141,27 @@ export class TabDesignerPlugin implements ICreatorPlugin {
   }
   public get isSidebarEnabled(): boolean {
     return this.tabControlModel.expandCollapseAction.enabled;
+  }
+  // internal: ExpressionBannerModel calls them while it lives and when its edit mode starts and ends
+  public registerExpressionBanner(banner: ExpressionBannerModel): void {
+    this.expressionBanners.add(banner);
+  }
+  public unregisterExpressionBanner(banner: ExpressionBannerModel): void {
+    this.expressionBanners.delete(banner);
+    this.endExpressionBannerEdit(banner);
+  }
+  // one edit at a time: the edit of another banner is committed
+  public beginExpressionBannerEdit(banner: ExpressionBannerModel): void {
+    const prevBanner = this.editingExpressionBanner;
+    if (prevBanner === banner) return;
+    // set first: the commit ends the previous edit, and its end leaves this one in place
+    this.editingExpressionBanner = banner;
+    prevBanner?.commitEditing();
+  }
+  public endExpressionBannerEdit(banner: ExpressionBannerModel): void {
+    if (this.editingExpressionBanner === banner) {
+      this.editingExpressionBanner = undefined;
+    }
   }
 
   private updateActivePage(showPlaceholder = true) {

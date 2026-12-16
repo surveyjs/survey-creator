@@ -345,7 +345,7 @@ export class ExpressionEditorModel extends Base {
       onSelect: (item: IExpressionSuggestion) => this.insert(item.insertText, { caretOffset: item.caretOffset, commit: false })
     });
   }
-  // The toolbar buttons the input has room for (QuestionExpressionEditModel.fitToolbar): the first ones show, so
+  // The toolbar buttons the input has room for (fitExpressionToolbar): the first ones show, so
   // the function button hides first, then the variable one. Undefined: all of them.
   public get toolbarButtonLimit(): number {
     return this.toolbarButtonLimitValue;
