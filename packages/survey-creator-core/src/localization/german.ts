@@ -1402,6 +1402,10 @@ export var germanTranslation = {
     completeText: "Text für die Schaltfläche \"Abschließen\"",
     // "\"Review Answers\" button text"
     previewText: "Text für die Schaltfläche \"Vorschau\"",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Die Vorschauseite in der Navigation anzeigen",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Seitentitel in der Navigation vorschauen",
     // "\"Edit Answer\" button text"
     editText: "Text für die Schaltfläche \"Antwort bearbeiten\"",
     // "\"Start Survey\" button text"
@@ -3242,6 +3246,8 @@ export var germanTranslation = {
     navigationButtonsLocation: "Legt die Position der Navigationsschaltflächen auf einer Seite fest.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktivieren Sie die Vorschauseite nur mit allen oder beantworteten Fragen.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Fügt die Vorschauseite als letzten Schritt zum Inhaltsverzeichnis und zur Fortschrittsleiste des Typs \"Seiten\" hinzu.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Gilt für alle Fragen innerhalb der Umfrage. Diese Einstellung kann durch Regeln für die Titelausrichtung auf niedrigeren Ebenen außer Kraft gesetzt werden: Bereich, Seite oder Frage. Eine Einstellung auf niedrigerer Ebene überschreibt die Einstellung auf einer höheren Ebene.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

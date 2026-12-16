@@ -1118,8 +1118,8 @@ export var nbStrings = {
     conditionSelectPanel: "Velg panel...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Trykk ctrl+mellomrom for å få hint til å fullføre formler",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Gjennomgå før du sender inn",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Forhåndsvis svar før innsending",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Aktivert av en betingelse",
     // [Auto-translated] "Reset"
@@ -1402,6 +1402,10 @@ export var nbStrings = {
     completeText: "Fullfør knapp tekst",
     // "\"Review Answers\" button text"
     previewText: "Forhåndsvisning knapp tekst",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Vis forhåndsvisningssiden i navigasjonen",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Forhåndsvis sidetittel i navigasjon",
     // "\"Edit Answer\" button text"
     editText: "Rediger knapp tekst",
     // "\"Start Survey\" button text"
@@ -3242,6 +3246,8 @@ export var nbStrings = {
     navigationButtonsLocation: "Angir plasseringen av navigasjonsknapper på en side.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktiver forhåndsvisningssiden med alle eller besvarte spørsmål.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Legger til forhåndsvisningssiden som siste steg i innholdsfortegnelsen og i fremdriftslinjen for typen «Sider».",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Gjelder alle spørsmålene i undersøkelsen. Denne innstillingen kan overstyres av titteljusteringsregler på lavere nivåer: panel, side eller spørsmål. En innstilling på lavere nivå vil overstyre de på et høyere nivå.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

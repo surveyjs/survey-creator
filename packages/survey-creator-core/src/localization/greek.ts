@@ -1402,6 +1402,10 @@ export var grStrings = {
     completeText: "Κείμενο κουμπιού \"Ολοκλήρωση Έρευνας\"",
     // "\"Review Answers\" button text"
     previewText: "Κείμενο κουμπιού \"Ανασκόπηση Απαντήσεων\"",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Εμφάνιση της σελίδας προεπισκόπησης στην πλοήγηση",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Προεπισκόπηση τίτλου σελίδας στην πλοήγηση",
     // "\"Edit Answer\" button text"
     editText: "Κείμενο κουμπιού \"Επεξεργασία Απάντησης\"",
     // "\"Start Survey\" button text"
@@ -3242,6 +3246,8 @@ export var grStrings = {
     navigationButtonsLocation: "Ορίζει την τοποθεσία των κουμπιών πλοήγησης στη σελίδα.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Ενεργοποιεί τη σελίδα προεπισκόπησης με όλες τις ή μόνο τις απαντημένες ερωτήσεις.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Προσθέτει τη σελίδα προεπισκόπησης ως το τελευταίο βήμα στον πίνακα περιεχομένων και στη γραμμή προόδου τύπου \"Σελίδες\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Εφαρμόζεται σε όλες τις ερωτήσεις εντός της έρευνας. Αυτή η ρύθμιση μπορεί να παρακαμφθεί από τους κανόνες στοίχισης τίτλων σε χαμηλότερα επίπεδα: πάνελ, σελίδα ή ερώτηση. Μια ρύθμιση χαμηλότερου επιπέδου παρακάμπτει αυτές σε υψηλότερο επίπεδο.",
     // "A symbol or a sequence of symbols indicating that an answer is required."
