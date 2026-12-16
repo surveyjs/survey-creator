@@ -1,9 +1,9 @@
 import { expressionGuideSections } from "survey-core";
 import { buildAIPrompt, mergeAIPrompts, prepareAIStep } from "survey-core/ai";
-import { surveyCorePrompts } from "survey-core/ai-prompts";
-import { creatorPrompts } from "survey-creator-core/ai-prompts";
+import { surveyCorePrompts } from "survey-core/ai/prompts";
+import { creatorPrompts } from "survey-creator-core/ai/prompts";
 
-// survey-creator-core/ai-prompts: the prompts of Survey Creator's AI assistant, data only, for an AI server and for a
+// survey-creator-core/ai/prompts: the prompts of Survey Creator's AI assistant, data only, for an AI server and for a
 // creator that builds the prompts itself.
 const files = creatorPrompts.files;
 const request = (contextType: string, context: any): any => ({ protocol: "1.0", client: { name: "survey-creator" }, contextType: contextType,
@@ -14,7 +14,7 @@ const promptOf = (contextType: string, context: any = {}) => {
   return buildAIPrompt(prepareAIStep(mergeAIPrompts([surveyCorePrompts, creatorPrompts]), r).plan, r);
 };
 
-describe("survey-creator-core/ai-prompts: the prompts of Survey Creator's contexts", () => {
+describe("survey-creator-core/ai/prompts: the prompts of Survey Creator's contexts", () => {
   test("Survey Creator's four contexts; with survey-core's prompts the filter too", () => {
     expect([creatorPrompts.name, creatorPrompts.protocol, Object.keys(mergeAIPrompts(creatorPrompts).contexts)], "#1")
       .toEqual(["survey-creator", ["1.0"], ["expression", "survey", "property", "element"]]);

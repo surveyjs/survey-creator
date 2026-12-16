@@ -133,10 +133,10 @@ const buildPlatformJson = {
       "import": "./fesm/ai.mjs",
       "require": "./ai.js"
     },
-    "./ai-prompts": {
-      "types": "./ai-prompts/index.d.ts",
-      "import": "./fesm/ai-prompts.mjs",
-      "require": "./ai-prompts.js"
+    "./ai/prompts": {
+      "types": "./ai/prompts/index.d.ts",
+      "import": "./fesm/ai/prompts.mjs",
+      "require": "./ai/prompts.js"
     },
     "./ui-preset-editor": {
       "types": "./ui-preset-editor/index.d.ts",

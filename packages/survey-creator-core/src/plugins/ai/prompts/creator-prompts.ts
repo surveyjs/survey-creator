@@ -1,6 +1,6 @@
 import { expressionGuideSections, expressionGuideVersion } from "survey-core";
-import { renderExpressionSyntax, surveyCorePrompts } from "survey-core/ai-prompts";
-import type { AIPromptBundle, AIToolSchema } from "survey-core/ai-prompts";
+import { renderExpressionSyntax, surveyCorePrompts } from "survey-core/ai/prompts";
+import type { AIPromptBundle, AIToolSchema } from "survey-core/ai/prompts";
 import sharedSafety from "./shared/safety.md?raw";
 import expressionRoot from "./contexts/expression/root.md?raw";
 import expressionClarify from "./contexts/expression/clarify.md?raw";

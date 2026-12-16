@@ -2,14 +2,14 @@ import * as fs from "fs";
 import * as path from "path";
 import { mergeAIPrompts, prepareAIStep, runAIStep } from "survey-core/ai";
 import type { AIPrompt } from "survey-core/ai";
-import { surveyCorePrompts } from "survey-core/ai-prompts";
-import { creatorPrompts } from "survey-creator-core/ai-prompts";
+import { surveyCorePrompts } from "survey-core/ai/prompts";
+import { creatorPrompts } from "survey-creator-core/ai/prompts";
 
-// Captured from survey-ai-server at stage 3 (HEAD 9fa9522), whose Survey Creator prompts survey-creator-core/ai-prompts
+// Captured from survey-ai-server at stage 3 (HEAD 9fa9522), whose Survey Creator prompts survey-creator-core/ai/prompts
 // took over: the same request gets the same system prompt, messages and tools at every model call, byte for byte.
 const golden = JSON.parse(fs.readFileSync(path.resolve(__dirname, "fixtures/creator-steps.golden.json"), "utf8"));
 
-describe("survey-creator-core/ai-prompts builds the prompts of the stage-3 AI server", () => {
+describe("survey-creator-core/ai/prompts builds the prompts of the stage-3 AI server", () => {
   test("every model call of each captured step", async () => {
     const set = mergeAIPrompts([surveyCorePrompts, creatorPrompts]);
     expect(golden.steps.map((s: any) => s.request.contextType + ":" + s.prompts.length), "#0")

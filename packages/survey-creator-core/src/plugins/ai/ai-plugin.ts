@@ -11,7 +11,7 @@ import { AIContextRegistry, AIEntryPoint, getBuiltInAIContexts, IAIContextDefini
 export interface ICreatorAIPluginOptions {
   // the AI server of the SurveyJS AI protocol (survey-ai-server): it builds the prompts, the creator sends its contexts
   serviceUrl?: string;
-  // the prompts ([surveyCorePrompts, creatorPrompts] of survey-core/ai-prompts and survey-creator-core/ai-prompts): the
+  // the prompts ([surveyCorePrompts, creatorPrompts] of survey-core/ai/prompts and survey-creator-core/ai/prompts): the
   // creator builds them and onPrompt sends them to the application's model; they win over serviceUrl. No AI button
   // shows without serviceUrl or prompts with an onPrompt handler, and none for a context type the prompts lack
   prompts?: AIPromptBundle | Array<AIPromptBundle>;

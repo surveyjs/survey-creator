@@ -2,7 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "declaration": true,
-    "declarationDir": "./build/ai-prompts",
+    "declarationDir": "./build/ai/prompts",
     "paths": {
       "survey-core": [
         "./node_modules/survey-core"
@@ -10,7 +10,7 @@
     }
   },
   "include": [
-    "./src/entries/ai-prompts.ts",
+    "./src/entries/ai/prompts.ts",
     "./src/plugins/ai/prompts/raw.d.ts"
   ]
 }

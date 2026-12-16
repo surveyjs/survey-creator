@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import { SurveyAIPlugin } from "survey-core/ai";
 import type { AIPromptEvent } from "survey-core/ai";
-import { surveyCorePrompts } from "survey-core/ai-prompts";
+import { surveyCorePrompts } from "survey-core/ai/prompts";
 import { CreatorAIPlugin } from "survey-creator-core/ai";
-import { creatorPrompts } from "survey-creator-core/ai-prompts";
+import { creatorPrompts } from "survey-creator-core/ai/prompts";
 import { CreatorTester } from "../tests/creator-tester";
 import { TabTestPlugin } from "../src/components/tabs/test-plugin";
 

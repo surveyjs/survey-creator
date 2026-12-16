@@ -6,11 +6,11 @@
     "url": "https://github.com/surveyjs/survey-creator.git"
   },
   "scripts": {
-    "build": "npm run build:main && concurrently --kill-others-on-fail \"npm:build:collaboration\" \"npm:build:ai\" \"npm:build:ai-prompts\" \"npm:build:ui-presets\" \"npm:build:ui-preset-editor\"",
+    "build": "npm run build:main && concurrently --kill-others-on-fail \"npm:build:collaboration\" \"npm:build:ai\" \"npm:build:ai:prompts\" \"npm:build:ui-presets\" \"npm:build:ui-preset-editor\"",
     "build:main": "rollup -c rollup.config.mjs --environment emitMinified,emitNonSourceFiles",
     "build:collaboration": "rollup -c rollup.collaboration.config.mjs --environment emitMinified",
     "build:ai": "rollup -c rollup.ai.config.mjs --environment emitMinified",
-    "build:ai-prompts": "rollup -c rollup.ai-prompts.config.mjs --environment emitMinified",
+    "build:ai:prompts": "rollup -c rollup.ai.prompts.config.mjs --environment emitMinified",
     "build:i18n": "rollup -c rollup.i18n.config.mjs --environment emitMinified",
     "build:all": "concurrently --kill-others-on-fail \"npm:build\" \"npm:build:i18n\" \"npm:build:i18n:presets\" \"npm:build:doc\"",
     "build:themes": "echo 'build:themes is deprecated'",

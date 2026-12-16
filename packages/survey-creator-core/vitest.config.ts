@@ -40,10 +40,10 @@ const sharedAliases = [
   { find: /^survey\.i18n$/, replacement: resolve(root, "node_modules/survey-core/survey.i18n.js") },
   // survey-creator-core sub-paths (must come before bare "survey-creator-core")
   { find: /^survey-creator-core\/themes$/, replacement: resolve(root, "src/themes/index.ts") },
-  // survey-core/ai and survey-core/ai-prompts: survey-core's optional AI entries; their own "survey-core" import
+  // survey-core/ai and survey-core/ai/prompts: survey-core's optional AI entries; their own "survey-core" import
   // resolves to the ESM build below, so they share its classes
   { find: /^survey-core\/ai$/, replacement: resolve(root, "node_modules/survey-core/fesm/ai/index.mjs") },
-  { find: /^survey-core\/ai-prompts$/, replacement: resolve(root, "node_modules/survey-core/fesm/ai-prompts/index.mjs") },
+  { find: /^survey-core\/ai\/prompts$/, replacement: resolve(root, "node_modules/survey-core/fesm/ai/prompts/index.mjs") },
   // bare survey-core: alias to the ESM (.mjs) build instead of CJS so that
   // both the test's `import "survey-core"` AND the side-effect import
   // `import "survey-core/survey.i18n"` (which Node `exports` resolution maps
@@ -82,7 +82,7 @@ const collaborationSuiteAliases = [
 // tests-ai -> src/entries/index.ts (like collaboration: the AI plugin imports the creator by package name)
 const aiSuiteAliases = [
   ...sharedAliases,
-  { find: /^survey-creator-core\/ai-prompts$/, replacement: resolve(root, "src/entries/ai-prompts.ts") },
+  { find: /^survey-creator-core\/ai\/prompts$/, replacement: resolve(root, "src/entries/ai/prompts.ts") },
   { find: /^survey-creator-core\/ai$/, replacement: resolve(root, "src/entries/ai.ts") },
   { find: /^survey-creator-core$/, replacement: resolve(root, "src/entries/index.ts") },
 ];

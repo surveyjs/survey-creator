@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import type { AIPromptEvent } from "survey-core/ai";
-import { surveyCorePrompts } from "survey-core/ai-prompts";
+import { surveyCorePrompts } from "survey-core/ai/prompts";
 import { CreatorAIPlugin, openAIChat } from "survey-creator-core/ai";
-import { creatorPrompts } from "survey-creator-core/ai-prompts";
+import { creatorPrompts } from "survey-creator-core/ai/prompts";
 import { CreatorTester } from "../tests/creator-tester";
 import { PropertyGridModelTester } from "../tests/property-grid/property-grid.base";
 
