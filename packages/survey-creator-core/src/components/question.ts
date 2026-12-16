@@ -244,11 +244,6 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   public get expressionBanner(): ExpressionBannerModel {
     return this.getPropertyValue("expressionBanner");
   }
-  // The banner's summary, stored on the adorner as well: every renderer shows it, and some redraw only
-  // on the adorner's property changes
-  public get expressionBannerText(): string {
-    return this.getPropertyValue("expressionBannerText", undefined, () => this.expressionBanner?.text);
-  }
   private createExpressionBanner(surveyElement: SurveyElement): void {
     const banner = new ExpressionBannerModel(this.creator, <Question>surveyElement, () => {
       // no focus: it goes to the editor
@@ -256,16 +251,11 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
         this.creator.selectElement(surveyElement, undefined, false);
       }
     });
-    // the summary changes with the field's text
-    banner.registerFunctionOnPropertyValueChanged("fieldText", () => {
-      this.setPropertyValue("expressionBannerText", banner.text);
-    }, "adorner");
     this.setPropertyValue("expressionBanner", banner);
   }
   // The text being edited is dropped: the property keeps the committed value
   private disposeExpressionBanner(): void {
     const banner = this.expressionBanner;
-    this.resetPropertyValue("expressionBannerText");
     if (!banner) return;
     this.setPropertyValue("expressionBanner", undefined);
     banner.dispose();
@@ -296,8 +286,10 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   private createExpressionParams(): QuestionBannerParams {
     const banner = this.expressionBanner;
     if (!banner) return null;
-    // no action under the expression: the field edits it in place, when canEdit() allows it
-    return { text: this.expressionBannerText || banner.placeholder, expression: banner };
+    // No action under the expression: the field edits it in place, when canEdit() allows it.
+    // The renderers show the banner model; the text is the field's, for the interface. A getter: the adorner's
+    // redraws don't read it, so they don't follow the field's text.
+    return { get text() { return banner.fieldText; }, expression: banner };
   }
   private createCarryForwardParams(): QuestionBannerParams {
     if (!this.isUsingCarryForward) return null;

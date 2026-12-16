@@ -8,13 +8,12 @@ import { editorTextToExpression, expressionToEditorText } from "../expression-ed
 import { validateExpressionText } from "../expression-editor/expression-validation";
 import { addErroredValueListener, getErroredValue, removeErroredValueListener, setErroredValue } from "../property-grid/errored-value-cache";
 
-const maxTextLength = 100;
 // the in-place editor's rows: it grows from them as the expression gets longer
 const editorRows = 1;
 
 // An Expression question renders nothing in the designer (its value is calculated at runtime), so its banner
-// shows the expression instead: a one-line summary (text), and the whole expression in a read-only field that
-// turns into the editor in place when the property can be edited (canEdit, checked when the edit starts).
+// shows the expression instead: the whole expression in a read-only field that turns into the editor in place
+// when the property can be edited (canEdit, checked when the edit starts).
 // The question's adorner creates the model for an Expression question and disposes it when it lets the question go.
 // The renderer shows the field (fieldText, fieldCss, textCss) and starts the edit mode from it (a click calls
 // startEditing, keys go to onFieldKeyDown), shows the editor question while the edit mode is on, and passes the
@@ -41,17 +40,9 @@ export class ExpressionBannerModel extends Base {
   public getType(): string {
     return "expressionbanner";
   }
-  // The one-line summary of the expression. It changes with fieldText, which is stored: the renderers redraw on
-  // the model's property changes, not on the question's.
-  public get text(): string {
-    const errored = this.erroredExpression;
-    // JSON can store the expression as a number or a boolean
-    const expression = (errored !== undefined ? editorTextToExpression(errored) : this.expression).replace(/\s+/g, " ").trim();
-    if (expression.length <= maxTextLength) return expression;
-    return expression.substring(0, maxTextLength - 3) + "...";
-  }
   // The field shows the whole expression, with its line breaks, as the editor shows it: the text stays in place
-  // when the editor takes the field's place. The placeholder while there is no expression.
+  // when the editor takes the field's place. The placeholder while there is no expression. It is stored:
+  // the renderers redraw on the model's property changes, not on the question's.
   public get fieldText(): string {
     return this.getPropertyValue("fieldText", undefined, () => this.getEditorText()) || this.placeholder;
   }

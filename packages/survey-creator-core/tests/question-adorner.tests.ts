@@ -1969,13 +1969,13 @@ test("Expression question: the banner text updates when the expression changes",
   creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] };
   const q1 = creator.survey.getQuestionByName("q1");
   const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  expect(adorner.expressionBannerText).toBe("1 + 1");
-  // The renderers re-render on the adorner's own property changes, not on the question's.
+  expect(adorner.expressionBanner.fieldText).toBe("1 + 1");
+  // The renderers re-render on the banner model's property changes, not on the question's.
   let changedCount = 0;
-  adorner.registerFunctionOnPropertyValueChanged("expressionBannerText", () => changedCount++);
+  adorner.expressionBanner.registerFunctionOnPropertyValueChanged("fieldText", () => changedCount++);
   q1.expression = "{a} + {b}";
   expect(changedCount).toBe(1);
-  expect(adorner.expressionBannerText).toBe("{a} + {b}");
+  expect(adorner.expressionBanner.fieldText).toBe("{a} + {b}");
   expect(adorner.createBannerParams().text).toBe("{a} + {b}");
   q1.expression = "";
   expect(changedCount).toBe(2);
@@ -1996,31 +1996,14 @@ test("Expression question: the banner model lives while the adorner holds an Exp
   const banner = adorner.expressionBanner;
   expect(banner.getType()).toBe("expressionbanner");
   expect(banner.question).toBe(q1);
-  expect(banner.text).toBe("1");
+  expect(banner.fieldText).toBe("1");
   adorner.attachToUI(creator.survey.getQuestionByName("q2"));
   expect(banner.isDisposed).toBe(true);
   expect(adorner.expressionBanner.question.name).toBe("q2");
-  expect(adorner.expressionBannerText).toBe("2");
+  expect(adorner.expressionBanner.fieldText).toBe("2");
   adorner.attachToUI(q0);
   expect(adorner.expressionBanner).toBeUndefined();
   expect(adorner.createBannerParams()).toBeNull();
-});
-test("Expression question: the adorner's banner text follows an edit kept for its error", (): any => {
-  useFakeFocusTimers();
-  const { question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] });
-  // The renderers that redraw only on the adorner's properties show the text kept for the error too
-  let changedCount = 0;
-  adorner.registerFunctionOnPropertyValueChanged("expressionBannerText", () => changedCount++);
-  adorner.expressionBanner.startEditing();
-  typeInExpressionEditor(adorner, "1 +");
-  adorner.expressionBanner.commitEditing();
-  expect(question.expression).toBe("1 + 1");
-  expect(changedCount).toBe(1);
-  expect(adorner.expressionBannerText).toBe("1 +");
-  expect(adorner.createBannerParams().text).toBe("1 +");
-  question.expression = "2";
-  expect(changedCount).toBe(2);
-  expect(adorner.expressionBannerText).toBe("2");
 });
 test("Expression question inside a custom component: no banner", (): any => {
   ComponentCollection.Instance.add({
@@ -2050,7 +2033,7 @@ test("Expression question: an adorner moved to another question shows that quest
   const q1 = creator.survey.getQuestionByName("q1");
   const q2 = creator.survey.getQuestionByName("q2");
   const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  expect(adorner.expressionBannerText).toBe("{a} + 1");
+  expect(adorner.expressionBanner.fieldText).toBe("{a} + 1");
   // A newer adorner owns q1 now, so moving the old one does not detach it from q1
   new QuestionAdornerViewModel(creator, q1, <any>undefined);
   adorner.attachToUI(q2);

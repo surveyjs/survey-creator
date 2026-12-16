@@ -24,19 +24,6 @@ test("Expression question: the banner shows a placeholder when the expression is
   expect(params.text).toBe("No expression set");
   expect(params.expression.fieldText).toBe("No expression set");
 });
-test("Expression question: the banner shortens long and multiline expressions", (): any => {
-  const creator = new CreatorTester();
-  const longExpression = "iif({q1} > 10, " + "{a} + ".repeat(30) + "{b}, 0)";
-  creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "iif({a} > 1,\n    {b},\n\t{c})" }] };
-  const q1 = creator.survey.getQuestionByName("q1");
-  const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  expect(adorner.createBannerParams().text).toBe("iif({a} > 1, {b}, {c})");
-  q1.expression = longExpression;
-  const text = adorner.createBannerParams().text;
-  expect(longExpression.length > 100).toBe(true);
-  expect(text.length).toBe(100);
-  expect(text).toBe(longExpression.substring(0, 97) + "...");
-});
 test("Expression question: the banner field shows the whole expression, up to the editor's max rows", (): any => {
   const creator = new CreatorTester();
   const longExpression = "iif({q1} > 10, " + "{a} + ".repeat(30) + "{b}, 0)";
@@ -849,13 +836,12 @@ test("Expression question: the banner and the property grid share the errored te
   gridEditor.value = "{a} *";
   expect(question.expression).toBe("{a} + 1");
   expect(question.errored_expression).toBe("{a} *");
-  expect(banner.text).toBe("{a} *");
   expect(banner.fieldText).toBe("{a} *");
   expect(isFieldErrored()).toBe(true);
   // the grid's valid text is the property's value: nothing is written, the banner shows the value again
   gridEditor.value = "{a} + 1";
   expect(question.errored_expression).toBeUndefined();
-  expect(banner.text).toBe("{a} + 1");
+  expect(banner.fieldText).toBe("{a} + 1");
   expect(isFieldErrored()).toBe(false);
   expect(gridEditor.errors).toHaveLength(0);
   expect(modifiedCount).toBe(0);
@@ -865,13 +851,13 @@ test("Expression question: the banner and the property grid share the errored te
   gridEditor.value = "{a} * 2";
   expect(question.expression).toBe("{a} * 2");
   expect(question.errored_expression).toBeUndefined();
-  expect(banner.text).toBe("{a} * 2");
+  expect(banner.fieldText).toBe("{a} * 2");
   expect(isFieldErrored()).toBe(false);
   expect(modifiedCount).toBe(1);
 
   // the grid's text again: the banner's next edit starts from it
   gridEditor.value = "{a} -";
-  expect(banner.text).toBe("{a} -");
+  expect(banner.fieldText).toBe("{a} -");
   banner.startEditing();
   expect(banner.editor.editor.text).toBe("{a} -");
   // a valid value from the banner drops it on both
@@ -906,13 +892,13 @@ test("Expression question: the banner and the property grid share the errored te
   banner.commitEditing();
   gridEditor.value = "{a} ^";
   expect(question.errored_expression).toBe("{a} ^");
-  expect(banner.text).toBe("{a} ^");
+  expect(banner.fieldText).toBe("{a} ^");
   expect(modifiedCount).toBe(2);
   expect(JSON.stringify(creator.JSON)).not.toContain("errored");
   creator.undo();
   expect(question.expression).toBe("{a} * 2");
   expect(question.errored_expression).toBeUndefined();
-  expect(banner.text).toBe("{a} * 2");
+  expect(banner.fieldText).toBe("{a} * 2");
   expect(isFieldErrored()).toBe(false);
   expect(gridEditor.value).toBe("{a} * 2");
   expect(gridEditor.errors).toHaveLength(0);
