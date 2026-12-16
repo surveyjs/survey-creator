@@ -615,6 +615,30 @@ describe("rich text editing", () => {
     expect(element.querySelector("p")?.textContent).toBe("Hello");
     element.remove();
   });
+
+  test("Escape restores rich markup when blur does not report back", async () => {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [{ type: "html", name: "q", html: "<p>Hello</p>" }] };
+    const question = creator.survey.getQuestionByName("q");
+    const model = new StringEditorViewModelBase(question.locHtml, creator);
+    model.setLocString(question.locHtml);
+    const element = document.createElement("div");
+    element.innerHTML = "<p>Hello</p>";
+    document.body.appendChild(element);
+    model.onFocus({ target: element });
+    element.innerHTML = "<p>Changed</p>";
+    model.blurEditor = () => { };
+    model.onKeyDown(keyEvent(27, { target: element }));
+
+    expect(question.html).toBe("<p>Hello</p>");
+    expect(element.querySelector("p")?.textContent).toBe("Hello");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    element.innerHTML = "<p>Saved</p>";
+    model.onBlur({ target: element, relatedTarget: null });
+    expect(question.html).toContain("Saved");
+    expect(question.html).not.toContain("Hello");
+    element.remove();
+  });
 });
 
 function cellsFor(translation: Translation, ownerType: string, propertyName: string): QuestionCommentModel[] {

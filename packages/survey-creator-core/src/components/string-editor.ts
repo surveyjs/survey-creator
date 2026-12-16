@@ -547,21 +547,33 @@ export class StringEditorViewModelBase extends Base {
     if (!target) return;
     target.innerText = text;
   }
-  public onBlur(event: any): void {
-    if (this.isFocusWithinRichText(event)) return;
+  private restoreCanceledEdit(target: HTMLElement): void {
+    if (this.markupBeforeEdit !== undefined) {
+      this.restoreEditorContent(target, this.markupBeforeEdit);
+    } else {
+      this.restoreEditorText(target, this.valueBeforeEdit);
+    }
+  }
+  // Escape has to put the previous text back before blur. React 19 does not deliver onBlur
+  // when blur() is called from a keydown handler, so waiting for blur leaves the typed text on screen.
+  private completeEscape(target: HTMLElement): void {
+    this.blurredByEscape = false;
     this.detachRichTextEditor();
+    this.restoreCanceledEdit(target);
+    this.errorText = null;
+    this.focused = false;
+    getNodeSelection(target)?.removeAllRanges();
+  }
+  private isEscapeKey(event: KeyboardEvent): boolean {
+    return event.key === "Escape" || event.keyCode === 27;
+  }
+  public onBlur(event: any): void {
     if (this.blurredByEscape) {
-      this.blurredByEscape = false;
-      if (this.markupBeforeEdit !== undefined) {
-        this.restoreEditorContent(event.target, this.markupBeforeEdit);
-      } else {
-        this.restoreEditorText(event.target, this.valueBeforeEdit);
-      }
-      this.errorText = null;
-      this.focused = false;
-      getNodeSelection(event.target)?.removeAllRanges();
+      this.completeEscape(event.target);
       return;
     }
+    if (this.isFocusWithinRichText(event)) return;
+    this.detachRichTextEditor();
 
     let clearedText = this.getClearedText(event.target);
     this.errorText = this.getErrorTextOnChanged(clearedText);
@@ -777,10 +789,24 @@ export class StringEditorViewModelBase extends Base {
         this.connector.onEditComplete.fire(this, {});
       }
     }
-    if (event.keyCode === 27) {
-      this.blurredByEscape = true;
-      this.blurEditor();
+    if (this.isEscapeKey(event)) {
+      const target = event.target as HTMLElement;
+      // Stop the key before restoring. A contenteditable can put the typed text back when the key ends.
       this.done(event);
+      this.blurredByEscape = true;
+      this.detachRichTextEditor();
+      this.restoreCanceledEdit(target);
+      this.blurEditor();
+      // onBlur clears the flag when it runs. React 19 skips that blur, so finish the cancel on the next turn.
+      setTimeout(() => {
+        if (!this.blurredByEscape) return;
+        const active = target && target.ownerDocument ? target.ownerDocument.activeElement : null;
+        if (active === target) {
+          this.blurredByEscape = false;
+          return;
+        }
+        this.completeEscape(target);
+      }, 0);
     }
     if (event.keyCode === 8 && !clearNewLines((event.target as any).innerText)) {
       this.done(event);
