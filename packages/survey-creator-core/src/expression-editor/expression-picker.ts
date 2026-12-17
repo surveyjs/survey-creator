@@ -1,5 +1,6 @@
-import { Action, ActionContainer, Base, IAction, ListModel, property } from "survey-core";
+import { Action, ActionContainer, Base, IAction, ListModel, LocalizableString, property } from "survey-core";
 import { getLocString } from "../editorLocalization";
+import { createReadOnlyLocString } from "../utils/actions";
 import { IExpressionEditorKeyEvent, IExpressionFunctionDescription, IExpressionSuggestion } from "./expression-editor-types";
 import { filterPickerEntries, ISuggestionEntry } from "./expression-suggestion-source";
 import { ExpressionFunctionDetails } from "./expression-function-details";
@@ -30,6 +31,9 @@ export class ExpressionPickerModel extends Base {
 
   @property({ defaultValue: "", onSet: (_: string, target: ExpressionPickerModel) => target.updateItems() }) filterText: string;
   @property() highlightedItem: Action;
+  // the highlighted variable's title, as the details show it: rendered through the markdown of the element that owns
+  // it (the survey's onTextMarkdown), so a title with markup shows as the designer shows it, not as its source
+  @property() locVariableTitle: LocalizableString;
 
   constructor(private options: IExpressionPickerOptions) {
     super();
@@ -133,9 +137,17 @@ export class ExpressionPickerModel extends Base {
   // the highlighted row is the list's selected row (aria-selected) and its focused one: the list scrolls to it
   private highlight(action: Action): void {
     this.highlightedItem = action;
+    this.locVariableTitle = this.createLocVariableTitle();
     this.listValue.selectedItem = action;
     this.listValue.focusedItem = action;
     this.footerValue.getActionById("expression-picker-apply").enabled = !!action;
+  }
+  private createLocVariableTitle(): LocalizableString {
+    const item = this.highlightedSuggestion;
+    if (!item || !item.variableTitle) return undefined;
+    const locStr = createReadOnlyLocString(item.variableTitleOwner, true, "title");
+    locStr.text = item.variableTitle;
+    return locStr;
   }
   private moveHighlight(step: number): void {
     const actions = this.listValue.actions;

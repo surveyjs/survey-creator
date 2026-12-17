@@ -163,3 +163,34 @@ for (const theme of ["light", "dark"]) {
     });
   });
 }
+
+test.describe(title, () => {
+  test("the variable picker renders a title with markup as the designer does", async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto(url);
+    await page.evaluate((json) => {
+      const creator = window["creator"];
+      creator.propertyGridNavigationMode = "buttons";
+      creator.JSON = json;
+      // the application renders titles with markup as HTML
+      creator.survey.onTextMarkdown.add((_, options) => {
+        if (options.text.indexOf("<") > -1) options.html = options.text;
+      });
+    }, {
+      elements: [
+        { type: "radiogroup", name: "q1", title: "Favorite <em>fruit</em> (<strong>one</strong>)", choices: ["apple", "banana"] },
+        { type: "text", name: "q2" }
+      ]
+    });
+    await page.locator("[data-sv-drop-target-survey-element='q2'] .svc-question__content").click();
+    await page.getByTitle("Conditions").click();
+    await getEditorBox(page).getByRole("textbox", { name: "Make the question visible if" }).click();
+    const picker = await openPicker(getEditorBox(page), "Insert question or variable");
+    await picker.getByRole("option", { name: "q1" }).click();
+    const pickerTitle = picker.locator(".svc-expression-editor__picker-title");
+    await expect(pickerTitle).toHaveText("Favorite fruit (one)");
+    await expect(pickerTitle.locator("em")).toHaveText("fruit");
+    await expect(pickerTitle.locator("strong")).toHaveText("one");
+    await compareArea(page, [getEditorBox(page), picker], "expression-editor-picker-variables-html-title.png");
+  });
+});
