@@ -1,4 +1,4 @@
-import { Base, IFunctionParameter, SurveyModel } from "survey-core";
+import { Base, IFunctionParameter, ILocalizableOwner, SurveyModel } from "survey-core";
 import { ISurveyCreatorOptions } from "../creator-settings";
 
 // The editor's public types. expression-editor.ts exports them again, so the package exports what it always did.
@@ -44,6 +44,9 @@ export interface IExpressionSuggestion {
   functionDescription?: IExpressionFunctionDescription;
   // a variable: the title path of its question or column, when it differs from its name
   variableTitle?: string;
+  // a variable: the element whose markdown renders variableTitle (the survey's onTextMarkdown), as the designer
+  // renders the title: its question, or the survey
+  variableTitleOwner?: ILocalizableOwner;
   // dimmed after the title: a variable's name, a value's literal. A function's row shows its name only.
   detail?: string;
   // the icon before the title in the suggestions: a function's and an operator's

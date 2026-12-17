@@ -117,12 +117,13 @@ export class ExpressionSuggestionSource {
       (name: string) => options?.variablePresetsModel?.getVariableQuestion(name));
     const delimiters = getVariableDelimiters();
     const res: Array<ISuggestionEntry> = [];
-    const createEntry = (name: string, title: string, titlePath: string): ISuggestionEntry => {
+    const createEntry = (name: string, title: string, titlePath: string, question?: Question): ISuggestionEntry => {
       const item: IExpressionSuggestion = { id: "variable:" + name, title: title || name, insertText: delimiters.start + name + delimiters.end, kind: "variable" };
       if (item.title !== name) item.detail = name;
       const pickerKeys = [name.toLowerCase()];
       if (!!titlePath && titlePath !== name) {
         item.variableTitle = titlePath;
+        item.variableTitleOwner = question || owner.survey;
         pickerKeys.push(titlePath.toLowerCase());
       }
       return { item: item, keys: [item.title.toLowerCase(), name.toLowerCase()], pickerKeys: pickerKeys, name: name };
@@ -132,7 +133,7 @@ export class ExpressionSuggestionSource {
     }
     entries.forEach(entry => {
       if (!entry.value) return;
-      res.push(createEntry(entry.value, entry.text, entry.titlePath));
+      res.push(createEntry(entry.value, entry.text, entry.titlePath, entry.question));
     });
     this.variableEntries = res;
     this.variableQuestions = {};
