@@ -411,6 +411,18 @@ test("We should not have 'Others' category in our objects", () => {
     }
   }
 });
+test("qrcode properties are in the general category", (): void => {
+  if (!Serializer.findClass("qrcode")) return;
+  const survey = new SurveyModel();
+  const question = survey.addNewPage("page1").addNewQuestion("qrcode", "q1");
+  const propertyGrid = new PropertyGridModelTester(question);
+  const general = propertyGrid.survey.getQuestionByName("name").parent;
+  for (const name of ["text", "qrSize", "altText"]) {
+    const editor = propertyGrid.survey.getQuestionByName(name);
+    expect(editor).toBeTruthy();
+    expect(editor.parent).toBe(general);
+  }
+});
 test("expression editor in trigger expression", () => {
   PropertyGridEditorCollection.register(new PropertyGridEditorCondition());
   const creator = new CreatorTester();

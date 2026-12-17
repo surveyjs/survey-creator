@@ -406,7 +406,7 @@ export class QuestionToolbox
     text: ["text", "comment", "multipletext"],
     containers: ["panel", "paneldynamic"],
     matrix: ["matrix", "matrixdropdown", "matrixdynamic"],
-    misc: ["html", "expression", "image", "signaturepad", "filter"]
+    misc: ["html", "expression", "image", "qrcode", "signaturepad", "filter"]
   };
   private _orderedQuestions: Array<string> = Object.values(QuestionToolbox.defaultCategories).reduce((result: Array<string>, items) => {
     return result.concat(items);
