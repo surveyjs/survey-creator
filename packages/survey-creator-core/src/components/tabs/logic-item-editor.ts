@@ -320,7 +320,10 @@ export class LogicItemEditor extends PropertyEditorSetupValue {
         copyCssClasses(cssClasses, propertyGridCss[qType]);
       }
       const els = question.parent.elements.filter(el => selectorsNames.indexOf(el.name) < 0 && el.name !== "expression");
-      if ((question.name !== "runExpression" && qType !== "comment") || (Array.isArray(els) && els.length > 1)) {
+      // A set-value rich text descends from comment, so qType is "comment" and the reset above
+      // drops the value frame. Put it back: this editor takes the same frame as the other values.
+      const isSetValueRichText = question.name === "setValue" && question.getType() === "richtext";
+      if ((question.name !== "runExpression" && qType !== "comment") || (Array.isArray(els) && els.length > 1) || isSetValueRichText) {
         cssClasses.mainRoot += " svc-logic-question-value sd-element--with-frame sd-question--with-frame";
       }
     }

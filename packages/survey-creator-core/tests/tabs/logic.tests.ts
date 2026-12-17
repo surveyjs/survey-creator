@@ -3676,6 +3676,25 @@ test("SurveyLogicItem,  setValue css", () => {
   expect(setValueQuestion.cssClasses.mainRoot.indexOf("spg-question") > -1).toBeFalsy();
   ComponentCollection.Instance.clear();
 });
+test("SurveyLogicUI, richtext condition value uses the runtime class names", () => {
+  const survey = new SurveyModel({
+    elements: [
+      { type: "richtext", name: "q1" },
+      { type: "text", name: "q2" }
+    ]
+  });
+  const runtimeQuestion = new SurveyModel({ elements: [{ type: "richtext", name: "q1" }] }).getQuestionByName("q1");
+  const logic = new SurveyLogicUI(survey);
+  logic.addNew();
+  logic.matrixItems.visibleRows[0].showDetailPanel();
+  const panel = logic.expressionEditor.panel.panels[0];
+  panel.getQuestionByName("questionName").value = "q1";
+  const questionValue = panel.getQuestionByName("questionValue");
+  expect(questionValue.getType()).toBe("richtext");
+  ["root", "control", "content", "grip", "editor", "area", "display", "toolbar", "footer", "footerSpace", "toolbarStatic"].forEach(key => {
+    expect(questionValue.cssClasses[key]).toBe(runtimeQuestion.cssClasses[key]);
+  });
+});
 test("SurveyLogicItem, setValue richtext uses the runtime class names", () => {
   const survey = new SurveyModel({
     elements: [
@@ -3695,6 +3714,9 @@ test("SurveyLogicItem, setValue richtext uses the runtime class names", () => {
   ["root", "control", "content", "grip", "editor", "area", "display", "toolbar", "footer", "footerSpace", "toolbarStatic"].forEach(key => {
     expect(setValueQuestion.cssClasses[key]).toBe(runtimeQuestion.cssClasses[key]);
   });
+  expect(setValueQuestion.cssClasses.mainRoot).toContain("svc-logic-question-value");
+  expect(setValueQuestion.cssClasses.mainRoot).toContain("sd-element--with-frame");
+  expect(setValueQuestion.cssClasses.mainRoot).toContain("sd-question--with-frame");
 });
 test("Test questions css in an action panel", () => {
   const survey = new SurveyModel({
