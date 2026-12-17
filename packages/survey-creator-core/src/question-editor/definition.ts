@@ -933,6 +933,8 @@ const defaultProperties: ISurveyPropertiesDefinition = {
       { name: "tocLocation", tab: "navigation" },
       { name: "showPreviewBeforeComplete", tab: "navigation" },
       { name: "previewMode", tab: "navigation" },
+      { name: "showPreviewInNavigation", tab: "navigation" },
+      { name: "previewNavigationTitle", tab: "navigation" },
       { name: "previewText", tab: "navigation" },
       { name: "editText", tab: "navigation" },
       { name: "startSurveyText", tab: "navigation" },

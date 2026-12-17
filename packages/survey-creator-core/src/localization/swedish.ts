@@ -1119,8 +1119,8 @@ export let svStrings = {
     conditionSelectPanel: "Välj en panel...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Tryck ctrl+mellanslag för att få en ledtråd",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Granska innan du skickar in",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Förhandsgranska svar innan du skickar in",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Aktiveras av ett villkor",
     // [Auto-translated] "Reset"
@@ -1401,8 +1401,12 @@ export let svStrings = {
     pageNextText: "Nästa",
     // "\"Complete Survey\" button text"
     completeText: "Färdig",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "Knapptexten \"Granska svar\"",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "\"Förhandsgranska svar\"-knapptext",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Visa förhandsgranskningssidan i navigering",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Förhandsgranska sidtitel i navigering",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "Knapptexten \"Redigera svar\"",
     // "\"Start Survey\" button text"
@@ -3243,6 +3247,8 @@ export let svStrings = {
     navigationButtonsLocation: "Anger placeringen av navigeringsknapparna på en sida.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktivera förhandsgranskningssidan med alla eller endast besvarade frågor.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Lägger till förhandsgranskningssidan som sista steg i innehållsförteckningen och i framstegsfältet för typen \"Sidor\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Gäller alla frågor i undersökningen. Den här inställningen kan åsidosättas av regler för justering av rubriker på lägre nivåer: panel, sida eller fråga. En inställning på lägre nivå åsidosätter de på en högre nivå.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

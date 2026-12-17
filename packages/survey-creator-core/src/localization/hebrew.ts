@@ -1402,6 +1402,10 @@ export var hebrewStrings = {
     completeText: "טקסט לכפתור 'סיום סקר'",
     // "\"Review Answers\" button text"
     previewText: "טקסט לכפתור 'תצוגה מקדימה לתשובות'",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "הצג את דף התצוגה המקדימה בניווט",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "תצוגה מקדימה של כותרת הדף בניווט",
     // "\"Edit Answer\" button text"
     editText: "טקסט לכפתור 'ערוך תשובה'",
     // "\"Start Survey\" button text"
@@ -3242,6 +3246,8 @@ export var hebrewStrings = {
     navigationButtonsLocation: "הגדרת המיקום של לחצני ניווט בעמוד.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "הפעל את דף התצוגה המקדימה עם כל השאלות או שאלות שנענו בלבד.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "מוסיף את דף התצוגה המקדימה כשלב האחרון לתוכן העניינים ולסרגל ההתקדמות מסוג \"Pages\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "חל על כל השאלות בסקר. ניתן לדרוס הגדרה זו באמצעות כללי יישור כותרות ברמות נמוכות יותר: חלונית, עמוד או שאלה. הגדרה ברמה נמוכה יותר תעקוף את אלה ברמה גבוהה יותר.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

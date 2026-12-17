@@ -1402,6 +1402,10 @@ export var slStrings = {
     completeText: "Besedilo gumba \"Zaključi anketo\"",
     // "\"Review Answers\" button text"
     previewText: "Besedilo gumba \"Pregled odgovorov\"",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Prikaži predogledno stran v navigaciji",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Predogled naslova strani v navigaciji",
     // "\"Edit Answer\" button text"
     editText: "Besedilo gumba \"Uredi odgovor\"",
     // "\"Start Survey\" button text"
@@ -3242,6 +3246,8 @@ export var slStrings = {
     navigationButtonsLocation: "Nastavi lokacijo gumbov za navigacijo na strani",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Omogoči predogledno stran z vsemi ali samo odgovorjenimi vprašanji",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Doda predogledno stran kot zadnji korak v kazalo in v vrstico napredka tipa »Strani«.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Uporabi za vsa vprašanja v anketi. To nastavitev je mogoče nadomestiti z nastavitvami poravnave naslovov na nižjih ravneh: panel, stran ali vprašanje. Nastavitve na nižji ravni preglasijo tiste na višji ravni",
     // "A symbol or a sequence of symbols indicating that an answer is required."

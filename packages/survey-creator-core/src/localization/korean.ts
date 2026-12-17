@@ -1119,8 +1119,8 @@ export var koreanStrings = {
     conditionSelectPanel: "패널 선택...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Ctrl+Space를 누르면 수식 자동 완성 힌트가 표시됩니다",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "제출 전 검토",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "제출 전에 답변을 미리 보기",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "조건에 의해 활성화됨",
     // [Auto-translated] "Reset"
@@ -1401,8 +1401,12 @@ export var koreanStrings = {
     pageNextText: "다음 페이지 버튼 텍스트",
     // "\"Complete Survey\" button text"
     completeText: "완료 버튼 텍스트",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "\"답변 검토\" 버튼 텍스트",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "\"답안 미리보기\" 버튼 텍스트",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "탐색 화면에서 미리보기 페이지 표시",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "탐색에서 페이지 제목 미리보기",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "\"답안 편집\" 버튼 텍스트",
     // "\"Start Survey\" button text"
@@ -3243,6 +3247,8 @@ export var koreanStrings = {
     navigationButtonsLocation: "페이지에서 탐색 단추의 위치를 설정합니다.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "모든 질문 또는 답변된 질문만 있는 미리보기 페이지를 활성화합니다.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "\"페이지\" 유형의 진행 표시줄에 미리보기 페이지를 목차의 마지막 단계로 추가합니다.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "설문조사 내의 모든 질문에 적용됩니다. 이 설정은 하위 수준(패널, 페이지 또는 질문)의 제목 정렬 규칙으로 재정의할 수 있습니다. 낮은 수준의 설정은 더 높은 수준의 설정보다 우선합니다.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

@@ -350,7 +350,7 @@ export class ExpressionEditorPicker extends SurveyElementBase<IPickerProps, any>
   protected renderElement(): React.JSX.Element {
     const picker = this.picker;
     const functionDescription = picker.functionDescription;
-    const variableTitle = picker.variableTitle;
+    const locVariableTitle = picker.locVariableTitle;
     return (
       <div className={"svc-expression-editor__picker svc-expression-editor__picker--" + picker.kind}>
         <div className="svc-expression-editor__picker-search">
@@ -378,8 +378,9 @@ export class ExpressionEditorPicker extends SurveyElementBase<IPickerProps, any>
         {!!functionDescription ? <div className="svc-expression-editor__picker-details" tabIndex={-1}>
           <ExpressionFunctionDescription description={functionDescription} details={picker.functionDetails}></ExpressionFunctionDescription>
         </div> : null}
-        {!functionDescription && !!variableTitle ? <div className="svc-expression-editor__picker-details" tabIndex={-1}>
-          <div className="svc-expression-editor__picker-title">{variableTitle}</div>
+        {!functionDescription && !!locVariableTitle ? <div className="svc-expression-editor__picker-details" tabIndex={-1}>
+          {/* the title as the designer shows it: through the survey's markdown */}
+          <div className="svc-expression-editor__picker-title">{this.renderLocString(locVariableTitle)}</div>
         </div> : null}
         <div className="svc-expression-editor__picker-footer">
           <SurveyActionBar model={picker.footer}></SurveyActionBar>

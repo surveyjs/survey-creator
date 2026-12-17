@@ -1118,8 +1118,8 @@ export var simplifiedChineseTranslation = {
     conditionSelectPanel: "选择面板...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "trl+space公式补完提示",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "提交前审核",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "提交前预览答案",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "由条件启用",
     // [Auto-translated] "Reset"
@@ -1400,8 +1400,12 @@ export var simplifiedChineseTranslation = {
     pageNextText: "后一页按钮文本",
     // "\"Complete Survey\" button text"
     completeText: "完成按钮文本",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "“查看答案”按钮文本",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "“预览答案”按钮文本",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "在导航中显示预览页面",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "在导航中预览页面标题",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "“编辑答案”按钮文本",
     // "\"Start Survey\" button text"
@@ -3242,6 +3246,8 @@ export var simplifiedChineseTranslation = {
     navigationButtonsLocation: "设置页面上导航按钮的位置。",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "启用仅包含所有问题或已回答问题的预览页面。",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "将预览页面作为目录的最后一步添加到“页面”类型的进度条中。",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "适用于调查中的所有问题。此设置可以被较低级别的标题对齐规则覆盖：面板、页面或问题。较低级别的设置将覆盖较高级别的设置。",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

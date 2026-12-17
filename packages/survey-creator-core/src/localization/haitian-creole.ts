@@ -1402,6 +1402,10 @@ export var htStrings = {
     completeText: "Tèks bouton \"Ranpli Sondaj\".",
     // "\"Review Answers\" button text"
     previewText: "Tèks bouton \"Revize Repons\".",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Montre paj aperçu a nan navigasyon",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Previzyon paj la nan navigasyon",
     // "\"Edit Answer\" button text"
     editText: "Tèks bouton \"Edite Repons\".",
     // "\"Start Survey\" button text"
@@ -3242,6 +3246,8 @@ export var htStrings = {
     navigationButtonsLocation: "Mete kote bouton navigasyon yo sou yon paj.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktive paj preview la ak tout kesyon oswa kesyon yo reponn sèlman.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Ajoute paj aperçu a kòm dènye etap nan tab kontni an ak nan ba pwogrè tip \"Pages\" lan.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Aplike pou tout kesyon ki nan sondaj la. Anviwònman sa a ka pase sou règ aliyman tit nan nivo ki pi ba yo: panèl, paj, oswa kesyon. Yon anviwònman ki pi ba yo pral pase sou tèt moun ki sou yon nivo ki pi wo.",
     // "A symbol or a sequence of symbols indicating that an answer is required."
