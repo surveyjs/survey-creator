@@ -2,6 +2,7 @@ import {
   ArrayChanges,
   Base,
   JsonObjectProperty,
+  LocalizableString,
   Serializer,
   SurveyModel
 } from "survey-core";
@@ -12,6 +13,8 @@ export interface IUndoRedoChange {
   propertyName: string;
   oldValue: any;
   newValue: any;
+  // Set for a localizable string change: oldValue/newValue are the texts in this locale
+  locale?: string;
 }
 
 export class UndoRedoManager {
@@ -21,7 +24,8 @@ export class UndoRedoManager {
     oldValue: any,
     newValue: any,
     sender: Base,
-    arrayChanges: ArrayChanges
+    arrayChanges: ArrayChanges,
+    locale?: string
   ) {
     if (EditableObject.isCopyObject(sender)) return;
     if (this.isIgnoring) return;
@@ -30,7 +34,7 @@ export class UndoRedoManager {
     let transaction = this._preparingTransaction;
     let action = arrayChanges
       ? new UndoRedoArrayAction(name, sender, arrayChanges)
-      : new UndoRedoAction(name, oldValue, newValue, sender);
+      : new UndoRedoAction(name, oldValue, newValue, sender, locale);
 
     if (!transaction) {
       transaction = new Transaction(name);
@@ -45,12 +49,21 @@ export class UndoRedoManager {
     var prop: JsonObjectProperty = Serializer.getOriginalProperty(sender, propertyName);
     return !!prop && prop.isSerializable;
   }
-  public tryMergeTransaction(sender: Base, propertyName: string, newValue: any): boolean {
+  public tryMergeTransaction(sender: Base, propertyName: string, newValue: any, locale?: string): boolean {
     if (propertyName === "name") return false; //TODO check on
+    // The last transaction is a committed one: a change made while another transaction is being prepared
+    // belongs to that one, and a change made by an undo or redo is not an edit
+    if (this.transactionCounter > 0 || this._isExecuting) return false;
     const lastTransaction = this._getCurrentTransaction();
     if (!lastTransaction || lastTransaction.actions.length == 0) return false;
-    const lastAction = lastTransaction.actions[lastTransaction.actions.length - 1];
-    return lastAction.tryMerge(sender, propertyName, newValue);
+    // The last actions may be changes of other locales of the same string (translations cleared with the source text)
+    const actions = lastTransaction.actions;
+    for (let i = actions.length - 1; i >= 0; i--) {
+      const action = actions[i];
+      if (action.tryMerge(sender, propertyName, newValue, locale)) return true;
+      if (!(action instanceof UndoRedoAction) || !action.isPropertyOf(sender, propertyName)) return false;
+    }
+    return false;
   }
   private _ignoreChanges = false;
   private _isExecuting = false;
@@ -87,10 +100,17 @@ export class UndoRedoManager {
     const nextTransaction = this._transactions[index + 1];
     return nextTransaction;
   }
+  private notifyingTransaction: Transaction;
   private notifyChangesFinished(transaction: Transaction, isUndo: boolean = false) {
     if (transaction.actions.length > 0) {
-      !!this.changesFinishedCallback &&
-        this.changesFinishedCallback(transaction.actions, isUndo);
+      const prev = this.notifyingTransaction;
+      this.notifyingTransaction = transaction;
+      try {
+        !!this.changesFinishedCallback &&
+          this.changesFinishedCallback(transaction.actions, isUndo);
+      } finally {
+        this.notifyingTransaction = prev;
+      }
       // this.changesFinishedCallback(transaction.actions[0].getChanges(isUndo));
     }
   }
@@ -108,6 +128,8 @@ export class UndoRedoManager {
       this.transactionCounter--;
     }
     if (!this._preparingTransaction || this.transactionCounter > 0) return;
+    // A change made while this transaction's changes are reported joins it: the transaction stays open, it is not reported again
+    if (this._preparingTransaction === this.notifyingTransaction) return;
     this._addTransaction(this._preparingTransaction);
     if (this.transactionCounter === 0) {
       this.notifyChangesFinished(this._preparingTransaction);
@@ -120,6 +142,16 @@ export class UndoRedoManager {
   }
   public get isProcessingUndoRedo(): boolean {
     return this._isExecuting === true;
+  }
+  // True while the changes an undo or redo has made are reported (changesFinishedCallback)
+  public isFinishingUndoRedo: boolean = false;
+  private notifyUndoRedoFinished(transaction: Transaction, isUndo: boolean): void {
+    this.isFinishingUndoRedo = true;
+    try {
+      this.notifyChangesFinished(transaction, isUndo);
+    } finally {
+      this.isFinishingUndoRedo = false;
+    }
   }
   canUndo() {
     return !!this._getCurrentTransaction();
@@ -135,7 +167,7 @@ export class UndoRedoManager {
 
     this._currentTransactionIndex--;
     this.canUndoRedoCallback();
-    this.notifyChangesFinished(currentTransaction, true);
+    this.notifyUndoRedoFinished(currentTransaction, true);
   }
   canRedo() {
     return !!this._getNextTransaction();
@@ -151,7 +183,7 @@ export class UndoRedoManager {
 
     this._currentTransactionIndex++;
     this.canUndoRedoCallback();
-    this.notifyChangesFinished(nextTransaction);
+    this.notifyUndoRedoFinished(nextTransaction, false);
   }
   // Optional validity gate consulted before a transaction is undone/redone.
   // When it returns `false`, undo()/redo() consumes the transaction without
@@ -228,7 +260,7 @@ export interface IUndoRedoAction {
   apply: () => void;
   rollback: () => void;
   getChanges(): IUndoRedoChange;
-  tryMerge(sender: Base, propertyName: string, newValue: any): boolean;
+  tryMerge(sender: Base, propertyName: string, newValue: any, locale?: string): boolean;
 }
 
 export class UndoRedoAction implements IUndoRedoAction {
@@ -238,32 +270,53 @@ export class UndoRedoAction implements IUndoRedoAction {
     private _propertyName: string,
     private _oldValue: any,
     private _newValue: any,
-    private _sender: Base
+    private _sender: Base,
+    // A localizable string change: the locale the values are written to, whatever the current locale is
+    private _locale?: string
   ) {
     this.tickCount = new Date().getTime();
   }
 
   apply(): void {
-    this._sender[this._propertyName] = this._newValue;
+    this.setValue(this._newValue);
   }
 
   rollback(): void {
-    this._sender[this._propertyName] = this._oldValue;
+    this.setValue(this._oldValue);
+  }
+  private setValue(value: any): void {
+    const locStr = this._locale !== undefined ? this.getLocalizableString() : undefined;
+    if (!!locStr) {
+      locStr.setLocaleText(this._locale, value);
+    } else {
+      this._sender[this._propertyName] = value;
+    }
+  }
+  public getLocalizableString(): LocalizableString {
+    return this._sender.getLocalizableString(this._propertyName);
+  }
+  public isPropertyOf(sender: Base, propertyName: string): boolean {
+    return sender === this._sender && propertyName === this._propertyName;
   }
 
   getChanges(isUndo: boolean = false): IUndoRedoChange {
     return {
       object: this._sender,
       propertyName: this._propertyName,
-      oldValue: isUndo ? this._newValue : this._oldValue,
-      newValue: isUndo ? this._oldValue : this._newValue
+      oldValue: UndoRedoAction.getReportedValue(isUndo ? this._newValue : this._oldValue, this._locale),
+      newValue: UndoRedoAction.getReportedValue(isUndo ? this._oldValue : this._newValue, this._locale),
+      locale: this._locale
     };
+  }
+  // A missing text in a locale is reported as an empty one, as the property reports it
+  public static getReportedValue(value: any, locale: string): any {
+    return locale !== undefined && value === undefined ? "" : value;
   }
   getDeletedElement(isUndo: boolean): any { return undefined; }
   getInsertedElement(isUndo: boolean): any { return undefined; }
   getIndex(): number { return -1; }
-  tryMerge(sender: Base, propertyName: string, newValue: any): boolean {
-    if (sender !== this._sender || propertyName !== this._propertyName || newValue == this._oldValue) return false;
+  tryMerge(sender: Base, propertyName: string, newValue: any, locale?: string): boolean {
+    if (!this.isPropertyOf(sender, propertyName) || locale !== this._locale || newValue == this._oldValue) return false;
     const prop = Serializer.getOriginalProperty(sender, propertyName);
     if (!prop || (prop.type !== "string" && prop.type !== "text")) return false;
     if (new Date().getTime() - this.tickCount > UndoRedoAction.maximumMergeTime) return false;

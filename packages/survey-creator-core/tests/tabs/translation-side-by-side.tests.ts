@@ -2516,6 +2516,30 @@ test("side panel: Clear all shows the danger alert, clears only the target langu
   });
 });
 
+test("side panel: Clear all is one undo step that brings the cleared language back, the default texts stay, Bug#8274", () => {
+  withFakeDialog(dialogs => {
+    const json = {
+      title: { default: "Survey", de: "Umfrage" },
+      pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1", fr: "Question 1 fr" } }] }]
+    };
+    const creator = createSideBySideCreator(json);
+    const model = getSideBySideModel(creator);
+    model.targetLocale = "de";
+    expect(creator.survey.locale).toBe("");
+    getSettingsAction(creator, "svc-translation-clear-all").action();
+    expect(dialogs[0].options.onApply()).toBeTruthy();
+    expect(creator.survey.locTitle.getJson()).toBe("Survey");
+    expect(creator.survey.getQuestionByName("q1").locTitle.getJson()).toEqual({ default: "Question 1", fr: "Question 1 fr" });
+    creator.undo();
+    expect(creator.survey.locTitle.getJson()).toEqual(json.title);
+    expect(creator.survey.getQuestionByName("q1").locTitle.getJson()).toEqual(json.pages[0].elements[0].title);
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+    creator.redo();
+    expect(creator.survey.locTitle.getJson()).toBe("Survey");
+    expect(creator.survey.getQuestionByName("q1").locTitle.getJson()).toEqual({ default: "Question 1", fr: "Question 1 fr" });
+  });
+});
+
 // The "Untranslated strings" dialog, opened by Translate manually.
 function getDialogLocStrings(survey: SurveyModel): Array<any> {
   return getStringMatrices(survey).map(matrix => getRowItem(matrix).locString);
