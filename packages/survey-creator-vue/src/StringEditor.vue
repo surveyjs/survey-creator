@@ -100,7 +100,7 @@
 import { SvComponent } from "survey-vue3-ui";
 import type { LocalizableString } from "survey-core";
 import {
-  StringEditorViewModelBase,
+  createStringEditorViewModel,
   type SurveyCreatorModel,
 } from "survey-creator-core";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
@@ -119,7 +119,7 @@ const renderedHtml = ref<string>();
 
 const baseModel = useCreatorModel(
   () => {
-    const baseModel = new StringEditorViewModelBase(
+    const baseModel = createStringEditorViewModel(
       locString.value,
       creator.value
     );

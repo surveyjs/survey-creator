@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, ElementRef, Input, NgZone, SimpleChanges, ViewChild, ViewContainerRef } from "@angular/core";
 import { LocalizableString, CharacterCounter } from "survey-core";
-import { StringEditorViewModelBase, SurveyCreatorModel, editableStringRendererName } from "survey-creator-core";
+import { StringEditorViewModelBase, SurveyCreatorModel, createStringEditorViewModel, editableStringRendererName } from "survey-creator-core";
 import { CreatorModelComponent, compareComponentData } from "./creator-model.component";
 import { AngularComponentFactory, COMPONENT_DEPTH, SurveyBaseProviders } from "survey-angular-ui";
 import { Inject } from "@angular/core";
@@ -21,7 +21,7 @@ export class StringEditorComponent extends CreatorModelComponent<StringEditorVie
     super(cdr, vcr, depth);
   }
   public createModel(): void {
-    this.baseModel = new StringEditorViewModelBase(this.locString, this.creator);
+    this.baseModel = createStringEditorViewModel(this.locString, this.creator);
     this.baseModel.setLocString(this.locString);
     this.baseModel.blurEditor = () => {
       this.container.nativeElement.blur();

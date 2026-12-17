@@ -1,4 +1,4 @@
-import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, EventBase, CharacterCounter, toCssClasses, RichText, type IRichTextEditorHandle } from "survey-core";
+import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
 import { editorLocalization } from "../editorLocalization";
 import { clearNewLines } from "../utils/utils";
@@ -248,11 +248,11 @@ export class StringEditorViewModelBase extends Base {
 
   private blurredByEscape: boolean = false;
   private focusedProgram: boolean = false;
-  private valueBeforeEdit: string;
+  protected valueBeforeEdit: string;
   // HTML snapshot for Escape. Kept separate from valueBeforeEdit so plain text never flows into innerHTML.
-  private markupBeforeEdit: string;
+  protected markupBeforeEdit: string;
   // Set by getClearedText when the value being edited is markup (rich text or markdown HTML), not DOM text.
-  private markupToRestore: string;
+  protected markupToRestore: string;
   private connector: StringEditorConnector;
 
   public getEditorElement: () => HTMLElement;
@@ -261,20 +261,20 @@ export class StringEditorViewModelBase extends Base {
   @property() errorText: string;
   @property() focused: boolean;
   @property({ defaultValue: true }) editAsText: boolean;
+  // Filled in by RichStringEditorViewModel. Plain editors stay at "none" and never attach an editor.
   @property({ defaultValue: "none" }) richTextMode: "none" | "inline" | "block";
   @property() richTextToolbar: ActionContainer;
   @property({ defaultValue: false }) richTextToolbarOpen: boolean;
-  private richTextDetach: () => void;
   // The muted look of an untranslated string of a translation pane (see isUntranslatedString), kept
   // as a property so that a renderer that tracks the view model's properties only (Vue) re-renders
   // the class when the text is written outside this editor: undo, Auto-translate All, a dialog.
   @property({ defaultValue: false }) private isUntranslated: boolean;
   compostionInProgress: boolean;
 
-  constructor(private locString: LocalizableString, private creator?: SurveyCreatorModel) {
+  constructor(protected locString: LocalizableString, protected creator?: SurveyCreatorModel) {
     super();
     this.locString = locString;
-    this.updateRichTextMode();
+    this.updateEditorMode();
     this.addCreatorEvents();
     // The renderers listen through setLocString, which they call right after creating the model.
     this.updateIsUntranslated();
@@ -289,7 +289,7 @@ export class StringEditorViewModelBase extends Base {
   }
 
   public detachFromUI() {
-    this.detachRichTextEditor();
+    this.detachEditor();
     this.removeCreatorEvents();
     this.removeLocStringEvents();
     this.connector?.onDoActivate.remove(this.activate);
@@ -347,7 +347,7 @@ export class StringEditorViewModelBase extends Base {
     this.connector = StringEditorConnector.get(locString);
     this.connector.onDoActivate.add(this.activate);
     this.addCreatorEvents();
-    this.updateRichTextMode();
+    this.updateEditorMode();
     this.addLocStringEvents();
   }
   public checkConstraints(event: any) {
@@ -357,8 +357,7 @@ export class StringEditorViewModelBase extends Base {
 
     if (event.ctrlKey || event.metaKey) {
       // Ctrl+Z/Ctrl+Y stay blocked: Creator undo applies to the committed value.
-      // In rich mode Ctrl+B/Ctrl+I are left for the rich text editor.
-      const blocked = this.richTextMode === "none" ? [89, 90, 66, 73] : [89, 90];
+      const blocked = this.getBlockedKeyCodes();
       if (blocked.indexOf(event.keyCode) !== -1) {
         event.stopImmediatePropagation();
         event.preventDefault();
@@ -375,12 +374,7 @@ export class StringEditorViewModelBase extends Base {
   public onFocus(event: any): void {
     const text = this.locString.hasHtml ? event.target.innerHTML : event.target.innerText;
     if (!this.focusedProgram) {
-      if (this.richTextMode !== "none" || this.locString.hasHtml) {
-        this.markupBeforeEdit = event.target.innerHTML;
-      } else {
-        this.markupBeforeEdit = undefined;
-        this.valueBeforeEdit = text;
-      }
+      this.rememberValueBeforeEdit(event, text);
       this.focusedProgram = false;
     }
     if (this.maxLength > 0) {
@@ -401,94 +395,32 @@ export class StringEditorViewModelBase extends Base {
     event.target.spellcheck = true;
     this.focused = true;
     this.justFocused = true;
-    this.attachRichTextEditor(event.target);
+    this.onEditorFocused(event.target);
   }
-
-  private updateRichTextMode(): void {
-    const mode = this.resolveRichTextMode();
-    if (mode !== this.richTextMode) {
-      this.detachRichTextEditor();
-      this.richTextMode = mode;
-    }
-    if (mode !== "none") {
-      this.editAsText = false;
+  // Plain editing also blocks Ctrl+B/Ctrl+I. Rich text leaves those to the editor.
+  protected getBlockedKeyCodes(): number[] {
+    return [89, 90, 66, 73];
+  }
+  protected rememberValueBeforeEdit(event: any, text: string): void {
+    if (this.locString.hasHtml) {
+      this.markupBeforeEdit = event.target.innerHTML;
     } else {
-      this.checkMarkdownToTextConversion(this.locString.owner, this.locString.name);
+      this.markupBeforeEdit = undefined;
+      this.valueBeforeEdit = text;
     }
   }
-  private resolveRichTextMode(): "none" | "inline" | "block" {
-    if (!this.creator?.enableRichTextEdit) return "none";
-    return RichText.getStringEditMode(this.locString.owner as unknown as Base, this.locString.name, this.locString);
+  protected updateEditorMode(): void {
+    this.checkMarkdownToTextConversion(this.locString.owner, this.locString.name);
   }
-  private attachRichTextEditor(element: HTMLElement): void {
-    if (this.richTextMode === "none" || this.richTextDetach || !element || !this.creator?.enableRichTextEdit) return;
-    // Focus attaches the editor. The toolbar stays hidden until text is selected.
-    let handle: IRichTextEditorHandle;
-    handle = RichText.attachEditor(element, {
-      mode: this.richTextMode,
-      onState: () => {
-        if (!this.richTextDetach) return;
-        this.richTextToolbarOpen = !!handle.toolbarOpen;
-      }
-    });
-    this.richTextToolbar = handle.toolbar;
-    this.richTextToolbarOpen = !!handle.toolbarOpen;
-    this.richTextDetach = () => handle.detach();
-  }
-  public get richTextContentClass(): string {
-    if (this.richTextMode === "none") return "";
-    return "sd-rich-text sd-rich-text--toolbar-on-selection" + (this.richTextToolbarOpen ? " sd-rich-text--toolbar-open" : "");
-  }
-  private detachRichTextEditor(): void {
-    const detach = this.richTextDetach;
-    this.richTextDetach = undefined;
-    if (detach) detach();
-    if (this.richTextToolbar)this.richTextToolbar = undefined;
-    if (this.richTextToolbarOpen)this.richTextToolbarOpen = false;
-  }
-  private isFocusWithinRichText(event: any): boolean {
-    const next = event?.relatedTarget as HTMLElement;
-    const current = event?.target as HTMLElement;
-    if (!next || !current || typeof current.closest !== "function" || typeof next.closest !== "function") return false;
-    const box = current.closest(".sd-rich-text");
-    return !!box && box.contains(next);
-  }
-  private isCaretInListItem(root: HTMLElement): boolean {
-    const selection = getNodeSelection(root);
-    if (!selection || selection.rangeCount === 0 || !root) return false;
-    let node: Node = selection.anchorNode;
-    while(node && node !== root) {
-      if (node.nodeType === 1 && (node as HTMLElement).tagName === "LI") return true;
-      node = node.parentNode;
-    }
+  protected onEditorFocused(_element: HTMLElement): void {}
+  protected detachEditor(): void {}
+  protected shouldCancelBlur(_event: any): boolean {
     return false;
   }
-  private getRichClearedText(target: HTMLElement): string {
-    const html = target.innerHTML;
-    const options = {
-      element: <Base><any>this.locString.owner,
-      text: <any>null,
-      name: this.locString.name,
-      html: html
-    };
-    this.creator.onHtmlToMarkdown.fire(this.creator, options);
-    let clearedText: string;
-    if (options.text !== null) {
-      clearedText = options.text;
-    } else {
-      clearedText = RichText.sanitizeHtml(html, { inline: this.richTextMode === "inline" }) || "";
-    }
-    const changingOptions = {
-      obj: this.locString.owner as any,
-      propertyName: this.locString.name,
-      value: this.locString.text,
-      newValue: clearedText,
-      doValidation: false
-    };
-    this.creator.onValueChangingCallback(changingOptions);
-    return changingOptions.newValue;
+  public get richTextContentClass(): string {
+    return "";
   }
-  private checkMarkdownToTextConversion(element, name): void {
+  protected checkMarkdownToTextConversion(element, name): void {
     if (!this.creator) return;
     const options = {
       element: element,
@@ -533,11 +465,14 @@ export class StringEditorViewModelBase extends Base {
     this.onInput(event);
   }
 
+  protected restoresMarkup(): boolean {
+    return !!this.locString.hasHtml;
+  }
   // Rich mode and markdown both display markup. Plain strings display text.
   // Callers must pass markup here, not text read from the DOM: text written to innerHTML is parsed as HTML.
   private restoreEditorContent(target: HTMLElement, value: string): void {
     if (!target) return;
-    if (this.richTextMode !== "none" || this.locString.hasHtml) {
+    if (this.restoresMarkup()) {
       target.innerHTML = value;
     } else {
       target.innerText = value;
@@ -558,7 +493,7 @@ export class StringEditorViewModelBase extends Base {
   // when blur() is called from a keydown handler, so waiting for blur leaves the typed text on screen.
   private completeEscape(target: HTMLElement): void {
     this.blurredByEscape = false;
-    this.detachRichTextEditor();
+    this.detachEditor();
     this.restoreCanceledEdit(target);
     this.errorText = null;
     this.focused = false;
@@ -572,8 +507,8 @@ export class StringEditorViewModelBase extends Base {
       this.completeEscape(event.target);
       return;
     }
-    if (this.isFocusWithinRichText(event)) return;
-    this.detachRichTextEditor();
+    if (this.shouldCancelBlur(event)) return;
+    this.detachEditor();
 
     let clearedText = this.getClearedText(event.target);
     this.errorText = this.getErrorTextOnChanged(clearedText);
@@ -614,12 +549,13 @@ export class StringEditorViewModelBase extends Base {
     const related = event && event.relatedTarget;
     return !!related && typeof related.closest === "function" && !!related.closest(".svc-surface-btn__title-button");
   }
+  protected readEditedMarkup(_target: HTMLElement): string | undefined {
+    return undefined;
+  }
   private getClearedText(target: HTMLElement): string {
     this.markupToRestore = undefined;
-    if (this.richTextMode !== "none" && this.creator?.enableRichTextEdit) {
-      this.markupToRestore = this.getRichClearedText(target);
-      return this.markupToRestore;
-    }
+    const editedMarkup = this.readEditedMarkup(target);
+    if (editedMarkup !== undefined) return editedMarkup;
     let html = target.innerHTML;
     // innerText depends on layout: on blur a single-line editor loses "white-space: pre-wrap" (it is set on :focus-within only)
     // and the browser drops trailing spaces from innerText. Line breaks are removed from single-line strings anyway,
@@ -769,18 +705,19 @@ export class StringEditorViewModelBase extends Base {
     }
   }
   public onKeyDownCapture(event: KeyboardEvent): void {
-    // Inline Enter inserts a <br> and stays in the string. Block Enter commits,
-    // except Shift+Enter and a caret inside a list item, which the editor handles.
-    if (this.richTextMode !== "block" || event.keyCode !== 13 || event.shiftKey) return;
-    if (this.isCaretInListItem(event.target as HTMLElement)) return;
+    if (!this.shouldInterceptEnter(event)) return;
     event.stopImmediatePropagation();
     this.onKeyDown(event);
   }
+  // Plain Enter commits the string. Rich text keeps Enter inside inline text and list items.
+  protected shouldInterceptEnter(_event: KeyboardEvent): boolean {
+    return false;
+  }
+  protected shouldCommitEnter(event: KeyboardEvent): boolean {
+    return event.keyCode === 13 && !event.shiftKey;
+  }
   public onKeyDown(event: KeyboardEvent): boolean {
-    if (event.keyCode === 13 && !event.shiftKey && this.richTextMode !== "inline") {
-      if (this.richTextMode === "block" && this.isCaretInListItem(event.target as HTMLElement)) {
-        return true;
-      }
+    if (this.shouldCommitEnter(event)) {
       // Stop the browser before blur. A contenteditable applies Enter while the key is down,
       // and that turns the markup written on blur into visible source.
       this.done(event);
@@ -794,7 +731,7 @@ export class StringEditorViewModelBase extends Base {
       // Stop the key before restoring. A contenteditable can put the typed text back when the key ends.
       this.done(event);
       this.blurredByEscape = true;
-      this.detachRichTextEditor();
+      this.detachEditor();
       this.restoreCanceledEdit(target);
       this.blurEditor();
       // onBlur clears the flag when it runs. React 19 skips that blur, so finish the cancel on the next turn.

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { LocalizableString, Serializer, JsonObjectProperty, Base } from "survey-core";
 import { CharacterCounterComponent, ReactElementFactory, SurveyElementBase, SvgIcon } from "survey-react-ui";
-import { SurveyCreatorModel, StringEditorViewModelBase, editableStringRendererName } from "survey-creator-core";
+import { SurveyCreatorModel, StringEditorViewModelBase, createStringEditorViewModel, editableStringRendererName } from "survey-creator-core";
 import { CreatorModelElement } from "./ModelElement";
 
 export class SurveyLocStringEditor extends CreatorModelElement<any, any> {
@@ -16,7 +16,7 @@ export class SurveyLocStringEditor extends CreatorModelElement<any, any> {
     if (this.baseModel) {
       this.baseModel.dispose();
     }
-    this.baseModel = new StringEditorViewModelBase(this.locString, this.creator);
+    this.baseModel = createStringEditorViewModel(this.locString, this.creator);
   }
   protected getUpdatedModelProps(): string[] {
     return ["creator", "locString"];
