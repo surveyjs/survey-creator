@@ -164,7 +164,7 @@ describe("AI tool layer: validation and tools (PROTOCOL sec. 4)", () => {
     const search: any = await executor.execute(call("search_elements", { query: "income" }), <any>{});
     expect(search.data.map((x: any) => x.name).slice(0, 2).sort()).toEqual(["householdIncome", "income"]);
     const el: any = await executor.execute(call("get_element", { address: at("country") }), <any>{});
-    expect(el.data.properties.choices).toEqual([{ value: "us", text: "United States" }, { value: "de", text: "Germany" }]);
+    expect(el.data.json.choices).toEqual([{ value: "us", text: "United States" }, { value: "de", text: "Germany" }]);
     expect(JSON.stringify(creator.JSON)).toBe(before);
     expect(creator.undoRedoManager.canUndo()).toBe(canUndo);
     // the arguments' schema is the AI server's: it drops a call that breaks it before the call reaches the client

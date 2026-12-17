@@ -5,6 +5,7 @@ import { AIAddress, AIElementContext, AIPropertyContext, AIRestrictions, AIToolC
 import { getAIPropertyKind, IAIKindCheck, IAIPropertyTarget } from "../kinds/property-kinds";
 import { getAllQuestionsDeep, toAddress } from "./addressing";
 import { buildOutline, estimateTokens } from "./context-builder";
+import { jsonWithin } from "./read-tools";
 import { isPropertyShownForAI, isPropertyWritableForAI, narrowRestrictions } from "./restrictions";
 import { getAIAllowedElementTypes } from "./survey-tools";
 
@@ -140,23 +141,22 @@ export function executeProposeValue(creator: SurveyCreatorModel, target: IAIProp
 
 // ---------- element context ----------
 
+// The element context: the element's JSON within the budget; the rest of the survey the model reads with the tools
 export function buildAIElementContext(creator: SurveyCreatorModel, element: any, contextTokens: number): AIElementContext {
   const survey = creator.survey;
-  const json: any = Object.assign({ type: element.getType() }, element.toJSON());
+  const fit = jsonWithin(Object.assign({ type: element.getType() }, element.toJSON()), Math.floor(contextTokens * 2 / 3));
   const context: AIElementContext = {
     kind: "element",
     creatorTab: creator.activeTab || "designer",
-    element: { address: toAddress(element), type: element.getType(), name: element.name || "", json: json },
+    element: { address: toAddress(element), type: element.getType(), name: element.name || "", json: fit.json },
     survey: { pageCount: survey.pages.length, questionCount: getAllQuestionsDeep(survey).length },
     questionTypes: getAIAllowedElementTypes(creator),
     locales: locales(creator),
     budget: { contextTokens: contextTokens, used: 0 },
   };
+  if (!!fit.omitted) context.element.omitted = fit.omitted;
   if (typeof element.title === "string" && element.title !== element.name) context.element.title = cut(element.title, 80);
   if (typeof survey.title === "string" && !!survey.title) context.survey.title = survey.title;
-  context.variables = buildAIVariables(creator, Math.floor(contextTokens / 4));
-  const left = contextTokens - estimateTokens(context);
-  context.survey.outline = buildOutline(creator, Math.max(300, Math.min(left - 100, Math.floor(contextTokens / 3))));
   context.budget.used = estimateTokens(context);
   return context;
 }

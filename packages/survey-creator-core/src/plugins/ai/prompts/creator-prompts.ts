@@ -1,6 +1,6 @@
 import { expressionGuideSections, expressionGuideVersion } from "survey-core";
 import { renderExpressionSyntax, surveyCorePrompts } from "survey-core/ai/prompts";
-import type { AIPromptBundle, AIToolSchema } from "survey-core/ai/prompts";
+import type { AILoadable, AIPromptBundle, AIToolSchema } from "survey-core/ai/prompts";
 import sharedSafety from "./shared/safety.md?raw";
 import expressionRoot from "./contexts/expression/root.md?raw";
 import expressionClarify from "./contexts/expression/clarify.md?raw";
@@ -9,8 +9,11 @@ import expressionFunctions from "./contexts/expression/functions.md?raw";
 import expressionRefusal from "./contexts/expression/refusal.md?raw";
 import expressionScopes from "./contexts/expression/scopes.md?raw";
 import surveyRoot from "./contexts/survey/root.md?raw";
-import surveyLocalization from "./contexts/survey/localization.md?raw";
-import surveyLogic from "./contexts/survey/logic.md?raw";
+import surveySkillAdd from "./contexts/survey/skills/add.md?raw";
+import surveySkillChange from "./contexts/survey/skills/change.md?raw";
+import surveySkillMoveRemove from "./contexts/survey/skills/move-remove.md?raw";
+import surveySkillLogic from "./contexts/survey/skills/logic.md?raw";
+import surveySkillTranslate from "./contexts/survey/skills/translate.md?raw";
 import surveyQuestionTypes from "./contexts/survey/question-types.md?raw";
 import surveyRefusal from "./contexts/survey/refusal.md?raw";
 import propertyRoot from "./contexts/property/root.md?raw";
@@ -47,6 +50,17 @@ const toolOf = (text: string): AIToolSchema => JSON.parse(text);
 // ask_user and reply are survey-core's: every AI feature of SurveyJS asks and answers the same way
 const coreTool = (name: string): AIToolSchema => surveyCorePrompts.tools["1.0"].filter(t => t.name === name)[0];
 
+// The survey and element assistants: the first prompt offers the reads, ask_user, reply and load_instructions; a skill
+// brings its instructions and the write tools it needs (a small model reads a few tools at a time)
+const surveyReadTools = ["get_outline", "get_element", "search_elements", "ask_user", "reply", "load_instructions"];
+const surveySkills: { [name: string]: AILoadable } = {
+  "add": { file: "contexts/survey/skills/add.md", tools: ["add_elements", "get_property_schema", "select_element"] },
+  "change": { file: "contexts/survey/skills/change.md", tools: ["update_elements", "get_property_schema", "select_element"] },
+  "move-remove": { file: "contexts/survey/skills/move-remove.md", tools: ["move_element", "remove_elements", "select_element"] },
+  "logic": { file: "contexts/survey/skills/logic.md", tools: ["update_elements", "get_expression_context"] },
+  "translate": { file: "contexts/survey/skills/translate.md", tools: ["update_elements"] },
+};
+
 // The prompts of Survey Creator's AI assistant - the contexts "expression", "survey", "property" and "element" - for
 // survey-ai-server's createAIHandler({ prompts }) and for CreatorAIPlugin({ prompts }), next to survey-core's:
 // prompts: [surveyCorePrompts, creatorPrompts]. The expression syntax is rendered from the parser-tested guide of this
@@ -64,8 +78,11 @@ export const creatorPrompts: AIPromptBundle = {
     "contexts/expression/scopes.md": lf(expressionScopes),
     "contexts/expression/expression-syntax.md": renderExpressionSyntax(expressionGuideSections, expressionGuideVersion),
     "contexts/survey/root.md": lf(surveyRoot),
-    "contexts/survey/localization.md": lf(surveyLocalization),
-    "contexts/survey/logic.md": lf(surveyLogic),
+    "contexts/survey/skills/add.md": lf(surveySkillAdd),
+    "contexts/survey/skills/change.md": lf(surveySkillChange),
+    "contexts/survey/skills/move-remove.md": lf(surveySkillMoveRemove),
+    "contexts/survey/skills/logic.md": lf(surveySkillLogic),
+    "contexts/survey/skills/translate.md": lf(surveySkillTranslate),
     "contexts/survey/question-types.md": lf(surveyQuestionTypes),
     "contexts/survey/refusal.md": lf(surveyRefusal),
     "contexts/property/root.md": lf(propertyRoot),
@@ -108,10 +125,9 @@ export const creatorPrompts: AIPromptBundle = {
     survey: {
       root: "contexts/survey/root.md",
       always: ["shared/safety.md"],
-      loadable: {
+      // the first prompt offers the reads; a skill brings the write tools it needs
+      loadable: Object.assign({}, surveySkills, {
         "question-types": "contexts/survey/question-types.md",
-        "logic": "contexts/survey/logic.md",
-        "localization": "contexts/survey/localization.md",
         "expression-syntax": "contexts/expression/expression-syntax.md",
         "functions": "contexts/expression/functions.md",
         "scopes": "contexts/expression/scopes.md",
@@ -120,10 +136,9 @@ export const creatorPrompts: AIPromptBundle = {
         "pattern:masks": "skills/masks.md",
         "pattern:other-choice": "skills/other-choice.md",
         "pattern:slider-binding": "skills/slider-binding.md",
-      },
-      tools: ["get_outline", "get_element", "search_elements", "get_property_schema", "get_expression_context", "add_elements", "update_elements",
-        "remove_elements", "move_element", "select_element", "ask_user", "reply", "load_instructions"],
-      limits: { maxSteps: 12, caps: { toolCallsPerStep: 12, setPropertyValue: 20000 } },
+      }),
+      tools: surveyReadTools,
+      limits: { maxSteps: 16, caps: { toolCallsPerStep: 12, setPropertyValue: 20000 } },
     },
     property: {
       root: "contexts/property/root.md",
@@ -156,10 +171,8 @@ export const creatorPrompts: AIPromptBundle = {
     element: {
       root: "contexts/element/root.md",
       always: ["shared/safety.md"],
-      loadable: {
+      loadable: Object.assign({}, surveySkills, {
         "question-types": "contexts/survey/question-types.md",
-        "logic": "contexts/survey/logic.md",
-        "localization": "contexts/survey/localization.md",
         "expression-syntax": "contexts/expression/expression-syntax.md",
         "functions": "contexts/expression/functions.md",
         "clarify": "contexts/expression/clarify.md",
@@ -167,10 +180,9 @@ export const creatorPrompts: AIPromptBundle = {
         "pattern:masks": "skills/masks.md",
         "pattern:other-choice": "skills/other-choice.md",
         "pattern:slider-binding": "skills/slider-binding.md",
-      },
-      tools: ["get_outline", "get_element", "search_elements", "get_property_schema", "get_expression_context", "add_elements", "update_elements",
-        "remove_elements", "move_element", "select_element", "ask_user", "reply", "load_instructions"],
-      limits: { maxSteps: 10, caps: { toolCallsPerStep: 8, setPropertyValue: 20000 } },
+      }),
+      tools: surveyReadTools,
+      limits: { maxSteps: 14, caps: { toolCallsPerStep: 8, setPropertyValue: 20000 } },
     },
   },
   limits: {

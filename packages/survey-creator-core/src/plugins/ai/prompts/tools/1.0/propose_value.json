@@ -49,6 +49,7 @@
       }
     }
   },
+  "operation": "setProperty",
   "caps": {
     "value": 20000
   }

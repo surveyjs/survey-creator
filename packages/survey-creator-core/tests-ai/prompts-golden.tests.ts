@@ -5,9 +5,13 @@ import type { AIPrompt } from "survey-core/ai";
 import { surveyCorePrompts } from "survey-core/ai/prompts";
 import { creatorPrompts } from "survey-creator-core/ai/prompts";
 
-// Captured from survey-ai-server at stage 3 (HEAD 9fa9522), whose Survey Creator prompts survey-creator-core/ai/prompts
-// took over: the same request gets the same system prompt, messages and tools at every model call, byte for byte.
-const golden = JSON.parse(fs.readFileSync(path.resolve(__dirname, "fixtures/creator-steps.golden.json"), "utf8"));
+// First captured from survey-ai-server at stage 3 (HEAD 9fa9522), whose Survey Creator prompts survey-creator-core/ai/prompts
+// took over; since the skills (a loaded skill brings its tools) the prompts of this bundle: the same request gets the
+// same system prompt, messages and tools at every model call, byte for byte. A deliberate change of the prompts
+// rewrites the fixture: UPDATE_GOLDEN=1 npx vitest run --project ai tests-ai/prompts-golden.tests.ts, then review its diff.
+const goldenFile = path.resolve(__dirname, "fixtures/creator-steps.golden.json");
+const golden = JSON.parse(fs.readFileSync(goldenFile, "utf8"));
+const update = !!process.env.UPDATE_GOLDEN;
 
 describe("survey-creator-core/ai/prompts builds the prompts of the stage-3 AI server", () => {
   test("every model call of each captured step", async () => {
@@ -23,6 +27,7 @@ describe("survey-creator-core/ai/prompts builds the prompts of the stage-3 AI se
         prompts.push(prompt);
         return { toolCalls: step.answers[Math.min(prompts.length - 1, step.answers.length - 1)] };
       }, { signal: new AbortController().signal });
+      if (update) step.prompts = JSON.parse(JSON.stringify(prompts));
       expect(prompts.length, "#count " + i).toBe(step.prompts.length);
       prompts.forEach((p, k) => {
         expect(p.system, "#system " + i + "." + k).toBe(step.prompts[k].system);
@@ -30,5 +35,6 @@ describe("survey-creator-core/ai/prompts builds the prompts of the stage-3 AI se
         expect(p.tools, "#tools " + i + "." + k).toEqual(step.prompts[k].tools);
       });
     }
+    if (update) fs.writeFileSync(goldenFile, JSON.stringify(golden, null, 2) + "\n");
   });
 });

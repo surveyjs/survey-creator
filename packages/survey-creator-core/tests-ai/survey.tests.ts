@@ -71,19 +71,45 @@ function setupChat(steps: Array<any>) {
 }
 
 describe("AI survey assistant (contextType survey, apply mode)", () => {
-  test("context: full JSON, selection, toolbox types, locales; outline when the JSON does not fit", () => {
+  test("context: a summary of the survey - no JSON, no outline: its pages with their question counts; selection, toolbox types, locales", () => {
     const { creator, context } = createTools();
-    expect(context.kind).toBe("survey");
-    expect(context.survey.json.pages.length).toBe(2);
-    expect(context.survey.truncated).toBe(false);
-    expect(context.questionTypes.indexOf("text")).toBeGreaterThan(-1);
-    expect(context.questionTypes.indexOf("page")).toBeGreaterThan(-1);
+    expect(context.kind, "#1").toBe("survey");
+    expect([(<any>context.survey).json, (<any>context.survey).outline, (<any>context.survey).truncated], "#2").toEqual([undefined, undefined, undefined]);
+    expect([context.survey.title, context.survey.pageCount, context.survey.pages], "#3")
+      .toEqual(["Household", 2, [{ name: "about", title: "About you", questions: 3 }, { name: "family", questions: 1 }]]);
+    expect(context.questionTypes.indexOf("text"), "#4").toBeGreaterThan(-1);
+    expect(context.questionTypes.indexOf("page"), "#5").toBeGreaterThan(-1);
     creator.selectElement(creator.survey.getQuestionByName("age"));
-    const ctx2 = buildAISurveyContext(creator, { contextTokens: 300 });
-    expect(ctx2.selection.name).toBe("age");
-    expect(ctx2.survey.truncated).toBe(true);
-    expect(ctx2.survey.json).toBeUndefined();
-    expect(ctx2.survey.outline.pages.length).toBeGreaterThan(0);
+    expect(buildAISurveyContext(creator).selection, "#6").toEqual({ address: { kind: "element", name: "age" }, type: "text", name: "age", title: "Your age" });
+  });
+  test("context: the summary does not grow with the survey - at most 30 pages, the rest counted", () => {
+    const creator = createAICreator({ aiServiceUrl: "http://ai.test/ai" });
+    creator.JSON = { pages: Array.from({ length: 45 }, (_, i) => ({ name: "p" + i, elements: [{ type: "text", name: "q" + i, title: "Question " + i }] })) };
+    const context = buildAISurveyContext(creator);
+    expect([context.survey.pageCount, context.survey.pages.length, context.survey.pagesOmitted, context.survey.questionCount]).toEqual([45, 30, 15, 45]);
+  });
+  test("get_element: the element's JSON within the plugin's contextTokens; larger properties omitted and named; properties reads them within it", async () => {
+    const big = { type: "checkbox", name: "pets", title: "Pets", visibleIf: "{age} > 1", description: "A long note. ".repeat(200),
+      choices: Array.from({ length: 20 }, (_, i) => ({ value: "pet" + i, text: "A pet number " + i })) };
+    const { creator, run } = createTools({ aiContextTokens: 400 });
+    creator.JSON = { pages: [{ name: "about", elements: json.pages[0].elements.concat([<any>big]) }] };
+    const r: any = await run("get_element", { address: { kind: "element", name: "pets" } });
+    expect([r.ok, r.data.name, r.data.page, r.data.properties], "#1").toEqual([true, "pets", "about", undefined]);
+    expect([r.data.json.visibleIf, r.data.json.description, r.data.json.choices.length, r.data.omitted], "#2").toEqual(["{age} > 1", undefined, 20, ["description"]]);
+    const one: any = await run("get_element", { address: { kind: "element", name: "pets" }, properties: ["choices"] });
+    expect([Object.keys(one.data.json), one.data.json.choices.length, one.data.omitted], "#3").toEqual([["choices"], 20, undefined]);
+    const tooLarge: any = await run("get_element", { address: { kind: "element", name: "pets" }, properties: ["title", "description"] });
+    expect([tooLarge.data.json, tooLarge.data.omitted], "#3b").toEqual([{ title: "Pets" }, ["description"]]);
+    const small: any = await run("get_element", { address: { kind: "element", name: "country" } });
+    expect([small.data.json.choices, small.data.omitted], "#4").toEqual([[{ value: "us", text: "United States" }, { value: "de", text: "Germany" }], undefined]);
+  });
+  test("get_outline: the budget is the plugin's contextTokens at most; without a budget, that budget", async () => {
+    const { creator, run } = createTools({ aiContextTokens: 600 });
+    creator.JSON = { pages: Array.from({ length: 40 }, (_, i) => ({ name: "page" + i, elements: [{ type: "text", name: "question" + i, title: "A longer title of question " + i }] })) };
+    const within = (r: any) => JSON.stringify(r.data).length / 4 <= 600;
+    const free: any = await run("get_outline", {});
+    const asked: any = await run("get_outline", { budget: 4000 });
+    expect([free.ok, within(free), free.data.omitted.elements > 0, asked.ok, within(asked)]).toEqual([true, true, true, true, true]);
   });
   test("add_elements: adds to a page at an index, renames a taken name, checks types, JSON and logic", async () => {
     const { creator, changes, run } = createTools();

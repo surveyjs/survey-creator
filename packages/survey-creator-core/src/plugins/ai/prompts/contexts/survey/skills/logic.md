@@ -1,4 +1,15 @@
-# Logic in survey JSON
+# Skill: logic
+
+- Conditions and expressions are properties: write them with `update_elements` on the element, a page or the survey
+  (`{kind: "survey"}` for `triggers`, `calculatedValues`, `completedHtmlOnCondition`: send the complete list, the
+  existing items and the new one). They are validated when written; a result lists the problems to fix.
+- Read the questions a condition uses with `get_element` and compare choice questions by choice `value`, never by
+  text. Load `expression-syntax` for operators and functions, `scopes` for dynamic panels and matrices.
+- Triggers act on the respondent's answers: `complete` ends the survey early, `skip` with `gotoName` jumps to a
+  question, `setvalue` sets an answer. `completedHtmlOnCondition` only changes the closing text, and `visibleIf`
+  does not move the respondent anywhere.
+
+## Patterns
 
 - Show / enable / require: `"visibleIf": "{employment} = 'student'"`, `"enableIf": "{agree} = true"`,
   `"requiredIf": "{country} anyof ['de', 'fr']"`. The same properties exist on panels and pages.
@@ -24,5 +35,5 @@
   `"validators": [{"type": "expression", "expression": "{householdIncome} >= {income}", "text": "..."}]`.
 - In a dynamic panel's template use `{panel.kidAge}` for a question of the same entry; in a matrix column use
   `{row.amount}`; `sumInArray({expenses}, 'amount')` sums a matrix column.
-- Explaining logic: walk every `visibleIf`, `enableIf`, `requiredIf`, expression, calculated value, trigger and
+- Explaining logic: read the pages with `get_outline` and the survey with `get_element({kind: "survey"})`, walk every `visibleIf`, `enableIf`, `requiredIf`, expression, calculated value, trigger and
   validator, and describe each in plain words with question titles; group them by page.

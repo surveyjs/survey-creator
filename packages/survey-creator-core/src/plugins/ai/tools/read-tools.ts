@@ -2,10 +2,7 @@ import { Base, ItemValue, Question, Serializer, SurveyModel } from "survey-core"
 import { SurveyCreatorModel, buildExpressionContext } from "survey-creator-core";
 import { AIAddress, AIListedQuestion } from "../protocol/types";
 import { getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
-import { buildOutline } from "./context-builder";
-
-const expressionProperties = ["visibleIf", "enableIf", "requiredIf", "defaultValueExpression", "setValueIf", "setValueExpression",
-  "resetValueIf", "expression", "choicesVisibleIf", "choicesEnableIf", "isRequired", "valueName", "inputType", "valueTrue", "valueFalse", "cellType"];
+import { buildOutline, estimateTokens } from "./context-builder";
 
 const lower = (s: any): string => String(s === undefined || s === null ? "" : s).toLowerCase();
 
@@ -16,32 +13,40 @@ function pageName(obj: any): string {
   }
   return undefined;
 }
-function items(list: Array<ItemValue>, max: number): Array<{ value: any, text: string }> {
-  return (list || []).slice(0, max).map(i => ({ value: i.value, text: i.text }));
+// A JSON within a token budget: its largest properties are left out, the largest first, and named in omitted
+// (get_element's properties reads them); with properties, only those, whatever their size
+export function jsonWithin(json: any, budgetTokens: number, properties?: Array<string>): { json: any, omitted?: Array<string> } {
+  const src = json || {};
+  // the properties asked for, or all of them; either way within the budget (type and name of a whole JSON stay)
+  const wanted = Array.isArray(properties) && properties.length > 0 ? properties.map(lower) : undefined;
+  const res: any = {};
+  Object.keys(src).forEach(k => { if (!wanted || wanted.indexOf(lower(k)) > -1) res[k] = src[k]; });
+  const kept = !wanted ? ["type", "name"] : [];
+  const omitted: Array<string> = [];
+  while(estimateTokens(res) > budgetTokens) {
+    const keys = Object.keys(res).filter(k => kept.indexOf(k) < 0);
+    if (keys.length === 0) break;
+    const largest = keys.reduce((a, b) => estimateTokens(res[b]) > estimateTokens(res[a]) ? b : a);
+    delete res[largest];
+    omitted.push(largest);
+  }
+  return omitted.length > 0 ? { json: res, omitted: omitted } : { json: res };
 }
 
-export function readElement(obj: any): any {
-  const properties: { [name: string]: any } = {};
-  expressionProperties.forEach(name => {
-    if (!Serializer.findProperty(obj.getType(), name)) return;
-    const v = obj[name];
-    if (v === undefined || v === null || v === "" || v === false && name !== "isRequired") return;
-    properties[name] = v;
-  });
-  if (Array.isArray(obj.choices) && obj.choices.length > 0) properties.choices = items(obj.choices, 50);
-  if (Array.isArray(obj.rows) && obj.rows.length > 0 && obj.rows[0] instanceof ItemValue) properties.rows = items(obj.rows, 50);
-  if (Array.isArray(obj.columns) && obj.columns.length > 0) {
-    properties.columns = obj.columns.slice(0, 50).map((c: any) => c instanceof ItemValue ? { value: c.value, text: c.text } : { name: c.name, cellType: c.cellType, title: c.title });
+// get_element: the object's JSON within the context budget (the survey: its own properties, without its pages)
+export function readElement(obj: any, budgetTokens: number, properties?: Array<string>): any {
+  const res: any = { address: toAddress(obj), type: obj.getType(), name: obj.name };
+  if (typeof obj.title === "string" && !!obj.title && obj.title !== obj.name) res.title = obj.title;
+  const page = pageName(obj);
+  if (!!page) res.page = page;
+  let json: any = typeof obj.toJSON === "function" ? obj.toJSON() : {};
+  if (obj instanceof SurveyModel) {
+    json = Object.assign({}, json);
+    delete json.pages;
   }
-  if (Array.isArray(obj.validators) && obj.validators.length > 0) {
-    properties.validators = obj.validators.map((v: any, i: number) => ({ index: i, type: v.getType(), expression: v.expression, text: v.text }));
-  }
-  const res: any = {
-    address: toAddress(obj), type: obj.getType(), name: obj.name,
-    title: typeof obj.title === "string" ? obj.title : undefined, page: pageName(obj), properties: properties,
-  };
-  // the element's own JSON (the survey assistant edits it); a large one is cut by the tool result cap
-  if (typeof obj.toJSON === "function" && !(obj instanceof SurveyModel)) res.json = obj.toJSON();
+  const fit = jsonWithin(json, Math.max(100, budgetTokens - estimateTokens(res) - 20), properties);
+  res.json = fit.json;
+  if (!!fit.omitted) res.omitted = fit.omitted;
   return res;
 }
 
@@ -201,7 +206,8 @@ export function getExpressionContextFor(creator: SurveyCreatorModel, address: AI
   };
 }
 
+// get_outline: the pages and their elements with the logic they have
 export function getOutline(creator: SurveyCreatorModel, budget: number, page?: string): any {
   if (!!page && !creator.survey.pages.some(p => lower(p.name) === lower(page))) return undefined;
-  return buildOutline(creator, budget, page);
+  return buildOutline(creator, budget, page, true);
 }

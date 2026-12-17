@@ -4,6 +4,7 @@ import { ISurveyLintOptions } from "survey-core/linter";
 import { SurveyCreatorModel, IExpressionCheckResult, IExpressionSite } from "survey-creator-core";
 import { AIAddress, AIRestrictions, AIToolCall, AIToolResult, AIValidationResult } from "../protocol/types";
 import { addressFailureMessage, resolveAddress, toAddress } from "./addressing";
+import { getAIContextTokens } from "../ai-plugin-host";
 import { checkWrite } from "./restrictions";
 import { validateExpressionWrite } from "./validation";
 import { getClassSchema, getExpressionContextFor, getOutline, getPropertySchema, listQuestions, readElement, searchElements, similarTypes } from "./read-tools";
@@ -89,12 +90,14 @@ export function executeAIReadTool(creator: SurveyCreatorModel, call: AIToolCall,
   const args: any = call.args || {};
   switch(call.name) {
     case "get_outline": {
-      const outline = getOutline(creator, args.budget, args.page || undefined);
+      // the model's budget, at most the application's (the plugin's contextTokens): a small model reads a little at a time
+      const max = getAIContextTokens(creator);
+      const outline = getOutline(creator, Math.min(args.budget > 0 ? args.budget : max, max), args.page || undefined);
       return !!outline ? { ok: true, data: outline } : err("NOT_FOUND", "No page " + args.page);
     }
     case "get_element": {
       const r = resolveFor(creator, args.address);
-      return r.ok ? { ok: true, data: readElement(r.obj) } : r;
+      return r.ok ? { ok: true, data: readElement(r.obj, getAIContextTokens(creator), args.properties) } : r;
     }
     case "search_elements":
       return { ok: true, data: searchElements(creator, args.query, args.limit || 10) };

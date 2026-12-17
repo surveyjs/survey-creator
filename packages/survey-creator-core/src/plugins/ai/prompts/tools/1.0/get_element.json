@@ -1,6 +1,6 @@
 {
   "name": "get_element",
-  "description": "Returns one element with its expression-relevant properties (conditions, expressions, choices, rows, columns, validators).",
+  "description": "Returns one element as JSON with its address and page. A JSON too large for the context omits its largest properties and names them in omitted: read them with properties; a page's omitted elements one by one (get_outline names them). The address {kind:\"survey\"} returns the survey's own properties (title, triggers, calculatedValues...) without its pages.",
   "side": "client",
   "kind": "read",
   "modes": [
@@ -26,7 +26,7 @@
         "required": [
           "kind"
         ],
-        "description": "Where an object is. kind=element: {name}. templateElement: {container,name}. column: {matrix,name}. calculatedValue: {name}. page: {name}. choice: {question,value,list?}. validator: {owner,index,type}. trigger: {index,type,expressionHash}.",
+        "description": "kind=element: {name}; templateElement (in a dynamic panel): {container,name}; column: {matrix,name}; calculatedValue: {name}; page: {name}; survey: {}.",
         "properties": {
           "kind": {
             "type": "string",
@@ -36,12 +36,7 @@
               "element",
               "templateElement",
               "column",
-              "calculatedValue",
-              "choice",
-              "validator",
-              "trigger",
-              "logicItem",
-              "translation"
+              "calculatedValue"
             ]
           },
           "name": {
@@ -55,83 +50,17 @@
           "matrix": {
             "type": "string",
             "maxLength": 200
-          },
-          "question": {
-            "type": "string",
-            "maxLength": 200
-          },
-          "value": {
-            "type": [
-              "string",
-              "number"
-            ]
-          },
-          "list": {
-            "type": "string",
-            "enum": [
-              "choices",
-              "rows",
-              "columns"
-            ]
-          },
-          "owner": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "kind"
-            ],
-            "properties": {
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "survey",
-                  "page",
-                  "element",
-                  "templateElement",
-                  "column",
-                  "calculatedValue"
-                ]
-              },
-              "name": {
-                "type": "string",
-                "maxLength": 200
-              },
-              "container": {
-                "type": "string",
-                "maxLength": 200
-              },
-              "matrix": {
-                "type": "string",
-                "maxLength": 200
-              }
-            }
-          },
-          "index": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1000
-          },
-          "type": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "expressionHash": {
-            "type": "string",
-            "maxLength": 8
-          },
-          "id": {
-            "type": "string",
-            "maxLength": 400
-          },
-          "locale": {
-            "type": "string",
-            "maxLength": 20
-          },
-          "path": {
-            "type": "string",
-            "maxLength": 200
           }
         }
+      },
+      "properties": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "description": "Only these properties of the JSON, within the same budget."
       }
     }
   },

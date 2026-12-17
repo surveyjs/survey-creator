@@ -10,7 +10,6 @@
   "contextTypes": [
     "expression"
   ],
-  "parseArg": "value",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -143,6 +142,8 @@
       }
     }
   },
+  "parseArg": "value",
+  "operation": "setProperty",
   "caps": {
     "value": 4000
   }

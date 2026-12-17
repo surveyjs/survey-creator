@@ -33,6 +33,8 @@ export interface AIOutlineElement {
   title?: string;
   elements?: Array<AIOutlineElement>;
   columns?: Array<string>;
+  // get_outline: the conditions and expressions the element has (visibleIf, expression...), cut to 120 characters
+  logic?: { [property: string]: string };
 }
 export interface AIOutline {
   pages: Array<{ name: string, title?: string, elements: Array<AIOutlineElement> }>;
@@ -54,12 +56,14 @@ export interface AIExpressionContext extends IExpressionContext {
   instructions?: string;
 }
 
-// The survey context (weak context): the whole survey, for the survey-wide assistant of the toolbar.
+// The survey context (weak context): a summary of the survey, for the survey-wide assistant of the toolbar. The
+// model reads the survey itself with search_elements, get_outline and get_element: the context does not grow with it.
 export interface AISurveyContext {
   kind: "survey";
   creatorTab: AICreatorTab | string;
   selection?: { address: AIAddress, type: string, name: string, title?: string };
-  survey: { json?: any, outline?: AIOutline, truncated: boolean, title?: string, pageCount: number, questionCount: number };
+  // pages: the first 30 with their question counts; pagesOmitted: the rest
+  survey: { title?: string, pageCount: number, questionCount: number, pages: Array<{ name: string, title?: string, questions: number }>, pagesOmitted?: number };
   questionTypes: Array<string>;
   locales: { creator: string, survey: string, editing: string, used: Array<string> };
   budget: { contextTokens: number, used: number }; // the application's instructions for this context (a registry definition's instructions, max 2000 chars)
@@ -98,9 +102,9 @@ export interface AIPropertyContext {
 export interface AIElementContext {
   kind: "element";
   creatorTab: AICreatorTab | string;
-  element: { address: AIAddress, type: string, name: string, title?: string, json: any };
-  survey: { outline?: AIOutline, title?: string, pageCount: number, questionCount: number };
-  variables?: Array<{ name: string, type: string, title?: string, choices?: Array<any> }>;
+  // json within the context budget; omitted: the properties left out of it (get_element reads them)
+  element: { address: AIAddress, type: string, name: string, title?: string, json: any, omitted?: Array<string> };
+  survey: { title?: string, pageCount: number, questionCount: number };
   questionTypes: Array<string>;
   locales: { creator: string, survey: string, editing: string, used: Array<string> };
   budget: { contextTokens: number, used: number }; // the application's instructions for this context (a registry definition's instructions, max 2000 chars)

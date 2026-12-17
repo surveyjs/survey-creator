@@ -25,8 +25,13 @@ function isConditionSite(site: IExpressionSite): boolean {
   return !!prop && prop.type === "condition";
 }
 
-// Outline of the survey, breadth first, within a token budget (PROTOCOL sec. 3.2, sec. 3.3 rule 5).
-export function buildOutline(creator: SurveyCreatorModel, budgetTokens: number, pageName?: string): AIOutline {
+// the conditions and expressions an element of get_outline shows
+const logicProperties = ["visibleIf", "enableIf", "requiredIf", "expression", "defaultValueExpression", "setValueIf", "setValueExpression",
+  "resetValueIf", "choicesVisibleIf", "choicesEnableIf"];
+
+// Outline of the survey, breadth first, within a token budget (PROTOCOL sec. 3.2, sec. 3.3 rule 5); withLogic: each
+// element with the conditions and expressions it has (get_outline: the survey assistant does not see the JSON).
+export function buildOutline(creator: SurveyCreatorModel, budgetTokens: number, pageName?: string, withLogic: boolean = false): AIOutline {
   const survey = creator.survey;
   const pages = survey.pages.filter(p => !pageName || p.name.toLowerCase() === pageName.toLowerCase());
   const outline: AIOutline = { pages: [], omitted: { pages: 0, elements: 0 } };
@@ -36,6 +41,12 @@ export function buildOutline(creator: SurveyCreatorModel, budgetTokens: number, 
     if (!!title) res.title = cut(title, 40);
     if (Array.isArray(el.columns) && el.columns.length > 0 && typeof el.columns[0].name === "string") {
       res.columns = el.columns.map((c: any) => c.name);
+    }
+    if (withLogic) {
+      logicProperties.forEach(name => {
+        const v = Serializer.findProperty(el.getType(), name) ? el[name] : undefined;
+        if (typeof v === "string" && !!v) (res.logic = res.logic || {})[name] = cut(v, 120);
+      });
     }
     return res;
   };

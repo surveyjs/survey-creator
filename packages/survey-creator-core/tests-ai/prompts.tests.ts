@@ -6,13 +6,29 @@ import { creatorPrompts } from "survey-creator-core/ai/prompts";
 // survey-creator-core/ai/prompts: the prompts of Survey Creator's AI assistant, data only, for an AI server and for a
 // creator that builds the prompts itself.
 const files = creatorPrompts.files;
-const request = (contextType: string, context: any): any => ({ protocol: "1.0", client: { name: "survey-creator" }, contextType: contextType,
-  mode: contextType === "survey" || contextType === "element" ? "apply" : "propose", requestId: "q1", conversationId: "c1", step: 0,
-  locale: { ui: "en", editing: "" }, messages: [{ role: "user", text: "hi", context: context }] });
-const promptOf = (contextType: string, context: any = {}) => {
-  const r = request(contextType, context);
+// loaded: the instruction names loaded at an earlier step of the request (a skill brings its tools)
+const request = (contextType: string, context: any, loaded: Array<string> = [], restrictions?: any): any => ({ protocol: "1.0",
+  client: { name: "survey-creator" }, contextType: contextType, mode: contextType === "survey" || contextType === "element" ? "apply" : "propose",
+  requestId: "q1", conversationId: "c1", step: loaded.length > 0 ? 1 : 0, locale: { ui: "en", editing: "" },
+  messages: [{ role: "user", text: "hi", context: context, restrictions: restrictions }].concat(loaded.length === 0 ? [] : <any>[
+    { role: "assistant", toolCalls: [{ id: "g1", name: "get_outline", args: {} }], loadedInstructions: loaded, sig: "" },
+    { role: "tool", toolCallId: "g1", name: "get_outline", result: { ok: true, data: {} } }]) });
+const promptOf = (contextType: string, context: any = {}, loaded: Array<string> = [], restrictions?: any) => {
+  const r = request(contextType, context, loaded, restrictions);
   return buildAIPrompt(prepareAIStep(mergeAIPrompts([surveyCorePrompts, creatorPrompts]), r).plan, r);
 };
+const toolNames = (prompt: any): Array<string> => prompt.tools.map((t: any) => t.name);
+// the skills of the survey assistant and the tools each brings
+const skills: { [name: string]: Array<string> } = {
+  "add": ["add_elements", "get_property_schema", "select_element"],
+  "change": ["get_property_schema", "select_element", "update_elements"],
+  "move-remove": ["move_element", "remove_elements", "select_element"],
+  "logic": ["get_expression_context", "update_elements"],
+  "translate": ["update_elements"],
+};
+const baseTools = ["ask_user", "get_element", "get_outline", "load_instructions", "reply", "search_elements"];
+// about 4 characters a token, as the checks of the browser's prompts count
+const tokens = (prompt: any): number => Math.ceil((prompt.system.length + JSON.stringify(prompt.tools).length) / 4);
 
 describe("survey-creator-core/ai/prompts: the prompts of Survey Creator's contexts", () => {
   test("Survey Creator's four contexts; with survey-core's prompts the filter too", () => {
@@ -43,7 +59,33 @@ describe("survey-creator-core/ai/prompts: the prompts of Survey Creator's contex
   test("load_instructions offers the names every context may load", () => {
     const tool = promptOf("expression").tools.filter(t => t.name === "load_instructions")[0];
     expect(tool.parameters.properties.name.enum).toEqual(["expression-syntax", "functions", "scopes", "clarify", "explain", "refusal",
-      "question-types", "logic", "localization", "pattern:masks", "pattern:other-choice", "pattern:slider-binding"]);
+      "add", "change", "move-remove", "logic", "translate", "question-types", "pattern:masks", "pattern:other-choice", "pattern:slider-binding"]);
+  });
+  test("the survey assistant's first prompt offers the reads, ask_user, reply and load_instructions only", () => {
+    ["survey", "element"].forEach(type => expect(toolNames(promptOf(type)), type).toEqual(baseTools));
+  });
+  test("each skill brings its instructions and its tools", () => {
+    ["survey", "element"].forEach(type => Object.keys(skills).forEach(skill => {
+      const prompt = promptOf(type, {}, [skill]);
+      expect(toolNames(prompt).filter(n => baseTools.indexOf(n) < 0), type + " " + skill + " tools").toEqual(skills[skill]);
+      expect(prompt.system, type + " " + skill + " file").toContain(files["contexts/survey/skills/" + skill + ".md"].trim());
+    }));
+  });
+  test("a tool whose operation the restrictions do not allow is not offered", () => {
+    const names = toolNames(promptOf("survey", {}, ["move-remove"], { allowedOperations: ["setProperty", "addElement", "moveElement", "select"] }));
+    expect([names.indexOf("move_element") > -1, names.indexOf("remove_elements")]).toEqual([true, -1]);
+  });
+  test("the write and navigation tools name their operation", () => {
+    const operation = (name: string) => creatorPrompts.tools["1.0"].filter(t => t.name === name)[0].operation;
+    expect(["add_elements", "update_elements", "remove_elements", "move_element", "select_element", "set_property", "propose_value"].map(operation))
+      .toEqual(["addElement", "setProperty", "removeElement", "moveElement", "select", "setProperty", "setProperty"]);
+  });
+  test("small enough for a model on the device: the first prompt at most 2500 tokens, a skill adds at most 1500", () => {
+    ["survey", "element"].forEach(type => {
+      const base = tokens(promptOf(type));
+      expect(base, type).toBeLessThanOrEqual(2500);
+      Object.keys(skills).forEach(skill => expect(tokens(promptOf(type, {}, [skill])) - base, type + " " + skill).toBeLessThanOrEqual(1500));
+    });
   });
   test("the texts have LF line ends whatever git checked out", () => {
     Object.keys(files).forEach(f => expect(files[f].indexOf("\r"), f).toBe(-1));

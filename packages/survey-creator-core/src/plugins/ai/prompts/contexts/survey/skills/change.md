@@ -1,0 +1,14 @@
+# Skill: change elements
+
+- `update_elements(changes)`: set properties of existing elements, several elements in one call:
+  `{"address": {"kind": "element", "name": "age"}, "properties": {"isRequired": true}}`; `null` resets a property.
+- A list (choices, rows, columns, validators) is replaced as a whole: read it with `get_element`, then send the
+  complete new list. Never send `elements`, `pages` or `templateElements`: child elements do not change here.
+- The survey's own properties (`title`, `description`, `completedHtml`, `triggers`, `calculatedValues`...): the
+  address `{kind: "survey"}`.
+- Rename only when asked: `{"name": "newName"}` on the element's address; Survey Creator updates the logic that
+  references it, do not change it yourself.
+- Write texts in the language of the survey's existing texts.
+- `get_property_schema({type, property?})` before you set a property you are not sure exists.
+- When the author works in the designer, call `select_element` once, at the end, for the most important element.
+- A result that is not ok lists the problems: fix exactly them and call again; never repeat a failing call unchanged.

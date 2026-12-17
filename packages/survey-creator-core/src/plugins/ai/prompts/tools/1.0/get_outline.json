@@ -1,6 +1,6 @@
 {
   "name": "get_outline",
-  "description": "Returns the survey outline (pages, elements, nested elements, matrix columns) within a size budget in tokens. Use when context.truncated.variables is true.",
+  "description": "Returns the pages and their elements (name, type, title, and the conditions and expressions an element has) within a size budget in tokens; omitted counts what did not fit. Ask for one page with page.",
   "side": "client",
   "kind": "read",
   "modes": [
@@ -16,13 +16,11 @@
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
-    "required": [
-      "budget"
-    ],
+    "required": [],
     "properties": {
       "budget": {
         "type": "integer",
-        "minimum": 500,
+        "minimum": 200,
         "maximum": 4000
       },
       "page": {

@@ -6,7 +6,7 @@ import { SurveyCreatorModel, editorLocalization } from "survey-creator-core";
 import { fireAIPluginEvent, hasAIPluginEvent } from "../ai-plugin-host";
 import { AIAddress, AIOperation, AIRestrictions, AISurveyContext, AIToolResult } from "../protocol/types";
 import { addressFailureMessage, getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
-import { buildOutline, estimateTokens } from "./context-builder";
+import { estimateTokens } from "./context-builder";
 import { findPropertyOf, isNestedObjectClass, ownPropertiesOf } from "./read-tools";
 import { isPropertyShownForAI, isPropertyWritableForAI, narrowRestrictions } from "./restrictions";
 import { validateExpressionWrite } from "./validation";
@@ -63,15 +63,22 @@ export interface IAISurveyContextOptions {
   contextTokens?: number;
 }
 
-// The survey context: the full JSON when it fits the budget, the outline otherwise.
+// at most this many pages in the summary; the rest are counted
+const summaryPages = 30;
+// The survey context: a summary that does not grow with the survey; the model reads the survey itself with
+// search_elements, get_outline and get_element
 export function buildAISurveyContext(creator: SurveyCreatorModel, options: IAISurveyContextOptions = {}): AISurveyContext {
   const survey = creator.survey;
   const budget = options.contextTokens > 0 ? options.contextTokens : 12000;
   const json = survey.toJSON();
+  const pages = survey.pages.slice(0, summaryPages).map(p => {
+    const title = typeof p.title === "string" && p.title !== p.name ? p.title.substring(0, 60) : "";
+    return !!title ? { name: p.name, title: title, questions: p.questions.length } : { name: p.name, questions: p.questions.length };
+  });
   const context: AISurveyContext = {
     kind: "survey",
     creatorTab: creator.activeTab || "designer",
-    survey: { truncated: false, pageCount: survey.pages.length, questionCount: getAllQuestionsDeep(survey).length },
+    survey: { pageCount: survey.pages.length, questionCount: getAllQuestionsDeep(survey).length, pages: pages },
     questionTypes: getAIAllowedElementTypes(creator),
     locales: {
       creator: editorLocalization.currentLocale || "en",
@@ -87,13 +94,7 @@ export function buildAISurveyContext(creator: SurveyCreatorModel, options: IAISu
     context.selection = { address: toAddress(sel), type: sel.getType(), name: sel.name || "" };
     if (typeof sel.title === "string" && sel.title !== sel.name) context.selection.title = sel.title;
   }
-  const left = budget - estimateTokens(context) - 50;
-  if (estimateTokens(json) <= left) {
-    context.survey.json = json;
-  } else {
-    context.survey.truncated = true;
-    context.survey.outline = buildOutline(creator, Math.max(500, left));
-  }
+  if (survey.pages.length > summaryPages) context.survey.pagesOmitted = survey.pages.length - summaryPages;
   context.budget.used = estimateTokens(context);
   return context;
 }
