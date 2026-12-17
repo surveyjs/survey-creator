@@ -3695,6 +3695,33 @@ test("SurveyLogicUI, richtext condition value uses the runtime class names", () 
     expect(questionValue.cssClasses[key]).toBe(runtimeQuestion.cssClasses[key]);
   });
 });
+function getSetValueRuleText(question: any, setValue: any, useElementTitles: boolean = false): string {
+  const creator = new CreatorTester();
+  creator.useElementTitles = useElementTitles;
+  creator.JSON = {
+    elements: [{ type: "text", name: "q1" }, { name: "q2", ...question }],
+    triggers: [{ type: "setvalue", expression: "{q1}=1", setToName: "q2", setValue: setValue }]
+  };
+  return new SurveyLogic(creator.survey, creator).items[0].getDisplayText();
+}
+test("setvalue trigger text: the value of a richtext question is shown as plain text", () => {
+  const prefix = "If 'q1' == 1, set into question: 'q2' value ";
+  [false, true].forEach(useElementTitles => {
+    expect(getSetValueRuleText({ type: "richtext" }, "<strong>test</strong>", useElementTitles)).toBe(prefix + "test");
+    expect(getSetValueRuleText({ type: "richtext" }, "<p>one</p><p>two</p>", useElementTitles)).toBe(prefix + "one two");
+  });
+});
+test("setvalue trigger text: a richtext value without any text is shown as is", () => {
+  expect(getSetValueRuleText({ type: "richtext" }, "<img src=\"a.png\">")).toBe("If 'q1' == 1, set into question: 'q2' value <img src=\"a.png\">");
+});
+test("setvalue trigger text: a custom question with a richtext content question", () => {
+  ComponentCollection.Instance.add(<any>{ name: "comp1", questionJSON: { type: "richtext" } });
+  expect(getSetValueRuleText({ type: "comp1" }, "<strong>test</strong>")).toBe("If 'q1' == 1, set into question: 'q2' value test");
+  ComponentCollection.Instance.clear();
+});
+test("setvalue trigger text: tags typed into a comment question are its value, not markup", () => {
+  expect(getSetValueRuleText({ type: "comment" }, "<b>test</b>")).toBe("If 'q1' == 1, set into question: 'q2' value <b>test</b>");
+});
 test("SurveyLogicItem, setValue richtext uses the runtime class names", () => {
   const survey = new SurveyModel({
     elements: [
