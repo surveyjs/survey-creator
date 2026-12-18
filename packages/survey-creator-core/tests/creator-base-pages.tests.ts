@@ -1592,7 +1592,9 @@ test("getElementWrapperComponentName", (): any => {
   expect(getElementWrapperComponentName(new QuestionTextModel(""), "", true)).toEqual("svc-cell-question");
   expect(getElementWrapperComponentName(new QuestionImageModel(""), "", false)).toEqual("svc-image-question");
   expect(getElementWrapperComponentName(new QuestionImageModel(""), "", true)).toEqual("svc-cell-question");
-  expect(getElementWrapperComponentName(new QuestionHtmlModel(""), "", false)).toEqual("svc-html-question");
+  // The html question is edited in place only as rich text, which is a creator option.
+  expect(getElementWrapperComponentName(new QuestionHtmlModel(""), "", false, new CreatorTester())).toEqual("svc-html-question");
+  expect(getElementWrapperComponentName(new QuestionHtmlModel(""), "", false)).toEqual("svc-question");
   expect(getElementWrapperComponentName(new QuestionHtmlModel(""), "", true)).toEqual("svc-cell-question");
   expect(getElementWrapperComponentName(new QuestionRatingModel(""), "", false)).toEqual("svc-question");
   expect(getElementWrapperComponentName(new QuestionRatingModel(""), "", true)).toEqual("svc-cell-question");

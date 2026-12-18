@@ -23,10 +23,10 @@ import {
   PageModel,
   GetMatrixRowActionsEvent,
   QuestionTextModel,
-  IAction,
-  RichText
+  IAction
 } from "survey-core";
 import { editorLocalization, getLocString } from "../editorLocalization";
+import { getCreatorRichTextEditMode } from "../utils/rich-text";
 import { EditableObject } from "../editable-object";
 import { propertyGridCss } from "../property-grid-theme/property-grid";
 import {
@@ -1922,8 +1922,7 @@ export abstract class PropertyGridEditorStringBase extends PropertyGridEditor {
   }
 }
 function applyRichTextPropertyEditor(obj: Base, prop: JsonObjectProperty, options: ISurveyCreatorOptions, json: any): any {
-  if (!options?.enableRichTextEdit) return json;
-  const mode = RichText.getStringEditMode(obj, prop.name, obj.getLocalizableString(prop.name));
+  const mode = getCreatorRichTextEditMode(obj, prop.name, obj.getLocalizableString(prop.name), options);
   if (mode === "none") return json;
   json.type = "richtext";
   json.acceptCarriageReturn = mode === "block";

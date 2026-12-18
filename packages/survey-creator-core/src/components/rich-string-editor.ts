@@ -1,6 +1,7 @@
 import { Base, LocalizableString, RichText, type IRichTextEditorHandle } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
 import { getNodeSelection } from "../utils/html-element-utils";
+import { CreatorRichTextEditMode, getCreatorRichTextEditMode } from "../utils/rich-text";
 import { StringEditorViewModelBase } from "./string-editor";
 
 export class RichStringEditorViewModel extends StringEditorViewModelBase {
@@ -67,9 +68,15 @@ export class RichStringEditorViewModel extends StringEditorViewModelBase {
     return true;
   }
 
-  private resolveRichTextMode(): "none" | "inline" | "block" {
-    if (!this.creator?.enableRichTextEdit || !this.locString) return "none";
-    return RichText.getStringEditMode(this.locString.owner as unknown as Base, this.locString.name, this.locString);
+  // A string can get markup the rich editor drops after the editor is created (undo, an API call).
+  protected listensToStringChanges(): boolean {
+    return true;
+  }
+  protected onLocStringTextChanged(): void {
+    this.updateEditorMode();
+  }
+  private resolveRichTextMode(): CreatorRichTextEditMode {
+    return getRichTextEditMode(this.locString, this.creator);
   }
   private attachRichTextEditor(element: HTMLElement): void {
     if (this.richTextMode === "none" || this.richTextDetach || !element || !this.creator?.enableRichTextEdit) return;
@@ -131,9 +138,10 @@ export class RichStringEditorViewModel extends StringEditorViewModelBase {
 }
 
 export function createStringEditorViewModel(locString: LocalizableString, creator?: SurveyCreatorModel): StringEditorViewModelBase {
-  if (locString && creator?.enableRichTextEdit) {
-    const mode = RichText.getStringEditMode(locString.owner as unknown as Base, locString.name, locString);
-    if (mode !== "none") return new RichStringEditorViewModel(locString, creator);
-  }
+  if (getRichTextEditMode(locString, creator) !== "none") return new RichStringEditorViewModel(locString, creator);
   return new StringEditorViewModelBase(locString, creator);
+}
+function getRichTextEditMode(locString: LocalizableString, creator: SurveyCreatorModel | undefined): CreatorRichTextEditMode {
+  if (!locString) return "none";
+  return getCreatorRichTextEditMode(locString.owner as unknown as Base, locString.name, locString, creator);
 }

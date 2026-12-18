@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { LocalizableString, QuestionCommentModel, QuestionMatrixDropdownModel, QuestionTextBase, Serializer } from "survey-core";
+import { LocalizableString, QuestionCommentModel, QuestionHtmlModel, QuestionMatrixDropdownModel, QuestionTextBase, Serializer } from "survey-core";
 import { Translation } from "../src/components/tabs/translation";
 import { TranslationTable } from "../src/components/tabs/translation-table";
 import { editorLocalization } from "../src/editorLocalization";
@@ -655,6 +655,88 @@ describe("rich text editing", () => {
     expect(question.html).toContain("Saved");
     expect(question.html).not.toContain("Hello");
     element.remove();
+  });
+
+  test("an html string with markup the rich editor drops is edited as plain source, and leaving it keeps the markup", () => {
+    const tableHtml = "<h2 style=\"color:red\">Hi</h2><img src=\"a.png\"><table><tbody><tr><td>1</td></tr></tbody></table>";
+    const creator = new CreatorTester();
+    creator.JSON = {
+      completedHtml: "<p class=\"done\">Done</p>",
+      elements: [
+        { type: "html", name: "rich", html: tableHtml },
+        { type: "html", name: "simple", html: "<p><strong>Hi</strong></p>" }
+      ]
+    };
+    const rich = <QuestionHtmlModel>creator.survey.getQuestionByName("rich");
+    const simple = <QuestionHtmlModel>creator.survey.getQuestionByName("simple");
+
+    const editor = createStringEditorViewModel(rich.locHtml, creator);
+    expect(editor).not.toBeInstanceOf(RichStringEditorViewModel);
+    expect(editor.richTextMode).toBe("none");
+    editor.setLocString(rich.locHtml);
+    // The plain editor shows the source as text, so leaving it reads the source back.
+    editor.onBlur({ target: { innerHTML: "", innerText: tableHtml, textContent: tableHtml } });
+    expect(rich.html).toBe(tableHtml);
+
+    expect(createStringEditorViewModel(creator.survey.locCompletedHtml, creator).richTextMode).toBe("none");
+    expect(createStringEditorViewModel(simple.locHtml, creator).richTextMode).toBe("block");
+  });
+
+  test("markup the rich editor drops in any locale keeps the string plain", () => {
+    const creator = new CreatorTester();
+    creator.JSON = {
+      elements: [{ type: "html", name: "q", html: { default: "<p>Hi</p>", de: "<p>Hallo</p><table><tbody><tr><td>1</td></tr></tbody></table>" } }]
+    };
+    const question = <QuestionHtmlModel>creator.survey.getQuestionByName("q");
+    expect(createStringEditorViewModel(question.locHtml, creator).richTextMode).toBe("none");
+  });
+
+  test("a rich string editor turns plain when its string gets markup the rich editor drops", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [{ type: "html", name: "q", html: "<p>Hi</p>" }] };
+    const question = <QuestionHtmlModel>creator.survey.getQuestionByName("q");
+    const editor = createStringEditorViewModel(question.locHtml, creator);
+    editor.setLocString(question.locHtml);
+    expect(editor.richTextMode).toBe("block");
+
+    question.html = "<p>Hi</p><img src=\"a.png\">";
+    expect(editor.richTextMode).toBe("none");
+    editor.onBlur({ target: { innerHTML: "", innerText: question.html, textContent: question.html } });
+    expect(question.html).toBe("<p>Hi</p><img src=\"a.png\">");
+
+    question.html = "<p>Hi</p>";
+    expect(editor.richTextMode).toBe("block");
+    editor.detachFromUI();
+  });
+
+  test("property grid keeps the source editor for html with markup the rich editor drops", () => {
+    const creator = new CreatorTester();
+    creator.JSON = {
+      elements: [
+        { type: "html", name: "rich", html: "<table><tbody><tr><td>1</td></tr></tbody></table>" },
+        { type: "html", name: "simple", html: "<p><em>Hi</em></p>" }
+      ]
+    };
+    const htmlProperty = Serializer.findProperty("html", "html");
+    const rich = PropertyGridEditorCollection.getJSON(creator.survey.getQuestionByName("rich"), htmlProperty, creator);
+    expect(rich.type).toBe("comment");
+    const simple = PropertyGridEditorCollection.getJSON(creator.survey.getQuestionByName("simple"), htmlProperty, creator);
+    expect(simple.type).toBe("richtext");
+  });
+
+  test("the design surface edits an html question in place only when its html can be edited as rich text", () => {
+    const creator = new CreatorTester();
+    creator.JSON = {
+      elements: [
+        { type: "html", name: "rich", html: "<div style=\"padding:4px\">Hi</div>" },
+        { type: "html", name: "simple", html: "<p>Hi</p>" },
+        { type: "html", name: "empty" }
+      ]
+    };
+    const wrapper = (name: string): string => creator.survey.getElementWrapperComponentName(creator.survey.getQuestionByName(name));
+    expect(wrapper("rich")).toBe("svc-question");
+    expect(wrapper("simple")).toBe("svc-html-question");
+    expect(wrapper("empty")).toBe("svc-html-question");
   });
 });
 

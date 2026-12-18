@@ -308,10 +308,11 @@ export class StringEditorViewModelBase extends Base {
   private removeCreatorEvents() {
     this.creator?.onLocaleChanded.remove(this.onLocaleChanged);
   }
-  // Only a string of a translation pane can be untranslated: the designer's editors do not listen.
+  // Only a string of a translation pane can be untranslated: the designer's plain editors do not listen.
+  // A rich editor listens to re-check its mode (listensToStringChanges).
   private addLocStringEvents() {
     this.removeLocStringEvents();
-    if (this.canBeUntranslated) {
+    if (this.canBeUntranslated || this.listensToStringChanges()) {
       this.locString.onStringChanged.add(this.onLocStringChanged);
     }
     this.updateIsUntranslated();
@@ -321,7 +322,12 @@ export class StringEditorViewModelBase extends Base {
   }
   private onLocStringChanged = () => {
     this.updateIsUntranslated();
+    this.onLocStringTextChanged();
   };
+  protected listensToStringChanges(): boolean {
+    return false;
+  }
+  protected onLocStringTextChanged(): void {}
   private updateIsUntranslated() {
     this.isUntranslated = this.isUntranslatedString;
   }
