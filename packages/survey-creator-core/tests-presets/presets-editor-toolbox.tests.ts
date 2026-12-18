@@ -1026,3 +1026,30 @@ test("Preset edit model, toolbox definition page, matrix actions when category i
   action.action(action);
 
 });
+
+test("Preset edit, toolbox - an item record without a name is not an item yet", () => {
+  const editor = new CreatorPresetEditorModel();
+  const survey = editor.model;
+  survey.setValue("toolbox_mode", "categories");
+  const categories = <QuestionMatrixDynamicModel>survey.getQuestionByName("toolbox_categories");
+  // "text" moves from its category to a new one, after an item record without a name.
+  const value = categories.value.map(c => ({ ...c, items: c.items.filter(i => i.name !== "text") }));
+  value.push({ category: "custom", title: "Custom", items: [{}, { name: "text" }] });
+  expect(() => { categories.value = value; }, "#1").not.toThrow();
+  expect(editor.json.toolbox.categories[categories.value.length - 1].items, "#2").toStrictEqual(["text"]);
+  expect(editor.creator.toolbox.getCategoryByName("custom").items.map(i => i.name), "#3").toStrictEqual(["text"]);
+});
+test("Preset edit, toolbox - add a new item to a new category", () => {
+  const editor = new CreatorPresetEditorModel();
+  const survey = editor.model;
+  survey.setValue("toolbox_mode", "categories");
+  const categories = <QuestionMatrixDynamicModel>survey.getQuestionByName("toolbox_categories");
+  categories.addRow();
+  const row = categories.visibleRows[categories.visibleRows.length - 1];
+  row.getQuestionByName("category").value = "custom";
+  row.getQuestionByName("title").value = "Custom";
+  row.showDetailPanel();
+  const items = <QuestionMatrixDynamicModel>row.getQuestionByName("items");
+  expect(() => items.addRow(), "#1").not.toThrow();
+  expect(items.value, "#2").toStrictEqual([{ name: "name1", title: "name1" }]);
+});

@@ -1119,8 +1119,8 @@ export var polishStrings = {
     conditionSelectPanel: "Wybierz panel...",
     // [Auto-translated] "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Naciśnij ctrl+space, aby uzyskać wskazówkę o ukończeniu wyrażeń",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Przejrzyj przed przesłaniem",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Podgląd odpowiedzi przed przesłaniem",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Włączone przez warunek",
     // [Auto-translated] "Reset"
@@ -1401,8 +1401,12 @@ export var polishStrings = {
     pageNextText: "Page next button text",
     // "\"Complete Survey\" button text"
     completeText: "Complete button text",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "Tekst przycisku \"Przejrzyj odpowiedzi\"",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "Tekst przycisku \"Podglądaj odpowiedzi\"",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Pokaż stronę podglądu w nawigacji",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Podgląd tytułu strony w nawigacji",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "Tekst przycisku \"Edytuj odpowiedź\"",
     // "\"Start Survey\" button text"
@@ -3243,6 +3247,8 @@ export var polishStrings = {
     navigationButtonsLocation: "Określa położenie przycisków nawigacyjnych na stronie.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Włącz stronę podglądu ze wszystkimi pytaniami lub tylko odpowiedziami.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Dodaje stronę podglądu jako ostatni krok do spisu treści oraz do paska postępu typu \"Strony\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Dotyczy wszystkich pytań w ankiecie. To ustawienie może zostać zastąpione przez reguły wyrównania tytułu na niższych poziomach: panelu, strony lub pytania. Ustawienie niższego poziomu zastąpi ustawienia wyższego poziomu.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

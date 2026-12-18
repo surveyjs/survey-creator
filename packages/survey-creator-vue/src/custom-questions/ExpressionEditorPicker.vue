@@ -25,8 +25,9 @@
     <div v-if="!!model.functionDescription" class="svc-expression-editor__picker-details" tabindex="-1">
       <ExpressionFunctionDescription :description="model.functionDescription" :details="model.functionDetails"></ExpressionFunctionDescription>
     </div>
-    <div v-if="!model.functionDescription && !!model.variableTitle" class="svc-expression-editor__picker-details" tabindex="-1">
-      <div class="svc-expression-editor__picker-title">{{ model.variableTitle }}</div>
+    <div v-if="!model.functionDescription && !!model.locVariableTitle" class="svc-expression-editor__picker-details" tabindex="-1">
+      <!-- the title as the designer shows it: through the survey's markdown -->
+      <div class="svc-expression-editor__picker-title"><SvComponent :is="'survey-string'" :locString="model.locVariableTitle" /></div>
     </div>
     <div class="svc-expression-editor__picker-footer">
       <SvComponent :is="'sv-action-bar'" :model="model.footer"></SvComponent>

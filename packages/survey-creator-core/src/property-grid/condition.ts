@@ -36,7 +36,8 @@ export class PropertyGridEditorExpression extends PropertyGridEditor {
   public onAfterSetValue(obj: Base, question: Question, prop: JsonObjectProperty, options: ISurveyCreatorOptions): void {
     question.textUpdateMode = question.isEmpty() ? "onBlur" : "onTyping";
     const error = this.validateValue(obj, question, prop, question.value, options);
-    if (error) {
+    // A detail panel's question holds its value when the panel is set up, and the matrix runs this again when it shows the panel.
+    if (error && !question.errors.some(err => err.text === error)) {
       question.addError(error);
     }
     this.updateTextUpdateMode(question);

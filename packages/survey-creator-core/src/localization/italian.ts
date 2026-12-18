@@ -1402,6 +1402,10 @@ export var italianTranslation = {
     completeText: "Testo del tasto Completato",
     // "\"Review Answers\" button text"
     previewText: "Testo del tasto Anteprima risposte",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Mostra la pagina di anteprima nella navigazione",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Anteprima il titolo della pagina nella navigazione",
     // "\"Edit Answer\" button text"
     editText: "Testo del tasto Modifica risposta",
     // "\"Start Survey\" button text"
@@ -3242,6 +3246,8 @@ export var italianTranslation = {
     navigationButtonsLocation: "Imposta la posizione dei pulsanti di navigazione in una pagina.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Abilita la pagina di anteprima con tutte le domande o solo con risposta.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Aggiunge la pagina di anteprima come ultimo passaggio al sommario e alla barra di progresso del tipo \"Pagine\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Si applica a tutte le domande all'interno dell'indagine. Questa impostazione può essere sostituita dalle regole di allineamento del titolo ai livelli inferiori: pannello, pagina o domanda. Un'impostazione di livello inferiore sostituirà quelle di livello superiore.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

@@ -77,7 +77,7 @@
       position: absolute;
     }
     .sd-dropdown__input-prefix-wrapper {
-      & > sv-ng-string span,
+      & > sv-ng-string-viewer span,
       & > span {
         position: static;
         width: auto;
@@ -209,4 +209,3 @@
     --animation-timing-function: #{$reverse-ease-out};
   }
 }
-
