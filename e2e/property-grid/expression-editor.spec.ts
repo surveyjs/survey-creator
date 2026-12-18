@@ -273,11 +273,16 @@ test.describe(title, () => {
       const getBox = async () => (await picker.boundingBox())!;
       const buttonBox = (await button.boundingBox())!;
       const collapsed = await getBox();
+      // the popup takes its new width as it renders, and moves to its button a moment later
+      // (survey-core's recalculatePositionAfterRender)
+      const getRight = async () => { const rect = await getBox(); return rect.x + rect.width; };
       await picker.getByRole("button", { name: "Show details" }).click();
       await expect.poll(async () => (await getBox()).width).toBeGreaterThan(collapsed.width);
+      await expect.poll(getRight).toBeCloseTo(buttonBox.x, 0);
       const expanded = await getBox();
       await picker.getByRole("button", { name: "Hide details" }).click();
       await expect.poll(async () => (await getBox()).width).toBe(collapsed.width);
+      await expect.poll(getRight).toBeCloseTo(buttonBox.x, 0);
       const back = await getBox();
       // the popup opens beside its button: the same top, and its edge at the button
       for (const rect of [collapsed, expanded, back]) {
@@ -418,22 +423,6 @@ test.describe(title, () => {
       await expect(picker).toHaveCount(0);
       await expect(editor).toHaveValue("{q1} = 'apple' or {q1}");
       await expect(editor).toBeFocused();
-    });
-
-    test("the designer's Expression banner opens the property grid on the expression editor", async ({ page }) => {
-      await page.goto(url);
-      await setJSON(page, {
-        elements: [
-          { type: "text", name: "price" },
-          { type: "expression", name: "total", expression: "{price} * 2" }
-        ]
-      });
-      const banner = page.locator(".svc-question__content--expression .svc-carry-forward-panel");
-      await banner.getByRole("button", { name: "Edit expression" }).click();
-      const editor = page.getByRole("textbox", { name: "Expression", exact: true });
-      await expect(editor).toBeFocused();
-      await expect(editor).toHaveValue("{price} * 2");
-      await expect(page.locator(".spg-question[data-name='expression'] .svc-expression-editor__toolbar")).toBeVisible();
     });
   });
 });

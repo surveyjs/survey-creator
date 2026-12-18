@@ -87,21 +87,19 @@ test.describe("Expression question banner", () => {
     }, json);
   });
 
-  test("Edit expression opens the sidebar and focuses the expression editor", async ({ page }) => {
-    await page.evaluate(() => { window["creator"].setShowSidebar(false); });
-    await expect(page.locator(".svc-side-bar__container")).toBeHidden();
+  test("The banner shows the expression with no action under it", async ({ page }) => {
     const banner = page.locator(".svc-question__content--expression .svc-carry-forward-panel");
     await expect(banner).toContainText("{price} * {quantity}");
-    await banner.getByRole("button", { name: "Edit expression" }).click();
-    await expect(page.locator(".svc-side-bar__container")).toBeVisible();
-    expect(await page.evaluate(() => window["creator"].selectedElement.name)).toBe("total");
-    await expect(page.getByRole("textbox", { name: "Expression", exact: true })).toBeFocused();
+    await expect(banner.locator(".svc-carry-forward-panel__link")).toHaveCount(0);
   });
 
   test("The banner follows the expression edited in the property grid", async ({ page }) => {
     const banner = page.locator(".svc-question__content--expression .svc-carry-forward-panel");
-    await banner.getByRole("button", { name: "Edit expression" }).click();
-    const editor = page.getByRole("textbox", { name: "Expression", exact: true });
+    await page.evaluate(() => {
+      const creator = window["creator"];
+      creator.selectElement(creator.survey.getQuestionByName("total"), "expression", true);
+    });
+    const editor = page.locator(".spg-question[data-name='expression']").getByRole("textbox", { name: "Expression", exact: true });
     await expect(editor).toBeFocused();
     await editor.fill("{price} + 1");
     await editor.press("Tab");
@@ -111,7 +109,7 @@ test.describe("Expression question banner", () => {
     await expect(banner).toContainText("No expression set");
   });
 
-  test("No link in a read-only creator", async ({ page }) => {
+  test("Nothing to click in the banner of a read-only creator", async ({ page }) => {
     await page.evaluate(() => { window["creator"].readOnly = true; });
     const banner = page.locator(".svc-question__content--expression .svc-carry-forward-panel");
     await expect(banner).toContainText("{price} * {quantity}");
@@ -127,6 +125,32 @@ test.describe("Expression question banner", () => {
     await expect(banner).toBeHidden();
   });
 
+  test("A narrow banner editor hides the function button, then the variable button; the field keeps the same room", async ({ page }) => {
+    const wrapper = page.locator(".svc-question__content--expression .svc-carry-forward-panel-wrapper");
+    const content = page.locator(".svc-question__content--expression");
+    const field = content.locator(".svc-expression-banner__field");
+    const check = async (width: string, buttons: Array<string>) => {
+      await wrapper.evaluate((el: HTMLElement, width: string) => { el.style.width = width; }, width);
+      const text = field.locator(".svc-expression-banner__text");
+      await expect(text).toHaveCSS("--ctr-expression-editor-toolbar-button-count", String(buttons.length));
+      const fieldPadding = await text.evaluate((el: HTMLElement) => getComputedStyle(el).paddingRight);
+      await field.click();
+      const textarea = content.locator("textarea.svc-expression-editor__input");
+      await expect(textarea).toBeFocused();
+      for (const name of ["Insert question or variable", "Insert function"]) {
+        const button = content.getByRole("button", { name: name });
+        if (buttons.indexOf(name) > -1) await expect(button).toBeVisible(); else await expect(button).toBeHidden();
+      }
+      // the text stays in place when the editor takes the field's place
+      expect(await textarea.evaluate((el: HTMLElement) => getComputedStyle(el).paddingRight)).toBe(fieldPadding);
+      await textarea.press("Escape");
+      await expect(field).toBeFocused();
+    };
+    await check("", ["Insert question or variable", "Insert function"]);
+    await check("270px", ["Insert question or variable"]);
+    await check("220px", []);
+  });
+
   test("A long question name in the expression wraps inside the banner", async ({ page }) => {
     // A name has no line break opportunities: the browser cannot wrap it without help
     const name = "total_price_including_taxes_and_shipping_for_all_items_in_the_cart";
@@ -139,12 +163,67 @@ test.describe("Expression question banner", () => {
     await wrapper.evaluate((el: HTMLElement) => { el.style.width = "520px"; });
     const widths = await banner.evaluate((el: HTMLElement) => {
       const style = getComputedStyle(el);
+      const text = el.querySelector(".svc-expression-banner__text") as HTMLElement;
       return {
-        text: el.querySelector("span")!.getBoundingClientRect().width,
+        text: text.getBoundingClientRect().width,
+        textScroll: text.scrollWidth,
+        textClient: text.clientWidth,
         content: el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
       };
     });
-    // The text stays within the banner's padding
+    // The text stays within the banner's padding and wraps instead of overflowing
     expect(widths.text).toBeLessThanOrEqual(widths.content);
+    expect(widths.textScroll).toBeLessThanOrEqual(widths.textClient);
+  });
+
+  test("The variable picker of the banner editor is drawn over the next question", async ({ page }) => {
+    // room for the popup to open down, over the next question
+    await page.setViewportSize({ width: 1280, height: 1100 });
+    await page.evaluate(() => {
+      window["creator"].JSON = {
+        elements: [
+          { type: "expression", name: "total", expression: "{age} * 2" },
+          { type: "text", name: "age", title: "Your age" }
+        ]
+      };
+    });
+    const field = page.locator(".svc-question__content--expression .svc-expression-banner__field");
+    await field.click();
+    await page.locator(".svc-question__content--expression").getByRole("button", { name: "Insert question or variable" }).click();
+    const popupContent = page.locator(".sv-popup__container").filter({ visible: true });
+    await expect(popupContent).toBeVisible();
+    const title = page.locator(".svc-question__content--text .sd-question__title");
+    const popupBox = (await popupContent.boundingBox())!;
+    const titleBox = (await title.boundingBox())!;
+    // the popup covers the title
+    const x = Math.max(popupBox.x, titleBox.x) + 4;
+    const y = titleBox.y + titleBox.height / 2;
+    expect(x).toBeLessThan(popupBox.x + popupBox.width);
+    expect(y).toBeGreaterThan(popupBox.y);
+    expect(y).toBeLessThan(popupBox.y + popupBox.height);
+    // asked of the popup's root: survey-creator-js renders the creator in a shadow root, and the document's
+    // elementFromPoint gives its host
+    const isPopupOnTop = await popupContent.evaluate((popup, { x, y }) => {
+      const el = (popup.getRootNode() as Document | ShadowRoot).elementFromPoint(x, y);
+      return !!el && popup.contains(el);
+    }, { x, y });
+    expect(isPopupOnTop).toBe(true);
+  });
+
+  test("A long expression makes the banner field taller, as the editor that opens in its place", async ({ page }) => {
+    const field = page.locator(".svc-question__content--expression .svc-expression-banner__field");
+    const shortHeight = (await field.boundingBox())!.height;
+    await page.evaluate(() => {
+      window["creator"].survey.getQuestionByName("total").expression = "iif({price} > 100,\n  {price} * {quantity} * 0.9,\n  {price} * {quantity}\n)";
+    });
+    await expect(field).toContainText("{price} * {quantity} * 0.9");
+    const longHeight = (await field.boundingBox())!.height;
+    expect(longHeight).toBeGreaterThan(shortHeight * 2);
+    await field.click();
+    await expect(page.locator(".svc-question__content--expression textarea.svc-expression-editor__input")).toBeFocused();
+    // the editor's box has the field's classes
+    const editorHeight = (await page.locator(".svc-question__content--expression .svc-expression-editor").boundingBox())!.height;
+    // the text stays in place: the editor takes the field's height
+    expect(Math.abs(editorHeight - longHeight)).toBeLessThanOrEqual(2);
   });
 });

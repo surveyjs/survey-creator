@@ -2,6 +2,7 @@ import { Base, DomDocumentHelper, EventBase, ITextArea, QuestionCommentModel, Qu
 import { ISurveyCreatorOptions, settings } from "../creator-settings";
 import { ExpressionEditorModel, IExpressionEditorOwner, IExpressionProblem, IExpressionProblemFix } from "../expression-editor/expression-editor";
 import { ExpressionTokenType } from "../expression-editor/expression-tokens";
+import { fitExpressionToolbar } from "./expression-toolbar-fit";
 import "../components/expression-editor.scss";
 
 export interface IExpressionEditTextUpdatedEvent {
@@ -354,7 +355,10 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
 
   // Auto-grow: never below rows, scrolls past maxRows
   public get maxRows(): number {
-    return Math.max(this.rows || 1, settings.propertyGrid.expressionEditorMaxRows || 0);
+    return QuestionExpressionEditModel.getMaxRows(this.rows);
+  }
+  public static getMaxRows(rows: number): number {
+    return Math.max(rows || 1, settings.propertyGrid.expressionEditorMaxRows || 0);
   }
   public fitHeight(element: HTMLElement, getComputedStyle?: (el: Element) => any): void {
     if (!element || !this.renderedAutoGrow) return;
@@ -467,6 +471,15 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     const scrollbarWidth = Math.max(0, textarea.offsetWidth - textarea.clientWidth - borders);
     if (scrollbarWidth > 0) mirrorStyle.paddingRight = (parseFloat(style.paddingRight) || 0) + scrollbarWidth + "px";
     this.syncMirrorScroll(textarea, mirror);
+  }
+  // The renderers call it where the textarea's width can change, on mount and on resize, before updateMirror: the
+  // editor's toolbar shows the buttons the textarea has room for (ExpressionEditorModel.toolbarButtonLimit), and the
+  // textarea's padding, which the mirror copies, keeps room for them.
+  public fitEditorToolbar(textarea: HTMLElement): void {
+    const editor = this.editorValue;
+    if (!textarea || !editor || !this.hasToolbar) return;
+    const limit = fitExpressionToolbar(textarea);
+    if (limit !== undefined) editor.toolbarButtonLimit = limit;
   }
   public syncMirrorScroll(textarea: HTMLTextAreaElement, mirror: HTMLElement): void {
     if (!textarea || !mirror) return;

@@ -179,6 +179,7 @@ onMounted(() => {
   if (!textarea) return;
   // the textarea is not bound to the text: typing re-renders the mirror only
   textarea.defaultValue = initialValue;
+  props.question.fitEditorToolbar(textarea);
   props.question.updateMirror(textarea, mirror as HTMLElement);
   fitHeight();
   updateAnchors();
@@ -190,6 +191,7 @@ onMounted(() => {
       resizeFrame = requestAnimationFrame(() => {
         resizeFrame = undefined;
         if (!textareaRef.value) return;
+        props.question.fitEditorToolbar(textareaRef.value);
         props.question.updateMirror(textareaRef.value, mirror as HTMLElement);
         fitHeight();
         updateAnchors();
