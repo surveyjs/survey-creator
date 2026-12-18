@@ -49,12 +49,11 @@ test("Check coloralpha question", () => {
   expect(question.contentPanel.questions[0].value).toBe("#673241");
   expect(question.contentPanel.questions[1].value).toBe(75);
 
-  question.value = {
-    "color": "#673fff",
-    "opacity": 50
-  };
+  question.value = "rgba(103, 63, 255, 0.5)";
   expect(question.value).toEqual("rgba(103, 63, 255, 0.5)");
   expect(survey.data).toStrictEqual({ "test": "rgba(103, 63, 255, 0.5)" });
+  expect(question.contentPanel.questions[0].value).toBe("#673fff");
+  expect(question.contentPanel.questions[1].value).toBe(50);
 
   question.contentPanel.questions[0].value = "#673000";
   question.contentPanel.questions[1].value = 25;
@@ -99,7 +98,10 @@ test("Check coloralpha + another composite questions", () => {
       backcolor: "#fffff0",
     }
   };
-  expect(question.contentPanel.questions[0].value).toBe("rgba(255, 255, 240, 1)");
+  // The composite keeps the stored value; its own questions get the parsed color.
+  expect(question.contentPanel.questions[0].value).toBe("#fffff0");
+  expect(question.contentPanel.questions[0].contentPanel.questions[0].value).toBe("#fffff0");
+  expect(question.contentPanel.questions[0].contentPanel.questions[1].value).toBe(100);
   expect(survey.data).toStrictEqual({ test: { backcolor: "#fffff0" } });
 
   question.contentPanel.questions[0].contentPanel.questions[0].value = "#19b000";
