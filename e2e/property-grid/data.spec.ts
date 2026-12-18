@@ -105,16 +105,20 @@ test.describe(title, () => {
     await getPropertyGridCategory(page, generalGroupName).click();
     await dataTab.click();
     await page.locator("span").getByText("Set Default Answer", { exact: true }).click();
+    const input = page.locator(".sv-popup--modal-popup input");
+    const hint = page.locator(".sv-popup--modal-popup .sd-formbox__mask-hint");
     // The dialog focuses its input 100 ms after it opens
-    await expect(page.locator(".sv-popup--modal-popup input")).toBeFocused();
+    await expect(input).toBeFocused();
     await page.keyboard.press("2");
     await page.keyboard.press("4");
-    await expect(page.locator(".sv-popup--modal-popup input")).toHaveValue("02/04/yyyy");
+    await expect(input).toHaveValue("02/04/");
+    await expect(hint.locator("span").last()).toHaveText("yyyy");
     await page.keyboard.press("1");
     await page.keyboard.press("9");
     await page.keyboard.press("9");
     await page.keyboard.press("8");
-    await expect(page.locator(".sv-popup--modal-popup input")).toHaveValue("02/04/1998");
+    await expect(input).toHaveValue("02/04/1998");
+    await expect(hint).toHaveCount(0);
     await page.locator(".sv-popup--modal-popup button").getByText("Apply", { exact: true }).click();
     await expect(page.locator("span").getByText("Change Default Answer", { exact: true })).toBeVisible();
 
