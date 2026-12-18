@@ -254,9 +254,12 @@ test.describe(title, () => {
     expect(await questionCount()).toBe(2);
     await page.keyboard.press("Enter");
     await expect.poll(questionCount).toBe(3);
+    // Creator focuses the new question's title after a delay (SurveyCreatorModel.focusElement): a key pressed before then goes into the title.
+    await expect(page.locator(".svc-question__content--selected .sv-string-editor").first()).toBeFocused();
 
     await typeSelector.focus();
     await page.keyboard.press("Shift+Tab");
+    await expect(addButton).toBeFocused();
     await page.keyboard.press("Space");
     await expect.poll(questionCount).toBe(4);
   });
