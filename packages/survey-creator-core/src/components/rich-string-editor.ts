@@ -75,7 +75,14 @@ export class RichStringEditorViewModel extends StringEditorViewModelBase {
   protected onLocStringTextChanged(): void {
     this.updateEditorMode();
   }
+  // The counter measures what the user sees, the way onBeforeInput limits it, not the stored markup.
+  protected getCounterText(target: HTMLElement): string {
+    if (this.richTextMode === "none") return super.getCounterText(target);
+    return target.innerText || "";
+  }
+  // With inplaceEditChoiceValues a choice string edits the choice value, which is plain text.
   private resolveRichTextMode(): CreatorRichTextEditMode {
+    if (this.isInplaceForEditValues) return "none";
     return getRichTextEditMode(this.locString, this.creator);
   }
   private attachRichTextEditor(element: HTMLElement): void {

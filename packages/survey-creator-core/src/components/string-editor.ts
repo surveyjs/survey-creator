@@ -454,8 +454,7 @@ export class StringEditorViewModelBase extends Base {
   }
   public onInput(event: any): void {
     if (this.maxLength > 0) {
-      var text: string = this.getClearedText(event.target);
-      this.characterCounter.updateRemainingCharacterCounter(text, this.maxLength);
+      this.characterCounter.updateRemainingCharacterCounter(this.getCounterText(event.target), this.maxLength);
     }
     if (this.editAsText && !this.compostionInProgress) {
       const options = { value: event.target?.innerText, cancel: null };
@@ -558,6 +557,10 @@ export class StringEditorViewModelBase extends Base {
   protected readEditedMarkup(_target: HTMLElement): string | undefined {
     return undefined;
   }
+  // The text the character counter measures while typing.
+  protected getCounterText(target: HTMLElement): string {
+    return this.getClearedText(target);
+  }
   private getClearedText(target: HTMLElement): string {
     this.markupToRestore = undefined;
     const editedMarkup = this.readEditedMarkup(target);
@@ -631,7 +634,7 @@ export class StringEditorViewModelBase extends Base {
     if (propJSON && propJSON.isRequired) return editorLocalization.getString("pe.propertyIsEmpty");
     return "";
   }
-  private get isInplaceForEditValues(): boolean {
+  protected get isInplaceForEditValues(): boolean {
     return !!this.creator && this.creator.inplaceEditChoiceValues &&
       this.locString.owner instanceof ItemValue &&
       !this.isTranslationSurfaceString &&

@@ -202,8 +202,9 @@ describe("rich text editing", () => {
 
       creator.survey.onTextMarkdown.add(() => { });
       expect(createStringEditorViewModel(creator.survey.locTitle, creator).richTextMode).toBe("none");
+      // The choice string edits the plain choice value then.
       creator.inplaceEditChoiceValues = true;
-      expect(createStringEditorViewModel(choice.locText, creator).richTextMode).toBe("inline");
+      expect(createStringEditorViewModel(choice.locText, creator).richTextMode).toBe("none");
       creator.enableRichTextEdit = false;
       expect(createStringEditorViewModel(creator.survey.locDescription, creator).richTextMode).toBe("none");
     });
@@ -737,6 +738,38 @@ describe("rich text editing", () => {
     expect(wrapper("rich")).toBe("svc-question");
     expect(wrapper("simple")).toBe("svc-html-question");
     expect(wrapper("empty")).toBe("svc-html-question");
+  });
+
+  test("a choice edited as its value stays plain text with inplaceEditChoiceValues", () => {
+    withExampleTypes(() => {
+      const creator = new CreatorTester({ inplaceEditChoiceValues: true });
+      creator.trimValues = true;
+      creator.JSON = { elements: [{ type: "radiogroup", name: "colors", choices: ["red"] }] };
+      const choice = creator.survey.getQuestionByName("colors").choices[0];
+      const editor = createStringEditorViewModel(choice.locText, creator);
+      editor.setLocString(choice.locText);
+      expect(editor.richTextMode).toBe("none");
+
+      editor.onBlur({ target: { innerHTML: "Item 1&nbsp;", innerText: "Item 1 ", textContent: "Item 1 " } });
+      expect(choice.value).toBe("Item 1");
+      expect(choice.text).toBe("Item 1");
+      editor.detachFromUI();
+    });
+  });
+
+  test("the character counter of a rich string counts the visible text, not the markup", () => {
+    Serializer.addProperty("survey", { name: "promo:html", maxLength: 20 });
+    try {
+      const creator = new CreatorTester();
+      const loc = new LocalizableString(creator.survey, false, "promo");
+      const editor = createStringEditorViewModel(loc, creator);
+      expect(editor.richTextMode).toBe("block");
+      editor.onInput({ target: { innerHTML: "<p><strong>ab</strong></p>", innerText: "ab", textContent: "ab" } });
+      expect(editor.characterCounter.remainingCharacterCounter).toBe("2/20");
+      editor.detachFromUI();
+    } finally {
+      Serializer.removeProperty("survey", "promo");
+    }
   });
 });
 
