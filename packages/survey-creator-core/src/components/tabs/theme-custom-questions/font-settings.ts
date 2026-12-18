@@ -103,6 +103,8 @@ if (!ComponentCollection.Instance.getCustomQuestionByName("font")) {
 
       const family = question.contentPanel.getQuestionByName("family");
       family.choices = [].concat(DefaultFonts);
+      // A theme may use a font outside the list: validation on a font change must not clear it.
+      family.keepIncorrectValues = true;
     },
     valueToQuestion(value) {
       return JSON.parse(JSON.stringify(value));
