@@ -1,0 +1,33 @@
+{
+  "name": "get_outline",
+  "description": "Returns the pages and their elements (name, type, title, and the conditions and expressions an element has) within a size budget in tokens; omitted counts what did not fit. Ask for one page with page.",
+  "side": "client",
+  "kind": "read",
+  "modes": [
+    "propose",
+    "apply"
+  ],
+  "contextTypes": [
+    "expression",
+    "survey",
+    "property",
+    "element"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "budget": {
+        "type": "integer",
+        "minimum": 200,
+        "maximum": 4000
+      },
+      "page": {
+        "type": "string",
+        "maxLength": 200
+      }
+    }
+  },
+  "caps": {}
+}

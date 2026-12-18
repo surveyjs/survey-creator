@@ -1,5 +1,5 @@
 import {
-  Action, AIRequestIssue, AIRequestResult, AIRequestSession, Base, ExpressionAIFeature, ExpressionAIRequestEvent, FilterAIRequestEvent,
+  Action, AIRequestIssue, AIRequestResult, ComputedUpdater, AIRequestSession, Base, ExpressionAIFeature, ExpressionAIRequestEvent, FilterAIRequestEvent,
   IAction, IAIFeature, IDialogOptions, IExpressionAIIssue as ICoreExpressionAIIssue, IExpressionResponse, PanelModel, Question, Serializer,
   SurveyModel, buildExpressionInstruction, property, settings as surveySettings,
 } from "survey-core";
@@ -73,7 +73,16 @@ export function getExpressionAssistantCreator(obj: any): SurveyCreatorModel {
 }
 
 export function isExpressionAssistantAvailable(creator: SurveyCreatorModel): boolean {
+  return isExpressionAssistantProviderAvailable(creator) || isExpressionAssistantEventAvailable(creator);
+}
+// The shipped dialog's path: the application handles onAIExpressionRequest.
+export function isExpressionAssistantEventAvailable(creator: SurveyCreatorModel): boolean {
   return !!creator && !!creator.onAIExpressionRequest && !creator.onAIExpressionRequest.isEmpty;
+}
+// A feature that answers the AI button instead of the dialog (creator.expressionAssistantProvider, set by a plugin)
+export function isExpressionAssistantProviderAvailable(creator: SurveyCreatorModel, obj?: Base, propertyName?: string): boolean {
+  const provider = !!creator ? creator.expressionAssistantProvider : undefined;
+  return !!provider && provider.isAvailable(!!obj && !!propertyName ? { obj: obj, propertyName: propertyName } : undefined);
 }
 
 const iconName = "icon-ai-24x24";
@@ -505,10 +514,16 @@ export function showExpressionAssistant(options: IExpressionAssistantOptions): E
 export function createExpressionAssistantTitleAction(obj: Base, question: Question, getDisplayText?: (expression: string) => string,
   aiFeature?: IExpressionAssistantFeature): IAction {
   const creator = getExpressionAssistantCreator(obj);
-  if (!isExpressionAssistantAvailable(creator)) return undefined;
+  if (!creator) return undefined;
   const propertyName = (<any>question).property?.name;
   if (!propertyName) return undefined;
-  return {
+  // a provider (a plugin) that answers this property opens its own UI - a target with its own AI part (aiFeature:
+  // a Filter Control preset) too, the plugin has a context of its own for it; one that does not leaves the property
+  // to the dialog (or to no button). A registered provider gets the button even when it does not answer yet: it may
+  // answer later (an AI plugin whose onPrompt handler comes after the property grid is built)
+  const byProvider = !!creator.expressionAssistantProvider;
+  if (!byProvider && !isExpressionAssistantEventAvailable(creator)) return undefined;
+  const res: IAction = {
     id: "property-grid-expression-assistant",
     iconName: iconName,
     iconSize: "auto",
@@ -517,6 +532,18 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
     showTitle: false,
     enabled: !question.isReadOnly,
     action: () => {
+      // a provider (a plugin) answers instead of the dialog. Checked again on click: the provider may have changed or gone.
+      if (isExpressionAssistantProviderAvailable(creator, obj, propertyName)) {
+        creator.expressionAssistantProvider.open({
+          obj: obj,
+          propertyName: propertyName,
+          getDisplayText: getDisplayText,
+          writeValue: (expression: string) => { question.value = expression; },
+          focusEditor: () => { if (typeof (<any>question).focus === "function") (<any>question).focus(); },
+        });
+        return;
+      }
+      if (!creator.onAIExpressionRequest || creator.onAIExpressionRequest.isEmpty) return;
       showExpressionAssistant({
         creator: creator,
         getInput: () => ({ sites: [{ obj: obj, propertyName: propertyName }] }),
@@ -529,4 +556,11 @@ export function createExpressionAssistantTitleAction(obj: Base, question: Questi
       });
     }
   };
+  // a provider's button follows the provider (its options and handlers may change while the property grid is open);
+  // the dialog's button stays as on master (no visible updater)
+  if (byProvider) {
+    res.visible = <any>new ComputedUpdater<boolean>(() =>
+      isExpressionAssistantProviderAvailable(creator, obj, propertyName) || isExpressionAssistantEventAvailable(creator));
+  }
+  return res;
 }

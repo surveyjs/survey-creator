@@ -1,5 +1,5 @@
 import {
-  Base, SurveyModel, ListModel, Question, PanelModel, PageModel, PopupModel, property, IElement, Serializer,
+  Base, SurveyModel, ListModel, Question, PanelModel, PageModel, PopupModel, property, propertyArray, IElement, Serializer,
   JsonObjectProperty, ActionContainer, AdaptiveActionContainer, IAction, Action, IPanel, SurveyElement, ItemValue,
   QuestionSelectBase, QuestionRowModel, LocalizableString, ILocalizableString, ILocalizableOwner, PopupBaseViewModel,
   EventBase, hasLicense, slk, glc, getEmbeddedLicense, settings as SurveySettings, Event, MatrixDropdownColumn, JsonObject,
@@ -26,7 +26,7 @@ import {
   getIdSelector
 } from "survey-core";
 import type { ISurveyOptions } from "survey-core";
-import { ICreatorPlugin, ISurveyCreatorOptions, settings, ICollectionItemAllowOperations, ITabOptions } from "./creator-settings";
+import { ICreatorPlugin, ISurveyCreatorOptions, settings, ICollectionItemAllowOperations, ITabOptions, IExpressionAssistantProvider, ICreatorLayoutPanel } from "./creator-settings";
 import { editorLocalization, setupLocale, applyCreatorUiLocaleToPopup } from "./editorLocalization";
 import { SurveyJSON5 } from "./json5";
 import { DragDropChoices } from "survey-core";
@@ -508,6 +508,12 @@ export class SurveyCreatorModel extends Base
   // How many times an AI feature sends back an answer its check reports errors for, before it shows
   // the answer with the errors.
   public aiFixAttempts: number = 1;
+  // A feature that answers the AI button of an expression editor instead of the released dialog (a plugin sets
+  // it, e.g. the AI assistant plugin); without one the dialog of onAIExpressionRequest works as before.
+  public expressionAssistantProvider: IExpressionAssistantProvider;
+  // Panels a plugin docks next to the side bar ({ id, component, model }); the renderers draw each by its
+  // component name, and the component decides when it shows.
+  @propertyArray() layoutPanels: Array<ICreatorLayoutPanel>;
   @property({ defaultValue: "" }) _currentAddQuestionType: string;
   /**
    * Specifies whether the "Add Question" button remembers the type of the most recently added question and uses it for subsequent questions.
@@ -763,6 +769,32 @@ export class SurveyCreatorModel extends Base
       this.updateFooterToolbar();
     }
     return this.plugins[name] as P;
+  }
+
+  // Rebuilds the actions of every element adorner already built (creator.onElementGetActions runs again): for a
+  // plugin that adds or removes element actions after the designer rendered.
+  public refreshElementActions(): void {
+    const survey = this.survey;
+    if (!survey) return;
+    const elements: Array<Base> = [].concat(survey.pages, survey.getAllPanels(false, true), survey.getAllQuestions(false, true));
+    elements.forEach(el => {
+      const adorner: any = SurveyElementAdornerBase.GetAdorner(el);
+      if (!!adorner && typeof adorner.updateElementActions === "function") adorner.updateElementActions();
+    });
+  }
+  // Unregisters a plugin and disposes it (a tab plugin keeps its tab: this is for background plugins).
+  public removePlugin(name: string): void {
+    name = this.fixPluginName(name);
+    const plugin = this.plugins[name];
+    // a tab's plugin stays: getPlugin would create it again from its tab
+    if (!plugin || !!this.pluginMenuHash[name]) return;
+    delete this.plugins[name];
+    if (!!this.pluginLicenseTexts && this.pluginLicenseTexts[name] !== undefined) {
+      const licenseTexts = { ...this.pluginLicenseTexts };
+      delete licenseTexts[name];
+      this.pluginLicenseTexts = licenseTexts;
+    }
+    if (typeof plugin.dispose === "function") plugin.dispose();
   }
 
   private fixPluginName(pluginName: string) {
@@ -1225,6 +1257,8 @@ export class SurveyCreatorModel extends Base
    * @see startMachineTranslationTo
    */
   public onMachineTranslate: EventBase<SurveyCreatorModel, MachineTranslateEvent> = this.addCreatorEvent<SurveyCreatorModel, MachineTranslateEvent>();
+  // Deprecated: the prompts of this event are built on the client. Survey Creator's AI plugin (survey-creator-core/ai)
+  // asks an AI server (survey-ai-server) that builds them; the event works as before until the next major version.
   // The expression assistant's event. The assistant shows its UI only when this event has a handler;
   // no option is needed. The payload, ExpressionAIRequestEvent, extends survey-core's AIRequestEvent,
   // which also defines the shared types (AIMessage, AIResponseFormat, AIRequestIssue, AIResponse).
@@ -1274,6 +1308,13 @@ export class SurveyCreatorModel extends Base
   // ```
   public onAIExpressionRequest: EventBase<SurveyCreatorModel, ExpressionAIRequestEvent | FilterAIRequestEvent> =
     this.addCreatorEvent<SurveyCreatorModel, ExpressionAIRequestEvent | FilterAIRequestEvent>();
+  // Internal: the Logic tab asks for extra actions of an item row (kind "row", getItem returns the row's item)
+  // and of its content bar (kind "content"). A plugin adds its actions to options.actions.
+  public onLogicGetActions: EventBase<SurveyCreatorModel, { kind: "row" | "content", actions: Array<IAction>, getItem?: () => any }> =
+    new EventBase<SurveyCreatorModel, { kind: "row" | "content", actions: Array<IAction>, getItem?: () => any }>();
+  onLogicGetActionsCallback(kind: "row" | "content", actions: Array<IAction>, getItem?: () => any): void {
+    this.onLogicGetActions.fire(this, { kind: kind, actions: actions, getItem: getItem });
+  }
 
   /**
    * An event that is raised before a string translation is changed. Use this event to override a new translation value.

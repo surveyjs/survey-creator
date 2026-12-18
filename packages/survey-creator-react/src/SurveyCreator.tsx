@@ -115,6 +115,7 @@ export class SurveyCreatorComponent extends SurveyElementBase<
               </div>
             </div>
             {this.renderSidebar()}
+            {this.renderLayoutPanels()}
           </div>
           {licenseBanner}
           <NotifierComponent notifier={creator.notifier}></NotifierComponent>
@@ -185,6 +186,14 @@ export class SurveyCreatorComponent extends SurveyElementBase<
         {component}
       </div>
     );
+  }
+  // panels a plugin docks next to the side bar (creator.layoutPanels); each component decides when it shows
+  renderLayoutPanels() {
+    const panels = this.creator.layoutPanels || [];
+    return panels.map(panel => {
+      if (!ReactElementFactory.Instance.isElementRegistered(panel.component)) return null;
+      return <React.Fragment key={panel.id}>{ReactElementFactory.Instance.createElement(panel.component, { model: panel.model })}</React.Fragment>;
+    });
   }
   renderSidebar() {
     if (!!this.creator.isSidebarVisible) {

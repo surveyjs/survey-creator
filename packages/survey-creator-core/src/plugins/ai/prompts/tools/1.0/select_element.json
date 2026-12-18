@@ -1,0 +1,64 @@
+{
+  "name": "select_element",
+  "description": "Selects an element in the designer and scrolls it into view; with property, focuses that property's editor. Never changes the survey.",
+  "side": "client",
+  "kind": "navigate",
+  "modes": [
+    "propose",
+    "apply"
+  ],
+  "contextTypes": [
+    "expression",
+    "survey",
+    "property",
+    "element"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "address"
+    ],
+    "properties": {
+      "address": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "description": "kind=element: {name}; templateElement (in a dynamic panel): {container,name}; column: {matrix,name}; calculatedValue: {name}; page: {name}; survey: {}.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "survey",
+              "page",
+              "element",
+              "templateElement",
+              "column",
+              "calculatedValue"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "matrix": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "property": {
+        "type": "string",
+        "maxLength": 100
+      }
+    }
+  },
+  "operation": "select",
+  "caps": {}
+}

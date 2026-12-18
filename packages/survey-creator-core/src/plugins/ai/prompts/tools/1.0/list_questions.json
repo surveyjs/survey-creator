@@ -1,0 +1,62 @@
+{
+  "name": "list_questions",
+  "description": "Lists questions usable in expressions, filtered by page, type, value type, container or having choices.",
+  "side": "client",
+  "kind": "read",
+  "modes": [
+    "propose",
+    "apply"
+  ],
+  "contextTypes": [
+    "expression"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "filter"
+    ],
+    "properties": {
+      "filter": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "page": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "type": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          "valueType": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "maxLength": 50
+            }
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "hasChoices": {
+            "type": "boolean"
+          }
+        }
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    }
+  },
+  "caps": {}
+}

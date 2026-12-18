@@ -24,6 +24,14 @@ export class SurveyQuestionLinkValue extends SurveyQuestionElementBase {
       return null;
     }
   }
+  // a link editor has no title: actions a plugin adds to its property (extraActions) sit next to the link
+  protected renderExtraActions(): Array<React.JSX.Element> {
+    const actions: Array<any> = (this.question.extraActions || []).filter((a: any) => a.visible !== false);
+    return actions.map(action => (
+      <ActionButton key={action.id} classes={"svc-link__button svc-question-link__extra-button"} click={() => action.action()}
+        text={action.title} title={action.title} disabled={this.questionBase.isReadOnly}></ActionButton>
+    ));
+  }
   protected renderElement(): React.JSX.Element {
     return (
       <>
@@ -37,6 +45,7 @@ export class SurveyQuestionLinkValue extends SurveyQuestionElementBase {
           iconName={this.question.iconName}
         ></ActionButton>
         {this.renderClear()}
+        {this.renderExtraActions()}
       </>
     );
   }
