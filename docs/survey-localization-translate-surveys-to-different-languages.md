@@ -5,14 +5,7 @@ description: Make your surveys accessible in multiple languages effortlessly. Le
 
 # Localization & Globalization
 
-This article describes how to localize the Survey Creator UI and give users the ability to localize their surveys.
-
-- [Localize Survey Creator UI](#localize-survey-creator-ui)
-  - [Available Languages](#available-languages)
-  - [Enable Localization and Switch Between Locales](#enable-localization-and-switch-between-locales)
-  - [Override Individual Translations](#override-individual-translations)
-  - [Create a Custom Locale](#create-a-custom-locale)
-- [Localize Survey Contents](#localize-survey-contents)
+This article describes how to localize the Survey Creator UI and give users the ability to localize their forms and surveys.
 
 ## Localize Survey Creator UI
 
@@ -36,7 +29,7 @@ The localization engine that works with dictionaries is available as a separate 
 import "survey-creator-core/survey-creator-core.i18n";
 ```
 
-Alternatively, you can reference or import only the languages you need, as shown below:
+Alternatively, you can reference or import only the dictionaries you need:
 
 ```html
 <script src="https://unpkg.com/survey-creator-core/i18n/french.min.js"></script>
@@ -82,7 +75,7 @@ translations.pe.visible = "Is element visible?";
 translations.ed.jsonEditor = "Edit As Text";
 ```
 
-[View Demo](https://surveyjs.io/Examples/Survey-Creator/?id=localization (linkStyle))
+[Demo: Survey Creator Interface Localization](/survey-creator/examples/survey-creator-interface-localization/ (linkStyle))
 
 ### Create a Custom Locale
 
@@ -107,49 +100,168 @@ editorLocalization.defaultLocale = "fr";
 
 ## Localize Survey Contents
 
-If you want your users to create multi-language surveys, enable survey-level localization as described in the following help topic: [Enable Localization and Switch Between Locales](/form-library/documentation/survey-localization#enable-localization-and-switch-between-locales). Survey-level localization allows Survey Creator users to select different languages and provide translations for them:
+Multilingual surveys let respondents provide answers in their preferred language, helping you reach a wider audience. To create a multilingual survey in Survey Creator, translate question titles, answer choices, and other custom text in the **Translations** tab. Survey Creator stores these translations in the survey JSON schema.
 
-<img src="images/survey-creator-default-language-dropdown.png" alt="Survey Creator - Survey Language dropdown" width="1544" height="688">
+### Configure Survey Languages
 
-The default language is English, so text properties that support translations (such as `title`, `description`, etc.) are supposed to store English strings. To use another language as the default (for example, if surveys are primarily authored in German or French), set the `surveyLocalization.defaultLocale` property. Text properties will then store strings in the specified language.
+A survey contains custom text (for example, question titles and answer choices) and built-in text (for instance, navigation button captions and standard validation messages). Custom text is translated by survey authors; translations for built-in text come from [localization dictionaries](https://github.com/surveyjs/survey-library/tree/9f2d0b9ecc234224faf8a56342b5f57f89184772/packages/survey-core/src/localization). Load all dictionaries with either the following script or module:
 
-```js
-Survey.surveyLocalization.defaultLocale = "fr";
-
-// In modular applications
-import { surveyLocalization } from 'survey-core';
-surveyLocalization.defaultLocale = "fr";
+```html
+<script src="https://unpkg.com/survey-core/survey.i18n.min.js"></script>
 ```
 
-To limit the list of languages available for translation in the Survey Creator UI, specify the `surveyLocalization.supportedLocales` array:
-
 ```js
-Survey.surveyLocalization.supportedLocales = ["en", "de", "es", "fr"];
-
-// In modular applications
-import { surveyLocalization } from 'survey-core';
-surveyLocalization.supportedLocales = ["en", "de", "es", "fr"];
+import "survey-core/survey.i18n";
 ```
 
-Predefined survey texts are translated into the selected language automatically. SurveyJS Form Library takes translation strings from [community-supported dictionaries](https://github.com/surveyjs/survey-library/tree/01bd8abd0c574719956d4d579d48c8010cd389d4/packages/survey-core/src/localization). Custom texts (questions, choices, page titles, error messages) should be translated by Survey Creator users in the Translation tab:
+Alternatively, you can reference or import only the dictionaries you need:
 
-<img src="images/translation-tab.png" alt="Survey Creator - Translation tab" width="1544" height="612">
-
-To display the Translation tab, enable the [`showTranslationTab`](https://surveyjs.io/survey-creator/documentation/api-reference/icreatoroptions#showTranslationTab) property as shown below. Note that users can specify translation strings only for the languages that you list in the `supportedLocales` array.
+```html
+<script src="https://unpkg.com/survey-core/i18n/french.min.js"></script>
+<script src="https://unpkg.com/survey-core/i18n/german.min.js"></script>
+<script src="https://unpkg.com/survey-core/i18n/italian.min.js"></script>
+```
 
 ```js
+import "survey-core/i18n/french";
+import "survey-core/i18n/german";
+import "survey-core/i18n/italian";
+```
+
+English is the default language for all survey text. If authors write the original text in another language, set `surveyLocalization.defaultLocale` to use that language as the fallback for missing translations. You can also limit the list of languages for which survey authors can add translations. To do this, assign an array of white-listed locale codes to `surveyLocalization.supportedLocales`.
+
+```js
+import { surveyLocalization } from "survey-core";
+
+surveyLocalization.defaultLocale = "de";
+surveyLocalization.supportedLocales = ["de", "en", "fr"];
+```
+
+### Enable the Translations Tab
+
+To enable the Translations tab, set the [`showTranslationTab`](/survey-creator/documentation/api-reference/icreatoroptions#showTranslationTab) property to `true` in the options passed to the Survey Creator constructor:
+
+```js
+import { SurveyCreatorModel } from "survey-creator-core";
+
 const creatorOptions = {
   showTranslationTab: true
 };
-
-const creator = new SurveyCreator.SurveyCreator(creatorOptions);
-
-// In React:
-import { SurveyCreator } from "survey-creator-react";
-const creator = new SurveyCreator(creatorOptions);
-// In other modular applications:
-import { SurveyCreatorModel } from "survey-creator-core";
 const creator = new SurveyCreatorModel(creatorOptions);
 ```
 
-[View Demo](https://surveyjs.io/Examples/Survey-Creator/?id=multiplelanguages (linkStyle))
+The Translations tab offers two modes: a side-by-side mode for translating into one language at a time, and a table mode for editing multiple languages at once.
+
+#### Translate a Survey Side by Side
+
+In side-by-side mode, authors translate from one source language into one target language at a time. To choose the languages, use the **Source language** and **Target language** drop-down menus.
+
+Side-by-side mode supports two views: **Form** and **Grid**. In Form view, authors can see the read-only source form while they edit translations in the target form:
+
+<img src="images/translation-side-by-side-form-view.png" alt="Translations tab in side-by-side mode with form view" width="1544" height="662">
+
+In Grid view, authors edit the same strings in a table with a source column and a target column.
+
+<img src="images/translation-side-by-side-grid-view.png" alt="Translations tab in side-by-side mode with grid view" width="1544" height="662">
+
+To enable the side-by-side mode, set the [`translationMode`](/survey-creator/documentation/api-reference/survey-creator#translationMode) property to `"sideBySide"`. In addition, you can specify the [`translationSideBySideView`](/survey-creator/documentation/api-reference/survey-creator#translationSideBySideView) property to control whether the Translations tab opens in Form view (the default) or Grid view:
+
+```js
+import { SurveyCreatorModel } from "survey-creator-core";
+
+const creatorOptions = {
+  showTranslationTab: true,
+  translationMode: "sideBySide",
+  translationSideBySideView: "grid"
+};
+const creator = new SurveyCreatorModel(creatorOptions);
+```
+
+[Demo: Side-by-Side Translation](/survey-creator/examples/create-multilingual-forms/ (linkStyle))
+
+#### Edit Multiple Languages in a Table
+
+Survey authors can review and edit several languages in a single table. In the **Languages** panel, authors can add the languages they want to work with. Each selected language gets its own column, so authors can compare translations and edit them directly in the cells. This mode is used by default.
+
+<img src="images/translation-multiple-languages.png" alt="Translations tab in multi-language table mode" width="1544" height="632">
+
+[Demo: Multi-Language Table](/survey-creator/examples/edit-multiple-languages-in-table/ (linkStyle))
+
+### Select the Default Survey Language
+
+After adding translations, authors can set the language respondents see when the survey opens. To do this, open the survey settings in the Property Grid, go to the **General** category, and use the **Select a survey language** dropdown.
+
+<img src="images/translation-select-default-language.png" alt="Select a default language for a survey" width="1544" height="648">
+
+A locale code corresponding to the selected language is saved in the survey's [`locale`](/form-library/documentation/api-reference/survey-data-model#locale) property. A survey without a selected locale uses `surveyLocalization.defaultLocale`.
+
+### Enable Machine Translation
+
+Machine translation uses a translation service, such as Microsoft Translator, or an AI service to fill in missing translations for a selected target language.
+
+> Survey Creator does not include a machine translation service out of the box. Our component only provides a UI for calling the service API.
+
+To make machine translation available in the Translations tab, handle the [`onMachineTranslate`](/survey-creator/documentation/api-reference/survey-creator#onMachineTranslate) event and forward the request to your translation service. Send the source and target locale codes (`options.fromLocale` and `options.toLocale`) along with the source strings (`options.strings`). Pass the translated strings to `options.callback` in the same order as the input strings:
+
+```ts
+import { SurveyCreatorModel } from "survey-creator-core";
+const creatorOptions = { /* ... */ };
+const creator = new SurveyCreatorModel(creatorOptions);
+
+const apiKey = "<your-microsoft-translator-api-key>";
+const resourceRegion = "<your-azure-region>";
+const endpoint = "https://api.cognitive.microsofttranslator.com";
+creator.onMachineTranslate.add((_, options) => {
+  // Prepare strings for Microsoft Translator as an array of objects: [{ Text: "text to translate" }]
+  const data = [];
+  options.strings.forEach(str => { data.push({ Text: str }); });
+  // Include required locales in the URL
+  const params = "api-version=3.0&from=" + options.fromLocale + "&to=" + options.toLocale;
+  const url = endpoint + "/translate?" + params;
+  fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Ocp-Apim-Subscription-Key": apiKey,
+      "Ocp-Apim-Subscription-Region": resourceRegion,
+      "X-ClientTraceId": crypto.randomUUID()
+    },
+    body: JSON.stringify(data)
+  }).then(response => response.json())
+    .then(data => {
+      // Convert data received from Microsoft Translator to a flat array
+      const translatedStrings = [];
+      for (let i = 0; i < data.length; i++) {
+        translatedStrings.push(data[i].translations[0].text);
+      }
+      // Pass translated strings to Survey Creator
+      options.callback(translatedStrings);
+
+    }).catch(error => {
+      // If translation was unsuccessful:
+      options.callback();
+      alert("Could not translate strings to the " + options.toLocale + " locale");
+    });
+});
+```
+
+To run machine translation in side-by-side mode, select a target language in the **Languages** panel and click **Auto-translate All**. In multi-language table mode, open the translation dialog from the language's row and click **Auto-translate All**. Review the translations in the dialog, then click **Apply** to save them to the survey.
+
+[Demo: Side-by-Side Translation](/survey-creator/examples/create-multilingual-forms/ (linkStyle))
+
+[Demo: Multi-Language Table](/survey-creator/examples/edit-multiple-languages-in-table/ (linkStyle))
+
+Enable [`clearTranslationsOnSourceTextChange`](/survey-creator/documentation/api-reference/icreatoroptions#clearTranslationsOnSourceTextChange) so that Survey Creator clears a string's translations in other languages when authors edit the source text. Authors can then run machine translation again for the updated text.
+
+```js
+import { SurveyCreatorModel } from "survey-creator-core";
+
+const creatorOptions = {
+  showTranslationTab: true,
+  // ...
+  clearTranslationsOnSourceTextChange: true
+};
+const creator = new SurveyCreatorModel(creatorOptions);
+```
+
+[Demo: AI-Powered Translation](/survey-creator/examples/ai-translation/ (linkStyle))

@@ -33,8 +33,8 @@ To use a question value in an expression, specify the **Question name** property
 
 Complex question types (Multiple Textboxes, Dynamic Panel, matrices) and multi-select questions (Checkboxes, Image Picker, Ranking) support advanced syntax for accessing the values of their inner elements (individual textboxes, items, panels, rows, columns).
 
-<div class="v2-class---doc-table-container">
-  <table class="v2-class---doc-table-container__table">
+<div class="sio-doc-table-container">
+  <table class="sio-doc-table-container__table">
     <thead>
       <tr>
         <th>Syntax</th>
