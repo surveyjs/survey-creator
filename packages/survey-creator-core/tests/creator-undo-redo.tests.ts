@@ -500,3 +500,140 @@ test("Undo a pop of null from a live array property", (): any => {
     Serializer.removeProperty("question", "tags");
   }
 });
+
+describe("Undo/redo of a localizable string in its own locale, Bug#8274", () => {
+  const createCreator = (title: any, options: any = {}): CreatorTester => {
+    const creator = new CreatorTester(options);
+    creator.JSON = { elements: [{ type: "text", name: "q1", title: title }] };
+    return creator;
+  };
+  const getQ1 = (creator: CreatorTester): any => creator.survey.getQuestionByName("q1");
+  test("two transactions on the same property within maximumMergeTime stay separate", () => {
+    const creator = createCreator("q1 en");
+    const q1 = getQ1(creator);
+    creator.startUndoRedoTransaction("t1");
+    q1.title = "q1 a";
+    creator.stopUndoRedoTransaction();
+    creator.startUndoRedoTransaction("t2");
+    q1.title = "q1 b";
+    creator.stopUndoRedoTransaction();
+    creator.undo();
+    expect(q1.title).toBe("q1 a");
+    creator.undo();
+    expect(q1.title).toBe("q1 en");
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+  });
+  test("a de edit and an en edit of the same title do not merge", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de" });
+    const q1 = getQ1(creator);
+    q1.title = "q1 en edited";
+    q1.locTitle.setLocaleText("de", "q1 de edited");
+    expect(q1.locTitle.getJson()).toEqual({ default: "q1 en edited", de: "q1 de edited" });
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo #1").toEqual({ default: "q1 en edited", de: "q1 de" });
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo #2").toEqual({ default: "q1 en", de: "q1 de" });
+    creator.redo();
+    creator.redo();
+    expect(q1.locTitle.getJson(), "redo").toEqual({ default: "q1 en edited", de: "q1 de edited" });
+  });
+  test("typing in one locale merges into one undo step", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de" });
+    const q1 = getQ1(creator);
+    q1.locTitle.setLocaleText("de", "q1 de 1");
+    q1.locTitle.setLocaleText("de", "q1 de 12");
+    q1.locTitle.setLocaleText("de", "q1 de 123");
+    creator.undo();
+    expect(q1.locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de" });
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+  });
+  test("an edit in the current non-default locale that has no text yet, storeDuplicatedTranslations", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { locale: "de", elements: [{ type: "text", name: "q1", title: "q1 en" }] };
+    const q1 = getQ1(creator);
+    surveySettings.localization.storeDuplicatedTranslations = true;
+    try {
+      q1.title = "q1 de";
+      expect(q1.locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de" });
+      creator.undo();
+      expect(q1.locTitle.getJson(), "undo: the de text is removed, not set to the default text").toBe("q1 en");
+      creator.redo();
+      expect(q1.locTitle.getJson(), "redo").toEqual({ default: "q1 en", de: "q1 de" });
+    } finally {
+      surveySettings.localization.storeDuplicatedTranslations = false;
+    }
+  });
+  test("a new default text deletes an equal translation: the deletion is an undo step of its own, undo brings it back", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de", fr: "q1 fr" });
+    const q1 = getQ1(creator);
+    q1.title = "q1 de";
+    expect(q1.locTitle.getJson()).toEqual({ default: "q1 de", fr: "q1 fr" });
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo #1: the default text").toEqual({ default: "q1 en", fr: "q1 fr" });
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo #2: the deleted translation").toEqual({ default: "q1 en", de: "q1 de", fr: "q1 fr" });
+    creator.redo();
+    creator.redo();
+    expect(q1.locTitle.getJson(), "redo").toEqual({ default: "q1 de", fr: "q1 fr" });
+  });
+  test("onModified gets the texts in the changed locale, for an edit, its undo and redo", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de" });
+    const q1 = getQ1(creator);
+    const log: Array<any> = [];
+    creator.onModified.add((sender, options) => {
+      log.push({ type: options.type, name: options.name, oldValue: options.oldValue, newValue: options.newValue });
+    });
+    q1.locTitle.setLocaleText("de", "q1 de edited");
+    creator.undo();
+    creator.redo();
+    q1.title = "q1 en edited";
+    creator.undo();
+    expect(log).toEqual([
+      { type: "PROPERTY_CHANGED", name: "title", oldValue: "q1 de", newValue: "q1 de edited" },
+      { type: "PROPERTY_CHANGED", name: "title", oldValue: "q1 de edited", newValue: "q1 de" },
+      { type: "PROPERTY_CHANGED", name: "title", oldValue: "q1 de", newValue: "q1 de edited" },
+      { type: "PROPERTY_CHANGED", name: "title", oldValue: "q1 en", newValue: "q1 en edited" },
+      { type: "PROPERTY_CHANGED", name: "title", oldValue: "q1 en edited", newValue: "q1 en" }
+    ]);
+  });
+  test("clearTranslationsOnSourceTextChange: undo of the source text brings the cleared translations back", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de", fr: "q1 fr" }, { clearTranslationsOnSourceTextChange: true });
+    const q1 = getQ1(creator);
+    q1.title = "q1 en edited";
+    expect(q1.locTitle.getJson()).toBe("q1 en edited");
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo").toEqual({ default: "q1 en", de: "q1 de", fr: "q1 fr" });
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+    creator.redo();
+    expect(q1.locTitle.getJson(), "redo").toBe("q1 en edited");
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo after redo").toEqual({ default: "q1 en", de: "q1 de", fr: "q1 fr" });
+  });
+  test("clearTranslationsOnSourceTextChange: typing still merges into one undo step; undo and redo report each locale", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de", fr: "q1 fr" }, { clearTranslationsOnSourceTextChange: true });
+    const q1 = getQ1(creator);
+    let modified = 0;
+    creator.onModified.add(() => modified++);
+    q1.title = "a";
+    q1.title = "ab";
+    q1.title = "abc";
+    expect(q1.locTitle.getJson()).toBe("abc");
+    modified = 0;
+    creator.undo();
+    expect(q1.locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de", fr: "q1 fr" });
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+    expect(modified, "undo: the source text, de and fr").toBe(3);
+    creator.redo();
+    expect(q1.locTitle.getJson()).toBe("abc");
+    expect(modified, "undo + redo").toBe(6);
+  });
+  test("clearTranslationsOnSourceTextChange: undo of a name change brings the cleared title translations back", () => {
+    const creator = createCreator({ de: "q1 de" }, { clearTranslationsOnSourceTextChange: true });
+    const q1 = getQ1(creator);
+    q1.name = "q1_new";
+    expect(q1.locTitle.getLocaleText("de")).toBeFalsy();
+    creator.undo();
+    expect(q1.name).toBe("q1");
+    expect(q1.locTitle.getJson()).toEqual({ de: "q1 de" });
+  });
+});

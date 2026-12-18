@@ -32,8 +32,9 @@ function wire(from: CollaborationPlugin, to: CollaborationPlugin): void {
 function makeCreators(json: any = { pages: [{ name: "page1" }] }, options: any = {}) {
   const creatorA = new CreatorTester(options);
   const creatorB = new CreatorTester(options);
-  creatorA.JSON = json;
-  creatorB.JSON = json;
+  // Separate copies: a shared object would make both surveys' localizable strings share one values dictionary
+  creatorA.JSON = JSON.parse(JSON.stringify(json));
+  creatorB.JSON = JSON.parse(JSON.stringify(json));
   const pluginA = new CollaborationPlugin(creatorA, { presence: false, bar: false });
   creatorA.addPlugin("collaboration", pluginA);
   const pluginB = new CollaborationPlugin(creatorB, { presence: false, bar: false });
@@ -1115,4 +1116,59 @@ test("journal-sync: a move into a choice detail section travels as one record, t
   expect(creatorB.JSON).toEqual(creatorA.JSON);
   expect(creatorB.survey.getQuestionByName("q1")).toBe(qB);
   expect(qB.parentQuestion).toBe(creatorB.survey.getQuestionByName("q5"));
+});
+
+test("journal-sync: undo of a translation edit is refused when the peer changed that locale since, Bug#8274", () => {
+  const { creatorA, creatorB, pluginA } = makeCreators({ elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de" } }] });
+  const qA: any = creatorA.survey.getQuestionByName("q1");
+  const qB: any = creatorB.survey.getQuestionByName("q1");
+  qA.locTitle.setLocaleText("de", "q1 de by A");
+  expect(qB.locTitle.getLocaleText("de")).toEqual("q1 de by A");
+  qB.locTitle.setLocaleText("de", "q1 de by B");
+  expect(qA.locTitle.getLocaleText("de")).toEqual("q1 de by B");
+  const recordsBefore = pluginA.records.length;
+  creatorA.undo();
+  expect(qA.locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de by B" });
+  expect(qB.locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de by B" });
+  expect(pluginA.records).toHaveLength(recordsBefore);
+});
+
+test("journal-sync: undo of a translation edit is allowed when the peer changed another locale, Bug#8274", () => {
+  const { creatorA, creatorB } = makeCreators({ elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de", fr: "q1 fr" } }] });
+  const qA: any = creatorA.survey.getQuestionByName("q1");
+  const qB: any = creatorB.survey.getQuestionByName("q1");
+  qA.locTitle.setLocaleText("de", "q1 de by A");
+  qB.locTitle.setLocaleText("fr", "q1 fr by B");
+  expect(qA.locTitle.getLocaleText("fr")).toEqual("q1 fr by B");
+  creatorA.undo();
+  const expected = { default: "q1 en", de: "q1 de", fr: "q1 fr by B" };
+  expect(qA.locTitle.getJson()).toEqual(expected);
+  expect(qB.locTitle.getJson()).toEqual(expected);
+  creatorA.redo();
+  expect(qB.locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de by A", fr: "q1 fr by B" });
+});
+
+test("journal-sync: undo of a deleted locale restores it on the peer, Bug#8274", () => {
+  const json = { title: { default: "Survey en", de: "Survey de" }, elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de" } }] };
+  const { creatorA, creatorB } = makeCreators(json);
+  creatorA.deleteLocaleStrings("de");
+  expect(creatorB.survey.locTitle.getJson()).toEqual("Survey en");
+  creatorA.undo();
+  expect(creatorA.JSON).toEqual(creatorB.JSON);
+  expect(creatorB.survey.locTitle.getJson()).toEqual({ default: "Survey en", de: "Survey de" });
+  expect(creatorB.survey.getQuestionByName("q1").locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de" });
+});
+
+test("journal-sync: clearTranslationsOnSourceTextChange - the source edit, its undo and redo reach the peer, Bug#8274", () => {
+  const json = { elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de", fr: "q1 fr" } }] };
+  const { creatorA, creatorB } = makeCreators(json, { clearTranslationsOnSourceTextChange: true });
+  const qA: any = creatorA.survey.getQuestionByName("q1");
+  const qB: any = creatorB.survey.getQuestionByName("q1");
+  qA.title = "q1 en edited";
+  expect(qA.locTitle.getJson()).toEqual("q1 en edited");
+  expect(qB.locTitle.getJson(), "forward edit").toEqual("q1 en edited");
+  creatorA.undo();
+  expect(qB.locTitle.getJson(), "undo").toEqual({ default: "q1 en", de: "q1 de", fr: "q1 fr" });
+  creatorA.redo();
+  expect(qB.locTitle.getJson(), "redo").toEqual("q1 en edited");
 });
