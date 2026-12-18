@@ -4,6 +4,7 @@ import {
   QuestionMatrixDynamicModel,
   Helpers,
   MatrixCells,
+  RichText,
   Question, QuestionPanelDynamicModel,
   DomDocumentHelper, DomWindowHelper, QuestionHtmlModel, Scope
 } from "survey-core";
@@ -1038,8 +1039,10 @@ export class TranslationBase extends Base implements ITranslationLocales {
   public getStringsCellPlaceholder(item: TranslationItem, columnName: string): string {
     const locales = this.getTableLocales();
     const target = locales.targets.filter(loc => this.getLocaleColumnName(loc) === columnName)[0];
-    if (target === undefined) return item.getPlaceholder(columnName);
-    return this.getUntranslatedTargetText(item, target, locales.source) || item.getPlaceholder(columnName, true);
+    const text = target === undefined
+      ? item.getPlaceholder(columnName)
+      : (this.getUntranslatedTargetText(item, target, locales.source) || item.getPlaceholder(columnName, true));
+    return this.plainRichPlaceholder(text, item);
   }
   // getUntranslatedText has no answer for the default locale (it is the source everywhere else): the
   // machine-translation dialog translates into it from another language.
@@ -1050,6 +1053,26 @@ export class TranslationBase extends Base implements ITranslationLocales {
   // The text the group counts of the strings table measure.
   public getTargetText(item: TranslationItem, locale: string): string {
     return item.locString.getLocaleText(locale);
+  }
+  // "inline" / "block" when the string is edited as rich text. A list of strings (LocalizableStrings)
+  // stays plain: one cell cannot edit several texts.
+  public getRichTextMode(item: TranslationItem): "none" | "inline" | "block" {
+    if (!item || !this.options?.enableRichTextEdit) return "none";
+    const loc = <LocalizableString>item.locString;
+    if (!loc || (typeof loc.getIsMultiple === "function" && loc.getIsMultiple())) return "none";
+    return RichText.getStringEditMode(item.context, loc.name, loc);
+  }
+  // A rich-text placeholder is shown as plain text: the cell placeholder cannot render markup.
+  private plainRichPlaceholder(text: string, item: TranslationItem): string {
+    const mode = this.getRichTextMode(item);
+    if (mode === "none" || !text) return text || "";
+    const html = RichText.sanitizeHtml(text, { inline: mode === "inline" });
+    if (!html) return "";
+    const document = DomDocumentHelper.getDocument();
+    if (!document) return html;
+    const element = document.createElement("div");
+    element.innerHTML = html;
+    return element.textContent || "";
   }
   // The single write path for translation item edits on the real survey; subclasses hook it
   // to react to the change. No-op writes are filtered out.

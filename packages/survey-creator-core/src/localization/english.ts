@@ -24,6 +24,7 @@ export var enStrings = {
     default: "Default",
     checkbox: "Checkboxes",
     comment: "Long Text",
+    richtext: "Rich Text",
     imagepicker: "Image Picker",
     ranking: "Ranking",
     image: "Image",
@@ -766,6 +767,7 @@ export var enStrings = {
     questionErrorLocation: "Error message alignment",
     autoFocusFirstQuestion: "Focus first question on a new page",
     choiceShortcutsEnabled: "Enable choice shortcuts",
+    toolbarVisibility: "Show formatting toolbar",
     showKeyboardHints: "Show keyboard hints",
     questionOrder: "Question order",
     timeLimit: "Time limit to complete the survey",
@@ -1448,6 +1450,12 @@ export var enStrings = {
       survey: "Same as survey",
       container: "Same as container"
     },
+    toolbarVisibility: {
+      always: "Always",
+      onFocus: "When the editor has focus",
+      onTextSelection: "When text is selected",
+      never: "Never (keyboard shortcuts only)"
+    },
     showKeyboardHints: {
       auto: "Inherit",
       "false": "Hide",
@@ -2003,6 +2011,7 @@ export var enStrings = {
     longTap: "Long tap", // Auto-generated string
     autoGrow: "Expand input field dynamically",
     allowResize: "Enable resize handle",
+    allowRichText: "Enable rich text formatting",
     acceptCarriageReturn: "Accept carriage return", // Auto-generated string
     displayMode: "Display mode",
     rateType: "Rate type", // Auto-generated string

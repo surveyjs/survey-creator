@@ -209,6 +209,11 @@ test.describe(title, () => {
     await page.getByRole("combobox", { name: "Icon name" }).click({ force: true });
 
     await hideContentBehindPopup(page);
+    await page.locator(".sv-dropdown-popup .sd-selectlist, .sv-dropdown-popup .sv-popup__scrolling-content").evaluateAll((elements) => {
+      elements.forEach((element: HTMLElement) => {
+        element.style.overflow = "hidden";
+      });
+    });
     await compareScreenshot(page, ".sv-dropdown-popup .sd-selectlist__container", "presets-icon-edit-popup.png", { maxDiffPixels: 1 });
     await showContentBehindPopup(page);
   });

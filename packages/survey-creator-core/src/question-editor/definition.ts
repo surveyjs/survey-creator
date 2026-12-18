@@ -46,6 +46,7 @@ const defaultProperties: ISurveyPropertiesDefinition = {
       "showCommentArea",
       "commentText",
       "commentPlaceholder",
+      "toolbarVisibility",
       "showKeyboardHints",
       { name: "page", tab: "layout" },
       { name: "startWithNewLine", tab: "layout" },

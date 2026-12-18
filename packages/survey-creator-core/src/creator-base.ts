@@ -98,6 +98,7 @@ import { ICreatorTheme } from "./creator-theme/creator-themes";
 import { SurveyElementAdornerBase } from "./components/survey-element-adorner-base";
 import { TabbedMenuContainer, TabbedMenuItem } from "./tabbed-menu";
 import { doMachineStringsTranslation } from "./utils/creator-locstrings";
+import { getCreatorRichTextEditMode } from "./utils/rich-text";
 
 import { iconsV1, iconsV2 } from "./svgbundle";
 
@@ -826,6 +827,8 @@ export class SurveyCreatorModel extends Base
    */
   public onGetObjectDisplayName: EventBase<SurveyCreatorModel, ElementGetDisplayNameEvent> = this.onElementGetDisplayName;
   public onHtmlToMarkdown: EventBase<SurveyCreatorModel, any> = this.addCreatorEvent<SurveyCreatorModel, any>();
+  // Rich editing of serializer types "html" and "inlinehtml". onTextMarkdown is not part of this.
+  @property({ defaultValue: true }) enableRichTextEdit: boolean;
 
   /**
    * An event that is raised when Survey Creator obtains the expand/collapse state of a survey element on the design surface. Handle this event to set a required state.
@@ -5308,7 +5311,7 @@ export function initializeDesignTimeSurveyModel(model: any, creator: SurveyCreat
   model.onElementWrapperComponentName.add((_, opt) => {
     const compName = opt.componentName;
     if (opt.wrapperName === "component") {
-      opt.componentName = getElementWrapperComponentName(opt.element, opt.reason, model.isPopupEditorContent);
+      opt.componentName = getElementWrapperComponentName(opt.element, opt.reason, model.isPopupEditorContent, creator);
     }
     if (opt.wrapperName === "content-component") {
       opt.componentName = getQuestionContentWrapperComponentName(opt.element);
@@ -5362,7 +5365,7 @@ function getQuestionFromElement(element: any): any {
   return null;
 }
 
-export function getElementWrapperComponentName(element: any, reason: string, isPopupEditorContent: boolean): string {
+export function getElementWrapperComponentName(element: any, reason: string, isPopupEditorContent: boolean, creator?: SurveyCreatorModel): string {
   if (reason === "logo-image") {
     return "svc-logo-image";
   }
@@ -5384,6 +5387,11 @@ export function getElementWrapperComponentName(element: any, reason: string, isP
       }
       if (element.isDescendantOf("image")) {
         return "svc-image-question";
+      }
+      // The html question's html is edited in place only as rich text. Otherwise the question renders its
+      // html and the property grid edits the source.
+      if (element.isDescendantOf("html") && getCreatorRichTextEditMode(element, "html", element.locHtml, creator) !== "none") {
+        return "svc-html-question";
       }
       return "svc-question";
     }
@@ -5430,7 +5438,7 @@ export function getElementWrapperComponentData(
       column: element.column
     };
   }
-  const hasWrapper = getElementWrapperComponentName(element, reason, false);
+  const hasWrapper = getElementWrapperComponentName(element, reason, false, creator);
   if (!hasWrapper) return undefined;
   if (element instanceof Question)
     return creator;
