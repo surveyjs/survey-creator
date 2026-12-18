@@ -240,8 +240,6 @@ export var hrStrings = {
     saved: "Spremiti",
     // "Error! Editor content is not saved."
     saveError: "Pogreška! Sadržaj urednika nije spremljen.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Jezične postavke",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Postavke teme",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var hrStrings = {
     translationSideBySideViewGrid: "Mreža",
     // [Auto-translated] "View"
     translationView: "Pogled",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Prevedite ručno",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Prevedi ručno",
+    // [Auto-translated] "Clear All"
     translationClearAll: "Očisti sve",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Očistiti sve prijevode na ovom jeziku?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Očistiti sve prijevode za {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Nećete ga moći vratiti",
     // [Auto-translated] "Actions"
@@ -1120,8 +1118,8 @@ export var hrStrings = {
     conditionSelectPanel: "Odabir ploče...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Pritisnite ctrl + prostor kako biste dobili savjet o završetku ekspresije",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Pregledajte prije slanja",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Pregledajte odgovore prije slanja",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Omogućeno uvjetom",
     // [Auto-translated] "Reset"
@@ -1404,6 +1402,10 @@ export var hrStrings = {
     completeText: "Complete button text",
     // "\"Review Answers\" button text"
     previewText: "Tekst gumba za pretpregled",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Prikaži stranicu pregleda u navigaciji",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Pregled naslova stranice u navigaciji",
     // "\"Edit Answer\" button text"
     editText: "Uređivanje teksta gumba",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var hrStrings = {
     navigationButtonsLocation: "Postavlja mjesto navigacijskih gumba na stranici.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Omogućite stranicu pretpregleda samo sa svim ili odgovorenim pitanjima.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Dodaje stranicu pregleda kao posljednji korak u sadržaj i na traku napretka tipa \"Stranice\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Odnosi se na sva pitanja unutar ankete. Ova postavka može se nadjačati pravilima poravnanja naslova na nižim razinama: ploča, stranica ili pitanje. Postavka niže razine nadjačat će one na višoj razini.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

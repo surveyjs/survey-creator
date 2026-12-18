@@ -240,8 +240,6 @@ export var nlStrings = {
     saved: "Opgeslagen",
     // "Error! Editor content is not saved."
     saveError: "Fout! De inhoud van de editor wordt niet opgeslagen.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Taalinstellingen",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Thema-instellingen",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var nlStrings = {
     translationSideBySideViewGrid: "Raster",
     // [Auto-translated] "View"
     translationView: "Bekijken",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Handmatig vertalen",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Alles wissen",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Alle vertalingen in deze taal wissen?",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Alles schoonmaken",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Alle vertalingen voor {0} wissen?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Je zult het niet kunnen herstellen",
     // [Auto-translated] "Actions"
@@ -1404,6 +1402,10 @@ export var nlStrings = {
     completeText: "Knoptitel 'Afronden'",
     // "\"Review Answers\" button text"
     previewText: "Knoptitel 'Voorbeeldweergave'",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Toon de previewpagina in navigatie",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Paginatitel bekijken in navigatie",
     // "\"Edit Answer\" button text"
     editText: "Knoptitel 'Bewerken'",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var nlStrings = {
     navigationButtonsLocation: "Hiermee stelt u de locatie van navigatieknoppen op een pagina in.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Schakel de voorbeeldpagina in met alleen alle of beantwoorde vragen.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Voegt de previewpagina toe als laatste stap aan de inhoudsopgave en aan de voortgangsbalk van het type \"Pagina's\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Geldt voor alle vragen in de enquête. Deze instelling kan worden overschreven door regels voor titeluitlijning op lagere niveaus: deelvenster, pagina of vraag. Een instelling op een lager niveau heeft voorrang op die op een hoger niveau.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

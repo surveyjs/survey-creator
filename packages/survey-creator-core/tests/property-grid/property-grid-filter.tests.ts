@@ -131,6 +131,14 @@ describe("Property grid: the Filter Control presets", () => {
     filter.allowEditPresets = true;
     expect(detail(0, "allowEdit").value, "#8: its own now").toBe(false);
   });
+  test("a preset's Allow checkboxes sit as close as the control's", () => {
+    const { matrix } = createGrid({ presets: [{ name: "a" }] });
+    const row = matrix.visibleRows[0];
+    row.showDetailPanel();
+    const narrow = (name: string): boolean => row.detailPanel.getQuestionByName(name).cssRoot.indexOf("spg-row-narrow__question") > -1;
+    expect(narrow("allowEdit"), "#1: after the expression").toBe(false);
+    expect(narrow("allowDelete"), "#2: after a checkbox").toBe(true);
+  });
   test("the add button of multiple text items is unchanged", () => {
     const survey = new SurveyModel({ elements: [{ type: "multipletext", name: "q1", items: [{ name: "i1" }] }] });
     const grid = new PropertyGridModelTester(survey.getQuestionByName("q1"));

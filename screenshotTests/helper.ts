@@ -3,6 +3,39 @@ import { test, expect } from "../e2e/helper";
 
 export * from "../e2e/helper";
 
+// Frozen toolbox question types for visual tests. A newly added type stays out of these
+// screenshots until it is added here, so existing etalons keep matching.
+const screenshotQuestionTypes = [
+  "radiogroup", "rating", "slider", "checkbox", "dropdown", "tagbox", "boolean", "file", "imagepicker", "ranking",
+  "text", "comment", "multipletext",
+  "panel", "paneldynamic",
+  "matrix", "matrixdropdown", "matrixdynamic",
+  "html", "expression", "image", "signaturepad", "filter"
+];
+
+export async function useScreenshotQuestionTypes(page: Page): Promise<void> {
+  await page.waitForFunction(() => typeof window["updateCreatorModel"] === "function");
+  await page.evaluate((questionTypes) => {
+    window["updateCreatorModel"]({
+      expandCollapseButtonVisibility: "never",
+      showLogicTab: true,
+      showTranslationTab: true,
+      questionTypes
+    }, {});
+    const creator = window["creator"];
+    creator.tabResponsivenessMode = "menu";
+    creator.animationEnabled = false;
+    creator.showOneCategoryInPropertyGrid = false;
+    creator.allowZoom = false;
+  }, screenshotQuestionTypes);
+  await page.waitForFunction((questionTypes: string[]) => {
+    const items = window["creator"]?.toolbox?.items;
+    if (!items || items.length !== questionTypes.length) return false;
+    const names = items.map((item: { name: string }) => item.name);
+    return questionTypes.every((name) => names.indexOf(name) !== -1);
+  }, screenshotQuestionTypes);
+}
+
 export const setOptions = async (page, options) => {
   await page.waitForFunction(() => !!window["creator"]);
   await page.evaluate((options) => {

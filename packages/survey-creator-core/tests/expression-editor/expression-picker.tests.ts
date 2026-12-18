@@ -64,6 +64,29 @@ describe("Expression editor: the variable picker", () => {
     picker.filterText = "income";
     expect(rowIds(picker)).toEqual(["variable:income"]);
   });
+  test("the details render the title through the survey's markdown, as the designer shows it", () => {
+    const survey = creator.survey;
+    survey.getQuestionByName("age").title = "Your <em>age</em>";
+    const calls: Array<string> = [];
+    survey.onTextMarkdown.add((_, options) => {
+      if (options.name !== "title") return;
+      calls.push(options.element.name + ": " + options.text);
+      if (options.text.indexOf("<") > -1) options.html = options.text;
+    });
+    const picker = openPicker(editor, "expression-insert-variable");
+    expect(picker.variableTitle).toBe("Your <em>age</em>");
+    expect(picker.locVariableTitle.hasHtml).toBe(true);
+    expect(picker.locVariableTitle.renderedHtml).toBe("Your <em>age</em>");
+    // the question that holds the variable renders its title
+    expect(calls).toContain("age: Your <em>age</em>");
+    // a title without markup: plain text
+    picker.filterText = "salary";
+    expect(picker.locVariableTitle.hasHtml).toBe(false);
+    expect(picker.locVariableTitle.renderedHtml).toBe("Monthly salary");
+    // no title other than the name: no details
+    picker.filterText = "tot";
+    expect(picker.locVariableTitle).toBeUndefined();
+  });
   test("prefix matches come first; nothing matches: nothing highlighted, Apply disabled", () => {
     const picker = openPicker(editor, "expression-insert-variable");
     const apply = picker.footer.getActionById("expression-picker-apply");

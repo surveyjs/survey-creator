@@ -240,8 +240,6 @@ export var portugueseTranslation = {
     saved: "Gravado",
     // "Error! Editor content is not saved."
     saveError: "Erro! Conteúdo do editor não foi salvo.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Configurações de Idioma",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Configurações do tema",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var portugueseTranslation = {
     translationSideBySideViewGrid: "Grid",
     // [Auto-translated] "View"
     translationView: "Ver",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Traduzir manualmente",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Limpar tudo",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Apagar todas as traduções nesse idioma?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Limpar todas as traduções para {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Você não conseguirá restaurá-lo",
     // [Auto-translated] "Actions"
@@ -1404,6 +1402,10 @@ export var portugueseTranslation = {
     completeText: "Texto para botão de completar",
     // "\"Review Answers\" button text"
     previewText: "Pré-visualizar o texto do botão Responder",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Mostrar a página de visualização na navegação",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Visualizar o título da página na navegação",
     // "\"Edit Answer\" button text"
     editText: "Editar o texto do botão Responder Answer button text",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var portugueseTranslation = {
     navigationButtonsLocation: "Define a localização dos botões de navegação em uma página.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Habilite a página de visualização apenas com todas as perguntas ou com as respostas respondidas.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Adiciona a página de pré-visualização como a última etapa ao sumário e à barra de progresso do tipo \"Páginas\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Aplica-se a todas as perguntas do questionário. Essa configuração pode ser substituída por regras de alinhamento de título em níveis inferiores: painel, página ou pergunta. Uma configuração de nível inferior substituirá as de nível superior.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

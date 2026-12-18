@@ -240,8 +240,6 @@ export var hebrewStrings = {
     saved: "נשמר",
     // "Error! Editor content is not saved."
     saveError: "שגיאה! התוכן של העורך לא נשמר.",
-    // "Language Settings"
-    translationPropertyGridTitle: "הגדרות שפה",
     // "Theme Settings"
     themePropertyGridTitle: "הגדרות ערכת העיצוב",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var hebrewStrings = {
     translationSideBySideViewGrid: "רשת",
     // [Auto-translated] "View"
     translationView: "תצוגה",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "תרגום ידני",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "נקה הכל",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "לנקות את כל התרגומים בשפה הזו?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "נקה את כל התרגומים עבור {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "לא תוכל לשחזר אותו",
     // [Auto-translated] "Actions"
@@ -1404,6 +1402,10 @@ export var hebrewStrings = {
     completeText: "טקסט לכפתור 'סיום סקר'",
     // "\"Review Answers\" button text"
     previewText: "טקסט לכפתור 'תצוגה מקדימה לתשובות'",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "הצג את דף התצוגה המקדימה בניווט",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "תצוגה מקדימה של כותרת הדף בניווט",
     // "\"Edit Answer\" button text"
     editText: "טקסט לכפתור 'ערוך תשובה'",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var hebrewStrings = {
     navigationButtonsLocation: "הגדרת המיקום של לחצני ניווט בעמוד.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "הפעל את דף התצוגה המקדימה עם כל השאלות או שאלות שנענו בלבד.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "מוסיף את דף התצוגה המקדימה כשלב האחרון לתוכן העניינים ולסרגל ההתקדמות מסוג \"Pages\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "חל על כל השאלות בסקר. ניתן לדרוס הגדרה זו באמצעות כללי יישור כותרות ברמות נמוכות יותר: חלונית, עמוד או שאלה. הגדרה ברמה נמוכה יותר תעקוף את אלה ברמה גבוהה יותר.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

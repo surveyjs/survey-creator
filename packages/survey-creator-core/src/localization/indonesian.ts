@@ -240,8 +240,6 @@ export var indonesianStrings = {
     saved: "Tersimpan",
     // "Error! Editor content is not saved."
     saveError: "Error! Konten editor tidak berhasil disimpan.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Pengaturan Bahasa",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Pengaturan Tema",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var indonesianStrings = {
     translationSideBySideViewGrid: "Grid",
     // [Auto-translated] "View"
     translationView: "Lihat",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Terjemahkan secara manual",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Hapus semua",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Menghapus semua terjemahan dalam bahasa ini?",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Terjemahkan Secara Manual",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Bersihkan Semua",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Menghapus semua terjemahan untuk {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Anda tidak akan bisa mengembalikannya",
     // [Auto-translated] "Actions"
@@ -1120,8 +1118,8 @@ export var indonesianStrings = {
     conditionSelectPanel: "Pilih panel...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Tekan ctrl+spasi untuk mendapatkan petunjuk penyelesaian ekspresi",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Tinjau sebelum mengirimkan",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Pratinjau jawaban sebelum mengirim",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Diaktifkan oleh kondisi",
     // [Auto-translated] "Reset"
@@ -1402,8 +1400,12 @@ export var indonesianStrings = {
     pageNextText: "Teks halaman tombol selanjutnya",
     // "\"Complete Survey\" button text"
     completeText: "Teks tombol selesai",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "Teks tombol \"Tinjau Jawaban\"",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "Teks tombol \"Pratinjau Jawaban\"",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Tampilkan halaman pratinjau di navigasi",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Pratinjau judul halaman di navigasi",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "Teks tombol \"Edit Jawaban\"",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var indonesianStrings = {
     navigationButtonsLocation: "Mengatur lokasi tombol navigasi pada halaman.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktifkan halaman pratinjau hanya dengan semua atau pertanyaan yang dijawab.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Menambahkan halaman pratinjau sebagai langkah terakhir ke daftar isi dan ke bilah kemajuan tipe \"Halaman\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Berlaku untuk semua pertanyaan dalam survei. Setelan ini dapat diganti dengan aturan penyelarasan judul di tingkat yang lebih rendah: panel, halaman, atau pertanyaan. Pengaturan tingkat yang lebih rendah akan menggantikan pengaturan tingkat yang lebih tinggi.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

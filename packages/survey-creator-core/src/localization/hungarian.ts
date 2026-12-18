@@ -240,8 +240,6 @@ export var huStrings = {
     saved: "Mentve",
     // "Error! Editor content is not saved."
     saveError: "Hiba! A szerkesztő értéke nem került mentésre.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Nyelvi beállítások",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Téma beállítások",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var huStrings = {
     translationSideBySideViewGrid: "Rács",
     // [Auto-translated] "View"
     translationView: "Megtekintés",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Kézi fordítás",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Összes törlése",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Törölni az összes fordítást ezen a nyelven?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Törölni az összes fordítást {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Nem fogja tudni visszaállítani",
     // [Auto-translated] "Actions"
@@ -1120,8 +1118,8 @@ export var huStrings = {
     conditionSelectPanel: "Válasszon egy panelt...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Nyomja meg a ctrl+space billentyűkombinációt a kifejezés befejezésére vonatkozó segítségért.",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Áttekintés beküldés előtt",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Válaszok előnézete beküldés előtt",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Feltétel által engedélyezve",
     // [Auto-translated] "Reset"
@@ -1402,8 +1400,12 @@ export var huStrings = {
     pageNextText: "'Következő lap' gomb felirata",
     // "\"Complete Survey\" button text"
     completeText: "'Befejezés' gomb felirata",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "\"Válaszok áttekintése\" gomb szövege",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "\"Válaszok előnézete\" gomb szövege",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Előnézeti oldal megjelenítése a navigációban",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Oldalcím előnézete a navigációban",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "\"Válasz szerkesztése\" gomb szövege",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var huStrings = {
     navigationButtonsLocation: "Beállítja a navigációs gombok helyét az oldalon.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Engedélyezze az előnézeti oldalt csak az összes vagy megválaszolt kérdéssel.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Az előnézeti oldalt adja hozzá utolsó lépésként a tartalomjegyzékhez és a \"Oldalak\" típusú folyamatjelző sávhoz.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "A felmérésben szereplő összes kérdésre vonatkozik. Ezt a beállítást felülbírálhatják az alacsonyabb szinteken lévő címigazítási szabályok: panel, oldal vagy kérdés. Az alacsonyabb szintű beállítás felülírja a magasabb szinten lévőket.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

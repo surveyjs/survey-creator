@@ -240,8 +240,6 @@ export var msStrings = {
     saved: "Disimpan",
     // "Error! Editor content is not saved."
     saveError: "Ralat! Kandungan editor tidak disimpan.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Seting Bahasa",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Seting Tema",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var msStrings = {
     translationSideBySideViewGrid: "Grid",
     // [Auto-translated] "View"
     translationView: "Lihat",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Terjemah secara manual",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Terjemah Secara Manual",
+    // [Auto-translated] "Clear All"
     translationClearAll: "Kosongkan semua",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Kosongkan semua terjemahan dalam bahasa ini?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Bersihkan semua terjemahan untuk {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Anda tidak akan dapat memulihkannya",
     // [Auto-translated] "Actions"
@@ -1120,8 +1118,8 @@ export var msStrings = {
     conditionSelectPanel: "Pilih panel...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Tekan ctrl+space untuk mendapatkan petunjuk lengkapan ekspresi",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Semak sebelum menyerahkan",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Pratonton jawapan sebelum menghantar",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Didayakan oleh syarat",
     // [Auto-translated] "Reset"
@@ -1404,6 +1402,10 @@ export var msStrings = {
     completeText: "Teks butang lengkapkan",
     // "\"Review Answers\" button text"
     previewText: "Teks butang pratonton",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Paparkan halaman pratonton dalam navigasi",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Pratonton tajuk halaman dalam navigasi",
     // "\"Edit Answer\" button text"
     editText: "Edit teks butang",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var msStrings = {
     navigationButtonsLocation: "Menetapkan lokasi butang navigasi pada halaman.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Dayakan halaman pratonton dengan semua atau menjawab soalan sahaja.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Menambah halaman pratonton sebagai langkah terakhir ke jadual kandungan dan ke bar kemajuan jenis \"Halaman\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Digunakan untuk semua soalan dalam tinjauan. Tetapan ini boleh diubah oleh peraturan penjajaran tajuk pada tahap yang lebih rendah: panel, halaman atau soalan. Tetapan peringkat rendah akan mengatasi mereka yang berada pada tahap yang lebih tinggi.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

@@ -402,7 +402,7 @@ test("creator.sidebar.header.title & creator.locale, bug#7130", () => {
   creator.activeTab = "translation";
   expect(creator.sidebar.header.title).toBe("Traduction");
   creator.locale = "en";
-  expect(creator.sidebar.header.title).toBe("Language Settings");
+  expect(creator.sidebar.header.title).toBe("Languages");
 });
 test("Preset strings", () => {
   editorLocalization.presetStrings = {

@@ -240,8 +240,6 @@ export var skStrings = {
     saved: "Uložené",
     // "Error! Editor content is not saved."
     saveError: "Chyba! Obsah editora sa neuložil.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Nastavenia jazyka",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Nastavenia motívu",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var skStrings = {
     translationSideBySideViewGrid: "Mriežka",
     // [Auto-translated] "View"
     translationView: "Zobraziť",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Prekladajte manuálne",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Prekladať manuálne",
+    // [Auto-translated] "Clear All"
     translationClearAll: "Vymazať všetko",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Vymazať všetky preklady v tomto jazyku?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Vymazať všetky preklady pre {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Nebudete ho môcť obnoviť",
     // [Auto-translated] "Actions"
@@ -1120,8 +1118,8 @@ export var skStrings = {
     conditionSelectPanel: "Vybrať panel...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Klávesovou skratkou ctrl+space získate tip na dokončenie výrazu",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Kontrola pred odoslaním",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Náhľad odpovedí pred odoslaním",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Povolené podmienečnou podmienkou",
     // [Auto-translated] "Reset"
@@ -1404,6 +1402,10 @@ export var skStrings = {
     completeText: "Text tlačidla dokončenia",
     // "\"Review Answers\" button text"
     previewText: "Text tlačidla ukážky",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Zobraziť náhľadovú stránku v navigácii",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Náhľad názvu stránky v navigácii",
     // "\"Edit Answer\" button text"
     editText: "Text tlačidla úpravy",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var skStrings = {
     navigationButtonsLocation: "Nastaví umiestnenie navigačných tlačidiel na stránke.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Povoľte stránku ukážky so všetkými alebo iba zodpovedanými otázkami.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Pridá náhľadovú stránku ako posledný krok do obsahu a do ukazovateľa priebehu typu \"Stránky\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Vzťahuje sa na všetky otázky v rámci prieskumu. Toto nastavenie je možné prepísať pravidlami zarovnania názvov na nižších úrovniach: panel, stránka alebo otázka. Nastavenie nižšej úrovne prepíše nastavenia na vyššej úrovni.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

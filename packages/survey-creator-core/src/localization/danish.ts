@@ -240,8 +240,6 @@ export var danishStrings = {
     saved: "Gemt",
     // "Error! Editor content is not saved."
     saveError: "Fejl! Undersøgelsen er ikke blevet gemt.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Sprogindstillinger",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Temaindstillinger",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var danishStrings = {
     translationSideBySideViewGrid: "Gitter",
     // [Auto-translated] "View"
     translationView: "Se",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Oversæt manuelt",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Ryd alt",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Rydde alle oversættelser på dette sprog?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Rydde alle oversættelser for {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Du vil ikke kunne gendanne det",
     // [Auto-translated] "Actions"
@@ -1121,8 +1119,8 @@ export var danishStrings = {
     conditionSelectPanel: "Vælg et panel...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Tast ctrl+space for hjælp til at afslutte udtrykket",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Gennemgå før indsendelse",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Forhåndsvis svar før indsendelse",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Aktiveret af en betingelse",
     // [Auto-translated] "Reset"
@@ -1403,8 +1401,12 @@ export var danishStrings = {
     pageNextText: "Næste side knaptekst",
     // "\"Complete Survey\" button text"
     completeText: "Færdig knaptekst",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "Knapteksten \"Gennemgå svar\"",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "\"Forhåndsvis svar\"-knaptekst",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Vis forhåndsvisningssiden i navigation",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Forhåndsvis sidetitel i navigation",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "Knapteksten \"Rediger svar\"",
     // "\"Start Survey\" button text"
@@ -3245,6 +3247,8 @@ export var danishStrings = {
     navigationButtonsLocation: "Angiver placeringen af navigationsknapper på en side.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktivér eksempelsiden med alle eller kun besvarede spørgsmål.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Tilføjer forhåndsvisningssiden som sidste trin til indholdsfortegnelsen og til statuslinjen for typen \"Sider\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Gælder for alle spørgsmål i undersøgelsen. Denne indstilling kan tilsidesættes af titeljusteringsregler på lavere niveauer: panel, side eller spørgsmål. En indstilling på lavere niveau tilsidesætter dem på et højere niveau.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

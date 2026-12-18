@@ -240,8 +240,6 @@ export const roStrings = {
     saved: "Salvat",
     // "Error! Editor content is not saved."
     saveError: "Eroare! Conținutul editorului nu este salvat.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Setări de limbă",
     // "Theme Settings"
     themePropertyGridTitle: "Setări de temă",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export const roStrings = {
     translationSideBySideViewGrid: "Grid",
     // [Auto-translated] "View"
     translationView: "Vizualizare",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Traduce manual",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Curăță totul",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Ștergi toate traducerile în această limbă?",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Șterge totul",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Ștergi toate traducerile pentru {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Nu vei putea să-l restaurezi",
     // [Auto-translated] "Actions"
@@ -1404,6 +1402,10 @@ export const roStrings = {
     completeText: "Textul butonului „Completează chestionarul”",
     // "\"Review Answers\" button text"
     previewText: "Textul butonului „Revizuiește răspunsurile”",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Afișează pagina de previzualizare în navigare",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Previzualizează titlul paginii în navigare",
     // "\"Edit Answer\" button text"
     editText: "Textul butonului „Editează răspunsul”",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export const roStrings = {
     navigationButtonsLocation: "Setează locația butoanelor de navigare dintr-o pagină.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Activează pagina de previzualizare cu toate sau doar întrebările la care s-a răspuns.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Adaugă pagina de previzualizare ca ultim pas în cuprins și în bara de progres a tipului \"Pagini\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Se aplică tuturor întrebărilor din chestionar. Această setare poate fi înlocuită de regulile de aliniere a titlului la niveluri inferioare: panou, pagină sau întrebare. O setare de nivel inferior va înlocui setările de nivel superior.",
     // "A symbol or a sequence of symbols indicating that an answer is required."

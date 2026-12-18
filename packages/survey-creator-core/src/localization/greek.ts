@@ -240,8 +240,6 @@ export var grStrings = {
     saved: "Αποθηκεύτηκε",
     // "Error! Editor content is not saved."
     saveError: "Σφάλμα! Το περιεχόμενο δεν αποθηκεύτηκε.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Ρυθμίσεις Γλώσσας",
     // "Theme Settings"
     themePropertyGridTitle: "Ρυθμίσεις Θέματος",
     // "Add Language"
@@ -302,12 +300,12 @@ export var grStrings = {
     translationSideBySideViewGrid: "Πλέγμα",
     // [Auto-translated] "View"
     translationView: "Προβολή",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Μετάφραση χειροκίνητα",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Καθαρισμός όλων",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Να καθαριστούν όλες οι μεταφράσεις σε αυτή τη γλώσσα;",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Μετάφραση Χειροκίνητα",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Καθαρισμός Όλων",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Να καθαρίσω όλες τις μεταφράσεις για {0};",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Δεν θα μπορέσεις να το επαναφέρεις",
     // [Auto-translated] "Actions"
@@ -1404,6 +1402,10 @@ export var grStrings = {
     completeText: "Κείμενο κουμπιού \"Ολοκλήρωση Έρευνας\"",
     // "\"Review Answers\" button text"
     previewText: "Κείμενο κουμπιού \"Ανασκόπηση Απαντήσεων\"",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Εμφάνιση της σελίδας προεπισκόπησης στην πλοήγηση",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Προεπισκόπηση τίτλου σελίδας στην πλοήγηση",
     // "\"Edit Answer\" button text"
     editText: "Κείμενο κουμπιού \"Επεξεργασία Απάντησης\"",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var grStrings = {
     navigationButtonsLocation: "Ορίζει την τοποθεσία των κουμπιών πλοήγησης στη σελίδα.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Ενεργοποιεί τη σελίδα προεπισκόπησης με όλες τις ή μόνο τις απαντημένες ερωτήσεις.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Προσθέτει τη σελίδα προεπισκόπησης ως το τελευταίο βήμα στον πίνακα περιεχομένων και στη γραμμή προόδου τύπου \"Σελίδες\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Εφαρμόζεται σε όλες τις ερωτήσεις εντός της έρευνας. Αυτή η ρύθμιση μπορεί να παρακαμφθεί από τους κανόνες στοίχισης τίτλων σε χαμηλότερα επίπεδα: πάνελ, σελίδα ή ερώτηση. Μια ρύθμιση χαμηλότερου επιπέδου παρακάμπτει αυτές σε υψηλότερο επίπεδο.",
     // "A symbol or a sequence of symbols indicating that an answer is required."

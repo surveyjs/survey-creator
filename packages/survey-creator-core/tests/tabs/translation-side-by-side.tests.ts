@@ -538,7 +538,9 @@ test("changing the source pane page syncs the target pane and the page dropdown"
 });
 
 test("survey header (title, description) is shown on the first page only", () => {
-  const creator = createSideBySideCreator();
+  const json = JSON.parse(JSON.stringify(sideBySideJSON));
+  json.title = "Survey title";
+  const creator = createSideBySideCreator(json);
   const model = getSideBySideModel(creator);
   [model.sourceSurvey, model.targetSurvey].forEach(survey => {
     expect(survey.renderedHasHeader).toBeTruthy();
@@ -661,6 +663,18 @@ test("TranslationDropdownViewModel: item components, collapse behavior and share
   expect(tagboxVM.needToCollapse).toBeFalsy();
   expect(tagboxVM.getRenderedItems()).toHaveLength(2);
   tagboxVM.dispose();
+});
+
+test("TranslationDropdownViewModel: the collapse action is disposed with the view model, Bug#8141", () => {
+  const creator = createSideBySideCreator(dropdownChoicesJSON);
+  const model = getSideBySideModel(creator);
+  const targetQ5 = <QuestionDropdownModel>model.targetSurvey.getQuestionByName("q5");
+  const targetVM = new TranslationDropdownViewModel(targetQ5, model);
+  const action = targetVM.collapseAction;
+  expect(action.title).toBe("Show more");
+  targetVM.dispose();
+  expect(action.isDisposed).toBeTruthy();
+  expect(() => { targetQ5.choices = targetQ5.choices.slice(1); }).not.toThrow();
 });
 
 test("dropdown choice strings: editable in the target pane only, edits forward to the real survey", () => {
@@ -908,7 +922,8 @@ test("survey, page and panel translate actions: target pane only, a panel withou
   const pageActions = (survey: any, name: string) =>
     survey.getPageByName(name).getTitleActions().filter((action: any) => action.id === "svc-translate-page");
   expect(pageActions(model.targetSurvey, "page1")).toHaveLength(1);
-  expect(pageActions(model.targetSurvey, "page2")).toHaveLength(1);
+  // page2 has neither a title nor a description: no title row, no translate action.
+  expect(pageActions(model.targetSurvey, "page2")).toHaveLength(0);
   expect(pageActions(model.sourceSurvey, "page1")).toHaveLength(0);
   const panelActions = (survey: any, name: string) =>
     survey.getPanelByName(name).getTitleActions().filter((action: any) => action.id === "svc-translate-panel");
@@ -930,12 +945,15 @@ test("survey, page and panel translate actions: target pane only, a panel withou
   expect(model.elementStringsModel.element).toBe(creator.survey.getPanelByName("panel1"));
 });
 
-test("title placeholders: survey and pages always, a panel only when it has translatable strings", () => {
+test("title placeholders: the survey, a page and a panel only when it has a title or a description", () => {
   const creator = createSideBySideCreator(containersJSON);
   const model = getSideBySideModel(creator);
   expect((<any>model.targetSurvey.locTitle).placeholder).toBe("pe.surveyTitlePlaceholder");
   expect((<any>model.sourceSurvey.locTitle).placeholder).toBe("pe.surveyTitlePlaceholder");
-  expect((<any>model.targetSurvey.getPageByName("page2").locTitle).placeholder).toBe("pe.pageTitlePlaceholder");
+  expect((<any>model.targetSurvey.getPageByName("page1").locTitle).placeholder).toBe("pe.pageTitlePlaceholder");
+  // page2 has neither a title nor a description - no row, no placeholder.
+  expect(model.targetSurvey.getPageByName("page2").hasTitle).toBeFalsy();
+  expect((<any>model.targetSurvey.getPageByName("page2").locTitle).placeholder).toBeFalsy();
   // panel2 has a description but no title - the title row is forced in both panes to stay aligned.
   const targetPanel2 = <any>model.targetSurvey.getPanelByName("panel2");
   const sourcePanel2 = <any>model.sourceSurvey.getPanelByName("panel2");
@@ -949,10 +967,52 @@ test("title placeholders: survey and pages always, a panel only when it has tran
   expect((<any>targetPanel3.locTitle).placeholder).toBeFalsy();
 });
 
+test("no survey header and no page title row in either pane when the survey/page has no title and no description", () => {
+  const creator = createSideBySideCreator(sideBySideJSON);
+  const model = getSideBySideModel(creator);
+  [model.sourceSurvey, model.targetSurvey].forEach(survey => {
+    expect(survey.renderedHasTitle).toBeFalsy();
+    expect(survey.renderedHasDescription).toBeFalsy();
+    expect(survey.renderedHasHeader).toBeFalsy();
+    expect((<any>survey.locTitle).placeholder).toBeFalsy();
+    survey.pages.forEach(page => {
+      expect(page.hasTitle).toBeFalsy();
+      expect((<any>page)._showDescription).toBeFalsy();
+      expect((<any>page.locTitle).placeholder).toBeFalsy();
+    });
+  });
+  const pageActions = model.targetSurvey.pages[0].getTitleActions().filter((action: any) => action.id === "svc-translate-page");
+  expect(pageActions).toHaveLength(0);
+});
+
+test("survey header and page title rows are kept when a title or a description exists in any locale", () => {
+  const json = JSON.parse(JSON.stringify(sideBySideJSON));
+  json.description = { de: "Umfragebeschreibung" };
+  json.pages[0].title = { de: "Seite 1" };
+  json.pages[1].description = "Page 2 description";
+  const creator = createSideBySideCreator(json);
+  const model = getSideBySideModel(creator);
+  [model.sourceSurvey, model.targetSurvey].forEach(survey => {
+    expect(survey.renderedHasTitle).toBeTruthy();
+    expect(survey.renderedHasDescription).toBeTruthy();
+    expect((<any>survey.locTitle).placeholder).toBe("pe.surveyTitlePlaceholder");
+    // page1 has a title in the target locale only: the row is forced in the source pane too.
+    expect(survey.getPageByName("page1").hasTitle).toBeTruthy();
+    expect(survey.getPageByName("page2").hasTitle).toBeTruthy();
+    expect((<any>survey.getPageByName("page2").locTitle).placeholder).toBe("pe.pageTitlePlaceholder");
+  });
+  const pageActions = model.targetSurvey.pages[0].getTitleActions().filter((action: any) => action.id === "svc-translate-page");
+  expect(pageActions).toHaveLength(1);
+});
+
 const emptySpace = "\u00A0";
 
 test("source pane renders an empty space for empty survey and page titles to keep the panes aligned", () => {
-  const creator = createSideBySideCreator();
+  // The descriptions give the survey and the page a header row; their titles stay empty.
+  const json = JSON.parse(JSON.stringify(sideBySideJSON));
+  json.description = "Survey description";
+  json.pages[0].description = "Page description";
+  const creator = createSideBySideCreator(json);
   const model = getSideBySideModel(creator);
   // The target pane shows a placeholder editor under an empty title; the plain-rendered source
   // pane keeps the row height with a blank space. The stored values stay empty.
@@ -962,9 +1022,9 @@ test("source pane renders an empty space for empty survey and page titles to kee
   expect(model.sourceSurvey.locTitle.text).toBe("");
   // The target pane strings are left alone - its string editors render the placeholders.
   expect(model.targetSurvey.locTitle.renderedHtml).toBe("");
-  // An empty description has no target row either (no placeholder) - no extra space.
-  expect(model.sourceSurvey.locDescription.renderedHtml).toBe("");
-  expect(model.sourceSurvey.pages[0].locDescription.renderedHtml).toBe("");
+  // A description with a text renders as-is.
+  expect(model.sourceSurvey.locDescription.renderedHtml).toBe("Survey description");
+  expect(model.sourceSurvey.pages[0].locDescription.renderedHtml).toBe("Page description");
 });
 
 test("source pane renders an empty space for a description stored only in the target locale", () => {
@@ -1338,16 +1398,17 @@ test("element state indicator: the three action states - the language icon, tran
   });
   const model = getSideBySideModel(creator);
   const target = model.targetSurvey;
-  // Nothing to translate: the state of an element without strings of its own - a page with
-  // neither a title nor a description (a question always has its title, name fallback included).
-  const noneAction = getStateAction(target.getPageByName("page1"));
+  // Nothing to translate: the state of an element without strings of its own - the survey here
+  // (a page or a panel without strings has no title row and no action at all, a question always
+  // has its title, name fallback included).
+  const noneAction = target.getTitleToolbar().actions.filter((item: any) => item.id === "svc-translate-survey")[0];
   expect(noneAction.css).toBe("svc-translation-state svc-translation-state--none");
   expect(noneAction.iconName).toBe("icon-language");
   expect(noneAction.markerIconName).toBeFalsy();
   expect(noneAction.title).toBeFalsy();
   expect(noneAction.showTitle).toBeFalsy();
   expect(noneAction.tooltip).toBe("No strings to translate");
-  expect(model.getElementUntranslatedCount(target.getPageByName("page1"))).toBe(0);
+  expect(model.getElementUntranslatedCount(target)).toBe(0);
   // Some strings are untranslated: the progress, translated of total, and no icon at all.
   const question = target.getQuestionByName("q1");
   const action = getStateAction(question);
@@ -2263,7 +2324,7 @@ test("side panel: the panels, the buttons and their look", () => {
   expect(buttons.actions.map((action: any) => action.id)).toEqual(["svc-translation-auto-translate-all", "svc-translation-translate-manually", "svc-translation-clear-all"]);
   // Stacked by css, never measured into a "more" menu.
   expect(buttons instanceof AdaptiveActionContainer).toBeFalsy();
-  expect(buttons.actions.map((action: any) => action.title)).toEqual(["Auto-translate All", "Translate manually", "Clear all"]);
+  expect(buttons.actions.map((action: any) => action.title)).toEqual(["Auto-translate All", "Translate Manually", "Clear All"]);
   // survey-core's medium actions: primary, brand secondary, neutral secondary.
   const css = (id: string): string => getSettingsAction(creator, id).getActionBarItemCss();
   expect(css("svc-translation-auto-translate-all")).toContain("sd-action--brand sd-action--primary sd-action--medium");
@@ -2427,7 +2488,7 @@ test("side panel: Clear all shows the danger alert, clears only the target langu
     const alert = getConfirmDialogContent(dialogs[0]);
     expect(alert.iconName).toBe("icon-delete-24x24");
     expect(alert.iconClass).toContain("svc-creator-confirm-dialog__icon--danger");
-    expect(alert.title).toBe("Clear all translations in this language?");
+    expect(alert.title).toBe("Clear all translations for Deutsch?");
     expect(alert.message).toBe("You will not be able to restore it");
     expect(dialogs[0].options.showCloseButton).toBeFalsy();
     const apply = dialogs[0].footerToolbar.getActionById("apply");

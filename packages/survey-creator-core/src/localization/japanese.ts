@@ -240,8 +240,6 @@ export var jaStrings = {
     saved: "保存済み",
     // "Error! Editor content is not saved."
     saveError: "エラー！ エディタのコンテンツは保存されません。",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "言語設定",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "テーマ設定",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var jaStrings = {
     translationSideBySideViewGrid: "グリッド",
     // [Auto-translated] "View"
     translationView: "View",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "手動で翻訳する",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "手動で翻訳",
+    // [Auto-translated] "Clear All"
     translationClearAll: "すべてクリア",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "この言語のすべての翻訳をクリアしますか?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "{0}の翻訳をすべてクリアしますか?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "復元することはできません",
     // [Auto-translated] "Actions"
@@ -1120,8 +1118,8 @@ export var jaStrings = {
     conditionSelectPanel: "パネルを選択...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "表現の補完のヒントを取得するには「ctrl+space」を押してください",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "提出前に確認する",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "提出前に回答をプレビューする",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "条件によって有効にされる",
     // [Auto-translated] "Reset"
@@ -1404,6 +1402,10 @@ export var jaStrings = {
     completeText: "「完了」ボタンのテキスト",
     // "\"Review Answers\" button text"
     previewText: "「プレビュー」ボタンのテキスト",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "ナビゲーションでプレビューページを表示する",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "ナビゲーションでページタイトルをプレビューする",
     // "\"Edit Answer\" button text"
     editText: "「編集」ボタンのテキスト",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var jaStrings = {
     navigationButtonsLocation: "ページ上のナビゲーション ボタンの位置を設定します。",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "すべての質問または回答済みの質問のみを含むプレビューページを有効にします。",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "「ページ」タイプの目次および進行状況バーの最後のステップとしてプレビューページを追加します。",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "アンケート内のすべての質問に適用されます。この設定は、下位レベル(パネル、ページ、または質問)のタイトル配置ルールによって上書きできます。下位レベルの設定は、上位レベルの設定よりも優先されます。",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

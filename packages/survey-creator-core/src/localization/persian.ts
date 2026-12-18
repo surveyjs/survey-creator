@@ -240,8 +240,6 @@ export var persianStrings = {
     saved: "ذخیره شد",
     // "Error! Editor content is not saved."
     saveError: "خطا! محتوای ویرایشگر ذخیره نشده است.",
-    // "Language Settings"
-    translationPropertyGridTitle: "تنظیمات زبان",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "تنظیمات تم",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var persianStrings = {
     translationSideBySideViewGrid: "شبکه",
     // [Auto-translated] "View"
     translationView: "مشاهده",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "ترجمه دستی",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "پاک کردن همه",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "آیا همه ترجمه ها به این زبان پاک می شوند؟",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "همه ترجمه ها را برای {0} پاک کنید؟",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "شما قادر به بازیابی آن نخواهید بود",
     // [Auto-translated] "Actions"
@@ -1120,8 +1118,8 @@ export var persianStrings = {
     conditionSelectPanel: "انتخاب پنل...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "برای مشاهده نکات تکمیلی ctrl+space را بفشارید",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "قبل از ارسال مرور کنید",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "پیش نمایش پاسخ ها قبل از ارسال",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "فعال شده توسط یک شرط",
     // [Auto-translated] "Reset"
@@ -1404,6 +1402,10 @@ export var persianStrings = {
     completeText: "متن دکمه تکمیل نظرسنجی",
     // "\"Review Answers\" button text"
     previewText: "پیش نمایش متن دکمه",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "نمایش صفحه پیش نمایش در ناوبری",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "پیش نمایش عنوان صفحه در ناوبری",
     // "\"Edit Answer\" button text"
     editText: "ویرایش متن دکمه",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var persianStrings = {
     navigationButtonsLocation: "مکان دکمه های پیمایش را در یک صفحه تنظیم می کند.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "صفحه پیش نمایش را فقط با تمام سوالات یا پاسخ داده شده فعال کنید.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "صفحه پیش نمایش را به عنوان آخرین مرحله به فهرست مطالب و نوار پیشرفت نوع «صفحات» اضافه می کند.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "به تمام سوالات در نظرسنجی اعمال می شود. این تنظیم را می توان با قوانین هم ترازی عنوان در سطوح پایین تر لغو کرد: پانل، صفحه یا سوال. یک تنظیم سطح پایین تر، کسانی را که در سطح بالاتری قرار دارند، نادیده می گیرد.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

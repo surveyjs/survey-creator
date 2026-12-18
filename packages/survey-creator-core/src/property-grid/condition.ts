@@ -10,6 +10,7 @@ import { ISurveyCreatorOptions } from "../creator-settings";
 import { ExpressionToDisplayText } from "../expressionToDisplayText";
 import { createExpressionAssistantTitleAction, getExpressionAssistantCreator } from "../expression-assistant/expression-assistant";
 import { createFilterExpressionFeature } from "../expression-assistant/filter-expression-feature";
+import { createFilterPresetDialogAction } from "./filter-preset-dialog";
 import { validateExpressionText } from "../expression-editor/expression-validation";
 import { QuestionExpressionEditModel } from "../custom-questions/question-expression-edit";
 import { editorTextToExpression, expressionToEditorText } from "../expression-editor/expression-text-escapes";
@@ -36,7 +37,8 @@ export class PropertyGridEditorExpression extends PropertyGridEditor {
   public onAfterSetValue(obj: Base, question: Question, prop: JsonObjectProperty, options: ISurveyCreatorOptions): void {
     question.textUpdateMode = question.isEmpty() ? "onBlur" : "onTyping";
     const error = this.validateValue(obj, question, prop, question.value, options);
-    if (error) {
+    // A detail panel's question holds its value when the panel is set up, and the matrix runs this again when it shows the panel.
+    if (error && !question.errors.some(err => err.text === error)) {
       question.addError(error);
     }
     this.updateTextUpdateMode(question);
@@ -106,8 +108,9 @@ export class PropertyGridEditorCondition extends PropertyGridEditorExpression {
 }
 
 // A Filter Control preset's expression (filterpreset.expression): a plain text box the author types
-// the filter in, with the expression assistant's action over it - the filter's own AI part, since its
-// variables are the records' fields (createFilterExpressionFeature).
+// the filter in, with two actions over it - survey-core's Edit Preset dialog, where the author picks the
+// fields and their conditions instead (createFilterPresetDialogAction), and the expression assistant
+// with the filter's own AI part, since its variables are the records' fields (createFilterExpressionFeature).
 export class PropertyGridEditorFilterPresetExpression extends PropertyGridEditorText {
   public fit(prop: JsonObjectProperty): boolean {
     return prop.type === "text" && prop.name === "expression" && !!prop.classInfo && prop.classInfo.name === "filterpreset";
@@ -116,6 +119,8 @@ export class PropertyGridEditorFilterPresetExpression extends PropertyGridEditor
     // obj is the grid's object (the control); the preset is the object of the matrix detail panel's question
     const item: any = options.question.obj;
     if (!item || !item.presetOwner) return;
+    const dialogAction = createFilterPresetDialogAction(item, options.question, creatorOptions);
+    if (!!dialogAction) options.actions.push(dialogAction);
     const action = createExpressionAssistantTitleAction(item, options.question, undefined, createFilterExpressionFeature(item.presetOwner));
     if (!!action) options.actions.push(action);
   }

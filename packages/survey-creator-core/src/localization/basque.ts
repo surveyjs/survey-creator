@@ -244,8 +244,6 @@ export var euStrings = {
     saved: "Gordeta",
     // "Error! Editor content is not saved."
     saveError: "Errorea! Editorearen edukia ez da gorde.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Hizkuntza-ezarpenak",
     // "Theme Settings"
     themePropertyGridTitle: "Gaiaren ezarpenak",
     // "Add Language"
@@ -306,12 +304,12 @@ export var euStrings = {
     translationSideBySideViewGrid: "Sare-ikuspegia",
     // [Auto-translated] "View"
     translationView: "Ikusi",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Itzuli eskuz",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Denak garbitu",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Hizkuntza honetako itzulpen guztiak garbitu?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Itzulpen guztiak garbitu {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Ezingo duzu berreskuratu",
     // [Auto-translated] "Actions"
@@ -1408,6 +1406,10 @@ export var euStrings = {
     completeText: "\"Osatu inkesta\" botoiaren testua",
     // "\"Review Answers\" button text"
     previewText: "\"Berrikusi erantzunak\" botoiaren testua",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Erakutsi aurrebista orria nabigazioan",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Aurrebista orriaren izenburua nabigazioan",
     // "\"Edit Answer\" button text"
     editText: "\"Editatu erantzuna\" botoiaren testua",
     // "\"Start Survey\" button text"
@@ -3248,6 +3250,8 @@ export var euStrings = {
     navigationButtonsLocation: "Orrialde bateko nabigazio-botoien kokapena ezartzen du.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Gaitu aurrebista-orrialdea, galdera guztiekin edo erantzundakoekin soilik.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Aurrebista orria azken urrats gisa gehitzen du edukien taulan eta \"Orrialdeak\" motako aurrerapen barran.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Inkestako galdera guztiei aplikatzen zaie. Ezarpen hau maila baxuagoko izenburu-lerrokatze arauek gainidatz dezakete: panel, orrialde edo galdera. Maila baxuagoko ezarpen batek goi-mailakoak gainidatziko ditu.",
     // "A symbol or a sequence of symbols indicating that an answer is required."

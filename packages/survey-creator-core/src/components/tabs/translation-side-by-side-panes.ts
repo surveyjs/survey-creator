@@ -15,10 +15,11 @@ const emptySpaceText = "\u00A0";
 // panes (see SideBySidePanes.setupLazyRowPairs).
 const lazyRowPairKey = "svc-translation-lazy-rows";
 
-// A panel whose title row the panes force (see setupTitlePlaceholders) and whose target copy gets a
-// translate action.
-export function panelHasTranslatableStrings(panel: PanelModel): boolean {
-  return !panel.locTitle.isEmpty || !panel.locDescription.isEmpty;
+// The survey, a page or a panel with a title or a description in any locale: the panes render its
+// title row (see setupTitlePlaceholders) and its target copy gets a translate action. An element
+// without either renders no header row in either pane.
+export function elementHasHeaderStrings(element: { locTitle: ILocalizableString, locDescription: ILocalizableString }): boolean {
+  return !(<LocalizableString>element.locTitle).isEmpty || !(<LocalizableString>element.locDescription).isEmpty;
 }
 
 // What the panes read off the side-by-side model (see TranslationSideBySide).
@@ -115,9 +116,13 @@ export class SideBySidePanes {
   // instance's isPropertyVisible is overridden.
   private showSurveyHeaderOnFirstPageOnly(survey: SurveyModel): void {
     const headerProperties = ["title", "description", "logo"];
+    // A survey without a title and a description in any locale has no header to translate: the
+    // target pane must not offer one the source survey does not have.
+    const hasHeaderStrings = elementHasHeaderStrings(survey);
     const basePropertyVisible = survey.isPropertyVisible.bind(survey);
     survey.isPropertyVisible = (propName: string): boolean => {
       if (headerProperties.indexOf(propName) >= 0 && !survey.getPropertyValue("showSurveyHeader")) return false;
+      if ((propName === "title" || propName === "description") && !hasHeaderStrings) return false;
       // The logo is an image, not an inline-editable string (its per-locale URL is edited
       // through the survey strings dialog), and in design mode an empty logo would even
       // render as a src-less placeholder image. The panes never show it: this keeps the
@@ -132,25 +137,29 @@ export class SideBySidePanes {
     updateFlag();
     survey.onCurrentPageChanged.add(updateFlag);
   }
-  // Empty titles must still host the translate actions. The survey and page title rows always
-  // render in design mode, so they only get a placeholder text (shown by the target pane's
-  // string editor). A panel renders its title row only when the title has a text: a panel with
-  // translatable strings (a title in another locale or a description) gets the row forced in
-  // both panes to keep them aligned; a panel without any strings is left alone - no row,
-  // no placeholder and no translate action.
+  // Empty titles must still host the translate actions, but only of an element with a header to
+  // translate: the survey, a page or a panel with a title or a description in any locale (see
+  // elementHasHeaderStrings). Its empty title gets a placeholder text (shown by the target pane's
+  // string editor). An element without either is left alone in both panes - no row, no placeholder
+  // and no translate action: the target pane must not show a header the source survey does not have.
+  // The survey header hides through isPropertyVisible (see showSurveyHeaderOnFirstPageOnly). Pages
+  // and panels render their title row only when the title has a text in the pane's locale (empty
+  // page titles are hidden through showEmptyTitlesInDesignMode), so an element with header strings
+  // (a title in another locale or a description) gets the row forced in both panes to keep them aligned.
   private setupTitlePlaceholders(survey: SurveyModel): void {
-    (<any>survey.locTitle).placeholder = "pe.surveyTitlePlaceholder";
-    survey.pages.forEach(page => {
-      (<any>page.locTitle).placeholder = "pe.pageTitlePlaceholder";
-    });
-    survey.getAllPanels().forEach(panelObj => {
-      const panel = <PanelModel>panelObj;
-      if (!panelHasTranslatableStrings(panel)) return;
-      (<any>panel.locTitle).placeholder = "pe.panelTitlePlaceholder";
-      if (!panel.hasTitle) {
-        panel.setPropertyValue("hasTextInTitle", true);
+    if (elementHasHeaderStrings(survey)) {
+      (<any>survey.locTitle).placeholder = "pe.surveyTitlePlaceholder";
+    }
+    survey.showEmptyTitlesInDesignMode = false;
+    const setupTitleRow = (container: PanelModelBase, placeholder: string): void => {
+      if (!elementHasHeaderStrings(container)) return;
+      (<any>container.locTitle).placeholder = placeholder;
+      if (!container.hasTitle) {
+        container.setPropertyValue("hasTextInTitle", true);
       }
-    });
+    };
+    survey.pages.forEach(page => setupTitleRow(page, "pe.pageTitlePlaceholder"));
+    survey.getAllPanels().forEach(panel => setupTitleRow(<PanelModel>panel, "pe.panelTitlePlaceholder"));
   }
   // The target pane keeps a visible header row even for an empty string: an empty title shows
   // the placeholder in its string editor, a description shows the target-locale text when one

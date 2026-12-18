@@ -240,8 +240,6 @@ export var frenchTranslation = {
     saved: "Sauvegardé",
     // "Error! Editor content is not saved."
     saveError: "Erreur! Le contenu de l'éditeur n'a pas été sauvegardé.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Paramètres de langue",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Paramètres du thème",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var frenchTranslation = {
     translationSideBySideViewGrid: "Grille",
     // [Auto-translated] "View"
     translationView: "Voir",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Traduire manuellement",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Tout effacer",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Effacer toutes les traductions dans cette langue ?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Effacer toutes les traductions pour {0} ?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Vous ne pourrez pas le restaurer",
     // [Auto-translated] "Actions"
@@ -1120,8 +1118,8 @@ export var frenchTranslation = {
     conditionSelectPanel: "Sélectionnez un panneau...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Appuyer sur Ctrl + espace pour obtenir une aide pour la saisie d'expression",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Examiner avant de soumettre",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Prévisualiser les réponses avant de soumettre",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Activé par une condition",
     // [Auto-translated] "Reset"
@@ -1402,8 +1400,12 @@ export var frenchTranslation = {
     pageNextText: "Texte bouton page suivante",
     // "\"Complete Survey\" button text"
     completeText: "Texte bouton terminer",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "Texte du bouton « Examiner les réponses »",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "Texte du bouton « Preview Answers »",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Afficher la page d’aperçu dans la navigation",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Prévisualiser le titre de la page dans la navigation",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "Texte du bouton « Modifier la réponse »",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var frenchTranslation = {
     navigationButtonsLocation: "Définit l’emplacement des boutons de navigation sur une page.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Activez la page d’aperçu avec toutes les questions ou les questions auxquelles on a répondu uniquement.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Ajoute la page d’aperçu comme dernière étape à la table des matières et à la barre de progression du type « Pages ».",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "S’applique à toutes les questions de l’enquête. Ce paramètre peut être remplacé par des règles d’alignement des titres aux niveaux inférieurs : panneau, page ou question. Un paramètre de niveau inférieur remplacera ceux d’un niveau supérieur.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

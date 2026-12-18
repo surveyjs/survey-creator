@@ -240,8 +240,6 @@ export var czStrings = {
     saved: "Uloženo",
     // "Error! Editor content is not saved."
     saveError: "Chyba! Obsah editoru není uložen.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Nastavení jazyka",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Nastavení motivu",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var czStrings = {
     translationSideBySideViewGrid: "Mřížka",
     // [Auto-translated] "View"
     translationView: "Zobrazit",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Ruční překlad",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Vymazat vše",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Vymazat všechny překlady v tomto jazyce?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Vymazat všechny překlady pro {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Nebudete ho moci obnovit",
     // [Auto-translated] "Actions"
@@ -1404,6 +1402,10 @@ export var czStrings = {
     completeText: "Úplný text tlačítka",
     // "\"Review Answers\" button text"
     previewText: "Text tlačítka náhledu",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Zobrazit náhled stránky v navigaci",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Náhled názvu stránky v navigaci",
     // "\"Edit Answer\" button text"
     editText: "Text tlačítka úpravy",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var czStrings = {
     navigationButtonsLocation: "Nastaví umístění navigačních tlačítek na stránce.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Povolte stránku náhledu pouze se všemi nebo zodpovězenými otázkami.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Přidává náhled jako poslední krok do obsahu a do ukazatele průběhu typu \"Stránky\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Platí pro všechny otázky v rámci průzkumu. Toto nastavení lze přepsat pravidly zarovnání nadpisů na nižších úrovních: panel, stránka nebo otázka. Nastavení nižší úrovně přepíše nastavení na vyšší úrovni.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

@@ -1222,11 +1222,11 @@ test("localize placeholders", () => {
   translation.showAllStrings = true;
   expect(translation.stringsSurvey.pages).toHaveLength(1);
   const page = translation.stringsSurvey.pages[0];
-  // One page group: the survey's 11 strings open it, then the page's own strings, then question1's.
+  // One page group: the survey's 12 strings open it, then the page's own strings, then question1's.
   expect(page.elements).toHaveLength(1);
   const names = getStringMatrixNames(translation);
-  expect(names.slice(0, 12)).toEqual(["survey_props0", "survey_props1", "survey_props2", "survey_props3", "survey_props4",
-    "survey_props5", "survey_props6", "survey_props7", "survey_props8", "survey_props9", "survey_props10", "page1_props0"]);
+  expect(names.slice(0, 13)).toEqual(["survey_props0", "survey_props1", "survey_props2", "survey_props3", "survey_props4",
+    "survey_props5", "survey_props6", "survey_props7", "survey_props8", "survey_props9", "survey_props10", "survey_props11", "page1_props0"]);
   const surveyProps = getStringMatrix(translation, "survey_props0");
   // The Source cell keeps the "Translation..." placeholder; an empty Target cell shows the source text,
   // which is empty here.
@@ -1680,9 +1680,9 @@ test("Reset on changing creator.JSON, #1", () => {
   expect(translation.stringsSurvey.pages).toHaveLength(1);
   let page = translation.stringsSurvey.pages[0];
   expect(page.elements).toHaveLength(1);
-  // The survey's 11 strings, then the page's 4, then q1's.
+  // The survey's 12 strings, then the page's 4, then q1's.
   let names = getStringMatrixNames(translation);
-  expect(names[11]).toEqual("page1_props0");
+  expect(names[12]).toEqual("page1_props0");
   expect(getQuestionCellHtml(getStringMatrix(translation, "page1_q1_props0"))).toEqual("q1");
   let page1Props = getStringMatrix(translation, "page1_props0");
   expect(getLocaleColumns(page1Props)).toHaveLength(2);
@@ -1705,7 +1705,7 @@ test("Reset on changing creator.JSON, #1", () => {
   page = translation.stringsSurvey.pages[0];
   expect(page.elements).toHaveLength(1);
   names = getStringMatrixNames(translation);
-  expect(names[11]).toEqual("page1_props0");
+  expect(names[12]).toEqual("page1_props0");
   expect(getQuestionCellHtml(getStringMatrix(translation, "page1_q1_props0"))).toEqual("q1");
   page1Props = getStringMatrix(translation, "page1_props0");
   expect(getLocaleColumns(page1Props)).toHaveLength(1);
@@ -2680,12 +2680,12 @@ test("Merge undo/redo into one transaction", () => {
 test("Change translation sidebar caption in the code, Bug#7154", () => {
   const creator = new CreatorTester({ showTranslationTab: true });
   const sidebar = creator.sidebar.addPage("translation");
-  sidebar.locTitleName = "ed.translationPropertyGridTitle";
-  expect(sidebar.caption).toBe("Language Settings");
+  sidebar.locTitleName = "ed.translationLanguages";
+  expect(sidebar.caption).toBe("Languages");
   sidebar.caption = "test title";
   expect(sidebar.caption).toBe("test title");
   sidebar.caption = "";
-  expect(sidebar.caption).toBe("Language Settings");
+  expect(sidebar.caption).toBe("Languages");
 });
 test("Error on getting placeholder, Bug#7327", () => {
   const creator = new CreatorTester({ showTranslationTab: true });

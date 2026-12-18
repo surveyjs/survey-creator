@@ -240,8 +240,6 @@ export var mnStrings = {
     saved: "Хадгалсан",
     // "Error! Editor content is not saved."
     saveError: "Алдаа! Зассан агуулга хадгалагдаагүй байна.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Хэлний тохиргоо",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Сэдвийн тохиргоо",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var mnStrings = {
     translationSideBySideViewGrid: "Тор",
     // [Auto-translated] "View"
     translationView: "Үзэх",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "Гараар орчуулах",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "Бүгдийг арилгах",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Энэ хэл дээрх бүх орчуулгыг цэвэрлэх үү?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Бүх орчуулгыг цэвэрлэх {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Та үүнийг сэргээж чадахгүй",
     // [Auto-translated] "Actions"
@@ -1404,6 +1402,10 @@ export var mnStrings = {
     completeText: "Санал асуулга амжиллттай бөглөгдсөн - харагдах бичиг",
     // "\"Review Answers\" button text"
     previewText: "Хариулт урьдчилж харах - харагдах бичиг",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Навигацид урьдчилан харах хуудсыг харуулах",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Навигацид хуудасны гарчгийг урьдчилан харах",
     // "\"Edit Answer\" button text"
     editText: "Хариулт засах харагдах бичиг",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var mnStrings = {
     navigationButtonsLocation: "Хуудас дээрх навигацийн товчлууруудын байрлалыг тогтооно.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Зөвхөн бүх асуултаар эсвэл хариулт бүхий урьдчилан харах хуудсыг боломжтой болго.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Агуулгын жагсаалт болон \"Pages\" төрлийн явцын мөр рүү урьдчилсан харах хуудсыг сүүлийн алхам болгон нэмнэ.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Судалгааны бүх асуултад хамаарна. Энэ тохиргоог доод түвшний нэрийн зохицуулах дүрмээр давамгайлах боломжтой: panel, хуудас, эсвэл асуулт. Доод түвшний тохиргоо нь илүү өндөр түвшинд байгаа хүмүүсийг хүчингүй болгоно.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

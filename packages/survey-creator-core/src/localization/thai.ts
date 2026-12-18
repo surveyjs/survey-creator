@@ -240,8 +240,6 @@ export const thStrings = {
     saved: "บันทึกแล้ว",
     // "Error! Editor content is not saved."
     saveError: "ข้อผิดพลาด! เนื้อหาของตัวแก้ไขไม่ได้รับการบันทึก",
-    // "Language Settings"
-    translationPropertyGridTitle: "การตั้งค่าภาษา",
     // "Theme Settings"
     themePropertyGridTitle: "การตั้งค่าธีม",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export const thStrings = {
     translationSideBySideViewGrid: "กริด",
     // [Auto-translated] "View"
     translationView: "ดู",
-    // [Auto-translated] "Translate manually"
+    // [Auto-translated] "Translate Manually"
     translationTranslateManually: "แปลด้วยตนเอง",
-    // [Auto-translated] "Clear all"
+    // [Auto-translated] "Clear All"
     translationClearAll: "ล้างทั้งหมด",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "ล้างการแปลทั้งหมดในภาษานี้ไหม?",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "เคลียร์การแปลทั้งหมดสําหรับ {0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "คุณจะไม่สามารถกู้คืนได้",
     // [Auto-translated] "Actions"
@@ -1404,6 +1402,10 @@ export const thStrings = {
     completeText: "ข้อความปุ่ม \"เสร็จสิ้นแบบสำรวจ\"",
     // "\"Review Answers\" button text"
     previewText: "ข้อความปุ่ม \"ตรวจสอบคำตอบ\"",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "แสดงหน้าตัวอย่างในการนําทาง",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "ดูตัวอย่างชื่อหน้าในการนําทาง",
     // "\"Edit Answer\" button text"
     editText: "ข้อความปุ่ม \"แก้ไขคำตอบ\"",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export const thStrings = {
     navigationButtonsLocation: "ตั้งค่าตําแหน่งของปุ่มนําทางบนหน้า",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "เปิดใช้งานหน้าพรีวิวที่มีคำถามทั้งหมดหรือที่ตอบแล้ว",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "เพิ่มหน้าตัวอย่างเป็นขั้นตอนสุดท้ายในสารบัญและในแถบความคืบหน้าของประเภท \"Pages\"",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "ใช้กับคำถามทั้งหมดในแบบสำรวจ การตั้งค่านี้สามารถถูกแทนที่ได้โดยกฎการจัดตำแหน่งชื่อเรื่องที่ระดับต่ำกว่า: แผง, หน้า หรือคำถาม การตั้งค่าระดับต่ำกว่าจะยกเลิกการตั้งค่าระดับสูง",
     // "A symbol or a sequence of symbols indicating that an answer is required."

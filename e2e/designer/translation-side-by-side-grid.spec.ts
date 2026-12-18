@@ -224,7 +224,7 @@ test.describe(title, () => {
     });
     const sidebar = page.locator(".svc-side-bar");
     const progress = sidebar.locator(".st-language-settings__progress");
-    const clearAll = sidebar.getByRole("button", { name: "Clear all" });
+    const clearAll = sidebar.getByRole("button", { name: "Clear All" });
     await expect(progress).toHaveText("0 of 5 strings translated");
     await expect(clearAll).toBeDisabled();
 
@@ -251,7 +251,7 @@ test.describe(title, () => {
     expect(resultJson.pages[0].elements[1].choices[0]).toBe("Item 1");
 
     // Translate manually from the grid view: the untranslated strings of the whole survey.
-    await sidebar.getByRole("button", { name: "Translate manually" }).click();
+    await sidebar.getByRole("button", { name: "Translate Manually" }).click();
     const dialog = getUntranslatedDialog(page);
     await waitForDialogOpened(dialog);
     await expect(dialog.locator(".st-translation-group .st-panel__title")).toHaveText(["page1", "page2"]);

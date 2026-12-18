@@ -240,8 +240,6 @@ export var turkishStrings = {
     saved: "Kaydedildi",
     // "Error! Editor content is not saved."
     saveError: "Hata! Editor içerisi kaydedilmedi.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Dil Ayarları",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Tema Ayarları",
     // [Auto-translated] "Add Language"
@@ -302,12 +300,12 @@ export var turkishStrings = {
     translationSideBySideViewGrid: "Grid",
     // [Auto-translated] "View"
     translationView: "Görüntüle",
-    // [Auto-translated] "Translate manually"
-    translationTranslateManually: "Manuel çeviri",
-    // [Auto-translated] "Clear all"
-    translationClearAll: "Tümünü temizle",
-    // [Auto-translated] "Clear all translations in this language?"
-    translationClearAllTitle: "Bu dildeki tüm çevirileri temizleyebilelim mi?",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Manuel Çeviri",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Tümünü Temizle",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Tüm çevirileri temizle{0}?",
     // [Auto-translated] "You will not be able to restore it"
     translationClearAllMessage: "Geri yükleyemeyeceksiniz",
     // [Auto-translated] "Actions"
@@ -1404,6 +1402,10 @@ export var turkishStrings = {
     completeText: "Tamamla butonu metni",
     // "\"Review Answers\" button text"
     previewText: "Önizleme düğmesi metni",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Önizleme sayfasını gezinmede göster",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Gezinmede sayfa başlığını önizleyin",
     // "\"Edit Answer\" button text"
     editText: "Düğme metnini düzenle",
     // "\"Start Survey\" button text"
@@ -3244,6 +3246,8 @@ export var turkishStrings = {
     navigationButtonsLocation: "Sayfadaki gezinme düğmelerinin konumunu ayarlar.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Önizleme sayfasını tüm sorularla veya yalnızca yanıtlanmış sorularla etkinleştirin.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
+    showPreviewInNavigation: "Önizleme sayfasını içindekiler tablosuna ve \"Sayfalar\" türünün ilerleme çubuğuna son adım olarak ekler.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Anketteki tüm sorular için geçerlidir. Bu ayar, panel, sayfa veya soru gibi daha düşük düzeylerdeki başlık hizalama kuralları tarafından geçersiz kılınabilir. Daha düşük düzeydeki bir ayar, daha yüksek düzeydeki ayarları geçersiz kılar.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
