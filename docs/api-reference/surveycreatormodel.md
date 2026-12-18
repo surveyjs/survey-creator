@@ -824,6 +824,42 @@ Accepted values:
 
 **Related APIs:** [`showToolbox`](#showToolbox), [`toolbox`](#toolbox)
 
+### `translationMode`
+
+**Type**: `"multipleLanguages" | "sideBySide"`
+
+Specifies how users translate survey text in the Translations tab. Applies when [`showTranslationTab`](#showTranslationTab) is `true`.
+
+Possible values:
+
+- `"multipleLanguages"` (default)\
+Users add and edit translations in a table with one column per selected language.
+
+- `"sideBySide"`\
+Users translate from one source language into one target language at a time in [Form or Grid view](#translationSideBySideView).
+
+[Demo: Multi-Language Table](https://surveyjs.io/survey-creator/examples/edit-multiple-languages-in-table/ (linkStyle))
+
+[Demo: Side-by-Side Translation](https://surveyjs.io/survey-creator/examples/create-multilingual-forms/ (linkStyle))
+
+### `translationSideBySideView`
+
+**Type**: `"form" | "grid"`
+
+Specifies the initial view of the Translations tab. Applies when [`translationMode`](#translationMode) is `"sideBySide"`.
+
+Possible values:
+
+- `"form"` (default)\
+Displays a read-only source form and an editable target form where users enter or update translations.
+
+- `"grid"`\
+Displays the strings in a table with a source language column and a target language column.
+
+When users switch between Form and Grid in the Translations tab, this property is updated.
+
+[Demo: Side-by-Side Translation](https://surveyjs.io/survey-creator/examples/create-multilingual-forms/ (linkStyle))
+
 ### `useElementTitles`
 
 **Type**: `boolean`
@@ -1934,7 +1970,7 @@ const creator = new SurveyCreatorModel(creatorOptions);
 
 const apiKey = "<your-microsoft-translator-api-key>";
 const resourceRegion = "<your-azure-region>";
-const endpoint = "https://api.cognitive.microsofttranslator.com/";
+const endpoint = "https://api.cognitive.microsofttranslator.com";
 creator.onMachineTranslate.add((_, options) => {
   // Prepare strings for Microsoft Translator as an array of objects: [{ Text: "text to translate" }]
   const data = [];
@@ -1968,10 +2004,11 @@ creator.onMachineTranslate.add((_, options) => {
     });
 });
 ```
+[Demo: AI-Powered Translation](https://surveyjs.io/survey-creator/examples/ai-translation/ (linkStyle))
 
-[Multilingual Form Demo](https://surveyjs.io/survey-creator/examples/create-multilingual-forms/ (linkStyle))
+[Demo: Side-by-Side Translation](https://surveyjs.io/survey-creator/examples/create-multilingual-forms/ (linkStyle))
 
-[AI-Powered Translation Demo](https://surveyjs.io/survey-creator/examples/ai-translation/ (linkStyle))
+[Demo: Multi-Language Table Translation](https://surveyjs.io/survey-creator/examples/edit-multiple-languages-in-table/ (linkStyle))
 
 > Survey Creator does not include a machine translation service out of the box. Our component only provides a UI for calling the service API.
 
@@ -2321,9 +2358,11 @@ A Survey Creator UI element for which a survey is instantiated. Contains one of 
   - `"logic-tab:condition-list"` - A survey that displays the list of logic rules in the Logic tab.
   - `"theme-tab"` - A preview survey in the Themes tab.
   - `"theme-tab:property-grid"` - A survey that represents the Property Grid in the Themes tab.
-  - `"translation-tab:language-list"` - A survey that displays the language list in the Translations tab.
+  - `"translation-tab:language-list"` - A survey that displays the Language Settings panel in the Translations tab.
   - `"translation-tab:table"` - A survey that displays the translation table in the Translations tab.
   - `"translation-tab:table-popup-editor"` - A survey that displays a translation table for an individual language in a pop-up window.
+  - `"translation-tab:source-survey"` - A survey that displays the read-only source pane in the Translations tab's [side-by-side form view](https://surveyjs.io/survey-creator/documentation/api-reference/survey-creator#translationSideBySideView).
+  - `"translation-tab:target-survey"` - A survey that displays the target pane for editing translations in the Translations tab's side-by-side form view.
   - `"table-values-popup-editor"` - A survey that allows you to edit values of a table (Choices, Rows, Columns, etc.) in a pop-up window.
   - `"matrix-cell-values-popup-editor"` - A survey that allows you to [specify cell texts of a Single-Select Matrix](https://surveyjs.io/form-library/examples/scoring-rubric-example/) in a pop-up window.
   - `"matrix-cell-question-popup-editor"` - A survey that allows you to configure a question within a cell of a [Multi-Select](https://surveyjs.io/form-library/examples/multi-select-matrix-question/) or [Dynamic Matrix](https://surveyjs.io/form-library/examples/dynamic-matrix-add-new-rows/) in a pop-up window.
@@ -2362,9 +2401,11 @@ A Survey Creator UI element for which a survey is instantiated. Contains one of 
   - `"logic-tab:condition-list"` - A survey that displays the list of logic rules in the Logic tab.
   - `"theme-tab"` - A preview survey in the Themes tab.
   - `"theme-tab:property-grid"` - A survey that represents the Property Grid in the Themes tab.
-  - `"translation-tab:language-list"` - A survey that displays the language list in the Translations tab.
+  - `"translation-tab:language-list"` - A survey that displays the Language Settings panel in the Translations tab.
   - `"translation-tab:table"` - A survey that displays the translation table in the Translations tab.
   - `"translation-tab:table-popup-editor"` - A survey that displays a translation table for an individual language in a pop-up window.
+  - `"translation-tab:source-survey"` - A survey that displays the read-only source pane in the Translations tab's [side-by-side form view](https://surveyjs.io/survey-creator/documentation/api-reference/survey-creator#translationSideBySideView).
+  - `"translation-tab:target-survey"` - A survey that displays the target pane for editing translations in the Translations tab's side-by-side form view.
   - `"table-values-popup-editor"` - A survey that allows you to edit values of a table (Choices, Rows, Columns, etc.) in a pop-up window.
   - `"matrix-cell-values-popup-editor"` - A survey that allows you to [specify cell texts of a Single-Select Matrix](https://surveyjs.io/form-library/examples/scoring-rubric-example/) in a pop-up window.
   - `"matrix-cell-question-popup-editor"` - A survey that allows you to configure a question within a cell of a [Multi-Select](https://surveyjs.io/form-library/examples/multi-select-matrix-question/) or [Dynamic Matrix](https://surveyjs.io/form-library/examples/dynamic-matrix-add-new-rows/) in a pop-up window.
