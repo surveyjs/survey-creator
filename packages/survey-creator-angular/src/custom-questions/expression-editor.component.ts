@@ -31,8 +31,7 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
     return this.mirrorComponent?.element;
   }
   public get rootClass(): string {
-    const model = this.model;
-    return model.textAreaModel.getCssClasses().root + " svc-expression-editor" + (model.hasToolbar ? " svc-expression-editor--with-toolbar" : "");
+    return this.model.editorRootClass;
   }
   protected override afterViewInit(): void {
     super.afterViewInit();

@@ -67,6 +67,8 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   @property() activeProblem: IExpressionProblem;
   // The function call the caret is in, with the current parameter marked; kept as activeProblem is
   @property() signatureHint: IExpressionEditSignatureHint;
+  // The engine's isPopupVisible, here so a renderer that watches the question redraws the root class (editorRootClass)
+  @property({ defaultValue: false }) isEditorPopupVisible: boolean;
 
   constructor(name: string) {
     super(name);
@@ -103,6 +105,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
       editor.suggestionsPopup.onVisibilityChanged.add(() => this.updateEditorState());
       // the problems and read-only change through updateProblems and updateEditorReadOnly, which update the state
       editor.registerPropertyChangedHandlers(["selectionStart"], () => this.updateEditorState());
+      editor.registerPropertyChangedHandlers(["isPopupVisible"], () => this.isEditorPopupVisible = editor.isPopupVisible);
       editor.resetText(this.getEditorValueText());
       editor.onTextChanged.add((_, options) => this.onEngineTextChanged(options));
       editor.onToolbarListHidden.add((_, options) => this.onToolbarListHidden(options.byPicker));
@@ -351,6 +354,13 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   }
   public get hasToolbar(): boolean {
     return !!this.editorValue && !this.editorValue.readOnly;
+  }
+  // The renderers' root element. --popup-open: the suggestions or a picker is open, and the editor stacks over the
+  // designer's overlay scrollbar (expression-editor.scss), which would otherwise be drawn over the popup
+  public get editorRootClass(): string {
+    return this.textAreaModel.getCssClasses().root + " svc-expression-editor" +
+      (this.hasToolbar ? " svc-expression-editor--with-toolbar" : "") +
+      (this.isEditorPopupVisible ? " svc-expression-editor--popup-open" : "");
   }
 
   // Auto-grow: never below rows, scrolls past maxRows

@@ -169,7 +169,7 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
     if (!editor) return ReactElementFactory.Instance.createElement("sv-text-area", { viewModel: question.textAreaModel });
     const textAreaModel = question.textAreaModel;
     const classes = textAreaModel.getCssClasses();
-    const rootClass = classes.root + " svc-expression-editor" + (question.hasToolbar ? " svc-expression-editor--with-toolbar" : "");
+    const rootClass = question.editorRootClass;
     return (
       <div className={rootClass} onMouseMove={this.onMouseMove} onMouseLeave={this.onMouseLeave}>
         <div className="svc-expression-editor__field">

@@ -104,9 +104,7 @@ useBase(() => props.question.editor?.suggestionsList);
 
 // created on first use: not inside a render or a computed, where creating it would change what they read
 const textAreaModel = props.question.textAreaModel;
-const rootClass = computed(() =>
-  textAreaModel.getCssClasses().root + " svc-expression-editor" + (props.question.hasToolbar ? " svc-expression-editor--with-toolbar" : "")
-);
+const rootClass = computed(() => props.question.editorRootClass);
 
 const onTextUpdated = (_: QuestionExpressionEditModel, options: IExpressionEditTextUpdatedEvent): void => {
   const textarea = textareaRef.value;

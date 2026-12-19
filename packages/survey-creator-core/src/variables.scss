@@ -86,6 +86,10 @@ $svc-collapse-move-out-delay: var(--sjs-svc-collapse-move-out-delay, 100ms);
 $creator-z-index-title-editor: 10;
 $creator-z-index-expression-banner-editor: 13;
 $creator-z-index-page-navigator: 15;
+// An expression editor while its suggestions or a picker is open (expression-editor.scss): over survey-core's overlay
+// scrollbar of a scrolled area (.sv-scroll__scrollbar, z-index 30 in sv-scroll.scss), which is drawn over the popup
+// otherwise
+$creator-z-index-expression-editor-popup-open: 31;
 
 // Single source for `.svc-creator--disable-animations` and `@media (prefers-reduced-motion: reduce)`.
 // Include it from a stylesheet that loads after the animated rules.

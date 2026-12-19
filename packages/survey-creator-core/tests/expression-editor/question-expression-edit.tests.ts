@@ -96,6 +96,26 @@ describe("expressionedit question", () => {
     expect(question.editor.isSuggestionsVisible).toBe(true);
     expect(question.editor.problems).toHaveLength(0);
   });
+  test("the editor's root class marks an open popup: the suggestions or a toolbar picker", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
+    const root = question.textAreaModel.getCssClasses().root;
+    const closedClass = root + " svc-expression-editor svc-expression-editor--with-toolbar";
+    const openClass = closedClass + " svc-expression-editor--popup-open";
+    expect(question.editorRootClass).toBe(closedClass);
+    input(question, "{");
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    expect(question.editorRootClass).toBe(openClass);
+    question.editor.suggestionsPopup.hide();
+    expect(question.editorRootClass).toBe(closedClass);
+    const picker = question.editor.toolbar.actions[0].popupModel;
+    picker.show();
+    expect(question.editorRootClass).toBe(openClass);
+    picker.hide();
+    expect(question.editorRootClass).toBe(closedClass);
+    question.readOnly = true;
+    expect(question.editorRootClass).toBe(question.textAreaModel.getCssClasses().root + " svc-expression-editor");
+  });
   test("validation messages are unchanged", () => {
     const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");

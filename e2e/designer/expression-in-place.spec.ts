@@ -250,4 +250,28 @@ test.describe(title, () => {
     await expect(textarea).toHaveValue(startText);
     expect(await getSelection(textarea)).toEqual([startText.length, startText.length]);
   });
+
+  test("in place: the suggestions are drawn over the designer's scrollbar", async ({ page }) => {
+    await startEditing(page);
+    // the caret far enough to the right for the list, opened at the caret, to reach the designer's right edge
+    await page.keyboard.type(" + 1000 + {");
+    const suggestions = getSuggestions(page);
+    await expect(suggestions).toBeVisible();
+    // the designer's overlay scrollbar shows while the pointer is over the designer
+    await getTextarea(page).hover();
+    const scrollbar = page.locator(".svc-tab-designer .sv-scroll__scrollbar").first();
+    await expect(scrollbar).toBeVisible();
+    const popupBox = await suggestions.boundingBox();
+    const scrollbarBox = await scrollbar.boundingBox();
+    // a point of the scrollbar the popup covers
+    const x = scrollbarBox.x + scrollbarBox.width / 2;
+    const y = Math.max(popupBox.y, scrollbarBox.y) + 10;
+    expect(x).toBeGreaterThan(popupBox.x);
+    expect(x).toBeLessThan(popupBox.x + popupBox.width);
+    const isPopupOnTop = await suggestions.evaluate((el: HTMLElement, point: { x: number, y: number }) => {
+      const top = (el.getRootNode() as Document).elementFromPoint(point.x, point.y);
+      return !!top && el.contains(top);
+    }, { x, y });
+    expect(isPopupOnTop).toBe(true);
+  });
 });
