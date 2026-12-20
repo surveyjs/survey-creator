@@ -94,6 +94,19 @@
   }
 }
 
+// A choice can be dragged from any place of its row, so the row shows the drag cursor;
+// its text keeps the text cursor and its buttons the pointer
+.svc-tab-designer .svc-item-value-wrapper:not(.svc-item-value--new):has(.svc-item-value-controls__drag) {
+  cursor: move;
+
+  .svc-item-value__item,
+  .sd-selectbase__label,
+  .sd-item__decorator,
+  .sv-ranking-item {
+    cursor: inherit;
+  }
+}
+
 // Choice drag handles are always visible (not only on hover), as the drag handle in the survey;
 // the "new item" row can't be dragged
 .svc-tab-designer {
