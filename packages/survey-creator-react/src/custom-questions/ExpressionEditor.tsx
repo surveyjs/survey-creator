@@ -69,6 +69,8 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
     this.question.onEditorTextUpdated.add(this.onTextUpdated);
     const textarea = this.textareaRef.current;
     if (!textarea) return;
+    // StrictMode mounts the component again over the focused textarea: the model reads the focus back
+    this.question.onEditorMounted(textarea);
     this.question.fitEditorToolbar(textarea);
     this.question.updateMirror(textarea, this.mirrorRef.current);
     this.fitHeight();

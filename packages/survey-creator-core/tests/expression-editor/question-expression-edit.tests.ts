@@ -488,11 +488,53 @@ describe("expressionedit question", () => {
     expect(question.signatureHint).toBeUndefined();
     question.onFocus({});
     const hint = question.signatureHint;
-    expect(hint.parts.map(p => p.text).join("")).toBe(question.editor.getSignatureHelp().signature);
+    expect(hint.parts.map(p => p.text).join("").replace(/\u00A0/g, " ")).toBe(question.editor.getSignatureHelp().signature);
     expect(hint.parts.filter(p => p.isCurrent).map(p => p.text)).toEqual([hint.parts.filter(p => p.isCurrent)[0].text]);
     expect(hint.parts.filter(p => p.isCurrent)[0].text.indexOf(question.editor.getSignatureHelp().parameters[1].name)).toBe(0);
     input(question, "{age} > 1");
     expect(question.signatureHint).toBeUndefined();
+  });
+  test("a renderer mounted again over the focused input (React StrictMode) keeps the focus state and the signature hint", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
+    const textarea = document.createElement("textarea");
+    document.body.appendChild(textarea);
+    try {
+      textarea.focus();
+      question.onFocus({ target: textarea });
+      input(question, "iif({age} > 1, ");
+      expect(question.signatureHint).toBeTruthy();
+      // StrictMode unmounts and mounts the component again over the same input: it gets no new focus event
+      question.onEditorRemoved();
+      expect(question.isEditorFocused).toBe(false);
+      expect(question.signatureHint).toBeUndefined();
+      question.onEditorMounted(textarea);
+      expect(question.isEditorFocused).toBe(true);
+      expect(question.signatureHint).toBeTruthy();
+      // an input that doesn't have the focus: the state stays
+      question.onEditorRemoved();
+      textarea.blur();
+      question.onEditorMounted(textarea);
+      expect(question.isEditorFocused).toBe(false);
+      expect(question.signatureHint).toBeUndefined();
+      question.onEditorMounted(undefined);
+      expect(question.isEditorFocused).toBe(false);
+    } finally {
+      textarea.remove();
+    }
+  });
+  test("the signature hint wraps only between parameters", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
+    input(question, "iif({age} > 1, ");
+    question.onFocus({});
+    const texts = question.signatureHint.parts.map(p => p.text);
+    // the separators are the only places a line can break: a parameter and the return type keep their spaces non-breaking
+    texts.forEach(text => {
+      if (text !== ", ") expect(text.indexOf(" "), text).toBe(-1);
+    });
+    expect(texts.filter(text => text === ", ").length).toBe(question.editor.getSignatureHelp().parameterTexts.length - 1);
+    expect(texts[texts.length - 1]).toBe(")" + (question.editor.getSignatureHelp().returnType ? ":\u00A0" + question.editor.getSignatureHelp().returnType : ""));
   });
   test("a11y: list and row ids, aria-activedescendant and aria-describedby; the root's aria-expanded is survey-core's", () => {
     const creator = createCreator(json, true);

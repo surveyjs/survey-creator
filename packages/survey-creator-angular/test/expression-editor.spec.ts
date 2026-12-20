@@ -607,9 +607,10 @@ describe("Expression editor (expressionedit)", () => {
       expect(hint.parentElement!.classList.contains("svc-expression-editor__anchor")).toBe(true);
       expect(hint.getAttribute("role")).toBe("tooltip");
       expect(Array.from(hint.children).map(outerHTML)).toEqual([
-        "<span>iif(</span>", "<span>condition: condition</span>", "<span>, </span>",
-        "<span class=\"svc-expression-editor__signature-current\">valueIfTrue: any</span>", "<span>, </span>",
-        "<span>valueIfFalse: any</span>", "<span>): any</span>"
+        // a line breaks only at a separator: the spaces of a parameter and of the return type are non-breaking
+        "<span>iif(</span>", "<span>condition:&nbsp;condition</span>", "<span>, </span>",
+        "<span class=\"svc-expression-editor__signature-current\">valueIfTrue:&nbsp;any</span>", "<span>, </span>",
+        "<span>valueIfFalse:&nbsp;any</span>", "<span>):&nbsp;any</span>"
       ]);
     });
     it("the variable picker with a highlighted row and its title", async () => {

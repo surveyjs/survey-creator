@@ -262,12 +262,16 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     if (!editor || !this.isEditorFocused || editor.readOnly) return undefined;
     const help = editor.getSignatureHelp();
     if (!help) return undefined;
+    // the hint wraps in a narrow field: a line breaks only at the space of a ", " separator, so a parameter
+    // ("format?: string") and the return type keep their spaces non-breaking
+    const keepTogether = (text: string): string => text.replace(/ /g, "\u00A0");
     const parts: Array<{ text: string, isCurrent?: boolean }> = [{ text: help.name + "(" }];
     help.parameterTexts.forEach((param, index) => {
       if (index > 0) parts.push({ text: ", " });
-      parts.push(index === help.parameterIndex ? { text: param, isCurrent: true } : { text: param });
+      const text = keepTogether(param);
+      parts.push(index === help.parameterIndex ? { text: text, isCurrent: true } : { text: text });
     });
-    parts.push({ text: ")" + (!!help.returnType ? ": " + help.returnType : "") });
+    parts.push({ text: keepTogether(")" + (!!help.returnType ? ": " + help.returnType : "")) });
     const res: IExpressionEditSignatureHint = { parts: parts };
     if (!!help.description) res.description = help.description;
     return res;
@@ -332,6 +336,15 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     this.isEditorFocused = false;
     this.hoveredProblemIndex = -1;
     this.endEditorSession();
+  }
+  // The renderer calls it when its input is on the page. A component mounted again over the same input (React
+  // StrictMode unmounts and mounts it again in development; onEditorRemoved ran meanwhile) gets no new focus event
+  // if the input kept the focus: the focus state is read from the page. The banner focuses the input right after
+  // the first mount, before StrictMode's second one.
+  public onEditorMounted(input: HTMLElement): void {
+    if (this.isDisposed || !input || this.isEditorFocused) return;
+    const root = <Document | ShadowRoot>(input.getRootNode ? input.getRootNode() : input.ownerDocument);
+    if (!!root && root.activeElement === input)this.isEditorFocused = true;
   }
   // The input is left: the suggestions close
   private endEditorSession(): void {

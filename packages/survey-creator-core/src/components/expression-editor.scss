@@ -232,9 +232,12 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   bottom: 100%;
   left: 0;
   box-sizing: border-box;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  // as wide as the text, up to the field's width (updateCaretAnchor sets max-width); a longer signature wraps
+  // between parameters (findSignatureHint keeps a parameter's spaces non-breaking) and grows upward, away from
+  // the caret's line. A parameter wider than the field breaks anywhere
+  width: max-content;
+  white-space: normal;
+  overflow-wrap: anywhere;
   color: var(--sjs2-color-fg-basic-secondary, #00000091);
 }
 

@@ -251,6 +251,16 @@ test.describe(title, () => {
     expect(await getSelection(textarea)).toEqual([startText.length, startText.length]);
   });
 
+  test("in place: the signature hint shows in the editor a click has opened", async ({ page }) => {
+    // the React test page renders in StrictMode: the editor is mounted twice over the focused textarea
+    await startEditing(page);
+    await page.keyboard.type(" + iif(1, ");
+    const hint = getContent(page).locator(".svc-expression-editor__signature");
+    await expect(hint).toBeVisible();
+    await expect(hint.locator(".svc-expression-editor__signature-current")).toHaveText(/^valueIfTrue/);
+    await expect(getTextarea(page)).toHaveAttribute("aria-describedby", await hint.getAttribute("id") as string);
+  });
+
   test("in place: the suggestions are drawn over the designer's scrollbar", async ({ page }) => {
     await startEditing(page);
     // the caret far enough to the right for the list, opened at the caret, to reach the designer's right edge
