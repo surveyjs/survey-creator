@@ -179,9 +179,8 @@
   }
 }
 
+// The drop placeholder keeps the size of the dragged choice row: the row content is hidden, not removed
 .svc-item-value--ghost {
-  height: var(--sjs2-size-x600);
-
   .svc-item-value__ghost {
     display: block;
   }
@@ -191,7 +190,7 @@
   }
 
   .svc-item-value__item {
-    display: none;
+    visibility: hidden;
   }
 
   .sv-string-viewer,
@@ -236,11 +235,9 @@
   display: none;
   background: var(--sjs2-color-bg-basic-primary-dim);
   border-radius: var(--sjs2-radius-x100);
-  width: calc(var(--sjs2-base-unit-size) * 25);
-  height: var(--sjs2-size-x500);
   z-index: 11;
   position: absolute;
-  left: 35px;
+  inset: 0;
 }
 
 .svc-creator--mobile .svc-tab-designer {
