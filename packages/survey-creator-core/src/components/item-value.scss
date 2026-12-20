@@ -291,3 +291,36 @@
 .svc-choice-elements-button-container {
   margin-left: auto;
 }
+
+// Touch screens: the drag handle of a choice is on the right edge of the row, as in the survey on mobile;
+// the remove / add button stays on the left. The rows keep room for the handle on the right,
+// and the handle is aligned with the first line of the choice text, as the other controls.
+.svc-creator--touch .svc-tab-designer {
+  .svc-question__content--ranking,
+  .sd-selectbase,
+  .svc-question__dropdown-choices {
+    // The row stays inside the question paddings, so the controls have the same inset on both sides
+    .svc-item-value-wrapper.svc-item-value-wrapper {
+      margin-left: 0;
+      padding-right: var(--sjs2-size-x400);
+    }
+
+    // The left controls hold only the remove / add button: no empty space where the handle was
+    .svc-item-value-wrapper .svc-item-value-controls:not(.svc-choice-elements-button-container) {
+      min-width: var(--sjs2-size-x400);
+    }
+
+    .svc-item-value-controls__drag {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      height: var(--sjs2-size-x400);
+      padding: 0 var(--sjs2-spacing-x050);
+      line-height: var(--sjs2-typography-line-height-component-label-content);
+      margin: calc(var(--sjs2-spacing-x150) - 0.5 * var(--sjs2-size-x400) + 0.5 * max(var(--sjs2-size-component-radio-box), 1lh)) 0;
+    }
+  }
+}
