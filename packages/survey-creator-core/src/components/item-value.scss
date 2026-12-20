@@ -120,12 +120,6 @@
   }
 }
 
-// Ranking with the rank dropdown: the rank button of the "new item" row keeps the read-only look
-// of the design surface and is dimmed, like the row text
-.sv-ranking--rank-dropdown .svc-item-value--new .sv-ranking-item__rank-dropdown-control {
-  opacity: var(--sjs2-opacity-x050);
-}
-
 .sv-ranking {
   .svc-item-value-wrapper {
     align-items: center;
