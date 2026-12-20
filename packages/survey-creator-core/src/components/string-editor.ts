@@ -446,6 +446,16 @@ export class StringEditorViewModelBase extends Base {
       return;
     }
 
+    const newChoiceQuestion = this.newChoiceQuestion;
+    if (newChoiceQuestion) {
+      this.addChoiceFromNewItem(newChoiceQuestion, this.getClearedText(event.target));
+      event.target.innerText = this.locString.renderedHtml;
+      this.errorText = null;
+      this.focused = false;
+      window?.getSelection().removeAllRanges();
+      return;
+    }
+
     let clearedText = this.getClearedText(event.target);
     this.errorText = this.getErrorTextOnChanged(clearedText);
 
@@ -478,6 +488,36 @@ export class StringEditorViewModelBase extends Base {
     }
     this.focused = false;
     window?.getSelection().removeAllRanges();
+  }
+
+  // The "new item" row of a choice question (question.newItem): its text is a placeholder,
+  // and editing it adds a choice with the typed text
+  private get newChoiceQuestion(): QuestionSelectBase {
+    const item = this.locString.owner;
+    if (!(item instanceof ItemValue) || !item.isGhost) return null;
+    const question = item.locOwner;
+    return question instanceof QuestionSelectBase && question.newItem === item ? question : null;
+  }
+  private newChoiceAdded: boolean = false;
+  private addChoiceFromNewItem(question: QuestionSelectBase, text: string): void {
+    this.newChoiceAdded = false;
+    if (!this.creator || !text || text === this.locString.renderedHtml) return;
+    if (!this.creator.isCanModifyProperty(question.newItem, this.locString.name)) return;
+    const choices = question.choices;
+    let value: any = this.creator.getNextItemValue(question);
+    if (this.creator.inplaceEditChoiceValues) {
+      value = !!ItemValue.getItemByValue(choices, text) ? getNextItemValue(text, choices) : text;
+    }
+    const item = question.createItemValue(value);
+    if (!this.creator.inplaceEditChoiceValues) item.text = text;
+    // One push: adding the choice with its text is a single undo step
+    choices.push(item);
+    this.creator.onItemValueAddedCallback(question, "choices", item, choices);
+    // The "new item" row offers the next value and text
+    question.newItem.value = this.creator.getNextItemValue(question);
+    const nextText = getNextItemText(question.choices);
+    if (nextText) question.newItem.text = nextText;
+    this.newChoiceAdded = true;
   }
 
   private isFocusMovingToAddQuestionButton(event: any): boolean {
@@ -618,7 +658,12 @@ export class StringEditorViewModelBase extends Base {
   public onKeyDown(event: KeyboardEvent): boolean {
     if (event.keyCode === 13 && !event.shiftKey) {
       this.blurEditor();
-      if (!event.ctrlKey && !event.metaKey) {
+      if (this.newChoiceAdded) {
+        // Enter on the "new item" row added a choice: stay on the row to type the next one
+        this.newChoiceAdded = false;
+        this.connector.setAutoFocus();
+        this.connector.activateEditor();
+      } else if (!event.ctrlKey && !event.metaKey) {
         this.connector.onEditComplete.fire(this, {});
       }
       this.done(event);

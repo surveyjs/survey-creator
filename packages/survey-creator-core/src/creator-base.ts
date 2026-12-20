@@ -2473,7 +2473,11 @@ export class SurveyCreatorModel extends Base
         obj.ownerPropertyName || propertyName
       );
       let allowEdit = true;
-      if (parentObj instanceof QuestionSelectBase) allowEdit = (parentObj as QuestionSelectBase).isItemInList(obj);
+      // The "new item" row (question.newItem) is not in the list: editing its text adds a choice,
+      // so it is editable when a choice can be added
+      const isNewChoice = parentObj instanceof QuestionSelectBase && (parentObj as QuestionSelectBase).newItem === obj;
+      if (parentObj instanceof QuestionSelectBase && !isNewChoice) allowEdit = (parentObj as QuestionSelectBase).isItemInList(obj);
+      if (isNewChoice && this.maxChoices > 0 && (parentObj as QuestionSelectBase).choices.length >= this.maxChoices) return false;
 
       const allowQuestionOperations = this.getElementAllowOperations(parentObj);
       if (allowQuestionOperations.allowEdit === false)
@@ -2486,7 +2490,7 @@ export class SurveyCreatorModel extends Base
         obj,
         options
       );
-      if (options.allowEdit === false) {
+      if (options.allowEdit === false || isNewChoice && options.allowAdd === false) {
         return false;
       }
 

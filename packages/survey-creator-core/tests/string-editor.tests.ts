@@ -1352,3 +1352,51 @@ test("onCollectionItemDeleting should fire when removing matrixdropdown columns 
   expect(question.columns.map(c => c.name)).toEqual(["Column 1"]);
 });
 
+
+test("StringEditor: typing into the new item row adds a choice", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "checkbox", name: "q1", choices: ["Item 1", "Item 2"] }] };
+  const question = <QuestionCheckboxModel>creator.survey.getQuestionByName("q1");
+  expect(question.visibleChoices.indexOf(question.newItem) > -1).toBeTruthy();
+  const newItem = question.newItem;
+  new ItemValueWrapperViewModel(creator, question, newItem);
+  expect(newItem.text).toBe("Item 3");
+  const editor = new StringEditorViewModelBase(newItem.locText, creator);
+  expect(editor.contentEditable).toBeTruthy();
+  const target = (text: string) => ({ innerText: text, innerHTML: text, textContent: text, setAttribute: () => { }, removeAttribute: () => { } });
+
+  editor.onBlur({ target: target("Item 3") });
+  expect(question.choices.length, "the placeholder text is not a choice").toBe(2);
+  editor.onBlur({ target: target("") });
+  expect(question.choices.length, "an empty text is not a choice").toBe(2);
+
+  const blurTarget = target("Apple");
+  editor.onBlur({ target: blurTarget });
+  expect(question.choices.length).toBe(3);
+  expect(question.choices[2].text).toBe("Apple");
+  expect(question.choices[2].value).toBe("Item 3");
+  expect(question.newItem, "the new item row stays").toBe(newItem);
+  expect(newItem.text, "the new item row offers the next text").toBe("Item 4");
+  expect(blurTarget.innerText, "the row shows the placeholder again").toBe("Item 4");
+
+  creator.undo();
+  expect(question.choices.length, "one undo step").toBe(2);
+});
+
+test("StringEditor: the new item row is read-only when a choice can't be added", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "radiogroup", name: "q1", choices: ["Item 1", "Item 2"] }] };
+  const question = <QuestionRadiogroupModel>creator.survey.getQuestionByName("q1");
+  question.visibleChoices;
+  const editor = new StringEditorViewModelBase(question.newItem.locText, creator);
+  expect(editor.contentEditable).toBeTruthy();
+
+  creator.maxChoices = 2;
+  expect(editor.contentEditable, "maxChoices is reached").toBeFalsy();
+  creator.maxChoices = 0;
+
+  creator.onCollectionItemAllowOperations.add((_, options) => { options.allowAdd = false; });
+  expect(editor.contentEditable, "adding is not allowed").toBeFalsy();
+  editor.onBlur({ target: { innerText: "Apple", innerHTML: "Apple", textContent: "Apple", setAttribute: () => { }, removeAttribute: () => { } } });
+  expect(question.choices.length).toBe(2);
+});
