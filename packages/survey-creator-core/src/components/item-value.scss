@@ -295,10 +295,12 @@
 // Touch screens: the drag handle of a choice is on the right edge of the row, as in the survey on mobile;
 // the remove / add button stays on the left. The rows keep room for the handle on the right,
 // and the handle is aligned with the first line of the choice text, as the other controls.
-.svc-creator--touch .svc-tab-designer {
-  .svc-question__content--ranking,
-  .sd-selectbase,
-  .svc-question__dropdown-choices {
+// The dragged copy of a choice has the same layout.
+.svc-creator--touch {
+  .svc-tab-designer .svc-question__content--ranking,
+  .svc-tab-designer .sd-selectbase,
+  .svc-tab-designer .svc-question__dropdown-choices,
+  .sv-drag-drop-choices-shortcut {
     // The row stays inside the question paddings, so the controls have the same inset on both sides
     .svc-item-value-wrapper.svc-item-value-wrapper {
       margin-left: 0;
