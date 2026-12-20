@@ -120,6 +120,22 @@
   }
 }
 
+// Ranking with the rank dropdown: the "new item" row shows its rank button and its "+"
+// in the disabled look of the tertiary action (like a "+" blocked by maxSelectedChoices in the survey)
+.sv-ranking--rank-dropdown .svc-item-value--new {
+  .sd-action.sv-ranking-item__rank-dropdown-control.sv-ranking-item__rank-dropdown-control {
+    --sd-action-disabled-background: var(--sjs2-color-component-action-neutral-tertiary-disabled-bg);
+    --sd-action-disabled-title-color: var(--sjs2-color-component-action-neutral-tertiary-disabled-label);
+    --sd-action-disabled-box-shadow: var(--sjs2-border-effect-component-action-neutral-tertiary-disabled);
+  }
+
+  .sv-ranking-item__index--empty.sv-ranking-item__index--empty {
+    --sv-ranking-action-bg: var(--sjs2-color-component-action-neutral-tertiary-disabled-bg);
+    --sv-ranking-action-icon: var(--sjs2-color-component-action-neutral-tertiary-disabled-icon);
+    --sv-ranking-action-border: var(--sjs2-border-effect-component-action-neutral-tertiary-disabled);
+  }
+}
+
 .sv-ranking {
   .svc-item-value-wrapper {
     align-items: center;
