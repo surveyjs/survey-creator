@@ -455,12 +455,14 @@ test("Export settings.translation.prefix", () => {
   });
   var translation = new Translation(survey);
   translation.reset();
-  const exportStr1 = translation.exportToCSV();
   const oldExportPrefix = settings.translation.exportPrefix;
+  settings.translation.exportPrefix = "";
+  const exportStr1 = translation.exportToCSV();
   settings.translation.exportPrefix = "12345;";
   const exportStr2 = translation.exportToCSV();
-  expect(exportStr2).toEqual("12345;" + exportStr1);
   settings.translation.exportPrefix = oldExportPrefix;
+  expect(exportStr1.charCodeAt(0)).not.toBe(0xfeff);
+  expect(exportStr2).toEqual("12345;" + exportStr1);
 });
 test("Merging a locale with default", () => {
   surveyLocalization.defaultLocale = "de";
@@ -718,4 +720,53 @@ test("Do not translate url properties", () => {
   const group: TranslationGroup = new TranslationGroup("root", survey);
   const logo = group.items.find(item => item.name === "logo");
   expect(logo).toBeFalsy();
+});
+// "Size" in German, with the two letters Excel breaks.
+const csvGerman = "Gr\u00f6\u00dfe";
+test("CSV export starts with a UTF-8 byte order mark by default, #8297", () => {
+  const survey = new SurveyModel({
+    elements: [{ type: "text", name: "q1", title: { default: "Size", de: csvGerman } }]
+  });
+  const translation = new Translation(survey);
+  translation.reset();
+  const csv = translation.exportToCSV();
+  expect(csv.charCodeAt(0)).toBe(0xfeff);
+  expect(csv).toContain(csvGerman);
+  const rows = <string[][]>parse(csv).data;
+  expect(rows[0][0]).toBe("description ↓ - language →"); // eslint-disable-line surveyjs/eslint-plugin-i18n/only-english-or-code
+});
+function importCSVBytes(translation: Translation, bytes: Array<number>): Promise<void> {
+  return new Promise<void>((resolve) => {
+    translation.importFinishedCallback = () => resolve();
+    translation.importFromCSVFile(new File([new Uint8Array(bytes)], "survey_translation.csv", { type: "text/csv" }));
+  });
+}
+function asciiBytes(text: string): Array<number> {
+  return text.split("").map(ch => ch.charCodeAt(0));
+}
+test("CSV import decodes a file Excel re-saved in Windows-1252, #8297", async () => {
+  const survey = new SurveyModel({
+    elements: [{ type: "text", name: "q1", title: "Size" }]
+  });
+  const translation = new Translation(survey);
+  translation.reset();
+  // The German word in Windows-1252: 0xF6 and 0xDF are not valid UTF-8.
+  const bytes = asciiBytes("description,default,de\r\nsurvey.page1.q1.title,Size,Gr")
+    .concat([0xf6, 0xdf]).concat(asciiBytes("e\r\n"));
+  await importCSVBytes(translation, bytes);
+  const q1 = survey.getQuestionByName("q1");
+  expect(q1.locTitle.getLocaleText("de")).toBe(csvGerman);
+  expect(q1.locTitle.getLocaleText("de")).not.toContain("\ufffd");
+});
+test("CSV import keeps reading UTF-8 files, with and without a byte order mark, #8297", async () => {
+  const survey = new SurveyModel({
+    elements: [{ type: "text", name: "q1", title: "Size" }, { type: "text", name: "q2", title: "Width" }]
+  });
+  const translation = new Translation(survey);
+  translation.reset();
+  const encoder = new TextEncoder();
+  await importCSVBytes(translation, Array.from(encoder.encode("description,default,de\r\nsurvey.page1.q1.title,Size," + csvGerman + "\r\n")));
+  expect(survey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBe(csvGerman);
+  await importCSVBytes(translation, Array.from(encoder.encode("\ufeffdescription,default,de\r\nsurvey.page1.q2.title,Width,Breite " + csvGerman + "\r\n")));
+  expect(survey.getQuestionByName("q2").locTitle.getLocaleText("de")).toBe("Breite " + csvGerman);
 });

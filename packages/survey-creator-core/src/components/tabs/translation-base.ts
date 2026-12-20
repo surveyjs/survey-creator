@@ -1409,12 +1409,25 @@ export class TranslationBase extends Base implements ITranslationLocales {
     }
   }
   public importFromCSVFile(file: File) {
-    var self = this;
-    parse(file, {
-      complete: function (results, file) {
-        self.importFromNestedArray(<string[][]>results.data);
-      }
-    });
+    if (typeof TextDecoder === "undefined" || typeof FileReader === "undefined") {
+      parse(file, { complete: (results) => this.importFromNestedArray(<string[][]>results.data) });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = TranslationBase.decodeCSVFileBytes(<ArrayBuffer>reader.result);
+      this.importFromNestedArray(<string[][]>parse(text).data);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+  // A file that is not valid UTF-8 is the one Excel on Windows saves as "CSV (comma delimited)":
+  // it is in the ANSI code page, read as Windows-1252 instead of storing U+FFFD for every non-ASCII letter.
+  private static decodeCSVFileBytes(buffer: ArrayBuffer): string {
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+    } catch{
+      return new TextDecoder("windows-1252").decode(buffer);
+    }
   }
   translateItemAfterRender(item: TranslationItem, el: any, locale: string) {
     if (!this.translateItemAfterRenderCallback) return;

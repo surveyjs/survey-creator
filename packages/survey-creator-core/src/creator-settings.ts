@@ -19,8 +19,9 @@ var closeBracketValue = "";
 export var settings = {
   translation: {
     sortByName: false,
-    //Set it to \xef\xbb\xbf; to tell system that it is UTF8 file. You can use other prefix as well
-    exportPrefix: "",
+    // The text the exported CSV starts with. The UTF-8 byte order mark makes Excel read the file as UTF-8
+    // (without it Excel on Windows reads it in the ANSI code page). Set it to "" to export without the mark.
+    exportPrefix: "\uFEFF",
     /*
      * The maximum number of locales that user can select at once for translation
      */
