@@ -360,6 +360,7 @@ const defaultProperties: ISurveyPropertiesDefinition = {
   },
   ranking: {
     properties: [
+      { name: "rankDropdownEnabled" },
       { name: "selectToRankEnabled" },
       { name: "selectToRankAreasLayout" },
       "selectToRankEmptyRankedAreaText",
