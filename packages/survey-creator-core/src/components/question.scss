@@ -811,7 +811,7 @@ svc-question,
 
 .svc-question__drag-area {
   position: absolute;
-  cursor: move;
+  cursor: grab;
   top: 0;
   left: 0;
   height: var(--sjs2-size-x350, 28px);
