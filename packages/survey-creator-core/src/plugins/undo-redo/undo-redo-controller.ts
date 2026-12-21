@@ -77,21 +77,31 @@ export class UndoRedoController extends Base {
     this.undoRedoManager = new UndoRedoManager();
     this.undoRedoManager.changesFinishedCallback = (actions: UndoRedoAction[], isUndo: boolean) => {
       if (this.notifySurveyMoveItem(actions, isUndo)) return;
+      let reportedActions: UndoRedoAction[] = [];
       for (let i = actions.length - 1; i >= 0; i--) {
-        const action = actions[i];
-        if (!!action) {
-          const changes = action.getChanges(isUndo);
-          // The collaboration journal records a localizable string change by lastChangedLoc: the action's own locale
-          const locStr = changes.locale !== undefined ? action.getLocalizableString() : undefined;
-          if (!!locStr) locStr.lastChangedLoc = changes.locale;
-          this.creator.notifySurveyPropertyChanged({
-            name: changes.propertyName,
-            target: changes.object,
-            oldValue: changes.oldValue,
-            newValue: changes.newValue
-          });
-        }
+        if (!!actions[i]) reportedActions.push(actions[i]);
       }
+      // The collaboration journal addresses an object by its name or value after the change: an undo or redo
+      // reports a name or value change before the changes of the object it has renamed
+      if (this.undoRedoManager.isFinishingUndoRedo) {
+        const isRename = (action: UndoRedoAction): boolean => {
+          const propertyName = action.getChanges(isUndo).propertyName;
+          return propertyName === "name" || propertyName === "value";
+        };
+        reportedActions = reportedActions.filter(action => isRename(action)).concat(reportedActions.filter(action => !isRename(action)));
+      }
+      reportedActions.forEach(action => {
+        const changes = action.getChanges(isUndo);
+        // The collaboration journal records a localizable string change by lastChangedLoc: the action's own locale
+        const locStr = changes.locale !== undefined ? action.getLocalizableString() : undefined;
+        if (!!locStr) locStr.lastChangedLoc = changes.locale;
+        this.creator.notifySurveyPropertyChanged({
+          name: changes.propertyName,
+          target: changes.object,
+          oldValue: changes.oldValue,
+          newValue: changes.newValue
+        });
+      });
     };
     this.undoRedoManager.canUndoRedoCallback = () => {
       this.updateUndeRedoActions();

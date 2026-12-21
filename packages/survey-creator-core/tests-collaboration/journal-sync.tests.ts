@@ -1186,3 +1186,16 @@ test("journal-sync: a change made while a transaction is reported reaches the pe
   expect(creatorA.survey.pageCount).toBe(2);
   expect(creatorB.JSON, "undo").toEqual(creatorA.JSON);
 });
+
+test("journal-sync: clearTranslationsOnSourceTextChange - a rename, its undo and redo reach the peer with the cleared title translations, Bug#8274", () => {
+  const json = { elements: [{ type: "text", name: "q1", title: { de: "q1 de" } }] };
+  const { creatorA, creatorB } = makeCreators(json, { clearTranslationsOnSourceTextChange: true });
+  creatorA.survey.getQuestionByName("q1").name = "q1_new";
+  expect(creatorA.survey.getQuestionByName("q1_new").locTitle.getLocaleText("de")).toBeFalsy();
+  expect(creatorB.JSON, "rename").toEqual(creatorA.JSON);
+  creatorA.undo();
+  expect(creatorA.survey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBe("q1 de");
+  expect(creatorB.JSON, "undo").toEqual(creatorA.JSON);
+  creatorA.redo();
+  expect(creatorB.JSON, "redo").toEqual(creatorA.JSON);
+});
