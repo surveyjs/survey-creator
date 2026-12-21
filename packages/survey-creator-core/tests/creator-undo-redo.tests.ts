@@ -637,6 +637,22 @@ describe("Undo/redo of a localizable string in its own locale, Bug#8274", () => 
     expect(q1.name).toBe("q1");
     expect(q1.locTitle.getJson()).toEqual({ de: "q1 de" });
   });
+  test("an edit does not merge into an older change of the same property past the last one", () => {
+    const creator = createCreator("a");
+    const q1 = getQ1(creator);
+    creator.startUndoRedoTransaction("t1");
+    q1.title = "b";
+    q1.title = "c";
+    creator.stopUndoRedoTransaction();
+    q1.title = "b";
+    creator.undo();
+    expect(q1.title, "undo #1").toBe("c");
+    creator.undo();
+    expect(q1.title, "undo #2").toBe("a");
+    creator.redo();
+    creator.redo();
+    expect(q1.title, "redo").toBe("b");
+  });
   test("a change made while a transaction is reported reaches onModified: the empty last page is deleted", () => {
     const creator = new CreatorTester();
     creator.JSON = { pages: [

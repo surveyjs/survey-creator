@@ -60,8 +60,9 @@ export class UndoRedoManager {
     const actions = lastTransaction.actions;
     for (let i = actions.length - 1; i >= 0; i--) {
       const action = actions[i];
-      if (action.tryMerge(sender, propertyName, newValue, locale)) return true;
       if (!(action instanceof UndoRedoAction) || !action.isPropertyOf(sender, propertyName)) return false;
+      // Only the last change of the same locale can take the edit: an older one would be redone before a newer one
+      if (action.locale === locale) return action.tryMerge(sender, propertyName, newValue, locale);
     }
     return false;
   }
@@ -300,6 +301,9 @@ export class UndoRedoAction implements IUndoRedoAction {
   }
   public getLocalizableString(): LocalizableString {
     return this._sender.getLocalizableString(this._propertyName);
+  }
+  public get locale(): string {
+    return this._locale;
   }
   public isPropertyOf(sender: Base, propertyName: string): boolean {
     return sender === this._sender && propertyName === this._propertyName;
