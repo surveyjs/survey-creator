@@ -2,6 +2,7 @@ import { QuestionAdornerViewModel } from "../src/components/question";
 import { Action, ComponentCollection, PopupDropdownViewModel, QuestionMatrixDropdownModel, QuestionMatrixModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
 import { CreatorTester } from "./creator-tester";
 import { PageAdorner } from "../src/components/page";
+import { PanelAdornerViewModel } from "../src/components/panel";
 import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
 import { QuestionToolboxItem } from "../src/toolbox";
 import { DropIndicatorPosition } from "../src/drag-drop-enums";
@@ -2158,4 +2159,28 @@ test("Expression question: the banner link of a detached adorner does nothing", 
   adorner.detachFromUI();
   params.onClick();
   expect(creator.selectedElementName).toBe("q1");
+});
+
+test("Panel adorner: Add Question is secondary in an empty panel and tertiary in a panel with questions", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "panel", name: "panel1" }] };
+  const panel = creator.survey.getPanelByName("panel1");
+  const adorner = new PanelAdornerViewModel(creator, panel, <any>undefined);
+  const add = adorner.addQuestionActionsContainer.getActionById("add");
+  const css = () => add.getActionBarItemCss();
+  expect(adorner.isEmptyElement).toBe(true);
+  expect(css()).toContain("sd-action--secondary");
+  expect(css()).not.toContain("sd-action--tertiary");
+  expect(css()).toContain("sd-action--brand");
+  expect(css()).toContain("sd-action--small");
+
+  panel.addNewQuestion("text", "q1");
+  expect(adorner.isEmptyElement).toBe(false);
+  expect(css(), "a panel with questions").toContain("sd-action--tertiary");
+  expect(css()).not.toContain("sd-action--secondary");
+
+  panel.removeElement(panel.getQuestionByName("q1"));
+  expect(adorner.isEmptyElement).toBe(true);
+  expect(css(), "empty again").toContain("sd-action--secondary");
+  adorner.dispose();
 });
