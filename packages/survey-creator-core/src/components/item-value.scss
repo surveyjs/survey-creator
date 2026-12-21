@@ -83,14 +83,14 @@
   height: auto;
   width: auto;
   cursor: move;
+  opacity: var(--sjs2-opacity-x050);
 
   .svc-item-value-controls__drag-icon {
     opacity: var(--sjs2-opacity-hidden);
   }
 
-  // Same color as the drag handle in the survey (tertiary)
   use {
-    fill: var(--sjs2-color-fg-basic-tertiary);
+    fill: var(--sjs2-color-fg-basic-secondary);
   }
 }
 
@@ -255,11 +255,6 @@
       margin-left: var(--sjs2-spacing-negative-x300);
     }
   }
-}
-
-// Ranking: the drag handle is always visible, as in the survey itself (not only on hover)
-.svc-tab-designer .svc-question__content--ranking .svc-item-value-wrapper:not(.svc-item-value--new) .svc-item-value-controls__drag-icon {
-  opacity: var(--sjs2-opacity-visible);
 }
 
 .svc-creator--touch:not(.svc-creator--mobile) .svc-tab-designer {
