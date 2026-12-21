@@ -1,11 +1,20 @@
 <ng-template #template>
   <div class="svc-carry-forward-panel-wrapper">
     <div class="svc-carry-forward-panel">
-    <span>{{model.text}} </span>
-    <span *ngIf="model.actionText" class="svc-carry-forward-panel__link">
-      <svc-action-button [text]="model.actionText" [click]="model.onClick.bind(model)">
-      </svc-action-button>
-    </span>
+    <div *ngIf="model.title; else textOnly" class="svc-question-banner__text">
+      <span class="svc-question-banner__title">{{model.title}}</span>
+      <span>{{model.text}}</span>
+    </div>
+    <ng-template #textOnly><span>{{model.text}} </span></ng-template>
+    <div *ngIf="model.buttonAction as action; else link" class="svc-carry-forward-panel__action">
+      <sv-action-bar-item [model]="action"></sv-action-bar-item>
+    </div>
+    <ng-template #link>
+      <span *ngIf="model.actionText" class="svc-carry-forward-panel__link">
+        <svc-action-button [text]="model.actionText" [click]="model.onClick.bind(model)">
+        </svc-action-button>
+      </span>
+    </ng-template>
     </div>
   </div>
 </ng-template>

@@ -377,6 +377,7 @@ test.describe(title + " dropdown collapse", () => {
     await carryForwardEditor.click();
     await getVisibleSelectListItemByText(page, "question1").click();
     await expect(page.locator("span").getByText("Copy choices from")).toHaveCount(1);
+    await expect(page.locator(".svc-carry-forward-panel .sd-action")).toHaveCount(0);
     await page.locator(".svc-carry-forward-panel").locator(".svc-action-button").getByText("question1").click();
     expect(await getSelectedElementName()).toBe("question1");
   });
@@ -384,7 +385,9 @@ test.describe(title + " dropdown collapse", () => {
   test("Choices restful banner focuses the web service URL editor of a question that is not selected", async ({ page }) => {
     await mockChoicesByUrl(page, "**/choices-url-banner*", []);
     await setJSON(page, { elements: [{ type: "dropdown", name: "q1", choicesByUrl: { url: "http://localhost/choices-url-banner" } }] });
-    await page.locator(".svc-carry-forward-panel").getByRole("button", { name: "Go to settings" }).click();
+    const settingsButton = page.locator(".svc-carry-forward-panel").getByRole("button", { name: "Go to settings" });
+    await expect(settingsButton).toHaveClass(/\bsvc-action-button\b/);
+    await settingsButton.click();
     expect(await page.evaluate(() => (window as any).creator.selectedElement.name)).toBe("q1");
     await expect(page.getByRole("textbox", { name: "Web service URL" })).toBeFocused();
   });

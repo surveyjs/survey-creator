@@ -92,7 +92,13 @@ test.describe("Expression question banner", () => {
     await expect(page.locator(".svc-side-bar__container")).toBeHidden();
     const banner = page.locator(".svc-question__content--expression .svc-carry-forward-panel");
     await expect(banner).toContainText("{price} * {quantity}");
-    await banner.getByRole("button", { name: "Edit expression" }).click();
+    const editButton = banner.getByRole("button", { name: "Edit expression" });
+    await expect(editButton).toHaveClass(/\bsd-action--brand\b/);
+    await expect(editButton).toHaveClass(/\bsd-action--tertiary-surface\b/);
+    await expect(editButton).toHaveClass(/\bsd-action--small\b/);
+    await expect(editButton).toHaveClass(/\bsd-action--border\b/);
+    await expect(banner.locator(".svc-action-button")).toHaveCount(0);
+    await editButton.click();
     await expect(page.locator(".svc-side-bar__container")).toBeVisible();
     expect(await page.evaluate(() => window["creator"].selectedElement.name)).toBe("total");
     await expect(page.getByRole("textbox", { name: "Expression", exact: true })).toBeFocused();
@@ -108,10 +114,18 @@ test.describe("Expression question banner", () => {
     await expect(banner).toContainText("{price} + 1");
     await editor.fill("");
     await editor.press("Tab");
-    await expect(banner).toContainText("No expression set");
+    await expect(banner.locator(".svc-question-banner__title")).toHaveText("No expression set");
+    await expect(banner.locator(".svc-question-banner__text")).toContainText("Define an expression to calculate or display a value dynamically");
+    await expect(banner.getByRole("button", { name: "Edit expression" })).toHaveCount(0);
+    await banner.getByRole("button", { name: "Add expression" }).click();
+    await expect(editor).toBeFocused();
+    await editor.fill("{price} + 2");
+    await editor.press("Tab");
+    await expect(banner.getByRole("button", { name: "Edit expression" })).toBeVisible();
+    await expect(banner.locator(".svc-question-banner__title")).toHaveCount(0);
   });
 
-  test("No link in a read-only creator", async ({ page }) => {
+  test("No edit action in a read-only creator", async ({ page }) => {
     await page.evaluate(() => { window["creator"].readOnly = true; });
     const banner = page.locator(".svc-question__content--expression .svc-carry-forward-panel");
     await expect(banner).toContainText("{price} * {quantity}");

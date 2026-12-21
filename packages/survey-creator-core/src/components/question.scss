@@ -1117,7 +1117,7 @@ svc-question,
   }
 }
 
-// The expression banner shows the "Edit expression" link under the expression.
+// The expression banner shows an action under the expression or empty-state text.
 // Inside the container query: a narrow container hides every banner (carry-forward-panel.scss).
 @container (min-width: #{$sd-panel-medium-min-width}) {
   .svc-question__content--expression {
@@ -1131,6 +1131,20 @@ svc-question,
       & > span:first-child {
         max-width: 100%;
         overflow-wrap: anywhere;
+      }
+
+      .svc-question-banner__text {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--sjs2-spacing-x100);
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .svc-question-banner__title {
+        @include sjs2--typography--default-strong;
+        color: var(--sjs2-color-fg-basic-primary);
       }
     }
   }

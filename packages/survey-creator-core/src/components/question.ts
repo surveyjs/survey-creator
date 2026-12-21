@@ -45,9 +45,11 @@ import type { TabDesignerPlugin } from "./tabs/designer-plugin";
 import { DomDocumentHelper } from "survey-core";
 
 export interface QuestionBannerParams {
+  title?: string;
   text: string;
   actionText: string;
   onClick: () => void;
+  buttonAction?: Action;
 }
 
 const maxExpressionBannerTextLength = 100;
@@ -275,19 +277,37 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   public createBannerParams(): QuestionBannerParams {
     return this.createCarryForwardParams() || this.createUsingRestfulParams() || this.createCustomMessagePanel() || this.createExpressionParams();
   }
+  private expressionBannerAction: Action;
   private createExpressionParams(): QuestionBannerParams {
     if (!this.isExpressionQuestion) return null;
-    return {
-      text: this.expressionBannerText || this.creator.getLocString("ed.expressionBannerPlaceholder"),
-      // An empty actionText renders the banner without a link.
-      actionText: this.canEditExpression() ? this.creator.getLocString("ed.expressionBannerLinkText") : "",
-      onClick: () => {
-        if (!this.canEditExpression()) return;
-        if (!this.creator.showSidebar) {
-          this.creator.setShowSidebar(true, true);
-        }
-        this.creator.selectElement(this.surveyElement, "expression");
+    const expressionText = this.expressionBannerText;
+    const actionKey = expressionText ? "ed.expressionBannerLinkText" : "ed.expressionBannerAddText";
+    const actionText = this.canEditExpression() ? this.creator.getLocString(actionKey) : "";
+    const onClick = () => {
+      if (!this.canEditExpression()) return;
+      if (!this.creator.showSidebar) {
+        this.creator.setShowSidebar(true, true);
       }
+      this.creator.selectElement(this.surveyElement, "expression");
+    };
+    if (actionText) {
+      if (!this.expressionBannerAction) {
+        this.expressionBannerAction = new Action({
+          id: "svc-expression-banner-edit",
+          title: actionText,
+          appearance: { style: "brand", mode: "tertiary-surface", size: "small", showBorder: true },
+          action: onClick
+        });
+      } else {
+        this.expressionBannerAction.title = actionText;
+      }
+    }
+    return {
+      title: expressionText ? undefined : this.creator.getLocString("ed.expressionBannerPlaceholder"),
+      text: expressionText || this.creator.getLocString("ed.expressionBannerDescription"),
+      actionText: actionText,
+      onClick: onClick,
+      buttonAction: actionText ? this.expressionBannerAction : undefined
     };
   }
   private canEditExpression(): boolean {
@@ -364,6 +384,11 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     this.optionItemsModifiable = canModify;
     // Setting the callback recalculates the visible choices.
     this.setCanShowOptionItemCallback();
+  }
+  public dispose(): void {
+    this.expressionBannerAction?.dispose();
+    this.expressionBannerAction = undefined;
+    super.dispose();
   }
   public detachFromUI(): void {
     // detachElement is skipped for an element that is disposed or adorned by

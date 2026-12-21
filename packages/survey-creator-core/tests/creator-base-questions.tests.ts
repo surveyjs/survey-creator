@@ -1588,6 +1588,8 @@ test("Carry-forward banner", (): any => {
   const params = q2AdornerModel.createBannerParams();
   expect(params.actionText).toBe("q11");
   expect(params.text).toBe("Choices are copied from");
+  expect(params.buttonAction).toBeUndefined();
+  expect(params.title).toBeUndefined();
   creator.selectElement(q2);
   expect(creator.selectedElementName).toBe("q2");
   params.onClick();
@@ -1619,6 +1621,8 @@ test("Choices restful banner", (): any => {
   const q1AdornerModel = new QuestionAdornerViewModel(creator, q1, undefined);
   expect(q1AdornerModel.isBannerShowing).toBeTruthy();
   expect(q1AdornerModel.createBannerParams()).toBeTruthy();
+  expect(q1AdornerModel.createBannerParams().buttonAction).toBeUndefined();
+  expect(q1AdornerModel.createBannerParams().title).toBeUndefined();
   q1.choicesByUrl.url = "";
   expect(q1AdornerModel.isBannerShowing).toBeFalsy();
   expect(q1AdornerModel.createBannerParams()).toBeFalsy();
@@ -1660,6 +1664,8 @@ test("Custom messagePanel", (): any => {
   expect(questionName).toBe("q1");
   expect(bannerParams.text).toBe("Banner text#");
   expect(bannerParams.actionText).toBe("Action text#");
+  expect(bannerParams.buttonAction).toBeUndefined();
+  expect(bannerParams.title).toBeUndefined();
   expect(creator.selectedElementName).toBe("survey");
   bannerParams.onClick();
   expect(creator.selectedElementName).toBe("q1");

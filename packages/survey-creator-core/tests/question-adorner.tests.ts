@@ -1952,7 +1952,11 @@ test("Expression question: the banner shows its expression", (): any => {
   expect(adorner.isBannerShowing).toBe(true);
   const params = adorner.createBannerParams();
   expect(params.text).toBe("{price} * {quantity}");
+  expect(params.title).toBeUndefined();
   expect(params.actionText).toBe("Edit expression");
+  expect(params.buttonAction).toBeInstanceOf(Action);
+  expect(params.buttonAction.appearance).toEqual({ style: "brand", mode: "tertiary-surface", size: "small", showBorder: true });
+  expect(adorner.createBannerParams().buttonAction).toBe(params.buttonAction);
 
   const price = creator.survey.getQuestionByName("price");
   const priceAdorner = new QuestionAdornerViewModel(creator, price, <any>undefined);
@@ -1966,8 +1970,11 @@ test("Expression question: the banner shows a placeholder when the expression is
   const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
   expect(adorner.isBannerShowing).toBe(true);
   const params = adorner.createBannerParams();
-  expect(params.text).toBe("No expression set");
-  expect(params.actionText).toBe("Edit expression");
+  expect(params.title).toBe("No expression set");
+  expect(params.text).toBe("Define an expression to calculate or display a value dynamically");
+  expect(params.actionText).toBe("Add expression");
+  expect(params.buttonAction.title).toBe("Add expression");
+  expect(params.buttonAction.appearance).toEqual({ style: "brand", mode: "tertiary-surface", size: "small", showBorder: true });
 });
 test("Expression question: the banner text updates when the expression changes", (): any => {
   const creator = new CreatorTester();
@@ -1984,12 +1991,19 @@ test("Expression question: the banner text updates when the expression changes",
   expect(adorner.createBannerParams().text).toBe("{a} + {b}");
   q1.expression = "";
   expect(changedCount).toBe(2);
-  expect(adorner.createBannerParams().text).toBe("No expression set");
+  const emptyParams = adorner.createBannerParams();
+  expect(emptyParams.title).toBe("No expression set");
+  expect(emptyParams.text).toBe("Define an expression to calculate or display a value dynamically");
+  expect(emptyParams.buttonAction.title).toBe("Add expression");
+  q1.expression = "2 + 2";
+  expect(changedCount).toBe(3);
+  expect(adorner.createBannerParams().buttonAction.title).toBe("Edit expression");
+  expect(adorner.createBannerParams().title).toBeUndefined();
 
   // The adorner stops following the question it is detached from.
   adorner.detachFromUI();
   q1.expression = "5";
-  expect(changedCount).toBe(2);
+  expect(changedCount).toBe(3);
 });
 test("Expression question: the banner shortens long and multiline expressions", (): any => {
   const creator = new CreatorTester();
@@ -2004,7 +2018,7 @@ test("Expression question: the banner shortens long and multiline expressions", 
   expect(text.length).toBe(100);
   expect(text).toBe(longExpression.substring(0, 97) + "...");
 });
-test("Expression question: clicking the banner link opens the sidebar and focuses the expression editor", (): any => {
+test("Expression question: clicking the banner action opens the sidebar and focuses the expression editor", (): any => {
   const creator = new CreatorTester();
   creator.JSON = {
     elements: [
@@ -2031,7 +2045,7 @@ test("Expression question: clicking the banner link opens the sidebar and focuse
     vi.clearAllTimers();
     vi.useRealTimers();
   });
-  adorner.createBannerParams().onClick();
+  adorner.createBannerParams().buttonAction.action();
   expect(creator.showSidebar).toBe(true);
   expect(creator.selectedElementName).toBe("q2");
   expect(log).toEqual([{ propertyName: "expression", focus: true }]);
@@ -2050,10 +2064,12 @@ test("Expression question: the banner has no link when the expression property i
   expect(adorner.isBannerShowing).toBe(true);
   expect(params.text).toBe("1 + 1");
   expect(params.actionText).toBe("");
+  expect(params.buttonAction).toBeUndefined();
 
   canShowExpression = true;
   params = adorner.createBannerParams();
   expect(params.actionText).toBe("Edit expression");
+  expect(params.buttonAction).toBeInstanceOf(Action);
 
   creator.removeSidebar = true;
   expect(adorner.createBannerParams().actionText).toBe("");
@@ -2064,6 +2080,7 @@ test("Expression question: the banner has no link when the expression property i
   params = adorner.createBannerParams();
   expect(params.text).toBe("1 + 1");
   expect(params.actionText).toBe("");
+  expect(params.buttonAction).toBeUndefined();
   const selected = creator.selectedElement;
   params.onClick();
   expect(creator.selectedElement).toBe(selected);
