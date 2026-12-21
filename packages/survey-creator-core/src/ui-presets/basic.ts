@@ -187,6 +187,13 @@ export const Basic = {
               "altText"
             ]
           },
+          "qrcode": {
+            "properties": [
+              "text",
+              "qrSize",
+              "altText"
+            ]
+          },
           "text": {
             "properties": [
               "inputType",
