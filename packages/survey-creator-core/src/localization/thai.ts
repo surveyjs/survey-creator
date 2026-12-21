@@ -3246,8 +3246,8 @@ export const thStrings = {
     navigationButtonsLocation: "ตั้งค่าตําแหน่งของปุ่มนําทางบนหน้า",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "เปิดใช้งานหน้าพรีวิวที่มีคำถามทั้งหมดหรือที่ตอบแล้ว",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "เพิ่มหน้าตัวอย่างเป็นขั้นตอนสุดท้ายในสารบัญและในแถบความคืบหน้าของประเภท \"Pages\"",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "เพิ่มหน้าตัวอย่างเป็นขั้นตอนสุดท้ายในสารบัญและในแถบความคืบหน้าประเภท \"หน้าที่เสร็จสมบูรณ์\"",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "ใช้กับคำถามทั้งหมดในแบบสำรวจ การตั้งค่านี้สามารถถูกแทนที่ได้โดยกฎการจัดตำแหน่งชื่อเรื่องที่ระดับต่ำกว่า: แผง, หน้า หรือคำถาม การตั้งค่าระดับต่ำกว่าจะยกเลิกการตั้งค่าระดับสูง",
     // "A symbol or a sequence of symbols indicating that an answer is required."

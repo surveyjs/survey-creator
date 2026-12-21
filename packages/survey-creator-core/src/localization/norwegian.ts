@@ -3246,8 +3246,8 @@ export var nbStrings = {
     navigationButtonsLocation: "Angir plasseringen av navigasjonsknapper på en side.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktiver forhåndsvisningssiden med alle eller besvarte spørsmål.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Legger til forhåndsvisningssiden som siste steg i innholdsfortegnelsen og i fremdriftslinjen for typen «Sider».",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Legger til forhåndsvisningssiden som siste steg i innholdsfortegnelsen og i fremdriftslinjen for typen «Fullførte sider».",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Gjelder alle spørsmålene i undersøkelsen. Denne innstillingen kan overstyres av titteljusteringsregler på lavere nivåer: panel, side eller spørsmål. En innstilling på lavere nivå vil overstyre de på et høyere nivå.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

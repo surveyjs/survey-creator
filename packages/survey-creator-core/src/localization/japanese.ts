@@ -3246,8 +3246,8 @@ export var jaStrings = {
     navigationButtonsLocation: "ページ上のナビゲーション ボタンの位置を設定します。",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "すべての質問または回答済みの質問のみを含むプレビューページを有効にします。",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "「ページ」タイプの目次および進行状況バーの最後のステップとしてプレビューページを追加します。",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "プレビューページを目次および「完了ページ」タイプの進行状況バーの最後のステップとして追加します。",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "アンケート内のすべての質問に適用されます。この設定は、下位レベル(パネル、ページ、または質問)のタイトル配置ルールによって上書きできます。下位レベルの設定は、上位レベルの設定よりも優先されます。",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

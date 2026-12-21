@@ -3246,8 +3246,8 @@ export var hrStrings = {
     navigationButtonsLocation: "Postavlja mjesto navigacijskih gumba na stranici.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Omogućite stranicu pretpregleda samo sa svim ili odgovorenim pitanjima.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Dodaje stranicu pregleda kao posljednji korak u sadržaj i na traku napretka tipa \"Stranice\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Dodaje stranicu pregleda kao posljednji korak u sadržaj i na traku napretka tipa \"Završene stranice\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Odnosi se na sva pitanja unutar ankete. Ova postavka može se nadjačati pravilima poravnanja naslova na nižim razinama: ploča, stranica ili pitanje. Postavka niže razine nadjačat će one na višoj razini.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

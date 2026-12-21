@@ -3246,8 +3246,8 @@ export const roStrings = {
     navigationButtonsLocation: "Setează locația butoanelor de navigare dintr-o pagină.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Activează pagina de previzualizare cu toate sau doar întrebările la care s-a răspuns.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Adaugă pagina de previzualizare ca ultim pas în cuprins și în bara de progres a tipului \"Pagini\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Adaugă pagina de previzualizare ca ultim pas în cuprins și în bara de progres a tipului \"Pagini finalizate\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Se aplică tuturor întrebărilor din chestionar. Această setare poate fi înlocuită de regulile de aliniere a titlului la niveluri inferioare: panou, pagină sau întrebare. O setare de nivel inferior va înlocui setările de nivel superior.",
     // "A symbol or a sequence of symbols indicating that an answer is required."
