@@ -3245,17 +3245,19 @@ export class SurveyCreatorModel extends Base
   }
   private clearNonDefaultLocalesInStr(locStr: LocalizableString): void {
     if (locStr) {
+      // An undo or redo restores the translations together with the source text: they are not cleared again
+      if (!!this.undoRedoManager && this.undoRedoManager.isFinishingUndoRedo) return;
       const loc = locStr.lastChangedLoc;
       if (!!loc && loc !== surveyLocalization.defaultLocale) return;
-      const ctrl = this.undoRedoController;
-      if (ctrl) ctrl.ignoreChanges = true;
+      // The cleared translations are recorded in the source text change's transaction: one undo restores them
       const locs = locStr.getLocales();
       locs.forEach(l => {
         if (l !== surveyLocalization.defaultLocale && l !== getDefaultLocaleName()) {
           locStr.setLocaleText(l, "");
         }
       });
-      if (ctrl) ctrl.ignoreChanges = false;
+      // The collaboration journal records the source text change by lastChangedLoc
+      locStr.lastChangedLoc = loc;
     }
   }
   public notifySurveyItemMoved(options: any): void {
@@ -3851,7 +3853,13 @@ export class SurveyCreatorModel extends Base
    */
   public deleteLocaleStrings(locale: string): void {
     const translation = new Translation(this.survey);
-    translation.deleteLocaleStrings(locale);
+    // One undo step brings the locale back
+    this.startUndoRedoTransaction("Delete strings for locale: " + locale);
+    try {
+      translation.deleteLocaleStrings(locale);
+    } finally {
+      this.stopUndoRedoTransaction();
+    }
   }
   private propertyGridDefinition: any;
   public getPropertyGridDefinition(): any {

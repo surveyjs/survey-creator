@@ -1,4 +1,4 @@
-import { Action, ArrayChanges, Base, ComputedUpdater, property, EventBase } from "survey-core";
+import { Action, ArrayChanges, Base, ComputedUpdater, property, EventBase, ILocalizableStringChange } from "survey-core";
 import { SurveyCreatorModel } from "../../creator-base";
 import { IUndoRedoChange, UndoRedoAction, UndoRedoManager } from "./undo-redo-manager";
 
@@ -12,12 +12,19 @@ export class UndoRedoController extends Base {
     oldValue: any,
     newValue: any,
     sender: Base,
-    arrayChanges: ArrayChanges
+    arrayChanges: ArrayChanges,
+    locChange?: ILocalizableStringChange
   ) {
     if (this.ignoreChanges || !this.undoRedoManager || !this.undoRedoManager.isCorrectProperty(sender, name)) {
       return;
     }
-    const canUndoRedoMerge = this.undoRedoManager.tryMergeTransaction(sender, name, newValue);
+    // A localizable string change is recorded with the texts of the locale it changed
+    const locale = !!locChange ? locChange.locale : undefined;
+    if (!!locChange) {
+      oldValue = locChange.oldValue;
+      newValue = locChange.newValue;
+    }
+    const canUndoRedoMerge = this.undoRedoManager.tryMergeTransaction(sender, name, newValue, locale);
     if (!canUndoRedoMerge) {
       this.undoRedoManager.startTransaction(name + " changed");
       this.undoRedoManager.onPropertyValueChanged(
@@ -25,7 +32,8 @@ export class UndoRedoController extends Base {
         oldValue,
         newValue,
         sender,
-        arrayChanges
+        arrayChanges,
+        locale
       );
       this.creator.updateElementsOnLocaleChanged(sender, name);
       this.creator.updateConditionsOnNameChanged(sender, name, oldValue);
@@ -34,8 +42,8 @@ export class UndoRedoController extends Base {
       this.creator.notifySurveyPropertyChanged({
         name: name,
         target: sender,
-        oldValue: oldValue,
-        newValue: newValue
+        oldValue: UndoRedoAction.getReportedValue(oldValue, locale),
+        newValue: UndoRedoAction.getReportedValue(newValue, locale)
       });
     }
   }
@@ -53,32 +61,47 @@ export class UndoRedoController extends Base {
         oldValue: any,
         newValue: any,
         sender: Base,
-        arrayChanges: ArrayChanges
+        arrayChanges: ArrayChanges,
+        locChange?: ILocalizableStringChange
       ) => {
         this.onSurveyPropertyValueChangedCallback(
           name,
           oldValue,
           newValue,
           sender,
-          arrayChanges
+          arrayChanges,
+          locChange
         );
       };
     }
     this.undoRedoManager = new UndoRedoManager();
     this.undoRedoManager.changesFinishedCallback = (actions: UndoRedoAction[], isUndo: boolean) => {
       if (this.notifySurveyMoveItem(actions, isUndo)) return;
+      let reportedActions: UndoRedoAction[] = [];
       for (let i = actions.length - 1; i >= 0; i--) {
-        const action = actions[i];
-        if (!!action) {
-          const changes = action.getChanges(isUndo);
-          this.creator.notifySurveyPropertyChanged({
-            name: changes.propertyName,
-            target: changes.object,
-            oldValue: changes.oldValue,
-            newValue: changes.newValue
-          });
-        }
+        if (!!actions[i]) reportedActions.push(actions[i]);
       }
+      // The collaboration journal addresses an object by its name or value after the change: an undo or redo
+      // reports a name or value change before the changes of the object it has renamed
+      if (this.undoRedoManager.isFinishingUndoRedo) {
+        const isRename = (action: UndoRedoAction): boolean => {
+          const propertyName = action.getChanges(isUndo).propertyName;
+          return propertyName === "name" || propertyName === "value";
+        };
+        reportedActions = reportedActions.filter(action => isRename(action)).concat(reportedActions.filter(action => !isRename(action)));
+      }
+      reportedActions.forEach(action => {
+        const changes = action.getChanges(isUndo);
+        // The collaboration journal records a localizable string change by lastChangedLoc: the action's own locale
+        const locStr = changes.locale !== undefined ? action.getLocalizableString() : undefined;
+        if (!!locStr) locStr.lastChangedLoc = changes.locale;
+        this.creator.notifySurveyPropertyChanged({
+          name: changes.propertyName,
+          target: changes.object,
+          oldValue: changes.oldValue,
+          newValue: changes.newValue
+        });
+      });
     };
     this.undoRedoManager.canUndoRedoCallback = () => {
       this.updateUndeRedoActions();
@@ -86,7 +109,7 @@ export class UndoRedoController extends Base {
     this.updateUndeRedoActions();
   }
   private notifySurveyMoveItem(actions: UndoRedoAction[], isUndo: boolean): boolean {
-    if (actions.length !== 2) false;
+    if (actions.length !== 2) return false;
     const act1 = actions[0];
     const act2 = actions[1];
     if (!act1 || !act2) return false;
