@@ -261,6 +261,21 @@ test.describe(title, () => {
     await expect(getTextarea(page)).toHaveAttribute("aria-describedby", await hint.getAttribute("id") as string);
   });
 
+  test("in place: the pointer crossing the suggestions keeps a function's details: Show details can be clicked", async ({ page }) => {
+    await startEditing(page);
+    await page.keyboard.type(" + iif");
+    const suggestions = getSuggestions(page);
+    await expect(suggestions).toBeVisible();
+    const toggle = suggestions.getByRole("button", { name: "Show details" });
+    await expect(toggle).toBeVisible();
+    // the pointer on its way to the details crosses the row
+    await suggestions.getByRole("option", { name: "iif" }).hover();
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    await expect(suggestions.getByRole("button", { name: "Hide details" })).toBeVisible();
+    await expect(getTextarea(page)).toHaveValue(startText + " + iif");
+  });
+
   test("in place: the suggestions are drawn over the designer's scrollbar", async ({ page }) => {
     await startEditing(page);
     // the caret far enough to the right for the list, opened at the caret, to reach the designer's right edge
