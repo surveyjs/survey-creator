@@ -1803,3 +1803,47 @@ test("Adorner should react on calling function of choiceItem", (): any => {
   adorner.dispose();
   expect(choiceItem.onExpandPanelAtDesign.length).toBe(0);
 });
+test("item value: a click on the check box of a choice that is not added yet adds it", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "checkbox", name: "q1", choices: ["Item 1", "Item 2"] }] };
+  const question = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
+  const choices = question.visibleChoices;
+  const itemAdorner = new ItemValueWrapperViewModel(creator, question, question.choices[0]);
+  const newItemAdorner = new ItemValueWrapperViewModel(creator, question, question.newItem);
+  const noneAdorner = new ItemValueWrapperViewModel(creator, question, choices.filter(c => c === question.noneItem)[0]);
+  expect(newItemAdorner.allowAdd).toBeTruthy();
+  expect(noneAdorner.allowAdd).toBeTruthy();
+
+  const row = document.createElement("div");
+  row.innerHTML = "<label class='sd-selectbase__label'><span class='sd-item__decorator sd-checkbox__decorator'><svg><use></use></svg></span><span class='text'>Item</span></label>";
+  const click = (selector: string) => <any>{ target: row.querySelector(selector), stopPropagation: () => { } };
+
+  newItemAdorner.select(newItemAdorner, click(".text"));
+  expect(question.choices.length, "a click on the text does not add").toBe(2);
+  newItemAdorner.select(newItemAdorner, click("use"));
+  expect(question.choices.length, "a click on the check box adds the new item").toBe(3);
+
+  noneAdorner.select(noneAdorner, click(".sd-item__decorator"));
+  expect(question.showNoneItem, "a click on the check box turns None on").toBeTruthy();
+
+  itemAdorner.select(itemAdorner, click(".sd-item__decorator"));
+  expect(question.choices.length, "an added choice is not added again").toBe(3);
+});
+test("item value: a click on the index circle of a ranking choice that is not added yet adds it", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "ranking", name: "q1", choices: ["Item 1", "Item 2"] }] };
+  const question = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
+  const itemAdorner = new ItemValueWrapperViewModel(creator, question, question.choices[0]);
+  const newItemAdorner = new ItemValueWrapperViewModel(creator, question, question.newItem);
+
+  const row = document.createElement("div");
+  row.innerHTML = "<div class='sv-ranking-item'><div class='sv-ranking-item__index sd-ranking-item__index'><svg><use></use></svg></div><div class='text'>Item</div></div>";
+  const click = (selector: string) => <any>{ target: row.querySelector(selector), stopPropagation: () => { } };
+
+  newItemAdorner.select(newItemAdorner, click(".text"));
+  expect(question.choices.length, "a click on the text does not add").toBe(2);
+  newItemAdorner.select(newItemAdorner, click("use"));
+  expect(question.choices.length, "a click on the index circle adds the new item").toBe(3);
+  itemAdorner.select(itemAdorner, click(".sv-ranking-item__index"));
+  expect(question.choices.length, "an added choice is not added again").toBe(3);
+});
