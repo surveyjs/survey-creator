@@ -119,6 +119,46 @@
   }
 }
 
+// Choice rows on the design surface are laid out like the ranking items in the survey: a row stays in
+// the question content area, only its start goes 8px into the question padding, and the row (its hover fill)
+// is 8px wider than the content on the right as well. The drag handle icon starts at the edge of the row and
+// has no side paddings (a choice can be dragged from any place of its row, so no extra hit area is needed):
+// the remove / add button follows the icon, and the controls column is the icon + the button.
+// Touch screens and narrow layouts keep their own layout
+.svc-creator:not(.svc-creator--touch):not(.svc-creator--mobile) {
+  .svc-tab-designer .svc-question__content--ranking,
+  .svc-tab-designer .sd-selectbase,
+  .svc-tab-designer .svc-question__dropdown-choices {
+    .svc-item-value-wrapper {
+      margin-left: var(--sjs2-spacing-negative-x100);
+      margin-right: var(--sjs2-spacing-negative-x100);
+      padding-right: var(--sjs2-spacing-x100);
+      border-radius: var(--sjs2-radius-form);
+    }
+
+    // Hover fill on a choice that can be dragged, as on the ranking items in the survey
+    @media (hover: hover) {
+      .svc-item-value-wrapper:not(.svc-item-value--new, .svc-item-value--ghost):has(.svc-item-value-controls__drag):hover {
+        background: var(--sjs2-color-bg-basic-primary-dim);
+      }
+    }
+  }
+
+  .svc-tab-designer .svc-question__content--ranking,
+  .svc-tab-designer .sd-selectbase,
+  .svc-tab-designer .svc-question__dropdown-choices,
+  .sv-drag-drop-choices-shortcut {
+    .svc-item-value-controls__drag {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .svc-item-value-wrapper .svc-item-value-controls {
+      min-width: calc(var(--sjs2-size-x300) + var(--sjs2-size-x400));
+    }
+  }
+}
+
 .sv-string-editor {
   cursor: text;
 }
