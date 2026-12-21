@@ -154,8 +154,10 @@ export class ExpressionBannerModel extends Base {
     if (el.isDisposed || !this.canEdit()) return;
     const oldValue = el.expression;
     const newValue = editorTextToExpression(text);
-    // the cache's listeners update the text, and the property grid's editor
-    if (!!this.getError(newValue)) {
+    // The text is checked as the editor shows it, with its \n escapes: the property grid checks its editor's
+    // text, so a host's onPropertyDisplayCustomError gets the same value from both.
+    // The cache's listeners update the text, and the property grid's editor.
+    if (!!this.getError(text)) {
       setErroredValue(el, propertyName, text);
       return;
     }
@@ -313,10 +315,11 @@ export class ExpressionBannerModel extends Base {
   private get hasProblem(): boolean {
     return this.getPropertyValue("hasProblem", undefined, () => this.calcHasProblem());
   }
+  // the value is checked as the editor shows it, as commitEditing checks a text
   private calcHasProblem(): boolean {
     if (this.erroredExpression !== undefined) return true;
-    const expression = this.expression;
-    return !!expression && !!this.getError(expression);
+    const text = this.getEditorText();
+    return !!text && !!this.getError(text);
   }
   // The text of an edit that was not written for an error: the property grid keeps it in the same place
   // and shows it in its editor (errored-value-cache)
@@ -332,7 +335,7 @@ export class ExpressionBannerModel extends Base {
     const errored = this.erroredExpression;
     return errored !== undefined ? errored : expressionToEditorText(this.expression);
   }
-  // The property grid's check of a value (PropertyGridModel.validateQuestionValue): the host's error wins
+  // The property grid's check of its editor's text (PropertyGridModel.validateQuestionValue): the host's error wins
   private getError(value: string): string {
     const el = this.question;
     const error = validateExpressionText(el, propertyName, value, this.creator);

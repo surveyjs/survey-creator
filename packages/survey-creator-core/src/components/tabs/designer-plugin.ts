@@ -468,6 +468,9 @@ export class TabDesignerPlugin implements ICreatorPlugin {
   }
 
   public deactivate(): boolean {
+    // A tab switched from code leaves the focus in the banner's editor: no blur commits the edit, and the
+    // banner drops its text when it unmounts. It is committed here, before the next tab reads the survey.
+    this.editingExpressionBanner?.commitEditing();
     if (this.model) {
       this.model.dispose();
     }

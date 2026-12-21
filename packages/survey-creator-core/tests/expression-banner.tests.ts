@@ -545,6 +545,62 @@ test("Expression question: the banner field shows the host's onPropertyDisplayCu
   question.expression = "12";
   expect(banner.fieldCss).not.toContain("sd-formbox--error");
 });
+test("Expression question: the banner passes onPropertyDisplayCustomError the editor's text with the \\n escapes, as the property grid does", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const log: Array<string> = [];
+  creator.onPropertyDisplayCustomError.add((_, options) => {
+    log.push(options.value);
+    if (options.value === "'a\\nb'") options.error = "No line breaks";
+  });
+  adorner.expressionBanner.startEditing();
+  typeInExpressionEditor(adorner, "'a\\nb'");
+  adorner.expressionBanner.commitEditing();
+  expect(log.length > 0).toBe(true);
+  log.forEach(value => expect(value).toBe("'a\\nb'"));
+  expect(question.expression).toBe("1");
+  expect(question.errored_expression).toBe("'a\\nb'");
+  expect(creator.propertyGrid.getQuestionByName("expression").errors[0].text).toBe("No line breaks");
+
+  // the idle field checks the property's value as the editor shows it
+  question.expression = "'a\nb'";
+  expect(question.errored_expression).toBeUndefined();
+  expect(adorner.expressionBanner.fieldCss).toContain("sd-formbox--error");
+  question.expression = "'a'";
+  expect(adorner.expressionBanner.fieldCss).not.toContain("sd-formbox--error");
+});
+test("Expression question: switching the tab from code commits the in-place edit", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({
+    elements: [{ type: "text", name: "a" }, { type: "expression", name: "q1", expression: "1" }]
+  });
+  const banner = adorner.expressionBanner;
+  banner.startEditing();
+  typeInExpressionEditor(adorner, "{a} + 2");
+  creator.switchTab("json");
+  expect(banner.isEditing).toBe(false);
+  expect(question.expression).toBe("{a} + 2");
+  expect(creator.text).toContain("{a} + 2");
+
+  // an invalid text is kept, as on a blur
+  creator.switchTab("designer");
+  banner.startEditing();
+  typeInExpressionEditor(adorner, "{a} +");
+  creator.switchTab("test");
+  expect(banner.isEditing).toBe(false);
+  expect(question.expression).toBe("{a} + 2");
+  expect(question.errored_expression).toBe("{a} +");
+  creator.switchTab("designer");
+
+  // a canceled tab change keeps the edit open
+  banner.startEditing();
+  typeInExpressionEditor(adorner, "{a} + 3");
+  creator.onActiveTabChanging.add((_, options) => { options.allow = false; });
+  creator.switchTab("json");
+  expect(creator.activeTab).toBe("designer");
+  expect(banner.isEditing).toBe(true);
+  expect(question.expression).toBe("{a} + 2");
+});
 test("Expression question: no in-place edit when the expression cannot be edited", (): any => {
   let expressionReadOnly = true;
   const { creator, adorner } = createExpressionAdorner({ elements: [{ type: "text", name: "q0" }, { type: "expression", name: "q1", expression: "1 + 1" }] });
