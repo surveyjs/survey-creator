@@ -71,7 +71,8 @@ test("Undo/redo question removed from last page", (): any => {
   let lastActions: UndoRedoAction[] = [];
   const prevCallback = creator.undoRedoManager.changesFinishedCallback;
   creator.undoRedoManager.changesFinishedCallback = (actions: UndoRedoAction[], isUndo: boolean) => {
-    lastActions = actions;
+    // The page deletion is made while the question deletion is reported: it is reported in a call of its own
+    lastActions.push(...actions);
     prevCallback(actions, isUndo);
   };
 
@@ -635,5 +636,22 @@ describe("Undo/redo of a localizable string in its own locale, Bug#8274", () => 
     creator.undo();
     expect(q1.name).toBe("q1");
     expect(q1.locTitle.getJson()).toEqual({ de: "q1 de" });
+  });
+  test("a change made while a transaction is reported reaches onModified: the empty last page is deleted", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { pages: [
+      { name: "page1", elements: [{ type: "text", name: "q1" }] },
+      { name: "page2", elements: [{ type: "text", name: "q2" }] }
+    ] };
+    const log: Array<string> = [];
+    creator.onModified.add((sender, options) => {
+      log.push(options.type + ":" + options.name);
+    });
+    creator.deleteElement(creator.survey.getQuestionByName("q2"));
+    expect(creator.survey.pageCount).toBe(1);
+    expect(log).toContain("PROPERTY_CHANGED:pages");
+    creator.undo();
+    expect(creator.survey.pageCount, "one undo step").toBe(2);
+    expect(creator.survey.getQuestionByName("q2")).toBeTruthy();
   });
 });

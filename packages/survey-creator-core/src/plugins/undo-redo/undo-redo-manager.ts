@@ -106,8 +106,14 @@ export class UndoRedoManager {
       const prev = this.notifyingTransaction;
       this.notifyingTransaction = transaction;
       try {
-        !!this.changesFinishedCallback &&
-          this.changesFinishedCallback(transaction.actions, isUndo);
+        // A change made while the actions are reported joins the transaction (see stopTransaction): it is reported after them
+        const actions = transaction.actions;
+        let reported = 0;
+        while(reported < actions.length && !!this.changesFinishedCallback) {
+          const count = actions.length;
+          this.changesFinishedCallback(actions.slice(reported, count), isUndo);
+          reported = count;
+        }
       } finally {
         this.notifyingTransaction = prev;
       }

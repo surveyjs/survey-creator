@@ -1172,3 +1172,17 @@ test("journal-sync: clearTranslationsOnSourceTextChange - the source edit, its u
   creatorA.redo();
   expect(qB.locTitle.getJson(), "redo").toEqual("q1 en edited");
 });
+
+test("journal-sync: a change made while a transaction is reported reaches the peer: the empty last page is deleted, Bug#8274", () => {
+  const json = { pages: [
+    { name: "page1", elements: [{ type: "text", name: "q1" }] },
+    { name: "page2", elements: [{ type: "text", name: "q2" }] }
+  ] };
+  const { creatorA, creatorB } = makeCreators(json);
+  creatorA.deleteElement(creatorA.survey.getQuestionByName("q2"));
+  expect(creatorA.survey.pageCount).toBe(1);
+  expect(creatorB.JSON).toEqual(creatorA.JSON);
+  creatorA.undo();
+  expect(creatorA.survey.pageCount).toBe(2);
+  expect(creatorB.JSON, "undo").toEqual(creatorA.JSON);
+});
