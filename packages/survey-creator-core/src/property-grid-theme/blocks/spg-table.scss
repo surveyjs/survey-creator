@@ -19,6 +19,17 @@
   tbody > tr:last-of-type {
     border-bottom: 0px;
   }
+
+  // --sd-table-col-count is the rendered column count (data and action columns).
+  // Data columns share the table equally; action, empty and detail cells keep their own width.
+  .spg-table__cell:not(
+    .spg-table__cell--actions,
+    .spg-table__cell--action,
+    .spg-table__cell--empty,
+    .spg-table__cell--detail-panel
+  ) {
+    width: calc(100% / var(--sd-table-col-count));
+  }
 }
 
 .spg-table--triggers {
