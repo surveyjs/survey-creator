@@ -228,6 +228,9 @@ test.describe(title, () => {
     await page.locator(".spg-panel__content div[data-name='visibleIf'] button").filter({ hasText: "Edit" }).click();
     await page.locator(".sd-boolean--checked").click();
     await hideContentBehindPopup(page);
+    // The click leaves the pointer on the edge between the "Yes" label and the thumb that moved to "No": the hover
+    // stayed on "Yes" until Chromium hit-tested the moved thumb after a later layout. The screenshot shows "Yes" hovered.
+    await page.locator(".sv-popup.svc-property-editor .sd-boolean__label--true").hover();
     await compareScreenshot(page, page.locator(".sv-popup.svc-property-editor.sv-popup--modal-popup .sv-popup__container"), "pg-logic-popup-boolean.png");
     await showContentBehindPopup(page);
     await page.locator("button").filter({ hasText: "Cancel" }).first().click();

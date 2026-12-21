@@ -1764,7 +1764,7 @@ export var enStrings = {
     showNavigationButtons: "Sets the visibility of navigation buttons on a page.",
     navigationButtonsLocation: "Sets the location of navigation buttons on a page.",
     showPreviewBeforeComplete: "Enable the preview page with all or answered questions only.",
-    showPreviewInNavigation: "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type.",
+    showPreviewInNavigation: "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type.",
     questionTitleLocation: "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level.",
     requiredMark: "A symbol or a sequence of symbols indicating that an answer is required.",
     questionStartIndex: "Enter a number or letter with which you want to start numbering.",
