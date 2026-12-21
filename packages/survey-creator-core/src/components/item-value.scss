@@ -149,6 +149,11 @@
   }
 }
 
+// Select to rank with the rank dropdown: the "+" of a choice that is not added yet is dimmed in the same way
+.svc-tab-designer .sv-ranking--rank-dropdown .svc-item-value--new .sv-ranking-item__index--empty {
+  opacity: var(--sjs2-opacity-x050);
+}
+
 .svc-item-value__item {
   .sv-ranking-item__content {
     padding-left: 0;
