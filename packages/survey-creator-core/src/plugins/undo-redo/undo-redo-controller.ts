@@ -109,7 +109,7 @@ export class UndoRedoController extends Base {
     this.updateUndeRedoActions();
   }
   private notifySurveyMoveItem(actions: UndoRedoAction[], isUndo: boolean): boolean {
-    if (actions.length !== 2) false;
+    if (actions.length !== 2) return false;
     const act1 = actions[0];
     const act2 = actions[1];
     if (!act1 || !act2) return false;

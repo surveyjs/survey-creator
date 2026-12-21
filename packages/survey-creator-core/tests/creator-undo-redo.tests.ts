@@ -653,6 +653,23 @@ describe("Undo/redo of a localizable string in its own locale, Bug#8274", () => 
     creator.redo();
     expect(q1.title, "redo").toBe("b");
   });
+  test("a transaction that starts with a move and has other changes reports all of them", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "text", name: "q2" }, { type: "text", name: "q3" }] };
+    const page = creator.survey.pages[0];
+    const q1 = creator.survey.getQuestionByName("q1");
+    const log: Array<string> = [];
+    creator.onModified.add((sender, options) => {
+      log.push(options.type + ":" + (options.name || options.arrayName));
+    });
+    creator.startUndoRedoTransaction("move and edit");
+    page.elements.splice(0, 1);
+    page.elements.splice(1, 0, q1);
+    q1.title = "q1 title";
+    creator.stopUndoRedoTransaction();
+    expect(page.elements.map(el => el.name)).toEqual(["q2", "q1", "q3"]);
+    expect(log).toContain("PROPERTY_CHANGED:title");
+  });
   test("a change made while a transaction is reported reaches onModified: the empty last page is deleted", () => {
     const creator = new CreatorTester();
     creator.JSON = { pages: [
