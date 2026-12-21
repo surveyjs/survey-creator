@@ -161,7 +161,7 @@ test("toolbox default categories", (): any => {
   categoryNames.forEach((name) => {
     const category = toolbox.categories.filter(item => item.name === name)[0];
     expect(category, name).toBeTruthy();
-    expect(category.items.length).toBe(defaultCategories[name].length);
+    expect(category.items.length).toBe(defaultCategories[name].filter(t => ElementFactory.Instance.getAllToolboxTypes().indexOf(t) > -1).length);
   });
   const listed = new Set<string>();
   categoryNames.forEach(name => defaultCategories[name].forEach(questionType => listed.add(questionType)));
@@ -171,17 +171,27 @@ test("toolbox default categories", (): any => {
   });
 });
 
-test("qrcode is in the misc category, before filter", (): any => {
+test("qrcode is hidden by default and goes to the misc category, before filter, when shown in toolbox", (): any => {
   if (ElementFactory.Instance.getAllTypes().indexOf("qrcode") < 0) return;
-  const toolbox = new QuestionToolbox(undefined, undefined, true);
-  const misc = toolbox.categories.filter(c => c.name === "misc")[0];
-  const names = misc.items.map(item => item.id);
-  expect(names.indexOf("qrcode") > -1).toBeTruthy();
-  expect(names.indexOf("qrcode") < names.indexOf("filter")).toBeTruthy();
-  const item = toolbox.getItemByName("qrcode");
-  expect(item.title).toBe("QR Code");
-  expect(item.iconName).toBe("icon-qrcode");
-  expect(item.json.text).toBe("https://surveyjs.io");
+  expect(new QuestionToolbox(undefined, undefined, true).getItemByName("qrcode")).toBeFalsy();
+
+  const createQrCode = (name: string): any => {
+    const q = Serializer.createClass("qrcode");
+    q.name = name;
+    return q;
+  };
+  ElementFactory.Instance.registerElement("qrcode", createQrCode, true);
+  try {
+    const toolbox = new QuestionToolbox(undefined, undefined, true);
+    const misc = toolbox.categories.filter(c => c.name === "misc")[0];
+    expect(misc.items.map(item => item.id)).toEqual(["html", "expression", "image", "qrcode", "signaturepad", "filter"]);
+    const item = toolbox.getItemByName("qrcode");
+    expect(item.title).toBe("QR Code");
+    expect(item.iconName).toBe("icon-qrcode");
+    expect(item.json.text).toBe("https://surveyjs.io");
+  } finally {
+    ElementFactory.Instance.registerElement("qrcode", createQrCode, false);
+  }
 });
 
 test("filter is the last item of the misc category", (): any => {

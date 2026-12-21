@@ -152,8 +152,7 @@ test.describe(title, () => {
     await page.getByRole("textbox", { name: "Title", exact: true }).fill("Containers2");
     await page.getByRole("button", { name: "Apply" }).click();
     expect(await getRowsInputValues(items)).toEqual(["Choice Questions", "Text Input Questions", "Matrix Questions", "Misc", "Containers2"]);
-    const toolboxTexts = await getToolboxTexts(page);
-    expect(toolboxTexts[toolboxTexts.length - 1]).toEqual("Dynamic Panel");
+    expect((await getToolboxTexts(page)).slice(21, 22)).toEqual(["Dynamic Panel"]);
 
   });
 
