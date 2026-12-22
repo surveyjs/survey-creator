@@ -408,6 +408,9 @@ ReactElementFactory.Instance.registerElement("svc-expression-editor-suggestions"
 ReactElementFactory.Instance.registerElement("svc-expression-editor-picker", (props) => {
   return React.createElement(ExpressionEditorPicker, props);
 });
-ReactQuestionFactory.Instance.registerQuestion("expressionedit", (props) => {
-  return React.createElement(SurveyQuestionExpressionEdit, props);
+// The component sets up its question once (the engine, the textarea's text, the handlers): a new question
+// mounts a new component. Question ids are counted per survey, so the next property grid's question has the
+// id of the last one, and React would reuse this component for it.
+ReactQuestionFactory.Instance.registerQuestion("expressionedit", (props: any) => {
+  return React.createElement(SurveyQuestionExpressionEdit, { ...props, key: props.question?.uniqueId });
 });
