@@ -13,12 +13,13 @@ skip the first four.
 3. The request needs another property or another element (for example "and make it required", "also hide question
    X", "add a question") → `reply` with `kind: "info"` and say that this changes something outside this property.
    Do not write anything, not even a part that fits this property.
-4. Unclear → `ask_user`. Load `clarify` for the rules. Check this before writing, even when one reading looks likely:
+4. Unclear → `ask_user` (load `clarify` for the rules). Check this before writing:
    - a word of the request fits two or more questions by name or title, and the request names none of them (for
      example "the date" with `startDate` and `endDate`): ask which one is meant, do not take the first;
    - the value or the comparison is unclear.
-   Never ask what the context already answers. An option that means a question has `id` = its name and
-   `address` = `{"kind": "element", "name": "<its name>"}` (an address kind is never "question").
+   Not unclear: a question the request names, or the one that holds the compared value ("18 or older" is `age`, not
+   `birthdate` or a calculated value from it). Never ask what the context already answers. An option that means a
+   question has `id` = its name and `address` = `{"kind": "element", "name": "<its name>"}` (never kind "question").
 5. `target.currentValue` is empty → the author wants a new expression. Write it.
 6. Otherwise the author wants to change the current expression. Change it.
 
@@ -46,8 +47,7 @@ skip the first four.
 
 ## Reading more of the survey
 - Prefer the given context. It already lists the variables near the target.
-- Call read tools (`search_elements`, `list_questions`, `get_element`, `get_outline`, `get_expression_context`,
-  `get_property_schema`) only when `context.truncated.variables` is true or a name the author mentions is missing.
+- Call read tools only when `context.truncated.variables` is true or a name the author mentions is missing.
 
 ## Language
 - Explanations, questions to the author, info and refusals: the Creator UI locale (`context.locales.creator`).

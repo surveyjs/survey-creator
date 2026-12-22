@@ -7,6 +7,10 @@ Ask only when you cannot write a correct expression without the answer:
 - The comparison is unclear ("over 18": `> 18` or `>= 18` matters for the author — ask only when it changes the result
   in a way the author probably cares about; prefer the common reading otherwise).
 
+Do not ask when the request names the element by its name or title, or when one question holds the compared value
+itself ("18 or older" is `age`, not `birthdate` or a calculated value made from it). Never ask where to put a new
+question or which type it takes: load `add`, it decides both.
+
 Rules:
 - One short question in the Creator UI locale, ≤ 300 characters.
 - 2–6 options. For a question or element, set the option `address` (`{ "kind": "element", "name": "<name>" }`) and use
