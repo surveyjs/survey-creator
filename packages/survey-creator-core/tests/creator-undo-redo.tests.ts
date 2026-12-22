@@ -688,3 +688,83 @@ describe("Undo/redo of a localizable string in its own locale, Bug#8274", () => 
     expect(creator.survey.getQuestionByName("q2")).toBeTruthy();
   });
 });
+
+describe("Undo and Redo in the Translations tab, #8306", () => {
+  const json = { title: { default: "Survey en", de: "Survey de" }, elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de" } }] };
+  const createCreator = (options: any = {}): CreatorTester => {
+    const creator = new CreatorTester(Object.assign({ showTranslationTab: true, showThemeTab: false, showLogicTab: true, showJSONEditorTab: true }, options));
+    creator.JSON = JSON.parse(JSON.stringify(json));
+    return creator;
+  };
+  const isVisible = (creator: CreatorTester, id: string): boolean => creator.toolbar.getActionById(id).isVisible;
+  // The Theme tab shows its own pair only: see the toolbar order test in tests/tabs/theme-tab-plugin.tests.ts
+  test("action-undo / action-redo are visible in the Designer and Translations tabs only", () => {
+    const creator = createCreator();
+    ["designer", "translation", "preview", "logic", "json"].forEach(tab => {
+      creator.activeTab = tab;
+      const expected = tab === "designer" || tab === "translation";
+      expect(isVisible(creator, "action-undo"), tab + ": action-undo").toBe(expected);
+      expect(isVisible(creator, "action-redo"), tab + ": action-redo").toBe(expected);
+    });
+  });
+  test("Ctrl+Z / Ctrl+Y and Cmd+Z / Cmd+Y undo and redo in the Translations tab, not in a text input", () => {
+    const creator = createCreator();
+    creator.activeTab = "translation";
+    creator.survey.title = "Survey edited";
+    const key = (keyCode: number, tagName: string = "div", meta: boolean = false): void => {
+      creator["onKeyDownHandler"](<any>{ keyCode: keyCode, ctrlKey: !meta, metaKey: meta, target: { tagName: tagName } });
+    };
+    key(90, "input");
+    key(90, "textarea");
+    expect(creator.survey.title, "a text input keeps Ctrl+Z").toBe("Survey edited");
+    key(90);
+    expect(creator.survey.title, "Ctrl+Z").toBe("Survey en");
+    key(89, "input");
+    expect(creator.survey.title, "a text input keeps Ctrl+Y").toBe("Survey en");
+    key(89);
+    expect(creator.survey.title, "Ctrl+Y").toBe("Survey edited");
+    key(90, "div", true);
+    expect(creator.survey.title, "Cmd+Z").toBe("Survey en");
+    key(89, "div", true);
+    expect(creator.survey.title, "Cmd+Y").toBe("Survey edited");
+  });
+  test("the shortcuts still undo in the Designer tab and do nothing in the Logic and Preview tabs", () => {
+    const creator = createCreator();
+    creator.survey.title = "Survey edited";
+    ["logic", "preview"].forEach(tab => {
+      creator.activeTab = tab;
+      creator["onKeyDownHandler"](<any>{ keyCode: 90, ctrlKey: true, target: { tagName: "div" } });
+      expect(creator.survey.title, tab).toBe("Survey edited");
+    });
+    creator.activeTab = "designer";
+    creator["onKeyDownHandler"](<any>{ keyCode: 90, ctrlKey: true, target: { tagName: "div" } });
+    expect(creator.survey.title).toBe("Survey en");
+  });
+  test("mobile view: the footer shows Undo and Redo once in the Translations tab, without a leading separator", () => {
+    const creator = createCreator({ showPreviewTab: false });
+    creator.isMobileView = true;
+    creator.footerToolbar.flushUpdates();
+    expect(creator.footerToolbar.visibleActions.map(a => a.id)).toEqual(["svd-designer", "svd-preview", "action-undo", "action-redo", "svd-settings"]);
+    expect(creator.footerToolbar.getActionById("action-undo").needSeparator, "designer").toBeTruthy();
+    creator.activeTab = "translation";
+    creator.footerToolbar.flushUpdates();
+    expect(creator.footerToolbar.visibleActions.map(a => a.id)).toEqual(["action-undo", "action-redo"]);
+    expect(creator.footerToolbar.getActionById("action-undo").needSeparator, "translation").toBeFalsy();
+    creator.activeTab = "logic";
+    creator.footerToolbar.flushUpdates();
+    expect(creator.footerToolbar.visibleActions.map(a => a.id)).toEqual([]);
+  });
+  test("read-only Creator: the Translations tab shows Undo and Redo as the Designer does", () => {
+    const creator = createCreator({ readOnly: true });
+    // A change made by code: the Designer keeps Undo visible and enabled in a read-only Creator
+    creator.survey.title = "Survey edited";
+    const state = (): string => ["action-undo", "action-redo"].map(id => {
+      const action = creator.toolbar.getActionById(id);
+      return id + ":" + action.isVisible + ":" + action.enabled;
+    }).join(",");
+    const designerState = state();
+    expect(designerState).toBe("action-undo:true:true,action-redo:true:false");
+    creator.activeTab = "translation";
+    expect(state()).toBe(designerState);
+  });
+});
