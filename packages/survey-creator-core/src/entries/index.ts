@@ -57,6 +57,7 @@ export * from "../components/page-navigator/page-navigator";
 export * from "../components/page";
 export * from "../components/row";
 export * from "../components/question";
+export * from "../components/expression-banner";
 export * from "../components/panel";
 export * from "../components/dropdown-choices";
 export * from "../components/question-dropdown";

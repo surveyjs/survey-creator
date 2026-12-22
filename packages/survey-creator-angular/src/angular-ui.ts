@@ -90,5 +90,6 @@ export * from "./custom-questions/color.component";
 export * from "./custom-questions/file.component";
 export * from "./custom-questions/file-editor-button.component";
 export * from "./question-banner.component";
+export * from "./expression-banner.component";
 export * from "./question-element-content.component";
 export * from "./page-element-content.component";

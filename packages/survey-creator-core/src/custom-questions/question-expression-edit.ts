@@ -2,6 +2,7 @@ import { Base, DomDocumentHelper, EventBase, ITextArea, QuestionCommentModel, Qu
 import { ISurveyCreatorOptions, settings } from "../creator-settings";
 import { ExpressionEditorModel, IExpressionEditorOwner, IExpressionProblem, IExpressionProblemFix } from "../expression-editor/expression-editor";
 import { ExpressionTokenType } from "../expression-editor/expression-tokens";
+import { fitExpressionToolbar } from "./expression-toolbar-fit";
 import "../components/expression-editor.scss";
 
 export interface IExpressionEditTextUpdatedEvent {
@@ -66,6 +67,8 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   @property() activeProblem: IExpressionProblem;
   // The function call the caret is in, with the current parameter marked; kept as activeProblem is
   @property() signatureHint: IExpressionEditSignatureHint;
+  // The engine's isPopupVisible, here so a renderer that watches the question redraws the root class (editorRootClass)
+  @property({ defaultValue: false }) isEditorPopupVisible: boolean;
 
   constructor(name: string) {
     super(name);
@@ -102,6 +105,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
       editor.suggestionsPopup.onVisibilityChanged.add(() => this.updateEditorState());
       // the problems and read-only change through updateProblems and updateEditorReadOnly, which update the state
       editor.registerPropertyChangedHandlers(["selectionStart"], () => this.updateEditorState());
+      editor.registerPropertyChangedHandlers(["isPopupVisible"], () => this.isEditorPopupVisible = editor.isPopupVisible);
       editor.resetText(this.getEditorValueText());
       editor.onTextChanged.add((_, options) => this.onEngineTextChanged(options));
       editor.onToolbarListHidden.add((_, options) => this.onToolbarListHidden(options.byPicker));
@@ -258,12 +262,16 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     if (!editor || !this.isEditorFocused || editor.readOnly) return undefined;
     const help = editor.getSignatureHelp();
     if (!help) return undefined;
+    // the hint wraps in a narrow field: a line breaks only at the space of a ", " separator, so a parameter
+    // ("format?: string") and the return type keep their spaces non-breaking
+    const keepTogether = (text: string): string => text.replace(/ /g, "\u00A0");
     const parts: Array<{ text: string, isCurrent?: boolean }> = [{ text: help.name + "(" }];
     help.parameterTexts.forEach((param, index) => {
       if (index > 0) parts.push({ text: ", " });
-      parts.push(index === help.parameterIndex ? { text: param, isCurrent: true } : { text: param });
+      const text = keepTogether(param);
+      parts.push(index === help.parameterIndex ? { text: text, isCurrent: true } : { text: text });
     });
-    parts.push({ text: ")" + (!!help.returnType ? ": " + help.returnType : "") });
+    parts.push({ text: keepTogether(")" + (!!help.returnType ? ": " + help.returnType : "")) });
     const res: IExpressionEditSignatureHint = { parts: parts };
     if (!!help.description) res.description = help.description;
     return res;
@@ -329,6 +337,15 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     this.hoveredProblemIndex = -1;
     this.endEditorSession();
   }
+  // The renderer calls it when its input is on the page. A component mounted again over the same input (React
+  // StrictMode unmounts and mounts it again in development; onEditorRemoved ran meanwhile) gets no new focus event
+  // if the input kept the focus: the focus state is read from the page. The banner focuses the input right after
+  // the first mount, before StrictMode's second one.
+  public onEditorMounted(input: HTMLElement): void {
+    if (this.isDisposed || !input || this.isEditorFocused) return;
+    const root = <Document | ShadowRoot>(input.getRootNode ? input.getRootNode() : input.ownerDocument);
+    if (!!root && root.activeElement === input)this.isEditorFocused = true;
+  }
   // The input is left: the suggestions close
   private endEditorSession(): void {
     if (!this.editorValue) return;
@@ -351,10 +368,20 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
   public get hasToolbar(): boolean {
     return !!this.editorValue && !this.editorValue.readOnly;
   }
+  // The renderers' root element. --popup-open: the suggestions or a picker is open, and the editor stacks over the
+  // designer's overlay scrollbar (expression-editor.scss), which would otherwise be drawn over the popup
+  public get editorRootClass(): string {
+    return this.textAreaModel.getCssClasses().root + " svc-expression-editor" +
+      (this.hasToolbar ? " svc-expression-editor--with-toolbar" : "") +
+      (this.isEditorPopupVisible ? " svc-expression-editor--popup-open" : "");
+  }
 
   // Auto-grow: never below rows, scrolls past maxRows
   public get maxRows(): number {
-    return Math.max(this.rows || 1, settings.propertyGrid.expressionEditorMaxRows || 0);
+    return QuestionExpressionEditModel.getMaxRows(this.rows);
+  }
+  public static getMaxRows(rows: number): number {
+    return Math.max(rows || 1, settings.propertyGrid.expressionEditorMaxRows || 0);
   }
   public fitHeight(element: HTMLElement, getComputedStyle?: (el: Element) => any): void {
     if (!element || !this.renderedAutoGrow) return;
@@ -467,6 +494,15 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     const scrollbarWidth = Math.max(0, textarea.offsetWidth - textarea.clientWidth - borders);
     if (scrollbarWidth > 0) mirrorStyle.paddingRight = (parseFloat(style.paddingRight) || 0) + scrollbarWidth + "px";
     this.syncMirrorScroll(textarea, mirror);
+  }
+  // The renderers call it where the textarea's width can change, on mount and on resize, before updateMirror: the
+  // editor's toolbar shows the buttons the textarea has room for (ExpressionEditorModel.toolbarButtonLimit), and the
+  // textarea's padding, which the mirror copies, keeps room for them.
+  public fitEditorToolbar(textarea: HTMLElement): void {
+    const editor = this.editorValue;
+    if (!textarea || !editor || !this.hasToolbar) return;
+    const limit = fitExpressionToolbar(textarea);
+    if (limit !== undefined) editor.toolbarButtonLimit = limit;
   }
   public syncMirrorScroll(textarea: HTMLTextAreaElement, mirror: HTMLElement): void {
     if (!textarea || !mirror) return;

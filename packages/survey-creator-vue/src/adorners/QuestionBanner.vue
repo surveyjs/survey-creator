@@ -1,7 +1,34 @@
 <template>
   <div class="svc-carry-forward-panel-wrapper">
     <div class="svc-carry-forward-panel">
-      <span>{{ model.text }}{{ " " }}</span>
+      <template v-if="banner">
+        <div
+          v-if="banner.editor"
+          class="svc-expression-banner"
+          @keydown="onEditorKeyDown"
+          @focusout="onEditorFocusOut"
+        >
+          <SvComponent :is="'survey-expressionedit'" :question="banner.editor"></SvComponent>
+        </div>
+        <div v-else class="svc-expression-banner">
+          <div
+            ref="fieldRef"
+            :class="banner.fieldCss"
+            :role="banner.fieldRole"
+            :tabindex="banner.fieldTabIndex"
+            :aria-label="banner.fieldAriaLabel"
+            @click="onFieldClick"
+            @keydown="onFieldKeyDown"
+          >
+            <div
+              ref="textRef"
+              :class="banner.textCss"
+              :style="{ '--ctr-expression-banner-max-rows': banner.fieldMaxRows }"
+            >{{ banner.fieldText }}</div>
+          </div>
+        </div>
+      </template>
+      <span v-else>{{ model.text }}{{ " " }}</span>
       <span v-if="model.actionText" class="svc-carry-forward-panel__link">
         <SvComponent
           :is="'svc-action-button'"
@@ -14,7 +41,36 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { SvComponent } from "survey-vue3-ui";
-import type { QuestionBannerParams } from "survey-creator-core";
-defineProps<{ model: QuestionBannerParams }>();
+import { SvComponent, useBase } from "survey-vue3-ui";
+import type { ExpressionBannerModel, QuestionBannerParams } from "survey-creator-core";
+import { computed, onBeforeUnmount, onMounted, onUpdated, ref } from "vue";
+const props = defineProps<{ model: QuestionBannerParams }>();
+const fieldRef = ref<HTMLElement>();
+const textRef = ref<HTMLElement>();
+
+// Redraws on the changes of the expression banner's model: the edit mode, the field's text and its problem.
+// The model keeps the focus, the keys and the toolbar fit: the component calls its hooks.
+useBase(() => props.model.expression as ExpressionBannerModel);
+const banner = computed(() => props.model.expression);
+
+const afterRender = (): void => {
+  banner.value?.afterRender(fieldRef.value, textRef.value);
+};
+onMounted(afterRender);
+onUpdated(afterRender);
+onBeforeUnmount(() => {
+  banner.value?.beforeDestroyField();
+});
+const onFieldClick = (): void => {
+  banner.value?.startEditing();
+};
+const onFieldKeyDown = (event: KeyboardEvent): void => {
+  banner.value?.onFieldKeyDown(event);
+};
+const onEditorKeyDown = (event: KeyboardEvent): void => {
+  banner.value?.onEditorKeyDown(event);
+};
+const onEditorFocusOut = (event: FocusEvent): void => {
+  banner.value?.onEditorFocusOut(event, event.currentTarget as HTMLElement);
+};
 </script>

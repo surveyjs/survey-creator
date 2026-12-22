@@ -41,16 +41,17 @@ import { DragDropSurveyElements } from "../dragdrop-survey-elements";
 import { DropIndicatorPosition } from "../drag-drop-enums";
 import { QuestionToolbox, QuestionToolboxItem } from "../toolbox";
 import { SurveyHelper } from "../survey-helper";
-import type { TabDesignerPlugin } from "./tabs/designer-plugin";
-import { DomDocumentHelper } from "survey-core";
+import { DomDocumentHelper, QuestionExpressionModel } from "survey-core";
+import { ExpressionBannerModel } from "./expression-banner";
 
 export interface QuestionBannerParams {
   text: string;
-  actionText: string;
-  onClick: () => void;
+  // the Expression question's banner has no action
+  actionText?: string;
+  onClick?: () => void;
+  // An Expression question's banner: the renderer shows the model's field, and its editor while the edit mode is on
+  expression?: ExpressionBannerModel;
 }
-
-const maxExpressionBannerTextLength = 100;
 
 interface IConvertToSelection {
   item?: QuestionToolboxItem;
@@ -239,18 +240,25 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     const el: any = this.surveyElement;
     return !!el && el.isQuestion && el.isDescendantOf("expression") && !isContentElement(el);
   }
-  // Stored on the adorner: the renderers re-render on the adorner's property changes, not on the question's.
-  public get expressionBannerText(): string {
-    return this.getPropertyValue("expressionBannerText", undefined, () => this.getExpressionBannerText());
+  // The model of an Expression question's banner: created while the adorner holds an Expression question
+  public get expressionBanner(): ExpressionBannerModel {
+    return this.getPropertyValue("expressionBanner");
   }
-  private updateExpressionBannerText(): void {
-    this.setPropertyValue("expressionBannerText", this.getExpressionBannerText());
+  private createExpressionBanner(surveyElement: SurveyElement): void {
+    const banner = new ExpressionBannerModel(this.creator, <QuestionExpressionModel>surveyElement, () => {
+      // no focus: it goes to the editor
+      if (this.canSelectElement() && this.creator.selectedElement !== surveyElement) {
+        this.creator.selectElement(surveyElement, undefined, false);
+      }
+    });
+    this.setPropertyValue("expressionBanner", banner);
   }
-  private getExpressionBannerText(): string {
-    // JSON can store the expression as a number or a boolean
-    const expression: string = String((<any>this.surveyElement)?.expression ?? "").replace(/\s+/g, " ").trim();
-    if (expression.length <= maxExpressionBannerTextLength) return expression;
-    return expression.substring(0, maxExpressionBannerTextLength - 3) + "...";
+  // The text being edited is dropped: the property keeps the committed value
+  private disposeExpressionBanner(): void {
+    const banner = this.expressionBanner;
+    if (!banner) return;
+    this.setPropertyValue("expressionBanner", undefined);
+    banner.dispose();
   }
   private get isUsingCarryForward(): boolean {
     return (<any>this.element)?.isUsingCarryForward;
@@ -276,29 +284,12 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     return this.createCarryForwardParams() || this.createUsingRestfulParams() || this.createCustomMessagePanel() || this.createExpressionParams();
   }
   private createExpressionParams(): QuestionBannerParams {
-    if (!this.isExpressionQuestion) return null;
-    return {
-      text: this.expressionBannerText || this.creator.getLocString("ed.expressionBannerPlaceholder"),
-      // An empty actionText renders the banner without a link.
-      actionText: this.canEditExpression() ? this.creator.getLocString("ed.expressionBannerLinkText") : "",
-      onClick: () => {
-        if (!this.canEditExpression()) return;
-        if (!this.creator.showSidebar) {
-          this.creator.setShowSidebar(true, true);
-        }
-        this.creator.selectElement(this.surveyElement, "expression");
-      }
-    };
-  }
-  private canEditExpression(): boolean {
-    const creator = this.creator;
-    const el = this.surveyElement;
-    if (!el || creator.readOnly || !creator.isSidebarVisible) return false;
-    // setSidebarEnabled(false) collapses the sidebar and keeps it closed: the link must not reopen it.
-    const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
-    if (!!designer && !designer.isSidebarEnabled) return false;
-    const prop = Serializer.findProperty(el.getType(), "expression");
-    return SurveyHelper.isPropertyVisible(el, prop, creator) && creator.isCanModifyProperty(el, "expression");
+    const banner = this.expressionBanner;
+    if (!banner) return null;
+    // No action under the expression: the field edits it in place, when canEdit() allows it.
+    // The renderers show the banner model; the text is the field's, for the interface. A getter: the adorner's
+    // redraws don't read it, so they don't follow the field's text.
+    return { get text() { return banner.fieldText; }, expression: banner };
   }
   private createCarryForwardParams(): QuestionBannerParams {
     if (!this.isUsingCarryForward) return null;
@@ -369,6 +360,7 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     // detachElement is skipped for an element that is disposed or adorned by
     // a newer adorner by now.
     this.creator.onPermissionsChanged.remove(this.permissionsChangedHandler);
+    this.disposeExpressionBanner();
     super.detachFromUI();
   }
   protected detachElement(surveyElement: SurveyElement): void {
@@ -380,7 +372,6 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
         surveyElement.unRegisterFunctionOnPropertiesValueChanged(["rows", "elements"], "isEmptyAdorner");
       }
       surveyElement.unRegisterFunctionOnPropertyValueChanged("isRequired", "isRequiredAdorner");
-      surveyElement.unRegisterFunctionOnPropertyValueChanged("expression", "expressionBannerAdorner");
       surveyElement.unRegisterFunctionOnPropertiesValueChanged(["inputType", "rateType"], "inputTypeAdorner");
       if (!!surveyElement["setCanShowOptionItemCallback"]) {
         (<any>surveyElement).setCanShowOptionItemCallback(undefined);
@@ -392,10 +383,11 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
       delete (<any>surveyElement.locDescription).placeholder;
     }
     this.resetPropertyValue("isEmptyElement");
-    this.resetPropertyValue("expressionBannerText");
     super.detachElement(this.element);
   }
   protected attachElement(surveyElement: SurveyElement): void {
+    // the banner of the previous element is left when its detach was skipped (a newer adorner owns it)
+    this.disposeExpressionBanner();
     super.attachElement(surveyElement);
     if (surveyElement) {
       if (
@@ -429,12 +421,8 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
           this.updateRequiredAction(requiredAction);
         }
       }, "isRequiredAdorner");
-      // The text cached for the previous element stays when its detach was skipped (a newer adorner owns it)
-      this.resetPropertyValue("expressionBannerText");
       if (this.isExpressionQuestion) {
-        surveyElement.registerFunctionOnPropertyValueChanged("expression", () => {
-          this.updateExpressionBannerText();
-        }, "expressionBannerAdorner");
+        this.createExpressionBanner(surveyElement);
       }
       (<any>surveyElement.locDescription).placeholder = "pe.descriptionPlaceholder";
     }

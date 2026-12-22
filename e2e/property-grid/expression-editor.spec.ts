@@ -427,21 +427,47 @@ test.describe(title, () => {
       await expect(editor).toHaveValue("{q1} = 'apple' or {q1}");
       await expect(editor).toBeFocused();
     });
+  });
 
-    test("the designer's Expression banner opens the property grid on the expression editor", async ({ page }) => {
-      await page.goto(url);
-      await setJSON(page, {
-        elements: [
-          { type: "text", name: "price" },
-          { type: "expression", name: "total", expression: "{price} * 2" }
-        ]
+  test.describe("signature hint", () => {
+    test("a signature wider than the field wraps between parameters, the current parameter is shown", async ({ page }) => {
+      await page.setViewportSize({ width: 1600, height: 1000 });
+      const editor = await openVisibleIf(page);
+      await editor.click();
+      await page.keyboard.type("sumInArray({q1}, 'x', ");
+      const hint = getEditorBox(page).locator(".svc-expression-editor__signature");
+      await expect(hint).toBeVisible();
+      await expect(hint.locator(".svc-expression-editor__signature-current")).toHaveText(/^filter/);
+      const layout = await hint.evaluate((el: HTMLElement) => {
+        const style = getComputedStyle(el);
+        const field = (el.parentElement as HTMLElement).offsetParent as HTMLElement;
+        const r = el.getBoundingClientRect();
+        const f = field.getBoundingClientRect();
+        const c = (el.querySelector(".svc-expression-editor__signature-current") as HTMLElement).getBoundingClientRect();
+        // the line each part starts on
+        const tops: Array<number> = [];
+        const lineStarts: Array<string> = [];
+        Array.from(el.children).forEach(span => {
+          const top = Math.round(span.getClientRects()[0].top);
+          if (tops.indexOf(top) < 0) { tops.push(top); lineStarts.push(span.textContent as string); }
+        });
+        return {
+          lines: Math.round((el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / parseFloat(style.lineHeight)),
+          inField: r.left >= f.left - 1 && r.right <= f.right + 1,
+          notClipped: el.scrollWidth <= el.clientWidth,
+          currentInHint: c.left >= r.left && c.right <= r.right && c.top >= r.top && c.bottom <= r.bottom,
+          brokenParts: Array.from(el.children).filter(span => span.textContent !== ", " && span.getClientRects().length > 1).length,
+          lineStarts: lineStarts
+        };
       });
-      const banner = page.locator(".svc-question__content--expression .svc-carry-forward-panel");
-      await banner.getByRole("button", { name: "Edit expression" }).click();
-      const editor = page.getByRole("textbox", { name: "Expression", exact: true });
-      await expect(editor).toBeFocused();
-      await expect(editor).toHaveValue("{price} * 2");
-      await expect(page.locator(".spg-question[data-name='expression'] .svc-expression-editor__toolbar")).toBeVisible();
+      expect(layout.lines).toBeGreaterThan(1);
+      expect(layout.inField).toBe(true);
+      expect(layout.notClipped).toBe(true);
+      expect(layout.currentInHint).toBe(true);
+      // a line breaks only after a separator: no parameter is split, no line starts with a separator
+      expect(layout.brokenParts).toBe(0);
+      expect(layout.lineStarts.length).toBe(layout.lines);
+      layout.lineStarts.forEach(text => expect(text).not.toBe(", "));
     });
   });
 });

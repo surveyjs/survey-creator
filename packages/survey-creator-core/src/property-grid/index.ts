@@ -28,6 +28,7 @@ import {
 import { editorLocalization, getLocString } from "../editorLocalization";
 import { getCreatorRichTextEditMode } from "../utils/rich-text";
 import { EditableObject } from "../editable-object";
+import { addErroredValueListener, getErroredValue, removeErroredValueListener, setErroredValue } from "./errored-value-cache";
 import { propertyGridCss } from "../property-grid-theme/property-grid";
 import {
   SurveyQuestionEditorTabDefinition,
@@ -1009,7 +1010,9 @@ export class PropertyGridModel {
     owner.onPropertyChanged.add(this.onColumnOwnerPropertyChanged);
   }
   private setObj(value: Base) {
+    removeErroredValueListener(this.objValue, this.onErroredValueChanged);
     this.objValue = value;
+    addErroredValueListener(value, this.onErroredValueChanged);
     this.connectColumnOwner();
     if (this.onSetNewObjectCallback) {
       this.onSetNewObjectCallback();
@@ -1368,16 +1371,19 @@ export class PropertyGridModel {
     options.error = this.validateQuestionValue(q.obj || this.obj, q, q.property, options.value);
     this.updateErroredValueCache(q.obj || this.obj, q.property, options.value, options.error);
   }
-  private getErroredPropertyName(propertyName: string): string {
-    return "errored_" + propertyName;
-  }
+  // Set while the grid writes the cache (its editor already shows the text) and while it shows a text written
+  // elsewhere (its own check of that text doesn't write the cache)
+  private isSyncingErroredValue: boolean;
   private updateErroredValueCache(obj: Base, prop: JsonObjectProperty, value: any, error: string): void {
-    if (!obj || !prop || !prop.type || ["condition", "expression"].indexOf(prop.type) < 0) return;
-    const erroredPropertyName = this.getErroredPropertyName(prop.name);
-    if (!!error) {
-      (<any>obj)[erroredPropertyName] = value;
-    } else {
-      delete (<any>obj)[erroredPropertyName];
+    if (this.isSyncingErroredValue || !obj || !prop || !prop.type || ["condition", "expression"].indexOf(prop.type) < 0) return;
+    this.runSyncingErroredValue(() => setErroredValue(obj, prop.name, !!error ? value : undefined));
+  }
+  private runSyncingErroredValue(func: () => void): void {
+    this.isSyncingErroredValue = true;
+    try {
+      func();
+    } finally {
+      this.isSyncingErroredValue = false;
     }
   }
   private applyErroredValuesToEditors(): void {
@@ -1386,13 +1392,33 @@ export class PropertyGridModel {
       const prop = (<any>question).property as JsonObjectProperty;
       const obj = (<any>question).obj || this.obj;
       if (!prop || !obj) return;
-      const erroredPropertyName = this.getErroredPropertyName(prop.name);
-      const erroredValue = (<any>obj)[erroredPropertyName];
+      const erroredValue = getErroredValue(obj, prop.name);
       if (erroredValue !== undefined) {
         question.value = erroredValue;
       }
     });
   }
+  // The errored text of the grid's object changed elsewhere (the designer's in-place expression editor).
+  // The editor shows it with its error, as after an edit in the grid, or shows the property's value again.
+  // Neither writes to the object: the value is taken as the survey's data and the editor is validated.
+  // The cache stays as the other side wrote it, even when the grid's editor finds no error in the text.
+  private onErroredValueChanged = (obj: Base, propertyName: string): void => {
+    if (this.isSyncingErroredValue || !this.surveyValue) return;
+    const question: any = this.surveyValue.getQuestionByName(propertyName);
+    if (!question || !question.property || question.property.name !== propertyName || (question.obj || this.obj) !== obj) return;
+    const erroredValue = getErroredValue(obj, propertyName);
+    this.runSyncingErroredValue(() => {
+      if (erroredValue !== undefined) {
+        const toData = question.valueToDataCallback;
+        question.updateValueFromSurvey(!!toData ? toData(erroredValue) : erroredValue);
+        question.validate(true);
+      } else {
+        question.updateValueFromSurvey(this.surveyValue.getValue(question.getValueName()));
+        question.errors = [];
+        PropertyGridEditorCollection.onAfterSetValue(obj, question, question.property, this.options);
+      }
+    });
+  };
   private onValueChanging(options: any) {
     var q = options.question;
     if (!q || !q.property || !Array.isArray(options.value) && Helpers.isTwoValueEquals(options.value, options.oldValue, false, false, false)) return;

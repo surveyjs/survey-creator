@@ -359,3 +359,41 @@ test("Edit matrix cell question & survey locale", (): any => {
   let editSurvey = new MatrixCellWrapperEditSurvey(creator, question, matrix.columns[0]);
   expect(editSurvey.survey.locale).toEqual("de");
 });
+test("MatrixCellWrapperViewModel shows the column's expression in an Expression cell", () => {
+  const creator = new CreatorTester();
+  creator.JSON = {
+    elements: [{
+      type: "matrixdropdown", name: "q1", rows: ["row1"],
+      columns: [{ name: "col1", cellType: "text", totalType: "sum" }, { name: "col2", cellType: "expression", totalType: "sum" }]
+    }]
+  };
+  const matrix = <QuestionMatrixDropdownModel>creator.survey.getQuestionByName("q1");
+  const row = matrix.visibleRows[0];
+  const createWrapper = (cellIndex: number, cellRow = row) => {
+    const cell = cellRow.cells[cellIndex];
+    return new MatrixCellWrapperViewModel(creator, { cell: cell }, cell.question, cellRow, cell.column);
+  };
+  const exprCell = createWrapper(1);
+  expect(exprCell.isExpressionCell).toBeTruthy();
+  expect(exprCell.expressionText).toBe("No expression set");
+  expect(exprCell.isExpressionEmpty).toBeTruthy();
+
+  let changes = 0;
+  exprCell.registerFunctionOnPropertyValueChanged("expressionText", () => changes++);
+  matrix.columns[1].expression = "{row.col1} * 2";
+  expect(changes).toBe(1);
+  expect(exprCell.expressionText).toBe("{row.col1} * 2");
+  expect(exprCell.isExpressionEmpty).toBeFalsy();
+
+  const textCell = createWrapper(0);
+  expect(textCell.isExpressionCell).toBeFalsy();
+  // the cells of the total row are Expression questions too: they show their totals at runtime
+  const totalCell = createWrapper(1, matrix.visibleTotalRow);
+  expect(totalCell.isExpressionCell).toBeFalsy();
+
+  exprCell.dispose();
+  matrix.columns[1].expression = "{row.col1} * 3";
+  expect(changes).toBe(1);
+  textCell.dispose();
+  totalCell.dispose();
+});

@@ -13,8 +13,15 @@ export function toListActions(items: Array<IExpressionSuggestion>): Array<IActio
   return items.map(item => <IAction>{ id: item.id, title: item.title, data: item });
 }
 
+// survey-core's list drops its focused row when the pointer moves over it. The suggestions' focused row is the
+// textarea's: Enter accepts it and its details (with Show details) show under the list, so the pointer on its way
+// to those details would hide them. The pointer's row has its hover style; the keys keep theirs.
+class ExpressionSuggestionsListModel extends ListModel<Action> {
+  public onMouseMove(event: MouseEvent): void { }
+}
+
 export function createSuggestionsList(onSelect: (item: IExpressionSuggestion) => void, locOwner: any): ListModel<Action> {
-  return new ListModel<Action>(<any>{
+  return new ExpressionSuggestionsListModel(<any>{
     items: [],
     onSelectionChanged: (action: Action) => onSelect(action.data),
     allowSelection: false,
