@@ -147,6 +147,20 @@ test.describe(title, () => {
     expect(selection).toEqual("");
   });
 
+  test("Test selection when clicking the string editor border", async ({ page }) => {
+    const json = { "elements": [{ "type": "text", "name": "question1" }] };
+    await setJSON(page, json);
+
+    const svItemSelector = getStringEditorByText(page, "question1");
+    const box = await svItemSelector.boundingBox();
+    expect(box).toBeTruthy();
+
+    await page.mouse.click(box!.x - 3, box!.y + box!.height / 2);
+    await expect(svItemSelector).toBeFocused();
+    const selection = await page.evaluate(() => window.getSelection()!.toString());
+    expect(selection).toEqual("question1");
+  });
+
   test("Test styles", async ({ page }) => {
     const json = { "elements": [{ "type": "text", "name": "question1" }] };
     await setJSON(page, json);

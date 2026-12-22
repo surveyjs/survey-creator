@@ -95,6 +95,10 @@ export class StringEditorComponent extends CreatorModelComponent<StringEditorVie
     (<any>this.locString).__isEditing = true;
     this.baseModel.onClick(event);
   }
+  public editBorder(event: any): void {
+    (<any>this.locString).__isEditing = true;
+    this.baseModel.onBorderClick(event);
+  }
   override ngOnInit(): void {
     super.ngOnInit();
     this.locString?.onStringChanged.add(this.onChangeHandler);

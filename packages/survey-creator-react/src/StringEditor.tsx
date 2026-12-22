@@ -126,6 +126,10 @@ export class SurveyLocStringEditor extends CreatorModelElement<any, any> {
     this.locString["__isEditing"] = true;
     this.baseModel.onClick(event);
   };
+  private onBorderClick = (event: any) => {
+    this.locString["__isEditing"] = true;
+    this.baseModel.onBorderClick(event);
+  };
   private get className() {
     return this.baseModel.className(this.locString.renderedHtml);
   }
@@ -210,19 +214,19 @@ export class SurveyLocStringEditor extends CreatorModelElement<any, any> {
       <span className={this.className}>
         <span className={contentClassName}>
           <div className="svc-string-editor__border svc-string-editor__border--hover"
-            onClick={this.edit}
+            onClick={this.onBorderClick}
           >
           </div>
 
           <div className="svc-string-editor__border svc-string-editor__border--focus"
-            onClick={this.edit}
+            onClick={this.onBorderClick}
           >
           </div>
 
           <span className="svc-string-editor__input">
             {control}
             <div className="svc-string-editor__controls"
-              onClick={this.edit}>
+              onClick={this.onBorderClick}>
             </div>
             {counter}
           </span>

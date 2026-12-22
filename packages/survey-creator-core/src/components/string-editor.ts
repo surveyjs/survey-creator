@@ -377,6 +377,13 @@ export class StringEditorViewModelBase extends Base {
     event.stopPropagation();
   }
 
+  // The hover/focus frame sits outside the text. A click there never reaches the
+  // contenteditable, so mouseup cannot run the first-click select-all.
+  public onBorderClick(event: any) {
+    this.onClick(event);
+    this.activate();
+  }
+
   public onFocus(event: any): void {
     const text = this.locString.hasHtml ? event.target.innerHTML : event.target.innerText;
     if (!this.focusedProgram) {
