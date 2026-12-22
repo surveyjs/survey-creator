@@ -29,6 +29,8 @@ export var italianTranslation = {
     checkbox: "Casella di controllo",
     // "Long Text"
     comment: "Commento",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich-text",
     // "Image Picker"
     imagepicker: "Selezionatore di immagini",
     // "Ranking"
@@ -1442,6 +1444,8 @@ export var italianTranslation = {
     autoFocusFirstQuestion: "Al cambio pagina, posiziona il cursore sulla prima domanda",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Abilita scorciatoie di scelta",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Mostra barra di formattazione",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Mostra suggerimenti per la tastiera",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var italianTranslation = {
       survey: "Come il sondaggio",
       // [Auto-translated] "Same as container"
       container: "Uguale al contenitore"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Sempre",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Quando l'editor ha il focus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Quando il testo è selezionato",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Mai (solo scorciatoie da tastiera)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

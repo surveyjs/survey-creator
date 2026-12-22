@@ -29,6 +29,8 @@ export var simplifiedChineseTranslation = {
     checkbox: "多项选择",
     // "Long Text"
     comment: "多行文本",
+    // [Auto-translated] "Rich Text"
+    richtext: "富文本",
     // "Image Picker"
     imagepicker: "选图片",
     // [Auto-translated] "Ranking"
@@ -1442,6 +1444,8 @@ export var simplifiedChineseTranslation = {
     autoFocusFirstQuestion: "改变页面时聚焦在第一个问题",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "启用选择快捷方式",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "显示格式工具栏",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "显示键盘提示",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var simplifiedChineseTranslation = {
       survey: "与调查相同",
       // [Auto-translated] "Same as container"
       container: "与容器相同"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "永远如此",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "当编辑者有焦点时",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "当文本被选中时",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "从不（仅限键盘快捷键）"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

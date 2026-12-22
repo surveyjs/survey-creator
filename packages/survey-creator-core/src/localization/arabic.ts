@@ -29,6 +29,8 @@ export var arStrings = {
     checkbox: "إختيار من متعدد",
     // "Long Text"
     comment: "تعليق",
+    // [Auto-translated] "Rich Text"
+    richtext: "نص منسق",
     // "Image Picker"
     imagepicker: "إنتقاء الصور",
     // "Ranking"
@@ -1442,6 +1444,8 @@ export var arStrings = {
     autoFocusFirstQuestion: "ركز المؤشر على السؤال الأول عند تغير الصفحة",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "تمكين اختصارات الاختيار",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "عرض شريط أدوات التنسيق",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "تلميحات لوحة المفاتيح",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var arStrings = {
       survey: "نفس المسح",
       // [Auto-translated] "Same as container"
       container: "نفس الحاوية"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "دائما",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "عندما يكون لدى المحرر تركيز",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "عند تحديد النص",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "أبدا (اختصارات لوحة المفاتيح فقط)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

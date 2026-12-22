@@ -29,6 +29,8 @@ export var hrStrings = {
     checkbox: "Ček",
     // "Long Text"
     comment: "Komentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Bogati tekst",
     // "Image Picker"
     imagepicker: "Berač slika",
     // [Auto-translated] "Ranking"
@@ -1442,6 +1444,8 @@ export var hrStrings = {
     autoFocusFirstQuestion: "Usredotočite prvo pitanje na promjenu stranice",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Omogući prečace za odabir",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Prikaži alatnu traku za oblikovanje",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Prikaži savjete za tipkovnicu",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var hrStrings = {
       survey: "Isto kao i anketa",
       // [Auto-translated] "Same as container"
       container: "Isto kao spremnik"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Uvijek",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Kada uređivač ima fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Kada je tekst odabran",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nikad (samo prečaci na tipkovnici)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

@@ -29,6 +29,8 @@ export var skStrings = {
     checkbox: "Začiarkavacie políčko",
     // "Long Text"
     comment: "Komentár",
+    // [Auto-translated] "Rich Text"
+    richtext: "Bohatý text",
     // "Image Picker"
     imagepicker: "Nástroj na výber obrázkov",
     // "Ranking"
@@ -1442,6 +1444,8 @@ export var skStrings = {
     autoFocusFirstQuestion: "Prechod na prvú otázku pri zmene stránky",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Povoliť skratky na výber",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Zobraziť panel nástrojov formátovania",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Zobraziť tipy na klávesnicu",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var skStrings = {
       survey: "Rovnaké ako prieskum",
       // [Auto-translated] "Same as container"
       container: "Rovnaké ako kontajner"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Vždy",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Keď má editor zameranie",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Keď je text vybraný",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nikdy (len klávesové skratky)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

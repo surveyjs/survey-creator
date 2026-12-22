@@ -29,6 +29,8 @@ export var indonesianStrings = {
     checkbox: "Kotak Centang",
     // "Long Text"
     comment: "Komentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Teks Kaya",
     // "Image Picker"
     imagepicker: "Gambar",
     // [Auto-translated] "Ranking"
@@ -1442,6 +1444,8 @@ export var indonesianStrings = {
     autoFocusFirstQuestion: "Fokus ke pertanyaan pertama saat pergantian halaman",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktifkan pintasan pilihan",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Tampilkan toolbar pemformatan",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Tampilkan petunjuk keyboard",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var indonesianStrings = {
       survey: "Sama seperti survei",
       // [Auto-translated] "Same as container"
       container: "Sama seperti wadah"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Selalu",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Saat editor memiliki fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Saat teks dipilih",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Tidak pernah (hanya pintasan keyboard)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

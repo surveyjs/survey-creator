@@ -29,6 +29,8 @@ export var fiStrings = {
     checkbox: "Valintaruutu",
     // "Long Text"
     comment: "Kommentti",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rikas teksti",
     // "Image Picker"
     imagepicker: "Kuvanvalitsin",
     // "Ranking"
@@ -1442,6 +1444,8 @@ export var fiStrings = {
     autoFocusFirstQuestion: "Fokusoi ensimmäiseen kysymykseen sivun vaihtuessa",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Ota valintapikakuvakkeet käyttöön",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Näytä muotoilutyökalurivi",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Näytä näppäimistövihjeet",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var fiStrings = {
       survey: "Sama kuin kyselyssä",
       // [Auto-translated] "Same as container"
       container: "Sama kuin kontti"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Aina",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Kun editorilla on fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Kun teksti on valittu",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Ei koskaan (vain pikanäppäimet)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

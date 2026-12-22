@@ -33,6 +33,8 @@ export var euStrings = {
     checkbox: "Kontrol-laukitxoak",
     // "Long Text"
     comment: "Testu luzea",
+    // [Auto-translated] "Rich Text"
+    richtext: "Testu aberatsa",
     // "Image Picker"
     imagepicker: "Irudi-hautatzailea",
     // "Ranking"
@@ -1446,6 +1448,8 @@ export var euStrings = {
     autoFocusFirstQuestion: "Fokua jarri orrialde berriko lehen galderan",
     // "Enable choice shortcuts"
     choiceShortcutsEnabled: "Gaitu aukera-lasterbideak",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Formatu tresna-barra erakutsi",
     // "Show keyboard hints"
     showKeyboardHints: "Erakutsi teklatu-iradokizunak",
     // "Question order"
@@ -2689,6 +2693,16 @@ export var euStrings = {
       survey: "Inkestaren berdina",
       // "Same as container"
       container: "Edukiontziaren berdina"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Betiko",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Editoreak fokua duenean",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Testua hautatzen denean",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Inoiz ez (teklatu lasterbideak bakarrik)"
     },
     showKeyboardHints: {
       // "Inherit"
