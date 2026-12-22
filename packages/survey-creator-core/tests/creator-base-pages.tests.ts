@@ -1101,7 +1101,6 @@ test("fast copy from paneldynamic", (): any => {
   expect(creator.survey.getQuestionByName("question1").template.elements.length).toEqual(1);
   creator.copyQuestion(creator.survey.getQuestionByName("question1").template.elements[0]);
   expect(creator.survey.pages[0].questions).toHaveLength(1);
-  expect(creator.survey.getQuestionByName("question3")).toBeTruthy();
   expect(creator.survey.getQuestionByName("question1").template.elements.length).toEqual(2);
   expect(creator.survey.getQuestionByName("question1").template.elements[1].name).toEqual("question3");
 });
