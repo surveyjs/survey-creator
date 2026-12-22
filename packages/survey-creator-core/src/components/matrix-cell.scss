@@ -105,3 +105,52 @@
     }
   }
 }
+
+// The expression is a column property, not a row value. Reserve an ordinary input's
+// height in each row; place one editor over those slots without changing the table grid.
+.svc-matrix-cell__expression-column {
+  min-height: calc(
+    var(--sjs2-typography-line-height-component-input-content) +
+    2 * var(--sjs2-layout-component-input-medium-content-padding-vertical) +
+    2 * var(--sjs2-layout-component-formbox-medium-padding-vertical)
+  );
+  min-width: 0;
+  position: relative;
+}
+
+.svc-matrix-cell__expression-column--merged {
+  > .svc-matrix-cell__expression-editor {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: var(--ctr-matrix-expression-height, 100%);
+    z-index: 1;
+  }
+}
+
+.svc-matrix-cell__expression-editor {
+  text-align: start;
+
+  .svc-expression-banner {
+    height: 100%;
+
+    > .svc-expression-banner__field,
+    > .svc-expression-editor {
+      height: 100%;
+      align-items: flex-start;
+    }
+  }
+
+  .svc-expression-banner__text {
+    max-height: 100%;
+  }
+
+  .svc-expression-editor__field {
+    height: 100%;
+  }
+
+  .svc-expression-editor__input {
+    min-height: 100%;
+    max-height: 100%;
+  }
+}

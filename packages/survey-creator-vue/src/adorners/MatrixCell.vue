@@ -10,12 +10,18 @@
       class="svc-matrix-cell--selected"
       :class="{ 'svc-visible': adorner?.isSelected }"
     ></div>
-    <slot></slot>
     <div
-      v-if="adorner?.isExpressionCell"
-      :class="adorner.expressionCss"
-      :title="adorner.expressionText"
-    >{{ adorner.expressionText }}</div>
+      v-if="adorner?.isExpressionCell && adorner.column"
+      ref="expressionColumnRef"
+      class="svc-matrix-cell__expression-column"
+      :class="{ 'svc-matrix-cell__expression-column--merged': adorner.isMergedExpressionColumn }"
+      :data-expression-column="adorner.expressionColumnKey"
+    >
+      <div v-if="adorner.showExpressionColumnEditor" class="svc-matrix-cell__expression-editor" @click.stop>
+        <ExpressionBanner :model="adorner.expressionColumnBanner" />
+      </div>
+    </div>
+    <slot v-else></slot>
     <div
       v-if="adorner?.isSupportCellEditor"
       class="svc-matrix-cell__question-controls"
@@ -31,7 +37,8 @@ import {
   MatrixCellWrapperViewModel,
 } from "survey-creator-core";
 import type { QuestionSelectBase } from "survey-core";
-import { computed } from "vue";
+import { computed, onMounted, onUpdated, ref } from "vue";
+import ExpressionBanner from "./ExpressionBanner.vue";
 import { useCreatorModel } from "@/creator-model";
 
 const props = defineProps<{
@@ -62,4 +69,8 @@ const adorner = useCreatorModel(
     () => question.value,
   ]
 );
+const expressionColumnRef = ref<HTMLElement>();
+const afterRender = () => adorner.value?.afterRenderExpressionColumn(expressionColumnRef.value);
+onMounted(afterRender);
+onUpdated(afterRender);
 </script>

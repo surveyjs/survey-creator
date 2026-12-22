@@ -1131,6 +1131,14 @@ svc-question,
       flex-direction: column;
       align-items: center;
 
+      // The in-place expression field supplies its own visual container.
+      &:has(> .svc-expression-banner) {
+        background: transparent;
+        border-radius: 0;
+        padding: 0;
+        margin-top: 0;
+      }
+
       // A long question name has no line break opportunities
       & > span:first-child {
         max-width: 100%;

@@ -1,4 +1,4 @@
-import { Base, QuestionExpressionModel, Serializer, SurveyModel, toCssClasses } from "survey-core";
+import { Base, MatrixDropdownColumn, QuestionExpressionModel, QuestionMatrixDropdownModelBase, Serializer, SurveyModel, toCssClasses } from "survey-core";
 import type { SurveyCreatorModel } from "../creator-base";
 import type { TabDesignerPlugin } from "./tabs/designer-plugin";
 import { editorLocalization } from "../editorLocalization";
@@ -34,12 +34,15 @@ export class ExpressionBannerModel extends Base {
   private fieldTextResizeObserver: ResizeObserver;
 
   // selectQuestion: the adorner selects the question when the edit mode starts, if it can
-  constructor(public readonly creator: SurveyCreatorModel, public readonly question: QuestionExpressionModel, private selectQuestion: () => void) {
+  constructor(public readonly creator: SurveyCreatorModel, public readonly question: QuestionExpressionModel, private selectQuestion: () => void, private readonly column?: MatrixDropdownColumn) {
     super();
-    addErroredValueListener(question, this.onErroredValueChanged);
-    question.registerFunctionOnPropertyValueChanged(propertyName, () => this.onExpressionChanged(), this.expressionListenerKey);
+    addErroredValueListener(this.owner, this.onErroredValueChanged);
+    this.owner.registerFunctionOnPropertyValueChanged(propertyName, () => this.onExpressionChanged(), this.expressionListenerKey);
     creator.onPermissionsChanged.add(this.onPermissionsChanged);
     this.designer?.registerExpressionBanner(this);
+  }
+  private get owner(): QuestionExpressionModel | MatrixDropdownColumn {
+    return this.column || this.question;
   }
   public getType(): string {
     return "expressionbanner";
@@ -48,7 +51,10 @@ export class ExpressionBannerModel extends Base {
   // when the editor takes the field's place. The placeholder while there is no expression. It is stored:
   // the renderers redraw on the model's property changes, not on the question's.
   public get fieldText(): string {
-    return this.getPropertyValue("fieldText", undefined, () => this.getEditorText()) || this.placeholder;
+    return this.fieldTextValue || this.placeholder;
+  }
+  private get fieldTextValue(): string {
+    return this.getPropertyValue("fieldText", undefined, () => this.getEditorText());
   }
   public get placeholder(): string {
     return this.creator.getLocString("ed.expressionBannerPlaceholder");
@@ -81,7 +87,7 @@ export class ExpressionBannerModel extends Base {
     return toCssClasses(css.root, "svc-expression-banner__field", this.hasProblem && css.onError);
   }
   public get textCss(): string {
-    return toCssClasses(this.getCommentCss().control, "svc-expression-banner__text");
+    return toCssClasses(this.getCommentCss().control, "svc-expression-banner__text", !this.fieldTextValue && "svc-expression-banner__text--placeholder");
   }
   public get editor(): QuestionExpressionEditModel {
     return this.getPropertyValue("editor");
@@ -99,13 +105,18 @@ export class ExpressionBannerModel extends Base {
   }
   public canEdit(): boolean {
     const creator = this.creator;
-    const el = this.question;
+    const el = this.owner;
     if (creator.readOnly || !creator.isSidebarVisible) return false;
     // Banners live on the designer tab: it holds the edit session.
     // setSidebarEnabled(false) collapses the sidebar and keeps it closed: no property is edited then.
     const designer = this.designer;
     if (!designer || !designer.isSidebarEnabled) return false;
-    const prop = Serializer.findProperty(el.getType(), propertyName);
+    const prop = this.column ? Serializer.getPropertiesByObj(el).find(p => p.name === propertyName) : Serializer.findProperty(el.getType(), propertyName);
+    if (this.column) {
+      const matrix = <QuestionMatrixDropdownModelBase>this.column.colOwner;
+      if (!matrix || !this.column.templateQuestion.isDescendantOf("expression") || !creator.isCanModifyProperty(matrix, "columns")) return false;
+      if (prop && creator.onIsPropertyReadOnlyCallback(el, prop, prop.readOnly, matrix, Serializer.findProperty(matrix.getType(), "columns"))) return false;
+    }
     if (!SurveyHelper.isPropertyVisible(el, prop, creator) || !creator.isCanModifyProperty(el, propertyName)) return false;
     // the property grid hides the editor by the property's visibleIf and disables it by its enableIf
     // (propertyVisibleIf, propertyEnableIf): the field follows them
@@ -148,11 +159,11 @@ export class ExpressionBannerModel extends Base {
     // Nothing typed: a value set meanwhile (by a collaborator, by code) stays. A kept text is checked again
     // (a new question or calculated value may have made it valid); a value set meanwhile has dropped it.
     if (text === startText && this.erroredExpression === undefined) return;
-    const el = this.question;
+    const el = this.owner;
     // editing is no longer allowed with no notification (a host's answer that changed without
     // notifyPermissionsChanged): the text is dropped
     if (el.isDisposed || !this.canEdit()) return;
-    const oldValue = el.expression;
+    const oldValue = el[propertyName];
     const newValue = editorTextToExpression(text);
     // The text is checked as the editor shows it, with its \n escapes: the property grid checks its editor's
     // text, so a host's onPropertyDisplayCustomError gets the same value from both.
@@ -165,7 +176,7 @@ export class ExpressionBannerModel extends Base {
     if (newValue === String(oldValue ?? "")) return;
     const options = { obj: el, propertyName: propertyName, value: oldValue, newValue: newValue, doValidation: false };
     this.creator.onValueChangingCallback(options);
-    el.expression = options.newValue;
+    el[propertyName] = options.newValue;
   }
   // The property keeps its value
   public cancelEditing(): void {
@@ -270,9 +281,9 @@ export class ExpressionBannerModel extends Base {
   public dispose(): void {
     this.endEditing();
     this.beforeDestroyField();
-    removeErroredValueListener(this.question, this.onErroredValueChanged);
+    removeErroredValueListener(this.owner, this.onErroredValueChanged);
     this.creator.onPermissionsChanged.remove(this.onPermissionsChanged);
-    this.question.unRegisterFunctionOnPropertyValueChanged(propertyName, this.expressionListenerKey);
+    this.owner.unRegisterFunctionOnPropertyValueChanged(propertyName, this.expressionListenerKey);
     this.designer?.unregisterExpressionBanner(this);
     super.dispose();
   }
@@ -293,7 +304,7 @@ export class ExpressionBannerModel extends Base {
   private onExpressionChanged(): void {
     if (this.erroredExpression !== undefined) {
       // a new value replaces the text that was not written; the cache's listener updates the text
-      setErroredValue(this.question, propertyName, undefined);
+      setErroredValue(this.owner, propertyName, undefined);
     } else {
       this.updateText();
     }
@@ -324,11 +335,11 @@ export class ExpressionBannerModel extends Base {
   // The text of an edit that was not written for an error: the property grid keeps it in the same place
   // and shows it in its editor (errored-value-cache)
   private get erroredExpression(): string {
-    return getErroredValue(this.question, propertyName);
+    return getErroredValue(this.owner, propertyName);
   }
   // the property's value as text: JSON can store the expression as a number or a boolean
   private get expression(): string {
-    return String(this.question.expression ?? "");
+    return String(this.owner[propertyName] ?? "");
   }
   // the editor's text
   private getEditorText(): string {
@@ -337,16 +348,16 @@ export class ExpressionBannerModel extends Base {
   }
   // The property grid's check of its editor's text (PropertyGridModel.validateQuestionValue): the host's error wins
   private getError(value: string): string {
-    const el = this.question;
+    const el = this.owner;
     const error = validateExpressionText(el, propertyName, value, this.creator);
     const customError = this.creator.onGetErrorTextOnValidationCallback(propertyName, el, value);
     return customError || (!!error ? error.message : "");
   }
   private getCommentCss(): { root?: string, control?: string, onError?: string } {
-    return (<SurveyModel>this.question.getSurvey())?.css?.comment || {};
+    return (<SurveyModel>this.owner.getSurvey())?.css?.comment || {};
   }
   private createEditor(): QuestionExpressionEditModel {
-    const el = this.question;
+    const el = this.owner;
     const editor = new QuestionExpressionEditModel(propertyName);
     // A survey of its own gives the editor the classes of a comment box. They are copied from the designer
     // survey, as the idle field reads them there, so a host's classes stay when the field turns into the editor.

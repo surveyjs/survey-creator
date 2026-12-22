@@ -397,3 +397,41 @@ test("MatrixCellWrapperViewModel shows the column's expression in an Expression 
   textCell.dispose();
   totalCell.dispose();
 });
+
+test("Matrix Expression column has one editor for all its data rows", () => {
+  const creator = new CreatorTester();
+  creator.JSON = {
+    elements: [{
+      type: "matrixdropdown", name: "matrix", rows: ["row1", "row2", "row3"],
+      columns: [{ name: "hours", cellType: "text" }, { name: "cost", cellType: "expression", expression: "{row.hours} * 2" }]
+    }]
+  };
+  const matrix = <QuestionMatrixDropdownModel>creator.survey.getQuestionByName("matrix");
+  const column = matrix.columns[1];
+  const wrappers = matrix.visibleRows.map(row => {
+    const cell = row.cells[1];
+    return new MatrixCellWrapperViewModel(creator, { cell }, cell.question, row, column);
+  });
+  expect(wrappers.map(wrapper => wrapper.showExpressionColumnEditor)).toEqual([true, false, false]);
+  expect(wrappers[1].expressionColumnBanner).toBeUndefined();
+  const banner = wrappers[0].expressionColumnBanner;
+  expect(banner.fieldText).toBe("{row.hours} * 2");
+  banner.startEditing();
+  expect(banner.editor.editorOwner.obj).toBe(column);
+  banner.editor.editor.setText("{row.hours} * 3");
+  banner.commitEditing();
+  expect(column["expression"]).toBe("{row.hours} * 3");
+  expect(matrix.visibleRows.map(row => row.cells[1].question["expression"])).toEqual(["{row.hours} * 3", "{row.hours} * 3", "{row.hours} * 3"]);
+  expect(banner.fieldText).toBe("{row.hours} * 3");
+  creator.undo();
+  expect(column["expression"]).toBe("{row.hours} * 2");
+  column["expression"] = "";
+  expect(banner.fieldText).toBe("No expression set");
+  expect(banner.textCss).toContain("svc-expression-banner__text--placeholder");
+  banner.startEditing();
+  banner.editor.editor.setText("{row.hours} * 4");
+  banner.cancelEditing();
+  expect(column["expression"]).toBe("");
+  wrappers.forEach(wrapper => wrapper.dispose());
+  creator.dispose();
+});

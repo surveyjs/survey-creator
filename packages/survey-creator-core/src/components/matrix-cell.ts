@@ -2,6 +2,7 @@ import {
   SurveyModel,
   Base,
   Question,
+  QuestionExpressionModel,
   settings,
   MatrixDropdownColumn,
   property,
@@ -20,6 +21,8 @@ import { toggleHovered } from "../utils/html-element-utils";
 import { SurveyHelper } from "../survey-helper";
 import { editorLocalization } from "../editorLocalization";
 import { expressionToEditorText } from "../expression-editor/expression-text-escapes";
+
+import { ExpressionBannerModel } from "./expression-banner";
 
 import "./matrix-cell.scss";
 
@@ -75,6 +78,10 @@ export class MatrixCellWrapperEditSurvey {
 
 export class MatrixCellWrapperViewModel extends Base {
   private questionValue: Question;
+  private expressionBannerValue: ExpressionBannerModel;
+  private expressionColumnRoot: HTMLElement;
+  private expressionColumnResizeObserver: ResizeObserver;
+  private expressionColumnMutationObserver: MutationObserver;
   constructor(public creator: SurveyCreatorModel, public templateData: any, question: Question, public row: any, public column: any) {
     super();
     this.question = question;
@@ -89,6 +96,7 @@ export class MatrixCellWrapperViewModel extends Base {
   public set question(val: Question) {
     if (val === this.questionValue) return;
     this.unbindExpression();
+    this.disposeExpressionColumn();
     this.questionValue = val;
     this.bindExpression();
   }
@@ -101,6 +109,92 @@ export class MatrixCellWrapperViewModel extends Base {
     const matrix = <QuestionMatrixDropdownModelBase>q.parentQuestion;
     return !!matrix && (!matrix.hasTotal || q.data !== matrix.visibleTotalRow);
   }
+  // Keep the table's usual cells and widths. The first Expression cell contains the editor for the
+  // whole column; the remaining cells reserve the same space as ordinary inputs. Mobile/transposed
+  // tables and expanded detail panels retain their individual cell layout.
+  public get isMergedExpressionColumn(): boolean {
+    const matrix = <QuestionMatrixDropdownModelBase>this.question?.parentQuestion;
+    return this.isExpressionCell && !!this.row && !!this.column && !matrix.isMobile &&
+      matrix.isColumnLayoutHorizontal && !matrix.visibleRows.some(row => row.isDetailPanelShowing);
+  }
+  public get showExpressionColumnEditor(): boolean {
+    if (!this.isExpressionCell || !this.column) return false;
+    if (!this.isMergedExpressionColumn) return true;
+    const matrix = <QuestionMatrixDropdownModelBase>this.question.parentQuestion;
+    const first = matrix.renderedTable.renderedRows.find(row => !!row.row && !row.isDetailRow && !row.isErrorsRow && !row.isGhostRow);
+    return first?.row === this.row;
+  }
+  public get expressionColumnKey(): string {
+    return this.column ? String(this.column.uniqueId) : undefined;
+  }
+  public get expressionColumnBanner(): ExpressionBannerModel {
+    if (!this.showExpressionColumnEditor) return undefined;
+    if (!this.expressionBannerValue) {
+      this.expressionBannerValue = new ExpressionBannerModel(this.creator, <QuestionExpressionModel>this.question, () => {
+        if (this.creator.selectedElement !== this.column) this.creator.selectElement(this.column, undefined, false);
+      }, this.column);
+    }
+    return this.expressionBannerValue;
+  }
+  // The merged editor is out of the table's intrinsic sizing: even a long expression cannot widen
+  // its column or make the first row taller. Measure the actual row slots, including theme spacing.
+  public afterRenderExpressionColumn(root?: HTMLElement): void {
+    if (!this.showExpressionColumnEditor) {
+      this.disposeExpressionColumn();
+      return;
+    }
+    if (!this.isMergedExpressionColumn) root = undefined;
+    if (root !== this.expressionColumnRoot) {
+      this.disconnectExpressionColumnLayout();
+      if (!root) return;
+      this.expressionColumnRoot = root;
+      const body = root.closest("tbody");
+      if (body && typeof ResizeObserver !== "undefined") {
+        this.expressionColumnResizeObserver = new ResizeObserver(() => this.updateExpressionColumnHeight());
+        this.expressionColumnResizeObserver.observe(body);
+        this.expressionColumnResizeObserver.observe(root);
+      }
+      if (body && typeof MutationObserver !== "undefined") {
+        this.expressionColumnMutationObserver = new MutationObserver(() => this.updateExpressionColumnHeight());
+        this.expressionColumnMutationObserver.observe(body, { childList: true });
+      }
+    }
+    this.updateExpressionColumnHeight();
+  }
+  private updateExpressionColumnHeight(): void {
+    const root = this.expressionColumnRoot;
+    const body = root?.closest("tbody");
+    if (!body) return;
+    const table = body.closest("table");
+    const slots = Array.from(body.querySelectorAll<HTMLElement>(".svc-matrix-cell__expression-column")).filter(slot =>
+      slot.dataset.expressionColumn === this.expressionColumnKey && slot.closest("table") === table);
+    slots.forEach(slot => {
+      this.expressionColumnResizeObserver?.observe(slot);
+      const row = slot.closest("tr");
+      if (row) this.expressionColumnResizeObserver?.observe(row);
+    });
+    const last = slots[slots.length - 1];
+    if (!last || !root.offsetHeight) return;
+    const rect = root.getBoundingClientRect();
+    // Designer zoom scales DOM rectangles but not the CSS height.
+    const scale = rect.height / root.offsetHeight || 1;
+    const height = Math.max(root.offsetHeight, (last.getBoundingClientRect().bottom - rect.top) / scale);
+    root.style.setProperty("--ctr-matrix-expression-height", height + "px");
+  }
+  private disconnectExpressionColumnLayout(): void {
+    this.expressionColumnResizeObserver?.disconnect();
+    this.expressionColumnMutationObserver?.disconnect();
+    this.expressionColumnRoot?.style.removeProperty("--ctr-matrix-expression-height");
+    this.expressionColumnResizeObserver = undefined;
+    this.expressionColumnMutationObserver = undefined;
+    this.expressionColumnRoot = undefined;
+  }
+  private disposeExpressionColumn(): void {
+    this.disconnectExpressionColumnLayout();
+    this.expressionBannerValue?.dispose();
+    this.expressionBannerValue = undefined;
+  }
+
   // Stored: the renderers redraw on the wrapper's property changes, not on the cell question's
   public get expressionText(): string {
     return this.getPropertyValue("expressionText", undefined, () => this.calcExpressionText());
@@ -215,6 +309,7 @@ export class MatrixCellWrapperViewModel extends Base {
   }
   public dispose(): void {
     this.unbindExpression();
+    this.disposeExpressionColumn();
     this.creator.onElementSelected.remove(this.onSelectionChanged);
     super.dispose();
   }

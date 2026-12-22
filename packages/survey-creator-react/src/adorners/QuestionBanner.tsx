@@ -7,12 +7,12 @@ import { SurveyQuestionExpressionEdit } from "../custom-questions/ExpressionEdit
 
 // Redraws on the changes of the expression banner's model: the edit mode, the field's text and its problem.
 // The model keeps the focus, the keys and the toolbar fit: the component calls its hooks.
-export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any> {
+export class ExpressionBanner extends SurveyElementBase<{ model: ExpressionBannerModel }, any> {
   private fieldRef: React.RefObject<HTMLDivElement> = React.createRef();
   private textRef: React.RefObject<HTMLDivElement> = React.createRef();
 
   private get banner(): ExpressionBannerModel {
-    return this.props.expression;
+    return this.props.model;
   }
   protected getStateElement(): Base {
     return this.banner;
@@ -45,16 +45,7 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
     this.banner.onEditorFocusOut(event, event.currentTarget);
   };
   protected renderElement(): React.JSX.Element {
-    return (
-      <div className="svc-carry-forward-panel-wrapper"><div className="svc-carry-forward-panel">
-        {!!this.banner ? this.renderExpression(this.banner) : <span>{this.props.text}{" "}</span>}
-        {this.props.actionText ?
-          <span className="svc-carry-forward-panel__link">
-            <ActionButton click={() => this.props.onClick()} text={this.props.actionText}></ActionButton>
-          </span> : null}
-      </div></div>);
-  }
-  protected renderExpression(banner: ExpressionBannerModel): React.JSX.Element {
+    const banner = this.banner;
     const editor = banner.editor;
     if (!!editor) {
       return (
@@ -74,6 +65,19 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
         </div>
       </div>
     );
+  }
+}
+
+export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any> {
+  protected renderElement(): React.JSX.Element {
+    return (
+      <div className="svc-carry-forward-panel-wrapper"><div className="svc-carry-forward-panel">
+        {!!this.props.expression ? <ExpressionBanner model={this.props.expression} /> : <span>{this.props.text}{" "}</span>}
+        {this.props.actionText ?
+          <span className="svc-carry-forward-panel__link">
+            <ActionButton click={() => this.props.onClick()} text={this.props.actionText}></ActionButton>
+          </span> : null}
+      </div></div>);
   }
 }
 

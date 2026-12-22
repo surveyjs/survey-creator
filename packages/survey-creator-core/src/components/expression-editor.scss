@@ -63,6 +63,12 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
 .svc-expression-banner {
   width: 100%;
   text-align: start;
+
+  // Keep the designer expression field transparent in both display and edit mode.
+  > .svc-expression-banner__field,
+  > .svc-expression-editor {
+    background: transparent;
+  }
 }
 
 // The editor in the banner: its popups (pickers, suggestions, signature hint, problem box) render inside it, and
@@ -93,6 +99,10 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   overflow: hidden;
   white-space: pre-wrap;
   overflow-wrap: break-word;
+}
+
+.svc-expression-banner__text--placeholder {
+  color: var(--sjs2-color-component-input-default-placeholder);
 }
 
 .svc-expression-editor__field {

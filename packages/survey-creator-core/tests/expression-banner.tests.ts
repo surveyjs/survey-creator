@@ -23,6 +23,11 @@ test("Expression question: the banner shows a placeholder when the expression is
   const params = adorner.createBannerParams();
   expect(params.text).toBe("No expression set");
   expect(params.expression.fieldText).toBe("No expression set");
+  expect(params.expression.textCss).toContain("svc-expression-banner__text--placeholder");
+  (q1 as any).expression = "1 + 1";
+  expect(params.expression.textCss).not.toContain("svc-expression-banner__text--placeholder");
+  (q1 as any).expression = "";
+  expect(params.expression.textCss).toContain("svc-expression-banner__text--placeholder");
 });
 test("Expression question: the banner field shows the whole expression, up to the editor's max rows", (): any => {
   const creator = new CreatorTester();

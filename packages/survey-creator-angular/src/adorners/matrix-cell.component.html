@@ -3,8 +3,15 @@
     (mouseover)="adorner.hover($event, $event.currentTarget)"
     (mouseleave)="adorner.hover($event, $event.currentTarget)">
     <div class="svc-matrix-cell--selected" [class.svc-visible]="adorner.isSelected"></div>
-    <ng-container *ngTemplateOutlet="contentTempl"></ng-container>
-    <div *ngIf="adorner.isExpressionCell" [class]="adorner.expressionCss" [attr.title]="adorner.expressionText">{{ adorner.expressionText }}</div>
+    <div *ngIf="adorner.isExpressionCell && adorner.column; else ordinaryCell" #expressionColumn
+      class="svc-matrix-cell__expression-column"
+      [class.svc-matrix-cell__expression-column--merged]="adorner.isMergedExpressionColumn"
+      [attr.data-expression-column]="adorner.expressionColumnKey">
+      <div *ngIf="adorner.showExpressionColumnEditor" class="svc-matrix-cell__expression-editor" (click)="$event.stopPropagation()">
+        <svc-expression-banner [model]="adorner.expressionColumnBanner"></svc-expression-banner>
+      </div>
+    </div>
+    <ng-template #ordinaryCell><ng-container *ngTemplateOutlet="contentTempl"></ng-container></ng-template>
     <div *ngIf="isSupportCellEditor" class="svc-matrix-cell__question-controls">
       <ng-template [component]="{name: 'sv-action-bar-item', data: { model: adorner.editAction } }"></ng-template>
     </div>

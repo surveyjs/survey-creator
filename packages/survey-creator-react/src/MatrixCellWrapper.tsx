@@ -7,6 +7,7 @@ import {
   SvgIcon
 } from "survey-react-ui";
 import { CreatorModelElement } from "./ModelElement";
+import { ExpressionBanner } from "./adorners/QuestionBanner";
 
 interface MatrixCellAdornerComponentProps {
   element: React.JSX.Element;
@@ -20,11 +21,13 @@ export class MatrixCellAdornerComponent extends CreatorModelElement<
   any
 > {
   model: MatrixCellWrapperViewModel;
+  private expressionColumnRef = React.createRef<HTMLDivElement>();
   protected createModel(props: any): void {
     const data = props.componentData;
     let prevIsSelected = false;
     if (!!this.model) {
       prevIsSelected = this.model.isSelected;
+      this.model.dispose();
     }
     this.model = new MatrixCellWrapperViewModel(
       data.creator,
@@ -35,8 +38,16 @@ export class MatrixCellAdornerComponent extends CreatorModelElement<
     );
     this.model.isSelected = prevIsSelected;
   }
-  protected getUpdatedModelProps(): string[] {
-    return ["componentData"];
+  protected getUpdatedModelProps(): Array<string | { name: string, deepEqual?: boolean }> {
+    return [{ name: "componentData", deepEqual: true }];
+  }
+  componentDidMount(): void {
+    super.componentDidMount();
+    this.model.afterRenderExpressionColumn(this.expressionColumnRef.current);
+  }
+  componentWillUnmount(): void {
+    super.componentWillUnmount();
+    this.model.dispose();
   }
   componentDidUpdate(prevProps: any, prevState: any) {
     super.componentDidUpdate(prevProps, prevState);
@@ -45,6 +56,7 @@ export class MatrixCellAdornerComponent extends CreatorModelElement<
     this.model.row = data.row;
     this.model.column = data.column || data.element?.cell?.column;
     this.model.question = data.question;
+    this.model.afterRenderExpressionColumn(this.expressionColumnRef.current);
   }
   protected getStateElement(): Base {
     return this.model;
@@ -70,10 +82,14 @@ export class MatrixCellAdornerComponent extends CreatorModelElement<
       >
         <div className={"svc-matrix-cell--selected" + (this.model.isSelected ? " svc-visible" : "")}></div>
 
-        {this.props.element}
-
-        {this.model.isExpressionCell ?
-          <div className={this.model.expressionCss} title={this.model.expressionText}>{this.model.expressionText}</div> : null}
+        {this.model.isExpressionCell && this.model.column ?
+          <div ref={this.expressionColumnRef} className={"svc-matrix-cell__expression-column" + (this.model.isMergedExpressionColumn ? " svc-matrix-cell__expression-column--merged" : "")}
+            data-expression-column={this.model.expressionColumnKey}>
+            {this.model.showExpressionColumnEditor &&
+              <div className="svc-matrix-cell__expression-editor" onClick={e => e.stopPropagation()}>
+                <ExpressionBanner model={this.model.expressionColumnBanner} />
+              </div>}
+          </div> : this.props.element}
 
         {controls}
       </div>
