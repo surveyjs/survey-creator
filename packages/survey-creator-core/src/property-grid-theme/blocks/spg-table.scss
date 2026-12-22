@@ -22,7 +22,7 @@
 
   // --sd-table-col-count is the rendered column count (data and action columns).
   // Data columns share the table equally; action, empty and detail cells keep their own width.
-  .spg-table__cell:not(
+  &:not(.spg-table--triggers) .spg-table__cell:not(
     .spg-table__cell--actions,
     .spg-table__cell--action,
     .spg-table__cell--empty,
