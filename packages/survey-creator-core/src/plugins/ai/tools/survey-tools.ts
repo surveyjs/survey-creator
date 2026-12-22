@@ -5,7 +5,7 @@ import { ISurveyLintOptions } from "survey-core/linter";
 import { SurveyCreatorModel, editorLocalization } from "survey-creator-core";
 import { fireAIPluginEvent, hasAIPluginEvent } from "../ai-plugin-host";
 import { AIAddress, AIOperation, AIRestrictions, AISurveyContext, AIToolResult } from "../protocol/types";
-import { addressFailureMessage, getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
+import { addressFailureMessage, getAllQuestionsDeep, resolveAddress, resolvePage, toAddress } from "./addressing";
 import { estimateTokens } from "./context-builder";
 import { findPropertyOf, isNestedObjectClass, ownPropertiesOf } from "./read-tools";
 import { isPropertyShownForAI, isPropertyWritableForAI, narrowRestrictions } from "./restrictions";
@@ -482,9 +482,59 @@ function setLocalizedValue(obj: any, prop: any, value: any, locale: string): str
   return "";
 }
 
+// update_elements {select}: the elements of a page (its name, title or number) or of a panel or dynamic panel, on every
+// level, a dynamic panel's template included - its questions, or the elements of the given types ("panel": panels)
+function selectElements(survey: SurveyModel, select: any): { ok: boolean, elements?: Array<any>, error?: string, message?: string, details?: any } {
+  if (!select.page && !select.container) {
+    return { ok: false, error: "INVALID_ARGS", message: "select needs page (its name, title or number) or container (a panel or a dynamic panel)." };
+  }
+  let root: any;
+  if (!!select.page) {
+    const p: any = resolvePage(survey, select.page);
+    if (!p.ok) return { ok: false, error: "NOT_FOUND", message: p.message, details: { pages: p.pages } };
+    root = p.page;
+  }
+  if (!!select.container) {
+    const r: any = resolveAddress(survey, { kind: "element", name: select.container });
+    if (!r.ok) return { ok: false, error: r.error, message: addressFailureMessage(r), details: { candidates: r.candidates } };
+    const type = r.obj.getType();
+    if (type !== "panel" && type !== "paneldynamic") return { ok: false, error: "INVALID_ARGS", message: select.container + " is a " + type + "; container is a panel or a dynamic panel." };
+    let page: any = r.obj;
+    while(!!page && !page.isPage) page = page.parent || page.parentQuestion;
+    if (!!root && page !== root) return { ok: false, error: "NOT_FOUND", message: select.container + " is not on the page " + root.name + "." };
+    root = r.obj;
+  }
+  const types: Array<string> = Array.isArray(select.types) && select.types.length > 0 ? select.types.map(lower) : undefined;
+  const elements: Array<any> = [];
+  const walk = (list: Array<any>): void => (list || []).forEach(el => {
+    if (!!types ? types.indexOf(lower(el.getType())) > -1 : el instanceof Question) elements.push(el);
+    if (el.getType() === "paneldynamic" && !!el.template) walk(el.template.elements);
+    else if (Array.isArray(el.elements)) walk(el.elements);
+  });
+  walk(root.getType() === "paneldynamic" ? root.template.elements : root.elements);
+  return { ok: true, elements: elements };
+}
+
 export function updateElements(creator: SurveyCreatorModel, args: any, options: IAISurveyWriteOptions): AIToolResult {
   if (!canDo(options.restrictions, "setProperty")) return fail("RESTRICTED", "This change is not allowed: not allowed by the application.");
   const survey = creator.survey;
+  // either changes (an address and properties each) or select with properties (the same properties for every element)
+  const hasChanges = Array.isArray(args.changes) && args.changes.length > 0;
+  const hasSelect = !!args.select && typeof args.select === "object";
+  if (hasChanges === hasSelect) {
+    return fail("INVALID_ARGS", "Give either changes (an address and properties for each element) or select with properties (the same properties for every selected element).");
+  }
+  let selected: Array<any>;
+  if (hasSelect) {
+    const names = !!args.properties && typeof args.properties === "object" ? Object.keys(args.properties) : [];
+    if (names.length === 0) return fail("INVALID_ARGS", "select needs properties: the values to set on every selected element.");
+    const forbidden = names.filter(n => n === "type" || n === "name" || ["elements", "pages", "templateElements", "questions"].indexOf(n) > -1);
+    if (forbidden.length > 0) return fail("INVALID_ARGS", "select does not set " + forbidden.join(", ") + ": give each element its own change.");
+    const s = selectElements(survey, args.select);
+    if (!s.ok) return fail(s.error, s.message, s.details);
+    if (s.elements.length === 0) return fail("NOT_FOUND", "The selection has no elements" + (Array.isArray(args.select.types) && args.select.types.length > 0 ? " of the types " + args.select.types.join(", ") : "") + ".");
+    selected = s.elements;
+  }
   const locale: string = typeof args.locale === "string" && !!args.locale ? args.locale : "";
   const problems: Array<IAIProblem> = [];
   let restricted = 0;
@@ -547,14 +597,8 @@ export function updateElements(creator: SurveyCreatorModel, args: any, options: 
     }
     markWritten(obj, prop.name);
   };
-  (args.changes || []).forEach((change: any) => {
-    const r: any = resolveAddress(survey, change.address);
-    const at = JSON.stringify(change.address);
-    if (!r.ok) { problems.push({ at: at, message: addressFailureMessage(r), findings: r.candidates }); return; }
-    const obj: any = r.obj;
-    if (!inScope(options, obj)) { restricted++; problems.push({ at: at, message: "RESTRICTED: outside the element this conversation is about." }); return; }
-    const props: any = change.properties || {};
-    orderByDependsOn(obj, Object.keys(props)).forEach(name => {
+  const changeObject = (obj: any, at: string, props: any, names: Array<string>): void => {
+    orderByDependsOn(obj, names).forEach(name => {
       const value = props[name];
       if (name === "type" && obj instanceof Question) {
         if (value === obj.getType()) return;
@@ -575,10 +619,55 @@ export function updateElements(creator: SurveyCreatorModel, args: any, options: 
       }
       write(obj, at, name, prop, value, false);
     });
+  };
+  // the selection: each element gets the properties that apply to it (an html question has isRequired, hidden);
+  // one without some of them is skipped for those
+  const skipped: Array<string> = [];
+  const appliesTo = (obj: any, name: string): boolean => {
+    const prop = findPropertyOf(obj, name);
+    return !!prop && prop.visible !== false && prop.isVisible("", obj);
+  };
+  if (hasSelect) {
+    const props: any = args.properties;
+    const names = Object.keys(props);
+    let outside = 0;
+    selected.forEach(obj => {
+      if (!inScope(options, obj)) { outside++; return; }
+      const own = names.filter(n => appliesTo(obj, n));
+      if (own.length < names.length) skipped.push(obj.name + " (" + obj.getType() + ")");
+      changeObject(obj, JSON.stringify(toAddress(obj)), props, own);
+    });
+    if (outside > 0) {
+      restricted++;
+      problems.push({ at: "select", message: "RESTRICTED: " + outside + " selected elements are outside the element this conversation is about." });
+    }
+    names.filter(n => !selected.some(obj => appliesTo(obj, n))).forEach(n => {
+      const similar = selected.some(obj => !!findPropertyOf(obj, n)) ? [] : similarProperties(selected[0].getType(), n);
+      problems.push({ at: "select", property: n, message: "The property " + n + " applies to none of the " + selected.length + " selected elements." +
+        (similar.length > 0 ? " Similar: " + similar.join(", ") + "." : "") });
+    });
+  }
+  (hasSelect ? [] : args.changes).forEach((change: any) => {
+    const r: any = resolveAddress(survey, change.address);
+    const at = JSON.stringify(change.address);
+    if (!r.ok) { problems.push({ at: at, message: addressFailureMessage(r), findings: r.candidates }); return; }
+    const obj: any = r.obj;
+    if (!inScope(options, obj)) { restricted++; problems.push({ at: at, message: "RESTRICTED: outside the element this conversation is about." }); return; }
+    const props: any = change.properties || {};
+    changeObject(obj, at, props, Object.keys(props));
   });
   hidden.forEach(h => write(h.obj, h.at, h.name, h.prop, h.value, true));
-  const applied = written.map(w => ({ address: toAddress(w.obj), properties: w.properties }));
   written.forEach(w => options.changes.add({ op: "update", kind: getAIElementKind(w.obj), name: getChangeName(w.obj), address: toAddress(w.obj), properties: w.properties, locale: locale || undefined }));
+  if (hasSelect) {
+    // a selection can be large: the result counts and samples, within the protocol's size of a tool result
+    const data: any = { selected: selected.length, applied: written.length, sample: written.slice(0, 20).map(w => toAddress(w.obj)) };
+    if (skipped.length > 0) data.skipped = { count: skipped.length, names: skipped.slice(0, 20) };
+    if (problems.length === 0) return { ok: true, data: data };
+    return fail(restricted === problems.length ? "RESTRICTED" : "INVALID_VALUE",
+      written.length > 0 ? "Some elements were not changed; the others are in the survey." : "Nothing was changed.",
+      Object.assign(data, { problems: problems.slice(0, 10), problemCount: problems.length }));
+  }
+  const applied = written.map(w => ({ address: toAddress(w.obj), properties: w.properties }));
   if (problems.length > 0) {
     return fail(restricted === problems.length ? "RESTRICTED" : "INVALID_VALUE",
       applied.length > 0 ? "Some properties were not changed; the others are in the survey." : "Nothing was changed.", { applied: applied, problems: problems });

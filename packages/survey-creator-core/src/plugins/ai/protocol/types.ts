@@ -40,6 +40,19 @@ export interface AIOutline {
   pages: Array<{ name: string, title?: string, elements: Array<AIOutlineElement> }>;
   omitted: { pages: number, elements: number };
 }
+// get_outline of one page: its elements in document order on every level, from a position on, as many as fit the
+// budget; next is the position to read on from. parent: the panel or dynamic panel an element is in; address: the
+// address of a dynamic panel template's element (templateElement), which its name alone does not reach.
+export interface AIPageOutlineElement extends AIOutlineElement {
+  parent?: string;
+  address?: AIAddress;
+}
+export interface AIPageOutline {
+  page: { name: string, title?: string, number: number };
+  total: number;
+  elements: Array<AIPageOutlineElement>;
+  next?: number;
+}
 
 export type AICreatorTab = "designer" | "logic" | "test" | "translation" | "json" | "theme";
 

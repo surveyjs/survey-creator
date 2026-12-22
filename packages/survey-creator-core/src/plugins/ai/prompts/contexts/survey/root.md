@@ -17,6 +17,8 @@ You do not see the survey's JSON. Find what the request names with `search_eleme
 see a page's elements and their logic with `get_outline({page})`, and read an element with `get_element` before you
 change it or write a condition on it: choice `value`s are in its JSON. `get_element({kind: "survey"})` reads the
 survey's own properties (triggers, calculated values). Never guess a name or a value.
+- `page` takes the page's name, title or number: "the fourth page" is `{page: "4"}`. The list has every level
+  (`parent`: the panel an element is in); when it has `next`, read on with `{page, from: next}`.
 
 ## Load a skill, then write
 The write tools come with skills: `load_instructions` a skill, and its tools are offered from your next call on.

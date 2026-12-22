@@ -16,7 +16,9 @@ conversation. Changes go into the survey at once; the author sees a list of them
 `get_element` and `properties`). Find other questions (for conditions and piping) with `search_elements` and read
 them with `get_element`. The write tools come with skills: `load_instructions` a skill, and its tools are offered
 from your next call on.
-- `change`: properties of the element or of a nested one: texts, required, choices, columns, validators.
+- `change`: properties of the element or of a nested one: texts, required, choices, columns, validators. The same
+  change for all its questions: `update_elements({select: {container: "<this panel>"}, properties})` (a page:
+  `{select: {page: "<its name>"}}`).
 - `add`, `move-remove`: elements inside a panel, page or dynamic panel.
 - `logic`: conditions and expressions. `translate`: the texts of another language.
 - Recipes: `pattern:masks`, `pattern:other-choice`, `pattern:slider-binding`.

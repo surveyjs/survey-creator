@@ -111,6 +111,109 @@ describe("AI survey assistant (contextType survey, apply mode)", () => {
     const asked: any = await run("get_outline", { budget: 4000 });
     expect([free.ok, within(free), free.data.omitted.elements > 0, asked.ok, within(asked)]).toEqual([true, true, true, true, true]);
   });
+  // five pages; the fourth has a panel in a panel, a dynamic panel, an html and an expression question
+  const fivePages = {
+    pages: [
+      { name: "p1", elements: [{ type: "text", name: "q1" }] },
+      { name: "p2", elements: [{ type: "text", name: "q2" }] },
+      { name: "p3", elements: [{ type: "text", name: "q3" }] },
+      {
+        name: "details", title: "Your details", elements: [
+          { type: "text", name: "first" },
+          { type: "panel", name: "outer", elements: [
+            { type: "panel", name: "inner", elements: [{ type: "dropdown", name: "deep", choices: ["a", "b"] }] },
+            { type: "text", name: "inOuter" },
+          ] },
+          { type: "paneldynamic", name: "kids", templateElements: [{ type: "text", name: "kidName" }] },
+          { type: "html", name: "note", html: "<b>Hi</b>" },
+          { type: "expression", name: "total", expression: "1 + 1" },
+        ],
+      },
+      { name: "p5", elements: [{ type: "text", name: "q5" }] },
+    ],
+  };
+  test("get_outline {page}: by its number, title or name; every level in document order with parent, a template element with its address; an unknown page lists the pages", async () => {
+    const { creator, run } = createTools();
+    creator.JSON = fivePages;
+    const r: any = await run("get_outline", { page: "4" });
+    expect([r.ok, r.data.page, r.data.total, r.data.next], "#1").toEqual([true, { name: "details", title: "Your details", number: 4 }, 9, undefined]);
+    expect(r.data.elements.map((e: any) => e.name + (e.parent ? " < " + e.parent : "")), "#2").toEqual(
+      ["first", "outer", "inner < outer", "deep < inner", "inOuter < outer", "kids", "kidName < kids", "note", "total"]);
+    expect([r.data.elements[6].address, r.data.elements[0].address, r.data.elements[8].logic], "#3")
+      .toEqual([{ kind: "templateElement", container: "kids", name: "kidName" }, undefined, { expression: "1 + 1" }]);
+    const byTitle: any = await run("get_outline", { page: "your DETAILS" });
+    const byName: any = await run("get_outline", { page: "Details" });
+    expect([byTitle.data.page.number, byName.data.page.number], "#4").toEqual([4, 4]);
+    const missing: any = await run("get_outline", { page: "9" });
+    expect([missing.ok, missing.error, missing.message.indexOf("1-5") > -1, missing.details.pages[3]], "#5").toEqual([false, "NOT_FOUND", true, "4. details - Your details"]);
+    const overview: any = await run("get_outline", {});
+    expect(overview.data.pages.map((p: any) => p.name), "#6").toEqual(["p1", "p2", "p3", "details", "p5"]);
+  });
+  test("get_outline {page, from}: a page larger than the budget is read to its end with next", async () => {
+    const { creator, run } = createTools({ aiContextTokens: 300 });
+    creator.JSON = { pages: [{ name: "long", elements: Array.from({ length: 120 }, (_, i) => ({ type: "text", name: "question" + i, title: "The title of question " + i })) }] };
+    const names: Array<string> = [];
+    let from: number = 0;
+    let reads = 0;
+    while(from !== undefined && reads < 60) {
+      const r: any = await run("get_outline", { page: "1", from: from });
+      expect(JSON.stringify(r.data).length / 4, "#within the budget").toBeLessThanOrEqual(300);
+      r.data.elements.forEach((e: any) => names.push(e.name));
+      from = r.data.next;
+      reads++;
+    }
+    expect([names.length, names[0], names[119], reads > 2], "#1").toEqual([120, "question0", "question119", true]);
+  });
+  test("update_elements {select}: one call sets every question of page 4 on every level, a template's too; html and expression are skipped and listed", async () => {
+    const { creator, changes, run } = createTools();
+    creator.JSON = fivePages;
+    const r: any = await run("update_elements", { select: { page: "4" }, properties: { isRequired: true } });
+    const kidName: any = (<any>creator.survey.getQuestionByName("kids")).template.getQuestionByName("kidName");
+    expect([r.ok, r.data.selected, r.data.applied, r.data.skipped], "#1").toEqual([true, 7, 5, { count: 2, names: ["note (html)", "total (expression)"] }]);
+    expect(["first", "deep", "inOuter", "kids"].map(n => creator.survey.getQuestionByName(n).isRequired).concat([kidName.isRequired]), "#2").toEqual([true, true, true, true, true]);
+    expect([creator.survey.getQuestionByName("q1").isRequired, (<any>creator.survey.getPanelByName("outer")).isRequired], "#3").toEqual([false, false]);
+    expect([changes.changes.length, r.data.sample[4]], "#4").toEqual([5, { kind: "templateElement", container: "kids", name: "kidName" }]);
+  });
+  test("update_elements {select}: types and container narrow it; a property that applies to none, an empty selection, a wrong container and neither or both of changes and select are errors", async () => {
+    const { creator, run } = createTools();
+    creator.JSON = fivePages;
+    const typed: any = await run("update_elements", { select: { page: "details", types: ["text"] }, properties: { placeholder: "Type here" } });
+    expect([typed.ok, typed.data.applied], "#1").toEqual([true, 3]);
+    const panels: any = await run("update_elements", { select: { page: "4", types: ["panel"] }, properties: { state: "collapsed" } });
+    expect([panels.ok, panels.data.applied, (<any>creator.survey.getPanelByName("inner")).state], "#2").toEqual([true, 2, "collapsed"]);
+    const inside: any = await run("update_elements", { select: { container: "outer" }, properties: { description: "Inside" } });
+    expect([inside.data.selected, creator.survey.getQuestionByName("deep").description, creator.survey.getQuestionByName("first").description], "#3").toEqual([2, "Inside", ""]);
+    const unknown: any = await run("update_elements", { select: { page: "4" }, properties: { isRequird: true } });
+    expect([unknown.ok, unknown.details.applied, unknown.details.problems[0].message.indexOf("Similar: isRequired") > -1], "#4").toEqual([false, 0, true]);
+    const none: any = await run("update_elements", { select: { page: "4", types: ["rating"] }, properties: { isRequired: true } });
+    const offPage: any = await run("update_elements", { select: { page: "1", container: "outer" }, properties: { isRequired: true } });
+    const notPanel: any = await run("update_elements", { select: { container: "first" }, properties: { isRequired: true } });
+    const neither: any = await run("update_elements", { locale: "de" });
+    const both: any = await run("update_elements", { select: { page: "4" }, properties: { isRequired: true }, changes: [{ address: { kind: "element", name: "q1" }, properties: { isRequired: true } }] });
+    const renameAll: any = await run("update_elements", { select: { page: "4" }, properties: { name: "same" } });
+    expect([none.error, offPage.error, notPanel.error, neither.error, both.error, renameAll.error], "#5")
+      .toEqual(["NOT_FOUND", "NOT_FOUND", "INVALID_ARGS", "INVALID_ARGS", "INVALID_ARGS", "INVALID_ARGS"]);
+    expect(creator.survey.getQuestionByName("q1").isRequired, "#6").toBe(false);
+  });
+  test("update_elements {select} in an element conversation: the element's questions change, the rest of the page is outside", async () => {
+    const creator = createAICreator({ aiServiceUrl: "http://ai.test/ai" });
+    creator.JSON = fivePages;
+    const restrictions = deriveSurveyRestrictions(creator, buildAISurveyContext(creator));
+    const executor = createAISurveyToolExecutor(creator, { restrictions, changes: new AIChangeLog(), lintOptions: getExpressionLintOptions(creator),
+      scopeElement: creator.survey.getPanelByName("outer") });
+    const own: any = await executor.execute(tc("update_elements", { select: { container: "outer" }, properties: { isRequired: true } }), <any>{});
+    expect([own.ok, own.data.applied], "#1").toEqual([true, 2]);
+    const page: any = await executor.execute(tc("update_elements", { select: { page: "4" }, properties: { isRequired: true } }), <any>{});
+    expect([page.ok, page.error, page.details.applied, page.details.problems[0].message.indexOf("5 selected elements are outside") > -1], "#2")
+      .toEqual([false, "RESTRICTED", 2, true]);
+    expect(creator.survey.getQuestionByName("first").isRequired, "#3").toBe(false);
+  });
+  test("update_elements {select}: 300 questions in one call - the result stays small, one change per question", async () => {
+    const { creator, changes, run } = createTools();
+    creator.JSON = { pages: [{ name: "big", elements: Array.from({ length: 300 }, (_, i) => ({ type: "text", name: "question" + i })) }] };
+    const r: any = await run("update_elements", { select: { page: "big" }, properties: { isRequired: true } });
+    expect([r.ok, r.data.applied, r.data.sample.length, JSON.stringify(r).length < 16384, changes.changes.length]).toEqual([true, 300, 20, true, 300]);
+  });
   test("add_elements: adds to a page at an index, renames a taken name, checks types, JSON and logic", async () => {
     const { creator, changes, run } = createTools();
     let r: any = await run("add_elements", { parent: { kind: "page", name: "about" }, index: 1, elements: [
@@ -440,6 +543,17 @@ describe("AI survey assistant (contextType survey, apply mode)", () => {
     expect(creator.survey.getQuestionByName("email")).toBeFalsy();
     expect(creator.survey.getQuestionByName("age").isRequired).toBe(false);
     expect(model.messages[model.messages.length - 1].changes.undone).toBe(true);
+  });
+  test("chat: a selection is one request's changes - the card lists each question, Undo reverts them all", async () => {
+    const upd = tc("update_elements", { select: { page: "1" }, properties: { isRequired: true } });
+    const { creator, model } = setupChat([turn([upd, tc("reply", { kind: "info", text: "Every question on the first page is required." })])]);
+    model.send("make all questions on the first page required");
+    await flush();
+    const names = ["age", "country", "comments"];
+    const card = model.messages[model.messages.length - 1];
+    expect([card.kind, card.changes.items.length, names.every(n => creator.survey.getQuestionByName(n).isRequired)]).toEqual(["changes", 3, true]);
+    expect(model.undoChanges(card)).toBe(true);
+    expect(names.some(n => creator.survey.getQuestionByName(n).isRequired)).toBe(false);
   });
   test("chat: a failed write drops the same-step reply, the model fixes it in the next step; later edits make Undo stale", async () => {
     const bad = tc("update_elements", { changes: [{ address: { kind: "element", name: "comments" }, properties: { visibleIf: "{agee} > 20" } }] });

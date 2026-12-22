@@ -2,6 +2,9 @@
 
 - `update_elements(changes)`: set properties of existing elements, several elements in one call:
   `{"address": {"kind": "element", "name": "age"}, "properties": {"isRequired": true}}`; `null` resets a property.
+- The same change for every question of a page or panel ("make all questions on page 4 required") is one call:
+  `update_elements({select: {page: "4"}, properties: {isRequired: true}})`. `page` takes a name, title or number;
+  `container` a panel; `types` narrows the selection. Elements without the property are skipped and listed.
 - A list (choices, rows, columns, validators) is replaced as a whole: read it with `get_element`, then send the
   complete new list. Never send `elements`, `pages` or `templateElements`: child elements do not change here.
 - The survey's own properties (`title`, `description`, `completedHtml`, `triggers`, `calculatedValues`...): the

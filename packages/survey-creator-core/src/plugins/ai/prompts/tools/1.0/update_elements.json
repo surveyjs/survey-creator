@@ -1,6 +1,6 @@
 {
   "name": "update_elements",
-  "description": "Sets properties of existing elements (questions, panels, pages, the survey, columns, calculated values). null resets a property. Arrays such as choices, columns, validators, triggers and calculatedValues replace the whole list. With locale, string properties and the texts of choices/rows/columns ({value,text} items) are set for that language only. A translation always passes locale: without it the default-language texts are replaced. Translating never changes choice values.",
+  "description": "Sets properties of existing elements (questions, panels, pages, the survey, columns, calculated values). changes: each element with its properties. select with properties: the same properties on every question of a page (name, title or number) or panel, on every level; types narrows it; elements without a property are skipped. null resets a property. Lists (choices, columns, validators, triggers, calculatedValues) are replaced whole. locale: the texts of that language only; a translation always passes it and never changes choice values.",
   "side": "client",
   "kind": "write",
   "modes": [
@@ -13,9 +13,7 @@
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
-    "required": [
-      "changes"
-    ],
+    "required": [],
     "properties": {
       "changes": {
         "type": "array",
@@ -67,6 +65,32 @@
             }
           }
         }
+      },
+      "select": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "types": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 50
+            }
+          }
+        }
+      },
+      "properties": {
+        "type": "object",
+        "description": "With select: the values every selected element gets."
       },
       "locale": {
         "type": "string",

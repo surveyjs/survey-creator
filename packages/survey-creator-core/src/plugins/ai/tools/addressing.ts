@@ -87,6 +87,21 @@ function notFound(candidates: Array<AIAddress> = []): AIResolveResult {
   return { ok: false, error: "NOT_FOUND", candidates: candidates };
 }
 
+// A page as a request names it: its name, its title or its number from 1 ("4" - "the fourth page"), in that order.
+// The page address ({kind: "page", name}) stays by name; get_outline and the selection of update_elements take this.
+export function resolvePage(survey: SurveyModel, ref: any): { ok: true, page: PageModel, number: number } | { ok: false, message: string, pages: Array<string> } {
+  const pages = survey.pages;
+  const wanted = lower(ref).trim();
+  const titleOf = (p: PageModel): string => typeof p.title === "string" && p.title !== p.name ? p.title : "";
+  let page = pages.filter(p => lower(p.name) === wanted)[0] || pages.filter(p => !!titleOf(p) && lower(titleOf(p)) === wanted)[0];
+  if (!page && /^\d+$/.test(wanted)) page = pages[parseInt(wanted, 10) - 1];
+  if (!!page) return { ok: true, page: page, number: pages.indexOf(page) + 1 };
+  return {
+    ok: false, message: "No page " + JSON.stringify(ref) + ": give its name, its title or its number (1-" + pages.length + ").",
+    pages: pages.slice(0, 30).map((p, i) => (i + 1) + ". " + p.name + (!!titleOf(p) ? " - " + titleOf(p).substring(0, 40) : "")),
+  };
+}
+
 export function resolveAddress(survey: SurveyModel, address: AIAddress): AIResolveResult {
   if (!address || typeof address !== "object") return notFound();
   const a: any = address;

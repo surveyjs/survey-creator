@@ -12,7 +12,8 @@
 ## Patterns
 
 - Show / enable / require: `"visibleIf": "{employment} = 'student'"`, `"enableIf": "{agree} = true"`,
-  `"requiredIf": "{country} anyof ['de', 'fr']"`. The same properties exist on panels and pages.
+  `"requiredIf": "{country} anyof ['de', 'fr']"`. Panels and pages have them too: a condition for a whole page or
+  panel goes there, not on each question.
 - Several choices: `{pets} contains 'dog'` (a checkbox value is an array), `{pets} anyof ['dog', 'cat']`,
   `{pets} notcontains 'none'`. Empty checks: `{q} empty`, `{q} notempty`.
 - Calculated values (survey level):
@@ -35,5 +36,5 @@
   `"validators": [{"type": "expression", "expression": "{householdIncome} >= {income}", "text": "..."}]`.
 - In a dynamic panel's template use `{panel.kidAge}` for a question of the same entry; in a matrix column use
   `{row.amount}`; `sumInArray({expenses}, 'amount')` sums a matrix column.
-- Explaining logic: read the pages with `get_outline` and the survey with `get_element({kind: "survey"})`, walk every `visibleIf`, `enableIf`, `requiredIf`, expression, calculated value, trigger and
-  validator, and describe each in plain words with question titles; group them by page.
+- Explaining logic: read the pages (`get_outline`) and the survey (`get_element({kind: "survey"})`); describe every
+  condition, expression, calculated value, trigger and validator in plain words with question titles, by page.

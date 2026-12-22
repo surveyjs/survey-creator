@@ -1,8 +1,8 @@
 import { Base, ItemValue, Question, Serializer, SurveyModel } from "survey-core";
 import { SurveyCreatorModel, buildExpressionContext } from "survey-creator-core";
 import { AIAddress, AIListedQuestion } from "../protocol/types";
-import { getAllQuestionsDeep, resolveAddress, toAddress } from "./addressing";
-import { buildOutline, estimateTokens } from "./context-builder";
+import { getAllQuestionsDeep, resolveAddress, resolvePage, toAddress } from "./addressing";
+import { buildOutline, buildPageOutline, estimateTokens } from "./context-builder";
 
 const lower = (s: any): string => String(s === undefined || s === null ? "" : s).toLowerCase();
 
@@ -82,15 +82,16 @@ export function searchElements(creator: SurveyCreatorModel, query: string, limit
 export function listQuestions(creator: SurveyCreatorModel, site: { obj: Base, propertyName: string }, filter: any, limit: number = 50): { ok: true, data: Array<AIListedQuestion> } | { ok: false, message: string } {
   filter = filter || {};
   const survey = creator.survey;
-  if (!!filter.page && !survey.getPageByName(filter.page) && !survey.pages.some(p => lower(p.name) === lower(filter.page))) {
-    return { ok: false, message: "No page " + filter.page };
-  }
+  // the page by its name, title or number
+  const page = !!filter.page ? resolvePage(survey, filter.page) : undefined;
+  if (!!page && !page.ok) return { ok: false, message: (<any>page).message };
+  const pageFilter = !!page && page.ok ? page.page.name : "";
   const { context } = buildExpressionContext(creator, [<any>site], "", undefined, undefined);
   const byName: { [name: string]: Question } = {};
   getAllQuestionsDeep(survey).forEach(q => { byName[lower(q.name)] = q; });
   if (!!filter.container && !byName[lower(filter.container)]) return { ok: false, message: "No container " + filter.container };
   const res = context.variables.filter(v => {
-    if (!!filter.page && lower(v.page) !== lower(filter.page)) return false;
+    if (!!pageFilter && lower(v.page) !== lower(pageFilter)) return false;
     if (Array.isArray(filter.type) && filter.type.length > 0 && filter.type.map(lower).indexOf(lower(v.type)) < 0) return false;
     if (Array.isArray(filter.valueType) && filter.valueType.length > 0 && filter.valueType.map(lower).indexOf(lower(v.valueType)) < 0) return false;
     if (filter.hasChoices === true && !(Array.isArray(v.choices) && v.choices.length > 0)) return false;
@@ -206,8 +207,12 @@ export function getExpressionContextFor(creator: SurveyCreatorModel, address: AI
   };
 }
 
-// get_outline: the pages and their elements with the logic they have
-export function getOutline(creator: SurveyCreatorModel, budget: number, page?: string): any {
-  if (!!page && !creator.survey.pages.some(p => lower(p.name) === lower(page))) return undefined;
-  return buildOutline(creator, budget, page, true);
+// get_outline: without a page, the pages and their elements with the logic they have; with a page (its name, title or
+// number), that page's elements on every level from the position from on, and next to read on
+export function getOutline(creator: SurveyCreatorModel, budget: number, page?: string, from?: number): any {
+  if (page === undefined || page === null || page === "") return { ok: true, data: buildOutline(creator, budget, undefined, true) };
+  const r = resolvePage(creator.survey, page);
+  const missing: any = r;
+  if (!r.ok) return { ok: false, error: "NOT_FOUND", message: missing.message, details: { pages: missing.pages } };
+  return { ok: true, data: buildPageOutline(r.page, r.number, budget, from) };
 }

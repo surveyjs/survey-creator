@@ -92,8 +92,7 @@ export function executeAIReadTool(creator: SurveyCreatorModel, call: AIToolCall,
     case "get_outline": {
       // the model's budget, at most the application's (the plugin's contextTokens): a small model reads a little at a time
       const max = getAIContextTokens(creator);
-      const outline = getOutline(creator, Math.min(args.budget > 0 ? args.budget : max, max), args.page || undefined);
-      return !!outline ? { ok: true, data: outline } : err("NOT_FOUND", "No page " + args.page);
+      return getOutline(creator, Math.min(args.budget > 0 ? args.budget : max, max), args.page, args.from);
     }
     case "get_element": {
       const r = resolveFor(creator, args.address);

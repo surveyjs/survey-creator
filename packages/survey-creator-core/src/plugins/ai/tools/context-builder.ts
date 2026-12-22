@@ -1,7 +1,7 @@
 import { IExpressionVariable, PageModel, Serializer } from "survey-core";
 import { ISurveyLintOptions } from "survey-core/linter";
 import { SurveyCreatorModel, IExpressionSite, buildExpressionContext, ConditionEditor } from "survey-creator-core";
-import { AIExpressionContext, AIOutline, AIOutlineElement } from "../protocol/types";
+import { AIExpressionContext, AIOutline, AIOutlineElement, AIPageOutline, AIPageOutlineElement } from "../protocol/types";
 import { toAddress } from "./addressing";
 
 export const aiDefaultContextTokens = 6000;
@@ -31,25 +31,53 @@ const logicProperties = ["visibleIf", "enableIf", "requiredIf", "expression", "d
 
 // Outline of the survey, breadth first, within a token budget (PROTOCOL sec. 3.2, sec. 3.3 rule 5); withLogic: each
 // element with the conditions and expressions it has (get_outline: the survey assistant does not see the JSON).
+function describeElement(el: any, withLogic: boolean): AIOutlineElement {
+  const res: AIOutlineElement = { name: el.name, type: el.getType() };
+  const title = typeof el.title === "string" && el.title !== el.name ? el.title : undefined;
+  if (!!title) res.title = cut(title, 40);
+  if (Array.isArray(el.columns) && el.columns.length > 0 && typeof el.columns[0].name === "string") {
+    res.columns = el.columns.map((c: any) => c.name);
+  }
+  if (withLogic) {
+    logicProperties.forEach(name => {
+      const v = Serializer.findProperty(el.getType(), name) ? el[name] : undefined;
+      if (typeof v === "string" && !!v) (res.logic = res.logic || {})[name] = cut(v, 120);
+    });
+  }
+  return res;
+}
+
+// get_outline {page, from}: the page's elements in document order on every level (panels in panels, a dynamic
+// panel's template) from the position from on, as many as fit the budget - at least one, so reading on with next
+// always moves. A dynamic panel's template elements carry their templateElement address.
+export function buildPageOutline(page: PageModel, number: number, budgetTokens: number, from: number = 0): AIPageOutline {
+  const flat: Array<{ el: any, parent?: string, container?: string }> = [];
+  const walk = (elements: Array<any>, parent?: string, container?: string): void => (elements || []).forEach(el => {
+    flat.push({ el: el, parent: parent, container: container });
+    if (el.getType() === "paneldynamic" && !!el.template) walk(el.template.elements, el.name, el.name);
+    else if (Array.isArray(el.elements)) walk(el.elements, el.name, container);
+  });
+  walk(page.elements);
+  const res: AIPageOutline = { page: { name: page.name, number: number }, total: flat.length, elements: [] };
+  if (typeof page.title === "string" && !!page.title && page.title !== page.name) res.page.title = cut(page.title, 60);
+  let i = Math.max(0, Math.floor(from) || 0);
+  for (; i < flat.length; i++) {
+    const item: AIPageOutlineElement = describeElement(flat[i].el, true);
+    if (!!flat[i].parent) item.parent = flat[i].parent;
+    if (!!flat[i].container) item.address = { kind: "templateElement", container: flat[i].container, name: item.name };
+    // 5: the comma before the item and the next that may follow
+    if (res.elements.length > 0 && estimateTokens(res) + estimateTokens(item) + 5 > budgetTokens) break;
+    res.elements.push(item);
+  }
+  if (i < flat.length) res.next = i;
+  return res;
+}
+
 export function buildOutline(creator: SurveyCreatorModel, budgetTokens: number, pageName?: string, withLogic: boolean = false): AIOutline {
   const survey = creator.survey;
   const pages = survey.pages.filter(p => !pageName || p.name.toLowerCase() === pageName.toLowerCase());
   const outline: AIOutline = { pages: [], omitted: { pages: 0, elements: 0 } };
-  const describe = (el: any): AIOutlineElement => {
-    const res: AIOutlineElement = { name: el.name, type: el.getType() };
-    const title = typeof el.title === "string" && el.title !== el.name ? el.title : undefined;
-    if (!!title) res.title = cut(title, 40);
-    if (Array.isArray(el.columns) && el.columns.length > 0 && typeof el.columns[0].name === "string") {
-      res.columns = el.columns.map((c: any) => c.name);
-    }
-    if (withLogic) {
-      logicProperties.forEach(name => {
-        const v = Serializer.findProperty(el.getType(), name) ? el[name] : undefined;
-        if (typeof v === "string" && !!v) (res.logic = res.logic || {})[name] = cut(v, 120);
-      });
-    }
-    return res;
-  };
+  const describe = (el: any): AIOutlineElement => describeElement(el, withLogic);
   const countAll = (els: Array<any>): number => els.reduce((n, el) => n + 1 + countAll(el.elements || (el.template ? el.template.elements : []) || []), 0);
   let total = 0;
   pages.forEach(p => { total += countAll(p.elements); });
