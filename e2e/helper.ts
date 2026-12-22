@@ -1,4 +1,4 @@
-import type { Browser, BrowserContext, CDPSession, Locator, Page, Route, TestInfo, ViewportSize } from "@playwright/test";
+import type { Browser, BrowserContext, CDPSession, FileChooser, Locator, Page, Route, TestInfo, ViewportSize } from "@playwright/test";
 import { expect, test as baseTest } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
@@ -498,6 +498,18 @@ const reusedPageTest = baseTest.extend<TestFixtures, WorkerFixtures>({
 });
 
 export const test = process.env.E2E_FRESH_PAGE ? freshPageTest : reusedPageTest;
+
+// Runs `open` and returns the file chooser it opens. page.waitForEvent("filechooser") turns on Chromium's file chooser
+// interception (Page.setInterceptFileChooserDialog) without waiting for it, and the renderer runs that message as an
+// ordinary main-thread task, after the input events queued before it: on a busy page, a key press that opens the
+// chooser ran first, the chooser wasn't intercepted and the wait timed out (logo-image.spec.ts). A round trip to the
+// page returns only once the renderer has handled the message sent before it.
+export async function waitForFileChooser(page: Page, open: () => Promise<unknown>): Promise<FileChooser> {
+  const fileChooser = page.waitForEvent("filechooser");
+  await page.evaluate(() => 0);
+  await open();
+  return await fileChooser;
+}
 
 export const setJSON = async (page: Page, json: object) => {
   await page.waitForFunction(() => !!window["creator"]);

@@ -3246,8 +3246,8 @@ export var turkishStrings = {
     navigationButtonsLocation: "Sayfadaki gezinme düğmelerinin konumunu ayarlar.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Önizleme sayfasını tüm sorularla veya yalnızca yanıtlanmış sorularla etkinleştirin.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Önizleme sayfasını içindekiler tablosuna ve \"Sayfalar\" türünün ilerleme çubuğuna son adım olarak ekler.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Önizleme sayfasını içindekiler tablosuna ve \"Tamamlanmış sayfalar\" türündeki ilerleme çubuğuna son adım olarak ekler.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Anketteki tüm sorular için geçerlidir. Bu ayar, panel, sayfa veya soru gibi daha düşük düzeylerdeki başlık hizalama kuralları tarafından geçersiz kılınabilir. Daha düşük düzeydeki bir ayar, daha yüksek düzeydeki ayarları geçersiz kılar.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

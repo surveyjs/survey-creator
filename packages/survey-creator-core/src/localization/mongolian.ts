@@ -3246,8 +3246,8 @@ export var mnStrings = {
     navigationButtonsLocation: "Хуудас дээрх навигацийн товчлууруудын байрлалыг тогтооно.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Зөвхөн бүх асуултаар эсвэл хариулт бүхий урьдчилан харах хуудсыг боломжтой болго.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Агуулгын жагсаалт болон \"Pages\" төрлийн явцын мөр рүү урьдчилсан харах хуудсыг сүүлийн алхам болгон нэмнэ.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Агуулгын хүснэгт болон \"Дууссан хуудсууд\" төрлийн явцын мөр рүү урьдчилсан харах хуудсыг сүүлийн алхам болгон нэмнэ.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Судалгааны бүх асуултад хамаарна. Энэ тохиргоог доод түвшний нэрийн зохицуулах дүрмээр давамгайлах боломжтой: panel, хуудас, эсвэл асуулт. Доод түвшний тохиргоо нь илүү өндөр түвшинд байгаа хүмүүсийг хүчингүй болгоно.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

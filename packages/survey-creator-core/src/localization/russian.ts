@@ -3246,8 +3246,8 @@ export var ruStrings = {
     navigationButtonsLocation: "Задает расположение кнопок навигации на странице.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Включите страницу предварительного просмотра, на которой отображаются все вопросы или только ответы на них.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Добавляет страницу предварительного просмотра в качестве последнего шага в оглавление и в полосу прогресса типа «Страницы».",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Добавляет страницу предварительного просмотра в качестве последнего шага в оглавление и в панель прогресса типа «Завершенные страницы».",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Применяется ко всем вопросам в опросе. Этот параметр может быть переопределен правилами выравнивания заголовков на более низких уровнях: панели, странице или вопросе. Настройки более низкого уровня будут переопределять настройки на более высоком уровне.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

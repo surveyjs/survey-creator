@@ -3247,8 +3247,8 @@ export var koreanStrings = {
     navigationButtonsLocation: "페이지에서 탐색 단추의 위치를 설정합니다.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "모든 질문 또는 답변된 질문만 있는 미리보기 페이지를 활성화합니다.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "\"페이지\" 유형의 진행 표시줄에 미리보기 페이지를 목차의 마지막 단계로 추가합니다.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "미리보기 페이지를 목차의 마지막 단계로 추가하고, \"완료된 페이지\" 유형의 진행 표시줄에 추가합니다.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "설문조사 내의 모든 질문에 적용됩니다. 이 설정은 하위 수준(패널, 페이지 또는 질문)의 제목 정렬 규칙으로 재정의할 수 있습니다. 낮은 수준의 설정은 더 높은 수준의 설정보다 우선합니다.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

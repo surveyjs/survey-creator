@@ -21,6 +21,9 @@ import { SurveyCreatorModel, Transaction, UndoRedoAction, UndoRedoArrayAction } 
 //     entry has put there, and redo only while it holds the value the entry
 //     had removed.
 //
+// A localizable string change (an action with a locale) is checked in its
+// own locale: each locale of a string is a slot of its own.
+//
 // Array actions get only the destroyed-object check: the undo-redo manager
 // compensates disposed senders/items by re-creating them from JSON
 // (`getSenderElement`/`getItemsToAdd`), which legitimately breaks identity in
@@ -99,7 +102,8 @@ export class JournalStackGuard {
         byProperty = new Map<string, UndoRedoAction>();
         netActions.set(changes.object, byProperty);
       }
-      if (isUndo || !byProperty.has(changes.propertyName)) byProperty.set(changes.propertyName, action);
+      const key = this.getSlotKey(changes);
+      if (isUndo || !byProperty.has(key)) byProperty.set(key, action);
     }
     for (let i = 0; i < actions.length; i++) {
       const action: any = actions[i];
@@ -116,10 +120,18 @@ export class JournalStackGuard {
       // step about to run expects to find - for undo the value this action
       // has set, for redo the value it had replaced.
       const byProperty = netActions.get(changes.object);
-      if (!!byProperty && byProperty.get(changes.propertyName) === action &&
-        !this.isCurrentValue(changes.object, changes.propertyName, changes.oldValue)) return false;
+      if (!!byProperty && byProperty.get(this.getSlotKey(changes)) === action &&
+        !this.isCurrentActionValue(action, changes)) return false;
     }
     return true;
+  }
+  private getSlotKey(changes: any): string {
+    return changes.locale !== undefined ? changes.propertyName + "/" + changes.locale : changes.propertyName;
+  }
+  private isCurrentActionValue(action: any, changes: any): boolean {
+    const locStr = changes.locale !== undefined ? action.getLocalizableString() : undefined;
+    if (!!locStr) return this.valuesEqual(locStr.getLocaleText(changes.locale), changes.oldValue);
+    return this.isCurrentValue(changes.object, changes.propertyName, changes.oldValue);
   }
 
   private areItemsAlive(items: any): boolean {
