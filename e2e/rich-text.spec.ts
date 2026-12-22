@@ -223,6 +223,10 @@ test.describe(title, () => {
     await getTabbedMenuItemByText(page, creatorTabTranslationName).click();
     await page.getByRole("button", { name: "Add Language" }).click();
     await page.locator("span").getByText("Deutsch").click();
+    // The language popup gives the focus back to its button when its hide animation ends. A cell
+    // clicked before that loses the focus, and the text typed into it, to the button. The popup's
+    // search box is hidden right after the focus moves.
+    await expect(page.getByPlaceholder("Type to search...").filter({ visible: true })).toHaveCount(0);
 
     const row = (text: string): Locator => page.locator(".st-strings table tr").filter({ hasText: text });
     await expect(row("Question title").locator(".sd-rich-text").first()).toBeVisible();
