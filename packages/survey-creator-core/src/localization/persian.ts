@@ -29,6 +29,8 @@ export var persianStrings = {
     checkbox: "چند انتخابی",
     // "Long Text"
     comment: "نظر",
+    // [Auto-translated] "Rich Text"
+    richtext: "متن غنی",
     // "Image Picker"
     imagepicker: "انتخاب عکس",
     // "Ranking"
@@ -1442,6 +1444,8 @@ export var persianStrings = {
     autoFocusFirstQuestion: "تمرکز بر روی اولین سوال با تغییر صفحه",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "فعال سازی میانبرهای انتخاب",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "نمایش نوار ابزار قالب بندی",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "نمایش نکات صفحه کلید",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var persianStrings = {
       survey: "همانند نظرسنجی",
       // [Auto-translated] "Same as container"
       container: "همانند کانتینر"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "همیشه",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "وقتی ویراستار فوکوس دارد",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "وقتی متن انتخاب شده باشد",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "هرگز (فقط میانبرهای صفحه کلید)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

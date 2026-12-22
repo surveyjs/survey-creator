@@ -29,6 +29,8 @@ export var koreanStrings = {
     checkbox: "체크박스",
     // "Long Text"
     comment: "설명",
+    // [Auto-translated] "Rich Text"
+    richtext: "리치 텍스트",
     // [Auto-translated] "Image Picker"
     imagepicker: "이미지 선택기",
     // [Auto-translated] "Ranking"
@@ -1443,6 +1445,8 @@ export var koreanStrings = {
     autoFocusFirstQuestion: "페이지 변경시 첫 번째 질문에 초점",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "선택 단축키를 활성화하세요",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "서식 도구 모음 표시",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "키보드 힌트 보여주기",
     // "Question order"
@@ -2686,6 +2690,16 @@ export var koreanStrings = {
       survey: "설문 조사와 동일",
       // [Auto-translated] "Same as container"
       container: "컨테이너와 동일"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "항상요",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "에디터가 초점을 가질 때",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "텍스트가 선택된 경우",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "절대 안 됩니다 (키보드 단축키만 해당)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

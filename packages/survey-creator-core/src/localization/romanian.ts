@@ -29,6 +29,8 @@ export const roStrings = {
     checkbox: "Casete de selectare",
     // "Long Text"
     comment: "Text lung",
+    // [Auto-translated] "Rich Text"
+    richtext: "Text îmbogățit",
     // "Image Picker"
     imagepicker: "Selector de imagini",
     // "Ranking"
@@ -1442,6 +1444,8 @@ export const roStrings = {
     autoFocusFirstQuestion: "Focalizați pe prima întrebare la o pagină nouă",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activează scurtăturile de alegere",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Afișează bara de formatare",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Arată indicii pentru tastatură",
     // "Question order"
@@ -2685,6 +2689,16 @@ export const roStrings = {
       survey: "La fel ca sondajul",
       // [Auto-translated] "Same as container"
       container: "La fel ca containerul"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Întotdeauna",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Când editorul are focus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Când este selectat textul",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Niciodată (doar scurtături de tastatură)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

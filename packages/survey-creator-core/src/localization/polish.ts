@@ -29,6 +29,8 @@ export var polishStrings = {
     checkbox: "Wielokrotny wybór",
     // "Long Text"
     comment: "Komentarz",
+    // [Auto-translated] "Rich Text"
+    richtext: "Tekst sformatowany",
     // [Auto-translated] "Image Picker"
     imagepicker: "Selektor obrazów",
     // [Auto-translated] "Ranking"
@@ -1443,6 +1445,8 @@ export var polishStrings = {
     autoFocusFirstQuestion: "Focus first question on changing the page",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Włącz skróty wyboru",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Pokaż pasek narzędzi formatowania",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Pokaż wskazówki klawiatury",
     // "Question order"
@@ -2686,6 +2690,16 @@ export var polishStrings = {
       survey: "Tak samo jak w przypadku ankiety",
       // [Auto-translated] "Same as container"
       container: "Tak samo jak kontener"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Zawsze",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Gdy edytor ma fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Gdy tekst jest zaznaczony",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nigdy (tylko skróty klawiaturowe)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

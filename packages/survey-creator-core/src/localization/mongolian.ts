@@ -29,6 +29,8 @@ export var mnStrings = {
     checkbox: "Олон сонголттой",
     // "Long Text"
     comment: "Нээлттэй",
+    // [Auto-translated] "Rich Text"
+    richtext: "Баялаг текст",
     // "Image Picker"
     imagepicker: "Зураг сонгох",
     // "Ranking"
@@ -1442,6 +1444,8 @@ export var mnStrings = {
     autoFocusFirstQuestion: "Эхний асуултыг шинэ хуудсанд төвлөрүүлэх",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Сонголтын богино замыг идэвхжүүлэх",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Форматлах хэрэгслийн самбарыг харуулах",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Гарын таавар үзүүл",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var mnStrings = {
       survey: "Судалгаатай адил",
       // [Auto-translated] "Same as container"
       container: "Савтай адил"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Үргэлж",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Засварлагч төвлөрсөн үед",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Текст сонгогдсон үед",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Хэзээ ч (зөвхөн товчлуурын товчлолууд)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

@@ -29,6 +29,8 @@ export var nlStrings = {
     checkbox: "Selectievakje",
     // "Long Text"
     comment: "Commentaar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Afbeelingsvraag",
     // [Auto-translated] "Ranking"
@@ -1442,6 +1444,8 @@ export var nlStrings = {
     autoFocusFirstQuestion: "Op volgende pagina focus op de eerste vraag zetten",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Schakel keuzesnelkoppelingen in",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Opmaakbalk weergeven",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Toon toetsenbordhints",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var nlStrings = {
       survey: "Zelfde als enquête",
       // [Auto-translated] "Same as container"
       container: "Zelfde als container"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Altijd",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Wanneer de editor focus heeft",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Wanneer tekst is geselecteerd",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nooit (alleen sneltoetsen)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

@@ -29,6 +29,8 @@ export var turkishStrings = {
     checkbox: "Onay Kutusu",
     // "Long Text"
     comment: "Yorum",
+    // [Auto-translated] "Rich Text"
+    richtext: "Zengin Metin",
     // "Image Picker"
     imagepicker: "Resim seçici",
     // [Auto-translated] "Ranking"
@@ -1442,6 +1444,8 @@ export var turkishStrings = {
     autoFocusFirstQuestion: "İlk soruyu sayfayı değiştirmeye odakla",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Seçim kısayollarını etkinleştir",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Biçimlendirme araç çubuğunu göster",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Klavye ipuçlarını göster",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var turkishStrings = {
       survey: "Anketle aynı",
       // [Auto-translated] "Same as container"
       container: "Konteyner ile aynı"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Her zaman",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Editörün odak noktası olduğunda",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Metin seçili olduğunda",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Asla (sadece klavye kısayolları)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

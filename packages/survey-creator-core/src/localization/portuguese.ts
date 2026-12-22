@@ -29,6 +29,8 @@ export var portugueseTranslation = {
     checkbox: "Caixas de Verificação",
     // "Long Text"
     comment: "Comentário",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Selecionador de imagem",
     // "Ranking"
@@ -1442,6 +1444,8 @@ export var portugueseTranslation = {
     autoFocusFirstQuestion: "Focar automaticamente na primeira pergunta ao trocar de página",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Ativar atalhos de escolha",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Mostrar barra de formatação",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Mostrar dicas do teclado",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var portugueseTranslation = {
       survey: "O mesmo que pesquisa",
       // [Auto-translated] "Same as container"
       container: "Igual ao contêiner"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Sempre",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Quando o editor tem foco",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Quando o texto é selecionado",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nunca (apenas atalhos de teclado)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

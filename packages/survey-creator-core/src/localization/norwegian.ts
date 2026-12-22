@@ -29,6 +29,8 @@ export var nbStrings = {
     checkbox: "Sjekkboks",
     // "Long Text"
     comment: "Kommentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Bildevelger",
     // [Auto-translated] "Ranking"
@@ -1442,6 +1444,8 @@ export var nbStrings = {
     autoFocusFirstQuestion: "Sett fokus på første spørsmål når en endrer side",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktiver snarveier til valg",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Vis formateringsverktøylinjen",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Show-tastaturtips",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var nbStrings = {
       survey: "Samme som undersøkelse",
       // [Auto-translated] "Same as container"
       container: "Samme som container"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Alltid",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Når redaktøren har fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Når tekst er valgt",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Aldri (kun hurtigtaster)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

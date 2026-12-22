@@ -29,6 +29,8 @@ export var traditionalChineseTranslation = {
     checkbox: "多項選擇",
     // "Long Text"
     comment: "多行文本框",
+    // [Auto-translated] "Rich Text"
+    richtext: "富文本",
     // [Auto-translated] "Image Picker"
     imagepicker: "圖像選取器",
     // [Auto-translated] "Ranking"
@@ -1443,6 +1445,8 @@ export var traditionalChineseTranslation = {
     autoFocusFirstQuestion: "改變頁面時聚焦在第一個問題",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "啟用選擇捷徑",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "顯示格式工具列",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "顯示鍵盤提示",
     // "Question order"
@@ -2686,6 +2690,16 @@ export var traditionalChineseTranslation = {
       survey: "與調查相同",
       // [Auto-translated] "Same as container"
       container: "與容器相同"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "永遠",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "當編輯者有焦點時",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "選取文字時",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "從不（僅限鍵盤快速鍵）"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

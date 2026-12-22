@@ -29,6 +29,8 @@ export var germanTranslation = {
     checkbox: "Auswahl",
     // "Long Text"
     comment: "Kommentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Bildauswahl",
     // "Ranking"
@@ -1442,6 +1444,8 @@ export var germanTranslation = {
     autoFocusFirstQuestion: "Erste Frage auf einer neuen Seite fokussieren",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Wahlkürzeln aktivieren",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Formatierungssymbolleiste anzeigen",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Tastaturhinweise anzeigen",
     // "Question order"
@@ -2685,6 +2689,16 @@ export var germanTranslation = {
       survey: "Wie bei der Umfrage",
       // [Auto-translated] "Same as container"
       container: "Identisch mit Container"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Immer",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Wenn der Editor Fokus hat",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Wenn Text ausgewählt ist",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nie (nur Tastenkombinationen)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
