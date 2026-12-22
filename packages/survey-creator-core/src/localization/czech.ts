@@ -3246,8 +3246,8 @@ export var czStrings = {
     navigationButtonsLocation: "Nastaví umístění navigačních tlačítek na stránce.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Povolte stránku náhledu pouze se všemi nebo zodpovězenými otázkami.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Přidává náhled jako poslední krok do obsahu a do ukazatele průběhu typu \"Stránky\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Přidá stránku náhledu jako poslední krok do obsahu a do ukazatele průběhu typu \"Dokončené stránky\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Platí pro všechny otázky v rámci průzkumu. Toto nastavení lze přepsat pravidly zarovnání nadpisů na nižších úrovních: panel, stránka nebo otázka. Nastavení nižší úrovně přepíše nastavení na vyšší úrovni.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

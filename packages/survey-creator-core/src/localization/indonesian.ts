@@ -3246,8 +3246,8 @@ export var indonesianStrings = {
     navigationButtonsLocation: "Mengatur lokasi tombol navigasi pada halaman.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktifkan halaman pratinjau hanya dengan semua atau pertanyaan yang dijawab.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Menambahkan halaman pratinjau sebagai langkah terakhir ke daftar isi dan ke bilah kemajuan tipe \"Halaman\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Menambahkan halaman pratinjau sebagai langkah terakhir ke daftar isi dan ke bilah kemajuan tipe \"Halaman Selesai\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Berlaku untuk semua pertanyaan dalam survei. Setelan ini dapat diganti dengan aturan penyelarasan judul di tingkat yang lebih rendah: panel, halaman, atau pertanyaan. Pengaturan tingkat yang lebih rendah akan menggantikan pengaturan tingkat yang lebih tinggi.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

@@ -2672,10 +2672,15 @@ test("Merge undo/redo into one transaction", () => {
   tabTranslation.activate();
   const translation = tabTranslation.model;
   expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+  const json = creator.JSON;
   translation.deleteLocaleStrings("de");
   expect(creator.undoRedoManager.canUndo()).toBeTruthy();
+  expect(creator.survey.getQuestionByName("question1").locTitle.getJson()).toBe("question 1");
   creator.undoRedoManager.undo();
   expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+  // The undo restores the German strings, the default texts stay
+  expect(creator.JSON).toEqual(json);
+  expect(creator.survey.getQuestionByName("question1").locTitle.getJson()).toEqual({ default: "question 1", de: "question de" });
 });
 test("Change translation sidebar caption in the code, Bug#7154", () => {
   const creator = new CreatorTester({ showTranslationTab: true });
@@ -3501,5 +3506,132 @@ describe("Translation tab: collapsible page panels", () => {
     getLocaleCell(matrix, "default").value = "New title";
     expect(creator.survey.getQuestionByName("q3").title).toBe("New title");
     expect(getPagePanel(creator, "page2").state).toBe("collapsed");
+  });
+});
+
+describe("Undo/redo of a translation writes the text into its own locale, Bug#8274", () => {
+  const surveyJSON = {
+    title: { default: "Survey en", de: "Survey de", fr: "Survey fr" },
+    pages: [{
+      name: "page1",
+      elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de", fr: "q1 fr" } }]
+    }]
+  };
+  const createCreator = (json: any = surveyJSON): { creator: CreatorTester, translation: Translation } => {
+    const creator = createMultipleLanguagesCreator(json);
+    return { creator, translation: getMultipleLanguagesModel(creator) };
+  };
+  const getQ1Title = (creator: CreatorTester): any => creator.survey.getQuestionByName("q1").locTitle.getJson();
+  test("delete de and fr back to back: two undos restore fr, then de; two redos delete them again; English never changes", () => {
+    const { creator, translation } = createCreator();
+    translation.deleteLocaleStrings("de");
+    translation.deleteLocaleStrings("fr");
+    expect(creator.survey.locTitle.getJson()).toBe("Survey en");
+    expect(getQ1Title(creator)).toBe("q1 en");
+    creator.undo();
+    expect(creator.survey.locTitle.getJson(), "undo #1, survey title").toEqual({ default: "Survey en", fr: "Survey fr" });
+    expect(getQ1Title(creator), "undo #1, q1 title").toEqual({ default: "q1 en", fr: "q1 fr" });
+    creator.undo();
+    expect(creator.JSON, "undo #2").toEqual(surveyJSON);
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+    creator.redo();
+    expect(creator.survey.locTitle.getJson(), "redo #1, survey title").toEqual({ default: "Survey en", fr: "Survey fr" });
+    expect(getQ1Title(creator), "redo #1, q1 title").toEqual({ default: "q1 en", fr: "q1 fr" });
+    creator.redo();
+    expect(creator.survey.locTitle.getJson(), "redo #2, survey title").toBe("Survey en");
+    expect(getQ1Title(creator), "redo #2, q1 title").toBe("q1 en");
+    expect(creator.survey.locale).toBe("");
+  });
+  test("edit a translation in the Translations tab: undo restores it, redo applies it again", () => {
+    const { creator, translation } = createCreator({ elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de" } }] });
+    const q1 = creator.survey.getQuestionByName("q1");
+    const item = new TranslationItem("title", q1.locTitle, "", translation, q1);
+    item.setLocText("de", "q1 de edited");
+    expect(q1.locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de edited" });
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo").toEqual({ default: "q1 en", de: "q1 de" });
+    creator.redo();
+    expect(q1.locTitle.getJson(), "redo").toEqual({ default: "q1 en", de: "q1 de edited" });
+  });
+  // Removes the locale's row of the languages matrix, as the remove button does
+  const removeLocaleRow = (translation: Translation, locale: string): void => {
+    const question = translation.localesQuestion;
+    const index = question.value.map((item: any) => item.name).indexOf(locale);
+    expect(index, "the locale has a row: " + locale).toBeGreaterThan(0);
+    question.removeRow(index, false);
+  };
+  test("delete a locale in the Translations tab, undo it in the Designer tab: the locale is back in the Translations tab", () => {
+    const { creator, translation } = createCreator();
+    expect(translation.locales.slice()).toEqual(["", "de", "fr"]);
+    removeLocaleRow(translation, "de");
+    expect(translation.locales.slice()).toEqual(["", "fr"]);
+    expect(creator.survey.locTitle.getJson()).toEqual({ default: "Survey en", fr: "Survey fr" });
+    creator.activeTab = "designer";
+    creator.undo();
+    expect(creator.survey.locale).toBe("");
+    expect(creator.JSON).toEqual(surveyJSON);
+    creator.activeTab = "translation";
+    const newTranslation = getMultipleLanguagesModel(creator);
+    expect(newTranslation.locales.slice().sort()).toEqual(["", "de", "fr"]);
+    expect(newTranslation.getVisibleLocales().slice().sort()).toEqual(["de", "fr"]);
+  });
+  test("delete a locale and undo it in the Translations tab: the locale is back in the tab", () => {
+    const { creator, translation } = createCreator();
+    removeLocaleRow(translation, "fr");
+    expect(translation.locales.slice()).toEqual(["", "de"]);
+    creator.undo();
+    expect(creator.survey.locale).toBe("");
+    expect(creator.JSON).toEqual(surveyJSON);
+    const model = getMultipleLanguagesModel(creator);
+    expect(model.locales.slice().sort()).toEqual(["", "de", "fr"]);
+    expect(model.getVisibleLocales().slice().sort()).toEqual(["de", "fr"]);
+  });
+  test("delete every locale but English, then undo: English keeps its texts", () => {
+    const { creator, translation } = createCreator();
+    translation.deleteLocaleStrings("fr");
+    translation.deleteLocaleStrings("de");
+    creator.undo();
+    expect(creator.survey.title).toBe("Survey en");
+    expect(creator.survey.locTitle.getJson()).toEqual({ default: "Survey en", de: "Survey de" });
+    expect(getQ1Title(creator)).toEqual({ default: "q1 en", de: "q1 de" });
+    expect(creator.survey.locale).toBe("");
+  });
+  test("delete a locale, undo: matrix column title, dynamic panel template title, custom question inherited property", () => {
+    ComponentCollection.Instance.add({ name: "text8274", inheritBaseProps: ["placeholder"], questionJSON: { type: "text" } });
+    try {
+      const json = { pages: [{ name: "page1", elements: [
+        { type: "matrixdropdown", name: "m1", columns: [{ name: "col1", title: { default: "c1 en", de: "c1 de" } }] },
+        { type: "matrixdynamic", name: "m2", columns: [{ name: "col1", cellType: "text", placeholder: { default: "ph en", de: "ph de" } }] },
+        { type: "paneldynamic", name: "pd1", templateTitle: { default: "tt en", de: "tt de" }, templateDescription: { default: "td en", de: "td de" } },
+        { type: "text8274", name: "cq1", placeholder: { default: "p en", de: "p de" } }
+      ] }] };
+      const creator = new CreatorTester();
+      creator.JSON = json;
+      creator.deleteLocaleStrings("de");
+      expect(JSON.stringify(creator.JSON).indexOf(" de\""), "no German text is left").toBe(-1);
+      creator.undo();
+      expect(creator.JSON, "undo").toEqual(json);
+      creator.redo();
+      expect(JSON.stringify(creator.JSON).indexOf(" de\""), "redo").toBe(-1);
+      const column = (<any>creator.survey.getQuestionByName("m1")).columns[0];
+      column.locTitle.setLocaleText("de", "c1 de edited");
+      creator.undo();
+      expect(column.locTitle.getJson(), "a column title edit in another locale").toBe("c1 en");
+    } finally {
+      ComponentCollection.Instance.clear();
+    }
+  });
+  test("SurveyCreatorModel.deleteLocaleStrings is one undo step", () => {
+    const creator = new CreatorTester();
+    creator.JSON = surveyJSON;
+    creator.deleteLocaleStrings("de");
+    creator.deleteLocaleStrings("fr");
+    expect(creator.survey.locTitle.getJson()).toBe("Survey en");
+    creator.undo();
+    expect(creator.survey.locTitle.getJson()).toEqual({ default: "Survey en", fr: "Survey fr" });
+    expect(getQ1Title(creator)).toEqual({ default: "q1 en", fr: "q1 fr" });
+    creator.undo();
+    expect(creator.JSON).toEqual(surveyJSON);
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
   });
 });

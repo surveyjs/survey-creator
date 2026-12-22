@@ -146,6 +146,7 @@ test("Cells-Editor", () => {
   });
   var matrix = <QuestionMatrixModel>survey.getQuestionByName("question1");
   var cellsEditor = new CellsEditor(matrix);
+  expect(cellsEditor.editMatrix.renderTableColCount).toBe(true);
   expect(cellsEditor.editMatrix.columns).toHaveLength(3);
   expect(cellsEditor.editMatrix.rows).toHaveLength(3);
   expect(cellsEditor.editMatrix.columns[0].name).toEqual("Column 1");

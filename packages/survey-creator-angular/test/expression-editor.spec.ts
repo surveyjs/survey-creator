@@ -8,6 +8,13 @@ import { ExpressionEditorMirrorComponent } from "../src/custom-questions/express
 
 describe("Expression editor (expressionedit)", () => {
   let fixture: ComponentFixture<any> | undefined;
+  // The creator's CSS is not loaded here: a textarea keeps the browser's default width (about 20 characters), too
+  // narrow for the toolbar's buttons (fitExpressionToolbar). It takes the host's width, as in the
+  // property grid.
+  const inputWidthStyle = document.createElement("style");
+  inputWidthStyle.textContent = ".svc-expression-editor__input { width: 100%; }";
+  beforeAll(() => document.head.appendChild(inputWidthStyle));
+  afterAll(() => inputWidthStyle.remove());
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [SurveyCreatorModule] }).compileComponents();
   });
@@ -600,9 +607,10 @@ describe("Expression editor (expressionedit)", () => {
       expect(hint.parentElement!.classList.contains("svc-expression-editor__anchor")).toBe(true);
       expect(hint.getAttribute("role")).toBe("tooltip");
       expect(Array.from(hint.children).map(outerHTML)).toEqual([
-        "<span>iif(</span>", "<span>condition: condition</span>", "<span>, </span>",
-        "<span class=\"svc-expression-editor__signature-current\">valueIfTrue: any</span>", "<span>, </span>",
-        "<span>valueIfFalse: any</span>", "<span>): any</span>"
+        // a line breaks only at a separator: the spaces of a parameter and of the return type are non-breaking
+        "<span>iif(</span>", "<span>condition:&nbsp;condition</span>", "<span>, </span>",
+        "<span class=\"svc-expression-editor__signature-current\">valueIfTrue:&nbsp;any</span>", "<span>, </span>",
+        "<span>valueIfFalse:&nbsp;any</span>", "<span>):&nbsp;any</span>"
       ]);
     });
     it("the variable picker with a highlighted row and its title", async () => {

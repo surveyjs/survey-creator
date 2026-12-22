@@ -3246,8 +3246,8 @@ export var catalanTranslation = {
     navigationButtonsLocation: "Establece la ubicación de los botones de navegación en una pàgina.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Habilite la pàgina de vista prèvia con todas las preguntes o solo las respondidas.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Afegeix la pàgina de previsualització com a últim pas a la taula de continguts i a la barra de progrés del tipus \"Pàgines\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Afegeix la pàgina de vista prèvia com a últim pas a la taula de continguts i a la barra de progrés del tipus \"Pàgines completades\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panell, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Se aplica a todas las preguntes de la enquesta. Esta configuración se puede anular mediante regles de alineación de títols en niveles inferiores: panell, pàgina o pregunta. Una configuració de nivel inferior anulará las de un nivel superior.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

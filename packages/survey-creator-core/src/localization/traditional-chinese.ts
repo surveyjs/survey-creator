@@ -3247,8 +3247,8 @@ export var traditionalChineseTranslation = {
     navigationButtonsLocation: "設置頁面上導航按鈕的位置。",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "啟用僅包含所有問題或已回答問題的預覽頁面。",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "將預覽頁面作為目錄的最後一步，以及「頁面」類型的進度列中新增。",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "將預覽頁面作為目錄的最後一步，並加入「已完成頁面」類型的進度列。",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "適用於調查中的所有問題。此設置可以被較低級別的標題對齊規則覆蓋：面板、頁面或問題。較低級別的設置將覆蓋較高級別的設置。",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

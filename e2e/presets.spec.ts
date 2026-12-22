@@ -133,11 +133,11 @@ test.describe(title, () => {
 
     await hidden.getByRole("button", { name: "More" }).nth(0).click();
     await hidden.getByRole("menuitem", { name: "Text Input Questions" }).locator("span").click();
-    expect((await getToolboxTexts(page)).slice(9, 14)).toEqual(["Single-Line Input", "Long Text", "Multiple Textboxes", "Date and Time", "Slider"]);
+    expect((await getToolboxTexts(page)).slice(9, 15)).toEqual(["Single-Line Input", "Long Text", "Rich Text", "Multiple Textboxes", "Date and Time", "Slider"]);
 
     await items.getByRole("button", { name: "Collapse" }).click();
     await items.getByRole("button", { name: "Delete" }).nth(2).click();
-    expect((await getToolboxTexts(page)).slice(13, 15)).toEqual(["Slider", "Single-Select Matrix"]);
+    expect((await getToolboxTexts(page)).slice(14, 16)).toEqual(["Slider", "Single-Select Matrix"]);
 
     await hidden.getByRole("button", { name: "More" }).last().click();
     await hidden.getByText("Move to new category").click();
@@ -152,7 +152,7 @@ test.describe(title, () => {
     await page.getByRole("textbox", { name: "Title", exact: true }).fill("Containers2");
     await page.getByRole("button", { name: "Apply" }).click();
     expect(await getRowsInputValues(items)).toEqual(["Choice Questions", "Text Input Questions", "Matrix Questions", "Misc", "Containers2"]);
-    expect((await getToolboxTexts(page)).slice(22, 23)).toEqual(["Dynamic Panel"]);
+    expect((await getToolboxTexts(page)).slice(23, 24)).toEqual(["Dynamic Panel"]);
 
   });
 
@@ -190,10 +190,10 @@ test.describe(title, () => {
     await items.getByRole("row", { name: "Text Input Questions" }).getByTitle("Expand").click();
     await doDragDrop({ page, element: hidden.getByRole("row", { name: "Slider" }).locator(".sps-drag-element__svg"), target: items.getByRole("row", { name: "Multiple Textboxes" }), options: { targetPosition: { x: 25, y: 25 } } });
 
-    expect((await getToolboxTexts(page)).slice(9, 14)).toEqual(["Single-Line Input", "Long Text", "Slider", "Multiple Textboxes", "Date and Time"]);
+    expect((await getToolboxTexts(page)).slice(9, 15)).toEqual(["Single-Line Input", "Long Text", "Rich Text", "Slider", "Multiple Textboxes", "Date and Time"]);
 
     await doDragDrop({ page, element: items.getByRole("row", { name: "Long Text" }).locator(".sps-drag-element__svg"), target: items.getByRole("row", { name: "Ranking" }), options: { targetPosition: { x: 5, y: 5 } } });
-    expect((await getToolboxTexts(page)).slice(7, 12)).toEqual(["Image Picker", "Long Text", "Ranking", "Single-Line Input", "Slider"]);
+    expect((await getToolboxTexts(page)).slice(7, 12)).toEqual(["Image Picker", "Long Text", "Ranking", "Single-Line Input", "Rich Text"]);
 
     await items.getByRole("row", { name: "Rating" }).getByTitle("Expand").click();
     await doDragDrop({ page, element: items.getByRole("row", { name: "Slider" }).locator(".sps-drag-element__svg"), target: items.getByRole("row", { name: "Stars" }) });

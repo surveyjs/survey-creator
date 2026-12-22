@@ -725,8 +725,13 @@ svc-question,
       & > .svc-panel__add-new-question-container,
       & > .svc-carry-forward-panel-wrapper,
       & > .svc-image-question-controls,
+      & > .svc-html-question,
       & > .sd-file,
       & > sv-ng-file-question {
+        display: none;
+      }
+      // Angular and Vue wrap the editor in a component host, so it is not always a direct child.
+      .svc-html-question {
         display: none;
       }
       .svc-question__drop-indicator {
@@ -1117,7 +1122,7 @@ svc-question,
   }
 }
 
-// The expression banner shows the "Edit expression" link under the expression.
+// The expression banner: the expression, or its field, across the banner.
 // Inside the container query: a narrow container hides every banner (carry-forward-panel.scss).
 @container (min-width: #{$sd-panel-medium-min-width}) {
   .svc-question__content--expression {
@@ -1125,7 +1130,6 @@ svc-question,
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: var(--sjs2-spacing-x300, 24px);
 
       // A long question name has no line break opportunities
       & > span:first-child {

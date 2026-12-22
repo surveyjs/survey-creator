@@ -63,6 +63,8 @@ export interface ITranslationTableOwner {
   createTabSurvey(json: any, reason: string, onCreating: (survey: SurveyModel) => void, area?: string): SurveyModel;
   getStringsCellPlaceholder(item: TranslationItem, columnName: string): string;
   getProcessedTranslationItemText(locale: string, locString: ILocalizableString, newText: string, context: any): string;
+  // "inline" / "block" when the string's editable cells are rich text, "none" otherwise.
+  getRichTextMode(item: TranslationItem): "none" | "inline" | "block";
   setItemLocText(item: TranslationItem, locale: string, text: string): void;
 }
 
@@ -174,6 +176,7 @@ export class TranslationTable {
     this.surveyValue = survey;
     tablesBySurvey.set(survey, this);
     survey.css.root += " " + translationTableRootCss + " " + translationTableRootCss + "--" + this.layout;
+    survey.onMatrixCellCreating.add(this.onMatrixCellCreating);
     survey.onMatrixCellCreated.add(this.onMatrixCellCreated);
     survey.onMatrixCellValueChanging.add(this.onMatrixCellValueChanging);
     survey.onMatrixCellValueChanged.add(this.onMatrixCellValueChanged);
@@ -193,6 +196,7 @@ export class TranslationTable {
     const survey = this.surveyValue;
     if (!survey) return;
     this.matricesWithCells.clear();
+    survey.onMatrixCellCreating.remove(this.onMatrixCellCreating);
     survey.onMatrixCellCreated.remove(this.onMatrixCellCreated);
     survey.onMatrixCellValueChanging.remove(this.onMatrixCellValueChanging);
     survey.onMatrixCellValueChanged.remove(this.onMatrixCellValueChanged);
@@ -626,7 +630,19 @@ export class TranslationTable {
     if (!isMultiLine) {
       cellQuestion.rows = 1;
     }
+    const mode = this.owner.getRichTextMode(item);
+    if (mode !== "none") {
+      cellQuestion.acceptCarriageReturn = mode === "block";
+    }
   }
+  // Editable locale cells of a rich-text string are rich-text questions. Html cells (Element,
+  // String, a read-only Source) stay as they are.
+  private onMatrixCellCreating = (_: SurveyModel, options: any): void => {
+    if (options.cellType === "html") return;
+    const row = this.getRowByMatrix(options.question);
+    if (!row) return;
+    if (this.owner.getRichTextMode(row.item) !== "none") options.cellType = "richtext";
+  };
   private onMatrixCellCreated = (_: SurveyModel, options: any): void => {
     const row = this.getRowByMatrix(options.question);
     if (!row) return;

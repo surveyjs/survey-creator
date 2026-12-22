@@ -719,3 +719,111 @@ test("Do not translate url properties", () => {
   const logo = group.items.find(item => item.name === "logo");
   expect(logo).toBeFalsy();
 });
+// "Size" in German, with the two letters Excel breaks.
+const csvGerman = "Gr\u00f6\u00dfe";
+function exportCSVFileBytes(translation: Translation): Promise<Uint8Array> {
+  const nav: any = window.navigator;
+  let blob: Blob = undefined;
+  nav.msSaveOrOpenBlob = () => {};
+  nav.msSaveBlob = (b: Blob) => { blob = b; };
+  try {
+    translation.exportToSCVFile("survey_translation.csv");
+  } finally {
+    delete nav.msSaveOrOpenBlob;
+    delete nav.msSaveBlob;
+  }
+  return new Promise<Uint8Array>((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(new Uint8Array(<ArrayBuffer>reader.result));
+    reader.readAsArrayBuffer(blob);
+  });
+}
+test("The exported CSV file starts with a UTF-8 byte order mark, exportToCSV() does not, #8297", async () => {
+  const survey = new SurveyModel({
+    elements: [{ type: "text", name: "q1", title: { default: "Size", de: csvGerman } }]
+  });
+  const translation = new Translation(survey);
+  translation.reset();
+  const csv = translation.exportToCSV();
+  expect(csv.charCodeAt(0)).not.toBe(0xfeff);
+  const fileBytes = await exportCSVFileBytes(translation);
+  expect(Array.from(fileBytes.subarray(0, 4))).toEqual([0xef, 0xbb, 0xbf, "d".charCodeAt(0)]);
+  expect(new TextDecoder("utf-8").decode(fileBytes)).toBe(csv);
+
+  const oldExportPrefix = settings.translation.exportPrefix;
+  settings.translation.exportPrefix = "\uFEFF";
+  let prefixedBytes: Uint8Array;
+  try {
+    prefixedBytes = await exportCSVFileBytes(translation);
+  } finally {
+    settings.translation.exportPrefix = oldExportPrefix;
+  }
+  expect(Array.from(prefixedBytes.subarray(0, 4))).toEqual([0xef, 0xbb, 0xbf, "d".charCodeAt(0)]);
+});
+function importCSVBytes(translation: Translation, bytes: Array<number>): Promise<void> {
+  return new Promise<void>((resolve) => {
+    translation.importFinishedCallback = () => resolve();
+    translation.importFromCSVFile(new File([new Uint8Array(bytes)], "survey_translation.csv", { type: "text/csv" }));
+  });
+}
+function asciiBytes(text: string): Array<number> {
+  return text.split("").map(ch => ch.charCodeAt(0));
+}
+test("CSV import decodes a file Excel re-saved in Windows-1252, #8297", async () => {
+  const survey = new SurveyModel({
+    elements: [{ type: "text", name: "q1", title: "Size" }]
+  });
+  const translation = new Translation(survey);
+  translation.reset();
+  // The German word in Windows-1252: 0xF6 and 0xDF are not valid UTF-8.
+  const bytes = asciiBytes("description,default,de\r\nsurvey.page1.q1.title,Size,Gr")
+    .concat([0xf6, 0xdf]).concat(asciiBytes("e\r\n"));
+  await importCSVBytes(translation, bytes);
+  const q1 = survey.getQuestionByName("q1");
+  expect(q1.locTitle.getLocaleText("de")).toBe(csvGerman);
+  expect(q1.locTitle.getLocaleText("de")).not.toContain("\ufffd");
+});
+test("CSV import keeps reading UTF-8 files, with and without a byte order mark, #8297", async () => {
+  const survey = new SurveyModel({
+    elements: [{ type: "text", name: "q1", title: "Size" }, { type: "text", name: "q2", title: "Width" }]
+  });
+  const translation = new Translation(survey);
+  translation.reset();
+  const encoder = new TextEncoder();
+  await importCSVBytes(translation, Array.from(encoder.encode("description,default,de\r\nsurvey.page1.q1.title,Size," + csvGerman + "\r\n")));
+  expect(survey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBe(csvGerman);
+  await importCSVBytes(translation, Array.from(encoder.encode("\ufeffdescription,default,de\r\nsurvey.page1.q2.title,Width,Breite " + csvGerman + "\r\n")));
+  expect(survey.getQuestionByName("q2").locTitle.getLocaleText("de")).toBe("Breite " + csvGerman);
+});
+test("CSV import takes the ANSI code page of a file that is not UTF-8 from its locale columns, #8297", async () => {
+  const survey = new SurveyModel({
+    elements: [{ type: "text", name: "q1", title: "Size" }, { type: "text", name: "q2", title: "Width" }]
+  });
+  const translation = new Translation(survey);
+  translation.reset();
+  // "Size" in Russian, in Windows-1251. The "de" column comes first: it has no code page of its own.
+  const russian = "\u0420\u0430\u0437\u043c\u0435\u0440";
+  await importCSVBytes(translation, asciiBytes("description,default,de,ru\r\nsurvey.page1.q1.title,Size,,")
+    .concat([0xd0, 0xe0, 0xe7, 0xec, 0xe5, 0xf0]).concat(asciiBytes("\r\n")));
+  expect(survey.getQuestionByName("q1").locTitle.getLocaleText("ru")).toBe(russian);
+  // "Width" in Polish, in Windows-1250 (0x9C and 0xE6 are "\u0153" and "\u00e6" in Windows-1252), with Excel's semicolons.
+  await importCSVBytes(translation, asciiBytes("description;default;pl\r\nsurvey.page1.q2.title;Width;Wielko")
+    .concat([0x9c, 0xe6]).concat(asciiBytes("\r\n")));
+  expect(survey.getQuestionByName("q2").locTitle.getLocaleText("pl")).toBe("Wielko\u015b\u0107");
+});
+test("CSV import reads Excel's Unicode Text, UTF-16 LE with a byte order mark, #8297", async () => {
+  const survey = new SurveyModel({
+    elements: [{ type: "text", name: "q1", title: "Size" }]
+  });
+  const translation = new Translation(survey);
+  translation.reset();
+  const text = "description\tdefault\tde\tru\r\nsurvey.page1.q1.title\tSize\t" + csvGerman + "\t\u0420\u0430\u0437\u043c\u0435\u0440\r\n";
+  let bytes = [0xff, 0xfe];
+  for (let i = 0; i < text.length; i++) {
+    bytes.push(text.charCodeAt(i) & 0xff, text.charCodeAt(i) >> 8);
+  }
+  await importCSVBytes(translation, bytes);
+  const q1 = survey.getQuestionByName("q1");
+  expect(q1.locTitle.getLocaleText("de")).toBe(csvGerman);
+  expect(q1.locTitle.getLocaleText("ru")).toBe("\u0420\u0430\u0437\u043c\u0435\u0440");
+});

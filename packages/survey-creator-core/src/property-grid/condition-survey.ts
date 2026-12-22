@@ -1,7 +1,7 @@
 import {
   SurveyModel, Serializer, ConditionsParser, QuestionPanelDynamicModel, ItemValue,
   PanelModel, Helpers, Base, JsonObject, Question, FunctionFactory, QuestionDropdownModel, surveyLocalization, MatrixDropdownColumn,
-  settings as surveyCoreSettings,
+  defaultCss, settings as surveyCoreSettings,
   ConditionEditorItem, SurveyConditionEditorItem, ConditionEditorItemsBuilder,
   isConditionOperatorEnabled, isQuestionTypeInList, isQuestionClassContains, getConditionOperatorNames, getConditionDefaultOperator
 } from "survey-core";
@@ -876,6 +876,12 @@ export class ConditionEditor extends PropertyEditorSetupValue {
       cssClasses.errorsContainerBottom = "";
       if (question.getType() == "boolean" || question.getType() == "rating") {
         cssClasses.root = (cssClasses.root as string).replace("sd-scrollable-container", "");
+      }
+      // assignDefaultClasses copies defaultCss.question and replaces the rich-text footer
+      // (sd-rich-text__footer) with sd-question__footer. Run updateCssClasses again so a rich
+      // text value keeps the class names it has in a survey.
+      if (question.getType() === "richtext") {
+        (question as any).updateCssClasses(cssClasses, defaultCss);
       }
     }
     if (question.name === "panel") {

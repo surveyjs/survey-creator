@@ -3247,8 +3247,8 @@ export var polishStrings = {
     navigationButtonsLocation: "Określa położenie przycisków nawigacyjnych na stronie.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Włącz stronę podglądu ze wszystkimi pytaniami lub tylko odpowiedziami.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Dodaje stronę podglądu jako ostatni krok do spisu treści oraz do paska postępu typu \"Strony\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Dodaje stronę podglądu jako ostatni krok do spisu treści oraz do paska postępu typu \"Zakończone strony\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Dotyczy wszystkich pytań w ankiecie. To ustawienie może zostać zastąpione przez reguły wyrównania tytułu na niższych poziomach: panelu, strony lub pytania. Ustawienie niższego poziomu zastąpi ustawienia wyższego poziomu.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

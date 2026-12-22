@@ -4,6 +4,7 @@
     (mouseleave)="adorner.hover($event, $event.currentTarget)">
     <div class="svc-matrix-cell--selected" [class.svc-visible]="adorner.isSelected"></div>
     <ng-container *ngTemplateOutlet="contentTempl"></ng-container>
+    <div *ngIf="adorner.isExpressionCell" [class]="adorner.expressionCss" [attr.title]="adorner.expressionText">{{ adorner.expressionText }}</div>
     <div *ngIf="isSupportCellEditor" class="svc-matrix-cell__question-controls">
       <ng-template [component]="{name: 'sv-action-bar-item', data: { model: adorner.editAction } }"></ng-template>
     </div>

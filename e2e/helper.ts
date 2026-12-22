@@ -1,4 +1,4 @@
-import type { Browser, BrowserContext, CDPSession, Locator, Page, Route, TestInfo, ViewportSize } from "@playwright/test";
+import type { Browser, BrowserContext, CDPSession, FileChooser, Locator, Page, Route, TestInfo, ViewportSize } from "@playwright/test";
 import { expect, test as baseTest } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
@@ -14,9 +14,10 @@ export const urlWidget = "http://127.0.0.1:8080/test-pages/widget";
 export const urlThemeTab = "http://127.0.0.1:8080/test-pages/theme-tab";
 export const urlCreatorThemes = "http://127.0.0.1:8080/test-pages/creator-themes";
 export const urlPresets = "http://127.0.0.1:8080/test-pages/presets";
+export const urlRichText = "http://127.0.0.1:8080/test-pages/rich-text";
 
 // Built-in toolbox question types on the default test page.
-export const toolboxQuestionTypeCount = 24;
+export const toolboxQuestionTypeCount = 25;
 
 // Serves a choicesByUrl request from the test itself, so no real web service is contacted.
 // Call it before setJSON. The url does not have to exist: the request never leaves the browser.
@@ -497,6 +498,18 @@ const reusedPageTest = baseTest.extend<TestFixtures, WorkerFixtures>({
 });
 
 export const test = process.env.E2E_FRESH_PAGE ? freshPageTest : reusedPageTest;
+
+// Runs `open` and returns the file chooser it opens. page.waitForEvent("filechooser") turns on Chromium's file chooser
+// interception (Page.setInterceptFileChooserDialog) without waiting for it, and the renderer runs that message as an
+// ordinary main-thread task, after the input events queued before it: on a busy page, a key press that opens the
+// chooser ran first, the chooser wasn't intercepted and the wait timed out (logo-image.spec.ts). A round trip to the
+// page returns only once the renderer has handled the message sent before it.
+export async function waitForFileChooser(page: Page, open: () => Promise<unknown>): Promise<FileChooser> {
+  const fileChooser = page.waitForEvent("filechooser");
+  await page.evaluate(() => 0);
+  await open();
+  return await fileChooser;
+}
 
 export const setJSON = async (page: Page, json: object) => {
   await page.waitForFunction(() => !!window["creator"]);

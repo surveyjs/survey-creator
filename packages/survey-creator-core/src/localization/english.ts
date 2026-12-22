@@ -24,6 +24,7 @@ export var enStrings = {
     default: "Default",
     checkbox: "Checkboxes",
     comment: "Long Text",
+    richtext: "Rich Text",
     imagepicker: "Image Picker",
     ranking: "Ranking",
     image: "Image",
@@ -788,6 +789,7 @@ export var enStrings = {
     questionErrorLocation: "Error message alignment",
     autoFocusFirstQuestion: "Focus first question on a new page",
     choiceShortcutsEnabled: "Enable choice shortcuts",
+    toolbarVisibility: "Show formatting toolbar",
     showKeyboardHints: "Show keyboard hints",
     questionOrder: "Question order",
     timeLimit: "Time limit to complete the survey",
@@ -1470,6 +1472,12 @@ export var enStrings = {
       survey: "Same as survey",
       container: "Same as container"
     },
+    toolbarVisibility: {
+      always: "Always",
+      onFocus: "When the editor has focus",
+      onTextSelection: "When text is selected",
+      never: "Never (keyboard shortcuts only)"
+    },
     showKeyboardHints: {
       auto: "Inherit",
       "false": "Hide",
@@ -1789,7 +1797,7 @@ export var enStrings = {
     showNavigationButtons: "Sets the visibility of navigation buttons on a page.",
     navigationButtonsLocation: "Sets the location of navigation buttons on a page.",
     showPreviewBeforeComplete: "Enable the preview page with all or answered questions only.",
-    showPreviewInNavigation: "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type.",
+    showPreviewInNavigation: "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type.",
     questionTitleLocation: "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level.",
     requiredMark: "A symbol or a sequence of symbols indicating that an answer is required.",
     questionStartIndex: "Enter a number or letter with which you want to start numbering.",

@@ -31,8 +31,7 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
     return this.mirrorComponent?.element;
   }
   public get rootClass(): string {
-    const model = this.model;
-    return model.textAreaModel.getCssClasses().root + " svc-expression-editor" + (model.hasToolbar ? " svc-expression-editor--with-toolbar" : "");
+    return this.model.editorRootClass;
   }
   protected override afterViewInit(): void {
     super.afterViewInit();
@@ -40,6 +39,7 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
     if (!textarea) return;
     // the textarea is not bound to the text: typing re-renders the mirror only
     textarea.defaultValue = this.initialValue;
+    this.model.fitEditorToolbar(textarea);
     this.model.updateMirror(textarea, this.mirror);
     this.fitHeight();
     this.updateAnchors();
@@ -51,6 +51,7 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
         this.resizeFrame = requestAnimationFrame(() => {
           this.resizeFrame = undefined;
           if (!this.textarea) return;
+          this.model.fitEditorToolbar(this.textarea);
           this.model.updateMirror(this.textarea, this.mirror);
           this.fitHeight();
           this.updateAnchors();

@@ -66,6 +66,7 @@
       </div>
       <template v-if="model.needToRenderContent">
       <SvComponent
+        v-if="showQuestionContent !== false"
         :is="'sv-template-renderer'"
         :componentName="componentName"
         :componentData="componentData"
@@ -118,16 +119,20 @@ import { SvComponent } from "survey-vue3-ui";
 import { QuestionAdornerViewModel } from "survey-creator-core";
 import { computed, onMounted, onUpdated, ref } from "vue";
 import { useCreatorModel } from "@/creator-model";
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   createModel: () => QuestionAdornerViewModel;
   element: any;
   adornerComponent?: string;
+  showQuestionContent?: boolean;
   showPlaceholderComponent?: boolean;
   placeholderComponent?: string;
   getPlaceholderComponentData?: (adorner: QuestionAdornerViewModel) => any;
   componentName: string;
   componentData: any;
-}>();
+}>(), {
+  // Absent Boolean props are cast to false. Content stays visible unless a caller opts out.
+  showQuestionContent: true,
+});
 const root = ref();
 
 const model = useCreatorModel(
