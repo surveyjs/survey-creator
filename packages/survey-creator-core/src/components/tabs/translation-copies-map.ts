@@ -1,12 +1,13 @@
 import { Base, ILocalizableString, ItemValue, JsonObjectProperty, LocalizableString, MatrixCells, SurveyModel } from "survey-core";
 import { TranslationGroup, TranslationItem } from "./translation-base";
-import { forEachItemValueString, forEachMatrixCell, forEachTranslatableChild, isTranslationElement } from "./translation-tree-walk";
+import { forEachItemValueString, forEachMatrixCell, forEachTranslatableChild, getChoiceElements, isTranslationElement } from "./translation-tree-walk";
 
 // Pairs the localizable strings of a survey with their counterparts in copies of that survey
 // (the side-by-side panes render two copies built from the survey JSON). A copy carries no link
 // back to the original, so the survey and the copy are walked side by side - the objects of their
 // array properties (pages, elements, choices, columns, ...) by index, a named element by its name
-// when the index does not match - and the strings of every pair of objects are paired. Only the
+// when the index does not match, the elements of a choice (choices[].elements) in the copy's choice
+// at the same index - and the strings of every pair of objects are paired. Only the
 // strings of the translation tree are kept, keyed by object identity.
 //
 // The first copy is the editable one: its strings are the ones a UI forwards back to the survey,
@@ -115,15 +116,17 @@ export class TranslationCopiesMap {
             TranslationCopiesMap.pairStrings(item, copyItems[index], props, res)
         });
       },
+      // The element of the copy's choice at the same index: the same element index, then the name.
+      onChoiceElement: (prop: JsonObjectProperty, item: ItemValue, itemIndex: number, element: Base, elementIndex: number): void => {
+        const copyItems = getCopyArray(prop);
+        const copyItem = !!copyItems ? copyItems[itemIndex] : undefined;
+        if (!TranslationCopiesMap.isSameType(item, copyItem)) return;
+        TranslationCopiesMap.pairElement(element, getChoiceElements(copyItem), elementIndex, res);
+      },
       onObject: (prop: JsonObjectProperty, obj: any, index: number): void => {
         const copyItems = getCopyArray(prop);
         if (!copyItems) return;
-        let copyItem = copyItems[index];
-        // A named element is looked up by its name if the arrays do not line up.
-        if (isTranslationElement(obj) && !!copyItem && copyItem.name !== obj.name) {
-          copyItem = copyItems.filter((el: any) => !!el && el.name === obj.name)[0];
-        }
-        TranslationCopiesMap.pairObjects(obj, copyItem, res);
+        TranslationCopiesMap.pairElement(obj, copyItems, index, res);
       },
       onCells: (prop: JsonObjectProperty, cells: MatrixCells): void => {
         const copyCells = <MatrixCells>copy[prop.name];
@@ -135,6 +138,14 @@ export class TranslationCopiesMap {
         });
       }
     });
+  }
+  private static pairElement(obj: any, copyItems: Array<any>, index: number, res: Map<ILocalizableString, ILocalizableString>): void {
+    let copyItem = copyItems[index];
+    // A named element is looked up by its name if the arrays do not line up.
+    if (isTranslationElement(obj) && !!copyItem && copyItem.name !== obj.name) {
+      copyItem = copyItems.filter((el: any) => !!el && el.name === obj.name)[0];
+    }
+    TranslationCopiesMap.pairObjects(obj, copyItem, res);
   }
   private static pairStrings(real: any, copy: any, props: Array<JsonObjectProperty>, res: Map<ILocalizableString, ILocalizableString>): void {
     props.forEach((prop: JsonObjectProperty) => {

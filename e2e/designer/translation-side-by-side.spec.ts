@@ -548,6 +548,46 @@ test.describe(title, () => {
     await expect(page.locator(".st-side-by-side__source").getByText("Question 1")).toBeVisible();
   });
 
+  test("choice panels: both panes show the elements of a choice, aligned, and a nested title is edited in the target pane", async ({ page }) => {
+    await openTranslation(page, {
+      locale: "de",
+      pages: [{
+        name: "page1",
+        elements: [{
+          type: "radiogroup", name: "q1", title: { default: "Q1 title", de: "Q1 Titel" },
+          choices: [
+            {
+              value: "a", text: { default: "Choice A", de: "Wahl A" },
+              elements: [
+                { type: "text", name: "nestedQ", title: "Nested question" },
+                { type: "panel", name: "nestedPanel", title: "Nested panel", elements: [{ type: "comment", name: "deepQ", title: "Deep question", description: "Deep desc" }] }
+              ]
+            },
+            { value: "b", text: "Choice B" }
+          ]
+        }]
+      }]
+    });
+    const source = page.locator(".st-side-by-side__source");
+    const target = page.locator(".st-side-by-side__target");
+    for (const pane of [source, target]) {
+      await expect(pane.locator(".sd-question[data-name=nestedQ]")).toBeVisible();
+      await expect(pane.locator(".sd-question[data-name=deepQ]")).toBeVisible();
+    }
+    // The rows of the nested elements line up across the panes.
+    await expect(async () => {
+      for (const name of ["nestedQ", "deepQ"]) {
+        const sourceBox = (await source.locator(".sd-question[data-name=" + name + "]").boundingBox())!;
+        const targetBox = (await target.locator(".sd-question[data-name=" + name + "]").boundingBox())!;
+        expect(Math.abs(sourceBox.y - targetBox.y)).toBeLessThanOrEqual(1);
+      }
+    }).toPass();
+    await typeIntoStringEditor(page, target.locator(".sd-question[data-name=nestedQ] .sv-string-editor").getByText("Nested question"), "Verschachtelte Frage");
+    const resultJson = await getJSON(page);
+    expect(resultJson.pages[0].elements[0].choices[0].elements[0].title).toEqual({ default: "Nested question", de: "Verschachtelte Frage" });
+    await expect(source.locator(".sd-question[data-name=nestedQ]").getByText("Nested question")).toBeVisible();
+  });
+
   test("source pane is read-only", async ({ page }) => {
     await openTranslation(page);
     // The target pane renders inline string editors; the source pane suppresses them entirely.

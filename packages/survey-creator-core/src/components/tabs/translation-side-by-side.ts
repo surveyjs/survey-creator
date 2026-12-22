@@ -14,7 +14,7 @@ import { StringEditorConnector } from "../string-editor";
 import { showConfirmDialog } from "../../utils/confirm-dialog";
 import { getDefaultLocaleName, isDefaultLocale } from "../../survey-helper";
 import { TranslationCopiesMap } from "./translation-copies-map";
-import { getTranslationElementByKey, getTranslationElementKey } from "./translation-tree-walk";
+import { getPanelByName, getTranslationElementByKey, getTranslationElementKey } from "./translation-tree-walk";
 import { TranslationRowEqualizer } from "./translation-row-equalizer";
 import { formatTranslationCount } from "./translation-table";
 import { TranslationUntranslatedStrings } from "./translation-untranslated-strings";
@@ -1208,7 +1208,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     this.showElementStringsDialog(!!this.survey ? this.survey.getPageByName(panePage.name) : undefined);
   }
   public showPanelStringsDialog(panePanel: PanelModel): void {
-    this.showElementStringsDialog(!!this.survey ? this.survey.getPanelByName(panePanel.name) : undefined);
+    this.showElementStringsDialog(!!this.survey ? getPanelByName(this.survey, panePanel.name) : undefined);
   }
   public showSurveyStringsDialog(): void {
     this.showElementStringsDialog(this.survey);

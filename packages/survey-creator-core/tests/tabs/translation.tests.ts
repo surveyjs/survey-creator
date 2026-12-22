@@ -3267,6 +3267,28 @@ describe("Translation tab: no \"All Pages\" on a large survey", () => {
     expect(getTranslationModel(creator).filteredPage).toBeFalsy();
     expect(getFilterItemIds(creator)).toEqual([null, "page1", "page2", "page3"]);
   });
+  test("the questions and panels nested in choices are counted", () => {
+    // q1, nestedQ, nestedPanel and deepQ on page1, q2 on page2: 5 elements.
+    const json = {
+      pages: [
+        {
+          name: "page1", elements: [{
+            type: "radiogroup", name: "q1",
+            choices: [{ value: "a", elements: [{ type: "text", name: "nestedQ" }, { type: "panel", name: "nestedPanel", elements: [{ type: "text", name: "deepQ" }] }] }, "b"]
+          }]
+        },
+        { name: "page2", elements: [{ type: "text", name: "q2" }] }
+      ]
+    };
+    settings.translation.maxElementsForAllPages = 4;
+    let creator = createCreator({}, json);
+    creator.activeTab = "translation";
+    expect(getTranslationModel(creator).canShowAllPages).toBe(false);
+    settings.translation.maxElementsForAllPages = 5;
+    creator = createCreator({}, json);
+    creator.activeTab = "translation";
+    expect(getTranslationModel(creator).canShowAllPages).toBe(true);
+  });
   test("nested panels and questions are counted", () => {
     const json = { pages: [
       { name: "p1", elements: [{ type: "panel", name: "pn1", elements: [{ type: "panel", name: "pn2", elements: [{ type: "text", name: "q1" }, { type: "text", name: "q2" }] }] }] },

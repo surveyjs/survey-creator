@@ -95,6 +95,8 @@ function collectStringsByObj(obj: Base, options: ICollectLocalizableStringsOptio
       if (canShowProperty("itemvalue-array", options, obj, property, Array.isArray(value) && value.length > 0)) {
         createGroup(options, obj[property.name], property, translateObj);
       }
+      // The questions and panels of the choices' panels (choices[].elements), choice by choice.
+      value.forEach((item: any) => getChoiceElements(item).forEach(el => createGroup(options, el, property, translateObj)));
     } else {
       for (let i = 0; i < value.length; i++) {
         createGroup(options, value[i], property, translateObj);
@@ -113,6 +115,15 @@ function isItemValueArray(val: any): boolean {
     !!val[0]["setData"] &&
     !!val[0]["setLocText"]
   );
+}
+// The same rule as the translation tree's (see getChoiceElements in translation-tree-walk.ts): read
+// through createdPanel, since the panel getter and item.elements create the panel; nothing for a
+// choice without a panel, for an empty one and for a question that does not support elements in
+// choices.
+function getChoiceElements(item: any): Array<Base> {
+  if (!item || !item.supportElements) return [];
+  const panel = item.createdPanel;
+  return !!panel ? panel.elements : [];
 }
 function addLocalizationItem(obj: any, options: ICollectLocalizableStringsOptions, property: JsonObjectProperty, translateObj: any): void {
   const locStr = getLocalizableStr(obj, property);
