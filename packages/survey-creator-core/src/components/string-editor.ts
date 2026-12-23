@@ -520,7 +520,8 @@ export class StringEditorViewModelBase extends Base {
 
     // An untranslated string of a translation pane shows a text that is not its own (the source
     // language's one): leaving it unchanged must not store that text as the translation.
-    const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText;
+    const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText ||
+      this.isTranslationSurfaceString && this.isEditedMarkupUnchanged(event.target);
     if (this.locString.text != clearedText && !isShownTextUnchanged) {
       if (!this.errorText) {
         if (this.isFocusMovingToAddQuestionButton(event)) {
@@ -553,6 +554,11 @@ export class StringEditorViewModelBase extends Base {
   private isFocusMovingToAddQuestionButton(event: any): boolean {
     const related = event && event.relatedTarget;
     return !!related && typeof related.closest === "function" && !!related.closest(".svc-surface-btn__title-button");
+  }
+  // The rich text editor rewrites the markup it stores (tags, spaces between them), so its text
+  // cannot be compared with the shown one.
+  protected isEditedMarkupUnchanged(_target: HTMLElement): boolean {
+    return false;
   }
   protected readEditedMarkup(_target: HTMLElement): string | undefined {
     return undefined;

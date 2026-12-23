@@ -989,6 +989,66 @@ test.describe(title + " choices", () => {
     await expect(page.locator(".st-side-by-side__source [data-name=q5]").getByText("AA", { exact: true })).toBeVisible();
   });
 
+  test("html question: edited in place with its translate action; html with a table is translated in the strings dialog", async ({ page }) => {
+    const tableHtml = "<table><tbody><tr><td>Cell</td></tr></tbody></table>";
+    await openTranslation(page, {
+      locale: "de",
+      elements: [
+        { type: "html", name: "q1", html: "<p>Terms and <b>conditions</b></p>" },
+        { type: "html", name: "q2", html: tableHtml },
+        { type: "html", name: "q3" }
+      ]
+    });
+    const getHtml = (index: number) => page.evaluate((i) => (window as any).creator.JSON.pages[0].elements[i].html, index);
+    const source = page.locator(".st-side-by-side__source");
+    const target = page.locator(".st-side-by-side__target");
+    const q1 = target.locator(".sd-question[data-name=q1]");
+    const q2 = target.locator(".sd-question[data-name=q2]");
+    const editor = q1.locator(".sv-string-editor");
+    await expect(q1.locator(".svc-string-editor--untranslated")).toBeVisible();
+    await expect(q1.locator(".svc-translation-state--untranslated")).toBeVisible();
+    await expect(source.locator(".sv-string-editor")).toHaveCount(0);
+    await expect(source.locator(".svc-translation-state")).toHaveCount(0);
+    await expect(target.locator(".sd-question[data-name=q3] .svc-translation-state")).toHaveCount(0);
+
+    // The text starts on the same line in both panes.
+    await expect(async () => {
+      const sourceBox = (await source.locator(".sd-question[data-name=q1] b").boundingBox())!;
+      const targetBox = (await editor.locator("b").boundingBox())!;
+      expect(Math.abs(sourceBox.y - targetBox.y)).toBeLessThanOrEqual(1);
+    }).toPass();
+
+    // Entering and leaving the text stores nothing.
+    await editor.click();
+    await expect(editor).toBeFocused();
+    await editor.blur();
+    await expect(q1.locator(".svc-string-editor--untranslated")).toBeVisible();
+    expect(await getHtml(0)).toBe("<p>Terms and <b>conditions</b></p>");
+
+    await editor.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await expect(q1.locator(".sd-rich-text__toolbar")).toBeVisible();
+    await page.keyboard.type("Bedingungen");
+    await editor.blur();
+    await expect.poll(async () => (await getHtml(0)).de || "").toContain("Bedingungen");
+    await expect(q1.locator(".svc-string-editor--untranslated")).toHaveCount(0);
+    await expect(q1.locator(".svc-translation-state--translated")).toBeVisible();
+    await expect(source.locator(".sd-question[data-name=q1]")).toContainText("Terms and conditions");
+
+    // The rich text editor would drop the table: it is rendered, and the dialog edits its source.
+    await expect(q2.locator("table")).toBeVisible();
+    await expect(q2.locator(".sv-string-editor")).toHaveCount(0);
+    await q2.locator(".svc-translation-state").click();
+    const dialog = getStringsDialog(page);
+    const cell = dialog.locator("textarea").last();
+    await expect(cell).toHaveAttribute("placeholder", tableHtml);
+    await cell.fill(tableHtml.replace("Cell", "Zelle"));
+    await cell.blur();
+    await clickDone(dialog);
+    await expect(q2.locator("td")).toHaveText("Zelle");
+    expect(await getHtml(1)).toEqual({ default: tableHtml, de: tableHtml.replace("Cell", "Zelle") });
+  });
+
   test("question strings dialog: title bar, Used / All Strings switch, three columns, target edit updates the column choice translation", async ({ page }) => {
     await openTranslation(page, choicesJson);
     // The panes render lazily - scroll the matrix into the view before using its title action.

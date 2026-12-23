@@ -521,7 +521,8 @@ $st-border: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-se
     align-items: flex-start;
   }
 
-  .sv-title-actions .sd-action-bar:has(> .svc-translation-state) {
+  .sv-title-actions .sd-action-bar:has(> .svc-translation-state),
+  .st-html-question .sd-action-bar:has(> .svc-translation-state) {
     // The title shrinks and wraps, the action bar does not: survey-core's title bar shrinks 9 times
     // faster than the title (flex: 1 9 auto), and in a narrow pane the action ran into the gap.
     flex-shrink: 0;
@@ -537,6 +538,12 @@ $st-border: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-se
   // (TranslationRowEqualizer sets the variable on its header), since the row wraps in a narrow pane.
   // A title on the left ends at the input, which starts right after it.
   .sd-question__header--location--left {
+    --st-title-action-overhang: 0px;
+  }
+
+  // An html question of a page has no frame and no padding to move out into: its action ends where
+  // the frames of the other questions do. Inside a panel it joins the panel's column.
+  .sd-element:not(.sd-element--nested) > div > div > .st-html-question {
     --st-title-action-overhang: 0px;
   }
 
@@ -591,6 +598,25 @@ $st-border: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-se
   // While it is being edited, the text is the one being typed - the regular colour.
   .svc-string-editor--untranslated:not(:focus-within) .sv-string-editor {
     color: var(--st-untranslated-color);
+  }
+}
+
+// An html question of the target pane: it has no title row, so its translate action sits next to the
+// content, where the other questions have theirs, and the text starts on the line of the source
+// pane's.
+.st-html-question {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.st-html-question__content {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  // The line breaks of the markup collapse until the text is edited, as in the source pane.
+  .svc-string-editor:not(:focus-within) .sv-string-editor {
+    white-space: normal;
   }
 }
 

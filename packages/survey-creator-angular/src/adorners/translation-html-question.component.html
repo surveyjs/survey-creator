@@ -1,0 +1,15 @@
+<ng-template #template>
+  <div class="st-html-question">
+    <div class="st-html-question__content">
+      <div *ngIf="adorner.isEditable; else readOnlyContent" [class]="question.cssContent" role="presentation">
+        <div [class]="question.renderCssRoot">
+          <ng-template [component]="{ name: 'svc-html-question-adorner', data: { question: question } }"></ng-template>
+        </div>
+      </div>
+      <ng-template #readOnlyContent>
+        <ng-container *ngTemplateOutlet="contentTempl"></ng-container>
+      </ng-template>
+    </div>
+    <sv-ng-action-bar *ngIf="adorner.showActions" [model]="adorner.actions"></sv-ng-action-bar>
+  </div>
+</ng-template>
