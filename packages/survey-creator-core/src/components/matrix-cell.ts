@@ -116,7 +116,7 @@ export class MatrixCellWrapperViewModel extends Base {
   }
   private calcExpressionText(): string {
     if (!this.isExpressionCell) return "";
-    return expressionToEditorText(this.getExpression()) || this.creator.getLocString("ed.expressionBannerPlaceholder");
+    return expressionToEditorText(this.getExpression()) || this.creator.getLocString("pe.emptyExpressionPlaceHolder");
   }
   private get expressionListenerKey(): string {
     return "matrixCellExpression" + this.uniqueId;

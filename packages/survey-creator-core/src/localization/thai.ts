@@ -358,8 +358,6 @@ export const thStrings = {
     choicesLoadedFromWebLinkText: "ไปที่การตั้งค่า",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "ดูตัวอย่างตัวเลือกที่โหลด",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "ไม่มีชุดนิพจน์",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "แก้ไขนิพจน์",
     // "HTML content will be here."

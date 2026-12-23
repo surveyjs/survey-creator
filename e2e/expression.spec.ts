@@ -106,7 +106,7 @@ test.describe("Expression question banner", () => {
     await expect(banner).toContainText("{price} + 1");
     await editor.fill("");
     await editor.press("Tab");
-    await expect(banner).toContainText("No expression set");
+    await expect(banner).toContainText("Type expression here...");
   });
 
   test("Nothing to click in the banner of a read-only creator", async ({ page }) => {
@@ -147,8 +147,8 @@ test.describe("Expression question banner", () => {
       await expect(field).toBeFocused();
     };
     await check("", ["Insert question or variable", "Insert function"]);
-    await check("270px", ["Insert question or variable"]);
-    await check("220px", []);
+    await check("230px", ["Insert question or variable"]);
+    await check("195px", []);
   });
 
   test("A long question name in the expression wraps inside the banner", async ({ page }) => {

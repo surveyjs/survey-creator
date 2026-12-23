@@ -375,7 +375,7 @@ test("MatrixCellWrapperViewModel shows the column's expression in an Expression 
   };
   const exprCell = createWrapper(1);
   expect(exprCell.isExpressionCell).toBeTruthy();
-  expect(exprCell.expressionText).toBe("No expression set");
+  expect(exprCell.expressionText).toBe("Type expression here...");
   expect(exprCell.isExpressionEmpty).toBeTruthy();
 
   let changes = 0;
