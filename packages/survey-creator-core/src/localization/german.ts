@@ -358,8 +358,6 @@ export var germanTranslation = {
     choicesLoadedFromWebLinkText: "Gehen Sie zu den Einstellungen",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Vorschau der geladenen Auswahloptionen",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Keine Ausdrucksmenge",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Bearbeitungsausdruck",
     // "HTML content will be here."

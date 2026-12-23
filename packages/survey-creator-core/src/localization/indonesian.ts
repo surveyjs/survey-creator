@@ -358,8 +358,6 @@ export var indonesianStrings = {
     choicesLoadedFromWebLinkText: "Buka pengaturan",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Pratinjau opsi pilihan yang dimuat",
-    // "No expression set"
-    expressionBannerPlaceholder: "Belum ada ekspresi",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit ekspresi",
     // [Auto-translated] "HTML content will be here."

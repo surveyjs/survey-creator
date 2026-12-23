@@ -358,8 +358,6 @@ export var spanishTranslation = {
     choicesLoadedFromWebLinkText: "Ir a la configuración",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Vista previa de las opciones cargadas",
-    // "No expression set"
-    expressionBannerPlaceholder: "No hay ninguna expresión definida",
     // "Edit expression"
     expressionBannerLinkText: "Editar expresión",
     // "HTML content will be here."

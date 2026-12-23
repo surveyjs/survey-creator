@@ -21,8 +21,29 @@ test("Expression question: the banner shows a placeholder when the expression is
   const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
   expect(adorner.isBannerShowing).toBe(true);
   const params = adorner.createBannerParams();
-  expect(params.text).toBe("No expression set");
-  expect(params.expression.fieldText).toBe("No expression set");
+  expect(params.text).toBe("Type expression here...");
+  expect(params.expression.fieldText).toBe("Type expression here...");
+});
+test("Expression question: only the placeholder has the placeholder's class", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "expression", name: "q1" }] };
+  const q1 = creator.survey.getQuestionByName("q1");
+  const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
+  const banner = adorner.expressionBanner;
+  const placeholderCss = "svc-expression-banner__text--placeholder";
+  expect(banner.textCss).toContain(placeholderCss);
+  q1.expression = "{a} + 1";
+  expect(banner.textCss).not.toContain(placeholderCss);
+  q1.expression = "";
+  expect(banner.textCss).toContain(placeholderCss);
+  // the text of an invalid edit is the user's, not the placeholder
+  banner.startEditing();
+  expect(banner.editor.placeholder).toBe("Type expression here...");
+  typeInExpressionEditor(adorner, "{a} +");
+  banner.commitEditing();
+  expect(q1.expression).toBeFalsy();
+  expect(banner.fieldText).toBe("{a} +");
+  expect(banner.textCss).not.toContain(placeholderCss);
 });
 test("Expression question: the banner field shows the whole expression, up to the editor's max rows", (): any => {
   const creator = new CreatorTester();

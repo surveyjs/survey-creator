@@ -48,10 +48,10 @@ export class ExpressionBannerModel extends Base {
   // when the editor takes the field's place. The placeholder while there is no expression. It is stored:
   // the renderers redraw on the model's property changes, not on the question's.
   public get fieldText(): string {
-    return this.getPropertyValue("fieldText", undefined, () => this.getEditorText()) || this.placeholder;
+    return this.storedText || this.placeholder;
   }
   public get placeholder(): string {
-    return this.creator.getLocString("ed.expressionBannerPlaceholder");
+    return this.creator.getLocString("pe.emptyExpressionPlaceHolder");
   }
   // The field's accessible name: what it does, then the text it shows. A button's name has to contain its visible
   // text (WCAG 2.5.3 Label in Name, axe label-content-name-mismatch), so speech input can name it by what it shows.
@@ -81,7 +81,8 @@ export class ExpressionBannerModel extends Base {
     return toCssClasses(css.root, "svc-expression-banner__field", this.hasProblem && css.onError);
   }
   public get textCss(): string {
-    return toCssClasses(this.getCommentCss().control, "svc-expression-banner__text");
+    return toCssClasses(this.getCommentCss().control, "svc-expression-banner__text",
+      !this.storedText && "svc-expression-banner__text--placeholder");
   }
   public get editor(): QuestionExpressionEditModel {
     return this.getPropertyValue("editor");
@@ -306,6 +307,10 @@ export class ExpressionBannerModel extends Base {
     if (changedPropertyName !== propertyName) return;
     this.updateText();
   };
+  // the field's text with no placeholder: empty while there is no expression
+  private get storedText(): string {
+    return this.getPropertyValue("fieldText", undefined, () => this.getEditorText());
+  }
   private updateText(): void {
     this.setPropertyValue("fieldText", this.getEditorText());
     this.resetProblem();
@@ -360,6 +365,8 @@ export class ExpressionBannerModel extends Base {
     editor.title = editorLocalization.getPropertyNameInEditor(el.getType(), propertyName);
     // a short expression stays on one line, as in the idle field; a longer one grows up to maxRows
     editor.rows = editorRows;
+    // the field's placeholder stays while the editor is empty
+    editor.placeholder = this.placeholder;
     editor.textUpdateMode = "onBlur";
     editor.value = this.getEditorText();
     editor.setEditorOwner(el, propertyName, false, this.creator);

@@ -279,7 +279,7 @@ test.describe(title, () => {
   test("in place: the suggestions are drawn over the designer's scrollbar", async ({ page }) => {
     await startEditing(page);
     // the caret far enough to the right for the list, opened at the caret, to reach the designer's right edge
-    await page.keyboard.type(" + 1000 + {");
+    await page.keyboard.type(" + 100000000000 + {");
     const suggestions = getSuggestions(page);
     await expect(suggestions).toBeVisible();
     // the designer's overlay scrollbar shows while the pointer is over the designer

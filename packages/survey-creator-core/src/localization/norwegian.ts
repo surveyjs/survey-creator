@@ -358,8 +358,6 @@ export var nbStrings = {
     choicesLoadedFromWebLinkText: "Gå til innstillinger",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Forhåndsvisning av alternativer for lastet valg",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Ingen uttrykksmengde",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Redigeringsuttrykk",
     // [Auto-translated] "HTML content will be here."

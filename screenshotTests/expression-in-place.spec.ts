@@ -63,7 +63,7 @@ for (const theme of ["light", "dark"]) {
 
     test("the idle field with the placeholder", async ({ page }) => {
       await load(page, theme, undefined);
-      await expect(getField(page)).toHaveText("No expression set");
+      await expect(getField(page)).toHaveText("Type expression here...");
       await compareArea(page, [getContent(page)], `expression-in-place-placeholder${suffix}.png`);
     });
 

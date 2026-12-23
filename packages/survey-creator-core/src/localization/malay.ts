@@ -358,8 +358,6 @@ export var msStrings = {
     choicesLoadedFromWebLinkText: "Pergi ke seting",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Pratonton pilihan pilihan yang dimuatkan",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Tiada set ungkapan",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit ungkapan",
     // [Auto-translated] "HTML content will be here."
