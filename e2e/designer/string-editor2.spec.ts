@@ -157,8 +157,11 @@ test.describe(title, () => {
 
     await page.mouse.click(box!.x - 3, box!.y + box!.height / 2);
     await expect(svItemSelector).toBeFocused();
-    const selection = await page.evaluate(() => window.getSelection()!.toString());
+    let selection = await page.evaluate(() => window.getSelection()!.toString());
     expect(selection).toEqual("question1");
+    await svItemSelector.click();
+    selection = await page.evaluate(() => window.getSelection()!.toString());
+    expect(selection).toEqual("");
   });
 
   test("Test styles", async ({ page }) => {

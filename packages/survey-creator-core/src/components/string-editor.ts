@@ -375,13 +375,8 @@ export class StringEditorViewModelBase extends Base {
 
   public onClick(event: any) {
     event.stopPropagation();
-  }
-
-  // The hover/focus frame sits outside the text. A click there never reaches the
-  // contenteditable, so mouseup cannot run the first-click select-all.
-  public onBorderClick(event: any) {
-    this.onClick(event);
-    this.activate();
+    // Frame clicks focus the editor on click, after mouseup. The next gesture must place the caret.
+    this.justFocused = false;
   }
 
   public onFocus(event: any): void {
@@ -408,6 +403,10 @@ export class StringEditorViewModelBase extends Base {
     event.target.spellcheck = true;
     this.focused = true;
     this.justFocused = true;
+    // A click on the hover/focus frame focuses the editor after mouseup, so select-all cannot wait for mouseup.
+    if (event.target && event.target.nodeType === 1) {
+      select(event.target);
+    }
     this.onEditorFocused(event.target);
   }
   // Plain editing also blocks Ctrl+B/Ctrl+I. Rich text leaves those to the editor.

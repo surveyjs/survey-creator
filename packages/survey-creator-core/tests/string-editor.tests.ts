@@ -10,26 +10,29 @@ vi.mock("survey-core", async () => ({
   ...await vi.importActual("survey-core"),
   sanitizeEditableContent: vi.fn(),
 }));
-test("Clicking the string editor border selects all text", (): any => {
+test("Focusing the string editor selects all text", (): any => {
   const creator = new CreatorTester();
   creator.JSON = {
     pages: [{ elements: [{ type: "text", name: "q1", title: "Question 1" }] }]
   };
   const editor = new StringEditorViewModelBase(creator.survey.getQuestionByName("q1").locTitle, creator);
+  const wrapper = document.createElement("span");
   const element = document.createElement("span");
   element.contentEditable = "true";
   element.tabIndex = 0;
   element.textContent = "Question 1";
-  document.body.appendChild(element);
-  // jsdom leaves offsetParent null; activate() skips hidden editors.
-  Object.defineProperty(element, "offsetParent", { configurable: true, get: () => document.body });
-  editor.getEditorElement = () => element;
+  wrapper.appendChild(element);
+  document.body.appendChild(wrapper);
   try {
-    editor.onBorderClick({ stopPropagation: () => { } });
-    expect(document.activeElement).toBe(element);
+    element.focus();
+    editor.onFocus({ target: element });
     expect(window.getSelection()?.toString()).toEqual("Question 1");
+    editor.onClick({ stopPropagation: () => { } });
+    window.getSelection()?.collapse(element.firstChild, 0);
+    editor.onMouseUp({ target: element } as any);
+    expect(window.getSelection()?.toString()).toEqual("");
   } finally {
-    document.body.removeChild(element);
+    document.body.removeChild(wrapper);
     editor.dispose();
   }
 });

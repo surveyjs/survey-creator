@@ -3,11 +3,11 @@
     <span class="svc-string-editor__content" :class="baseModel.richTextContentClass">
       <div
         class="svc-string-editor__border svc-string-editor__border--hover"
-        @click="editBorder"
+        @click="edit"
       ></div>
       <div
         class="svc-string-editor__border svc-string-editor__border--focus"
-        @click="editBorder"
+        @click="edit"
       ></div>
       <span class="svc-string-editor__input">
         <div
@@ -177,10 +177,6 @@ const edit = (event: any): void => {
   root.value?.focus();
   (locString.value as any).__isEditing = true;
   baseModel.value?.onClick(event);
-};
-const editBorder = (event: any): void => {
-  (locString.value as any).__isEditing = true;
-  baseModel.value?.onBorderClick(event);
 };
 
 const onChangeHandler = (): void => {
