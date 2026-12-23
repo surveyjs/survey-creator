@@ -49,9 +49,7 @@ function getStringsFilterItem(page, text: string) {
 function getStringsFilterRadio(page, text: string) {
   return getStringsDialog(page).getByRole("radio", { name: text });
 }
-// The Translation tab has no undo UI: the toolbar's Undo / Redo actions and the Ctrl+Z / Ctrl+Y
-// shortcuts belong to the Designer tab (UndoRedoPlugin, affectedTab: "designer"). So the tests call
-// the creator's API.
+// The creator's API. The shortcuts have a test of their own.
 async function undo(page) {
   await page.evaluate(() => (window as any).creator.undo());
 }
@@ -341,6 +339,62 @@ test.describe(title, () => {
     await expect(progress).toHaveText("2 of 5 strings translated");
     await expect(getTargetChoiceEditor(page, "q2", "Element 1")).toBeVisible();
     expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual({ value: "Item 1", text: { de: "Element 1" } });
+  });
+
+  test("undo and redo: Ctrl+Z and Ctrl+Y work in an inline editor and when no element has the focus, #8306", async ({ page }) => {
+    await openTranslation(page);
+    const getGerman = async () => (await getJSON(page)).pages[0].elements[0].title.de;
+    const isFocusOnBody = () => page.evaluate(() => document.activeElement === document.body);
+    const editor = page.locator(".st-side-by-side__target [data-name=q1] .sv-string-editor").first();
+    await typeIntoStringEditor(page, editor, "Neu");
+    expect(await getGerman()).toBe("Neu");
+
+    // Ctrl+Enter has left the editor
+    expect(await isFocusOnBody()).toBe(true);
+    await page.keyboard.press("Control+z");
+    await expect(editor).toHaveText("Frage 1");
+    expect(await getGerman()).toBe("Frage 1");
+    await page.keyboard.press("Control+y");
+    await expect(editor).toHaveText("Neu");
+    expect(await getGerman()).toBe("Neu");
+
+    // The focus stays in the editor
+    await editor.click();
+    await page.keyboard.press("Control+z");
+    await expect(editor).toHaveText("Frage 1");
+    await expect(editor).toBeFocused();
+    expect(await getGerman()).toBe("Frage 1");
+    await page.keyboard.press("Control+y");
+    await expect(editor).toHaveText("Neu");
+    await expect(editor).toBeFocused();
+    expect(await getGerman()).toBe("Neu");
+
+    // The text being typed is one step; typing goes on after it is taken back. Another string: quick edits
+    // of the same one are merged into one step (UndoRedoAction.maximumMergeTime)
+    const untranslated = page.locator(".st-side-by-side__target [data-name=q2] .sv-string-editor").first();
+    await expect(untranslated).toHaveText("q2");
+    await untranslated.click();
+    await page.keyboard.type("Getippt");
+    await page.keyboard.press("Control+z");
+    await expect(untranslated).toHaveText("q2");
+    await expect(untranslated).toBeFocused();
+    expect((await getJSON(page)).pages[0].elements[1].title).toBeUndefined();
+    expect(await getGerman()).toBe("Neu");
+    await page.keyboard.type("Fertig");
+    await page.keyboard.press("Control+Enter");
+    await expect(untranslated).toHaveText("Fertig");
+    expect((await getJSON(page)).pages[0].elements[1].title.de).toBe("Fertig");
+  });
+
+  test("undo: Ctrl+Z after Clear all brings the texts back, #8306", async ({ page }) => {
+    await openTranslation(page);
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Clear All" }).click();
+    await page.locator(".svc-creator-confirm-dialog").getByRole("button", { name: "Clear" }).click();
+    await expect(page.locator(".svc-creator-confirm-dialog")).toHaveCount(0);
+    expect((await getJSON(page)).pages[0].elements[0].title).toBe("Question 1");
+    await page.keyboard.press("Control+z");
+    await expect(getTargetTextEditor(page, "Frage 1")).toBeVisible();
+    expect((await getJSON(page)).pages[0].elements[0].title.de).toBe("Frage 1");
   });
 
   test("undo and redo: an edit in the element strings dialog goes back in its open cell, and in the pane after it closes", async ({ page }) => {

@@ -253,6 +253,8 @@ export class StringEditorViewModelBase extends Base {
   protected markupBeforeEdit: string;
   // Set by getClearedText when the value being edited is markup (rich text or markdown HTML), not DOM text.
   protected markupToRestore: string;
+  // What the element holds once it is focused, to tell whether the user has typed anything
+  private contentOnFocus: string;
   private connector: StringEditorConnector;
 
   public getEditorElement: () => HTMLElement;
@@ -362,7 +364,7 @@ export class StringEditorViewModelBase extends Base {
     }
 
     if (event.ctrlKey || event.metaKey) {
-      // Ctrl+Z/Ctrl+Y stay blocked: Creator undo applies to the committed value.
+      // Ctrl+Z/Ctrl+Y are blocked for the browser: Creator undo applies to the committed value (see executeUndoRedoShortcut).
       const blocked = this.getBlockedKeyCodes();
       if (blocked.indexOf(event.keyCode) !== -1) {
         event.stopImmediatePropagation();
@@ -402,6 +404,8 @@ export class StringEditorViewModelBase extends Base {
     this.focused = true;
     this.justFocused = true;
     this.onEditorFocused(event.target);
+    // The focus returned to a rejected text: it is still a change
+    this.contentOnFocus = this.focusedProgram ? undefined : event.target.innerHTML;
   }
   // Plain editing also blocks Ctrl+B/Ctrl+I. Rich text leaves those to the editor.
   protected getBlockedKeyCodes(): number[] {
@@ -759,7 +763,41 @@ export class StringEditorViewModelBase extends Base {
       this.connector.onBackspaceEmptyString.fire(this, {});
     }
     this.checkConstraints(event);
+    this.executeUndoRedoShortcut(event);
     return true;
+  }
+  // Ctrl+Z / Ctrl+Y undo and redo from inside the editor. The typed text is committed first, so it is a step
+  // of the Creator's undo stack like any other: Ctrl+Z takes it back and Ctrl+Y returns it.
+  private executeUndoRedoShortcut(event: KeyboardEvent): void {
+    if (!this.creator || [89, 90].indexOf(event.keyCode) < 0) return;
+    const shortcuts = this.creator.findSuitableShortcuts(event);
+    if (shortcuts.length === 0) return;
+    this.leaveEditorForUndoRedo(<HTMLElement>event.target);
+    // The text is rejected: it stays in the editor for the user to correct
+    if (!!this.errorText) return;
+    shortcuts.forEach(shortcut => shortcut.execute(this.creator.selectedElement));
+    // The renderers can replace the element with the text, so the focus returns after they have updated.
+    // There is no editor to return to when the undo has removed it
+    setTimeout(() => {
+      const element = !!this.getEditorElement ? this.getEditorElement() : undefined;
+      if (!element) return;
+      // An undo of the text typed just now brings back the text rendered last: the renderers see no
+      // change and leave the typed text in the element
+      this.restoreEditorContent(element, this.locString.renderedHtml);
+      this.activate();
+    }, 0);
+  }
+  private leaveEditorForUndoRedo(target: HTMLElement): void {
+    const isUntouched = this.contentOnFocus !== undefined && target.innerHTML === this.contentOnFocus;
+    if (!isUntouched) {
+      this.blurEditor();
+      return;
+    }
+    // A blur can change a text nobody has typed in (rich text normalizes its markup). The undo would take
+    // back this change only, and never get to the previous ones: the editor is left as by Escape
+    this.blurredByEscape = true;
+    this.blurEditor();
+    if (this.blurredByEscape)this.completeEscape(target);
   }
   public onKeyUp(event: KeyboardEvent): boolean {
     const rootNode = (event.target as HTMLElement).getRootNode() as Document | ShadowRoot;

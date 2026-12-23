@@ -253,7 +253,7 @@ describe("rich text editing", () => {
     expect(untouched.survey.getQuestionByName("q").title).toBe("word");
   });
 
-  test("rich string editor allows Ctrl+B/Ctrl+I, still blocks Ctrl+Z, and Enter commits outside a list item", () => {
+  test("rich string editor allows Ctrl+B/Ctrl+I, takes Ctrl+Z from the browser, and Enter commits outside a list item", () => {
     const creator = new CreatorTester();
     creator.JSON = { elements: [{ type: "text", name: "q", title: "Title" }] };
     const model = createStringEditorViewModel(creator.survey.locCompletedHtml, creator);
@@ -268,6 +268,8 @@ describe("rich text editing", () => {
     const undo = keyEvent(90, { ctrlKey: true, target: element });
     model.onKeyDown(undo);
     expect(undo.prevented).toBe(true);
+    // Ctrl+Z leaves the editor for a moment, to commit the text
+    blurred = false;
 
     const plainCreator = new CreatorTester();
     plainCreator.JSON = { elements: [{ type: "text", name: "q", title: "Title" }] };
@@ -315,6 +317,41 @@ describe("rich text editing", () => {
       expect(inlineBlurred).toBe(false);
       expect(inlineEnter.stopped).toBe(false);
     });
+    element.remove();
+  });
+
+  test("Ctrl+Z in a rich editor: an untouched text is not committed, a typed one is one step, #8306", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [{ type: "html", name: "q", html: "<p>Hello</p>" }, { type: "text", name: "q2", title: "Old" }] };
+    const question = creator.survey.getQuestionByName("q");
+    const q2 = creator.survey.getQuestionByName("q2");
+    q2.title = "New";
+    const model = createStringEditorViewModel(question.locHtml, creator);
+    model.setLocString(question.locHtml);
+    const element = document.createElement("div");
+    element.innerHTML = "<p>Hello</p>";
+    document.body.appendChild(element);
+    model.blurEditor = () => model.onBlur({ target: element, relatedTarget: null });
+    const press = (keyCode: number): void => { model.onKeyDown(keyEvent(keyCode, { ctrlKey: true, target: element })); };
+
+    // Leaving the editor writes "Hello": the undo would take back this change only, and again on every press
+    model.onFocus({ target: element });
+    press(90);
+    expect(question.html).toBe("<p>Hello</p>");
+    expect(q2.title).toBe("Old");
+    expect(creator.undoRedoManager.canUndo()).toBe(false);
+    model.onFocus({ target: element });
+    press(89);
+    expect(q2.title).toBe("New");
+
+    model.onFocus({ target: element });
+    element.innerHTML = "<p>Hello <strong>there</strong></p>";
+    press(90);
+    expect(question.html).toBe("<p>Hello</p>");
+    expect(q2.title).toBe("New");
+    model.onFocus({ target: element });
+    press(89);
+    expect(question.html).toBe("Hello <strong>there</strong>");
     element.remove();
   });
 
