@@ -10,7 +10,7 @@ vi.mock("survey-core", async () => ({
   ...await vi.importActual("survey-core"),
   sanitizeEditableContent: vi.fn(),
 }));
-test("Focusing the string editor selects all text", (): any => {
+test("Clicking the string editor frame selects all text", (): any => {
   const creator = new CreatorTester();
   creator.JSON = {
     pages: [{ elements: [{ type: "text", name: "q1", title: "Question 1" }] }]
@@ -26,6 +26,8 @@ test("Focusing the string editor selects all text", (): any => {
   try {
     element.focus();
     editor.onFocus({ target: element });
+    expect(window.getSelection()?.toString()).toEqual("");
+    editor.onClick({ stopPropagation: () => { } });
     expect(window.getSelection()?.toString()).toEqual("Question 1");
     editor.onClick({ stopPropagation: () => { } });
     window.getSelection()?.collapse(element.firstChild, 0);
