@@ -547,10 +547,7 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     anchor.style.left = mirror.offsetLeft + rect.left - mirrorRect.left + "px";
     anchor.style.top = mirror.offsetTop + lineTop + "px";
     anchor.style.height = lineHeight + "px";
-    const targetHeight = this.getSuggestionsTargetHeight(mirror, mirrorRect.top + lineTop, lineHeight);
-    const target = <HTMLElement>anchor.querySelector(".svc-expression-editor__popup-target");
-    if (!!target) target.style.height = targetHeight > lineHeight ? targetHeight + "px" : "";
-    const position = anchor.style.left + "," + anchor.style.top + "," + targetHeight;
+    const position = anchor.style.left + "," + anchor.style.top;
     const editor = this.editorValue;
     if (position !== this.caretAnchorPosition && !!editor && editor.isSuggestionsVisible) editor.suggestionsPopup.recalculatePosition(false);
     this.caretAnchorPosition = position;
@@ -562,15 +559,6 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
       const overflow = anchor.offsetLeft + hint.offsetWidth - field.clientWidth;
       hint.style.left = (overflow > 0 ? -Math.min(overflow, anchor.offsetLeft) : 0) + "px";
     }
-  }
-  // The list opens under its target, the caret's line. When the toolbar is on the next row, the target holds that row
-  // too: the list would cover the buttons.
-  private getSuggestionsTargetHeight(mirror: HTMLElement, lineTop: number, lineHeight: number): number {
-    const toolbar = <HTMLElement>mirror.parentElement?.parentElement?.querySelector(".svc-expression-editor__toolbar");
-    if (!toolbar || !toolbar.offsetWidth) return lineHeight;
-    const rect = toolbar.getBoundingClientRect();
-    const rowsBelow = ((rect.top + rect.bottom) / 2 - lineTop - lineHeight) / lineHeight;
-    return rowsBelow > 0 && rowsBelow < 1.5 ? rect.bottom - lineTop : lineHeight;
   }
   // The problem under the pointer, from the underlined spans of the mirror
   public updateHoveredProblem(mirror: HTMLElement, clientX: number, clientY: number): void {

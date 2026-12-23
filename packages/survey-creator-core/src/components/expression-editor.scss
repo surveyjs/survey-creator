@@ -212,8 +212,7 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   }
 }
 
-// the suggestions' target: the caret's line, with the toolbar's row if it is the next one (updateCaretAnchor sets the
-// height). The list opens under it, or above it when there is no room
+// the suggestions' target: the caret's line. The list opens under it, or above it when there is no room
 .svc-expression-editor__popup-target {
   position: absolute;
   top: 0;

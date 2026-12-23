@@ -319,28 +319,20 @@ describe("expressionedit question", () => {
       expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 88, isRtl: true })).toBe("");
       expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 87, isRtl: true })).toBe(rowHeight);
     });
-    test("the suggestions open under the caret's line, or under the buttons on the row next to it", () => {
-      const getTargetHeight = (rows: number, caretRow: number): string => {
-        const { field, mirror } = createBox({ rows: rows, textRow: caretRow, textEnd: 50 });
-        mirror.style.lineHeight = "20px";
-        const caret = <HTMLElement>mirror.firstElementChild;
-        caret.className = "svc-expression-editor__caret";
-        caret.getBoundingClientRect = () => <any>{ left: 50, top: 8 + caretRow * 20 + 2, height: 16 };
-        mirror.getBoundingClientRect = () => <any>{ left: 0, top: 0 };
-        const anchor = document.createElement("div");
-        anchor.innerHTML = "<div class='svc-expression-editor__popup-target'></div>";
-        field.appendChild(anchor);
-        new QuestionExpressionEditModel("q").updateCaretAnchor(mirror, anchor);
-        expect(anchor.style.height).toBe("20px");
-        return (<HTMLElement>anchor.firstElementChild).style.height;
-      };
-      // the caret's row has the buttons
-      expect(getTargetHeight(1, 0)).toBe("");
-      expect(getTargetHeight(2, 1)).toBe("");
-      // the next row has them: from the line's top (8px) to the toolbar's bottom (2 * 20 + 16 + 4)
-      expect(getTargetHeight(2, 0)).toBe("52px");
-      // they are farther: the list stays at the caret
-      expect(getTargetHeight(3, 0)).toBe("");
+    test("the suggestions open right under the caret's line, also when the buttons are on the next row", () => {
+      const { field, mirror } = createBox({ rows: 2, textRow: 0, textEnd: 50 });
+      mirror.style.lineHeight = "20px";
+      const caret = <HTMLElement>mirror.firstElementChild;
+      caret.className = "svc-expression-editor__caret";
+      caret.getBoundingClientRect = () => <any>{ left: 50, top: 10, height: 16 };
+      mirror.getBoundingClientRect = () => <any>{ left: 0, top: 0 };
+      const anchor = document.createElement("div");
+      anchor.innerHTML = "<div class='svc-expression-editor__popup-target'></div>";
+      field.appendChild(anchor);
+      new QuestionExpressionEditModel("q").updateCaretAnchor(mirror, anchor);
+      expect(anchor.style.height).toBe("20px");
+      // the list's target takes the anchor's height, the caret's line
+      expect((<HTMLElement>anchor.firstElementChild).style.height).toBe("");
     });
     test("no toolbar: no row for it, and the row it had goes away", () => {
       expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 290, hasToolbar: false })).toBe("");
