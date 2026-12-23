@@ -84,6 +84,13 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   cursor: text;
 }
 
+// The field and the editor in its place have no fill of their own: the question's background shows.
+// With an error too: its border shows it.
+.svc-expression-banner .svc-expression-banner__field,
+.svc-expression-banner .svc-expression-editor {
+  background: transparent;
+}
+
 .svc-expression-banner__text {
   padding-inline-end: calc(var(--sjs2-layout-component-input-medium-content-padding-horizontal) + var(--ctr-expression-editor-toolbar-width));
   display: -webkit-box;
@@ -93,6 +100,10 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   overflow: hidden;
   white-space: pre-wrap;
   overflow-wrap: break-word;
+}
+
+.svc-expression-banner__text--placeholder {
+  color: var(--sjs2-color-component-input-default-placeholder);
 }
 
 .svc-expression-editor__field {

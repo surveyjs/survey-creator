@@ -362,8 +362,6 @@ export var euStrings = {
     choicesLoadedFromWebLinkText: "Joan ezarpenetara",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Kargatutako aukeren aurrebista",
-    // "No expression set"
-    expressionBannerPlaceholder: "Ez da adierazpenik ezarri",
     // "Edit expression"
     expressionBannerLinkText: "Editatu adierazpena",
     // "HTML content will be here."

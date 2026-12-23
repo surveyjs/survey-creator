@@ -375,15 +375,17 @@ test("MatrixCellWrapperViewModel shows the column's expression in an Expression 
   };
   const exprCell = createWrapper(1);
   expect(exprCell.isExpressionCell).toBeTruthy();
-  expect(exprCell.expressionText).toBe("No expression set");
-  expect(exprCell.isExpressionEmpty).toBeTruthy();
+  expect(exprCell.expressionText).toBe("");
 
   let changes = 0;
   exprCell.registerFunctionOnPropertyValueChanged("expressionText", () => changes++);
   matrix.columns[1].expression = "{row.col1} * 2";
   expect(changes).toBe(1);
   expect(exprCell.expressionText).toBe("{row.col1} * 2");
-  expect(exprCell.isExpressionEmpty).toBeFalsy();
+
+  matrix.columns[1].expression = "";
+  expect(changes).toBe(2);
+  expect(exprCell.expressionText).toBe("");
 
   const textCell = createWrapper(0);
   expect(textCell.isExpressionCell).toBeFalsy();
@@ -393,7 +395,7 @@ test("MatrixCellWrapperViewModel shows the column's expression in an Expression 
 
   exprCell.dispose();
   matrix.columns[1].expression = "{row.col1} * 3";
-  expect(changes).toBe(1);
+  expect(changes).toBe(2);
   textCell.dispose();
   totalCell.dispose();
 });

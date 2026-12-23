@@ -105,18 +105,12 @@ export class MatrixCellWrapperViewModel extends Base {
   public get expressionText(): string {
     return this.getPropertyValue("expressionText", undefined, () => this.calcExpressionText());
   }
-  public get isExpressionEmpty(): boolean {
-    return !this.getExpression();
-  }
   public get expressionCss(): string {
-    return "svc-matrix-cell__expression" + (this.isExpressionEmpty ? " svc-matrix-cell__expression--empty" : "");
-  }
-  private getExpression(): string {
-    return this.isExpressionCell ? String((<any>this.question).expression ?? "") : "";
+    return "svc-matrix-cell__expression";
   }
   private calcExpressionText(): string {
     if (!this.isExpressionCell) return "";
-    return expressionToEditorText(this.getExpression()) || this.creator.getLocString("ed.expressionBannerPlaceholder");
+    return expressionToEditorText(String((<any>this.question).expression ?? ""));
   }
   private get expressionListenerKey(): string {
     return "matrixCellExpression" + this.uniqueId;

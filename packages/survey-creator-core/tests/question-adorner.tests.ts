@@ -1984,7 +1984,7 @@ test("Expression question: the banner text updates when the expression changes",
   expect(adorner.createBannerParams().text).toBe("{a} + {b}");
   q1.expression = "";
   expect(changedCount).toBe(2);
-  expect(adorner.createBannerParams().text).toBe("No expression set");
+  expect(adorner.createBannerParams().text).toBe("Type expression here...");
 
   // The adorner stops following the question it is detached from.
   adorner.detachFromUI();
