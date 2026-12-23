@@ -55,11 +55,6 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--sjs2-color-fg-basic-secondary);
-
-  // a cell without an expression is empty: a zero-width space keeps the height of one line
-  &:empty::before {
-    content: "\200b";
-  }
 }
 
 .svc-matrix-cell__question-controls {
