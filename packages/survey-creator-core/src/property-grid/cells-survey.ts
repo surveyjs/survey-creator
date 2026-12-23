@@ -18,6 +18,7 @@ export class CellsEditor extends PropertyEditorSetupValue {
     this.editMatrixValue = <QuestionMatrixDropdownModel>(
       this.editSurvey.getQuestionByName("question")
     );
+    this.editMatrixValue.renderTableColCount = true;
     this.buildColumns();
     this.buildRows();
     this.editMatrix.value = this.matrix.cells.getJson();

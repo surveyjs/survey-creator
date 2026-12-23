@@ -29,6 +29,8 @@ export var bgStrings = {
     checkbox: "Квадратчета за отметка",
     // "Long Text"
     comment: "Дълъг текст",
+    // [Auto-translated] "Rich Text"
+    richtext: "Форматиран текст",
     // "Image Picker"
     imagepicker: "Избор на изображение",
     // "Ranking"
@@ -356,8 +358,6 @@ export var bgStrings = {
     choicesLoadedFromWebLinkText: "Отидете в настройките",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Визуализация на заредените опции за избор",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Без набор от изрази",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Редакция на израза",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var bgStrings = {
     autoFocusFirstQuestion: "Постави първия въпрос на нова страница",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Активиране на преки пътища за избор",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Показване на лентата с инструменти за форматиране",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Покажи подсказки за клавиатура",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var bgStrings = {
       // [Auto-translated] "Same as container"
       container: "Същото като контейнера"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Винаги",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Когато редакторът има фокус",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Когато текстът е избран",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Никога (само клавишни комбинации)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Наследи",
@@ -3246,8 +3258,8 @@ export var bgStrings = {
     navigationButtonsLocation: "Задава местоположението на бутоните за навигация на страница.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Разрешете страницата за визуализация само с всички въпроси или само с отговор.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Добавя страницата за преглед като последна стъпка към съдържанието и към лентата за напредък от типа \"Страници\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Добавя страницата за преглед като последна стъпка към съдържанието и към лентата за напредък от типа \"Завършени страници\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Отнася се за всички въпроси в рамките на проучването. Тази настройка може да бъде заместена от правилата за подравняване на заглавията на по-ниските нива: панел, страница или въпрос. Настройката от по-ниско ниво ще замени тези на по-високо ниво.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

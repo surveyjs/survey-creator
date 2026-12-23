@@ -394,6 +394,34 @@ describe("Expression editor (expressionedit)", () => {
     question.value = "{agee} > 1";
     expect(Array.from(container.querySelectorAll(".svc-expression-editor__problem")).map(el => el.textContent).join("")).toBe("{agee}");
   });
+  test("a new question rendered in place of the old one gets its own editor", () => {
+    const creator = new SurveyCreator({});
+    creator.JSON = {
+      elements: [
+        { type: "expression", name: "e1", expression: "age({d1})" },
+        { type: "expression", name: "e2", expression: "dateDiff({d1}, {d2}, 'days')" },
+        { type: "text", name: "d1", inputType: "date" },
+        { type: "text", name: "d2", inputType: "date" }
+      ]
+    };
+    const getQuestion = (name: string): QuestionExpressionEditModel => {
+      creator.selectElement(creator.survey.getQuestionByName(name));
+      return creator.propertyGrid.getQuestionByName("expression") as QuestionExpressionEditModel;
+    };
+    const first = getQuestion("e1");
+    render(first);
+    // a new grid survey: its question has the id of the old one, the key a renderer gives it
+    const second = getQuestion("e2");
+    expect(second).not.toBe(first);
+    expect(second.id).toBe(first.id);
+    const textarea = render(second);
+    expect(second.editor).toBeTruthy();
+    expect(container.querySelector(".svc-expression-editor")).toBeTruthy();
+    expect(textarea.value).toBe("dateDiff({d1}, {d2}, 'days')");
+    expect(container.querySelectorAll(".svc-expression-token--variable")).toHaveLength(2);
+    type(textarea, "dateDiff({d1}, {d2}, 'days') + 1");
+    expect(container.querySelector(".svc-expression-editor__mirror").textContent).toContain("+ 1");
+  });
   test("without a property grid owner it renders a plain textarea", () => {
     const question = new QuestionExpressionEditModel("q");
     act(() => {
@@ -401,6 +429,17 @@ describe("Expression editor (expressionedit)", () => {
     });
     expect(container.querySelector("textarea")).toBeTruthy();
     expect(container.querySelector(".svc-expression-editor")).toBeNull();
+  });
+  test("it renders with no creator: it needs only the question", () => {
+    const question = createQuestion();
+    question.value = "{age} > 1";
+    act(() => {
+      ReactDOM.render(React.createElement(SurveyQuestionExpressionEdit, { question: question, isDisplayMode: false }), container);
+    });
+    const textarea = container.querySelector("textarea");
+    expect(textarea).toBeTruthy();
+    expect(textarea.value).toBe("{age} > 1");
+    expect(container.querySelector(".svc-expression-editor")).toBeTruthy();
   });
   test("the function picker: the search box, the rows, the highlighted function's description and Cancel / Apply", () => {
     FunctionFactory.Instance.register({
@@ -530,6 +569,47 @@ describe("Expression editor (expressionedit)", () => {
     expect(prevented).toBe(true);
     expect(action.popupModel.isVisible).toBe(false);
     expect(question.value).toBeFalsy();
+  });
+  test("a narrow editor hides the function button, then the variable button, on mount and on resize", () => {
+    // jsdom lays out nothing: the width, the resize observer and the frame are the test's
+    let width = 300;
+    const widthSpy = jest.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => width);
+    const callbacks: Array<() => void> = [];
+    const win: any = window;
+    const prevResizeObserver = win.ResizeObserver;
+    win.ResizeObserver = class {
+      constructor(callback: () => void) { callbacks.push(callback); }
+      observe() { }
+      disconnect() { }
+    };
+    const frames: Array<FrameRequestCallback> = [];
+    const frameSpy = jest.spyOn(window, "requestAnimationFrame").mockImplementation((callback: FrameRequestCallback) => frames.push(callback));
+    try {
+      const question = createQuestion();
+      const textarea = render(question);
+      const buttons = () => Array.from(container.querySelectorAll(".svc-expression-editor__toolbar .sd-action-bar__item:not(.sd-action-bar__item--hidden) button")).map(el => el.getAttribute("aria-label"));
+      const resize = (val: number) => {
+        width = val;
+        act(() => {
+          callbacks.forEach(callback => callback());
+          frames.splice(0).forEach(callback => callback(0));
+        });
+      };
+      expect(buttons()).toEqual(["Insert question or variable", "Insert function"]);
+      expect(textarea.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count")).toBe("2");
+      // no padding in jsdom: the text keeps 128px beside a 40px button and the toolbar's 8px padding
+      resize(215);
+      expect(buttons()).toEqual(["Insert question or variable"]);
+      expect(textarea.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count")).toBe("1");
+      resize(175);
+      expect(buttons()).toEqual([]);
+      resize(400);
+      expect(buttons()).toEqual(["Insert question or variable", "Insert function"]);
+    } finally {
+      win.ResizeObserver = prevResizeObserver;
+      widthSpy.mockRestore();
+      frameSpy.mockRestore();
+    }
   });
   test("read-only: no toolbar", () => {
     const question = createQuestion();

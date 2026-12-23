@@ -29,6 +29,8 @@ export var simplifiedChineseTranslation = {
     checkbox: "多项选择",
     // "Long Text"
     comment: "多行文本",
+    // [Auto-translated] "Rich Text"
+    richtext: "富文本",
     // "Image Picker"
     imagepicker: "选图片",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var simplifiedChineseTranslation = {
     choicesLoadedFromWebLinkText: "前往“设置”",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "加载选项的预览",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "无表达式集",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "编辑表达式",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var simplifiedChineseTranslation = {
     autoFocusFirstQuestion: "改变页面时聚焦在第一个问题",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "启用选择快捷方式",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "显示格式工具栏",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "显示键盘提示",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var simplifiedChineseTranslation = {
       // [Auto-translated] "Same as container"
       container: "与容器相同"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "永远如此",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "当编辑者有焦点时",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "当文本被选中时",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "从不（仅限键盘快捷键）"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "继承",
@@ -3246,8 +3258,8 @@ export var simplifiedChineseTranslation = {
     navigationButtonsLocation: "设置页面上导航按钮的位置。",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "启用仅包含所有问题或已回答问题的预览页面。",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "将预览页面作为目录的最后一步添加到“页面”类型的进度条中。",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "将预览页作为目录的最后一步添加到“已完成页面”类型的进度条中。",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "适用于调查中的所有问题。此设置可以被较低级别的标题对齐规则覆盖：面板、页面或问题。较低级别的设置将覆盖较高级别的设置。",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

@@ -1,5 +1,5 @@
 import { FastEntryEditor } from "../../src/property-grid/fast-entry";
-import { ItemValue, QuestionRadiogroupModel, QuestionDropdownModel, QuestionTextBase, Serializer, settings } from "survey-core";
+import { ItemValue, QuestionRadiogroupModel, QuestionCheckboxModel, QuestionDropdownModel, QuestionTextBase, Serializer, SurveyModel, settings } from "survey-core";
 import { EmptySurveyCreatorOptions } from "../../src/creator-settings";
 
 test("Create survey with editingObj", () => {
@@ -325,4 +325,40 @@ test("Custom properties vs visibleIf&enableIf, Bug#6857", () => {
   expect(choices[2].enableIf).toBe("{b}=1");
   Serializer.removeProperty("itemvalue", "leftName");
   Serializer.removeProperty("itemvalue", "rightName");
+});
+test("Fast Entry keeps correctAnswer and defaultValue whose choices stay, Bug#8298", () => {
+  const survey = new SurveyModel({
+    elements: [
+      { type: "radiogroup", name: "q1", choices: ["a", "b", "c"], correctAnswer: "c", defaultValue: "b" },
+      { type: "checkbox", name: "q2", choices: ["a", "b", "c"], correctAnswer: ["b", "c"], defaultValue: ["c"] }
+    ]
+  });
+  const q1 = <QuestionRadiogroupModel>survey.getQuestionByName("q1");
+  const q2 = <QuestionCheckboxModel>survey.getQuestionByName("q2");
+
+  let editor = new FastEntryEditor(q1.choices);
+  editor.comment.value = "a|A\nb|B\nc|C";
+  editor.apply();
+  expect(q1.choices.map(item => item.text)).toEqual(["A", "B", "C"]);
+  expect(q1.correctAnswer).toBe("c");
+  expect(q1.defaultValue).toBe("b");
+
+  editor = new FastEntryEditor(q1.choices);
+  editor.apply();
+  expect(q1.correctAnswer).toBe("c");
+  expect(q1.defaultValue).toBe("b");
+
+  editor = new FastEntryEditor(q2.choices);
+  editor.comment.value = "c\nb\na";
+  editor.apply();
+  expect(q2.choices.map(item => item.value)).toEqual(["c", "b", "a"]);
+  expect(q2.correctAnswer).toEqual(["b", "c"]);
+  expect(q2.defaultValue).toEqual(["c"]);
+
+  editor = new FastEntryEditor(q1.choices);
+  editor.comment.value = "a\nb\nd";
+  editor.apply();
+  expect(q1.choices.map(item => item.value)).toEqual(["a", "b", "d"]);
+  expect(q1.correctAnswer).toBeUndefined();
+  expect(q1.defaultValue).toBe("b");
 });

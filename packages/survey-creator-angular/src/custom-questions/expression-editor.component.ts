@@ -15,13 +15,20 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
   private resizeObserver: ResizeObserver | undefined;
   private resizeFrame: number | undefined;
   private caretTimer: number | undefined;
-  private initialValue: string = "";
+  // the textarea and the model it was set up for (showModel)
+  private shownTextarea: HTMLTextAreaElement | undefined;
+  private shownModel: QuestionExpressionEditModel | undefined;
 
+  // The component may get a new question: question ids are counted per survey, so the next property grid's
+  // question has the id of the last one, and survey-angular-ui passes it to this component
   protected override onModelChanged(): void {
     super.onModelChanged();
-    this.previousModel?.onEditorTextUpdated.remove(this.onTextUpdated);
-    const editor = this.model.ensureEditor();
-    this.initialValue = !!editor ? editor.text : "";
+    const previous = this.previousModel;
+    if (!!previous) {
+      previous.onEditorTextUpdated.remove(this.onTextUpdated);
+      previous.onEditorRemoved();
+    }
+    this.model.ensureEditor();
     this.model.onEditorTextUpdated.add(this.onTextUpdated);
   }
   private get textarea(): HTMLTextAreaElement {
@@ -31,19 +38,42 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
     return this.mirrorComponent?.element;
   }
   public get rootClass(): string {
-    const model = this.model;
-    return model.textAreaModel.getCssClasses().root + " svc-expression-editor" + (model.hasToolbar ? " svc-expression-editor--with-toolbar" : "");
+    return this.model.editorRootClass;
   }
   protected override afterViewInit(): void {
     super.afterViewInit();
+    this.showModel();
+  }
+  protected override afterViewChecked(): void {
+    super.afterViewChecked();
+    this.showModel();
+  }
+  // the caret anchor and the problem are measured after the view is updated
+  protected override afterUpdate(isSync: boolean = false): void {
+    super.afterUpdate(isSync);
+    this.showModel();
+    this.updateAnchors();
+  }
+  // Sets the textarea up for the model, once per textarea and model: the first render, a new question
+  // in the same textarea, or a new textarea
+  private showModel(): void {
     const textarea = this.textarea;
-    if (!textarea) return;
+    if (!textarea || (textarea === this.shownTextarea && this.model === this.shownModel)) return;
+    const isNewTextarea = textarea !== this.shownTextarea;
+    this.shownTextarea = textarea;
+    this.shownModel = this.model;
     // the textarea is not bound to the text: typing re-renders the mirror only
-    textarea.defaultValue = this.initialValue;
+    const editor = this.model.editor;
+    textarea.value = !!editor ? editor.text : "";
+    this.model.fitEditorToolbar(textarea);
     this.model.updateMirror(textarea, this.mirror);
     this.fitHeight();
     this.updateAnchors();
-    if (typeof ResizeObserver !== "undefined") {
+    if (isNewTextarea)this.observeTextarea(textarea);
+  }
+  private observeTextarea(textarea: HTMLTextAreaElement): void {
+    if (typeof ResizeObserver === "undefined") return;
+    if (!this.resizeObserver) {
       // a new width wraps the text again: the height and the mirror follow. In the next frame: a new
       // height inside the callback would make the browser report a ResizeObserver loop
       this.resizeObserver = new ResizeObserver(() => {
@@ -51,18 +81,15 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
         this.resizeFrame = requestAnimationFrame(() => {
           this.resizeFrame = undefined;
           if (!this.textarea) return;
+          this.model.fitEditorToolbar(this.textarea);
           this.model.updateMirror(this.textarea, this.mirror);
           this.fitHeight();
           this.updateAnchors();
         });
       });
-      this.resizeObserver.observe(textarea);
     }
-  }
-  // the caret anchor and the problem are measured after the view is updated
-  protected override afterUpdate(isSync: boolean = false): void {
-    super.afterUpdate(isSync);
-    this.updateAnchors();
+    this.resizeObserver.disconnect();
+    this.resizeObserver.observe(textarea);
   }
   override ngOnDestroy(): void {
     this.model?.onEditorTextUpdated.remove(this.onTextUpdated);

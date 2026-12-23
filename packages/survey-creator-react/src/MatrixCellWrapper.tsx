@@ -72,6 +72,9 @@ export class MatrixCellAdornerComponent extends CreatorModelElement<
 
         {this.props.element}
 
+        {this.model.isExpressionCell ?
+          <div className={this.model.expressionCss} title={this.model.expressionText}>{this.model.expressionText}</div> : null}
+
         {controls}
       </div>
     );

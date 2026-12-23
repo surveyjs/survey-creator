@@ -470,6 +470,25 @@ export interface ICreatorOptions {
   pageEditMode?: "standard" | "single" | "bypage";
   enableLinkFileEditor?: boolean;
   /**
+   * Specifies whether form authors can edit rich text on the design surface, in the Property Grid, and on the Translations tab.
+   *
+   * Default value: `true` (applies to properties configured for rich text)
+   *
+   * To enable rich text for supported titles, descriptions, and choice labels, call `setupRichContent()` before creating the Survey Creator instance:
+   *
+   * ```js
+   * import { setupRichContent } from "survey-core";
+   * import { SurveyCreatorModel } from "survey-creator-core";
+   *
+   * setupRichContent();
+   *
+   * const creator = new SurveyCreatorModel();
+   * ```
+   *
+   * [Demo: Rich Text Editing](https://surveyjs.io/survey-creator/examples/rich-text-editing/ (linkStyle))
+   */
+  enableRichTextEdit?: boolean;
+  /**
    * Specifies the visibility of the buttons that expand and collapse survey elements on the design surface.
    *
    * Accepted values:

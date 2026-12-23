@@ -32,6 +32,7 @@ export class ExpressionEditorModel extends Base {
   private suggestionsListValue: ListModel<Action>;
   private suggestionsPopupValue: PopupModel;
   private toolbarValue: ActionContainer;
+  private toolbarButtonLimitValue: number;
   private functionDetailsValue: ExpressionFunctionDetails;
 
   // commit: false for a text in progress (a picker's choice), which the host commits later
@@ -50,6 +51,8 @@ export class ExpressionEditorModel extends Base {
     target.revalidate();
   } }) readOnly: boolean;
   @property({ defaultValue: [] }) problems: Array<IExpressionProblem>;
+  // the suggestions or a toolbar picker is open: the host raises the editor over the designer's overlay scrollbar
+  @property({ defaultValue: false }) isPopupVisible: boolean;
 
   // readOnly is the host's: the question sets it from its isInputReadOnly
   constructor(public owner: IExpressionEditorOwner) {
@@ -143,6 +146,7 @@ export class ExpressionEditorModel extends Base {
         // hidden from outside (a click elsewhere): the suggestions end
         if (!this.hidingForNoItems.isActive)this.closeSuggestions();
       });
+      this.suggestionsPopupValue.onVisibilityChanged.add(() => this.updatePopupVisible());
       updateDetailsExpandedCss(this.suggestionsPopupValue, this.functionDetails.expanded);
     }
     return this.suggestionsPopupValue;
@@ -255,6 +259,9 @@ export class ExpressionEditorModel extends Base {
   private isAnyPopupVisible(): boolean {
     return this.isSuggestionsVisible || this.isToolbarListVisible;
   }
+  private updatePopupVisible(): void {
+    this.isPopupVisible = this.isAnyPopupVisible();
+  }
   public get isToolbarListVisible(): boolean {
     return !!this.toolbarValue && this.toolbarValue.actions.some(a => !!a.popupModel && a.popupModel.isVisible);
   }
@@ -314,7 +321,8 @@ export class ExpressionEditorModel extends Base {
   public get toolbar(): ActionContainer {
     if (!this.toolbarValue) {
       this.toolbarValue = new ActionContainer();
-      // the input keeps room for these buttons: $expression-editor-toolbar-button-count in expression-editor.scss
+      // the input keeps room for these buttons: $expression-editor-toolbar-button-count in expression-editor.scss and
+      // expressionToolbarButtonCount, for the banner's field, count them too
       this.toolbarValue.setItems([
         this.createToolbarAction("expression-insert-variable", "icon-codeeditor-24x24", "ed.expressionInsertVariable", "variables",
           () => this.source.getVariableEntries()),
@@ -334,19 +342,37 @@ export class ExpressionEditorModel extends Base {
         // the list opens with the lists read again; ending active suggestions drops them already
         if (!this.activeContext)this.releaseLists();
         this.closeSuggestions();
+        this.updatePopupVisible();
         this.onToolbarListShowing.fire(this, {});
         return getEntries();
       },
-      onClose: () => this.releaseLists(),
+      onClose: () => {
+        this.updatePopupVisible();
+        this.releaseLists();
+      },
       onHidden: (byPicker: boolean) => this.onToolbarListHidden.fire(this, { byPicker: byPicker }),
       // the choice is not committed: the user goes on editing, and the text is validated when the input is left
       onSelect: (item: IExpressionSuggestion) => this.insert(item.insertText, { caretOffset: item.caretOffset, commit: false })
     });
   }
+  // The toolbar buttons the input has room for (fitExpressionToolbar): the first ones show, so
+  // the function button hides first, then the variable one. Undefined: all of them.
+  public get toolbarButtonLimit(): number {
+    return this.toolbarButtonLimitValue;
+  }
+  public set toolbarButtonLimit(val: number) {
+    if (val === this.toolbarButtonLimitValue) return;
+    this.toolbarButtonLimitValue = val;
+    this.updateToolbarVisibility();
+  }
   private onReadOnlyChanged(): void {
     if (this.readOnly)this.closeSuggestions();
+    this.updateToolbarVisibility();
+  }
+  private updateToolbarVisibility(): void {
     if (!this.toolbarValue) return;
-    this.toolbarValue.actions.forEach(action => action.visible = !this.readOnly);
+    const limit = this.toolbarButtonLimitValue;
+    this.toolbarValue.actions.forEach((action, index) => action.visible = !this.readOnly && (limit === undefined || index < limit));
   }
 
   // Keyboard: returns true when the key is handled, so the renderer prevents its default action

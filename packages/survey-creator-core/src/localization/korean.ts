@@ -29,6 +29,8 @@ export var koreanStrings = {
     checkbox: "체크박스",
     // "Long Text"
     comment: "설명",
+    // [Auto-translated] "Rich Text"
+    richtext: "리치 텍스트",
     // [Auto-translated] "Image Picker"
     imagepicker: "이미지 선택기",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var koreanStrings = {
     choicesLoadedFromWebLinkText: "설정으로 바로 가기",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "로드된 선택 옵션 미리보기",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "표현식 집합이 없습니다",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "편집 표현",
     // [Auto-translated] "HTML content will be here."
@@ -1443,6 +1443,8 @@ export var koreanStrings = {
     autoFocusFirstQuestion: "페이지 변경시 첫 번째 질문에 초점",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "선택 단축키를 활성화하세요",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "서식 도구 모음 표시",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "키보드 힌트 보여주기",
     // "Question order"
@@ -2687,6 +2689,16 @@ export var koreanStrings = {
       // [Auto-translated] "Same as container"
       container: "컨테이너와 동일"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "항상요",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "에디터가 초점을 가질 때",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "텍스트가 선택된 경우",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "절대 안 됩니다 (키보드 단축키만 해당)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "상속",
@@ -3247,8 +3259,8 @@ export var koreanStrings = {
     navigationButtonsLocation: "페이지에서 탐색 단추의 위치를 설정합니다.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "모든 질문 또는 답변된 질문만 있는 미리보기 페이지를 활성화합니다.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "\"페이지\" 유형의 진행 표시줄에 미리보기 페이지를 목차의 마지막 단계로 추가합니다.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "미리보기 페이지를 목차의 마지막 단계로 추가하고, \"완료된 페이지\" 유형의 진행 표시줄에 추가합니다.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "설문조사 내의 모든 질문에 적용됩니다. 이 설정은 하위 수준(패널, 페이지 또는 질문)의 제목 정렬 규칙으로 재정의할 수 있습니다. 낮은 수준의 설정은 더 높은 수준의 설정보다 우선합니다.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

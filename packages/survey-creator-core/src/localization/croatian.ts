@@ -29,6 +29,8 @@ export var hrStrings = {
     checkbox: "Ček",
     // "Long Text"
     comment: "Komentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Bogati tekst",
     // "Image Picker"
     imagepicker: "Berač slika",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var hrStrings = {
     choicesLoadedFromWebLinkText: "Idi na postavke",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Pretpregled učitanih mogućnosti izbora",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Skup izraza bez izraza",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Izraz uređivanja",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var hrStrings = {
     autoFocusFirstQuestion: "Usredotočite prvo pitanje na promjenu stranice",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Omogući prečace za odabir",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Prikaži alatnu traku za oblikovanje",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Prikaži savjete za tipkovnicu",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var hrStrings = {
       // [Auto-translated] "Same as container"
       container: "Isto kao spremnik"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Uvijek",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Kada uređivač ima fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Kada je tekst odabran",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nikad (samo prečaci na tipkovnici)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Naslijedi",
@@ -3246,8 +3258,8 @@ export var hrStrings = {
     navigationButtonsLocation: "Postavlja mjesto navigacijskih gumba na stranici.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Omogućite stranicu pretpregleda samo sa svim ili odgovorenim pitanjima.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Dodaje stranicu pregleda kao posljednji korak u sadržaj i na traku napretka tipa \"Stranice\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Dodaje stranicu pregleda kao posljednji korak u sadržaj i na traku napretka tipa \"Završene stranice\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Odnosi se na sva pitanja unutar ankete. Ova postavka može se nadjačati pravilima poravnanja naslova na nižim razinama: ploča, stranica ili pitanje. Postavka niže razine nadjačat će one na višoj razini.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

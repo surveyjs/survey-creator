@@ -29,6 +29,8 @@ export var huStrings = {
     checkbox: "Jelölőnégyzet",
     // "Long Text"
     comment: "Megjegyzés",
+    // [Auto-translated] "Rich Text"
+    richtext: "Gazdag szöveg",
     // "Image Picker"
     imagepicker: "Képválasztó",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var huStrings = {
     choicesLoadedFromWebLinkText: "Válassza a beállítások",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "A betöltött választási lehetőségek előnézete",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Nincs kifejezéshalmaz",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Szerkesztési kifejezés",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var huStrings = {
     autoFocusFirstQuestion: "Első kérdés automatikus kijelölése lapváltás esetén",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Opció gyorsítványok engedélyezése",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Formázási eszköztár megjelenítése",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Billentyűs tippek megjelenítése",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var huStrings = {
       // [Auto-translated] "Same as container"
       container: "Ugyanaz, mint a konténer"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Mindig",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Amikor a szerkesztő fókuszban van",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Amikor a szöveg ki van jelölve",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Soha (csak billentyűparancsok)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Öröklés",
@@ -3246,8 +3258,8 @@ export var huStrings = {
     navigationButtonsLocation: "Beállítja a navigációs gombok helyét az oldalon.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Engedélyezze az előnézeti oldalt csak az összes vagy megválaszolt kérdéssel.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Az előnézeti oldalt adja hozzá utolsó lépésként a tartalomjegyzékhez és a \"Oldalak\" típusú folyamatjelző sávhoz.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Az előnézeti oldalt adja hozzá utolsó lépésként a tartalomjegyzékhez és a \"Befejezett oldalak\" típusú folyamatjelző sávhoz.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "A felmérésben szereplő összes kérdésre vonatkozik. Ezt a beállítást felülbírálhatják az alacsonyabb szinteken lévő címigazítási szabályok: panel, oldal vagy kérdés. Az alacsonyabb szintű beállítás felülírja a magasabb szinten lévőket.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

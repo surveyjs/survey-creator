@@ -1,0 +1,15 @@
+<ng-template #template>
+  <div *ngIf="!model.editor" class="svc-expression-banner" (keyup)="onKeyUp($event)">
+    <div #field [class]="model.fieldCss" [attr.role]="model.fieldRole"
+      [attr.tabindex]="model.fieldTabIndex"
+      [attr.aria-label]="model.fieldAriaLabel"
+      (click)="model.startEditing()" (keydown)="model.onFieldKeyDown($event)">
+      <div #text [class]="model.textCss"
+        [style.--ctr-expression-banner-max-rows]="model.fieldMaxRows">{{ model.fieldText }}</div>
+    </div>
+  </div>
+  <div *ngIf="!!model.editor" class="svc-expression-banner"
+    (keydown)="onEditorKeyDown($event)" (keyup)="onKeyUp($event)" (focusout)="onEditorFocusOut($event)">
+    <ng-template [component]="{ name: 'expressionedit-question', data: { model: model.editor } }"></ng-template>
+  </div>
+</ng-template>

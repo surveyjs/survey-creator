@@ -29,6 +29,8 @@ export var arStrings = {
     checkbox: "إختيار من متعدد",
     // "Long Text"
     comment: "تعليق",
+    // [Auto-translated] "Rich Text"
+    richtext: "نص منسق",
     // "Image Picker"
     imagepicker: "إنتقاء الصور",
     // "Ranking"
@@ -356,8 +358,6 @@ export var arStrings = {
     choicesLoadedFromWebLinkText: "انتقل إلى الإعدادات",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "معاينة خيارات الاختيار المحملة",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "لا توجد مجموعة تعبيرات",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "تعبير تعديل",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var arStrings = {
     autoFocusFirstQuestion: "ركز المؤشر على السؤال الأول عند تغير الصفحة",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "تمكين اختصارات الاختيار",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "عرض شريط أدوات التنسيق",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "تلميحات لوحة المفاتيح",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var arStrings = {
       // [Auto-translated] "Same as container"
       container: "نفس الحاوية"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "دائما",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "عندما يكون لدى المحرر تركيز",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "عند تحديد النص",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "أبدا (اختصارات لوحة المفاتيح فقط)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "الوراثة",
@@ -3246,8 +3258,8 @@ export var arStrings = {
     navigationButtonsLocation: "لتعيين موقع أزرار التنقل على الصفحة.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "قم بتمكين صفحة المعاينة مع جميع الأسئلة أو الإجابة عليها فقط.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "يضيف صفحة المعاينة كخطوة أخيرة إلى جدول المحتويات وإلى شريط التقدم من نوع \"الصفحات\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "يضيف صفحة المعاينة كخطوة أخيرة إلى جدول المحتويات وإلى شريط التقدم من نوع \"الصفحات المكتملة\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "ينطبق على جميع الأسئلة داخل الاستطلاع. يمكن تجاوز هذا الإعداد من خلال قواعد محاذاة العنوان في المستويات الأدنى: اللوحة أو الصفحة أو السؤال. سيتجاوز إعداد المستوى الأدنى تلك الموجودة في المستوى الأعلى.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

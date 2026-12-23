@@ -29,6 +29,8 @@ export var germanTranslation = {
     checkbox: "Auswahl",
     // "Long Text"
     comment: "Kommentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Bildauswahl",
     // "Ranking"
@@ -356,8 +358,6 @@ export var germanTranslation = {
     choicesLoadedFromWebLinkText: "Gehen Sie zu den Einstellungen",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Vorschau der geladenen Auswahloptionen",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Keine Ausdrucksmenge",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Bearbeitungsausdruck",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var germanTranslation = {
     autoFocusFirstQuestion: "Erste Frage auf einer neuen Seite fokussieren",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Wahlkürzeln aktivieren",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Formatierungssymbolleiste anzeigen",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Tastaturhinweise anzeigen",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var germanTranslation = {
       // [Auto-translated] "Same as container"
       container: "Identisch mit Container"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Immer",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Wenn der Editor Fokus hat",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Wenn Text ausgewählt ist",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nie (nur Tastenkombinationen)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Erben",
@@ -3246,8 +3258,8 @@ export var germanTranslation = {
     navigationButtonsLocation: "Legt die Position der Navigationsschaltflächen auf einer Seite fest.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktivieren Sie die Vorschauseite nur mit allen oder beantworteten Fragen.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Fügt die Vorschauseite als letzten Schritt zum Inhaltsverzeichnis und zur Fortschrittsleiste des Typs \"Seiten\" hinzu.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Fügt die Vorschauseite als letzten Schritt zum Inhaltsverzeichnis und zur Fortschrittsleiste des Typs \"Fertige Seiten\" hinzu.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Gilt für alle Fragen innerhalb der Umfrage. Diese Einstellung kann durch Regeln für die Titelausrichtung auf niedrigeren Ebenen außer Kraft gesetzt werden: Bereich, Seite oder Frage. Eine Einstellung auf niedrigerer Ebene überschreibt die Einstellung auf einer höheren Ebene.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

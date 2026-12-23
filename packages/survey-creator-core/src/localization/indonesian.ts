@@ -29,6 +29,8 @@ export var indonesianStrings = {
     checkbox: "Kotak Centang",
     // "Long Text"
     comment: "Komentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Teks Kaya",
     // "Image Picker"
     imagepicker: "Gambar",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var indonesianStrings = {
     choicesLoadedFromWebLinkText: "Buka pengaturan",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Pratinjau opsi pilihan yang dimuat",
-    // "No expression set"
-    expressionBannerPlaceholder: "Belum ada ekspresi",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit ekspresi",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var indonesianStrings = {
     autoFocusFirstQuestion: "Fokus ke pertanyaan pertama saat pergantian halaman",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktifkan pintasan pilihan",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Tampilkan toolbar pemformatan",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Tampilkan petunjuk keyboard",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var indonesianStrings = {
       // [Auto-translated] "Same as container"
       container: "Sama seperti wadah"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Selalu",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Saat editor memiliki fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Saat teks dipilih",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Tidak pernah (hanya pintasan keyboard)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "mewarisi",
@@ -3246,8 +3258,8 @@ export var indonesianStrings = {
     navigationButtonsLocation: "Mengatur lokasi tombol navigasi pada halaman.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktifkan halaman pratinjau hanya dengan semua atau pertanyaan yang dijawab.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Menambahkan halaman pratinjau sebagai langkah terakhir ke daftar isi dan ke bilah kemajuan tipe \"Halaman\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Menambahkan halaman pratinjau sebagai langkah terakhir ke daftar isi dan ke bilah kemajuan tipe \"Halaman Selesai\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Berlaku untuk semua pertanyaan dalam survei. Setelan ini dapat diganti dengan aturan penyelarasan judul di tingkat yang lebih rendah: panel, halaman, atau pertanyaan. Pengaturan tingkat yang lebih rendah akan menggantikan pengaturan tingkat yang lebih tinggi.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
