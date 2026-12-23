@@ -394,6 +394,34 @@ describe("Expression editor (expressionedit)", () => {
     question.value = "{agee} > 1";
     expect(Array.from(container.querySelectorAll(".svc-expression-editor__problem")).map(el => el.textContent).join("")).toBe("{agee}");
   });
+  test("a new question rendered in place of the old one gets its own editor", () => {
+    const creator = new SurveyCreator({});
+    creator.JSON = {
+      elements: [
+        { type: "expression", name: "e1", expression: "age({d1})" },
+        { type: "expression", name: "e2", expression: "dateDiff({d1}, {d2}, 'days')" },
+        { type: "text", name: "d1", inputType: "date" },
+        { type: "text", name: "d2", inputType: "date" }
+      ]
+    };
+    const getQuestion = (name: string): QuestionExpressionEditModel => {
+      creator.selectElement(creator.survey.getQuestionByName(name));
+      return creator.propertyGrid.getQuestionByName("expression") as QuestionExpressionEditModel;
+    };
+    const first = getQuestion("e1");
+    render(first);
+    // a new grid survey: its question has the id of the old one, the key a renderer gives it
+    const second = getQuestion("e2");
+    expect(second).not.toBe(first);
+    expect(second.id).toBe(first.id);
+    const textarea = render(second);
+    expect(second.editor).toBeTruthy();
+    expect(container.querySelector(".svc-expression-editor")).toBeTruthy();
+    expect(textarea.value).toBe("dateDiff({d1}, {d2}, 'days')");
+    expect(container.querySelectorAll(".svc-expression-token--variable")).toHaveLength(2);
+    type(textarea, "dateDiff({d1}, {d2}, 'days') + 1");
+    expect(container.querySelector(".svc-expression-editor__mirror").textContent).toContain("+ 1");
+  });
   test("without a property grid owner it renders a plain textarea", () => {
     const question = new QuestionExpressionEditModel("q");
     act(() => {
