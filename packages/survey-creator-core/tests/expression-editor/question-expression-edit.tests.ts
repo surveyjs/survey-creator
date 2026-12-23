@@ -1,8 +1,8 @@
+import { onTestFinished } from "vitest";
 import { PropertyAccessTracker, QuestionTextModel, Serializer, SurveyTriggerRunExpression } from "survey-core";
 import { CreatorTester } from "../creator-tester";
 import { settings } from "../../src/creator-settings";
 import { QuestionExpressionEditModel } from "../../src/custom-questions/question-expression-edit";
-import { fitExpressionToolbar } from "../../src/custom-questions/expression-toolbar-fit";
 import { PropertyGridEditorExpression } from "../../src/property-grid/condition";
 import { PropertyGridModelTester } from "../property-grid/property-grid.base";
 import { editorLocalization } from "../../src/editorLocalization";
@@ -264,82 +264,95 @@ describe("expressionedit question", () => {
     expression.readOnly = false;
     expect(expression.editor.readOnly).toBe(false);
   });
-  test("a narrow input hides the function button, then the variable button, and keeps room only for the buttons it shows", () => {
-    const creator = createCreator(json, true);
-    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
-    const editor = question.editor;
-    const textarea = document.createElement("textarea");
-    // 16px of padding at the start, base unit 8px: the text keeps 128px beside a 40px button and 8px of the toolbar's padding
-    textarea.style.paddingLeft = "16px";
-    textarea.style.borderWidth = "0";
-    textarea.style.setProperty("--sjs2-base-unit-size", "8px");
-    document.body.appendChild(textarea);
-    let width = 0;
-    Object.defineProperty(textarea, "offsetWidth", { get: () => width });
-    const visibleIds = () => editor.toolbar.actions.filter(a => a.visible).map(a => a.id);
-    const countOnInput = () => textarea.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count");
-    try {
-      // not laid out: everything stays as it is
-      question.fitEditorToolbar(textarea);
-      expect(editor.toolbarButtonLimit).toBeUndefined();
-      expect(visibleIds()).toEqual(["expression-insert-variable", "expression-insert-function"]);
-      expect(countOnInput()).toBe("");
-      width = 300;
-      question.fitEditorToolbar(textarea);
-      expect(editor.toolbarButtonLimit).toBe(2);
-      expect(visibleIds()).toEqual(["expression-insert-variable", "expression-insert-function"]);
-      expect(countOnInput()).toBe("2");
-      // 2 buttons need 248px: 16 + 128 + 2 * 40 + 8 + 16
-      width = 247;
-      question.fitEditorToolbar(textarea);
-      expect(editor.toolbarButtonLimit).toBe(1);
-      expect(visibleIds()).toEqual(["expression-insert-variable"]);
-      expect(countOnInput()).toBe("1");
-      width = 208;
-      question.fitEditorToolbar(textarea);
-      expect(visibleIds()).toEqual(["expression-insert-variable"]);
-      width = 207;
-      question.fitEditorToolbar(textarea);
-      expect(editor.toolbarButtonLimit).toBe(0);
-      expect(visibleIds()).toEqual([]);
-      expect(countOnInput()).toBe("0");
-      // hidden (no width): it keeps the buttons it had
-      width = 0;
-      question.fitEditorToolbar(textarea);
-      expect(editor.toolbarButtonLimit).toBe(0);
-      // read-only hides them all and gives the limit's buttons back after
-      width = 247;
-      question.fitEditorToolbar(textarea);
-      question.readOnly = true;
-      expect(visibleIds()).toEqual([]);
-      question.readOnly = false;
-      expect(visibleIds()).toEqual(["expression-insert-variable"]);
-      width = 400;
-      question.fitEditorToolbar(textarea);
-      expect(visibleIds()).toEqual(["expression-insert-variable", "expression-insert-function"]);
-    } finally {
-      textarea.remove();
+  describe("fitToolbarRow: the toolbar shares the last row of the text or takes a row of its own", () => {
+    // A 300px wide box: 4px of the root's padding around the input, 8px of the input's padding around 20px lines.
+    // The toolbar is 88px x 44px, at the bottom end of the root.
+    const rowHeight = "20px";
+    const scrollingRowHeight = "40px";
+    function createBox(options: { rows: number, textRow: number, textEnd: number, hasToolbar?: boolean, isRtl?: boolean, isScrolling?: boolean }) {
+      const setRect = (el: HTMLElement, left: number, top: number, width: number, height: number) => {
+        el.getBoundingClientRect = () => <any>{ left, top, width, height, right: left + width, bottom: top + height };
+        Object.defineProperty(el, "offsetWidth", { get: () => width });
+        Object.defineProperty(el, "offsetHeight", { get: () => height });
+      };
+      const root = document.createElement("div");
+      root.innerHTML = "<div><div><span></span><span></span></div><textarea></textarea></div>" +
+        (options.hasToolbar === false ? "" : "<div class='svc-expression-editor__toolbar'></div>");
+      root.style.paddingBottom = "4px";
+      const field = <HTMLElement>root.firstElementChild;
+      const mirror = <HTMLElement>field.firstElementChild;
+      const textarea = <HTMLTextAreaElement>field.lastElementChild;
+      textarea.style.cssText = "line-height: 20px; padding: 8px; border-width: 0; direction: " + (options.isRtl ? "rtl" : "ltr");
+      const height = options.rows * 20 + 16;
+      setRect(textarea, 0, 0, 300, height);
+      Object.defineProperty(textarea, "clientHeight", { get: () => height });
+      Object.defineProperty(textarea, "scrollHeight", { get: () => options.isScrolling ? height + 40 : height });
+      setRect(<HTMLElement>mirror.lastElementChild, options.textEnd, 8 + options.textRow * 20 + 2, 0, 16);
+      const toolbar = <HTMLElement>root.querySelector(".svc-expression-editor__toolbar");
+      if (!!toolbar) setRect(toolbar, options.isRtl ? 0 : 212, height + 4 - 44, 88, 44);
+      document.body.appendChild(root);
+      onTestFinished(() => root.remove());
+      return { field, mirror, textarea };
     }
-  });
-  test("fitExpressionToolbar: the padding at the input's start in a right-to-left input, the input's borders", () => {
-    const element = document.createElement("div");
-    element.style.paddingRight = "16px";
-    element.style.paddingLeft = "100px";
-    element.style.borderLeftWidth = "1px";
-    element.style.borderRightWidth = "1px";
-    element.style.borderStyle = "solid";
-    element.style.direction = "rtl";
-    document.body.appendChild(element);
-    Object.defineProperty(element, "offsetWidth", { get: () => 249 });
-    try {
-      // the base unit is 8px when the page sets none: 249 - 2 - 32 = 215px leave 127px beside 2 buttons
-      expect(fitExpressionToolbar(element)).toBe(1);
-      expect(element.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count")).toBe("1");
-      // an input that is not laid out keeps the number it has
-      expect(fitExpressionToolbar(undefined)).toBeUndefined();
-    } finally {
-      element.remove();
+    function getToolbarRow(options: { rows: number, textRow: number, textEnd: number, hasToolbar?: boolean, isRtl?: boolean, isScrolling?: boolean }): string {
+      const { field, mirror, textarea } = createBox(options);
+      new QuestionExpressionEditModel("q").fitToolbarRow(textarea, mirror);
+      return field.style.marginBottom;
     }
+    test("the last row has room for the buttons: they share it", () => {
+      expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 212 })).toBe("");
+      expect(getToolbarRow({ rows: 3, textRow: 2, textEnd: 50 })).toBe("");
+    });
+    test("the text of the last row reaches the buttons: one row more", () => {
+      expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 213 })).toBe(rowHeight);
+      expect(getToolbarRow({ rows: 3, textRow: 2, textEnd: 290 })).toBe(rowHeight);
+    });
+    test("the text ends above the last row: the buttons are on an empty row", () => {
+      expect(getToolbarRow({ rows: 2, textRow: 0, textEnd: 290 })).toBe("");
+      expect(getToolbarRow({ rows: 5, textRow: 3, textEnd: 290 })).toBe("");
+    });
+    test("the text scrolls: any row can be the last one, the buttons are always below the input and its scrollbar", () => {
+      expect(getToolbarRow({ rows: 5, textRow: 6, textEnd: 50, isScrolling: true })).toBe(scrollingRowHeight);
+      expect(getToolbarRow({ rows: 5, textRow: 6, textEnd: 290, isScrolling: true })).toBe(scrollingRowHeight);
+    });
+    test("right-to-left: the buttons are on the left", () => {
+      expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 88, isRtl: true })).toBe("");
+      expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 87, isRtl: true })).toBe(rowHeight);
+    });
+    test("the suggestions open under the caret's line, or under the buttons on the row next to it", () => {
+      const getTargetHeight = (rows: number, caretRow: number): string => {
+        const { field, mirror } = createBox({ rows: rows, textRow: caretRow, textEnd: 50 });
+        mirror.style.lineHeight = "20px";
+        const caret = <HTMLElement>mirror.firstElementChild;
+        caret.className = "svc-expression-editor__caret";
+        caret.getBoundingClientRect = () => <any>{ left: 50, top: 8 + caretRow * 20 + 2, height: 16 };
+        mirror.getBoundingClientRect = () => <any>{ left: 0, top: 0 };
+        const anchor = document.createElement("div");
+        anchor.innerHTML = "<div class='svc-expression-editor__popup-target'></div>";
+        field.appendChild(anchor);
+        new QuestionExpressionEditModel("q").updateCaretAnchor(mirror, anchor);
+        expect(anchor.style.height).toBe("20px");
+        return (<HTMLElement>anchor.firstElementChild).style.height;
+      };
+      // the caret's row has the buttons
+      expect(getTargetHeight(1, 0)).toBe("");
+      expect(getTargetHeight(2, 1)).toBe("");
+      // the next row has them: from the line's top (8px) to the toolbar's bottom (2 * 20 + 16 + 4)
+      expect(getTargetHeight(2, 0)).toBe("52px");
+      // they are farther: the list stays at the caret
+      expect(getTargetHeight(3, 0)).toBe("");
+    });
+    test("no toolbar: no row for it, and the row it had goes away", () => {
+      expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 290, hasToolbar: false })).toBe("");
+      const question = new QuestionExpressionEditModel("q");
+      const { field, mirror, textarea } = createBox({ rows: 1, textRow: 0, textEnd: 290 });
+      question.fitToolbarRow(textarea, mirror);
+      expect(field.style.marginBottom).toBe(rowHeight);
+      field.nextElementSibling.remove();
+      question.fitToolbarRow(textarea, mirror);
+      expect(field.style.marginBottom).toBe("");
+      expect(() => question.fitToolbarRow(undefined, undefined)).not.toThrow();
+    });
   });
   test("keys go to the engine first", () => {
     const creator = createCreator(json, true);
@@ -402,10 +415,10 @@ describe("expressionedit question", () => {
     expect(question.editor.isSuggestionsVisible).toBe(false);
   });
   test("the expressionEditorMaxRows setting is honored by the model", () => {
-    expect(settings.propertyGrid.expressionEditorMaxRows).toBe(10);
+    expect(settings.propertyGrid.expressionEditorMaxRows).toBe(5);
     const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
-    expect(question.maxRows).toBe(10);
+    expect(question.maxRows).toBe(5);
     // 1 line of content: never below rows (2)
     let element = createElement(28);
     question.fitHeight(element, computedStyle);
@@ -416,10 +429,10 @@ describe("expressionedit question", () => {
     question.fitHeight(element, computedStyle);
     expect(element.style.height).toBe("110px");
     expect(element.style.overflowY).toBe("hidden");
-    // 30 lines: stops at 10 and scrolls
+    // 30 lines: stops at 5 and scrolls
     element = createElement(608);
     question.fitHeight(element, computedStyle);
-    expect(element.style.height).toBe("210px");
+    expect(element.style.height).toBe("110px");
     expect(element.style.overflowY).toBe("auto");
     const old = settings.propertyGrid.expressionEditorMaxRows;
     try {

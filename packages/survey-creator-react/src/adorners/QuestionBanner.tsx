@@ -6,10 +6,9 @@ import { ActionButton } from "../ActionButton";
 import { SurveyQuestionExpressionEdit } from "../custom-questions/ExpressionEditor";
 
 // Redraws on the changes of the expression banner's model: the edit mode, the field's text and its problem.
-// The model keeps the focus, the keys and the toolbar fit: the component calls its hooks.
+// The model keeps the focus and the keys: the component calls its hooks.
 export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any> {
   private fieldRef: React.RefObject<HTMLDivElement> = React.createRef();
-  private textRef: React.RefObject<HTMLDivElement> = React.createRef();
 
   private get banner(): ExpressionBannerModel {
     return this.props.expression;
@@ -25,12 +24,8 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
     super.componentDidUpdate(prevProps, prevState);
     this.afterRender();
   }
-  componentWillUnmount(): void {
-    super.componentWillUnmount();
-    this.banner?.beforeDestroyField();
-  }
   private afterRender(): void {
-    this.banner?.afterRender(this.fieldRef.current, this.textRef.current);
+    this.banner?.afterRender(this.fieldRef.current);
   }
   private onFieldClick = (): void => {
     this.banner.startEditing();
@@ -70,7 +65,7 @@ export class QuestionBanner extends SurveyElementBase<QuestionBannerParams, any>
         <div ref={this.fieldRef} className={banner.fieldCss} role={banner.fieldRole} tabIndex={banner.fieldTabIndex}
           aria-label={banner.fieldAriaLabel}
           onClick={this.onFieldClick} onKeyDown={this.onFieldKeyDown}>
-          <div ref={this.textRef} className={banner.textCss} style={style}>{banner.fieldText}</div>
+          <div className={banner.textCss} style={style}>{banner.fieldText}</div>
         </div>
       </div>
     );

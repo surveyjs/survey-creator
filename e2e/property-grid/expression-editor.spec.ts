@@ -338,10 +338,10 @@ test.describe(title, () => {
       await expect(editor).toHaveValue(new RegExp("\\{" + longName + "\\}$"));
       await expect.poll(getHeight).toBeGreaterThan(typed);
 
-      // settings.propertyGrid.expressionEditorMaxRows: 10 lines, then the textarea scrolls
+      // settings.propertyGrid.expressionEditorMaxRows: 5 lines, then the textarea scrolls
       const maxHeight = await editor.evaluate((el: HTMLTextAreaElement) => {
         const style = getComputedStyle(el);
-        return 10 * parseFloat(style.lineHeight) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
+        return 5 * parseFloat(style.lineHeight) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
           parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
       });
       await editor.press("End");

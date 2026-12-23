@@ -309,7 +309,7 @@
 .svc-logic-question-text-editor {
   margin-top: var(--sjs2-spacing-x200);
 }
-// The condition's text editor grows with its text: from its rows up to expressionEditorMaxRows (the
+// The condition's text editor grows with its text if expressionEditorMaxRows is greater than its rows (the
 // Angular and Vue fallbacks, a plain textarea, grow with survey-core's autoGrow)
 .sd-comment.sl-comment.svc-logic-question-text-editor {
   height: auto;

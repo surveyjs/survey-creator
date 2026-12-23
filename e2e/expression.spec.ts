@@ -125,30 +125,26 @@ test.describe("Expression question banner", () => {
     await expect(banner).toBeHidden();
   });
 
-  test("A narrow banner editor hides the function button, then the variable button; the field keeps the same room", async ({ page }) => {
+  test("A narrow banner editor keeps both buttons, and its text takes the field's whole width", async ({ page }) => {
     const wrapper = page.locator(".svc-question__content--expression .svc-carry-forward-panel-wrapper");
     const content = page.locator(".svc-question__content--expression");
     const field = content.locator(".svc-expression-banner__field");
-    const check = async (width: string, buttons: Array<string>) => {
+    const getPaddings = (el: HTMLElement) => [getComputedStyle(el).paddingLeft, getComputedStyle(el).paddingRight, el.clientWidth];
+    for (const width of ["", "230px", "195px"]) {
       await wrapper.evaluate((el: HTMLElement, width: string) => { el.style.width = width; }, width);
-      const text = field.locator(".svc-expression-banner__text");
-      await expect(text).toHaveCSS("--ctr-expression-editor-toolbar-button-count", String(buttons.length));
-      const fieldPadding = await text.evaluate((el: HTMLElement) => getComputedStyle(el).paddingRight);
+      const paddings = await field.locator(".svc-expression-banner__text").evaluate(getPaddings);
+      expect(paddings[0]).toBe(paddings[1]);
       await field.click();
       const textarea = content.locator("textarea.svc-expression-editor__input");
       await expect(textarea).toBeFocused();
       for (const name of ["Insert question or variable", "Insert function"]) {
-        const button = content.getByRole("button", { name: name });
-        if (buttons.indexOf(name) > -1) await expect(button).toBeVisible(); else await expect(button).toBeHidden();
+        await expect(content.getByRole("button", { name: name })).toBeVisible();
       }
       // the text stays in place when the editor takes the field's place
-      expect(await textarea.evaluate((el: HTMLElement) => getComputedStyle(el).paddingRight)).toBe(fieldPadding);
+      expect(await textarea.evaluate(getPaddings)).toEqual(paddings);
       await textarea.press("Escape");
       await expect(field).toBeFocused();
-    };
-    await check("", ["Insert question or variable", "Insert function"]);
-    await check("230px", ["Insert question or variable"]);
-    await check("195px", []);
+    }
   });
 
   test("A long question name in the expression wraps inside the banner", async ({ page }) => {

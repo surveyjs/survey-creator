@@ -236,13 +236,13 @@ describe("the condition editor's text editor", () => {
     expect(question.editor.readOnly).toBe(false);
     expect(question.hasToolbar).toBe(true);
   });
-  test("the text editor starts as tall as the comment box was and grows up to the max rows", () => {
+  test("the text editor is as tall as the comment box was: its rows are the max rows", () => {
     const creator = createCreator(json, true);
     const editor = new ConditionEditor(creator.survey, creator.survey.getQuestionByName("q2"), creator, "visibleIf");
     const question = textEditorOf(editor);
     expect(question.rows).toBe(5);
     expect(question.renderedAutoGrow).toBe(true);
-    expect(question.maxRows).toBe(10);
+    expect(question.maxRows).toBe(5);
   });
   test("fitHeight keeps the parent's height while it measures, so nothing around it scrolls", () => {
     const question = new QuestionExpressionEditModel("q");
