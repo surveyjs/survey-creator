@@ -2612,10 +2612,6 @@ export class SurveyCreatorModel extends Base
 
     return result;
   }
-  /**
-   * Returns true if initial survey was empty. It was not set via JSON property and default new survey is empty as well.
-   * @returns true if initial survey doesn't have any elements or properties
-   */
   protected initSurveyWithJSON(json: any, clearState: boolean): void {
     this.expandCollapseManager.clearExpandChoicesStates();
     this.existingPages = {};
