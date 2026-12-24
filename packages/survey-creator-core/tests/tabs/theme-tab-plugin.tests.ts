@@ -989,23 +989,50 @@ test("Theme builder: trigger responsiveness", (): any => {
   expect(log).toBe("->called:true->called:true");
 });
 
-test("creator.onModified is raised when selecting another theme", () => {
+test("creator.onModified is raised when users select a theme or edit theme settings, #8320", () => {
+  const creator: CreatorTester = new CreatorTester({ showThemeTab: true });
+  creator.autoSaveEnabled = true;
+  creator.autoSaveDelay = 0;
+  let saveSurveyCount = 0;
+  creator.saveSurveyFunc = () => { saveSurveyCount++; };
+  const themePlugin: ThemeTabPlugin = <ThemeTabPlugin>creator.getPlugin("theme");
+  themePlugin.activate();
+  const themeModel = themePlugin.themeModel as ThemeModel;
+  const propertyGridSurvey = themePlugin.propertyGrid.survey;
+  const log: Array<any> = [];
+  creator.onModified.add((sender, options) => {
+    expect(sender).toBe(creator);
+    expect(options.target).toBe(themeModel);
+    log.push({ type: options.type, name: options.name, newValue: options.newValue });
+  });
+  expect(log).toHaveLength(0);
+
+  propertyGridSurvey.getQuestionByName("themeName").value = "flat";
+  expect(log).toHaveLength(1);
+  expect(log[0].type).toBe("THEME_MODIFIED");
+  expect(log[0].name).toBe("theme");
+  expect(log[0].newValue.themeName).toBe("flat");
+
+  propertyGridSurvey.getQuestionByName("--sjs2-color-utility-surface-survey").value = "#7a46bb";
+  expect(log).toHaveLength(2);
+  expect(log[1]).toEqual({ type: "THEME_MODIFIED", name: "--sjs2-color-utility-surface-survey", newValue: "#7a46bb" });
+
+  expect(creator.state).toBe("");
+  expect(saveSurveyCount).toBe(0);
+});
+
+test("creator.onModified is raised after a theme change is applied, #8320", () => {
   const creator: CreatorTester = new CreatorTester({ showThemeTab: true });
   const themePlugin: ThemeTabPlugin = <ThemeTabPlugin>creator.getPlugin("theme");
   themePlugin.activate();
-  const themeChooser = themePlugin.propertyGrid.survey.getQuestionByName("themeName") as QuestionDropdownModel;
-  let modifiedCount = 0;
-  let modifiedType: string;
-  creator.onModified.add((sender, options) => {
-    modifiedCount++;
-    modifiedType = options && options.type;
+  const log: Array<any> = [];
+  creator.onModified.add((_, options) => {
+    if (options.type === "THEME_MODIFIED" && options.name === "logoPosition") {
+      log.push(creator.survey.logoPosition);
+    }
   });
-
-  themeChooser.value = "flat";
-
-  expect(modifiedCount).toBe(1);
-  expect(modifiedType).toBe("PROPERTY_CHANGED");
-  expect(creator.state).toBe("");
+  (themePlugin.themeModel as ThemeModel).header["logoPosition"] = "right";
+  expect(log).toEqual(["right"]);
 });
 
 test("onThemeSelected + onThemePropertyChanged events", (): any => {

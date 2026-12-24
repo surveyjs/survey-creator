@@ -432,15 +432,10 @@ export class ThemeTabPlugin implements ICreatorPlugin {
     });
     this.themeModel.onThemeSelected.add((sender, options) => {
       this.syncTheme(options.theme);
-      this.creator.onModified.fire(this.creator, {
-        type: "PROPERTY_CHANGED",
-        target: sender,
-        name: "theme",
-        newValue: options.theme
-      });
       this.resetTheme.enabled = getThemeFullName(sender.defaultSessionTheme) !== getThemeFullName(options.theme);
       this.saveThemeAction.enabled = true;
       this.onThemeSelected.fire(this, options);
+      this.notifyThemeModified("theme", options.theme);
       if (this.creator.autoSaveEnabled) {
         this.processAutoSave();
       }
@@ -451,12 +446,6 @@ export class ThemeTabPlugin implements ICreatorPlugin {
     });
     this.themeModel.onThemePropertyChanged.add((sender, options) => {
       this.syncTheme(this.themeModel.toJSON());
-      this.creator.onModified.fire(this.creator, {
-        type: "PROPERTY_CHANGED",
-        target: sender,
-        name: options.name,
-        newValue: options.value
-      });
       if (options.name == "--sjs2-base-unit-size" || options.name == "--sjs2-base-unit-font-size" || options.name == "--sjs2-base-unit-radius") {
         this.model.survey.triggerResponsiveness(true);
       }
@@ -467,6 +456,7 @@ export class ThemeTabPlugin implements ICreatorPlugin {
       this.resetTheme.enabled = true;
       this.saveThemeAction.enabled = true;
       this.onThemePropertyChanged.fire(this, options);
+      this.notifyThemeModified(options.name, options.value);
       if (this.creator.autoSaveEnabled) {
         this.processAutoSave();
       }
@@ -776,6 +766,10 @@ export class ThemeTabPlugin implements ICreatorPlugin {
     this.creator.footerToolbar.actions.push(this.themeSettingsAction);
   }
 
+  // Not creator.setModified(): a theme has its own pending flag and auto-save, it does not make the survey modified.
+  private notifyThemeModified(name: string, newValue: any): void {
+    this.creator.onModified.fire(this.creator, { type: "THEME_MODIFIED", target: this.themeModel, name: name, newValue: newValue });
+  }
   private syncTheme(theme: ITheme) {
     const newTheme = theme || this.themeModel.toJSON();
     this.creator.theme = newTheme;
