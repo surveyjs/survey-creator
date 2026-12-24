@@ -2489,7 +2489,7 @@ test("side panel: Clear all shows the danger alert, clears only the target langu
     expect(alert.iconName).toBe("icon-delete-24x24");
     expect(alert.iconClass).toContain("svc-creator-confirm-dialog__icon--danger");
     expect(alert.title).toBe("Clear all translations for Deutsch?");
-    expect(alert.message).toBe("You will not be able to restore it");
+    expect(alert.message).toBe("You can restore these translations with Undo.");
     expect(dialogs[0].options.showCloseButton).toBeFalsy();
     const apply = dialogs[0].footerToolbar.getActionById("apply");
     const cancel = dialogs[0].footerToolbar.getActionById("cancel");

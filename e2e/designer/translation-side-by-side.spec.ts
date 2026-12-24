@@ -195,7 +195,7 @@ test.describe(title, () => {
     const alert = page.locator(".svc-creator-confirm-dialog");
     await expect(alert).toBeVisible();
     await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations for Deutsch?");
-    await expect(alert.locator(".svc-creator-confirm-dialog__message")).toHaveText("You will not be able to restore it");
+    await expect(alert.locator(".svc-creator-confirm-dialog__message")).toHaveText("You can restore these translations with Undo.");
     await expect(alert.locator(".svc-creator-confirm-dialog__icon--danger")).toBeVisible();
     await alert.getByRole("button", { name: "Cancel" }).click();
     await expect(alert).toHaveCount(0);
