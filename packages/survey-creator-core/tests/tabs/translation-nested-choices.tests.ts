@@ -93,9 +93,8 @@ function getNestedLocStrings(survey: SurveyModel): Array<any> {
     deepQ.locDescription
   ];
 }
-// survey.getPanelByName does not find a panel nested in a choice: it is found through its question.
 function getNestedPanel(survey: SurveyModel): PanelModel {
-  return <PanelModel>survey.getQuestionByName("deepQ").parent;
+  return survey.getPanelByName("nestedPanel");
 }
 function getChoices(survey: SurveyModel, name: string): Array<ChoiceItem> {
   return (<QuestionRadiogroupModel>survey.getQuestionByName(name)).choices;
@@ -456,6 +455,31 @@ test("form view: the choice panels of a dynamic panel template are expanded and 
   });
   const sourceRow = getItem(model.sourceSurvey).createdPanel.rows[1];
   const targetRow = getItem(model.targetSurvey).createdPanel.rows[1];
+  sourceRow.isNeedRender = false;
+  targetRow.isNeedRender = false;
+  targetRow.isNeedRender = true;
+  expect(sourceRow.isNeedRender).toBe(true);
+});
+
+test("form view: a panel in a choice of a dynamic panel template opens its strings dialog and its rows are paired", () => {
+  const creator = createSideBySideFormCreator({
+    locale: "de",
+    elements: [{
+      type: "paneldynamic", name: "dp",
+      templateElements: [{
+        type: "radiogroup", name: "tq",
+        choices: [{ value: "a", elements: [{ type: "panel", name: "tp", title: "Template nested panel", elements: [{ type: "text", name: "tq1" }] }] }]
+      }]
+    }]
+  });
+  const model = getSideBySideModel(creator);
+  const getPanel = (survey: SurveyModel): PanelModel =>
+    (<any>survey.getQuestionByName("dp")).template.getQuestionByName("tq").choices[0].createdPanel.elements[0];
+  model.showPanelStringsDialog(getPanel(model.targetSurvey));
+  expect(model.elementStringsModel?.element === getPanel(creator.survey)).toBe(true);
+  model.hideElementStringsDialog();
+  const sourceRow = getPanel(model.sourceSurvey).rows[0];
+  const targetRow = getPanel(model.targetSurvey).rows[0];
   sourceRow.isNeedRender = false;
   targetRow.isNeedRender = false;
   targetRow.isNeedRender = true;

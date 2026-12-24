@@ -3,7 +3,7 @@ import {
 } from "survey-core";
 import { isContentElement } from "../../utils/creator-utils";
 import { ITranslationDropdownOwner, translationDropdownComponentName } from "./translation-dropdown";
-import { getAllTranslationPanels, getChoiceElements, getPanelByName, getTranslationElementKey } from "./translation-tree-walk";
+import { getAllTranslationPanels, getChoiceElements, getTranslationElementKey } from "./translation-tree-walk";
 import { TranslationRowEqualizer, equalizerSourceSide, equalizerTargetSide } from "./translation-row-equalizer";
 import { setTranslationSurface } from "./translation-surface";
 
@@ -222,12 +222,15 @@ export class SideBySidePanes {
       addEmptySpace(page.locTitle, targetPage.locTitle);
       addEmptySpace(page.locDescription, targetPage.locDescription);
     });
-    getAllTranslationPanels(sourceSurvey).forEach(panel => {
+    // By position, as the two panes load the same JSON: getPanelByName does not find the panels in
+    // the choices of a dynamic panel template.
+    const targetPanels = getAllTranslationPanels(targetSurvey);
+    getAllTranslationPanels(sourceSurvey).forEach((panel, index) => {
       // Only panels with a title row: a panel without translatable strings renders no row in
       // either pane, and a blank space would force one (hasTitle checks the rendered text).
       if (!(<any>panel.locTitle).placeholder) return;
-      const targetPanel = getPanelByName(targetSurvey, panel.name);
-      if (!targetPanel) return;
+      const targetPanel = targetPanels[index];
+      if (!targetPanel || targetPanel.name !== panel.name) return;
       addEmptySpace(panel.locTitle, targetPanel.locTitle);
       addEmptySpace(panel.locDescription, targetPanel.locDescription);
     });
@@ -354,10 +357,12 @@ export class SideBySidePanes {
       const targetPage = target.getPageByName(page.name);
       if (!!targetPage) pairRows(page, targetPage);
     });
-    getAllTranslationPanels(source).forEach(panel => {
+    // By position (see setupSourceEmptySpaces).
+    const targetPanels = getAllTranslationPanels(target);
+    getAllTranslationPanels(source).forEach((panel, index) => {
       if (isContentElement(panel)) return;
-      const targetPanel = getPanelByName(target, panel.name);
-      if (!!targetPanel) pairRows(panel, targetPanel);
+      const targetPanel = targetPanels[index];
+      if (!!targetPanel && targetPanel.name === panel.name) pairRows(panel, targetPanel);
     });
     // The internal panels of the choices: unnamed (their names come from ids, which differ in the
     // two panes), so paired through their question and the choice index. The questions are paired

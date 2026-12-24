@@ -28,7 +28,8 @@ export function getTranslationElementByKey(survey: SurveyModel, key: string): Ba
   const type = key.substring(0, index);
   const name = key.substring(index + 1);
   if (type === "page") return survey.getPageByName(name);
-  if (type === "panel") return getPanelByName(survey, name);
+  // survey.getPanelByName does not find a panel in a choice of a dynamic panel template's question.
+  if (type === "panel") return survey.getPanelByName(name) || getAllTranslationPanels(survey).filter(panel => panel.name === name)[0];
   return survey.getQuestionByName(name);
 }
 // A panel among the elements of a choice (choices[].elements), at any depth.
@@ -38,20 +39,13 @@ function isInChoicePanel(panel: any): boolean {
   }
   return false;
 }
-// survey.getAllPanels() with the panels nested in choices. survey-core lists them only with its
-// includeDesignTime flag, which adds the panels of the dynamic panel templates as well, so
-// getAllPanels() and getPanelByName miss them, while getQuestionByName finds the questions there.
+// survey.getAllPanels() with the panels nested in choices. Not getAllPanels(false, false, true): it
+// builds the rows of every page, which the designer defers until a page renders, and lists the panels
+// of the dynamic panel items and of the opened detail panels as well. The includeDesignTime flag adds
+// the panels of the dynamic panel templates, so only the ones in choices are taken from that list.
 export function getAllTranslationPanels(survey: SurveyModel): Array<PanelModel> {
-  const res = <Array<PanelModel>>survey.getAllPanels();
-  // The indexOf check keeps this right once getAllPanels() lists these panels itself
-  // (surveyjs/survey-library#12624).
-  survey.getAllPanels(false, true).forEach((panel: any) => {
-    if (isInChoicePanel(panel) && res.indexOf(panel) < 0) res.push(panel);
-  });
-  return res;
-}
-export function getPanelByName(survey: SurveyModel, name: string): PanelModel {
-  return survey.getPanelByName(name) || getAllTranslationPanels(survey).filter(panel => panel.name === name)[0];
+  const nestedPanels = survey.getAllPanels(false, true).filter(isInChoicePanel);
+  return <Array<PanelModel>>survey.getAllPanels().concat(nestedPanels);
 }
 // The questions and panels of a choice's panel (choices[].elements). Empty for an item value that
 // is not a choice, for a choice of a question that does not support elements in choices (the
