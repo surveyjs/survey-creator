@@ -577,6 +577,36 @@ describe("Undo/redo of a localizable string in its own locale, Bug#8274", () => 
     creator.redo();
     expect(q1.locTitle.getJson(), "redo").toEqual({ default: "q1 de", fr: "q1 fr" });
   });
+  test("undo/redo of a list of strings: dataList", () => {
+    const creator = new CreatorTester();
+    const dataList = { default: ["a", "b"], de: ["a de", "b de"] };
+    creator.JSON = { elements: [{ type: "text", name: "q1", dataList: { ...dataList } }, { type: "text", name: "q2" }] };
+    const q1 = getQ1(creator);
+    const q2 = <any>creator.survey.getQuestionByName("q2");
+    const getList = (question: any): any => question.toJSON().dataList;
+    q1.dataList = ["c"];
+    q1.locDataList.setLocaleText("de", undefined);
+    creator.selectElement(q2);
+    const editor = (<any>creator).designerPropertyGrid.survey.getQuestionByName("dataList");
+    q2.dataList = ["d"];
+    expect(editor.value, "the property grid").toBe("d");
+    creator.undo();
+    expect(editor.value || "", "the property grid, undo #1").toBe("");
+    expect(getList(q2), "undo #1: no list").toBeUndefined();
+    creator.undo();
+    expect(getList(q1), "undo #2: de").toEqual({ default: ["c"], de: ["a de", "b de"] });
+    creator.undo();
+    expect(getList(q1), "undo #3: default").toEqual(dataList);
+    creator.redo();
+    expect(getList(q1), "redo #1").toEqual({ default: ["c"], de: ["a de", "b de"] });
+    creator.redo();
+    expect(getList(q1), "redo #2").toEqual(["c"]);
+    creator.redo();
+    expect(getList(q2), "redo #3").toEqual(["d"]);
+    q2.dataList = ["D"];
+    creator.undo();
+    expect(getList(q2), "undo of a letter case change").toEqual(["d"]);
+  });
   test("onModified gets the texts in the changed locale, for an edit, its undo and redo", () => {
     const creator = createCreator({ default: "q1 en", de: "q1 de" });
     const q1 = getQ1(creator);

@@ -2540,6 +2540,41 @@ test("side panel: Clear all is one undo step that brings the cleared language ba
   });
 });
 
+test("side panel: Clear all and undo keep the progress counts and the survey JSON", () => {
+  withFakeDialog(dialogs => {
+    const json = {
+      pages: [{
+        name: "page1", elements: [
+          {
+            type: "radiogroup", name: "q1", title: { default: "Question 1", de: "Frage 1" },
+            choices: [{ value: "yes", text: { default: "Yes", de: "Ja" } }, { value: "no", text: { default: "No", de: "Nein" } }]
+          },
+          { type: "text", name: "q2", title: { default: "Question 2", de: "Frage 2" } }
+        ]
+      }]
+    };
+    const creator = createSideBySideCreator(json);
+    const model = getSideBySideModel(creator);
+    model.targetLocale = "de";
+    const surveyJSON = JSON.parse(JSON.stringify(creator.JSON));
+    expect(getProgressText(creator)).toBe("4 of 4 strings translated");
+    for (let i = 1; i <= 2; i++) {
+      getSettingsAction(creator, "svc-translation-clear-all").action();
+      dialogs[dialogs.length - 1].options.onApply();
+      expect(getProgressText(creator), "cleared #" + i).toBe("0 of 4 strings translated");
+      creator.undo();
+      expect(getProgressText(creator), "undo #" + i).toBe("4 of 4 strings translated");
+      expect(creator.JSON, "undo, JSON #" + i).toEqual(surveyJSON);
+    }
+  });
+});
+test("Clear all records the strings that have a text in the language only", () => {
+  const creator = createSideBySideCreator({ elements: [{ type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } }] });
+  getSideBySideModel(creator).deleteLocaleStrings("de");
+  const actions = creator.undoRedoManager.peekTransaction(true).actions;
+  expect(actions.map(action => action.getChanges().propertyName)).toEqual(["title"]);
+});
+
 // The "Untranslated strings" dialog, opened by Translate manually.
 function getDialogLocStrings(survey: SurveyModel): Array<any> {
   return getStringMatrices(survey).map(matrix => getRowItem(matrix).locString);
