@@ -118,6 +118,29 @@ test("form view: a template panel with a description only has a title row with t
   expect(getTranslateAction(plain)).toBeFalsy();
 });
 
+test("form view: a template panel keeps its title row when its page is rendered later", () => {
+  const creator = createCreator({
+    locale: "de",
+    pages: [
+      { name: "page1", elements: [{ type: "text", name: "q1" }] },
+      {
+        name: "page2", elements: [{
+          type: "paneldynamic", name: "dp", panelCount: 1, templateElements: [
+            { type: "panel", name: "described", description: "Description", elements: [{ type: "text", name: "q2" }] }
+          ]
+        }]
+      }
+    ]
+  });
+  const model = getSideBySideModel(creator);
+  model.selectedPageName = "page2";
+  // The renderer does it: the dynamic panel attaches its template to the survey again.
+  [model.sourceSurvey, model.targetSurvey].forEach(pane => pane.getPageByName("page2").onFirstRendering());
+  [model.sourceSurvey, model.targetSurvey].forEach(pane => {
+    expect((<PanelModel>pane.getAllPanels(false, true)[0]).hasTitle).toBe(true);
+  });
+});
+
 test("the key of a template element is unique and resolves back to the element", () => {
   const survey = createCreator().survey;
   const elements: Array<Base> = getElements(survey);

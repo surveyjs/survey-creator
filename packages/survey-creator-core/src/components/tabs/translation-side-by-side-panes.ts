@@ -193,7 +193,9 @@ export class SideBySidePanes {
       if (!elementHasHeaderStrings(container)) return;
       (<any>container.locTitle).placeholder = placeholder;
       if (!container.hasTitle) {
-        container.setPropertyValue("hasTextInTitle", true);
+        // Not setPropertyValue: survey-core resets the stored value when the container is attached to the
+        // survey again. A dynamic panel does this with its template on the first rendering of its page.
+        Object.defineProperty(container, "hasTextInTitle", { get: (): boolean => true, configurable: true });
       }
     };
     survey.pages.forEach(page => setupTitleRow(page, "pe.pageTitlePlaceholder"));
