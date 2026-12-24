@@ -9,15 +9,29 @@ import { Base, ItemValue, JsonObjectProperty, LocalizableString, MatrixCells, Pa
 export function isTranslationElement(obj: any): boolean {
   return !!obj && (!!obj.isPage || !!obj.isPanel || !!obj.isQuestion);
 }
-// The key of the survey or of an element, by its name: "survey", "page:<name>", "panel:<name>",
-// "question:<name>". It stays the same for a copy of the element (the side-by-side panes) and
-// for an element that was replaced (an undo, a JSON reload). Undefined for any other object.
+// The question whose template an element belongs to: a dynamic panel, a matrix with a detail panel.
+function getTemplateOwner(element: any): any {
+  let root = element;
+  while(!!root.parent) root = root.parent;
+  const owner = root.selectedElementInDesign;
+  return owner !== root ? owner : undefined;
+}
+// The name of an element. The names in different templates repeat ("name" in two dynamic panels), so an
+// element of a template has the names of the template owners before its own.
+const templateOwnerSeparator = "\n";
+function getElementKeyName(element: any): string {
+  const owner = getTemplateOwner(element);
+  return !!owner ? getElementKeyName(owner) + templateOwnerSeparator + element.name : element.name;
+}
+// The key of the survey or of an element, by its name (see getElementKeyName): "survey", "page:<name>",
+// "panel:<name>", "question:<name>". It stays the same for a copy of the element (the side-by-side
+// panes) and for an element that was replaced (an undo, a JSON reload). Undefined for any other object.
 export function getTranslationElementKey(obj: any): string {
   if (!obj) return undefined;
   if (obj instanceof SurveyModel) return "survey";
   if (obj.isPage) return "page:" + obj.name;
-  if (obj.isPanel) return "panel:" + obj.name;
-  if (obj.isQuestion) return "question:" + obj.name;
+  if (obj.isPanel) return "panel:" + getElementKeyName(obj);
+  if (obj.isQuestion) return "question:" + getElementKeyName(obj);
   return undefined;
 }
 // The survey object a getTranslationElementKey key stands for.
@@ -28,9 +42,12 @@ export function getTranslationElementByKey(survey: SurveyModel, key: string): Ba
   const type = key.substring(0, index);
   const name = key.substring(index + 1);
   if (type === "page") return survey.getPageByName(name);
-  // survey.getPanelByName does not find a panel in a choice of a dynamic panel template's question.
-  if (type === "panel") return survey.getPanelByName(name) || getAllTranslationPanels(survey).filter(panel => panel.name === name)[0];
-  return survey.getQuestionByName(name);
+  const isPanel = type === "panel";
+  const element = <any>(isPanel ? survey.getPanelByName(name) : survey.getQuestionByName(name));
+  if (!!element && getTranslationElementKey(element) === key) return element;
+  // The survey does not find the elements of a template by name. The includeDesignTime flag lists them.
+  const elements = <Array<any>>(isPanel ? survey.getAllPanels(false, true) : survey.getAllQuestions(false, true));
+  return elements.filter(el => getTranslationElementKey(el) === key)[0];
 }
 // A panel among the elements of a choice (choices[].elements), at any depth.
 function isInChoicePanel(panel: any): boolean {

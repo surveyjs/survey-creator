@@ -3,7 +3,7 @@ import {
 } from "survey-core";
 import { isContentElement } from "../../utils/creator-utils";
 import { ITranslationDropdownOwner, translationDropdownComponentName } from "./translation-dropdown";
-import { getAllTranslationPanels, getChoiceElements, getTranslationElementKey } from "./translation-tree-walk";
+import { getChoiceElements, getTranslationElementKey } from "./translation-tree-walk";
 import { TranslationRowEqualizer, equalizerSourceSide, equalizerTargetSide } from "./translation-row-equalizer";
 import { setTranslationSurface } from "./translation-surface";
 
@@ -170,6 +170,11 @@ export class SideBySidePanes {
     updateFlag();
     survey.onCurrentPageChanged.add(updateFlag);
   }
+  // Every panel a pane renders: includeDesignTime lists the panels nested in choices and the ones of the
+  // dynamic panel templates and the detail panels.
+  private getAllPanels(survey: SurveyModel): Array<PanelModel> {
+    return <Array<PanelModel>>survey.getAllPanels(false, true);
+  }
   // Empty titles must still host the translate actions, but only of an element with a header to
   // translate: the survey, a page or a panel with a title or a description in any locale (see
   // elementHasHeaderStrings). Its empty title gets a placeholder text (shown by the target pane's
@@ -192,7 +197,7 @@ export class SideBySidePanes {
       }
     };
     survey.pages.forEach(page => setupTitleRow(page, "pe.pageTitlePlaceholder"));
-    getAllTranslationPanels(survey).forEach(panel => setupTitleRow(panel, "pe.panelTitlePlaceholder"));
+    this.getAllPanels(survey).forEach(panel => setupTitleRow(panel, "pe.panelTitlePlaceholder"));
   }
   // The target pane keeps a visible header row even for an empty string: an empty title shows
   // the placeholder in its string editor, a description shows the target-locale text when one
@@ -222,10 +227,10 @@ export class SideBySidePanes {
       addEmptySpace(page.locTitle, targetPage.locTitle);
       addEmptySpace(page.locDescription, targetPage.locDescription);
     });
-    // By position, as the two panes load the same JSON: getPanelByName does not find the panels in
-    // the choices of a dynamic panel template.
-    const targetPanels = getAllTranslationPanels(targetSurvey);
-    getAllTranslationPanels(sourceSurvey).forEach((panel, index) => {
+    // By position, as the two panes load the same JSON: getPanelByName does not find the panels of the
+    // templates, and their names repeat.
+    const targetPanels = this.getAllPanels(targetSurvey);
+    this.getAllPanels(sourceSurvey).forEach((panel, index) => {
       // Only panels with a title row: a panel without translatable strings renders no row in
       // either pane, and a blank space would force one (hasTitle checks the rendered text).
       if (!(<any>panel.locTitle).placeholder) return;
@@ -358,8 +363,8 @@ export class SideBySidePanes {
       if (!!targetPage) pairRows(page, targetPage);
     });
     // By position (see setupSourceEmptySpaces).
-    const targetPanels = getAllTranslationPanels(target);
-    getAllTranslationPanels(source).forEach((panel, index) => {
+    const targetPanels = this.getAllPanels(target);
+    this.getAllPanels(source).forEach((panel, index) => {
       if (isContentElement(panel)) return;
       const targetPanel = targetPanels[index];
       if (!!targetPanel && targetPanel.name === panel.name) pairRows(panel, targetPanel);
