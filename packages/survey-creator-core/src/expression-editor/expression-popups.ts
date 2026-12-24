@@ -86,8 +86,8 @@ export interface IToolbarListOptions {
 }
 
 // A toolbar button that opens a picker (ExpressionPickerModel) under it: a search box, the list, the highlighted
-// row's details and Cancel / Apply. Apply inserts the highlighted row and closes the popup; the host takes the
-// focus back to its input after Apply and Cancel.
+// row's details and Cancel / Apply. Apply, or a double click on a row, inserts the row and closes the popup; the host
+// takes the focus back to its input after Apply and Cancel.
 export function createToolbarListAction(options: IToolbarListOptions): IAction {
   const title = getLocString(options.titleName);
   let hidingByPicker = false;

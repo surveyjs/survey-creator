@@ -4,7 +4,7 @@
       [attr.tabindex]="model.fieldTabIndex"
       [attr.aria-label]="model.fieldAriaLabel"
       (click)="model.startEditing()" (keydown)="model.onFieldKeyDown($event)">
-      <div #text [class]="model.textCss"
+      <div [class]="model.textCss"
         [style.--ctr-expression-banner-max-rows]="model.fieldMaxRows">{{ model.fieldText }}</div>
     </div>
   </div>

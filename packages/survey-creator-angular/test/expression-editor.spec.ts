@@ -8,9 +8,8 @@ import { ExpressionEditorMirrorComponent } from "../src/custom-questions/express
 
 describe("Expression editor (expressionedit)", () => {
   let fixture: ComponentFixture<any> | undefined;
-  // The creator's CSS is not loaded here: a textarea keeps the browser's default width (about 20 characters), too
-  // narrow for the toolbar's buttons (fitExpressionToolbar). It takes the host's width, as in the
-  // property grid.
+  // The creator's CSS is not loaded here: a textarea keeps the browser's default width (about 20 characters).
+  // It takes the host's width, as in the property grid.
   const inputWidthStyle = document.createElement("style");
   inputWidthStyle.textContent = ".svc-expression-editor__input { width: 100%; }";
   beforeAll(() => document.head.appendChild(inputWidthStyle));
@@ -134,6 +133,16 @@ describe("Expression editor (expressionedit)", () => {
     return input;
   }
 
+  it("the toolbar's row is fitted when the editor renders and when its text changes", async () => {
+    const question = createQuestion();
+    const fitToolbarRow = spyOn(question, "fitToolbarRow").and.callThrough();
+    const textarea = await render(question);
+    const mirror = query<HTMLElement>(".svc-expression-editor__mirror");
+    expect(fitToolbarRow).toHaveBeenCalledWith(textarea, mirror);
+    fitToolbarRow.calls.reset();
+    await type(textarea, "{age} > 1");
+    expect(fitToolbarRow).toHaveBeenCalledWith(textarea, mirror);
+  });
   it("the closed editor", async () => {
     const question = createQuestion();
     question.value = "{age} > 18 and iif({fruit} = 'apple', 1, 2) = 1";

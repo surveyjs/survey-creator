@@ -8,8 +8,6 @@ import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
 // registers the property grid's expression editor
 import "../src/property-grid/condition";
 import { settings as creatorSettings } from "../src/creator-settings";
-import * as toolbarFit from "../src/custom-questions/expression-toolbar-fit";
-import { expressionToolbarButtonCount, fitExpressionToolbar, parsePxLength } from "../src/custom-questions/expression-toolbar-fit";
 import * as fs from "fs";
 import * as path from "path";
 import { createExpressionAdorner, typeInExpressionEditor, useFakeFocusTimers } from "./expression-banner-helpers";
@@ -61,7 +59,7 @@ test("Expression question: the banner field shows the whole expression, up to th
   adorner.expressionBanner.startEditing();
   expect(adorner.expressionBanner.editor.editor.text).toBe(longExpression);
   expect(adorner.createBannerParams().expression.fieldMaxRows).toBe(adorner.expressionBanner.editor.maxRows);
-  expect(adorner.expressionBanner.editor.maxRows).toBe(10);
+  expect(adorner.expressionBanner.editor.maxRows).toBe(5);
   adorner.expressionBanner.cancelEditing();
 
   // a string literal's line break: the editor's \n escape
@@ -809,31 +807,12 @@ test("Expression question: the params always carry the banner, with no action, a
 });
 
 // The renderer hooks: a renderer renders the field and the editor and calls the model from these points
-function createBannerField(): { field: HTMLElement, text: HTMLElement } {
+function createBannerField(): HTMLElement {
   const field = document.createElement("div");
   field.tabIndex = 0;
-  const text = document.createElement("div");
-  field.appendChild(text);
   document.body.appendChild(field);
   onTestFinished(() => field.remove());
-  return { field, text };
-}
-// jsdom has no ResizeObserver: the stub records what is observed
-function useStubResizeObserver(): Array<{ callback: () => void, elements: Array<Element>, options: any, disconnected: boolean }> {
-  const observers: Array<{ callback: () => void, elements: Array<Element>, options: any, disconnected: boolean }> = [];
-  const win: any = window;
-  const prevResizeObserver = win.ResizeObserver;
-  win.ResizeObserver = class {
-    private entry: any;
-    constructor(callback: () => void) {
-      this.entry = { callback: callback, elements: [], options: undefined, disconnected: false };
-      observers.push(this.entry);
-    }
-    observe(element: Element, options: any) { this.entry.elements.push(element); this.entry.options = options; }
-    disconnect() { this.entry.disconnected = true; }
-  };
-  onTestFinished(() => { win.ResizeObserver = prevResizeObserver; });
-  return observers;
+  return field;
 }
 test("Expression question: Enter, Space and Spacebar on the banner field start the edit mode", (): any => {
   useFakeFocusTimers();
@@ -867,27 +846,24 @@ test("Expression question: the banner field gets the focus back after Esc and Ct
     outside.focus();
     end();
     // the field renders again in the editor's place
-    const { field, text } = createBannerField();
-    banner.afterRenderField(field, text);
+    const field = createBannerField();
+    banner.afterRenderField(field);
     return field;
   };
   let field = leaveBy(() => expect(banner.onEditorKeyDown({ key: "Escape" })).toBe(true));
   expect(document.activeElement).toBe(field);
-  banner.beforeDestroyField();
 
   field = leaveBy(() => expect(banner.onEditorKeyDown({ key: "Enter", ctrlKey: true })).toBe(true));
   expect(document.activeElement).toBe(field);
   // the focus went back once: the next render of the field leaves it where it is
   outside.focus();
-  banner.afterRenderField(field, field.firstElementChild as HTMLElement);
+  banner.afterRenderField(field);
   expect(document.activeElement).toBe(outside);
-  banner.beforeDestroyField();
 
   // the focus left the editor for another element: it stays there
   field = leaveBy(() => banner.onEditorFocusOut({ target: outside, relatedTarget: outside }, document.createElement("div")));
   expect(banner.isEditing).toBe(false);
   expect(document.activeElement).toBe(outside);
-  banner.beforeDestroyField();
   // a key the banner doesn't handle
   field = leaveBy(() => {
     expect(banner.onEditorKeyDown({ key: "Enter" })).toBe(false);
@@ -899,17 +875,15 @@ test("Expression question: afterRender hooks the field while it shows and the ed
   const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
   const banner = adorner.expressionBanner;
   const afterRenderField = vi.spyOn(banner, "afterRenderField");
-  const beforeDestroyField = vi.spyOn(banner, "beforeDestroyField");
   const afterRenderEditor = vi.spyOn(banner, "afterRenderEditor");
-  const { field, text } = createBannerField();
-  banner.afterRender(field, text);
-  expect(afterRenderField).toHaveBeenCalledWith(field, text);
+  const field = createBannerField();
+  banner.afterRender(field);
+  expect(afterRenderField).toHaveBeenCalledWith(field);
   expect(afterRenderEditor).toHaveBeenCalledTimes(1);
   vi.clearAllMocks();
   // the editor in the field's place: no field to hook
   banner.afterRender();
   expect(afterRenderField).toHaveBeenCalledTimes(0);
-  expect(beforeDestroyField).toHaveBeenCalledTimes(1);
   expect(afterRenderEditor).toHaveBeenCalledTimes(1);
   adorner.dispose();
 });
@@ -941,50 +915,6 @@ test("Expression question: the banner focuses the editor once per edit session",
   banner.afterRenderEditor();
   expect(focusEvents.length).toBe(2);
 });
-test("Expression question: the banner field fits the toolbar on render and on resize, until it goes", (): any => {
-  const observers = useStubResizeObserver();
-  const fitSpy = vi.spyOn(toolbarFit, "fitExpressionToolbar");
-  onTestFinished(() => fitSpy.mockRestore());
-  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
-  const banner = adorner.expressionBanner;
-  const { field, text } = createBannerField();
-  banner.afterRenderField(field, text);
-  // the observer's first call, before the paint, makes the first fit
-  expect(fitSpy).toHaveBeenCalledTimes(0);
-  expect(observers.length).toBe(1);
-  // the padding fitExpressionToolbar sets changes the content box, not the border box
-  expect(observers[0].elements).toEqual([text]);
-  expect(observers[0].options).toEqual({ box: "border-box" });
-  observers[0].callback();
-  expect(fitSpy).toHaveBeenCalledTimes(1);
-  expect(fitSpy).toHaveBeenLastCalledWith(text);
-  // the same field rendered again: nothing new to observe
-  banner.afterRenderField(field, text);
-  expect(observers.length).toBe(1);
-  expect(fitSpy).toHaveBeenCalledTimes(1);
-
-  // a new field in its place: the old observer goes with it
-  const second = createBannerField();
-  banner.afterRenderField(second.field, second.text);
-  expect(observers[0].disconnected).toBe(true);
-  expect(observers.length).toBe(2);
-  expect(observers[1].elements).toEqual([second.text]);
-  banner.beforeDestroyField();
-  expect(observers[1].disconnected).toBe(true);
-  banner.beforeDestroyField();
-
-  // dispose disconnects the observer with no beforeDestroyField
-  const third = createBannerField();
-  banner.afterRenderField(third.field, third.text);
-  expect(observers.length).toBe(3);
-  adorner.dispose();
-  expect(banner.isDisposed).toBe(true);
-  expect(observers[2].disconnected).toBe(true);
-  // a renderer that calls the hook after the banner is disposed observes nothing
-  banner.afterRenderField(third.field, third.text);
-  expect(observers.length).toBe(3);
-  expect(fitSpy).toHaveBeenCalledTimes(1);
-});
 test("Expression question: the banner field gets the focus when it renders while the edit ends, not after a key of the editor's list", (): any => {
   useFakeFocusTimers();
   const { adorner } = createExpressionAdorner({ elements: [{ type: "text", name: "a" }, { type: "expression", name: "q1", expression: "1" }] });
@@ -996,10 +926,9 @@ test("Expression question: the banner field gets the focus when it renders while
   let rendered: HTMLElement;
   banner.registerFunctionOnPropertyValueChanged("editor", () => {
     if (!!banner.editor) return;
-    const { field, text } = createBannerField();
+    const field = createBannerField();
     rendered = field;
-    banner.afterRenderField(field, text);
-    banner.beforeDestroyField();
+    banner.afterRenderField(field);
   }, "test");
   banner.startEditing();
   outside.focus();
@@ -1017,27 +946,10 @@ test("Expression question: the banner field gets the focus when it renders while
   expect(banner.isEditing).toBe(true);
   outside.focus();
   banner.cancelEditing();
-  const { field, text } = createBannerField();
-  banner.afterRenderField(field, text);
+  const field = createBannerField();
+  banner.afterRenderField(field);
   expect(document.activeElement).toBe(outside);
 });
-test("Expression question: with no ResizeObserver the banner field fits the toolbar once", (): any => {
-  const win: any = window;
-  const prevResizeObserver = win.ResizeObserver;
-  delete win.ResizeObserver;
-  onTestFinished(() => { win.ResizeObserver = prevResizeObserver; });
-  const fitSpy = vi.spyOn(toolbarFit, "fitExpressionToolbar");
-  onTestFinished(() => fitSpy.mockRestore());
-  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
-  const banner = adorner.expressionBanner;
-  const { field, text } = createBannerField();
-  banner.afterRenderField(field, text);
-  expect(fitSpy).toHaveBeenCalledTimes(1);
-  expect(fitSpy).toHaveBeenLastCalledWith(text);
-  banner.beforeDestroyField();
-  adorner.dispose();
-});
-
 // The errored text cache: the property grid and the banner share it
 test("Expression question: the property grid's editor shows the text of an invalid in-place edit", (): any => {
   useFakeFocusTimers();
@@ -1313,117 +1225,4 @@ test("Expression question: the banner field and its editor get the designer surv
   expect(new SurveyModel().css.comment.root).not.toContain("my-comment");
   banner.cancelEditing();
   expect(JSON.stringify(creator.survey.css)).toBe(designerCss);
-});
-function createFitInput(): { input: HTMLElement, setWidth: (width: number) => void } {
-  const input = document.createElement("div");
-  input.style.paddingLeft = "16px";
-  input.style.borderWidth = "0";
-  input.style.setProperty("--sjs2-base-unit-size", "8px");
-  document.body.appendChild(input);
-  onTestFinished(() => input.remove());
-  let width = 0;
-  Object.defineProperty(input, "offsetWidth", { get: () => width });
-  return { input, setWidth: (val: number) => width = val };
-}
-test("Expression toolbar fit: the button size and the toolbar's padding come from the theme's tokens", (): any => {
-  const { input, setWidth } = createFitInput();
-  const fit = () => fitExpressionToolbar(input);
-  // the defaults: 2 buttons need 16 + 128 + 2 * 40 + 2 * 4 + 16 = 248px
-  setWidth(248);
-  expect(fit()).toBe(2);
-  setWidth(247);
-  expect(fit()).toBe(1);
-  // a 48px button and 8px of padding on each side: 2 buttons need 16 + 128 + 2 * 48 + 2 * 8 + 16 = 272px, one 224px.
-  // A browser gives the theme's tokens as calc()s with the base unit in them
-  const tokens = [["48px", "8px"], ["calc(8px * 6)", "calc(8px * 1)"], ["calc(96px / 2)", "calc(0.5 * 16px)"]];
-  for (const [size, spacing] of tokens) {
-    input.style.setProperty("--sjs2-size-x500", size);
-    input.style.setProperty("--sjs2-spacing-x050", spacing);
-    setWidth(271);
-    expect(fit(), size).toBe(1);
-    expect(input.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count")).toBe("1");
-    setWidth(272);
-    expect(fit(), size).toBe(2);
-    setWidth(223);
-    expect(fit(), size).toBe(0);
-    setWidth(224);
-    expect(fit(), size).toBe(1);
-  }
-  // only the button's size changes: 2 buttons need 16 + 128 + 2 * 48 + 2 * 4 + 16 = 264px
-  input.style.removeProperty("--sjs2-spacing-x050");
-  setWidth(263);
-  expect(fit()).toBe(1);
-  setWidth(264);
-  expect(fit()).toBe(2);
-  // tokens the fit can't read: the defaults in base units, the padding's in the spacing unit if there is one
-  input.style.setProperty("--sjs2-size-x500", "3rem");
-  input.style.setProperty("--sjs2-spacing-x050", "calc(1rem + 2px)");
-  setWidth(247);
-  expect(fit()).toBe(1);
-  setWidth(248);
-  expect(fit()).toBe(2);
-  // a 12px spacing unit: 6px of padding on each side, 2 buttons need 16 + 128 + 2 * 40 + 2 * 6 + 16 = 252px
-  input.style.setProperty("--sjs2-base-unit-spacing", "12px");
-  setWidth(251);
-  expect(fit()).toBe(1);
-  setWidth(252);
-  expect(fit()).toBe(2);
-});
-test("Expression toolbar fit: a length token in px", (): any => {
-  expect(parsePxLength("40px")).toBe(40);
-  expect(parsePxLength(" 4.5px ")).toBe(4.5);
-  expect(parsePxLength("calc(8px * 5)")).toBe(40);
-  expect(parsePxLength("calc(8px * 0.50)")).toBe(4);
-  expect(parsePxLength("calc(0.5 * 8px)")).toBe(4);
-  expect(parsePxLength("calc(10px * 3 / 2)")).toBe(15);
-  // what the fit can't read
-  expect(parsePxLength("")).toBeUndefined();
-  expect(parsePxLength(undefined)).toBeUndefined();
-  expect(parsePxLength("5")).toBeUndefined();
-  expect(parsePxLength("2.5rem")).toBeUndefined();
-  expect(parsePxLength("calc(8px * 2px)")).toBeUndefined();
-  expect(parsePxLength("calc(2 / 8px)")).toBeUndefined();
-  expect(parsePxLength("calc(8px / 0)")).toBeUndefined();
-  expect(parsePxLength("calc(8px + 2px)")).toBeUndefined();
-  expect(parsePxLength("calc(var(--sjs2-base-unit-size) * 5)")).toBeUndefined();
-  expect(parsePxLength("calc(8px * (5))")).toBeUndefined();
-});
-test("Expression toolbar fit: the button count of expression-editor.scss is the constant, and the engine's toolbar has as many", (): any => {
-  const scss = fs.readFileSync(path.resolve(__dirname, "../src/components/expression-editor.scss"), "utf8");
-  const match = /\$expression-editor-toolbar-button-count:\s*(\d+)\s*;/.exec(scss);
-  expect(match).toBeTruthy();
-  expect(Number(match[1])).toBe(expressionToolbarButtonCount);
-  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
-  adorner.expressionBanner.startEditing();
-  expect(adorner.expressionBanner.editor.ensureEditor().toolbar.actions.length).toBe(expressionToolbarButtonCount);
-  adorner.expressionBanner.cancelEditing();
-});
-test("Expression toolbar fit: the editor's fit is a call of its own, updateMirror only syncs the mirror", (): any => {
-  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
-  const banner = adorner.expressionBanner;
-  banner.startEditing();
-  const question = banner.editor;
-  const engine = question.ensureEditor();
-  const { input: textarea, setWidth } = createFitInput();
-  const mirror = document.createElement("div");
-  const countOnInput = () => textarea.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count");
-  // one button needs 16 + 128 + 40 + 2 * 4 + 16 = 208px
-  setWidth(220);
-  question.updateMirror(<HTMLTextAreaElement>textarea, mirror);
-  expect(engine.toolbarButtonLimit).toBeUndefined();
-  expect(countOnInput()).toBe("");
-  // the mirror still copies the textarea's metrics
-  expect(mirror.style.paddingLeft).toBe("16px");
-  question.fitEditorToolbar(textarea);
-  expect(engine.toolbarButtonLimit).toBe(1);
-  expect(countOnInput()).toBe("1");
-  expect(engine.toolbar.actions.filter(a => a.visible).map(a => a.id)).toEqual(["expression-insert-variable"]);
-  // nothing to fit: no textarea, or no toolbar
-  expect(() => question.fitEditorToolbar(undefined)).not.toThrow();
-  expect(engine.toolbarButtonLimit).toBe(1);
-  question.readOnly = true;
-  setWidth(400);
-  question.fitEditorToolbar(textarea);
-  expect(engine.toolbarButtonLimit).toBe(1);
-  banner.cancelEditing();
 });

@@ -116,7 +116,7 @@ export var settings = {
     defaultExpandedTabName: "general",
     allowExpandMultipleCategories: false,
     // the expression editor grows with its content up to this many rows, then scrolls
-    expressionEditorMaxRows: 10
+    expressionEditorMaxRows: 5
   },
   toolbox: {
     /*
