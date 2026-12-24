@@ -308,8 +308,8 @@ export var nbStrings = {
     translationClearAll: "Fjern alt",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Klarer du alle oversettelser for {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Du vil ikke kunne gjenopprette det",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Du kan gjenopprette disse oversettelsene med «Angre».",
     // [Auto-translated] "Actions"
     translationActions: "Handlinger",
     // [Auto-translated] "Download as CSV"

@@ -308,8 +308,8 @@ export var nlStrings = {
     translationClearAll: "Alles schoonmaken",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Alle vertalingen voor {0} wissen?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Je zult het niet kunnen herstellen",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Je kunt deze vertalingen herstellen met ‘Ongedaan maken’.",
     // [Auto-translated] "Actions"
     translationActions: "Acties",
     // [Auto-translated] "Download as CSV"

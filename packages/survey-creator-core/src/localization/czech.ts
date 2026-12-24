@@ -308,8 +308,8 @@ export var czStrings = {
     translationClearAll: "Vymazat vše",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Vymazat všechny překlady pro {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nebudete ho moci obnovit",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Tyto překlady můžete obnovit tlačítkem „Zrušit“ na panelu nástrojů.",
     // [Auto-translated] "Actions"
     translationActions: "Akce",
     // [Auto-translated] "Download as CSV"

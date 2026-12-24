@@ -312,8 +312,8 @@ export var euStrings = {
     translationClearAll: "Denak garbitu",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Itzulpen guztiak garbitu {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Ezingo duzu berreskuratu",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Itzulpen hauek «Desegin» aukerarekin berreskura ditzakezu.",
     // [Auto-translated] "Actions"
     translationActions: "Ekintzak",
     // [Auto-translated] "Download as CSV"

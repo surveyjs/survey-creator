@@ -308,8 +308,8 @@ export let svStrings = {
     translationClearAll: "Rensa allt",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Rensa alla översättningar för {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Du kommer inte att kunna återställa den",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Du kan återställa de här översättningarna med ”Ångra”.",
     // [Auto-translated] "Actions"
     translationActions: "Åtgärder",
     // [Auto-translated] "Download as CSV"

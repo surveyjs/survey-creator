@@ -308,8 +308,8 @@ export var huStrings = {
     translationClearAll: "Összes törlése",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Törölni az összes fordítást {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nem fogja tudni visszaállítani",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Ezeket a fordításokat az eszköztár „Mégse” gombjával állíthatja vissza.",
     // [Auto-translated] "Actions"
     translationActions: "Akciók",
     // [Auto-translated] "Download as CSV"

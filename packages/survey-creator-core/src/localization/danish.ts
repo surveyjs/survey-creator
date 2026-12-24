@@ -308,8 +308,8 @@ export var danishStrings = {
     translationClearAll: "Ryd alt",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Rydde alle oversættelser for {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Du vil ikke kunne gendanne det",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Du kan gendanne disse oversættelser med »Fortryd«.",
     // [Auto-translated] "Actions"
     translationActions: "Handlinger",
     // [Auto-translated] "Download as CSV"

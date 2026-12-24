@@ -308,8 +308,8 @@ export const roStrings = {
     translationClearAll: "Șterge totul",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Ștergi toate traducerile pentru {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nu vei putea să-l restaurezi",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Poți restaura aceste traduceri cu butonul „Anulează” din bara de instrumente.",
     // [Auto-translated] "Actions"
     translationActions: "Acțiuni",
     // [Auto-translated] "Download as CSV"

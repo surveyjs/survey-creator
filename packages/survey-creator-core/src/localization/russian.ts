@@ -308,8 +308,8 @@ export var ruStrings = {
     translationClearAll: "Очистить всё",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Очистить все переводы для {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Вы не сможете его восстановить",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Вы можете восстановить эти переводы кнопкой «Отменить» на панели инструментов.",
     // [Auto-translated] "Actions"
     translationActions: "Действия",
     // [Auto-translated] "Download as CSV"

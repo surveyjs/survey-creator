@@ -308,8 +308,8 @@ export var simplifiedChineseTranslation = {
     translationClearAll: "清除所有",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "清除所有翻译{0}？",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "你将无法恢复它",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "你可以使用“撤销”恢复这些翻译。",
     // [Auto-translated] "Actions"
     translationActions: "行动",
     // [Auto-translated] "Download as CSV"

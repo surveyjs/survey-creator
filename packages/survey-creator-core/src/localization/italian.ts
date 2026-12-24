@@ -308,8 +308,8 @@ export var italianTranslation = {
     translationClearAll: "Cancella tutto",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Cancellare tutte le traduzioni per {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Non potrai ripristinarlo",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Puoi ripristinare queste traduzioni con il pulsante «Annulla» nella barra degli strumenti.",
     // [Auto-translated] "Actions"
     translationActions: "Azioni",
     // [Auto-translated] "Download as CSV"

@@ -308,8 +308,8 @@ export var arStrings = {
     translationClearAll: "مسح الكل",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "هل يمكنني إلغاء جميع الترجمات {0}؟",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "لن تتمكن من استعادته",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "يمكنك استعادة هذه الترجمات باستخدام «التراجع».",
     // [Auto-translated] "Actions"
     translationActions: "الإجراءات",
     // [Auto-translated] "Download as CSV"

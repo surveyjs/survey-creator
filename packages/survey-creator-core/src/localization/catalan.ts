@@ -308,8 +308,8 @@ export var catalanTranslation = {
     translationClearAll: "Esborrar-ho tot",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Pots aclarir totes les traduccions per {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "No podràs restaurar-lo",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Pots restaurar aquestes traduccions amb «Deshacer».",
     // [Auto-translated] "Actions"
     translationActions: "Accions",
     // [Auto-translated] "Download as CSV"

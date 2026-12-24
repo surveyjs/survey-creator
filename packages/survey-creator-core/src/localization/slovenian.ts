@@ -308,8 +308,8 @@ export var slStrings = {
     translationClearAll: "Počisti vse",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Počistiti vse prevode za {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Ne boste ga mogli obnoviti",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Te prevode lahko obnovite z ukazom »Razveljavi«.",
     // [Auto-translated] "Actions"
     translationActions: "Dejanja",
     // [Auto-translated] "Download as CSV"

@@ -308,8 +308,8 @@ export var mnStrings = {
     translationClearAll: "Бүгдийг арилгах",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Бүх орчуулгыг цэвэрлэх {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Та үүнийг сэргээж чадахгүй",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Та эдгээр орчуулгыг «Буцаах» үйлдлээр сэргээж болно.",
     // [Auto-translated] "Actions"
     translationActions: "Үйл ажиллагаа",
     // [Auto-translated] "Download as CSV"

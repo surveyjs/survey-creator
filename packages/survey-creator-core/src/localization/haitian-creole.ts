@@ -308,8 +308,8 @@ export var htStrings = {
     translationClearAll: "Efase Tout",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Efase tout tradiksyon pou {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Ou pap kapab retabli li",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Ou ka retabli tradiksyon sa yo ak “Defèt”.",
     // [Auto-translated] "Actions"
     translationActions: "Aksyon",
     // [Auto-translated] "Download as CSV"

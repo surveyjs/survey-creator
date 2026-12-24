@@ -308,8 +308,8 @@ export var hebrewStrings = {
     translationClearAll: "נקה הכל",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "נקה את כל התרגומים עבור {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "לא תוכל לשחזר אותו",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "ניתן לשחזר את התרגומים האלה באמצעות הלחצן ״בטל״ בסרגל הכלים.",
     // [Auto-translated] "Actions"
     translationActions: "פעולות",
     // [Auto-translated] "Download as CSV"

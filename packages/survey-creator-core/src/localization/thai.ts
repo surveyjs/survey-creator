@@ -308,8 +308,8 @@ export const thStrings = {
     translationClearAll: "ล้างทั้งหมด",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "เคลียร์การแปลทั้งหมดสําหรับ {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "คุณจะไม่สามารถกู้คืนได้",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "คุณสามารถกู้คืนคำแปลเหล่านี้ได้ด้วย “เลิกทำ”",
     // [Auto-translated] "Actions"
     translationActions: "การดําเนินการ",
     // [Auto-translated] "Download as CSV"

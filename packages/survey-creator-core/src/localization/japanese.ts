@@ -308,8 +308,8 @@ export var jaStrings = {
     translationClearAll: "すべてクリア",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "{0}の翻訳をすべてクリアしますか?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "復元することはできません",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "「元に戻す」でこれらの翻訳を復元できます。",
     // [Auto-translated] "Actions"
     translationActions: "行動",
     // [Auto-translated] "Download as CSV"

@@ -308,8 +308,8 @@ export var germanTranslation = {
     translationClearAll: "Alles löschen",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Alle Übersetzungen für {0} löschen?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Du wirst es nicht wiederherstellen können",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Du kannst diese Übersetzungen mit „Rückgängig“ wiederherstellen.",
     // [Auto-translated] "Actions"
     translationActions: "Maßnahmen",
     // [Auto-translated] "Download as CSV"

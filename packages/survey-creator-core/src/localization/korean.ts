@@ -308,8 +308,8 @@ export var koreanStrings = {
     translationClearAll: "모두 지우기",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "{0}의 모든 번역을 지우나요?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "복원할 수 없을 거예요",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "‘실행 취소’로 이 번역을 복원할 수 있습니다.",
     // [Auto-translated] "Actions"
     translationActions: "행동",
     // [Auto-translated] "Download as CSV"
