@@ -726,7 +726,7 @@ describe("rich text editing", () => {
     expect(simple.type).toBe("comment");
   });
 
-  test("the design surface edits an html question in place only when its html can be edited as rich text", () => {
+  test("an html question has the same wrapper whatever its markup is: the wrapper switches to the rendered html", () => {
     const creator = new CreatorTester();
     creator.JSON = {
       elements: [
@@ -736,9 +736,10 @@ describe("rich text editing", () => {
       ]
     };
     const wrapper = (name: string): string => creator.survey.getElementWrapperComponentName(creator.survey.getQuestionByName(name));
-    expect(wrapper("rich")).toBe("svc-question");
-    expect(wrapper("simple")).toBe("svc-html-question");
-    expect(wrapper("empty")).toBe("svc-html-question");
+    const names = ["rich", "simple", "empty"];
+    names.forEach(name => expect(wrapper(name)).toBe("svc-html-question"));
+    creator.enableRichTextEdit = false;
+    names.forEach(name => expect(wrapper(name)).toBe("svc-question"));
   });
 
   test("a choice edited as its value stays plain text with inplaceEditChoiceValues", () => {

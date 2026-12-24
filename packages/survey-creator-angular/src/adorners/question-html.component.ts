@@ -9,14 +9,17 @@ import { QuestionDesignerComponent } from "../question.component";
   styles: [":host { display: none; }"],
   providers: SurveyBaseProviders
 })
-export class QuestionHtmlDesignerComponent extends QuestionDesignerComponent {
+export class QuestionHtmlDesignerComponent extends QuestionDesignerComponent<QuestionHtmlAdornerViewModel> {
   protected override createModel(): void {
     if (this.componentData) {
       this.adorner = new QuestionHtmlAdornerViewModel(this.creator, this.model, <any>null);
     }
   }
   public override get showElementContent(): boolean {
-    return false;
+    return !this.adorner.isHtmlEditable;
+  }
+  public override get showAdornerComponent(): boolean {
+    return this.adorner.isHtmlEditable;
   }
   public override adornerComponent = "svc-html-question-adorner";
 }

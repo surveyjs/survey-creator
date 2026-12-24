@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { Base, LocalizableString, QuestionCommentModel, QuestionHtmlModel, Serializer } from "survey-core";
+import { QuestionHtmlAdornerViewModel } from "../src/components/question-html";
 import { createStringEditorViewModel } from "../src/components/rich-string-editor";
 import { CreatorTester } from "./creator-tester";
 
@@ -141,6 +142,80 @@ describe("design surface: a rich string that is not edited stays as it is", () =
       edited.focus();
       edit("<p>One</p>");
       expect(getQuestion(creator).html).toBe("One");
+    });
+  });
+});
+
+describe("design surface: the question switches between the editor and the rendered html with its markup", () => {
+  function withAdorner(creator: CreatorTester, run: (adorner: QuestionHtmlAdornerViewModel) => void): void {
+    const adorner = new QuestionHtmlAdornerViewModel(creator, getQuestion(creator), <any>undefined);
+    try {
+      run(adorner);
+    } finally {
+      adorner.dispose();
+    }
+  }
+  test("the source is changed in the property grid, then undo and redo", () => {
+    [undefined, "<p>Terms</p>"].forEach(html => {
+      const creator = createCreator(html);
+      withAdorner(creator, adorner => {
+        expect(adorner.isHtmlEditable).toBe(true);
+        getGridEditor(creator, getQuestion(creator), "html").value = tableHtml;
+        expect(adorner.isHtmlEditable).toBe(false);
+        expect(adorner.isEmptyElement).toBe(false);
+        creator.undo();
+        expect(adorner.isHtmlEditable).toBe(true);
+        creator.redo();
+        expect(adorner.isHtmlEditable).toBe(false);
+        getGridEditor(creator, getQuestion(creator), "html").value = linkHtml;
+        expect(adorner.isHtmlEditable).toBe(true);
+      });
+    });
+  });
+  test("markup of any language counts", () => {
+    const creator = createCreator({ default: "<p>Terms</p>", de: tableHtml });
+    withAdorner(creator, adorner => {
+      expect(adorner.isHtmlEditable).toBe(false);
+      getQuestion(creator).locHtml.setLocaleText("de", "<p>Hallo</p>");
+      expect(adorner.isHtmlEditable).toBe(true);
+    });
+  });
+  test("the adorner follows its current question only", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [{ type: "html", name: "q1", html: "<p>One</p>" }, { type: "html", name: "q2", html: tableHtml }] };
+    const q2 = <QuestionHtmlModel>creator.survey.getQuestionByName("q2");
+    const subscriptions = getQuestion(creator).locHtml.onStringChanged.length;
+    withAdorner(creator, adorner => {
+      adorner.attachToUI(q2);
+      expect(adorner.isHtmlEditable).toBe(false);
+      expect(getQuestion(creator).locHtml.onStringChanged.length).toBe(subscriptions);
+      getQuestion(creator).html = "<p>Two</p>";
+      expect(adorner.isHtmlEditable).toBe(false);
+      q2.html = "<p>Two</p>";
+      expect(adorner.isHtmlEditable).toBe(true);
+    });
+    expect(q2.locHtml.onStringChanged.length).toBe(subscriptions);
+  });
+  test("the collapse animation shrinks the element that is shown", () => {
+    const creator = createCreator("<p>Terms</p>");
+    withAdorner(creator, adorner => {
+      const root = document.createElement("div");
+      const content = getQuestion(creator).cssClasses.content.split(" ")[0];
+      root.innerHTML = "<div class=\"svc-html-question\"></div><div class=\"" + getQuestion(creator).cssClasses.content + "\"></div>";
+      adorner.rootElement = root;
+      expect(adorner["getAnimatedElement"]().className).toBe("svc-html-question");
+      getQuestion(creator).html = tableHtml;
+      expect(adorner["getAnimatedElement"]().className).toContain(content);
+    });
+  });
+  test("there is no in-place editor with enableRichTextEdit: false", () => {
+    const creator = createCreator("<p>Terms</p>");
+    creator.enableRichTextEdit = false;
+    withAdorner(creator, adorner => {
+      expect(adorner.isHtmlEditable).toBe(false);
+      expect(adorner.isEmptyElement).toBe(false);
+      getQuestion(creator).html = "";
+      expect(adorner.isEmptyElement).toBe(true);
     });
   });
 });

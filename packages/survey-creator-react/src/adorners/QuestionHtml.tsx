@@ -29,6 +29,7 @@ export class QuestionHtmlAdornerComponent extends QuestionAdornerComponent {
     return this.model as QuestionHtmlAdornerViewModel;
   }
   protected renderElementContent(): React.JSX.Element {
+    if (!this.htmlModel.isHtmlEditable) return super.renderElementContent();
     return (
       <>
         <QuestionHtmlContent question={this.htmlModel.question} model={this.htmlModel}></QuestionHtmlContent>

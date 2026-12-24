@@ -217,6 +217,44 @@ test.describe(title, () => {
     expect(await page.evaluate(() => (window as any).creator.undoRedoManager.canUndo())).toBe(false);
   });
 
+  test("html question: the design surface follows the markup typed in the property grid", async ({ page }) => {
+    const tableHtml = "<table><tbody><tr><td>Hours</td></tr></tbody></table>";
+    const card = page.locator(".svc-question__content--html");
+    const editor = card.locator(".sv-string-editor");
+    const source = page.locator(".svc-side-bar [data-name='html'] textarea");
+    const typeSource = async (html: string) => {
+      await source.fill(html);
+      await source.blur();
+    };
+    await setJSON(page, { elements: [{ type: "html", name: "q" }] });
+    await page.evaluate(() => {
+      const creator = (window as any).creator;
+      creator.selectElement(creator.survey.getQuestionByName("q"), undefined, false);
+    });
+    await revealCategory(page, "html");
+    await expect(editor).toBeVisible();
+
+    // The rich text editor would drop the table: it is rendered.
+    await typeSource(tableHtml);
+    await expect(card.locator("td")).toHaveText("Hours");
+    await expect(editor).toHaveCount(0);
+
+    await typeSource("<p>Simple <b>text</b></p>");
+    await expect(editor.locator("b")).toHaveText("text");
+    await expect(card.locator("td")).toHaveCount(0);
+    await editor.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("Edited in place");
+    await editor.blur();
+    await expect(source).toHaveValue("Edited in place");
+
+    // Undo takes back the edit, then the simple markup, and brings the table back.
+    await page.evaluate(() => { const creator = (window as any).creator; creator.undo(); creator.undo(); });
+    await expect(card.locator("td")).toHaveText("Hours");
+    await expect(editor).toHaveCount(0);
+    expect((await getJSON(page)).pages[0].elements[0].html).toBe(tableHtml);
+  });
+
   test("preview renders formatting and a rich text answer stores HTML", async ({ page }) => {
     await setJSON(page, {
       title: "Tom & Jerry",
