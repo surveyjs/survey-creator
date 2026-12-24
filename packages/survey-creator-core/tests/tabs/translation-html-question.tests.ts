@@ -113,6 +113,40 @@ test("html question: a table written in the dialog makes the pane read-only", ()
   expect(viewModel.isEditable).toBe(false);
   viewModel.dispose();
 });
+test("html question: read-only html is muted until it is translated", () => {
+  const creator = createHtmlCreator(tableHtml);
+  const viewModel = createViewModel(getSideBySideModel(creator));
+  const locHtml = (<QuestionHtmlModel>creator.survey.getQuestionByName("q1")).locHtml;
+  expect(viewModel.isEditable).toBe(false);
+  expect(viewModel.contentCss).toBe("st-html-question__content st-html-question__content--read-only st-html-question__content--untranslated");
+  locHtml.setLocaleText("de", tableHtml.replace("Cell", "Zelle"));
+  expect(viewModel.contentCss).toBe("st-html-question__content st-html-question__content--read-only");
+  creator.undo();
+  expect(viewModel.contentCss).toContain("st-html-question__content--untranslated");
+  viewModel.dispose();
+});
+test("html question: the content of an editable or an empty question has no read-only look", () => {
+  [undefined, "<p>Terms</p>"].forEach(html => {
+    const viewModel = createViewModel(getSideBySideModel(createHtmlCreator(html)));
+    expect(viewModel.contentCss).toBe("st-html-question__content");
+    viewModel.dispose();
+  });
+});
+test("html question: a click on read-only html opens the strings dialog, a link in it is not followed", () => {
+  const click = (html: any): { prevented: number, opened: Array<string> } => {
+    const model = getSideBySideModel(createHtmlCreator(html));
+    const res = { prevented: 0, opened: <Array<string>>[] };
+    model.showQuestionStringsDialog = question => { res.opened.push(question.name); };
+    const viewModel = createViewModel(model);
+    viewModel.onContentClick({ preventDefault: () => { res.prevented++; } });
+    viewModel.dispose();
+    return res;
+  };
+  expect(click(tableHtml)).toEqual({ prevented: 1, opened: ["q1"] });
+  expect(click({ default: tableHtml, de: tableHtml })).toEqual({ prevented: 1, opened: ["q1"] });
+  expect(click("<p>Terms</p>")).toEqual({ prevented: 0, opened: [] });
+  expect(click(undefined)).toEqual({ prevented: 0, opened: [] });
+});
 test("html question: an in-place edit is stored in the target language, undo takes it back", () => {
   const creator = createHtmlCreator("<p>Buy {hours} hours</p>");
   const locHtml = getPaneQuestion(getSideBySideModel(creator).targetSurvey).locHtml;

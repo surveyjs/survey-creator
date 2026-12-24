@@ -1,6 +1,6 @@
 <ng-template #template>
   <div class="st-html-question">
-    <div class="st-html-question__content">
+    <div [class]="adorner.contentCss" (click)="adorner.onContentClick($event)">
       <div *ngIf="adorner.isEditable; else readOnlyContent" [class]="question.cssContent" role="presentation">
         <ng-template [component]="{ name: 'svc-html-question-adorner', data: { question: question } }"></ng-template>
       </div>

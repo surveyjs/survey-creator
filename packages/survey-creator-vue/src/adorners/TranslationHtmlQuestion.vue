@@ -1,6 +1,6 @@
 <template>
   <div class="st-html-question" v-if="model">
-    <div class="st-html-question__content">
+    <div :class="model.contentCss" @click="model.onContentClick($event)">
       <div v-if="model.isEditable" :class="question.cssContent" role="presentation">
         <SvComponent :is="'svc-html-question-adorner'" :element="question"></SvComponent>
       </div>

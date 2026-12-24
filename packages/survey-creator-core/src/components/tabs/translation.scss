@@ -596,7 +596,8 @@ $st-border: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-se
   }
 
   // While it is being edited, the text is the one being typed - the regular colour.
-  .svc-string-editor--untranslated:not(:focus-within) .sv-string-editor {
+  .svc-string-editor--untranslated:not(:focus-within) .sv-string-editor,
+  .st-html-question__content--untranslated .sd-html {
     color: var(--st-untranslated-color);
   }
 }
@@ -618,6 +619,11 @@ $st-border: var(--sjs2-border-width-x100) solid var(--sjs2-color-border-basic-se
   .svc-string-editor:not(:focus-within) .sv-string-editor {
     white-space: normal;
   }
+}
+
+// A click opens the strings dialog (see TranslationHtmlViewModel.onContentClick).
+.st-html-question__content--read-only {
+  cursor: pointer;
 }
 
 // The flattened dropdown/tagbox choice list of the side-by-side panes. The item rows reuse

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { url, test, expect, getJSON, getBarItemByTitle, getListItemByText } from "../helper";
 import {
   twoPagesJson as json, openTranslation, setMachineTranslationHandler, getTranslationRequests, answerTranslationRequest,
@@ -1056,9 +1056,16 @@ test.describe(title + " choices", () => {
     await expect(q1.locator(".svc-translation-state--translated")).toBeVisible();
     await expect(source.locator(".sd-question[data-name=q1]")).toContainText("Terms and conditions");
 
-    // The rich text editor would drop the table: it is rendered, and the dialog edits its source.
+    // The rich text editor would drop the table: it is rendered, muted, and the dialog edits its source.
     await expect(q2.locator("table")).toBeVisible();
     await expect(q2.locator(".sv-string-editor")).toHaveCount(0);
+    const getColor = (locator: Locator) => locator.evaluate(el => getComputedStyle(el).color);
+    const sourceColor = await getColor(source.locator(".sd-question[data-name=q2] td"));
+    const untranslatedColor = await getColor(q2.locator("td"));
+    expect(untranslatedColor).not.toBe(sourceColor);
+    await q2.locator("td").click();
+    await expect(getStringsDialog(page).locator("textarea").last()).toHaveAttribute("placeholder", tableHtml);
+    await clickDone(getStringsDialog(page));
     await q2.locator(".svc-translation-state").click();
     const dialog = getStringsDialog(page);
     const cell = dialog.locator("textarea").last();
@@ -1067,6 +1074,7 @@ test.describe(title + " choices", () => {
     await cell.blur();
     await clickDone(dialog);
     await expect(q2.locator("td")).toHaveText("Zelle");
+    expect(await getColor(q2.locator("td"))).toBe(sourceColor);
     expect(await getHtml(1)).toEqual({ default: tableHtml, de: tableHtml.replace("Cell", "Zelle") });
   });
 

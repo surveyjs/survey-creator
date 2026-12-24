@@ -44,7 +44,7 @@ export class TranslationHtmlQuestionComponent extends CreatorModelElement<
     const question = this.model.question;
     return (
       <div className="st-html-question">
-        <div className="st-html-question__content">
+        <div className={this.model.contentCss} onClick={(event) => this.model.onContentClick(event)}>
           {this.model.isEditable ?
             <div className={question.cssContent || undefined} role="presentation">
               <QuestionHtmlContent question={question}></QuestionHtmlContent>
