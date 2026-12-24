@@ -432,12 +432,12 @@ export class ThemeTabPlugin implements ICreatorPlugin {
     });
     this.themeModel.onThemeSelected.add((sender, options) => {
       this.syncTheme(options.theme);
-      this.creator.setModified({
+      this.creator.onModified.fire(this.creator, {
         type: "PROPERTY_CHANGED",
         target: sender,
         name: "theme",
         newValue: options.theme
-      }, false);
+      });
       this.resetTheme.enabled = getThemeFullName(sender.defaultSessionTheme) !== getThemeFullName(options.theme);
       this.saveThemeAction.enabled = true;
       this.onThemeSelected.fire(this, options);
@@ -451,12 +451,12 @@ export class ThemeTabPlugin implements ICreatorPlugin {
     });
     this.themeModel.onThemePropertyChanged.add((sender, options) => {
       this.syncTheme(this.themeModel.toJSON());
-      this.creator.setModified({
+      this.creator.onModified.fire(this.creator, {
         type: "PROPERTY_CHANGED",
         target: sender,
         name: options.name,
         newValue: options.value
-      }, false);
+      });
       if (options.name == "--sjs2-base-unit-size" || options.name == "--sjs2-base-unit-font-size" || options.name == "--sjs2-base-unit-radius") {
         this.model.survey.triggerResponsiveness(true);
       }

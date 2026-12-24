@@ -1005,6 +1005,7 @@ test("creator.onModified is raised when selecting another theme", () => {
 
   expect(modifiedCount).toBe(1);
   expect(modifiedType).toBe("PROPERTY_CHANGED");
+  expect(creator.state).toBe("");
 });
 
 test("onThemeSelected + onThemePropertyChanged events", (): any => {

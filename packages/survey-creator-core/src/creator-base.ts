@@ -3197,11 +3197,11 @@ export class SurveyCreatorModel extends Base
     shown: "svc-notifier--shown"
   });
 
-  public setModified(options: any = null, autoSave: boolean = true): void {
+  public setModified(options: any = null): void {
     this.setState("modified");
     this.onModified.fire(this, options);
     this.doOnElementsChanged(options.type);
-    this.autoSaveEnabled && autoSave && this.doAutoSave();
+    this.autoSaveEnabled && this.doAutoSave();
   }
   public notifySurveyPropertyChanged(options: any): void {
     this.renameUpdater.onPropertyChanged(options.target, options.name, options.newValue, options.oldValue);
