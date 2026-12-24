@@ -604,9 +604,10 @@ describe("rich text editing", () => {
     const model = createStringEditorViewModel(question.locHtml, creator);
     model.setLocString(question.locHtml);
     const element = document.createElement("div");
-    element.innerHTML = "<p>Hello <strong>there</strong></p>";
+    element.innerHTML = "<p>Hello</p>";
     document.body.appendChild(element);
     model.onFocus({ target: element });
+    element.innerHTML = "<p>Hello <strong>there</strong></p>";
     model.onBlur({ target: element, relatedTarget: null });
 
     expect(question.html).toBe("<p>Hello</p>");
@@ -710,7 +711,7 @@ describe("rich text editing", () => {
     editor.detachFromUI();
   });
 
-  test("property grid keeps the source editor for html with markup the rich editor drops", () => {
+  test("property grid edits html of an html question as source, whatever markup it has", () => {
     const creator = new CreatorTester();
     creator.JSON = {
       elements: [
@@ -722,7 +723,7 @@ describe("rich text editing", () => {
     const rich = PropertyGridEditorCollection.getJSON(creator.survey.getQuestionByName("rich"), htmlProperty, creator);
     expect(rich.type).toBe("comment");
     const simple = PropertyGridEditorCollection.getJSON(creator.survey.getQuestionByName("simple"), htmlProperty, creator);
-    expect(simple.type).toBe("richtext");
+    expect(simple.type).toBe("comment");
   });
 
   test("the design surface edits an html question in place only when its html can be edited as rich text", () => {

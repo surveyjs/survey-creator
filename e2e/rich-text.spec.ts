@@ -183,6 +183,40 @@ test.describe(title, () => {
     expect(result.description).toContain("From the grid");
   });
 
+  test("html question: the property grid edits the source, and a click on the design surface does not change it", async ({ page }) => {
+    const html = "<p>See <a href=\"https://example.com/en\">policy</a></p>";
+    const getHtml = async () => (await getJSON(page)).pages[0].elements[0].html;
+    const select = async () => {
+      await page.evaluate(() => {
+        const creator = (window as any).creator;
+        creator.selectElement(creator.survey.getQuestionByName("q"), undefined, false);
+      });
+      await revealCategory(page, "html");
+    };
+    const source = page.locator(".svc-side-bar [data-name='html'] textarea");
+    const surface = page.locator(".svc-html-question .sv-string-editor");
+
+    await setJSON(page, { elements: [{ type: "html", name: "q" }] });
+    await select();
+    await source.click();
+    // Plain text of the clipboard, as copied from a code editor.
+    await page.evaluate((text) => document.execCommand("insertText", false, text), html);
+    await source.blur();
+    await expect(surface.locator("a")).toHaveText("policy");
+    expect(await getHtml()).toBe(html);
+
+    await setJSON(page, { locale: "de", elements: [{ type: "html", name: "q", html: html }] });
+    await select();
+    await expect(source).toHaveValue("");
+    await expect(source).toHaveAttribute("placeholder", html);
+    await surface.click();
+    await expect(surface).toBeFocused();
+    await surface.blur();
+    await expect(surface).not.toBeFocused();
+    expect(await getHtml()).toBe(html);
+    expect(await page.evaluate(() => (window as any).creator.undoRedoManager.canUndo())).toBe(false);
+  });
+
   test("preview renders formatting and a rich text answer stores HTML", async ({ page }) => {
     await setJSON(page, {
       title: "Tom & Jerry",
@@ -261,9 +295,9 @@ test.describe(title, () => {
   });
 });
 
-async function revealCategory(page: Page): Promise<void> {
-  const description = page.locator(".svc-side-bar [data-name='description']");
-  if (!(await description.isVisible())) {
+async function revealCategory(page: Page, propertyName: string = "description"): Promise<void> {
+  const editor = page.locator(`.svc-side-bar [data-name='${propertyName}']`);
+  if (!(await editor.isVisible())) {
     await getPropertyGridCategory(page, generalGroupName).click();
   }
 }

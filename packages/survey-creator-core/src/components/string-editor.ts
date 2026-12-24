@@ -379,10 +379,11 @@ export class StringEditorViewModelBase extends Base {
 
   public onFocus(event: any): void {
     const text = this.locString.hasHtml ? event.target.innerHTML : event.target.innerText;
+    // The focus that comes back after a rejected edit continues that edit: it keeps the value it started from.
     if (!this.focusedProgram) {
       this.rememberValueBeforeEdit(event, text);
-      this.focusedProgram = false;
     }
+    this.focusedProgram = false;
     if (this.maxLength > 0) {
       this.characterCounter.updateRemainingCharacterCounter(text, this.maxLength);
     }
@@ -529,7 +530,7 @@ export class StringEditorViewModelBase extends Base {
     // An untranslated string of a translation pane shows a text that is not its own (the source
     // language's one): leaving it unchanged must not store that text as the translation.
     const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText ||
-      this.isTranslationSurfaceString && this.isEditedMarkupUnchanged(event.target);
+      this.isEditedMarkupUnchanged(event.target);
     if (this.locString.text != clearedText && !isShownTextUnchanged) {
       if (!this.errorText) {
         if (this.isFocusMovingToAddQuestionButton(event)) {
