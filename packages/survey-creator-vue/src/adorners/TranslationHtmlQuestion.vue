@@ -2,9 +2,7 @@
   <div class="st-html-question" v-if="model">
     <div class="st-html-question__content">
       <div v-if="model.isEditable" :class="question.cssContent" role="presentation">
-        <div :class="question.renderCssRoot">
-          <SvComponent :is="'svc-html-question-adorner'" :element="question"></SvComponent>
-        </div>
+        <SvComponent :is="'svc-html-question-adorner'" :element="question"></SvComponent>
       </div>
       <slot v-else></slot>
     </div>

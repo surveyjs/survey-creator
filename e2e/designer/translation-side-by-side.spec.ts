@@ -989,6 +989,27 @@ test.describe(title + " choices", () => {
     await expect(page.locator(".st-side-by-side__source [data-name=q5]").getByText("AA", { exact: true })).toBeVisible();
   });
 
+  test("html question: the article styles of the content apply to the text, not to the rich text toolbar", async ({ page }) => {
+    await openTranslation(page, { locale: "de", elements: [{ type: "html", name: "q1", html: "<p>Terms and conditions</p>" }] });
+    const q1 = page.locator(".st-side-by-side__target .sd-question[data-name=q1]");
+    const editor = q1.locator(".sv-string-editor");
+    await expect(editor).toHaveClass(/sd-html/);
+    await editor.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    const toolbar = q1.locator(".sd-rich-text__toolbar");
+    await expect(toolbar).toBeVisible();
+    // 16px icons in x-small buttons: 32px. A button of an html content is 88px wide and has a shadow.
+    const bold = toolbar.getByRole("button", { name: "Bold" });
+    await expect(bold).toHaveCSS("box-shadow", "none");
+    const boldBox = (await bold.boundingBox())!;
+    expect([Math.round(boldBox.width), Math.round(boldBox.height)]).toEqual([32, 32]);
+
+    await toolbar.getByRole("button", { name: "Link" }).first().click();
+    const popupTitle = page.locator(".sd-rich-text__link-popup .sd-rich-text__link-question-title").first();
+    await expect(popupTitle).toBeVisible();
+    await expect(popupTitle).toHaveCSS("font-size", "12px");
+  });
+
   test("html question: edited in place with its translate action; html with a table is translated in the strings dialog", async ({ page }) => {
     const tableHtml = "<table><tbody><tr><td>Cell</td></tr></tbody></table>";
     await openTranslation(page, {

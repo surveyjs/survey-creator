@@ -122,6 +122,20 @@ test("html question: an in-place edit is stored in the target language, undo tak
   expect(getHtmlJSON(creator)).toBe("<p>Buy {hours} hours</p>");
   expect(getPaneQuestion(getSideBySideModel(creator).targetSurvey).locHtml.renderedHtml).toBe("<p>Buy {hours} hours</p>");
 });
+test("html question: the editable text gets the content class, only in the target pane", () => {
+  const creator = createHtmlCreator("<p>Terms</p>");
+  const question = getPaneQuestion(getSideBySideModel(creator).targetSurvey);
+  const getContentCss = (locStr: LocalizableString): string => {
+    const editor = createStringEditorViewModel(locStr, creator);
+    const res = editor.contentCss;
+    editor.dispose();
+    return res;
+  };
+  expect(question.renderCssRoot).toContain("sd-html");
+  expect(getContentCss(question.locHtml)).toBe(question.renderCssRoot);
+  expect(getContentCss(question.locTitle)).toBe("");
+  expect(getContentCss((<QuestionHtmlModel>creator.survey.getQuestionByName("q1")).locHtml)).toBe("");
+});
 test("html question: leaving the text unchanged stores nothing", () => {
   [
     "<p>Terms</p>", "<p>Hello <b>bold</b></p>", "<p>One</p>\n<p>Two</p>", "<div>One</div>", "Plain", "<ul><li>One</li></ul>",

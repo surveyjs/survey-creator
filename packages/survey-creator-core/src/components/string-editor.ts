@@ -1,4 +1,4 @@
-import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
+import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, QuestionHtmlModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
 import { editorLocalization } from "../editorLocalization";
 import { clearNewLines } from "../utils/utils";
@@ -425,6 +425,14 @@ export class StringEditorViewModelBase extends Base {
   }
   public get richTextContentClass(): string {
     return "";
+  }
+  // The question's own content class (sd-html) of an html question edited in the translation form
+  // view. It goes on the editable text and not around the editor: survey-core's .sd-html styles every
+  // button, div and span inside it, so the rich text toolbar and its link popup have to stay outside.
+  public get contentCss(): string {
+    const owner = <any>this.locString.owner;
+    if (!(owner instanceof QuestionHtmlModel) || this.locString !== owner.locHtml || !this.isTranslationSurfaceString) return "";
+    return owner.renderCssRoot || "";
   }
   protected checkMarkdownToTextConversion(element, name): void {
     if (!this.creator) return;
