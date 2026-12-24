@@ -131,6 +131,40 @@ test.describe(title, () => {
     await page.locator(".svc-image-item-value-controls button.sd-action").first().click();
   });
 
+  test("Image picker items stay within a narrow design surface", async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await explicitErrorHandler(page);
+    await setJSON(page, {
+      elements: [{
+        type: "panel",
+        name: "panel1",
+        startWithNewLine: false,
+        elements: [{
+          type: "imagepicker",
+          name: "q1",
+          choices: [
+            { value: "lion", imageLink: "lion.jpg" },
+            { value: "giraffe", imageLink: "lion.jpg" },
+            { value: "panda", imageLink: "lion.jpg" },
+            { value: "camel", imageLink: "lion.jpg" }
+          ],
+          imageFit: "cover"
+        }]
+      }]
+    });
+
+    const root = page.locator(".sd-imagepicker").filter({ visible: true });
+    await expect(root).toBeVisible();
+    const rootWidth = await root.evaluate((element) => element.getBoundingClientRect().width);
+    const wrappers = page.locator(".svc-image-item-value-wrapper").filter({ visible: true });
+    await expect(wrappers).toHaveCount(5);
+
+    for (let index = 0; index < await wrappers.count(); index++) {
+      const wrapperWidth = await wrappers.nth(index).evaluate((element) => element.getBoundingClientRect().width);
+      expect(wrapperWidth).toBeLessThanOrEqual(rootWidth + 1);
+    }
+  });
+
   test("Check imagepicker add/delete - 5817", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await explicitErrorHandler(page);

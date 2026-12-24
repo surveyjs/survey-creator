@@ -3,6 +3,21 @@
 .svc-image-item-value-wrapper {
   display: inline-block;
   position: relative;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.svc-image-item-value-wrapper__content,
+.svc-image-item-value__item,
+.svc-image-item-value__item .sd-imagepicker__item {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.svc-image-item-value__item .sd-imagepicker__item img,
+.svc-image-item-value__item .sd-imagepicker__item video {
+  max-width: 100%;
+  height: auto;
 }
 
 .svc-image-item-value--new {
