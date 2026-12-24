@@ -215,6 +215,90 @@ test.describe(title, () => {
       expect(await getSelection(editor)).toEqual([4, 4]);
     });
 
+    test("a double click on a function inserts it", async ({ page }) => {
+      const editor = await openVisibleIf(page);
+      await editor.click();
+      const picker = await openPicker(getEditorBox(page), "Insert function");
+      await page.keyboard.type("date");
+      // not the first row: that one is highlighted already
+      await expect(picker.getByRole("option", { name: "dateDiff" })).toHaveAttribute("aria-selected", "false");
+      await picker.getByRole("option", { name: "dateDiff" }).dblclick();
+      await expect(picker).toHaveCount(0);
+      await expect(editor).toHaveValue("dateDiff()");
+      await expect(editor).toBeFocused();
+      expect(await getSelection(editor)).toEqual([9, 9]);
+      // the text is in progress, as after Apply
+      await expect(getErrors(page)).toHaveCount(0);
+      expect(await getVisibleIf(page)).toBeFalsy();
+    });
+
+    test("a double click on a question inserts it in place of the selected text", async ({ page }) => {
+      const editor = await openVisibleIf(page, {}, {
+        elements: [{ type: "text", name: "q0" }, ...json.elements]
+      });
+      await editor.click();
+      await page.keyboard.type("{q9} = 1");
+      await page.keyboard.press("Home");
+      for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowRight");
+      const picker = await openPicker(getEditorBox(page), "Insert question or variable");
+      const row = picker.getByRole("option", { name: "q1" });
+      await expect(row).toHaveAttribute("aria-selected", "false");
+      await row.dblclick();
+      await expect(picker).toHaveCount(0);
+      await expect(editor).toHaveValue("{q1} = 1");
+      await expect(editor).toBeFocused();
+      expect(await getSelection(editor)).toEqual([4, 4]);
+    });
+
+    test("a double click outside the rows inserts nothing", async ({ page }) => {
+      const editor = await openVisibleIf(page);
+      await editor.click();
+      const picker = await openPicker(getEditorBox(page), "Insert question or variable");
+      await picker.getByRole("option", { name: "q1" }).click();
+      await picker.locator(".svc-expression-editor__picker-title").dblclick();
+      // the room under the rows
+      const list = picker.locator(".svc-expression-editor__picker-list");
+      const height = await list.evaluate(el => el.clientHeight);
+      await list.dblclick({ position: { x: 20, y: height - 10 } });
+      await expect(picker).toBeVisible();
+      await expect(editor).toHaveValue("");
+    });
+
+    test("a double click inserts its row when the details cover the row after the first click", async ({ page }) => {
+      const editor = await openVisibleIf(page);
+      // the first function has no description; the others have a long one
+      await page.evaluate(() => {
+        for (let i = 10; i < 30; i++) {
+          window["Survey"].FunctionFactory.Instance.register({
+            name: "edgeFunc" + i, func: () => 1, description: i === 10 ? undefined : "A long description. ".repeat(20)
+          });
+        }
+      });
+      try {
+        await editor.click();
+        const picker = await openPicker(getEditorBox(page), "Insert function");
+        await page.keyboard.type("edgeFunc");
+        await expect(picker.getByRole("option")).toHaveCount(20);
+        const row = picker.getByRole("option", { name: "edgeFunc20" });
+        // the row is the last one in view
+        await row.evaluate((el: HTMLElement) => el.scrollIntoView({ block: "end" }));
+        const box = (await row.boundingBox())!;
+        const x = box.x + 40;
+        const y = box.y + box.height / 2;
+        await page.mouse.click(x, y);
+        await expect(picker.locator(".svc-expression-editor__picker-details")).toBeVisible();
+        expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("[role='option']"), [x, y])).toBe(false);
+        await page.mouse.down({ clickCount: 2 });
+        await page.mouse.up({ clickCount: 2 });
+        await expect(picker).toHaveCount(0);
+        await expect(editor).toHaveValue("edgeFunc20()");
+      } finally {
+        await page.evaluate(() => {
+          for (let i = 10; i < 30; i++) window["Survey"].FunctionFactory.Instance.unregister("edgeFunc" + i);
+        });
+      }
+    });
+
     test("Cancel and Esc close the picker with the text unchanged and the focus back in the textarea", async ({ page }) => {
       const editor = await openVisibleIf(page);
       const box = getEditorBox(page);

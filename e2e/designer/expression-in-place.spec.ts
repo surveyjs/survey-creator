@@ -86,6 +86,27 @@ test.describe(title, () => {
     expect(await getExpression(page)).toBe(startText);
   });
 
+  test("in place: a double click in the picker inserts a variable and doesn't collapse the question", async ({ page }) => {
+    await page.evaluate(() => { window["creator"].expandCollapseButtonVisibility = "onhover"; });
+    await startEditing(page);
+    await page.keyboard.type(" + ");
+    await getContent(page).getByRole("button", { name: "Insert question or variable" }).click();
+    const picker = getPicker(page);
+    await expect(picker.getByRole("combobox", { name: "Insert question or variable" })).toBeFocused();
+    // the room under the rows: nothing to insert, and the question stays as it is
+    const list = picker.locator(".svc-expression-editor__picker-list");
+    const height = await list.evaluate(el => el.clientHeight);
+    await list.dblclick({ position: { x: 20, y: height - 10 } });
+    await expect(picker).toBeVisible();
+    await picker.getByRole("option", { name: "quantity" }).dblclick();
+    await expect(picker).toHaveCount(0);
+    await expect(getTextarea(page)).toBeFocused();
+    await expect(getTextarea(page)).toHaveValue(startText + " + {quantity}");
+    await page.keyboard.press("Control+Enter");
+    await expect(getField(page)).toHaveText(startText + " + {quantity}");
+    expect(await getExpression(page)).toBe(startText + " + {quantity}");
+  });
+
   test("in place: Esc cancels, the text is back and Ctrl+Z has nothing new to undo", async ({ page }) => {
     // a designer change before the edit: the one undo step there is
     await page.evaluate(() => { window["creator"].survey.getQuestionByName("price").title = "Price"; });

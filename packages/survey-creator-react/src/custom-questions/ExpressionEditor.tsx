@@ -356,12 +356,22 @@ export class ExpressionEditorPicker extends SurveyElementBase<IPickerProps, any>
     // the popup closes on Esc too: the picker has closed it already
     event.stopPropagation();
   };
+  private onMouseDown = (event: React.MouseEvent<HTMLDivElement>): void => {
+    this.picker.onMouseDown(event);
+  };
+  private onDoubleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
+    this.picker.onDoubleClick(event);
+  };
   protected renderElement(): React.JSX.Element {
     const picker = this.picker;
     const functionDescription = picker.functionDescription;
     const locVariableTitle = picker.locVariableTitle;
     return (
-      <div className={"svc-expression-editor__picker svc-expression-editor__picker--" + picker.kind}>
+      <div
+        className={"svc-expression-editor__picker svc-expression-editor__picker--" + picker.kind}
+        onMouseDown={this.onMouseDown}
+        onDoubleClick={this.onDoubleClick}
+      >
         <div className="svc-expression-editor__picker-search">
           <input
             type="text"
