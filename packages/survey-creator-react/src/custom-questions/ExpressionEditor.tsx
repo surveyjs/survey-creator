@@ -71,7 +71,6 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
     if (!textarea) return;
     // StrictMode mounts the component again over the focused textarea: the model reads the focus back
     this.question.onEditorMounted(textarea);
-    this.question.fitEditorToolbar(textarea);
     this.question.updateMirror(textarea, this.mirrorRef.current);
     this.fitHeight();
     if (typeof ResizeObserver !== "undefined") {
@@ -82,7 +81,6 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
         this.resizeFrame = requestAnimationFrame(() => {
           this.resizeFrame = undefined;
           if (!this.textareaRef.current) return;
-          this.question.fitEditorToolbar(this.textareaRef.current);
           this.question.updateMirror(this.textareaRef.current, this.mirrorRef.current);
           this.fitHeight();
           this.updateAnchors();
@@ -116,6 +114,7 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
   };
   private fitHeight(): void {
     this.question.fitHeight(this.textareaRef.current);
+    this.question.fitToolbarRow(this.textareaRef.current, this.mirrorRef.current);
     this.question.syncMirrorScroll(this.textareaRef.current, this.mirrorRef.current);
   }
   // the mirror is rendered: the suggestions, the signature hint and the problem follow the text
@@ -124,6 +123,7 @@ export class SurveyQuestionExpressionEdit extends SurveyQuestionElementBase {
     this.updateAnchors();
   };
   private updateAnchors(): void {
+    this.question.fitToolbarRow(this.textareaRef.current, this.mirrorRef.current);
     this.question.updateCaretAnchor(this.mirrorRef.current, this.anchorRef.current);
     this.question.updateProblemAnchor(this.mirrorRef.current, this.problemRef.current);
   }

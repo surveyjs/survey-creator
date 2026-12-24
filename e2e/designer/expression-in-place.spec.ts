@@ -297,6 +297,66 @@ test.describe(title, () => {
     await expect(getTextarea(page)).toHaveValue(startText + " + iif");
   });
 
+  test("in place: the buttons share the last row, get a row of their own when the text reaches them, and stay under a scrolling text", async ({ page }) => {
+    const textarea = await startEditing(page);
+    const box = getContent(page).locator(".svc-expression-editor");
+    const getLayout = () => box.evaluate((root: HTMLElement) => {
+      const input = root.querySelector("textarea") as HTMLTextAreaElement;
+      const style = getComputedStyle(input);
+      const lineHeight = parseFloat(style.lineHeight);
+      const buttons = (root.querySelector(".svc-expression-editor__toolbar") as HTMLElement).getBoundingClientRect();
+      const icons = Array.from(root.querySelectorAll(".svc-expression-editor__toolbar .sv-svg-icon")).map(el => el.getBoundingClientRect());
+      const inputRect = input.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(root.querySelector(".svc-expression-editor__mirror") as HTMLElement);
+      const isScrolling = input.scrollHeight > input.clientHeight + 1;
+      const isOver = (r: DOMRect) => icons.some(i => r.left < i.right && r.right > i.left && r.top < i.bottom - 1 && r.bottom > i.top + 1);
+      return {
+        rows: Math.round((input.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / lineHeight),
+        height: Math.round(root.getBoundingClientRect().height),
+        isScrolling: isScrolling,
+        // the scrolled out text is under nothing: the buttons are compared with the whole input
+        isTextUnderButtons: isScrolling ? buttons.top < inputRect.bottom - 1 && isOver(inputRect) : Array.from(range.getClientRects()).some(isOver),
+        isToolbarInBox: buttons.bottom <= root.getBoundingClientRect().bottom + 1
+      };
+    });
+    const start = await getLayout();
+    expect(start).toEqual({ rows: 1, height: start.height, isScrolling: false, isTextUnderButtons: false, isToolbarInBox: true });
+    // the text grows: it is never under the buttons, and the box never gets lower
+    let height = start.height;
+    let ownRowHeight = 0;
+    let layout = start;
+    for (let i = 0; i < 60 && layout.rows < 3; i++) {
+      const prevRows = layout.rows;
+      await page.keyboard.type(" + 1000");
+      await expect.poll(async () => (layout = await getLayout()).isTextUnderButtons).toBe(false);
+      expect(layout.height).toBeGreaterThanOrEqual(height);
+      if (layout.rows === 1 && layout.height > start.height) ownRowHeight = layout.height;
+      // the text that wraps takes the buttons' row
+      if (prevRows === 1 && layout.rows === 2 && height === ownRowHeight) expect(layout.height).toBe(ownRowHeight);
+      height = layout.height;
+    }
+    expect(layout.rows).toBe(3);
+    expect(ownRowHeight).toBeGreaterThan(start.height);
+
+    // 5 rows, then a scrollbar
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("1");
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press("Enter");
+      await page.keyboard.type("+ 1");
+    }
+    await expect.poll(getLayout).toMatchObject({ rows: 5, isScrolling: false, isTextUnderButtons: false });
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("+ 1");
+    await expect.poll(getLayout).toMatchObject({ rows: 5, isScrolling: true, isTextUnderButtons: false, isToolbarInBox: true });
+    await expect(textarea).toHaveCSS("overflow-y", "auto");
+    // back to one short row
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("1");
+    await expect.poll(getLayout).toEqual(start);
+  });
+
   test("in place: the suggestions are drawn over the designer's scrollbar", async ({ page }) => {
     await startEditing(page);
     // the caret far enough to the right for the list, opened at the caret, to reach the designer's right edge

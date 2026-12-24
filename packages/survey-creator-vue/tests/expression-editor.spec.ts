@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { defineComponent, h, nextTick, shallowRef } from "vue";
 import { FunctionFactory } from "survey-core";
@@ -140,6 +140,16 @@ async function showPicker(question: QuestionExpressionEditModel, id: string, sea
 }
 
 describe("Expression editor (expressionedit)", () => {
+  test("the toolbar's row is fitted when the editor renders and when its text changes", async () => {
+    const question = createQuestion();
+    const fitToolbarRow = vi.spyOn(question, "fitToolbarRow");
+    const textarea = await render(question);
+    const mirror = query(".svc-expression-editor__mirror");
+    expect(fitToolbarRow).toHaveBeenLastCalledWith(textarea, mirror);
+    fitToolbarRow.mockClear();
+    await type(textarea, "{age} > 1");
+    expect(fitToolbarRow).toHaveBeenLastCalledWith(textarea, mirror);
+  });
   test("the closed editor", async () => {
     const question = createQuestion();
     question.value = "{age} > 18 and iif({fruit} = 'apple', 1, 2) = 1";

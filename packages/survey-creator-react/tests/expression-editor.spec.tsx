@@ -570,46 +570,15 @@ describe("Expression editor (expressionedit)", () => {
     expect(action.popupModel.isVisible).toBe(false);
     expect(question.value).toBeFalsy();
   });
-  test("a narrow editor hides the function button, then the variable button, on mount and on resize", () => {
-    // jsdom lays out nothing: the width, the resize observer and the frame are the test's
-    let width = 300;
-    const widthSpy = jest.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => width);
-    const callbacks: Array<() => void> = [];
-    const win: any = window;
-    const prevResizeObserver = win.ResizeObserver;
-    win.ResizeObserver = class {
-      constructor(callback: () => void) { callbacks.push(callback); }
-      observe() { }
-      disconnect() { }
-    };
-    const frames: Array<FrameRequestCallback> = [];
-    const frameSpy = jest.spyOn(window, "requestAnimationFrame").mockImplementation((callback: FrameRequestCallback) => frames.push(callback));
-    try {
-      const question = createQuestion();
-      const textarea = render(question);
-      const buttons = () => Array.from(container.querySelectorAll(".svc-expression-editor__toolbar .sd-action-bar__item:not(.sd-action-bar__item--hidden) button")).map(el => el.getAttribute("aria-label"));
-      const resize = (val: number) => {
-        width = val;
-        act(() => {
-          callbacks.forEach(callback => callback());
-          frames.splice(0).forEach(callback => callback(0));
-        });
-      };
-      expect(buttons()).toEqual(["Insert question or variable", "Insert function"]);
-      expect(textarea.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count")).toBe("2");
-      // no padding in jsdom: the text keeps 128px beside a 40px button and the toolbar's 8px padding
-      resize(215);
-      expect(buttons()).toEqual(["Insert question or variable"]);
-      expect(textarea.style.getPropertyValue("--ctr-expression-editor-toolbar-button-count")).toBe("1");
-      resize(175);
-      expect(buttons()).toEqual([]);
-      resize(400);
-      expect(buttons()).toEqual(["Insert question or variable", "Insert function"]);
-    } finally {
-      win.ResizeObserver = prevResizeObserver;
-      widthSpy.mockRestore();
-      frameSpy.mockRestore();
-    }
+  test("the toolbar's row is fitted when the editor renders and when its text changes", () => {
+    const question = createQuestion();
+    const fitToolbarRow = jest.spyOn(question, "fitToolbarRow");
+    const textarea = render(question);
+    const mirror = container.querySelector(".svc-expression-editor__mirror");
+    expect(fitToolbarRow).toHaveBeenLastCalledWith(textarea, mirror);
+    fitToolbarRow.mockClear();
+    type(textarea, "{age} > 1");
+    expect(fitToolbarRow).toHaveBeenLastCalledWith(textarea, mirror);
   });
   test("read-only: no toolbar", () => {
     const question = createQuestion();

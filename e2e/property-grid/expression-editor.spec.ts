@@ -66,6 +66,11 @@ test.describe(title, () => {
       await page.keyboard.type("{");
       await expect(suggestions).toBeVisible();
       await expect(editor).toHaveAttribute("aria-activedescendant", /_suggestions_0$/);
+      // the list is next to the caret, over the buttons on the next row
+      await expect.poll(async () => {
+        const caretLine = (await getEditorBox(page).locator(".svc-expression-editor__popup-target").first().boundingBox())!;
+        return Math.abs((await suggestions.boundingBox())!.y - caretLine.y - caretLine.height);
+      }).toBeLessThan(10);
       await page.keyboard.type("fav");
       await expect(suggestions.getByRole("option")).toHaveCount(1);
       await expect(suggestions.getByRole("option")).toContainText("Favorite fruit");
@@ -145,6 +150,10 @@ test.describe(title, () => {
       const box = getEditorBox(page);
       await editor.click();
       await page.keyboard.type("{q1} =");
+      // the list of choices is over the buttons
+      await expect(getSuggestions(box)).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(getSuggestions(box)).toBeHidden();
       const picker = await openPicker(box, "Insert function");
       await expect(picker).toBeVisible();
       await expect(getErrors(page)).toHaveCount(0);
@@ -422,10 +431,10 @@ test.describe(title, () => {
       await expect(editor).toHaveValue(new RegExp("\\{" + longName + "\\}$"));
       await expect.poll(getHeight).toBeGreaterThan(typed);
 
-      // settings.propertyGrid.expressionEditorMaxRows: 10 lines, then the textarea scrolls
+      // settings.propertyGrid.expressionEditorMaxRows: 5 lines, then the textarea scrolls
       const maxHeight = await editor.evaluate((el: HTMLTextAreaElement) => {
         const style = getComputedStyle(el);
-        return 10 * parseFloat(style.lineHeight) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
+        return 5 * parseFloat(style.lineHeight) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
           parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
       });
       await editor.press("End");

@@ -65,7 +65,6 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
     // the textarea is not bound to the text: typing re-renders the mirror only
     const editor = this.model.editor;
     textarea.value = !!editor ? editor.text : "";
-    this.model.fitEditorToolbar(textarea);
     this.model.updateMirror(textarea, this.mirror);
     this.fitHeight();
     this.updateAnchors();
@@ -81,7 +80,6 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
         this.resizeFrame = requestAnimationFrame(() => {
           this.resizeFrame = undefined;
           if (!this.textarea) return;
-          this.model.fitEditorToolbar(this.textarea);
           this.model.updateMirror(this.textarea, this.mirror);
           this.fitHeight();
           this.updateAnchors();
@@ -114,6 +112,7 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
   };
   private fitHeight(): void {
     this.model.fitHeight(this.textarea);
+    this.model.fitToolbarRow(this.textarea, this.mirror);
     this.model.syncMirrorScroll(this.textarea, this.mirror);
   }
   // the mirror is rendered: the suggestions, the signature hint and the problem follow the text
@@ -122,6 +121,7 @@ export class QuestionExpressionEditComponent extends QuestionAngular<QuestionExp
     this.updateAnchors();
   }
   private updateAnchors(): void {
+    this.model.fitToolbarRow(this.textarea, this.mirror);
     this.model.updateCaretAnchor(this.mirror, this.anchorRef?.nativeElement);
     this.model.updateProblemAnchor(this.mirror, this.problemRef?.nativeElement);
   }
