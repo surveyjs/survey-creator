@@ -989,6 +989,24 @@ test("Theme builder: trigger responsiveness", (): any => {
   expect(log).toBe("->called:true->called:true");
 });
 
+test("creator.onModified is raised when selecting another theme", () => {
+  const creator: CreatorTester = new CreatorTester({ showThemeTab: true });
+  const themePlugin: ThemeTabPlugin = <ThemeTabPlugin>creator.getPlugin("theme");
+  themePlugin.activate();
+  const themeChooser = themePlugin.propertyGrid.survey.getQuestionByName("themeName") as QuestionDropdownModel;
+  let modifiedCount = 0;
+  let modifiedType: string;
+  creator.onModified.add((sender, options) => {
+    modifiedCount++;
+    modifiedType = options && options.type;
+  });
+
+  themeChooser.value = "flat";
+
+  expect(modifiedCount).toBe(1);
+  expect(modifiedType).toBe("PROPERTY_CHANGED");
+});
+
 test("onThemeSelected + onThemePropertyChanged events", (): any => {
   const creator: CreatorTester = new CreatorTester({ showThemeTab: true });
   const themePlugin: ThemeTabPlugin = <ThemeTabPlugin>creator.getPlugin("theme");
