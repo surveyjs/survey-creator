@@ -29,6 +29,8 @@ export var koreanStrings = {
     checkbox: "체크박스",
     // "Long Text"
     comment: "설명",
+    // [Auto-translated] "Rich Text"
+    richtext: "리치 텍스트",
     // [Auto-translated] "Image Picker"
     imagepicker: "이미지 선택기",
     // [Auto-translated] "Ranking"
@@ -324,14 +326,14 @@ export var koreanStrings = {
     translationStateUntranslated: "{0} 스트링은 번역되지 않습니다",
     // [Auto-translated] "YouTube links are not supported."
     translationYouTubeNotSupported: "YouTube 링크는 지원되지 않습니다.",
-    // [Auto-translated] "Export"
-    themeExportButton: "수출",
-    // [Auto-translated] "Import"
-    themeImportButton: "수입",
-    // [Auto-translated] "Export"
-    surveyJsonExportButton: "수출",
-    // [Auto-translated] "Import"
-    surveyJsonImportButton: "수입",
+    // "Export"
+    themeExportButton: "내보내기",
+    // "Import"
+    themeImportButton: "가져오기",
+    // "Export"
+    surveyJsonExportButton: "내보내기",
+    // "Import"
+    surveyJsonImportButton: "가져오기",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "클립보드에 복사",
     // [Auto-translated] "Format JSON"
@@ -356,8 +358,6 @@ export var koreanStrings = {
     choicesLoadedFromWebLinkText: "설정으로 바로 가기",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "로드된 선택 옵션 미리보기",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "표현식 집합이 없습니다",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "편집 표현",
     // [Auto-translated] "HTML content will be here."
@@ -1143,12 +1143,12 @@ export var koreanStrings = {
     "listIsEmpty@customLabels": "커스텀 라벨은 없습니다",
     // [Auto-translated] "No areas"
     "listIsEmpty@areas": "구역 없음",
-    // [Auto-translated] "No columns"
-    "listIsEmpty@columns": "기둥은 없습니다",
+    // "No columns"
+    "listIsEmpty@columns": "열이 없습니다",
     // [Auto-translated] "No layout columns"
     "listIsEmpty@gridLayoutColumns": "레이아웃 칼럼은 없습니다",
-    // [Auto-translated] "No rows"
-    "listIsEmpty@rows": "다툼 금지",
+    // "No rows"
+    "listIsEmpty@rows": "행이 없습니다",
     // [Auto-translated] "No validation rules"
     "listIsEmpty@validators": "검증 규칙은 없습니다",
     // [Auto-translated] "No custom variables"
@@ -1443,6 +1443,8 @@ export var koreanStrings = {
     autoFocusFirstQuestion: "페이지 변경시 첫 번째 질문에 초점",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "선택 단축키를 활성화하세요",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "서식 도구 모음 표시",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "키보드 힌트 보여주기",
     // "Question order"
@@ -2687,6 +2689,16 @@ export var koreanStrings = {
       // [Auto-translated] "Same as container"
       container: "컨테이너와 동일"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "항상요",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "에디터가 초점을 가질 때",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "텍스트가 선택된 경우",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "절대 안 됩니다 (키보드 단축키만 해당)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "상속",
@@ -3798,12 +3810,12 @@ export var koreanStrings = {
     fontFamily: "글꼴 모음",
     // [Auto-translated] "Regular"
     fontWeightRegular: "일반",
-    // [Auto-translated] "Heavy"
-    fontWeightHeavy: "무겁다",
+    // "Heavy"
+    fontWeightHeavy: "아주 굵게",
     // [Auto-translated] "Semi-bold"
     fontWeightSemiBold: "세미 볼드(Semi-bold)",
-    // [Auto-translated] "Bold"
-    fontWeightBold: "대담한",
+    // "Bold"
+    fontWeightBold: "굵게",
     // [Auto-translated] "Color"
     color: "색",
     // [Auto-translated] "Placeholder color"
@@ -4501,23 +4513,23 @@ export var koreanStrings = {
       sourceField: {
         // [Auto-translated] "template question"
         paneldynamic: "템플릿 질문",
-        // [Auto-translated] "column"
-        default: "기둥"
+        // "column"
+        default: "열"
       },
       // the noun for the container level an unknown trigger-target segment belongs to
       segmentNoun: {
         // [Auto-translated] "template question"
         paneldynamic: "템플릿 질문",
-        // [Auto-translated] "column"
-        matrixdynamic: "기둥",
+        // "column"
+        matrixdynamic: "열",
         // [Auto-translated] "item"
         multipletext: "항목",
         // [Auto-translated] "row"
         matrix: "로우",
         // [Auto-translated] "row"
         matrixdropdownRow: "로우",
-        // [Auto-translated] "column"
-        matrixdropdownColumn: "기둥",
+        // "column"
+        matrixdropdownColumn: "열",
         // [Auto-translated] "field"
         default: "필드"
       }

@@ -29,6 +29,8 @@ export var danishStrings = {
     checkbox: "Afkrydsningsfelt",
     // "Long Text"
     comment: "Kommentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Billedvælger",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var danishStrings = {
     choicesLoadedFromWebLinkText: "Gå til indstillinger",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Forhåndsvisning af indlæste valgmuligheder",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Intet udtrykssæt",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Redigeringsudtryk",
     // [Auto-translated] "HTML content will be here."
@@ -1443,6 +1443,8 @@ export var danishStrings = {
     autoFocusFirstQuestion: "Fokusér første spørgsmål ved sideskift",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktiver valggenveje",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Vis formateringsværktøjslinje",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Vis tastaturtips",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var danishStrings = {
       survey: "Samme som undersøgelse",
       // [Auto-translated] "Same as container"
       container: "Samme som container"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Altid",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Når editoren har fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Når tekst er valgt",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Aldrig (kun tastaturgenveje)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

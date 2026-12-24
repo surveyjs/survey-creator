@@ -288,7 +288,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
           type: "expressionedit",
           titleLocation: "hidden",
           name: "textEditor",
-          // the height the comment box had: the editor grows from it up to expressionEditorMaxRows
+          // the height the comment box had: the editor grows from it if expressionEditorMaxRows is greater
           rows: 5,
           textUpdateMode: "onTyping",
           placeholder: editorLocalization.getString("pe.emptyExpressionPlaceHolder"),

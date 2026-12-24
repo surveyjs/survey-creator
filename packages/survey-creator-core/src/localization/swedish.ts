@@ -29,6 +29,8 @@ export let svStrings = {
     checkbox: "Kryssrutor",
     // "Long Text"
     comment: "Kommentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Bild-väljare",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export let svStrings = {
     choicesLoadedFromWebLinkText: "Gå till inställningar",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Förhandsgranskning av inlästa alternativalternativ",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Ingen uttrycksmängd",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Redigeringsuttryck",
     // [Auto-translated] "HTML content will be here."
@@ -1443,6 +1443,8 @@ export let svStrings = {
     autoFocusFirstQuestion: "Fokusera på första frågan vid ändring av sidan",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktivera valgenvägar",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Visa formateringsverktygsfält",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Visa tangentbordstips",
     // "Question order"
@@ -2686,6 +2688,16 @@ export let svStrings = {
       survey: "Samma som undersökning",
       // [Auto-translated] "Same as container"
       container: "Samma som behållare"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Alltid",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "När redigeraren har fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "När text är markerad",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Aldrig (endast tangentbordsgenvägar)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

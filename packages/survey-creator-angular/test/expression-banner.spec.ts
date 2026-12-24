@@ -19,8 +19,7 @@ describe("Expression banner in the designer", () => {
   // the document the adorners render into
   let root: Document;
   // The creator's CSS is not loaded here: the editor's textarea keeps the browser's default width (about 20
-  // characters), too narrow for the toolbar's buttons (fitExpressionToolbar). It takes the
-  // banner's width, as in the designer.
+  // characters). It takes the banner's width, as in the designer.
   const inputWidthStyle = document.createElement("style");
   inputWidthStyle.textContent = ".svc-expression-editor__input { width: 100%; }";
   beforeAll(() => document.head.appendChild(inputWidthStyle));
@@ -133,7 +132,7 @@ describe("Expression banner in the designer", () => {
     expect(text.textContent).toBe("{price} * 2");
     expect(classes(text)).toEqual(["sd-comment__input", "sd-formbox__input", "svc-expression-banner__text"]);
     // the field grows with the text up to the lines the editor grows to
-    expect(text.style.getPropertyValue("--ctr-expression-banner-max-rows")).toBe("10");
+    expect(text.style.getPropertyValue("--ctr-expression-banner-max-rows")).toBe("5");
     const wrapper = field.parentElement as HTMLElement;
     expect(wrapper.tagName).toBe("DIV");
     expect(wrapper.className).toBe("svc-expression-banner");
@@ -322,81 +321,29 @@ describe("Expression banner in the designer", () => {
     expect(onPointerDown).toHaveBeenCalledTimes(1);
   });
 
-  // jsdom lays out nothing, a browser lays out with no creator styles here: the width and the resize observer are the test's
-  type ObserverEntry = { callback: () => void, elements: Array<Element>, options: any, disconnected: boolean };
-  function stubResizeObserver(observers: Array<ObserverEntry>): () => void {
-    const win: any = window;
-    const prevResizeObserver = win.ResizeObserver;
-    win.ResizeObserver = class {
-      private entry: ObserverEntry;
-      constructor(callback: () => void) {
-        this.entry = { callback: callback, elements: [], options: undefined, disconnected: false };
-        observers.push(this.entry);
-      }
-      observe(element: Element, options: any) { this.entry.elements.push(element); this.entry.options = options; }
-      unobserve() {}
-      disconnect() { this.entry.disconnected = true; }
-    };
-    return () => win.ResizeObserver = prevResizeObserver;
-  }
-  it("the idle field keeps room for the toolbar buttons the editor shows at its width", async () => {
-    let width = 300;
-    spyOnProperty(HTMLElement.prototype, "offsetWidth", "get").and.callFake(() => width);
-    const observers: Array<ObserverEntry> = [];
-    const restore = stubResizeObserver(observers);
-    try {
-      const creator = await render();
-      const count = (name: string) => textOf(name).style.getPropertyValue("--ctr-expression-editor-toolbar-button-count");
-      const observer = observers.filter(o => o.elements[0] === textOf("total"))[0];
-      expect(observer.options).toEqual({ box: "border-box" });
-      // a browser calls the observer once the field is laid out: the first fit
-      observer.callback();
-      expect(count("total")).toBe("2");
-      // no padding with no styles: the text keeps 128px beside a 40px button and the toolbar's 8px padding
-      width = 176;
-      observer.callback();
-      expect(count("total")).toBe("1");
-      width = 175;
-      observer.callback();
-      expect(count("total")).toBe("0");
-      // the field renders a new text: the max-rows binding keeps the count
-      const text = textOf("total");
-      creator.survey.getQuestionByName("total").expression = "{price} * 5";
-      await settle();
-      expect(textOf("total")).toBe(text);
-      expect(text.textContent).toBe("{price} * 5");
-      expect(count("total")).toBe("0");
-      expect(text.style.getPropertyValue("--ctr-expression-banner-max-rows")).toBe("10");
-      // the editor takes the field's place: the field's observer goes
-      await click(fieldOf("total"));
-      expect(observer.disconnected).toBe(true);
-    } finally {
-      restore();
-    }
+  it("the idle field shows up to the editor's max rows, and keeps the limit when its text changes", async () => {
+    const creator = await render();
+    const text = textOf("total");
+    creator.survey.getQuestionByName("total").expression = "{price} * 5";
+    await settle();
+    expect(textOf("total")).toBe(text);
+    expect(text.textContent).toBe("{price} * 5");
+    expect(text.style.getPropertyValue("--ctr-expression-banner-max-rows")).toBe("5");
   });
-  it("unmounting the adorner disconnects the observer and drops the text being edited", async () => {
-    const observers: Array<ObserverEntry> = [];
-    const restore = stubResizeObserver(observers);
-    try {
-      const creator = await render();
-      let modifiedCount = 0;
-      creator.onModified.add(() => modifiedCount++);
-      const observer = observers.filter(o => o.elements[0] === textOf("total"))[0];
-      expect(observer.disconnected).toBe(false);
-      await show(creator, ["other"]);
-      expect(observer.disconnected).toBe(true);
+  it("unmounting the adorner drops the text being edited", async () => {
+    const creator = await render();
+    let modifiedCount = 0;
+    creator.onModified.add(() => modifiedCount++);
+    await show(creator, ["other"]);
 
-      const other = creator.survey.getQuestionByName("other");
-      const banner = adornerOf(creator, "other").expressionBanner;
-      await click(fieldOf("other"));
-      await type(textareaOf("other"), "{price} + 9");
-      await show(creator, []);
-      expect(banner.isDisposed).toBe(true);
-      expect(banner.editor).toBeUndefined();
-      expect(other.expression).toBe("{price} + 1");
-      expect(modifiedCount).toBe(0);
-    } finally {
-      restore();
-    }
+    const other = creator.survey.getQuestionByName("other");
+    const banner = adornerOf(creator, "other").expressionBanner;
+    await click(fieldOf("other"));
+    await type(textareaOf("other"), "{price} + 9");
+    await show(creator, []);
+    expect(banner.isDisposed).toBe(true);
+    expect(banner.editor).toBeUndefined();
+    expect(other.expression).toBe("{price} + 1");
+    expect(modifiedCount).toBe(0);
   });
 });

@@ -29,6 +29,8 @@ export var catalanTranslation = {
     checkbox: "Caselles",
     // "Long Text"
     comment: "Text llarg",
+    // [Auto-translated] "Rich Text"
+    richtext: "Text enriquit",
     // "Image Picker"
     imagepicker: "Selector de imatges",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var catalanTranslation = {
     choicesLoadedFromWebLinkText: "Ir a la configuració",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Vista prèvia de las opcions de elección cargadas",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Sense conjunt d'expressions",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Expressió d'edició",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var catalanTranslation = {
     autoFocusFirstQuestion: "Enfoca la primera pregunta al cambiar la pàgina",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activar dreceres d'elecció",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Mostra la barra d'eines de format",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Mostra consells de teclat",
     // "Question order"
@@ -2685,6 +2687,16 @@ export var catalanTranslation = {
       survey: "Igual que la enquesta",
       // [Auto-translated] "Same as container"
       container: "Igual que el contenedor"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Sempre",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Quan l'editor té focus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Quan es selecciona el text",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Mai (només dreceres de teclat)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

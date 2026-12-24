@@ -29,6 +29,8 @@ export var bgStrings = {
     checkbox: "Квадратчета за отметка",
     // "Long Text"
     comment: "Дълъг текст",
+    // [Auto-translated] "Rich Text"
+    richtext: "Форматиран текст",
     // "Image Picker"
     imagepicker: "Избор на изображение",
     // "Ranking"
@@ -356,8 +358,6 @@ export var bgStrings = {
     choicesLoadedFromWebLinkText: "Отидете в настройките",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Визуализация на заредените опции за избор",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Без набор от изрази",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Редакция на израза",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var bgStrings = {
     autoFocusFirstQuestion: "Постави първия въпрос на нова страница",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Активиране на преки пътища за избор",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Показване на лентата с инструменти за форматиране",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Покажи подсказки за клавиатура",
     // "Question order"
@@ -2685,6 +2687,16 @@ export var bgStrings = {
       survey: "Същото като проучването",
       // [Auto-translated] "Same as container"
       container: "Същото като контейнера"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Винаги",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Когато редакторът има фокус",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Когато текстът е избран",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Никога (само клавишни комбинации)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

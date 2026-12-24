@@ -29,6 +29,8 @@ export var ruStrings = {
     checkbox: "Множественный выбор",
     // "Long Text"
     comment: "Комментарий",
+    // [Auto-translated] "Rich Text"
+    richtext: "Форматированный текст",
     // "Image Picker"
     imagepicker: "Выбор изображения",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var ruStrings = {
     choicesLoadedFromWebLinkText: "Перейдите в настройки",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Предварительный просмотр загруженных вариантов выбора",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Нет множества выражений",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Редактировать выражение",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var ruStrings = {
     autoFocusFirstQuestion: "Фокусирование на первом вопросе при изменении страницы",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Включить ярлыки выбора",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Показать панель инструментов форматирования",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Показать подсказки по клавиатуре",
     // "Question order"
@@ -2685,6 +2687,16 @@ export var ruStrings = {
       survey: "То же, что и опрос",
       // [Auto-translated] "Same as container"
       container: "То же, что и контейнер"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Всегда",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Когда у редактора фокус",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Когда выделен текст",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Никогда (только сочетания клавиш)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

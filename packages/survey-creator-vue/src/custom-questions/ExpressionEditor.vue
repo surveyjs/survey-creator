@@ -118,9 +118,11 @@ const onTextUpdated = (_: QuestionExpressionEditModel, options: IExpressionEditT
 };
 const fitHeight = (): void => {
   props.question.fitHeight(textareaRef.value as HTMLElement);
+  props.question.fitToolbarRow(textareaRef.value as HTMLTextAreaElement, mirror as HTMLElement);
   props.question.syncMirrorScroll(textareaRef.value as HTMLTextAreaElement, mirror as HTMLElement);
 };
 const updateAnchors = (): void => {
+  props.question.fitToolbarRow(textareaRef.value as HTMLTextAreaElement, mirror as HTMLElement);
   props.question.updateCaretAnchor(mirror as HTMLElement, anchorRef.value as HTMLElement);
   props.question.updateProblemAnchor(mirror as HTMLElement, problemRef.value as HTMLElement);
 };
@@ -177,7 +179,6 @@ onMounted(() => {
   if (!textarea) return;
   // the textarea is not bound to the text: typing re-renders the mirror only
   textarea.defaultValue = initialValue;
-  props.question.fitEditorToolbar(textarea);
   props.question.updateMirror(textarea, mirror as HTMLElement);
   fitHeight();
   updateAnchors();
@@ -189,7 +190,6 @@ onMounted(() => {
       resizeFrame = requestAnimationFrame(() => {
         resizeFrame = undefined;
         if (!textareaRef.value) return;
-        props.question.fitEditorToolbar(textareaRef.value);
         props.question.updateMirror(textareaRef.value, mirror as HTMLElement);
         fitHeight();
         updateAnchors();

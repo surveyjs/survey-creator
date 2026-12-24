@@ -29,6 +29,8 @@ export var jaStrings = {
     checkbox: "チェックボックス",
     // "Long Text"
     comment: "コメント",
+    // [Auto-translated] "Rich Text"
+    richtext: "リッチテキスト",
     // "Image Picker"
     imagepicker: "画像選択",
     // "Ranking"
@@ -356,8 +358,6 @@ export var jaStrings = {
     choicesLoadedFromWebLinkText: "設定に移動",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "読み込まれた選択肢オプションのプレビュー",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "式セットなし",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "編集式",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var jaStrings = {
     autoFocusFirstQuestion: "ページを変える際に最初の質問に焦点を合わせる",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "選択ショートカットを有効にする",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "書式設定ツールバーを表示",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "キーボードのヒントを表示",
     // "Question order"
@@ -2685,6 +2687,16 @@ export var jaStrings = {
       survey: "調査と同じ",
       // [Auto-translated] "Same as container"
       container: "コンテナと同じ"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "いつも",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "エディターに焦点があるとき",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "テキストが選択されたとき",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "決して(キーボードショートカットのみ)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

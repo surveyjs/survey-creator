@@ -29,6 +29,8 @@ export var msStrings = {
     checkbox: "Kotak semak",
     // "Long Text"
     comment: "Komen",
+    // [Auto-translated] "Rich Text"
+    richtext: "Teks Kaya",
     // "Image Picker"
     imagepicker: "Pemilih imej",
     // "Ranking"
@@ -356,8 +358,6 @@ export var msStrings = {
     choicesLoadedFromWebLinkText: "Pergi ke seting",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Pratonton pilihan pilihan yang dimuatkan",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Tiada set ungkapan",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit ungkapan",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var msStrings = {
     autoFocusFirstQuestion: "Fokus soalan pertama pada perubahan halaman",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktifkan pintasan pilihan",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Tunjukkan bar alat pemformatan",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Tunjukkan petunjuk papan kekunci",
     // "Question order"
@@ -2685,6 +2687,16 @@ export var msStrings = {
       survey: "Sama seperti tinjauan",
       // [Auto-translated] "Same as container"
       container: "Sama seperti bekas"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Sentiasa",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Apabila editor mempunyai fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Apabila teks dipilih",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Tidak pernah (pintasan papan kekunci sahaja)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

@@ -29,6 +29,8 @@ export var hebrewStrings = {
     checkbox: "תיבות סימון",
     // "Long Text"
     comment: "טקסט ארוך",
+    // [Auto-translated] "Rich Text"
+    richtext: "טקסט עשיר",
     // "Image Picker"
     imagepicker: "בורר תמונות",
     // "Ranking"
@@ -356,8 +358,6 @@ export var hebrewStrings = {
     choicesLoadedFromWebLinkText: "עבור אל הגדרות",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "תצוגה מקדימה של אפשרויות בחירה שנטענו",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "אין קבוצת ביטויים",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "ביטוי עריכה",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var hebrewStrings = {
     autoFocusFirstQuestion: "התמקד על השאלה הראשונה בעמוד חדש",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "הפעלת קיצורי דרך לבחירה",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "הצג סרגל כלים לעיצוב",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "רמזים למקלדת הצג",
     // "Question order"
@@ -2685,6 +2687,16 @@ export var hebrewStrings = {
       survey: "זהה לסקר",
       // [Auto-translated] "Same as container"
       container: "זהה למיכל"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "תמיד",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "כאשר לעורך יש פוקוס",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "כאשר הטקסט נבחר",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "לעולם לא (קיצורי מקלדת בלבד)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

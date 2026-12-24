@@ -29,6 +29,8 @@ export const thStrings = {
     checkbox: "กล่องเลือก",
     // "Long Text"
     comment: "ข้อความยาว",
+    // [Auto-translated] "Rich Text"
+    richtext: "ข้อความสมบูรณ์",
     // "Image Picker"
     imagepicker: "ตัวเลือกภาพ",
     // "Ranking"
@@ -356,8 +358,6 @@ export const thStrings = {
     choicesLoadedFromWebLinkText: "ไปที่การตั้งค่า",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "ดูตัวอย่างตัวเลือกที่โหลด",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "ไม่มีชุดนิพจน์",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "แก้ไขนิพจน์",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export const thStrings = {
     autoFocusFirstQuestion: "โฟกัสคำถามแรกในหน้าใหม่",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "เปิดใช้งานทางลัดตัวเลือก",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "แสดงแถบเครื่องมือการจัดรูปแบบ",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "แสดงคําแนะนําแป้นพิมพ์",
     // "Question order"
@@ -2685,6 +2687,16 @@ export const thStrings = {
       survey: "เช่นเดียวกับแบบสํารวจ",
       // [Auto-translated] "Same as container"
       container: "เหมือนกับคอนเทนเนอร์"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "เสมอ",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "เมื่อบรรณาธิการมีจุดโฟกัส",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "เมื่อเลือกข้อความ",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Never (เฉพาะทางลัดแป้นพิมพ์)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

@@ -29,6 +29,8 @@ export var frenchTranslation = {
     checkbox: "Cases à cocher",
     // "Long Text"
     comment: "Commentaire",
+    // [Auto-translated] "Rich Text"
+    richtext: "Texte enrichi",
     // "Image Picker"
     imagepicker: "Choix d'image",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var frenchTranslation = {
     choicesLoadedFromWebLinkText: "Accédez aux paramètres",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Aperçu des options de choix chargées",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Sans ensemble d’expressions",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Expression de modification",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var frenchTranslation = {
     autoFocusFirstQuestion: "Focus sur la première question au changement de page",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activer les raccourcis de choix",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Afficher la barre d’outils de mise en forme",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Montrer des astuces clavier",
     // "Question order"
@@ -2685,6 +2687,16 @@ export var frenchTranslation = {
       survey: "Identique à l’enquête",
       // [Auto-translated] "Same as container"
       container: "Identique au conteneur"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Toujours",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Quand l’éditeur a la concentration",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Lorsque le texte est sélectionné",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Jamais (raccourcis clavier uniquement)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

@@ -6,7 +6,6 @@ import { SurveyHelper } from "../survey-helper";
 import { QuestionExpressionEditModel } from "../custom-questions/question-expression-edit";
 import { editorTextToExpression, expressionToEditorText } from "../expression-editor/expression-text-escapes";
 import { validateExpressionText } from "../expression-editor/expression-validation";
-import { fitExpressionToolbar } from "../custom-questions/expression-toolbar-fit";
 import { addErroredValueListener, getErroredValue, removeErroredValueListener, setErroredValue } from "../property-grid/errored-value-cache";
 
 // the in-place editor's rows: it grows from them as the expression gets longer
@@ -20,8 +19,8 @@ const propertyName = "expression";
 // The question's adorner creates the model for an Expression question and disposes it when it lets the question go.
 // The renderer shows the field (fieldText, fieldCss, textCss, fieldRole, fieldTabIndex, fieldAriaLabel) and starts
 // the edit mode from it (a click calls startEditing, keys go to onFieldKeyDown), shows the editor question while the
-// edit mode is on, and passes the editor's keys and focus changes here. The model keeps the focus and the toolbar fit:
-// the renderer calls afterRender after every render and beforeDestroyField when the banner unmounts.
+// edit mode is on, and passes the editor's keys and focus changes here. The model keeps the focus:
+// the renderer calls afterRender after every render.
 export class ExpressionBannerModel extends Base {
   // the editor's text when the edit mode started
   private editStartText: string;
@@ -29,9 +28,6 @@ export class ExpressionBannerModel extends Base {
   private isEditorFocusPending: boolean = false;
   // the edit mode was left with a key: the focus goes back to the field once it renders again
   private isFieldFocusPending: boolean = false;
-  // the field's text keeps room for the toolbar buttons the editor shows at its width
-  private fieldTextElement: HTMLElement;
-  private fieldTextResizeObserver: ResizeObserver;
 
   // selectQuestion: the adorner selects the question when the edit mode starts, if it can
   constructor(public readonly creator: SurveyCreatorModel, public readonly question: QuestionExpressionModel, private selectQuestion: () => void) {
@@ -48,10 +44,10 @@ export class ExpressionBannerModel extends Base {
   // when the editor takes the field's place. The placeholder while there is no expression. It is stored:
   // the renderers redraw on the model's property changes, not on the question's.
   public get fieldText(): string {
-    return this.getPropertyValue("fieldText", undefined, () => this.getEditorText()) || this.placeholder;
+    return this.storedText || this.placeholder;
   }
   public get placeholder(): string {
-    return this.creator.getLocString("ed.expressionBannerPlaceholder");
+    return this.creator.getLocString("pe.emptyExpressionPlaceHolder");
   }
   // The field's accessible name: what it does, then the text it shows. A button's name has to contain its visible
   // text (WCAG 2.5.3 Label in Name, axe label-content-name-mismatch), so speech input can name it by what it shows.
@@ -81,7 +77,8 @@ export class ExpressionBannerModel extends Base {
     return toCssClasses(css.root, "svc-expression-banner__field", this.hasProblem && css.onError);
   }
   public get textCss(): string {
-    return toCssClasses(this.getCommentCss().control, "svc-expression-banner__text");
+    return toCssClasses(this.getCommentCss().control, "svc-expression-banner__text",
+      !this.storedText && "svc-expression-banner__text--placeholder");
   }
   public get editor(): QuestionExpressionEditModel {
     return this.getPropertyValue("editor");
@@ -220,44 +217,19 @@ export class ExpressionBannerModel extends Base {
     }
     this.commitEditing();
   }
-  // The renderer calls it after every render: field and text while the idle field shows, none while the editor does
-  // (a renderer may pass a new banner to the same component)
-  public afterRender(field?: HTMLElement, text?: HTMLElement): void {
+  // The renderer calls it after every render: field is the element with the field's keys while the idle field shows,
+  // none while the editor does
+  public afterRender(field?: HTMLElement): void {
     if (!!field) {
-      this.afterRenderField(field, text);
-    } else {
-      this.beforeDestroyField();
+      this.afterRenderField(field);
     }
     this.afterRenderEditor();
   }
-  // The renderer calls it after the idle field renders: field is the element with the field's keys, text the element
-  // with fieldText and textCss. The text keeps room for the toolbar buttons the editor shows at the field's width,
-  // and again when it resizes. The observer watches the border box: the padding fitExpressionToolbar sets changes the
-  // content box, so it doesn't trigger the observer again. The observer's first call makes the first fit, before the
-  // paint: with no ResizeObserver (jsdom) it is made here, once.
-  // The same elements again change nothing but the focus: a renderer may call it after every render.
-  public afterRenderField(field: HTMLElement, text: HTMLElement): void {
-    if (this.isDisposed) return;
-    if (this.isFieldFocusPending && !!field) {
-      this.isFieldFocusPending = false;
-      field.focus();
-    }
-    if (text === this.fieldTextElement) return;
-    this.beforeDestroyField();
-    if (!text) return;
-    this.fieldTextElement = text;
-    if (typeof ResizeObserver === "undefined") {
-      fitExpressionToolbar(text);
-      return;
-    }
-    this.fieldTextResizeObserver = new ResizeObserver(() => fitExpressionToolbar(text));
-    this.fieldTextResizeObserver.observe(text, { box: "border-box" });
-  }
-  // The renderer calls it before the idle field goes (the editor takes its place, the banner unmounts)
-  public beforeDestroyField(): void {
-    this.fieldTextResizeObserver?.disconnect();
-    this.fieldTextResizeObserver = undefined;
-    this.fieldTextElement = undefined;
+  // The idle field has rendered: it takes the focus back once after a key has ended the edit
+  public afterRenderField(field: HTMLElement): void {
+    if (this.isDisposed || !this.isFieldFocusPending) return;
+    this.isFieldFocusPending = false;
+    field.focus();
   }
   // The renderer calls it after the editor renders, the first time and on redraws: the focus goes to the textarea,
   // with the caret at the end, once per edit session
@@ -269,7 +241,6 @@ export class ExpressionBannerModel extends Base {
   // The text being edited is dropped: the property keeps the committed value
   public dispose(): void {
     this.endEditing();
-    this.beforeDestroyField();
     removeErroredValueListener(this.question, this.onErroredValueChanged);
     this.creator.onPermissionsChanged.remove(this.onPermissionsChanged);
     this.question.unRegisterFunctionOnPropertyValueChanged(propertyName, this.expressionListenerKey);
@@ -306,6 +277,10 @@ export class ExpressionBannerModel extends Base {
     if (changedPropertyName !== propertyName) return;
     this.updateText();
   };
+  // the field's text with no placeholder: empty while there is no expression
+  private get storedText(): string {
+    return this.getPropertyValue("fieldText", undefined, () => this.getEditorText());
+  }
   private updateText(): void {
     this.setPropertyValue("fieldText", this.getEditorText());
     this.resetProblem();
@@ -360,6 +335,8 @@ export class ExpressionBannerModel extends Base {
     editor.title = editorLocalization.getPropertyNameInEditor(el.getType(), propertyName);
     // a short expression stays on one line, as in the idle field; a longer one grows up to maxRows
     editor.rows = editorRows;
+    // the field's placeholder stays while the editor is empty
+    editor.placeholder = this.placeholder;
     editor.textUpdateMode = "onBlur";
     editor.value = this.getEditorText();
     editor.setEditorOwner(el, propertyName, false, this.creator);

@@ -29,6 +29,8 @@ export var grStrings = {
     checkbox: "Πολλαπλές Επιλογές",
     // "Long Text"
     comment: "Κείμενο Πολλών Γραμμών",
+    // [Auto-translated] "Rich Text"
+    richtext: "Πλούσιο Κείμενο",
     // "Image Picker"
     imagepicker: "Επιλογή Εικόνας",
     // "Ranking"
@@ -356,8 +358,6 @@ export var grStrings = {
     choicesLoadedFromWebLinkText: "Μετάβαση στις ρυθμίσεις",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Προεπισκόπηση επιλογών",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Δεν έχει οριστεί καμία έκφραση",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Επεξεργασία έκφρασης",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var grStrings = {
     autoFocusFirstQuestion: "Εστίαση στην πρώτη ερώτηση της νέας σελίδας",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Ενεργοποίηση συντομεύσεων επιλογής",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Εμφάνιση γραμμής εργαλείων μορφοποίησης",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Εμφάνιση υποδείξεων πληκτρολογίου",
     // "Question order"
@@ -2685,6 +2687,16 @@ export var grStrings = {
       survey: "Ίδιο με την έρευνα",
       // "Same as container"
       container: "Ίδιο με το κοντέινερ"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Πάντα",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Όταν ο επεξεργαστής έχει εστίαση",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Όταν είναι επιλεγμένο κείμενο",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Ποτέ (μόνο συντομεύσεις πληκτρολογίου)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

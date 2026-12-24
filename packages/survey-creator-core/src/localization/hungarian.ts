@@ -29,6 +29,8 @@ export var huStrings = {
     checkbox: "Jelölőnégyzet",
     // "Long Text"
     comment: "Megjegyzés",
+    // [Auto-translated] "Rich Text"
+    richtext: "Gazdag szöveg",
     // "Image Picker"
     imagepicker: "Képválasztó",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var huStrings = {
     choicesLoadedFromWebLinkText: "Válassza a beállítások",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "A betöltött választási lehetőségek előnézete",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Nincs kifejezéshalmaz",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Szerkesztési kifejezés",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var huStrings = {
     autoFocusFirstQuestion: "Első kérdés automatikus kijelölése lapváltás esetén",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Opció gyorsítványok engedélyezése",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Formázási eszköztár megjelenítése",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Billentyűs tippek megjelenítése",
     // "Question order"
@@ -2685,6 +2687,16 @@ export var huStrings = {
       survey: "Ugyanaz, mint a felmérés",
       // [Auto-translated] "Same as container"
       container: "Ugyanaz, mint a konténer"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Mindig",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Amikor a szerkesztő fókuszban van",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Amikor a szöveg ki van jelölve",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Soha (csak billentyűparancsok)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

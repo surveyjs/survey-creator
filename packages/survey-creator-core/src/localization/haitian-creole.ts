@@ -29,6 +29,8 @@ export var htStrings = {
     checkbox: "Bwat chèk",
     // "Long Text"
     comment: "Tèks Long",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Seleksyon imaj",
     // "Ranking"
@@ -356,8 +358,6 @@ export var htStrings = {
     choicesLoadedFromWebLinkText: "Ale nan paramèt",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Preview nan opsyon chwa chaje",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Pa gen ekspresyon mete",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit ekspresyon",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var htStrings = {
     autoFocusFirstQuestion: "Konsantre premye kesyon sou yon nouvo paj",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Pèmèt rakoursi chwa",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Montre ba zouti fòma",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Montre endikasyon klavye",
     // "Question order"
@@ -2685,6 +2687,16 @@ export var htStrings = {
       survey: "Menm jan ak sondaj",
       // "Same as container"
       container: "Menm jan ak veso"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Toujou",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Lè editè a gen konsantrasyon",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Lè tèks la chwazi",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Never (sèlman rakoursi klavye)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"

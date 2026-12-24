@@ -29,6 +29,8 @@ export var slStrings = {
     checkbox: "Potrditvena polja",
     // "Long Text"
     comment: "Dolgo besedilo",
+    // [Auto-translated] "Rich Text"
+    richtext: "Bogato besedilo",
     // "Image Picker"
     imagepicker: "Izbirnik slik",
     // "Ranking"
@@ -356,8 +358,6 @@ export var slStrings = {
     choicesLoadedFromWebLinkText: "Pojdi na nastavitve",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Predogled naloženih možnosti izbire",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Brez množice izrazov",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Izraz za urejanje",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var slStrings = {
     autoFocusFirstQuestion: "Samodejno osredotoči prvo vprašanje na novi strani",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Omogočite bližnjice izbire",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Prikaži orodno vrstico za oblikovanje",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Pokaži namige za tipkovnico",
     // "Question order"
@@ -2685,6 +2687,16 @@ export var slStrings = {
       survey: "Enako kot anketa",
       // "Same as container"
       container: "Enako kot vsebnik"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Vedno",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Ko ima urejevalnik fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Ko je besedilo izbrano",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nikoli (samo bližnjice na tipkovnici)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
