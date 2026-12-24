@@ -375,6 +375,12 @@ export class StringEditorViewModelBase extends Base {
 
   public onClick(event: any) {
     event.stopPropagation();
+    // Frame clicks focus the editor on click, after mouseup, so select-all runs here.
+    if (this.justFocused && this.focusedEditor) {
+      select(this.focusedEditor);
+    }
+    // The next gesture must place the caret.
+    this.justFocused = false;
   }
 
   public onFocus(event: any): void {
@@ -401,6 +407,7 @@ export class StringEditorViewModelBase extends Base {
     event.target.spellcheck = true;
     this.focused = true;
     this.justFocused = true;
+    this.focusedEditor = event.target;
     this.onEditorFocused(event.target);
   }
   // Plain editing also blocks Ctrl+B/Ctrl+I. Rich text leaves those to the editor.
@@ -769,6 +776,7 @@ export class StringEditorViewModelBase extends Base {
     return true;
   }
   private justFocused = false;
+  private focusedEditor: HTMLElement;
   public onMouseUp(event: MouseEvent): boolean {
     if (this.justFocused) {
       this.justFocused = false;

@@ -326,14 +326,14 @@ export var koreanStrings = {
     translationStateUntranslated: "{0} 스트링은 번역되지 않습니다",
     // [Auto-translated] "YouTube links are not supported."
     translationYouTubeNotSupported: "YouTube 링크는 지원되지 않습니다.",
-    // [Auto-translated] "Export"
-    themeExportButton: "수출",
-    // [Auto-translated] "Import"
-    themeImportButton: "수입",
-    // [Auto-translated] "Export"
-    surveyJsonExportButton: "수출",
-    // [Auto-translated] "Import"
-    surveyJsonImportButton: "수입",
+    // "Export"
+    themeExportButton: "내보내기",
+    // "Import"
+    themeImportButton: "가져오기",
+    // "Export"
+    surveyJsonExportButton: "내보내기",
+    // "Import"
+    surveyJsonImportButton: "가져오기",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "클립보드에 복사",
     // [Auto-translated] "Format JSON"
@@ -1143,12 +1143,12 @@ export var koreanStrings = {
     "listIsEmpty@customLabels": "커스텀 라벨은 없습니다",
     // [Auto-translated] "No areas"
     "listIsEmpty@areas": "구역 없음",
-    // [Auto-translated] "No columns"
-    "listIsEmpty@columns": "기둥은 없습니다",
+    // "No columns"
+    "listIsEmpty@columns": "열이 없습니다",
     // [Auto-translated] "No layout columns"
     "listIsEmpty@gridLayoutColumns": "레이아웃 칼럼은 없습니다",
-    // [Auto-translated] "No rows"
-    "listIsEmpty@rows": "다툼 금지",
+    // "No rows"
+    "listIsEmpty@rows": "행이 없습니다",
     // [Auto-translated] "No validation rules"
     "listIsEmpty@validators": "검증 규칙은 없습니다",
     // [Auto-translated] "No custom variables"
@@ -3810,12 +3810,12 @@ export var koreanStrings = {
     fontFamily: "글꼴 모음",
     // [Auto-translated] "Regular"
     fontWeightRegular: "일반",
-    // [Auto-translated] "Heavy"
-    fontWeightHeavy: "무겁다",
+    // "Heavy"
+    fontWeightHeavy: "아주 굵게",
     // [Auto-translated] "Semi-bold"
     fontWeightSemiBold: "세미 볼드(Semi-bold)",
-    // [Auto-translated] "Bold"
-    fontWeightBold: "대담한",
+    // "Bold"
+    fontWeightBold: "굵게",
     // [Auto-translated] "Color"
     color: "색",
     // [Auto-translated] "Placeholder color"
@@ -4513,23 +4513,23 @@ export var koreanStrings = {
       sourceField: {
         // [Auto-translated] "template question"
         paneldynamic: "템플릿 질문",
-        // [Auto-translated] "column"
-        default: "기둥"
+        // "column"
+        default: "열"
       },
       // the noun for the container level an unknown trigger-target segment belongs to
       segmentNoun: {
         // [Auto-translated] "template question"
         paneldynamic: "템플릿 질문",
-        // [Auto-translated] "column"
-        matrixdynamic: "기둥",
+        // "column"
+        matrixdynamic: "열",
         // [Auto-translated] "item"
         multipletext: "항목",
         // [Auto-translated] "row"
         matrix: "로우",
         // [Auto-translated] "row"
         matrixdropdownRow: "로우",
-        // [Auto-translated] "column"
-        matrixdropdownColumn: "기둥",
+        // "column"
+        matrixdropdownColumn: "열",
         // [Auto-translated] "field"
         default: "필드"
       }
