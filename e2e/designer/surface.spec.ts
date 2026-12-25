@@ -132,21 +132,24 @@ test.describe(title, () => {
   });
 
   test("Image picker items stay within a narrow design surface", async ({ page }) => {
-    await page.setViewportSize({ width: 1000, height: 800 });
+    // The picker has to be narrower than minImageWidth (200px) to reproduce #8319
+    await page.setViewportSize({ width: 1300, height: 900 });
     await explicitErrorHandler(page);
     await setJSON(page, {
       elements: [{
+        type: "checkbox",
+        name: "q1",
+        choices: ["Item 1", "Item 2", "Item 3"]
+      }, {
         type: "panel",
         name: "panel1",
         startWithNewLine: false,
         elements: [{
           type: "imagepicker",
-          name: "q1",
+          name: "q2",
           choices: [
-            { value: "lion", imageLink: "lion.jpg" },
-            { value: "giraffe", imageLink: "lion.jpg" },
-            { value: "panda", imageLink: "lion.jpg" },
-            { value: "camel", imageLink: "lion.jpg" }
+            { value: "left", imageLink: leftArrowImageLink },
+            { value: "right", imageLink: rigthArrowImageLink }
           ],
           imageFit: "cover"
         }]
@@ -154,15 +157,22 @@ test.describe(title, () => {
     });
 
     const root = page.locator(".sd-imagepicker").filter({ visible: true });
-    await expect(root).toBeVisible();
-    const rootWidth = await root.evaluate((element) => element.getBoundingClientRect().width);
     const wrappers = page.locator(".svc-image-item-value-wrapper").filter({ visible: true });
-    await expect(wrappers).toHaveCount(5);
+    const images = root.locator("img");
+    await expect(wrappers).toHaveCount(3);
+    await expect(images).toHaveCount(2);
 
-    for (let index = 0; index < await wrappers.count(); index++) {
-      const wrapperWidth = await wrappers.nth(index).evaluate((element) => element.getBoundingClientRect().width);
-      expect(wrapperWidth).toBeLessThanOrEqual(rootWidth + 1);
-    }
+    await expect(async () => {
+      const rootWidth = await root.evaluate((element) => element.getBoundingClientRect().width);
+      expect(rootWidth).toBeLessThan(200);
+
+      const wrapperWidths = await wrappers.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().width));
+      expect(Math.max(...wrapperWidths)).toBeLessThanOrEqual(rootWidth + 1);
+
+      // The default minImageHeight is 133px
+      const imageHeights = await images.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().height));
+      expect(Math.min(...imageHeights)).toBeGreaterThanOrEqual(132);
+    }).toPass({ timeout: 5000 });
   });
 
   test("Check imagepicker add/delete - 5817", async ({ page }) => {
