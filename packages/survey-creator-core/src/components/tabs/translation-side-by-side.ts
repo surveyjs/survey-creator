@@ -1212,13 +1212,13 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   public showAllElementStrings: boolean = false;
   public onShowAllElementStringsChanged: (value: boolean) => void;
   public showQuestionStringsDialog(paneQuestion: Question): void {
-    this.showElementStringsDialog(!!this.survey ? this.survey.getQuestionByName(paneQuestion.name) : undefined);
+    this.showElementStringsDialog(getTranslationElementByKey(this.survey, getTranslationElementKey(paneQuestion)));
   }
   public showPageStringsDialog(panePage: PageModel): void {
     this.showElementStringsDialog(!!this.survey ? this.survey.getPageByName(panePage.name) : undefined);
   }
   public showPanelStringsDialog(panePanel: PanelModel): void {
-    this.showElementStringsDialog(!!this.survey ? this.survey.getPanelByName(panePanel.name) : undefined);
+    this.showElementStringsDialog(getTranslationElementByKey(this.survey, getTranslationElementKey(panePanel)));
   }
   public showSurveyStringsDialog(): void {
     this.showElementStringsDialog(this.survey);

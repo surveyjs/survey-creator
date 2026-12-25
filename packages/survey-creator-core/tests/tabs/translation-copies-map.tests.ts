@@ -167,9 +167,9 @@ test("build reads only the strings of a choice: no choice panel is created in th
 
 // The copies map must pair exactly the strings the translation tree lists: a string the tree has and
 // the map misses cannot be edited or mirrored in the panes. The survey covers every branch of the
-// tree walk - panels, a dynamic panel, choices (one with visibleIf), a matrix with columns and
-// per-column choices, single-matrix cells, validators, completedHtmlOnCondition, a custom
-// localizable property and a custom item-value property.
+// tree walk - panels, a dynamic panel, choices (one with visibleIf, one with elements: a question
+// and a panel with a question), a matrix with columns and per-column choices, single-matrix cells,
+// validators, completedHtmlOnCondition, a custom localizable property and a custom item-value property.
 const paritySurveyJSON = {
   title: "Survey title",
   completedHtmlOnCondition: [{ expression: "{q2} = 1", html: "Done 1" }],
@@ -181,7 +181,16 @@ const paritySurveyJSON = {
           type: "panel", name: "panel1", title: "Panel 1",
           elements: [{
             type: "radiogroup", name: "q1", title: "Question 1", parityText: "Custom q1",
-            choices: [{ value: "a", text: "A", visibleIf: "{q2} = 1", parityItemText: "Custom a" }, "b"]
+            choices: [
+              { value: "a", text: "A", visibleIf: "{q2} = 1", parityItemText: "Custom a" },
+              {
+                value: "b",
+                elements: [
+                  { type: "text", name: "cq1", title: "Choice question" },
+                  { type: "panel", name: "cp1", title: "Choice panel", elements: [{ type: "text", name: "cq2", description: "Choice deep" }] }
+                ]
+              }
+            ]
           }]
         },
         {
@@ -256,6 +265,8 @@ test("parity: the copies map pairs every string of the translation tree, each wi
       real.locTitle, real.completedHtmlOnCondition[0].locHtml,
       real.getPageByName("page1").locTitle, real.getPanelByName("panel1").locTitle,
       q1.locTitle, (<any>q1).locParityText, q1.choices[0].locText, (<any>q1.choices[0]).locParityItemText,
+      real.getQuestionByName("cq1").locTitle, real.getQuestionByName("cq2").parent.locTitle,
+      real.getQuestionByName("cq2").locTitle, real.getQuestionByName("cq2").locDescription,
       dp1.locTemplateTitle, dp1.template.getQuestionByName("dq1").locTitle, dp1.template.getQuestionByName("dq1").locPlaceholder,
       md1.columns[0].locTitle, md1.columns[0].choices[0].locText, md1.rows[0].locText,
       m1.cells.getCellDisplayLocText("default", m1.columns[0]), m1.cells.getCellDisplayLocText("r1", m1.columns[1]),
@@ -265,6 +276,36 @@ test("parity: the copies map pairs every string of the translation tree, each wi
       expect(treeStrings.indexOf(locStr), "tree string #" + index).toBeGreaterThan(-1);
     });
   });
+});
+
+test("build pairs a string nested in a choice with the same string of the copy's choice, and creates no other choice panel", () => {
+  const real = createParitySurvey();
+  const copy = createParitySurvey();
+  const map = new TranslationCopiesMap();
+  map.build(createRoot(real), copy);
+  const realCq2 = real.getQuestionByName("cq2");
+  const copyCq2 = copy.getQuestionByName("cq2");
+  expect(map.getEditableCopy(real.getQuestionByName("cq1").locTitle)).toBe(copy.getQuestionByName("cq1").locTitle);
+  expect(map.getEditableCopy((<any>realCq2.parent).locTitle)).toBe((<any>copyCq2.parent).locTitle);
+  expect(map.getEditableCopy(realCq2.locDescription)).toBe(copyCq2.locDescription);
+  [real, copy].forEach(survey => {
+    const q1 = <QuestionCheckboxModel>survey.getQuestionByName("q1");
+    expect(q1.choices[0].isPanelCreated).toBe(false);
+    expect(q1.choices[1].isPanelCreated).toBe(true);
+  });
+});
+// A choice of the copy whose elements are in another order: a named element is paired by its name.
+test("build pairs a nested element by its name when the copy's choice lists the elements in another order", () => {
+  const real = createParitySurvey();
+  const copy = createParitySurvey();
+  const copyPanel = (<QuestionCheckboxModel>copy.getQuestionByName("q1")).choices[1].createdPanel;
+  const cq1 = copy.getQuestionByName("cq1");
+  copyPanel.removeElement(cq1);
+  copyPanel.addElement(cq1);
+  const map = new TranslationCopiesMap();
+  map.build(createRoot(real), copy);
+  expect(map.getEditableCopy(real.getQuestionByName("cq1").locTitle)).toBe(cq1.locTitle);
+  expect(map.getEditableCopy(real.getQuestionByName("cq2").locDescription)).toBe(copy.getQuestionByName("cq2").locDescription);
 });
 
 // The tree lists an item value's text whatever the flags of the "text" property, so the map pairs it

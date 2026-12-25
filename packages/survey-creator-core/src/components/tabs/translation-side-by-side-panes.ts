@@ -4,7 +4,7 @@ import {
 import { isContentElement } from "../../utils/creator-utils";
 import { ITranslationDropdownOwner, translationDropdownComponentName } from "./translation-dropdown";
 import { ITranslationHtmlOwner, translationHtmlComponentName } from "./translation-html";
-import { getTranslationElementKey } from "./translation-tree-walk";
+import { getChoiceElements, getTranslationElementKey } from "./translation-tree-walk";
 import { TranslationRowEqualizer, equalizerSourceSide, equalizerTargetSide } from "./translation-row-equalizer";
 import { setTranslationSurface } from "./translation-surface";
 
@@ -68,6 +68,7 @@ export class SideBySidePanes {
         }
       });
       survey.setJsonObject(json);
+      this.expandChoicePanels(survey);
       // The panes are page-driven by the page dropdown; the runtime navigation UI
       // (navigation bar, progress bar, TOC) is not shown.
       survey.showNavigationButtons = false;
@@ -110,6 +111,38 @@ export class SideBySidePanes {
         this.setupHtmlQuestions(survey);
         this.owner.setupTargetSurvey(survey);
       }
+    });
+  }
+  // A choice panel (choices[].elements) shows only while its choice is selected (survey-core's
+  // updateItemIsPanelShowing, run on every rendered value change), so the panes would hide the
+  // nested elements and their strings. Every choice that has elements shows its panel in both
+  // panes, whatever the value: the nested strings are translated in place and the rows of the two
+  // panes stay aligned. Read through createdPanel (see getChoiceElements): a choice without
+  // elements gets no panel.
+  // survey-core workaround: a choice has no option to keep its panel shown, so the setter of each
+  // such choice of a pane is overridden to show the panel while the choice has elements.
+  // The question first-renders its showing choice panels when it is first rendered itself, and a
+  // design-mode pane first-renders its questions while the JSON loads, before the panels show here:
+  // each panel is first-rendered here, or it would build no rows and render as an empty frame.
+  private expandChoicePanels(survey: SurveyModel): void {
+    this.forEachChoicePanel(survey.getAllQuestions(false, true), (question: any, index: number) => {
+      const item = question.choices[index];
+      const setIsPanelShowing = item.setIsPanelShowing;
+      item.setIsPanelShowing = (val: boolean): void => setIsPanelShowing.call(item, val || item.hasElements);
+      item.setIsPanelShowing(true);
+      item.panelFirstRendering();
+    });
+  }
+  // Every choice of the questions that has elements (see getChoiceElements): its question and its
+  // index. The callers pass survey.getAllQuestions(false, true): includeDesignTime lists the
+  // questions of the choice panels (a select question in a choice panel has choice panels of its
+  // own) and of the dynamic panel templates, which the panes render.
+  private forEachChoicePanel(questions: Array<Question>, callback: (question: Question, index: number) => void): void {
+    questions.forEach((question: any) => {
+      if (!Array.isArray(question.choices)) return;
+      question.choices.forEach((item: any, index: number) => {
+        if (getChoiceElements(item).length > 0) callback(question, index);
+      });
     });
   }
   // An html question has no title row to hold its translate action and renders its html without a
@@ -157,6 +190,11 @@ export class SideBySidePanes {
     updateFlag();
     survey.onCurrentPageChanged.add(updateFlag);
   }
+  // Every panel a pane renders: includeDesignTime lists the panels nested in choices and the ones of the
+  // dynamic panel templates and the detail panels.
+  private getAllPanels(survey: SurveyModel): Array<PanelModel> {
+    return <Array<PanelModel>>survey.getAllPanels(false, true);
+  }
   // Empty titles must still host the translate actions, but only of an element with a header to
   // translate: the survey, a page or a panel with a title or a description in any locale (see
   // elementHasHeaderStrings). Its empty title gets a placeholder text (shown by the target pane's
@@ -175,11 +213,13 @@ export class SideBySidePanes {
       if (!elementHasHeaderStrings(container)) return;
       (<any>container.locTitle).placeholder = placeholder;
       if (!container.hasTitle) {
-        container.setPropertyValue("hasTextInTitle", true);
+        // Not setPropertyValue: survey-core resets the stored value when the container is attached to the
+        // survey again. A dynamic panel does this with its template on the first rendering of its page.
+        Object.defineProperty(container, "hasTextInTitle", { get: (): boolean => true, configurable: true });
       }
     };
     survey.pages.forEach(page => setupTitleRow(page, "pe.pageTitlePlaceholder"));
-    survey.getAllPanels().forEach(panel => setupTitleRow(<PanelModel>panel, "pe.panelTitlePlaceholder"));
+    this.getAllPanels(survey).forEach(panel => setupTitleRow(panel, "pe.panelTitlePlaceholder"));
   }
   // The target pane keeps a visible header row even for an empty string: an empty title shows
   // the placeholder in its string editor, a description shows the target-locale text when one
@@ -209,13 +249,15 @@ export class SideBySidePanes {
       addEmptySpace(page.locTitle, targetPage.locTitle);
       addEmptySpace(page.locDescription, targetPage.locDescription);
     });
-    sourceSurvey.getAllPanels().forEach(panelObj => {
-      const panel = <PanelModel>panelObj;
+    // By position, as the two panes load the same JSON: getPanelByName does not find the panels of the
+    // templates, and their names repeat.
+    const targetPanels = this.getAllPanels(targetSurvey);
+    this.getAllPanels(sourceSurvey).forEach((panel, index) => {
       // Only panels with a title row: a panel without translatable strings renders no row in
       // either pane, and a blank space would force one (hasTitle checks the rendered text).
       if (!(<any>panel.locTitle).placeholder) return;
-      const targetPanel = <PanelModel>targetSurvey.getPanelByName(panel.name);
-      if (!targetPanel) return;
+      const targetPanel = targetPanels[index];
+      if (!targetPanel || targetPanel.name !== panel.name) return;
       addEmptySpace(panel.locTitle, targetPanel.locTitle);
       addEmptySpace(panel.locDescription, targetPanel.locDescription);
     });
@@ -342,11 +384,26 @@ export class SideBySidePanes {
       const targetPage = target.getPageByName(page.name);
       if (!!targetPage) pairRows(page, targetPage);
     });
-    source.getAllPanels().forEach(panelObj => {
-      const panel = <PanelModel>panelObj;
+    // By position (see setupSourceEmptySpaces).
+    const targetPanels = this.getAllPanels(target);
+    this.getAllPanels(source).forEach((panel, index) => {
       if (isContentElement(panel)) return;
-      const targetPanel = <PanelModel>target.getPanelByName(panel.name);
-      if (!!targetPanel) pairRows(panel, targetPanel);
+      const targetPanel = targetPanels[index];
+      if (!!targetPanel && targetPanel.name === panel.name) pairRows(panel, targetPanel);
+    });
+    // The internal panels of the choices: unnamed (their names come from ids, which differ in the
+    // two panes), so paired through their question and the choice index. The questions are paired
+    // by position, as the two panes load the same JSON: getQuestionByName does not find the
+    // questions of a dynamic panel template.
+    const sourceQuestions = source.getAllQuestions(false, true);
+    const targetQuestions = target.getAllQuestions(false, true);
+    const targetOf = new Map<Question, Question>();
+    sourceQuestions.forEach((question: Question, index: number) => targetOf.set(question, targetQuestions[index]));
+    this.forEachChoicePanel(sourceQuestions, (question: any, index: number) => {
+      const targetQuestion = <any>targetOf.get(question);
+      if (!targetQuestion || targetQuestion.name !== question.name || !Array.isArray(targetQuestion.choices)) return;
+      const targetItem = targetQuestion.choices[index];
+      if (getChoiceElements(targetItem).length > 0) pairRows(question.choices[index].createdPanel, targetItem.createdPanel);
     });
   }
   private pairLazyRows(sourceRow: QuestionRowModel, targetRow: QuestionRowModel): void {

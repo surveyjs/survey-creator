@@ -23,7 +23,7 @@ import {
   translationActionsCaptionName, translationActionsPanelName, translationCsvActions
 } from "./translation-side-panel";
 import {
-  forEachItemValueString, forEachMatrixCell, forEachTranslatableChild, isItemValueArray, isTranslationElement
+  forEachItemValueString, forEachMatrixCell, forEachTranslatableChild, getAllTranslationPanels, isItemValueArray, isTranslationElement
 } from "./translation-tree-walk";
 
 // The ANSI code page Excel on Windows saves "CSV (comma delimited)" in, by the locale of its letters.
@@ -52,7 +52,8 @@ const localizationNameByProperty: { [key: string]: string | ((obj: any) => strin
 // the strings themselves would mean building the translation tree. Not getAllQuestions(false, false, true):
 // it builds the rows of every page, which the designer defers until a page renders.
 function getSurveyElementCount(survey: SurveyModel): number {
-  return getQuestionsCount(survey.getAllQuestions()) + survey.getAllPanels().length;
+  // The questions nested in choices are counted by getNestedQuestions, the panels there by getAllTranslationPanels.
+  return getQuestionsCount(survey.getAllQuestions()) + getAllTranslationPanels(survey).length;
 }
 function getQuestionsCount(questions: Array<Question>): number {
   return questions.reduce((count, question) => count + getNestedQuestionsCount(question), 0);
@@ -521,7 +522,12 @@ export class TranslationGroup extends TranslationItemBase {
           this.addNewGroup(new TranslationGroup(prop.name, items, this.translation, editorLocalization.getPropertyName(prop.name), true));
         }
       },
-      onObject: (prop: JsonObjectProperty, obj: Base, index: number): void => this.createGroup(obj, prop, index),
+      // A group of the select question, as an element of a panel is a group of the panel. Not gated by
+      // the visibility of the item-value property: the element's strings are not the choices' strings.
+      // An unnamed element is named by its choice index and its own: "choices[1][0]".
+      onChoiceElement: (prop: JsonObjectProperty, item: ItemValue, itemIndex: number, element: Base, elementIndex: number): void =>
+        this.createGroup(element, prop, "[" + itemIndex + "][" + elementIndex + "]"),
+      onObject: (prop: JsonObjectProperty, obj: Base, index: number): void => this.createGroup(obj, prop, "[" + index + "]"),
       onCells: (prop: JsonObjectProperty, cells: MatrixCells): void => {
         if (this.canShowProperty(prop, true)) {
           this.createMatrixCellsGroup(prop, cells);
@@ -612,12 +618,12 @@ export class TranslationGroup extends TranslationItemBase {
     }
     return "";
   }
-  private createGroup(obj: any, property: JsonObjectProperty, index: number): void {
+  // indexText names an unnamed object: "[<index>]" after the property name.
+  private createGroup(obj: any, property: JsonObjectProperty, indexText: string): void {
     if (!!this.translation && !!this.translation.canShowElementGroup && !this.translation.canShowElementGroup(obj)) return;
     let name = obj["name"];
     let text = name;
     if (!name) {
-      const indexText = "[" + index.toString() + "]";
       name = property.name + indexText;
       text = editorLocalization.getPropertyName(property.name) + indexText;
     }
