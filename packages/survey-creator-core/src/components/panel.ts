@@ -1,4 +1,4 @@
-import { Action, ActionContainer, ComputedUpdater, property, SurveyElement } from "survey-core";
+import { Action, ActionContainer, ComputedUpdater, IActionAppearance, property, SurveyElement } from "survey-core";
 import { QuestionAdornerViewModel } from "./question";
 import { notShortCircuitAnd } from "../utils/utils";
 
@@ -12,6 +12,9 @@ export class PanelAdornerViewModel extends QuestionAdornerViewModel {
         iconName: new ComputedUpdater(() => this.isCompact ? "icon-add_24x24" : "") as unknown as string,
         showTitle: new ComputedUpdater(() => !this.isCompact) as unknown as boolean,
         title: this.creator.getLocString("ed.addNewQuestion"),
+        // In an empty panel the button is the main call to action (secondary); once the panel has
+        // questions, it is tertiary, as the other actions of the container
+        appearance: new ComputedUpdater(() => ({ mode: this.isEmptyElement ? "secondary" : "tertiary" })) as unknown as Partial<IActionAppearance>,
         action: () => {
           this.addNewQuestion();
         }
