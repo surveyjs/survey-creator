@@ -308,8 +308,8 @@ export var spanishTranslation = {
     translationClearAll: "Borrar todo",
     // "Clear all translations in this language?"
     translationClearAllTitle: "¿Borrar todas las traducciones en este idioma?",
-    // "You will not be able to restore it"
-    translationClearAllMessage: "No podrá restaurarlo",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Puede restaurar estas traducciones con «Deshacer».",
     // "Actions"
     translationActions: "Acciones",
     // "Download as CSV"

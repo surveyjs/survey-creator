@@ -308,8 +308,8 @@ export var hrStrings = {
     translationClearAll: "Očisti sve",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Očistiti sve prijevode za {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nećete ga moći vratiti",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Ove prijevode možete vratiti pomoću naredbe „Poništiti”.",
     // [Auto-translated] "Actions"
     translationActions: "Akcije",
     // [Auto-translated] "Download as CSV"

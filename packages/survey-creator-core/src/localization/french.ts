@@ -308,8 +308,8 @@ export var frenchTranslation = {
     translationClearAll: "Tout effacer",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Effacer toutes les traductions pour {0} ?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Vous ne pourrez pas le restaurer",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Vous pouvez restaurer ces traductions avec le bouton « Annuler » de la barre d'outils.",
     // [Auto-translated] "Actions"
     translationActions: "Actions",
     // [Auto-translated] "Download as CSV"

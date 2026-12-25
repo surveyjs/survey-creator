@@ -308,8 +308,8 @@ export var skStrings = {
     translationClearAll: "Vymazať všetko",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Vymazať všetky preklady pre {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nebudete ho môcť obnoviť",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Tieto preklady môžete obnoviť pomocou tlačidla „Späť“.",
     // [Auto-translated] "Actions"
     translationActions: "Akcie",
     // [Auto-translated] "Download as CSV"

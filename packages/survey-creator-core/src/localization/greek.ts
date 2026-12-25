@@ -308,8 +308,8 @@ export var grStrings = {
     translationClearAll: "Καθαρισμός Όλων",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Να καθαρίσω όλες τις μεταφράσεις για {0};",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Δεν θα μπορέσεις να το επαναφέρεις",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Μπορείς να επαναφέρεις αυτές τις μεταφράσεις με την «Αναίρεση».",
     // [Auto-translated] "Actions"
     translationActions: "Ενέργειες",
     // [Auto-translated] "Download as CSV"

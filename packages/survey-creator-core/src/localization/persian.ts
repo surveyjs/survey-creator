@@ -308,8 +308,8 @@ export var persianStrings = {
     translationClearAll: "پاک کردن همه",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "همه ترجمه ها را برای {0} پاک کنید؟",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "شما قادر به بازیابی آن نخواهید بود",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "می‌توانید این ترجمه‌ها را با «بازگردانی» بازیابی کنید.",
     // [Auto-translated] "Actions"
     translationActions: "اقدامات",
     // [Auto-translated] "Download as CSV"

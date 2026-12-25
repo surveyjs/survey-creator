@@ -99,6 +99,7 @@ import { SurveyElementAdornerBase } from "./components/survey-element-adorner-ba
 import { TabbedMenuContainer, TabbedMenuItem } from "./tabbed-menu";
 import { doMachineStringsTranslation } from "./utils/creator-locstrings";
 import { getCreatorRichTextEditMode } from "./utils/rich-text";
+import { UnfocusedShortcuts } from "./unfocused-shortcuts";
 
 import { iconsV1, iconsV2 } from "./svgbundle";
 
@@ -3996,6 +3997,7 @@ export class SurveyCreatorModel extends Base
   }
 
   private _rootElementValue: HTMLElement;
+  private unfocusedShortcuts = new UnfocusedShortcuts(this);
   public get rootElement(): HTMLElement {
     return this._rootElementValue;
   }
@@ -4003,6 +4005,7 @@ export class SurveyCreatorModel extends Base
     this._rootElementValue = element;
     ensureBaseThemeStyles(element);
     this.initKeyboardShortcuts(element);
+    if (!!element)this.unfocusedShortcuts.attach();
     // Creator's own controls (tabs, switchers, action buttons) carry `data-sv-tooltip` too;
     // install the tooltip here so it does not depend on a survey action being rendered first.
     // Passing the root (not its document) also covers the shadow root the creator is rendered in.
@@ -4012,6 +4015,7 @@ export class SurveyCreatorModel extends Base
   }
   public unsubscribeRootElement() {
     this.removeKeyboardShortcuts(this._rootElementValue);
+    this.unfocusedShortcuts.detach();
     this.resetResponsivityManager();
     this.unsubscribeFromReducedMotion();
   }
@@ -5069,6 +5073,7 @@ export class SurveyCreatorModel extends Base
 
   public dispose(): void {
     this.isCreatorDisposed = true;
+    this.unfocusedShortcuts.detach();
     this.unsubscribeFromReducedMotion();
     this.variablePresetsModelValue?.dispose();
     this.variablePresetsModelValue = undefined;

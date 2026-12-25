@@ -308,8 +308,8 @@ export var bgStrings = {
     translationClearAll: "Изчисти всичко",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Да изчистя всички преводи за {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Няма да можете да го възстановите",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Можете да възстановите тези преводи с бутона „Отмяна“ в лентата с инструменти.",
     // [Auto-translated] "Actions"
     translationActions: "Действия",
     // [Auto-translated] "Download as CSV"

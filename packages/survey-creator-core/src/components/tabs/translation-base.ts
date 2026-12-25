@@ -235,6 +235,8 @@ export class TranslationItem extends TranslationItemBase {
     this.locString.setLocaleText(loc, null);
   }
   public deleteLocaleStrings(locale: string): void {
+    // Nothing to delete: a list of strings (dataList) reports a change even then, and it becomes a part of the undo step
+    if (!!locale && this.locString.getLocales().indexOf(locale) < 0) return;
     this.setLocText(locale, undefined);
   }
   public getDefaultLocaleText(ignorePlaceHolder: boolean = false): string {

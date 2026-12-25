@@ -308,8 +308,8 @@ export var polishStrings = {
     translationClearAll: "Wyczyść wszystko",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Wyczyścić wszystkie tłumaczenia dla {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nie będziesz mógł go przywrócić",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Możesz przywrócić te tłumaczenia za pomocą opcji „Cofnij”.",
     // [Auto-translated] "Actions"
     translationActions: "Działania",
     // [Auto-translated] "Download as CSV"

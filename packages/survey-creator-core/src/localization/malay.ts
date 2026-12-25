@@ -308,8 +308,8 @@ export var msStrings = {
     translationClearAll: "Kosongkan semua",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Bersihkan semua terjemahan untuk {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Anda tidak akan dapat memulihkannya",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Anda boleh memulihkan terjemahan ini dengan “Buat Asal”.",
     // [Auto-translated] "Actions"
     translationActions: "Tindakan",
     // [Auto-translated] "Download as CSV"

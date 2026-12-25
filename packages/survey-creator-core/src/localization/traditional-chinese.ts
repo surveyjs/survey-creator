@@ -308,8 +308,8 @@ export var traditionalChineseTranslation = {
     translationClearAll: "清除全部",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "清除所有翻譯{0}？",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "你將無法將其恢復",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "你可以使用「還原」恢復這些翻譯。",
     // [Auto-translated] "Actions"
     translationActions: "行動",
     // [Auto-translated] "Download as CSV"

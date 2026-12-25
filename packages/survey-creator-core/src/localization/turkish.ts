@@ -308,8 +308,8 @@ export var turkishStrings = {
     translationClearAll: "Tümünü Temizle",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Tüm çevirileri temizle{0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Geri yükleyemeyeceksiniz",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Bu çevirileri “Geri” ile geri yükleyebilirsiniz.",
     // [Auto-translated] "Actions"
     translationActions: "Eylemler",
     // [Auto-translated] "Download as CSV"

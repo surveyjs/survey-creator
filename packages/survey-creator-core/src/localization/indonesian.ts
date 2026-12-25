@@ -308,8 +308,8 @@ export var indonesianStrings = {
     translationClearAll: "Bersihkan Semua",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Menghapus semua terjemahan untuk {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Anda tidak akan bisa mengembalikannya",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Anda dapat memulihkan terjemahan ini dengan “Urungkan”.",
     // [Auto-translated] "Actions"
     translationActions: "Tindakan",
     // [Auto-translated] "Download as CSV"

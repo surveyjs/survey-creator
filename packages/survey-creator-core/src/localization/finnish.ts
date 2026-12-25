@@ -308,8 +308,8 @@ export var fiStrings = {
     translationClearAll: "Tyhjennä kaikki",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Tyhjennetäänkö kaikki käännökset {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Et pysty palauttamaan sitä",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Voit palauttaa nämä käännökset Kumoa-toiminnolla.",
     // [Auto-translated] "Actions"
     translationActions: "Toiminta",
     // [Auto-translated] "Download as CSV"
