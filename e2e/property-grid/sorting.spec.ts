@@ -107,7 +107,8 @@ test.describe(title, () => {
 
   test("edit the default sort of a dynamic panel as sort levels", async ({ page }) => {
     await setJSON(page, panelJSON);
-    await page.locator("[data-name='panel']").first().click();
+    // Select the dynamic panel from its header so the property grid shows the Entries tab.
+    await page.locator("[data-name='panel']").first().locator(".sd-element__header").first().click();
     await page.locator(".svc-sidebar-tabs").getByTitle("Entries", { exact: true }).click();
     await addLevel(page).click();
     await pick(page, 1, 0, "Question 2");
