@@ -1,4 +1,4 @@
-import { Base, ItemValue, JsonObjectProperty, LocalizableString, MatrixCells, Serializer, SurveyModel, settings as surveySettings } from "survey-core";
+import { Base, ItemValue, JsonObjectProperty, LocalizableString, MatrixCells, PanelModel, Serializer, SurveyModel, settings as surveySettings } from "survey-core";
 
 // One walk over the objects of a survey that hold translatable strings. The translation tree
 // (TranslationGroup) builds its groups and items from it, and the copies map (TranslationCopiesMap)
@@ -9,15 +9,29 @@ import { Base, ItemValue, JsonObjectProperty, LocalizableString, MatrixCells, Se
 export function isTranslationElement(obj: any): boolean {
   return !!obj && (!!obj.isPage || !!obj.isPanel || !!obj.isQuestion);
 }
-// The key of the survey or of an element, by its name: "survey", "page:<name>", "panel:<name>",
-// "question:<name>". It stays the same for a copy of the element (the side-by-side panes) and
-// for an element that was replaced (an undo, a JSON reload). Undefined for any other object.
+// The question whose template an element belongs to: a dynamic panel, a matrix with a detail panel.
+function getTemplateOwner(element: any): any {
+  let root = element;
+  while(!!root.parent) root = root.parent;
+  const owner = root.selectedElementInDesign;
+  return owner !== root ? owner : undefined;
+}
+// The name of an element. The names in different templates repeat ("name" in two dynamic panels), so an
+// element of a template has the names of the template owners before its own.
+const templateOwnerSeparator = "\n";
+function getElementKeyName(element: any): string {
+  const owner = getTemplateOwner(element);
+  return !!owner ? getElementKeyName(owner) + templateOwnerSeparator + element.name : element.name;
+}
+// The key of the survey or of an element, by its name (see getElementKeyName): "survey", "page:<name>",
+// "panel:<name>", "question:<name>". It stays the same for a copy of the element (the side-by-side
+// panes) and for an element that was replaced (an undo, a JSON reload). Undefined for any other object.
 export function getTranslationElementKey(obj: any): string {
   if (!obj) return undefined;
   if (obj instanceof SurveyModel) return "survey";
   if (obj.isPage) return "page:" + obj.name;
-  if (obj.isPanel) return "panel:" + obj.name;
-  if (obj.isQuestion) return "question:" + obj.name;
+  if (obj.isPanel) return "panel:" + getElementKeyName(obj);
+  if (obj.isQuestion) return "question:" + getElementKeyName(obj);
   return undefined;
 }
 // The survey object a getTranslationElementKey key stands for.
@@ -28,8 +42,38 @@ export function getTranslationElementByKey(survey: SurveyModel, key: string): Ba
   const type = key.substring(0, index);
   const name = key.substring(index + 1);
   if (type === "page") return survey.getPageByName(name);
-  if (type === "panel") return survey.getPanelByName(name);
-  return survey.getQuestionByName(name);
+  const isPanel = type === "panel";
+  const element = <any>(isPanel ? survey.getPanelByName(name) : survey.getQuestionByName(name));
+  if (!!element && getTranslationElementKey(element) === key) return element;
+  // The survey does not find the elements of a template by name. The includeDesignTime flag lists them.
+  const elements = <Array<any>>(isPanel ? survey.getAllPanels(false, true) : survey.getAllQuestions(false, true));
+  return elements.filter(el => getTranslationElementKey(el) === key)[0];
+}
+// A panel among the elements of a choice (choices[].elements), at any depth.
+function isInChoicePanel(panel: any): boolean {
+  for (let parent = panel.parent; !!parent; parent = parent.parent) {
+    if (!!parent["choiceItem"]) return true;
+  }
+  return false;
+}
+// survey.getAllPanels() with the panels nested in choices. Not getAllPanels(false, false, true): it
+// builds the rows of every page, which the designer defers until a page renders, and lists the panels
+// of the dynamic panel items and of the opened detail panels as well. The includeDesignTime flag adds
+// the panels of the dynamic panel templates, so only the ones in choices are taken from that list.
+export function getAllTranslationPanels(survey: SurveyModel): Array<PanelModel> {
+  const nestedPanels = survey.getAllPanels(false, true).filter(isInChoicePanel);
+  return <Array<PanelModel>>survey.getAllPanels().concat(nestedPanels);
+}
+// The questions and panels of a choice's panel (choices[].elements). Empty for an item value that
+// is not a choice, for a choice of a question that does not support elements in choices (the
+// dropdown, the tagbox, the ranking: survey-core does not render them and getAllQuestions does
+// not list them, though getQuestionByName finds them), for a choice that has no panel and for an
+// empty one. Read through createdPanel: the panel getter (and item.elements, which reads it)
+// creates the panel and links it to the survey.
+export function getChoiceElements(item: any): Array<Base> {
+  if (!item || !item.supportElements) return [];
+  const panel = <PanelModel>item.createdPanel;
+  return !!panel ? <Array<Base>><any>panel.elements : [];
 }
 
 // Choices, rows, rate values, ...: the tree lists an item value's strings, not its own arrays.
@@ -75,6 +119,10 @@ export interface ITranslationTreeVisitor {
   // A non-empty array of item values (see forEachItemValueString). Their own arrays are never
   // read: a getter there creates the object it returns (a choice's panel).
   onItemValues(prop: JsonObjectProperty, items: Array<ItemValue>): void;
+  // A question or a panel of a choice's panel (see getChoiceElements), right after the array
+  // of item values the choice belongs to, choice by choice, element by element. The internal
+  // choice panel itself is not reported: it has no strings of its own (its JSON is the elements).
+  onChoiceElement(prop: JsonObjectProperty, item: ItemValue, itemIndex: number, element: Base, elementIndex: number): void;
   // An object of any other non-empty array (a page, an element, a column, a validator, ...).
   onObject(prop: JsonObjectProperty, obj: Base, index: number): void;
   // The cells of a single matrix, after the arrays. Empty cells are reported as well.
@@ -98,6 +146,10 @@ export function forEachTranslatableChild(obj: Base, visitor: ITranslationTreeVis
     if (!Array.isArray(value) || value.length === 0) return;
     if (isItemValueArray(value)) {
       visitor.onItemValues(prop, value);
+      value.forEach((item: ItemValue, itemIndex: number) => {
+        getChoiceElements(item).forEach((element: Base, elementIndex: number) =>
+          visitor.onChoiceElement(prop, item, itemIndex, element, elementIndex));
+      });
       return;
     }
     value.forEach((child: any, index: number) => {

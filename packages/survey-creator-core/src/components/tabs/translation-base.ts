@@ -11,6 +11,7 @@ import {
 import { SurveyElementActionContainer } from "../action-container-view-model";
 import { getActualLocaleName } from "../../utils/creator-locstrings";
 import { escapeHtml } from "../../utils/html";
+import { getCreatorRichTextEditMode } from "../../utils/rich-text";
 import { unparse, parse } from "papaparse";
 import { editorLocalization, getLocString } from "../../editorLocalization";
 import { EmptySurveyCreatorOptions, ISurveyCreatorOptions, settings } from "../../creator-settings";
@@ -22,7 +23,7 @@ import {
   translationActionsCaptionName, translationActionsPanelName, translationCsvActions
 } from "./translation-side-panel";
 import {
-  forEachItemValueString, forEachMatrixCell, forEachTranslatableChild, isItemValueArray, isTranslationElement
+  forEachItemValueString, forEachMatrixCell, forEachTranslatableChild, getAllTranslationPanels, isItemValueArray, isTranslationElement
 } from "./translation-tree-walk";
 
 // The ANSI code page Excel on Windows saves "CSV (comma delimited)" in, by the locale of its letters.
@@ -51,7 +52,8 @@ const localizationNameByProperty: { [key: string]: string | ((obj: any) => strin
 // the strings themselves would mean building the translation tree. Not getAllQuestions(false, false, true):
 // it builds the rows of every page, which the designer defers until a page renders.
 function getSurveyElementCount(survey: SurveyModel): number {
-  return getQuestionsCount(survey.getAllQuestions()) + survey.getAllPanels().length;
+  // The questions nested in choices are counted by getNestedQuestions, the panels there by getAllTranslationPanels.
+  return getQuestionsCount(survey.getAllQuestions()) + getAllTranslationPanels(survey).length;
 }
 function getQuestionsCount(questions: Array<Question>): number {
   return questions.reduce((count, question) => count + getNestedQuestionsCount(question), 0);
@@ -235,6 +237,8 @@ export class TranslationItem extends TranslationItemBase {
     this.locString.setLocaleText(loc, null);
   }
   public deleteLocaleStrings(locale: string): void {
+    // Nothing to delete: a list of strings (dataList) reports a change even then, and it becomes a part of the undo step
+    if (!!locale && this.locString.getLocales().indexOf(locale) < 0) return;
     this.setLocText(locale, undefined);
   }
   public getDefaultLocaleText(ignorePlaceHolder: boolean = false): string {
@@ -518,7 +522,12 @@ export class TranslationGroup extends TranslationItemBase {
           this.addNewGroup(new TranslationGroup(prop.name, items, this.translation, editorLocalization.getPropertyName(prop.name), true));
         }
       },
-      onObject: (prop: JsonObjectProperty, obj: Base, index: number): void => this.createGroup(obj, prop, index),
+      // A group of the select question, as an element of a panel is a group of the panel. Not gated by
+      // the visibility of the item-value property: the element's strings are not the choices' strings.
+      // An unnamed element is named by its choice index and its own: "choices[1][0]".
+      onChoiceElement: (prop: JsonObjectProperty, item: ItemValue, itemIndex: number, element: Base, elementIndex: number): void =>
+        this.createGroup(element, prop, "[" + itemIndex + "][" + elementIndex + "]"),
+      onObject: (prop: JsonObjectProperty, obj: Base, index: number): void => this.createGroup(obj, prop, "[" + index + "]"),
       onCells: (prop: JsonObjectProperty, cells: MatrixCells): void => {
         if (this.canShowProperty(prop, true)) {
           this.createMatrixCellsGroup(prop, cells);
@@ -609,12 +618,12 @@ export class TranslationGroup extends TranslationItemBase {
     }
     return "";
   }
-  private createGroup(obj: any, property: JsonObjectProperty, index: number): void {
+  // indexText names an unnamed object: "[<index>]" after the property name.
+  private createGroup(obj: any, property: JsonObjectProperty, indexText: string): void {
     if (!!this.translation && !!this.translation.canShowElementGroup && !this.translation.canShowElementGroup(obj)) return;
     let name = obj["name"];
     let text = name;
     if (!name) {
-      const indexText = "[" + index.toString() + "]";
       name = property.name + indexText;
       text = editorLocalization.getPropertyName(property.name) + indexText;
     }
@@ -1065,12 +1074,13 @@ export class TranslationBase extends Base implements ITranslationLocales {
     return item.locString.getLocaleText(locale);
   }
   // "inline" / "block" when the string is edited as rich text. A list of strings (LocalizableStrings)
-  // stays plain: one cell cannot edit several texts.
+  // stays plain: one cell cannot edit several texts. So does a string with markup the rich text
+  // editor would drop: its cells edit the source.
   public getRichTextMode(item: TranslationItem): "none" | "inline" | "block" {
-    if (!item || !this.options?.enableRichTextEdit) return "none";
+    if (!item) return "none";
     const loc = <LocalizableString>item.locString;
     if (!loc || (typeof loc.getIsMultiple === "function" && loc.getIsMultiple())) return "none";
-    return RichText.getStringEditMode(item.context, loc.name, loc);
+    return getCreatorRichTextEditMode(item.context, loc.name, loc, this.options);
   }
   // A rich-text placeholder is shown as plain text: the cell placeholder cannot render markup.
   private plainRichPlaceholder(text: string, item: TranslationItem): string {

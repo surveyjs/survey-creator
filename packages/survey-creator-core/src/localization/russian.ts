@@ -308,8 +308,8 @@ export var ruStrings = {
     translationClearAll: "Очистить всё",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Очистить все переводы для {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Вы не сможете его восстановить",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Вы можете восстановить эти переводы кнопкой «Отменить» на панели инструментов.",
     // [Auto-translated] "Actions"
     translationActions: "Действия",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var ruStrings = {
     valueFalse: "Значение, сохраняемое в результатах опроса, когда респонденты дают отрицательный ответ.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Не рекомендуется отключать эту опцию, так как она переопределяет изображение предварительного просмотра и затрудняет понимание пользователем того, были ли файлы загружены.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Добавляет выпадающее меню к каждому ранжированному выбору, чтобы задать его позицию без перетаскивания.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Включите этот параметр, чтобы ранжировать только выбранные варианты. Пользователи будут перетаскивать выбранные элементы из списка вариантов, чтобы упорядочить их в области ранжирования.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var ruStrings = {
     backgroundImageAttachment: "Вложение фонового изображения", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Непрозрачность фона", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Включить выпадающий список ранга",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Разрешить выборочное ранжирование",
     // [Auto-translated] "Ranking area alignment"

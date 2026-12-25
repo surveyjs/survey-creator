@@ -308,8 +308,8 @@ export var indonesianStrings = {
     translationClearAll: "Bersihkan Semua",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Menghapus semua terjemahan untuk {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Anda tidak akan bisa mengembalikannya",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Anda dapat memulihkan terjemahan ini dengan “Urungkan”.",
     // [Auto-translated] "Actions"
     translationActions: "Tindakan",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var indonesianStrings = {
     valueFalse: "Nilai untuk disimpan dalam hasil survei ketika responden memberikan jawaban negatif.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Anda tidak disarankan untuk menonaktifkan opsi ini karena menggantikan gambar Pratinjau dan menyulitkan pengguna untuk memahami apakah file telah diunggah.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Menambahkan dropdown pada setiap pilihan ranked untuk mengatur posisinya tanpa menyeret.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Aktifkan untuk memberi peringkat hanya pada pilihan yang dipilih. Pengguna akan menyeret item yang dipilih dari daftar pilihan untuk memesannya di dalam area peringkat.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var indonesianStrings = {
     backgroundImageAttachment: "Lampiran gambar latar belakang", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Opasitas latar belakang", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Aktifkan dropdown peringkat",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Izinkan peringkat selektif",
     // [Auto-translated] "Ranking area alignment"

@@ -1,4 +1,4 @@
-import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
+import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, QuestionHtmlModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
 import { editorLocalization } from "../editorLocalization";
 import { clearNewLines } from "../utils/utils";
@@ -253,6 +253,8 @@ export class StringEditorViewModelBase extends Base {
   protected markupBeforeEdit: string;
   // Set by getClearedText when the value being edited is markup (rich text or markdown HTML), not DOM text.
   protected markupToRestore: string;
+  // What the element holds once it is focused, to tell whether the user has typed anything
+  private contentOnFocus: string;
   private connector: StringEditorConnector;
 
   public getEditorElement: () => HTMLElement;
@@ -362,7 +364,7 @@ export class StringEditorViewModelBase extends Base {
     }
 
     if (event.ctrlKey || event.metaKey) {
-      // Ctrl+Z/Ctrl+Y stay blocked: Creator undo applies to the committed value.
+      // Ctrl+Z/Ctrl+Y are blocked for the browser: Creator undo applies to the committed value (see executeUndoRedoShortcut).
       const blocked = this.getBlockedKeyCodes();
       if (blocked.indexOf(event.keyCode) !== -1) {
         event.stopImmediatePropagation();
@@ -385,9 +387,11 @@ export class StringEditorViewModelBase extends Base {
 
   public onFocus(event: any): void {
     const text = this.locString.hasHtml ? event.target.innerHTML : event.target.innerText;
-    if (!this.focusedProgram) {
+    // The focus that comes back after a rejected edit continues that edit: it keeps the value it started from.
+    const isFocusReturned = this.focusedProgram;
+    this.focusedProgram = false;
+    if (!isFocusReturned) {
       this.rememberValueBeforeEdit(event, text);
-      this.focusedProgram = false;
     }
     if (this.maxLength > 0) {
       this.characterCounter.updateRemainingCharacterCounter(text, this.maxLength);
@@ -409,6 +413,8 @@ export class StringEditorViewModelBase extends Base {
     this.justFocused = true;
     this.focusedEditor = event.target;
     this.onEditorFocused(event.target);
+    // The focus returned to a rejected text: it is still a change
+    this.contentOnFocus = isFocusReturned ? undefined : event.target.innerHTML;
   }
   // Plain editing also blocks Ctrl+B/Ctrl+I. Rich text leaves those to the editor.
   protected getBlockedKeyCodes(): number[] {
@@ -432,6 +438,14 @@ export class StringEditorViewModelBase extends Base {
   }
   public get richTextContentClass(): string {
     return "";
+  }
+  // The question's own content class (sd-html) of an html question edited in the translation form
+  // view. It goes on the editable text and not around the editor: survey-core's .sd-html styles every
+  // button, div and span inside it, so the rich text toolbar and its link popup have to stay outside.
+  public get contentCss(): string {
+    const owner = <any>this.locString.owner;
+    if (!(owner instanceof QuestionHtmlModel) || this.locString !== owner.locHtml || !this.isTranslationSurfaceString) return "";
+    return owner.renderCssRoot || "";
   }
   protected checkMarkdownToTextConversion(element, name): void {
     if (!this.creator) return;
@@ -527,7 +541,8 @@ export class StringEditorViewModelBase extends Base {
 
     // An untranslated string of a translation pane shows a text that is not its own (the source
     // language's one): leaving it unchanged must not store that text as the translation.
-    const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText;
+    const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText ||
+      this.isEditedMarkupUnchanged(event.target);
     if (this.locString.text != clearedText && !isShownTextUnchanged) {
       if (!this.errorText) {
         if (this.isFocusMovingToAddQuestionButton(event)) {
@@ -560,6 +575,11 @@ export class StringEditorViewModelBase extends Base {
   private isFocusMovingToAddQuestionButton(event: any): boolean {
     const related = event && event.relatedTarget;
     return !!related && typeof related.closest === "function" && !!related.closest(".svc-surface-btn__title-button");
+  }
+  // The rich text editor rewrites the markup it stores (tags, spaces between them), so its text
+  // cannot be compared with the shown one.
+  protected isEditedMarkupUnchanged(_target: HTMLElement): boolean {
+    return false;
   }
   protected readEditedMarkup(_target: HTMLElement): string | undefined {
     return undefined;
@@ -766,7 +786,41 @@ export class StringEditorViewModelBase extends Base {
       this.connector.onBackspaceEmptyString.fire(this, {});
     }
     this.checkConstraints(event);
+    this.executeUndoRedoShortcut(event);
     return true;
+  }
+  // Ctrl+Z / Ctrl+Y undo and redo from inside the editor. The typed text is committed first, so it is a step
+  // of the Creator's undo stack like any other: Ctrl+Z takes it back and Ctrl+Y returns it.
+  private executeUndoRedoShortcut(event: KeyboardEvent): void {
+    if (!this.creator || [89, 90].indexOf(event.keyCode) < 0) return;
+    const shortcuts = this.creator.findSuitableShortcuts(event);
+    if (shortcuts.length === 0) return;
+    this.leaveEditorForUndoRedo(<HTMLElement>event.target);
+    // The text is rejected: it stays in the editor for the user to correct
+    if (!!this.errorText) return;
+    shortcuts.forEach(shortcut => shortcut.execute(this.creator.selectedElement));
+    // The renderers can replace the element with the text, so the focus returns after they have updated.
+    // There is no editor to return to when the undo has removed it
+    setTimeout(() => {
+      const element = !!this.getEditorElement ? this.getEditorElement() : undefined;
+      if (!element) return;
+      // An undo of the text typed just now brings back the text rendered last: the renderers see no
+      // change and leave the typed text in the element
+      this.restoreEditorContent(element, this.locString.renderedHtml);
+      this.activate();
+    }, 0);
+  }
+  private leaveEditorForUndoRedo(target: HTMLElement): void {
+    const isUntouched = this.contentOnFocus !== undefined && target.innerHTML === this.contentOnFocus;
+    if (!isUntouched) {
+      this.blurEditor();
+      return;
+    }
+    // A blur can change a text nobody has typed in (rich text normalizes its markup). The undo would take
+    // back this change only, and never get to the previous ones: the editor is left as by Escape
+    this.blurredByEscape = true;
+    this.blurEditor();
+    if (this.blurredByEscape)this.completeEscape(target);
   }
   public onKeyUp(event: KeyboardEvent): boolean {
     const rootNode = (event.target as HTMLElement).getRootNode() as Document | ShadowRoot;

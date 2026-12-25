@@ -308,8 +308,8 @@ export var skStrings = {
     translationClearAll: "Vymazať všetko",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Vymazať všetky preklady pre {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nebudete ho môcť obnoviť",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Tieto preklady môžete obnoviť pomocou tlačidla „Späť“.",
     // [Auto-translated] "Actions"
     translationActions: "Akcie",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var skStrings = {
     valueFalse: "Hodnota, ktorú je potrebné uložiť do výsledkov prieskumu, keď respondenti poskytnú zápornú odpoveď.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Neodporúča sa vypnúť túto možnosť, pretože prepíše obrázok ukážky a používateľovi sťaží pochopenie, či boli súbory nahrané.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Pridáva rozbaľovací zoznam ku každej hodnotenej voľbe na nastavenie jej pozície bez ťahania.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Povoľte zoradiť iba vybrané možnosti. Používatelia presunú vybrané položky zo zoznamu možností a zoradia ich v oblasti poradia.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var skStrings = {
     backgroundImageAttachment: "Príloha obrázka na pozadí", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Nepriehľadnosť pozadia", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Rozbaľovací zoznam Povoliť hodnosť",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Povoliť selektívne poradie",
     // [Auto-translated] "Ranking area alignment"

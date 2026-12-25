@@ -98,7 +98,7 @@ import { ICreatorTheme } from "./creator-theme/creator-themes";
 import { SurveyElementAdornerBase } from "./components/survey-element-adorner-base";
 import { TabbedMenuContainer, TabbedMenuItem } from "./tabbed-menu";
 import { doMachineStringsTranslation } from "./utils/creator-locstrings";
-import { getCreatorRichTextEditMode } from "./utils/rich-text";
+import { UnfocusedShortcuts } from "./unfocused-shortcuts";
 
 import { iconsV1, iconsV2 } from "./svgbundle";
 
@@ -3996,6 +3996,7 @@ export class SurveyCreatorModel extends Base
   }
 
   private _rootElementValue: HTMLElement;
+  private unfocusedShortcuts = new UnfocusedShortcuts(this);
   public get rootElement(): HTMLElement {
     return this._rootElementValue;
   }
@@ -4003,6 +4004,7 @@ export class SurveyCreatorModel extends Base
     this._rootElementValue = element;
     ensureBaseThemeStyles(element);
     this.initKeyboardShortcuts(element);
+    if (!!element)this.unfocusedShortcuts.attach();
     // Creator's own controls (tabs, switchers, action buttons) carry `data-sv-tooltip` too;
     // install the tooltip here so it does not depend on a survey action being rendered first.
     // Passing the root (not its document) also covers the shadow root the creator is rendered in.
@@ -4012,6 +4014,7 @@ export class SurveyCreatorModel extends Base
   }
   public unsubscribeRootElement() {
     this.removeKeyboardShortcuts(this._rootElementValue);
+    this.unfocusedShortcuts.detach();
     this.resetResponsivityManager();
     this.unsubscribeFromReducedMotion();
   }
@@ -5069,6 +5072,7 @@ export class SurveyCreatorModel extends Base
 
   public dispose(): void {
     this.isCreatorDisposed = true;
+    this.unfocusedShortcuts.detach();
     this.unsubscribeFromReducedMotion();
     this.variablePresetsModelValue?.dispose();
     this.variablePresetsModelValue = undefined;
@@ -5392,9 +5396,9 @@ export function getElementWrapperComponentName(element: any, reason: string, isP
       if (element.isDescendantOf("image")) {
         return "svc-image-question";
       }
-      // The html question's html is edited in place only as rich text. Otherwise the question renders its
-      // html and the property grid edits the source.
-      if (element.isDescendantOf("html") && getCreatorRichTextEditMode(element, "html", element.locHtml, creator) !== "none") {
+      // The renderers read the wrapper once, so it does not depend on the markup: the html question's
+      // adorner switches between the in-place editor and the rendered html (see isHtmlEditable).
+      if (element.isDescendantOf("html") && creator?.enableRichTextEdit) {
         return "svc-html-question";
       }
       return "svc-question";

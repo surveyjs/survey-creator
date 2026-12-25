@@ -166,7 +166,7 @@ export var enStrings = {
     translationTranslateManually: "Translate Manually",
     translationClearAll: "Clear All",
     translationClearAllTitle: "Clear all translations for {0}?",
-    translationClearAllMessage: "You will not be able to restore it",
+    translationClearAllMessage: "You can restore these translations with Undo.",
     translationActions: "Actions",
     translationDownloadCSV: "Download as CSV",
     translateStrings: "Translate strings",
