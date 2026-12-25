@@ -2,7 +2,7 @@ import { Base, LocalizableString, Serializer, JsonObjectProperty, property, Item
 import { SurveyCreatorModel } from "../creator-base";
 import { editorLocalization } from "../editorLocalization";
 import { clearNewLines } from "../utils/utils";
-import { getNextColumnTitle, getNextItemText, getNextItemValue, getNextValue } from "../utils/creator-utils";
+import { getNextColumnTitle, getNextItemText, getNextItemValue, getNextValue, getSpecificChoiceShowProp } from "../utils/creator-utils";
 import { select } from "../utils/html-element-utils";
 import { ItemValueWrapperViewModel } from "./item-value";
 import { QuestionAdornerViewModel } from "./question";
@@ -234,20 +234,6 @@ class StringItemsNavigatorMatrixDynamic extends StringItemsNavigatorMatrixDropdo
   }
 }
 
-const specialChoiceShowProps: { [key: string]: string } = {
-  noneItem: "showNoneItem",
-  otherItem: "showOtherItem",
-  selectAllItem: "showSelectAllItem",
-  refuseItem: "showRefuseItem",
-  dontKnowItem: "showDontKnowItem"
-};
-function getSpecialChoiceShowProp(question: QuestionSelectBase, item: ItemValue): string {
-  for (const key in specialChoiceShowProps) {
-    if ((question as any)[key] === item) return specialChoiceShowProps[key];
-  }
-  return undefined;
-}
-
 export class StringEditorConnector {
   public static get(locString: LocalizableString): StringEditorConnector {
     if (!locString["_stringEditorConnector"]) locString["_stringEditorConnector"] = new StringEditorConnector(locString);
@@ -472,19 +458,9 @@ export class StringEditorViewModelBase extends Base {
       return;
     }
 
-    const newChoiceQuestion = this.newChoiceQuestion;
-    if (newChoiceQuestion) {
-      this.addChoiceFromNewItem(newChoiceQuestion, this.getClearedText(event.target));
-      event.target.innerText = this.locString.renderedHtml;
-      this.errorText = null;
-      this.focused = false;
-      window?.getSelection().removeAllRanges();
-      return;
-    }
-
-    const unaddedSpecialChoice = this.creator ? this.unaddedSpecialChoice : null;
-    if (unaddedSpecialChoice) {
-      this.addSpecialChoiceFromEdit(unaddedSpecialChoice, this.getClearedText(event.target));
+    const pendingChoice = this.creator ? this.pendingChoice : null;
+    if (pendingChoice) {
+      this.addPendingChoiceFromEdit(pendingChoice.question, pendingChoice.item, this.getClearedText(event.target));
       event.target.innerText = this.locString.renderedHtml;
       this.errorText = null;
       this.focused = false;
@@ -526,51 +502,42 @@ export class StringEditorViewModelBase extends Base {
     window?.getSelection().removeAllRanges();
   }
 
-  // The "new item" row of a choice question (question.newItem): its text is a placeholder,
-  // and editing it adds a choice with the typed text
-  private get newChoiceQuestion(): QuestionSelectBase {
-    const item = this.locString.owner;
-    if (!(item instanceof ItemValue) || !item.isGhost) return null;
-    const question = item.locOwner;
-    return question instanceof QuestionSelectBase && question.newItem === item ? question : null;
-  }
-  private newChoiceAdded: boolean = false;
-  private addChoiceFromNewItem(question: QuestionSelectBase, text: string): void {
-    this.newChoiceAdded = false;
-    if (!this.creator || !text || text === this.locString.renderedHtml) return;
-    if (!this.creator.isCanModifyProperty(question.newItem, this.locString.name)) return;
-    const choices = question.choices;
-    let value: any = this.creator.getNextItemValue(question);
-    if (this.creator.inplaceEditChoiceValues) {
-      value = !!ItemValue.getItemByValue(choices, text) ? getNextItemValue(text, choices) : text;
-    }
-    const item = question.createItemValue(value);
-    if (!this.creator.inplaceEditChoiceValues) item.text = text;
-    // One push: adding the choice with its text is a single undo step
-    choices.push(item);
-    this.creator.onItemValueAddedCallback(question, "choices", item, choices);
-    // The "new item" row offers the next value and text
-    question.newItem.value = this.creator.getNextItemValue(question);
-    const nextText = getNextItemText(question.choices);
-    if (nextText) question.newItem.text = nextText;
-    this.newChoiceAdded = true;
-  }
-
-  // None / Other / Select All (and the same kind of built-in rows) that are shown but not added yet
-  private get unaddedSpecialChoice(): { question: QuestionSelectBase, item: ItemValue, showProp: string } {
+  // The "new item" row, None, Other and Select All are shown before they are added:
+  // editing their text adds the choice
+  private get pendingChoice(): { question: QuestionSelectBase, item: ItemValue } {
     const item = this.locString.owner;
     if (!(item instanceof ItemValue)) return null;
     const question = item.locOwner;
     if (!(question instanceof QuestionSelectBase) || question.isItemInList(item)) return null;
-    const showProp = getSpecialChoiceShowProp(question, item);
-    return !!showProp ? { question, item, showProp } : null;
+    return { question, item };
   }
-  private addSpecialChoiceFromEdit(specialChoice: { question: QuestionSelectBase, item: ItemValue, showProp: string }, text: string): void {
+  private newChoiceAdded: boolean = false;
+  private addPendingChoiceFromEdit(question: QuestionSelectBase, item: ItemValue, text: string): void {
+    this.newChoiceAdded = false;
     if (!this.creator || !text || text === this.locString.renderedHtml) return;
-    if (!this.creator.isCanModifyProperty(specialChoice.item, this.locString.name)) return;
+    if (!this.creator.isCanModifyProperty(item, this.locString.name)) return;
     this.creator.startUndoRedoTransaction();
-    this.setValueIntoLocStr(text, undefined);
-    specialChoice.question[specialChoice.showProp] = true;
+    if (item === question.newItem) {
+      const newItem = this.creator.createNewItemValue(question, false, (res: ItemValue) => {
+        if (this.creator.inplaceEditChoiceValues) {
+          const choices = question.choices.filter(choice => choice !== res);
+          res.value = !!ItemValue.getItemByValue(choices, text) ? getNextItemValue(text, question.choices) : text;
+        } else {
+          res.text = text;
+        }
+      });
+      this.creator.onItemValueAddedCallback(question, "choices", newItem, question.choices);
+      question.newItem.value = this.creator.getNextItemValue(question);
+      const nextText = getNextItemText(question.choices);
+      if (nextText) question.newItem.text = nextText;
+      this.newChoiceAdded = true;
+    } else {
+      const showProp = getSpecificChoiceShowProp(question, item);
+      if (showProp) {
+        this.setValueIntoLocStr(text, undefined);
+        question[showProp] = true;
+      }
+    }
     this.creator.stopUndoRedoTransaction();
   }
 

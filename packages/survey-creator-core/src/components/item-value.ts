@@ -23,21 +23,13 @@ import { SurveyCreatorModel } from "../creator-base";
 import { DragDropChoices } from "survey-core";
 import "./item-value.scss";
 import { getLocString } from "../editorLocalization";
-import { getNextItemText } from "../utils/creator-utils";
+import { getNextItemText, getSpecificChoiceShowProp, specificChoices } from "../utils/creator-utils";
 import { ICollectionItemAllowOperations } from "../creator-settings";
 import { StringEditorConnector } from "./string-editor";
 import { ExpandCollapseManager, IExpandCollapseChoice } from "../expand-collapse-manager";
 import { SurveyHelper } from "../survey-helper";
 import { DomDocumentHelper } from "survey-core";
 import { SurveyElementAdornerBase } from "./survey-element-adorner-base";
-
-const specificChoices = {
-  "noneItem": "showNoneItem",
-  "otherItem": "showOtherItem",
-  "selectAllItem": "showSelectAllItem",
-  "refuseItem": "showRefuseItem",
-  "dontKnowItem": "showDontKnowItem"
-};
 
 export class ItemValueWrapperViewModel extends Base implements IExpandCollapseChoice {
   @property({ defaultValue: false }) isNew: boolean;
@@ -192,10 +184,7 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
     return this.question.choices.indexOf(item) !== -1;
   }
   private getSpecificProp(model: ItemValueWrapperViewModel): string {
-    for (let key in specificChoices) {
-      if (model.question[key] === model.item) return specificChoices[key];
-    }
-    return undefined;
+    return getSpecificChoiceShowProp(model.question, model.item);
   }
 
   // add/remove re-check the permissions: they may have changed after the
