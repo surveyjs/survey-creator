@@ -8,6 +8,7 @@ import {
   PanelModelBase,
   Question,
   QuestionButtonGroupModel,
+  QuestionHtmlModel,
   Serializer,
   settings,
   SurveyModel,
@@ -27,6 +28,8 @@ import {
 } from "survey-core";
 import { editorLocalization, getLocString } from "../editorLocalization";
 import { getCreatorRichTextEditMode } from "../utils/rich-text";
+import { getHtmlText } from "../utils/html";
+import { isDefaultLocale } from "../survey-helper";
 import { EditableObject } from "../editable-object";
 import { addErroredValueListener, getErroredValue, removeErroredValueListener, setErroredValue } from "./errored-value-cache";
 import { propertyGridCss } from "../property-grid-theme/property-grid";
@@ -1908,8 +1911,11 @@ export abstract class PropertyGridEditorStringBase extends PropertyGridEditor {
     }
     if (question.getType() == "text" || question.getType() == "comment" || question.getType() == "richtext") {
       const textQuestion = question as QuestionTextBase;
-      if (!textQuestion.getMaxLength() && obj.hasDefaultPropertyValue(prop.name)) {
-        this.setupDefaultValuePlaceholder(obj, textQuestion, prop);
+      const hasDefaultValue = !textQuestion.getMaxLength() && obj.hasDefaultPropertyValue(prop.name);
+      if (hasDefaultValue || prop.isLocalizable) {
+        this.setupDefaultValuePlaceholder(obj, textQuestion, prop, hasDefaultValue);
+      }
+      if (hasDefaultValue) {
         const isDefaultValue = () => prop.isDefaultValueByObj(obj, prop.getValue(obj));
         const isRichText = question.getType() == "richtext";
         const action = new Action({
@@ -1933,16 +1939,20 @@ export abstract class PropertyGridEditorStringBase extends PropertyGridEditor {
       }
     }
   }
-  //Show the default property value as the placeholder. It is based on the edited object locale and doesn't depend on the creator locale.
-  private setupDefaultValuePlaceholder(obj: Base, question: QuestionTextBase, prop: JsonObjectProperty): void {
+  //Show the text that is used while the property is empty as the placeholder: the text in the default language or the default property value.
+  //It is based on the edited object locale and doesn't depend on the creator locale.
+  private setupDefaultValuePlaceholder(obj: Base, question: QuestionTextBase, prop: JsonObjectProperty, hasDefaultValue: boolean): void {
     Object.defineProperty(question, "renderedPlaceholder", {
       configurable: true,
       get: (): string => {
         if (question.isReadOnly) return "";
         if (!!question.placeholder) return question.placeholder;
         const locStr = obj.getLocalizableString(prop.name);
-        const res = !!locStr ? locStr.getPlaceholder() : "";
-        return res || obj.getDefaultPropertyValue(prop.name) || "";
+        //Without a default value there is a text to show only when the property is not translated.
+        if (!hasDefaultValue && (!locStr || locStr.isEmpty || isDefaultLocale(locStr.locale))) return "";
+        const res = (!!locStr ? locStr.getPlaceholder() : "") || obj.getDefaultPropertyValue(prop.name) || "";
+        //A placeholder cannot render markup
+        return question.getType() == "richtext" ? getHtmlText(res, res) : res;
       }
     });
   }
@@ -2195,11 +2205,14 @@ export class PropertyGridEditorHtml extends PropertyGridEditorStringBase {
     prop: JsonObjectProperty,
     options: ISurveyCreatorOptions
   ): any {
-    return applyRichTextPropertyEditor(obj, prop, options, this.updateMaxLength(prop, {
+    const json = this.updateMaxLength(prop, {
       type: "comment",
       "allowResize": true,
       "autoGrow": false,
-    }));
+    });
+    //The design surface is the visual editor of an html question, the property grid edits its source.
+    if (obj instanceof QuestionHtmlModel && prop.name === "html") return json;
+    return applyRichTextPropertyEditor(obj, prop, options, json);
   }
 }
 export class PropertyGridEditorInlineHtml extends PropertyGridEditorStringBase {

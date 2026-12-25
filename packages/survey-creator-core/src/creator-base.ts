@@ -98,7 +98,6 @@ import { ICreatorTheme } from "./creator-theme/creator-themes";
 import { SurveyElementAdornerBase } from "./components/survey-element-adorner-base";
 import { TabbedMenuContainer, TabbedMenuItem } from "./tabbed-menu";
 import { doMachineStringsTranslation } from "./utils/creator-locstrings";
-import { getCreatorRichTextEditMode } from "./utils/rich-text";
 import { UnfocusedShortcuts } from "./unfocused-shortcuts";
 
 import { iconsV1, iconsV2 } from "./svgbundle";
@@ -5397,9 +5396,9 @@ export function getElementWrapperComponentName(element: any, reason: string, isP
       if (element.isDescendantOf("image")) {
         return "svc-image-question";
       }
-      // The html question's html is edited in place only as rich text. Otherwise the question renders its
-      // html and the property grid edits the source.
-      if (element.isDescendantOf("html") && getCreatorRichTextEditMode(element, "html", element.locHtml, creator) !== "none") {
+      // The renderers read the wrapper once, so it does not depend on the markup: the html question's
+      // adorner switches between the in-place editor and the rendered html (see isHtmlEditable).
+      if (element.isDescendantOf("html") && creator?.enableRichTextEdit) {
         return "svc-html-question";
       }
       return "svc-question";

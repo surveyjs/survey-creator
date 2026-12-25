@@ -1,4 +1,4 @@
-import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
+import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, QuestionHtmlModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
 import { editorLocalization } from "../editorLocalization";
 import { clearNewLines } from "../utils/utils";
@@ -387,9 +387,11 @@ export class StringEditorViewModelBase extends Base {
 
   public onFocus(event: any): void {
     const text = this.locString.hasHtml ? event.target.innerHTML : event.target.innerText;
-    if (!this.focusedProgram) {
+    // The focus that comes back after a rejected edit continues that edit: it keeps the value it started from.
+    const isFocusReturned = this.focusedProgram;
+    this.focusedProgram = false;
+    if (!isFocusReturned) {
       this.rememberValueBeforeEdit(event, text);
-      this.focusedProgram = false;
     }
     if (this.maxLength > 0) {
       this.characterCounter.updateRemainingCharacterCounter(text, this.maxLength);
@@ -412,7 +414,7 @@ export class StringEditorViewModelBase extends Base {
     this.focusedEditor = event.target;
     this.onEditorFocused(event.target);
     // The focus returned to a rejected text: it is still a change
-    this.contentOnFocus = this.focusedProgram ? undefined : event.target.innerHTML;
+    this.contentOnFocus = isFocusReturned ? undefined : event.target.innerHTML;
   }
   // Plain editing also blocks Ctrl+B/Ctrl+I. Rich text leaves those to the editor.
   protected getBlockedKeyCodes(): number[] {
@@ -436,6 +438,14 @@ export class StringEditorViewModelBase extends Base {
   }
   public get richTextContentClass(): string {
     return "";
+  }
+  // The question's own content class (sd-html) of an html question edited in the translation form
+  // view. It goes on the editable text and not around the editor: survey-core's .sd-html styles every
+  // button, div and span inside it, so the rich text toolbar and its link popup have to stay outside.
+  public get contentCss(): string {
+    const owner = <any>this.locString.owner;
+    if (!(owner instanceof QuestionHtmlModel) || this.locString !== owner.locHtml || !this.isTranslationSurfaceString) return "";
+    return owner.renderCssRoot || "";
   }
   protected checkMarkdownToTextConversion(element, name): void {
     if (!this.creator) return;
@@ -531,7 +541,8 @@ export class StringEditorViewModelBase extends Base {
 
     // An untranslated string of a translation pane shows a text that is not its own (the source
     // language's one): leaving it unchanged must not store that text as the translation.
-    const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText;
+    const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText ||
+      this.isEditedMarkupUnchanged(event.target);
     if (this.locString.text != clearedText && !isShownTextUnchanged) {
       if (!this.errorText) {
         if (this.isFocusMovingToAddQuestionButton(event)) {
@@ -564,6 +575,11 @@ export class StringEditorViewModelBase extends Base {
   private isFocusMovingToAddQuestionButton(event: any): boolean {
     const related = event && event.relatedTarget;
     return !!related && typeof related.closest === "function" && !!related.closest(".svc-surface-btn__title-button");
+  }
+  // The rich text editor rewrites the markup it stores (tags, spaces between them), so its text
+  // cannot be compared with the shown one.
+  protected isEditedMarkupUnchanged(_target: HTMLElement): boolean {
+    return false;
   }
   protected readEditedMarkup(_target: HTMLElement): string | undefined {
     return undefined;

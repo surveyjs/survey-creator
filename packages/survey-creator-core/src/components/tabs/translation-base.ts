@@ -11,6 +11,7 @@ import {
 import { SurveyElementActionContainer } from "../action-container-view-model";
 import { getActualLocaleName } from "../../utils/creator-locstrings";
 import { escapeHtml } from "../../utils/html";
+import { getCreatorRichTextEditMode } from "../../utils/rich-text";
 import { unparse, parse } from "papaparse";
 import { editorLocalization, getLocString } from "../../editorLocalization";
 import { EmptySurveyCreatorOptions, ISurveyCreatorOptions, settings } from "../../creator-settings";
@@ -1067,12 +1068,13 @@ export class TranslationBase extends Base implements ITranslationLocales {
     return item.locString.getLocaleText(locale);
   }
   // "inline" / "block" when the string is edited as rich text. A list of strings (LocalizableStrings)
-  // stays plain: one cell cannot edit several texts.
+  // stays plain: one cell cannot edit several texts. So does a string with markup the rich text
+  // editor would drop: its cells edit the source.
   public getRichTextMode(item: TranslationItem): "none" | "inline" | "block" {
-    if (!item || !this.options?.enableRichTextEdit) return "none";
+    if (!item) return "none";
     const loc = <LocalizableString>item.locString;
     if (!loc || (typeof loc.getIsMultiple === "function" && loc.getIsMultiple())) return "none";
-    return RichText.getStringEditMode(item.context, loc.name, loc);
+    return getCreatorRichTextEditMode(item.context, loc.name, loc, this.options);
   }
   // A rich-text placeholder is shown as plain text: the cell placeholder cannot render markup.
   private plainRichPlaceholder(text: string, item: TranslationItem): string {

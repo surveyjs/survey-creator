@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { url, test, expect, getJSON, getBarItemByTitle, getListItemByText } from "../helper";
 import {
   twoPagesJson as json, openTranslation, setMachineTranslationHandler, getTranslationRequests, answerTranslationRequest,
@@ -1041,6 +1041,95 @@ test.describe(title + " choices", () => {
     expect(resultJson.pages[0].elements[1].choices[0].text.de).toEqual("AA de");
     expect(resultJson.pages[0].elements[1].choices[0].text.default).toEqual("AA");
     await expect(page.locator(".st-side-by-side__source [data-name=q5]").getByText("AA", { exact: true })).toBeVisible();
+  });
+
+  test("html question: the article styles of the content apply to the text, not to the rich text toolbar", async ({ page }) => {
+    await openTranslation(page, { locale: "de", elements: [{ type: "html", name: "q1", html: "<p>Terms and conditions</p>" }] });
+    const q1 = page.locator(".st-side-by-side__target .sd-question[data-name=q1]");
+    const editor = q1.locator(".sv-string-editor");
+    await expect(editor).toHaveClass(/sd-html/);
+    await editor.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    const toolbar = q1.locator(".sd-rich-text__toolbar");
+    await expect(toolbar).toBeVisible();
+    // 16px icons in x-small buttons: 32px. A button of an html content is 88px wide and has a shadow.
+    const bold = toolbar.getByRole("button", { name: "Bold" });
+    await expect(bold).toHaveCSS("box-shadow", "none");
+    const boldBox = (await bold.boundingBox())!;
+    expect([Math.round(boldBox.width), Math.round(boldBox.height)]).toEqual([32, 32]);
+
+    await toolbar.getByRole("button", { name: "Link" }).first().click();
+    const popupTitle = page.locator(".sd-rich-text__link-popup .sd-rich-text__link-question-title").first();
+    await expect(popupTitle).toBeVisible();
+    await expect(popupTitle).toHaveCSS("font-size", "12px");
+  });
+
+  test("html question: edited in place with its translate action; html with a table is translated in the strings dialog", async ({ page }) => {
+    const tableHtml = "<table><tbody><tr><td>Cell</td></tr></tbody></table>";
+    await openTranslation(page, {
+      locale: "de",
+      elements: [
+        { type: "html", name: "q1", html: "<p>Terms and <b>conditions</b></p>" },
+        { type: "html", name: "q2", html: tableHtml },
+        { type: "html", name: "q3" }
+      ]
+    });
+    const getHtml = (index: number) => page.evaluate((i) => (window as any).creator.JSON.pages[0].elements[i].html, index);
+    const source = page.locator(".st-side-by-side__source");
+    const target = page.locator(".st-side-by-side__target");
+    const q1 = target.locator(".sd-question[data-name=q1]");
+    const q2 = target.locator(".sd-question[data-name=q2]");
+    const editor = q1.locator(".sv-string-editor");
+    await expect(q1.locator(".svc-string-editor--untranslated")).toBeVisible();
+    await expect(q1.locator(".svc-translation-state--untranslated")).toBeVisible();
+    await expect(source.locator(".sv-string-editor")).toHaveCount(0);
+    await expect(source.locator(".svc-translation-state")).toHaveCount(0);
+    await expect(target.locator(".sd-question[data-name=q3] .svc-translation-state")).toHaveCount(0);
+
+    // The text starts on the same line in both panes.
+    await expect(async () => {
+      const sourceBox = (await source.locator(".sd-question[data-name=q1] b").boundingBox())!;
+      const targetBox = (await editor.locator("b").boundingBox())!;
+      expect(Math.abs(sourceBox.y - targetBox.y)).toBeLessThanOrEqual(1);
+    }).toPass();
+
+    // Entering and leaving the text stores nothing.
+    await editor.click();
+    await expect(editor).toBeFocused();
+    await editor.blur();
+    await expect(q1.locator(".svc-string-editor--untranslated")).toBeVisible();
+    expect(await getHtml(0)).toBe("<p>Terms and <b>conditions</b></p>");
+
+    await editor.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await expect(q1.locator(".sd-rich-text__toolbar")).toBeVisible();
+    await page.keyboard.type("Bedingungen");
+    await editor.blur();
+    await expect.poll(async () => (await getHtml(0)).de || "").toContain("Bedingungen");
+    await expect(q1.locator(".svc-string-editor--untranslated")).toHaveCount(0);
+    await expect(q1.locator(".svc-translation-state--translated")).toBeVisible();
+    await expect(source.locator(".sd-question[data-name=q1]")).toContainText("Terms and conditions");
+
+    // The rich text editor would drop the table: it is rendered, muted, and the dialog edits its source.
+    await expect(q2.locator("table")).toBeVisible();
+    await expect(q2.locator(".sv-string-editor")).toHaveCount(0);
+    const getColor = (locator: Locator) => locator.evaluate(el => getComputedStyle(el).color);
+    const sourceColor = await getColor(source.locator(".sd-question[data-name=q2] td"));
+    const untranslatedColor = await getColor(q2.locator("td"));
+    expect(untranslatedColor).not.toBe(sourceColor);
+    await q2.locator("td").click();
+    await expect(getStringsDialog(page).locator("textarea").last()).toHaveAttribute("placeholder", tableHtml);
+    await clickDone(getStringsDialog(page));
+    await q2.locator(".svc-translation-state").click();
+    const dialog = getStringsDialog(page);
+    const cell = dialog.locator("textarea").last();
+    await expect(cell).toHaveAttribute("placeholder", tableHtml);
+    await cell.fill(tableHtml.replace("Cell", "Zelle"));
+    await cell.blur();
+    await clickDone(dialog);
+    await expect(q2.locator("td")).toHaveText("Zelle");
+    expect(await getColor(q2.locator("td"))).toBe(sourceColor);
+    expect(await getHtml(1)).toEqual({ default: tableHtml, de: tableHtml.replace("Cell", "Zelle") });
   });
 
   test("question strings dialog: title bar, Used / All Strings switch, three columns, target edit updates the column choice translation", async ({ page }) => {

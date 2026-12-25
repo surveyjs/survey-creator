@@ -3847,6 +3847,21 @@ describe("Ctrl+Z and Ctrl+Y in the form view and in the Designer, #8306", () => 
       expect(getGerman("q4")).toBe("Frage 4");
       expect(getGerman()).toBe("Frage 1");
     });
+    test("a rejected text is still a change once the focus has returned to it", () => {
+      getPaneTitle("q4").text = "Frage 4";
+      creator.onPropertyDisplayCustomError.add((_, options) => {
+        if (options.value === "bad") options.error = "Wrong text";
+      });
+      createEditor(getPaneTitle());
+      element.focus = () => editor.onFocus({ target: element });
+      element.focus();
+      element.textContent = "bad";
+      press(element, Z);
+      press(element, Z);
+      expect(element.textContent).toBe("bad");
+      expect(editor.errorText).toBe("Wrong text");
+      expect(getGerman("q4"), "nothing is undone").toBe("Frage 4");
+    });
     test("an unregistered shortcut does nothing", () => {
       creator.unRegisterShortcut("undo_translation");
       createEditor(getPaneTitle());

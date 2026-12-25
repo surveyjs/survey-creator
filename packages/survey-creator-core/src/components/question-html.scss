@@ -11,7 +11,10 @@
     max-width: 100%;
     min-height: calc(var(--sjs2-base-unit-size) * 5);
   }
+}
 
+// Shared by the designer and the target pane of the translation form view.
+.svc-html-question {
   .svc-string-editor,
   .svc-string-editor__content {
     display: block;

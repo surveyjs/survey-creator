@@ -1,8 +1,9 @@
 import {
-  ILocalizableString, LocalizableString, PanelModel, PanelModelBase, Question, QuestionRowModel, SurveyModel
+  ILocalizableString, LocalizableString, PanelModel, PanelModelBase, Question, QuestionHtmlModel, QuestionRowModel, SurveyModel
 } from "survey-core";
 import { isContentElement } from "../../utils/creator-utils";
 import { ITranslationDropdownOwner, translationDropdownComponentName } from "./translation-dropdown";
+import { ITranslationHtmlOwner, translationHtmlComponentName } from "./translation-html";
 import { getTranslationElementKey } from "./translation-tree-walk";
 import { TranslationRowEqualizer, equalizerSourceSide, equalizerTargetSide } from "./translation-row-equalizer";
 import { setTranslationSurface } from "./translation-surface";
@@ -29,6 +30,8 @@ export interface ISideBySidePanesOwner {
   createSurvey(reason: string, onCreated: (survey: SurveyModel) => void): SurveyModel;
   // The flattened dropdown/tagbox choice lists of both panes render through it.
   readonly dropdownOwner: ITranslationDropdownOwner;
+  // The html questions of the target pane render through it.
+  readonly htmlOwner: ITranslationHtmlOwner;
   readonly rowEqualizer: TranslationRowEqualizer;
   // The model's own set-up of the source and the target pane, the last step of their creation.
   setupSourceSurvey(survey: SurveyModel): void;
@@ -104,7 +107,24 @@ export class SideBySidePanes {
       }
       if (reason === "translation_target") {
         this.setupRowEqualization(survey, equalizerTargetSide);
+        this.setupHtmlQuestions(survey);
         this.owner.setupTargetSurvey(survey);
+      }
+    });
+  }
+  // An html question has no title row to hold its translate action and renders its html without a
+  // string renderer: the target pane renders it with a component of its own. The source pane shows
+  // the question as it is.
+  private setupHtmlQuestions(survey: SurveyModel): void {
+    const isHtmlQuestion = (element: any): boolean => element instanceof QuestionHtmlModel && !isContentElement(element);
+    survey.onElementWrapperComponentName.add((_, opt) => {
+      if (opt.wrapperName === "content-component" && isHtmlQuestion(opt.element)) {
+        opt.componentName = translationHtmlComponentName;
+      }
+    });
+    survey.onElementWrapperComponentData.add((_, opt) => {
+      if (opt.wrapperName === "component" && isHtmlQuestion(opt.element)) {
+        opt.data = { translation: this.owner.htmlOwner };
       }
     });
   }
@@ -276,7 +296,7 @@ export class SideBySidePanes {
       const action = <HTMLElement>actions[i];
       const owner = <HTMLElement>action.closest(".sd-element, .sd-page");
       if (!!owner && owner !== root) continue;
-      const header = <HTMLElement>action.closest(".sd-element__header, .sd-page__header, .sd-header__text");
+      const header = <HTMLElement>action.closest(".sd-element__header, .sd-page__header, .sd-header__text, .st-html-question");
       if (!header) continue;
       const isFrameless = !!owner && owner.classList.contains("sd-element--nested") && !owner.classList.contains("sd-element--nested-with-borders");
       const wrapper = isFrameless ? <HTMLElement>owner.closest(".sd-element-wrapper") : undefined;

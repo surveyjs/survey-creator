@@ -37,6 +37,7 @@ export * from "../components/tabs/theme-model-definition";
 export * from "../components/tabs/logic";
 export * from "../components/tabs/translation";
 export * from "../components/tabs/translation-dropdown";
+export * from "../components/tabs/translation-html";
 export * from "../components/tabs/translation-side-by-side";
 // The types of the public stringsTable and untranslatedStringsModel members. Named exports: the rest of
 // these modules is internal.
