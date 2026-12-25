@@ -5,9 +5,9 @@ import {
 } from "./translation-tree-once-helper";
 import { treeOnceBaseline } from "./translation-tree-once-baseline";
 import {
-  createMultipleLanguagesCreator, findStringMatrix, findStringMatrixByContext, getGroupPanel, getLocaleCell, getLocaleCells,
+  TranslationTestMode, createMultipleLanguagesCreator, createTranslationCreatorInMode, findStringMatrix, findStringMatrixByContext, getGroupPanel, getLocaleCell, getLocaleCells,
   getLocaleColumnNames, getLocaleColumns, getLocaleColumnTitles, getMultipleLanguagesModel, getQuestionCellHtml, getRowItem,
-  getStringMatrices, getStringMatrix, getStringMatrixNames
+  getSettingsAction, getSideBySideModel, getStringMatrices, getStringMatrix, getStringMatrixNames, getTargetCell, withFakeDialog
 } from "./translation-test-kit";
 import { TabTranslationPlugin } from "../../src/components/tabs/translation-plugin";
 import { EmptySurveyCreatorOptions, settings } from "../../src/creator-settings";
@@ -3655,5 +3655,167 @@ describe("Undo/redo of a translation writes the text into its own locale, Bug#82
     creator.undo();
     expect(creator.JSON).toEqual(surveyJSON);
     expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+  });
+});
+
+describe("Undo and Redo buttons and shortcuts in the Translations tab, #8306", () => {
+  const surveyJSON = {
+    title: { default: "Survey en", de: "Survey de" },
+    pages: [
+      { name: "page1", elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de" } }] },
+      { name: "page2", elements: [{ type: "text", name: "q3", title: { default: "q3 en", de: "q3 de" } }] }
+    ]
+  };
+  const modes: Array<TranslationTestMode> = ["multipleLanguages", "sideBySide form", "sideBySide grid"];
+  const createCreator = (mode: TranslationTestMode): CreatorTester => {
+    const creator = createTranslationCreatorInMode(mode, surveyJSON);
+    if (mode !== "multipleLanguages") getSideBySideModel(creator).targetLocale = "de";
+    return creator;
+  };
+  const isSideBySideForm = (mode: TranslationTestMode): boolean => mode === "sideBySide form";
+  const getAction = (creator: CreatorTester, id: string): Action => creator.toolbar.getActionById(id);
+  const clickAction = (creator: CreatorTester, id: string): void => {
+    const action = getAction(creator, id);
+    expect(action.isVisible, id + " is visible").toBeTruthy();
+    action.action();
+  };
+  const clickUndo = (creator: CreatorTester): void => clickAction(creator, "action-undo");
+  const clickRedo = (creator: CreatorTester): void => clickAction(creator, "action-redo");
+  const pressKey = (creator: CreatorTester, keyCode: number): void => {
+    creator["onKeyDownHandler"](<any>{ keyCode: keyCode, ctrlKey: true, target: { tagName: "div" } });
+  };
+  // Whether the tab shows the question's strings: the strings matrices, or the source pane of the form view
+  const hasQuestionRows = (creator: CreatorTester, mode: TranslationTestMode, name: string): boolean => {
+    if (isSideBySideForm(mode)) {
+      const model = getSideBySideModel(creator);
+      return !!model.sourceSurvey && !!model.sourceSurvey.getQuestionByName(name);
+    }
+    return !!findStringMatrixByContext(getTranslationModel(creator), name, "title");
+  };
+  // The tab's list of languages: the languages matrix, or the translated languages of the side-by-side mode
+  const getLanguages = (creator: CreatorTester, mode: TranslationTestMode): Array<string> => {
+    if (mode === "multipleLanguages") return getMultipleLanguagesModel(creator).locales.slice().sort();
+    return getSideBySideModel(creator)["getTranslatedLocales"]().slice().sort();
+  };
+  // Deletes German in the tab: the remove button of the languages matrix, or Clear all of the side panel
+  const deleteGerman = (creator: CreatorTester, mode: TranslationTestMode): void => {
+    if (mode === "multipleLanguages") {
+      const question = getMultipleLanguagesModel(creator).localesQuestion;
+      question.removeRow(question.value.map((item: any) => item.name).indexOf("de"), false);
+      return;
+    }
+    withFakeDialog(dialogs => {
+      getSettingsAction(creator, "svc-translation-clear-all").action();
+      expect(dialogs[0].options.onApply()).toBeTruthy();
+    });
+  };
+  const getGermanTitles = (creator: CreatorTester): string => [creator.survey.locTitle, creator.survey.getQuestionByName("q1").locTitle]
+    .map(locStr => locStr.getLocaleText("de") || "").join("|");
+
+  modes.forEach(mode => {
+    describe(mode, () => {
+      test("the toolbar starts with Undo and Redo, then the tab's actions", () => {
+        const creator = createCreator(mode);
+        const ids = creator.toolbar.visibleActions.map(a => a.id);
+        expect(ids.slice(0, 3)).toEqual(["action-undo", "action-redo", "svc-translation-filter-page"]);
+        expect(ids.filter(id => id.indexOf("action-") === 0)).toEqual(["action-undo", "action-redo"]);
+      });
+      test("delete a language, the toolbar's Undo brings it back and Redo deletes it again", () => {
+        const creator = createCreator(mode);
+        const languages = getLanguages(creator, mode);
+        expect(languages.indexOf("de")).toBeGreaterThan(-1);
+        deleteGerman(creator, mode);
+        expect(getGermanTitles(creator)).toBe("|");
+        clickUndo(creator);
+        expect(getGermanTitles(creator), "undo").toBe("Survey de|q1 de");
+        expect(getLanguages(creator, mode), "undo: the language is listed").toEqual(languages);
+        clickRedo(creator);
+        expect(getGermanTitles(creator), "redo").toBe("|");
+      });
+      test("delete a language, Ctrl+Z brings it back and Ctrl+Y deletes it again", () => {
+        const creator = createCreator(mode);
+        const languages = getLanguages(creator, mode);
+        deleteGerman(creator, mode);
+        pressKey(creator, 90);
+        expect(getGermanTitles(creator), "Ctrl+Z").toBe("Survey de|q1 de");
+        expect(getLanguages(creator, mode), "Ctrl+Z: the language is listed").toEqual(languages);
+        pressKey(creator, 89);
+        expect(getGermanTitles(creator), "Ctrl+Y").toBe("|");
+      });
+      test("edit a translation, the toolbar's Undo shows the old text in the tab", () => {
+        const creator = createCreator(mode);
+        const q1 = creator.survey.getQuestionByName("q1");
+        if (isSideBySideForm(mode)) {
+          const target = getSideBySideModel(creator).targetSurvey.getQuestionByName("q1");
+          target.locTitle.text = "q1 de edited";
+          expect(q1.locTitle.getLocaleText("de")).toBe("q1 de edited");
+          clickUndo(creator);
+          expect(q1.locTitle.getLocaleText("de")).toBe("q1 de");
+          expect(getSideBySideModel(creator).targetSurvey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBe("q1 de");
+          return;
+        }
+        const matrix = findStringMatrix(getTranslationModel(creator), q1.locTitle);
+        const getCell = (): any => mode === "multipleLanguages" ? getLocaleCell(matrix, "de") : getTargetCell(matrix);
+        getCell().value = "q1 de edited";
+        expect(q1.locTitle.getLocaleText("de")).toBe("q1 de edited");
+        clickUndo(creator);
+        expect(q1.locTitle.getLocaleText("de")).toBe("q1 de");
+        expect(getCell().value).toBe("q1 de");
+      });
+      test("a question added and a question deleted in the Designer: an undo in the tab updates its rows", () => {
+        const creator = createCreator(mode);
+        creator.activeTab = "designer";
+        creator.survey.pages[0].addNewQuestion("text", "q2");
+        creator.activeTab = "translation";
+        expect(hasQuestionRows(creator, mode, "q2")).toBeTruthy();
+        clickUndo(creator);
+        expect(creator.survey.getQuestionByName("q2")).toBeFalsy();
+        expect(hasQuestionRows(creator, mode, "q2"), "undo of an added question").toBeFalsy();
+        clickRedo(creator);
+        expect(hasQuestionRows(creator, mode, "q2"), "redo of an added question").toBeTruthy();
+        creator.activeTab = "designer";
+        creator.deleteElement(creator.survey.getQuestionByName("q1"));
+        creator.activeTab = "translation";
+        expect(hasQuestionRows(creator, mode, "q1")).toBeFalsy();
+        clickUndo(creator);
+        expect(hasQuestionRows(creator, mode, "q1"), "undo of a deleted question").toBeTruthy();
+      });
+      test("the buttons are enabled by the shared undo stack", () => {
+        const creator = createCreator(mode);
+        const state = (): string => getAction(creator, "action-undo").enabled + "|" + getAction(creator, "action-redo").enabled;
+        expect(state(), "a new survey").toBe("false|false");
+        creator.activeTab = "designer";
+        creator.survey.title = "Survey edited";
+        creator.activeTab = "translation";
+        expect(state(), "a change in the Designer").toBe("true|false");
+        deleteGerman(creator, mode);
+        expect(state(), "a change in the tab").toBe("true|false");
+        clickUndo(creator);
+        expect(state(), "one undo").toBe("true|true");
+        clickUndo(creator);
+        expect(state(), "two undos").toBe("false|true");
+      });
+      test("an undo that removes the selected element: the survey is selected without focus, the sidebar stays on the languages", () => {
+        const creator = createCreator(mode);
+        creator.activeTab = "designer";
+        const q2 = creator.survey.pages[0].addNewQuestion("text", "q2");
+        creator.selectElement(q2, "title");
+        const propertyGrid: any = creator["designerPropertyGrid"];
+        propertyGrid.currentlySelectedProperty = "title";
+        creator.activeTab = "translation";
+        const sidebarPage = creator.sidebar.activePage;
+        const focusLog: Array<string> = [];
+        const selectProperty = propertyGrid.selectProperty;
+        propertyGrid.selectProperty = function (name: string, focus: boolean) {
+          focusLog.push(name + ":" + focus);
+          return selectProperty.call(this, name, focus);
+        };
+        clickUndo(creator);
+        expect(creator.selectedElement).toBe(creator.survey);
+        expect(creator.sidebar.activePage).toBe(sidebarPage);
+        // The property grid of the Designer is asked to select the property without focusing its editor
+        expect(focusLog).toEqual(["title:false"]);
+      });
+    });
   });
 });

@@ -3,15 +3,18 @@
     <span class="svc-string-editor__content" :class="baseModel.richTextContentClass">
       <div
         class="svc-string-editor__border svc-string-editor__border--hover"
+        @click="edit"
       ></div>
       <div
         class="svc-string-editor__border svc-string-editor__border--focus"
+        @click="edit"
       ></div>
       <span class="svc-string-editor__input">
         <div
           role="textbox"
           v-if="baseModel.richTextMode === 'block'"
           class="sv-string-editor sv-string-editor--html"
+          :class="baseModel.contentCss"
           spellcheck="false"
           @focus="onFocus"
           @paste="onPaste"
@@ -36,6 +39,7 @@
           role="textbox"
           v-else-if="locString.hasHtml || baseModel.richTextMode === 'inline'"
           class="sv-string-editor sv-string-editor--html"
+          :class="baseModel.contentCss"
           spellcheck="false"
           @focus="onFocus"
           @paste="onPaste"

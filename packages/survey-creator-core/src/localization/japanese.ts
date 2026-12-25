@@ -29,6 +29,8 @@ export var jaStrings = {
     checkbox: "チェックボックス",
     // "Long Text"
     comment: "コメント",
+    // [Auto-translated] "Rich Text"
+    richtext: "リッチテキスト",
     // "Image Picker"
     imagepicker: "画像選択",
     // "Ranking"
@@ -306,8 +308,8 @@ export var jaStrings = {
     translationClearAll: "すべてクリア",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "{0}の翻訳をすべてクリアしますか?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "復元することはできません",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "「元に戻す」でこれらの翻訳を復元できます。",
     // [Auto-translated] "Actions"
     translationActions: "行動",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var jaStrings = {
     choicesLoadedFromWebLinkText: "設定に移動",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "読み込まれた選択肢オプションのプレビュー",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "式セットなし",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "編集式",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var jaStrings = {
     autoFocusFirstQuestion: "ページを変える際に最初の質問に焦点を合わせる",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "選択ショートカットを有効にする",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "書式設定ツールバーを表示",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "キーボードのヒントを表示",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var jaStrings = {
       // [Auto-translated] "Same as container"
       container: "コンテナと同じ"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "いつも",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "エディターに焦点があるとき",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "テキストが選択されたとき",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "決して(キーボードショートカットのみ)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "継承",
@@ -3428,6 +3440,8 @@ export var jaStrings = {
     valueFalse: "回答者が否定的な回答をした場合にアンケート結果に保存する値。",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "このオプションはプレビュー画像を上書きし、ファイルがアップロードされたかどうかをユーザーが理解しにくくなるため、無効にすることはお勧めしません。",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "各ランク選択にドロップダウンを追加し、ドラッグせずに位置を設定することができます。",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "選択した選択肢のみをランク付けできるようにします。ユーザーは、選択した項目を選択リストからドラッグして、ランキング領域内で並べ替えます。",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var jaStrings = {
     backgroundImageAttachment: "背景画像の添付", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "背景の不透明度", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "ランクドロップダウンを有効にする",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "選択的ランク付けを許可する",
     // [Auto-translated] "Ranking area alignment"

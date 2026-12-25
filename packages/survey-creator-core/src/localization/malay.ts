@@ -29,6 +29,8 @@ export var msStrings = {
     checkbox: "Kotak semak",
     // "Long Text"
     comment: "Komen",
+    // [Auto-translated] "Rich Text"
+    richtext: "Teks Kaya",
     // "Image Picker"
     imagepicker: "Pemilih imej",
     // "Ranking"
@@ -306,8 +308,8 @@ export var msStrings = {
     translationClearAll: "Kosongkan semua",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Bersihkan semua terjemahan untuk {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Anda tidak akan dapat memulihkannya",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Anda boleh memulihkan terjemahan ini dengan “Buat Asal”.",
     // [Auto-translated] "Actions"
     translationActions: "Tindakan",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var msStrings = {
     choicesLoadedFromWebLinkText: "Pergi ke seting",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Pratonton pilihan pilihan yang dimuatkan",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Tiada set ungkapan",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit ungkapan",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var msStrings = {
     autoFocusFirstQuestion: "Fokus soalan pertama pada perubahan halaman",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktifkan pintasan pilihan",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Tunjukkan bar alat pemformatan",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Tunjukkan petunjuk papan kekunci",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var msStrings = {
       // [Auto-translated] "Same as container"
       container: "Sama seperti bekas"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Sentiasa",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Apabila editor mempunyai fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Apabila teks dipilih",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Tidak pernah (pintasan papan kekunci sahaja)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "mewarisi",
@@ -3428,6 +3440,8 @@ export var msStrings = {
     valueFalse: "Nilai untuk menyimpan hasil tinjauan apabila responden memberikan jawapan negatif.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Anda tidak disyorkan untuk menyahdayakan pilihan ini kerana ia mengatasi imej Pratonton dan menyukarkan pengguna untuk memahami sama ada fail telah dimuat naik.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Menambah menu lungsur pada setiap pilihan berperingkat untuk menetapkan kedudukannya tanpa menyeret.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Membolehkan untuk menilai pilihan yang dipilih sahaja. Pengguna akan menyeret item terpilih dari senarai pilihan untuk memesannya dalam kawasan kedudukan.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var msStrings = {
     backgroundImageAttachment: "Lampiran imej latar belakang", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Kelegapan latar belakang", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Aktifkan lungsur pangkat",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Benarkan kedudukan terpilih",
     // [Auto-translated] "Ranking area alignment"

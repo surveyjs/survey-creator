@@ -29,6 +29,8 @@ export var polishStrings = {
     checkbox: "Wielokrotny wybór",
     // "Long Text"
     comment: "Komentarz",
+    // [Auto-translated] "Rich Text"
+    richtext: "Tekst sformatowany",
     // [Auto-translated] "Image Picker"
     imagepicker: "Selektor obrazów",
     // [Auto-translated] "Ranking"
@@ -306,8 +308,8 @@ export var polishStrings = {
     translationClearAll: "Wyczyść wszystko",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Wyczyścić wszystkie tłumaczenia dla {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nie będziesz mógł go przywrócić",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Możesz przywrócić te tłumaczenia za pomocą opcji „Cofnij”.",
     // [Auto-translated] "Actions"
     translationActions: "Działania",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var polishStrings = {
     choicesLoadedFromWebLinkText: "Przejdź do ustawień",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Podgląd wczytanych opcji wyboru",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Brak zbioru wyrażeń",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Wyrażenie edytucyjne",
     // [Auto-translated] "HTML content will be here."
@@ -1443,6 +1443,8 @@ export var polishStrings = {
     autoFocusFirstQuestion: "Focus first question on changing the page",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Włącz skróty wyboru",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Pokaż pasek narzędzi formatowania",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Pokaż wskazówki klawiatury",
     // "Question order"
@@ -2687,6 +2689,16 @@ export var polishStrings = {
       // [Auto-translated] "Same as container"
       container: "Tak samo jak kontener"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Zawsze",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Gdy edytor ma fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Gdy tekst jest zaznaczony",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nigdy (tylko skróty klawiaturowe)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Dziedziczenie",
@@ -3429,6 +3441,8 @@ export var polishStrings = {
     valueFalse: "Wartość, która ma zostać zapisana w wynikach ankiety, gdy respondenci udzielą odpowiedzi negatywnej.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Nie zaleca się wyłączania tej opcji, ponieważ zastępuje ona obraz podglądu i utrudnia użytkownikowi zrozumienie, czy pliki zostały przekazane.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Dodaje rozwijane menu do każdego ranked choice, aby ustawić pozycję bez przeciągania.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Włącz, aby uszeregować tylko wybrane wybory. Użytkownicy będą przeciągać wybrane elementy z listy wyboru, aby uporządkować je w obszarze rankingu.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3736,6 +3750,8 @@ export var polishStrings = {
     backgroundImageAttachment: "Załącznik obrazu tła", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Krycie tła", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Rozwijane menu Włącz stopnie",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Zezwalaj na selektywne klasyfikowanie",
     // [Auto-translated] "Ranking area alignment"

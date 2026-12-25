@@ -29,6 +29,8 @@ export var turkishStrings = {
     checkbox: "Onay Kutusu",
     // "Long Text"
     comment: "Yorum",
+    // [Auto-translated] "Rich Text"
+    richtext: "Zengin Metin",
     // "Image Picker"
     imagepicker: "Resim seçici",
     // [Auto-translated] "Ranking"
@@ -306,8 +308,8 @@ export var turkishStrings = {
     translationClearAll: "Tümünü Temizle",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Tüm çevirileri temizle{0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Geri yükleyemeyeceksiniz",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Bu çevirileri “Geri” ile geri yükleyebilirsiniz.",
     // [Auto-translated] "Actions"
     translationActions: "Eylemler",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var turkishStrings = {
     choicesLoadedFromWebLinkText: "Ayarlara git",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Yüklenen seçim seçeneklerinin önizlemesi",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "İfade kümesi yok",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Düzenleme ifadesi",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var turkishStrings = {
     autoFocusFirstQuestion: "İlk soruyu sayfayı değiştirmeye odakla",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Seçim kısayollarını etkinleştir",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Biçimlendirme araç çubuğunu göster",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Klavye ipuçlarını göster",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var turkishStrings = {
       // [Auto-translated] "Same as container"
       container: "Konteyner ile aynı"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Her zaman",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Editörün odak noktası olduğunda",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Metin seçili olduğunda",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Asla (sadece klavye kısayolları)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Miras Alma",
@@ -3428,6 +3440,8 @@ export var turkishStrings = {
     valueFalse: "Yanıtlayanlar olumsuz yanıt verdiğinde anket sonuçlarına kaydedilecek bir değer.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Önizleme görüntüsünü geçersiz kıldığı ve kullanıcının dosyaların karşıya yüklenip yüklenmediğini anlamasını zorlaştırdığı için bu seçeneği devre dışı bırakmanız önerilmez.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Her sıralı seçime sürüklenmeden konumunu ayarlamak için açılır menü ekler.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Yalnızca seçilen seçenekleri sıralamak için etkinleştirin. Kullanıcılar, sıralama alanı içinde sıralamak için seçim listesinden seçilen öğeleri sürükleyecektir.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var turkishStrings = {
     backgroundImageAttachment: "Arka plan resmi eki", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Arka plan opaklığı", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Sıralama açılır menüsünü etkinleştir",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Seçici sıralamaya izin ver",
     // [Auto-translated] "Ranking area alignment"

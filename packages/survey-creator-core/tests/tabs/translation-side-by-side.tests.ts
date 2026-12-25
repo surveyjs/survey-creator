@@ -2489,7 +2489,7 @@ test("side panel: Clear all shows the danger alert, clears only the target langu
     expect(alert.iconName).toBe("icon-delete-24x24");
     expect(alert.iconClass).toContain("svc-creator-confirm-dialog__icon--danger");
     expect(alert.title).toBe("Clear all translations for Deutsch?");
-    expect(alert.message).toBe("You will not be able to restore it");
+    expect(alert.message).toBe("You can restore these translations with Undo.");
     expect(dialogs[0].options.showCloseButton).toBeFalsy();
     const apply = dialogs[0].footerToolbar.getActionById("apply");
     const cancel = dialogs[0].footerToolbar.getActionById("cancel");
@@ -2538,6 +2538,41 @@ test("side panel: Clear all is one undo step that brings the cleared language ba
     expect(creator.survey.locTitle.getJson()).toBe("Survey");
     expect(creator.survey.getQuestionByName("q1").locTitle.getJson()).toEqual({ default: "Question 1", fr: "Question 1 fr" });
   });
+});
+
+test("side panel: Clear all and undo keep the progress counts and the survey JSON", () => {
+  withFakeDialog(dialogs => {
+    const json = {
+      pages: [{
+        name: "page1", elements: [
+          {
+            type: "radiogroup", name: "q1", title: { default: "Question 1", de: "Frage 1" },
+            choices: [{ value: "yes", text: { default: "Yes", de: "Ja" } }, { value: "no", text: { default: "No", de: "Nein" } }]
+          },
+          { type: "text", name: "q2", title: { default: "Question 2", de: "Frage 2" } }
+        ]
+      }]
+    };
+    const creator = createSideBySideCreator(json);
+    const model = getSideBySideModel(creator);
+    model.targetLocale = "de";
+    const surveyJSON = JSON.parse(JSON.stringify(creator.JSON));
+    expect(getProgressText(creator)).toBe("4 of 4 strings translated");
+    for (let i = 1; i <= 2; i++) {
+      getSettingsAction(creator, "svc-translation-clear-all").action();
+      dialogs[dialogs.length - 1].options.onApply();
+      expect(getProgressText(creator), "cleared #" + i).toBe("0 of 4 strings translated");
+      creator.undo();
+      expect(getProgressText(creator), "undo #" + i).toBe("4 of 4 strings translated");
+      expect(creator.JSON, "undo, JSON #" + i).toEqual(surveyJSON);
+    }
+  });
+});
+test("Clear all records the strings that have a text in the language only", () => {
+  const creator = createSideBySideCreator({ elements: [{ type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } }] });
+  getSideBySideModel(creator).deleteLocaleStrings("de");
+  const actions = creator.undoRedoManager.peekTransaction(true).actions;
+  expect(actions.map(action => action.getChanges().propertyName)).toEqual(["title"]);
 });
 
 // The "Untranslated strings" dialog, opened by Translate manually.
@@ -3637,5 +3672,226 @@ describe("Translation tree is built once: side-by-side", () => {
     creator.survey.getQuestionByName("q1").locTitle.setLocaleText("de", "Frage 1 neu");
     expect(model.targetSurvey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBe("Frage 1 neu");
     expect(model.sourceSurvey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBe("Frage 1 neu");
+  });
+});
+
+describe("Ctrl+Z and Ctrl+Y in the form view and in the Designer, #8306", () => {
+  const Z = 90;
+  const Y = 89;
+  let creator: CreatorTester;
+  let root: HTMLElement;
+  let outside: HTMLElement;
+  const addElement = (parent: HTMLElement, tagName: string, className: string = ""): HTMLElement => {
+    const res = document.createElement(tagName);
+    res.className = className;
+    parent.appendChild(res);
+    return res;
+  };
+  // A real event, so that it takes the browser's route: a target outside the Creator never reaches its root element
+  const press = (target: HTMLElement, keyCode: number, options: any = { ctrlKey: true }): KeyboardEvent => {
+    const event = new KeyboardEvent("keydown", Object.assign({ keyCode: keyCode, bubbles: true, cancelable: true }, options));
+    target.dispatchEvent(event);
+    return event;
+  };
+  const click = (target: HTMLElement): void => { target.dispatchEvent(new Event("pointerdown", { bubbles: true })); };
+  const getGerman = (name: string = "q1"): string => creator.survey.getQuestionByName(name).locTitle.getLocaleText("de") || "";
+  const getPaneTitle = (name: string = "q1"): LocalizableString => getSideBySideModel(creator).targetSurvey.getQuestionByName(name).locTitle;
+
+  beforeEach(() => {
+    root = addElement(document.body, "div");
+    outside = addElement(document.body, "div");
+    creator = createSideBySideCreator();
+    creator.setRootElement(root);
+  });
+  afterEach(() => {
+    creator.dispose();
+    root.remove();
+    outside.remove();
+  });
+
+  describe("no element has the focus: the browser sends the key to the body", () => {
+    test("the keys undo and redo", () => {
+      getPaneTitle().text = "Neu";
+      expect(getGerman()).toBe("Neu");
+      expect(press(document.body, Z).defaultPrevented, "the browser's own undo is off").toBeTruthy();
+      expect(getGerman(), "Ctrl+Z").toBe("Frage 1");
+      press(document.body, Y);
+      expect(getGerman(), "Ctrl+Y").toBe("Neu");
+      press(document.body, Z, { metaKey: true });
+      expect(getGerman(), "Cmd+Z").toBe("Frage 1");
+      expect(press(document.body, 65).defaultPrevented, "any other key is left alone").toBeFalsy();
+    });
+    test("a key pressed inside the Creator undoes once", () => {
+      getPaneTitle().text = "Neu";
+      getPaneTitle("q4").text = "Frage 4";
+      press(addElement(root, "div"), Z);
+      expect(getGerman("q4")).toBe("");
+      expect(getGerman()).toBe("Neu");
+    });
+    test("the page around the Creator keeps its keys", () => {
+      getPaneTitle().text = "Neu";
+      press(outside, Z);
+      expect(getGerman(), "the focus is in the page").toBe("Neu");
+      click(outside);
+      press(document.body, Z);
+      expect(getGerman(), "the last click was in the page").toBe("Neu");
+      click(addElement(root, "div"));
+      press(document.body, Z);
+      expect(getGerman(), "the last click was in the Creator").toBe("Frage 1");
+    });
+    test("a click in a popup, which is rendered outside the Creator's root, does not count as leaving the Creator", () => {
+      getPaneTitle().text = "Neu";
+      const popup = addElement(outside, "div", "sv-popup");
+      click(addElement(popup, "button"));
+      press(document.body, Z);
+      expect(getGerman()).toBe("Frage 1");
+    });
+    test("the keys work in the Designer, and do nothing in a tab without the shortcuts", () => {
+      getPaneTitle().text = "Neu";
+      creator.activeTab = "preview";
+      press(document.body, Z);
+      expect(getGerman(), "preview").toBe("Neu");
+      creator.activeTab = "designer";
+      press(document.body, Z);
+      expect(getGerman(), "designer").toBe("Frage 1");
+    });
+    test("a shortcut without Ctrl or Cmd needs the focus: Delete does not delete the selected question", () => {
+      creator.activeTab = "designer";
+      creator.selectElement(creator.survey.getQuestionByName("q1"));
+      press(document.body, 46, {});
+      expect(creator.survey.getQuestionByName("q1"), "no focus").toBeTruthy();
+      press(addElement(root, "div"), 46, {});
+      expect(creator.survey.getQuestionByName("q1"), "the focus is in the Creator").toBeFalsy();
+    });
+    test("an application's shortcut works in any tab, and the browser's action is kept", () => {
+      let counter = 0;
+      creator.registerShortcut("app", { hotKey: { ctrlKey: true, keyCode: 75 }, execute: () => { counter++; } });
+      ["translation", "preview", "designer"].forEach(tab => {
+        creator.activeTab = tab;
+        expect(press(document.body, 75).defaultPrevented, tab).toBeFalsy();
+      });
+      expect(counter).toBe(3);
+    });
+    test("the keys do nothing once the Creator is removed from the page or disposed", () => {
+      getPaneTitle().text = "Neu";
+      creator.unsubscribeRootElement();
+      press(document.body, Z);
+      expect(getGerman(), "removed from the page").toBe("Neu");
+      creator.setRootElement(root);
+      creator.dispose();
+      press(document.body, Z);
+      expect(getGerman(), "a disposed Creator").toBe("Neu");
+    });
+  });
+
+  describe("an inline editor has the focus", () => {
+    let element: HTMLElement;
+    let editor: StringEditorViewModelBase;
+    let focusCount: number;
+    const createEditor = (locStr: LocalizableString): void => {
+      focusCount = 0;
+      element = addElement(root, "span");
+      // jsdom has no innerText
+      Object.defineProperty(element, "innerText", {
+        get: () => element.textContent, set: (val: string) => { element.textContent = val; }
+      });
+      element.textContent = locStr.renderedHtml;
+      editor = new StringEditorViewModelBase(locStr, creator);
+      editor.setLocString(locStr);
+      editor.getEditorElement = () => element;
+      editor.blurEditor = () => editor.onBlur({ target: element });
+      editor.activate = () => { focusCount++; return true; };
+      element.addEventListener("keydown", event => { editor.onKeyDown(event); });
+    };
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => {
+      editor.dispose();
+      vi.useRealTimers();
+    });
+
+    test("the keys undo and redo the committed text, and the editor keeps the focus", () => {
+      createEditor(getPaneTitle());
+      getPaneTitle().text = "Neu";
+      element.textContent = "Neu";
+      expect(press(element, Z).defaultPrevented).toBeTruthy();
+      expect(getGerman(), "Ctrl+Z").toBe("Frage 1");
+      expect(getPaneTitle().renderedHtml).toBe("Frage 1");
+      vi.runAllTimers();
+      expect(focusCount).toBe(1);
+      element.textContent = "Frage 1";
+      press(element, Y);
+      expect(getGerman(), "Ctrl+Y").toBe("Neu");
+      vi.runAllTimers();
+      expect(focusCount).toBe(2);
+    });
+    test("Ctrl+Z takes back the text being typed, and Ctrl+Y brings it back", () => {
+      createEditor(getPaneTitle());
+      element.textContent = "Getippt";
+      press(element, Z);
+      expect(getGerman()).toBe("Frage 1");
+      vi.runAllTimers();
+      // The text is the one rendered before the typing, so the renderers have nothing to update
+      expect(element.textContent, "the typed text is gone from the editor").toBe("Frage 1");
+      press(element, Y);
+      expect(getGerman()).toBe("Getippt");
+    });
+    test("a rejected text stays in the editor, and nothing is undone", () => {
+      getPaneTitle("q4").text = "Frage 4";
+      creator.onPropertyDisplayCustomError.add((_, options) => {
+        if (options.value === "bad") options.error = "Wrong text";
+      });
+      createEditor(getPaneTitle());
+      element.textContent = "bad";
+      press(element, Z);
+      expect(editor.errorText).toBe("Wrong text");
+      expect(getGerman("q4")).toBe("Frage 4");
+      expect(getGerman()).toBe("Frage 1");
+    });
+    test("a rejected text is still a change once the focus has returned to it", () => {
+      getPaneTitle("q4").text = "Frage 4";
+      creator.onPropertyDisplayCustomError.add((_, options) => {
+        if (options.value === "bad") options.error = "Wrong text";
+      });
+      createEditor(getPaneTitle());
+      element.focus = () => editor.onFocus({ target: element });
+      element.focus();
+      element.textContent = "bad";
+      press(element, Z);
+      press(element, Z);
+      expect(element.textContent).toBe("bad");
+      expect(editor.errorText).toBe("Wrong text");
+      expect(getGerman("q4"), "nothing is undone").toBe("Frage 4");
+    });
+    test("an unregistered shortcut does nothing", () => {
+      creator.unRegisterShortcut("undo_translation");
+      createEditor(getPaneTitle());
+      getPaneTitle().text = "Neu";
+      element.textContent = "Neu";
+      expect(press(element, Z).defaultPrevented).toBeTruthy();
+      expect(getGerman()).toBe("Neu");
+    });
+    test("an undo that rebuilds the panes removes the editor: no focus is requested", () => {
+      createEditor(getPaneTitle());
+      getPaneTitle().text = "Neu";
+      element.textContent = "Neu";
+      press(element, Z);
+      editor.detachFromUI();
+      vi.runAllTimers();
+      expect(focusCount).toBe(0);
+    });
+    test("the Designer's inline editors do the same", () => {
+      creator.activeTab = "designer";
+      creator.survey.locale = "";
+      const locTitle = creator.survey.getQuestionByName("q4").locTitle;
+      createEditor(locTitle);
+      element.textContent = "New";
+      expect(press(element, Z).defaultPrevented).toBeTruthy();
+      expect(locTitle.text).toBe("Question 4");
+      vi.runAllTimers();
+      expect(element.textContent).toBe("Question 4");
+      expect(focusCount).toBe(1);
+      press(element, Y);
+      expect(locTitle.text).toBe("New");
+    });
   });
 });

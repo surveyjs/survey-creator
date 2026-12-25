@@ -2,7 +2,6 @@ import { Base, DomDocumentHelper, EventBase, ITextArea, QuestionCommentModel, Qu
 import { ISurveyCreatorOptions, settings } from "../creator-settings";
 import { ExpressionEditorModel, IExpressionEditorOwner, IExpressionProblem, IExpressionProblemFix } from "../expression-editor/expression-editor";
 import { ExpressionTokenType } from "../expression-editor/expression-tokens";
-import { fitExpressionToolbar } from "./expression-toolbar-fit";
 import "../components/expression-editor.scss";
 
 export interface IExpressionEditTextUpdatedEvent {
@@ -495,14 +494,37 @@ export class QuestionExpressionEditModel extends QuestionCommentModel {
     if (scrollbarWidth > 0) mirrorStyle.paddingRight = (parseFloat(style.paddingRight) || 0) + scrollbarWidth + "px";
     this.syncMirrorScroll(textarea, mirror);
   }
-  // The renderers call it where the textarea's width can change, on mount and on resize, before updateMirror: the
-  // editor's toolbar shows the buttons the textarea has room for (ExpressionEditorModel.toolbarButtonLimit), and the
-  // textarea's padding, which the mirror copies, keeps room for them.
-  public fitEditorToolbar(textarea: HTMLElement): void {
-    const editor = this.editorValue;
-    if (!textarea || !editor || !this.hasToolbar) return;
-    const limit = fitExpressionToolbar(textarea);
-    if (limit !== undefined) editor.toolbarButtonLimit = limit;
+  // The toolbar is at the bottom end of the editor, over the last row of the text, and the text takes the whole width.
+  // When the text of the last row reaches the buttons, they get a row of their own under it. The height stays the same
+  // when that text wraps then: its next line takes the buttons' row. When the text scrolls (more than maxRows rows),
+  // any row can be the last one: the buttons are always below the textarea and its scrollbar.
+  // The renderers call it after the textarea's height is set and after the mirror renders: the mirror, which has the
+  // text where the textarea has it, tells where the text ends. The row is the bottom margin of the field, the
+  // textarea's parent: it changes neither the text's wrapping nor the textarea's size.
+  public fitToolbarRow(textarea: HTMLTextAreaElement, mirror: HTMLElement): void {
+    const field = textarea?.parentElement;
+    if (!field || !mirror) return;
+    const height = this.getToolbarRowHeight(textarea, mirror, field.parentElement);
+    const margin = height > 0 ? height + "px" : "";
+    if (field.style.marginBottom !== margin) field.style.marginBottom = margin;
+  }
+  private getToolbarRowHeight(textarea: HTMLTextAreaElement, mirror: HTMLElement, root: HTMLElement): number {
+    const toolbar = <HTMLElement>root?.querySelector(".svc-expression-editor__toolbar");
+    // the zero-width segment that ends the mirror's text
+    const textEnd = mirror.lastElementChild;
+    if (!toolbar || !toolbar.offsetWidth || !textEnd) return 0;
+    if (textarea.scrollHeight > textarea.clientHeight + 1) {
+      return toolbar.offsetHeight - (parseFloat(DomDocumentHelper.getComputedStyle(root)?.paddingBottom) || 0);
+    }
+    const style: any = DomDocumentHelper.getComputedStyle(textarea);
+    const lineHeight = parseFloat(style?.lineHeight) || 0;
+    const end = textEnd.getBoundingClientRect();
+    const lastRowBottom = textarea.getBoundingClientRect().bottom - (parseFloat(style?.paddingBottom) || 0) - (parseFloat(style?.borderBottomWidth) || 0);
+    // the text ends above the last row (a textarea has at least its rows): the buttons are on an empty row
+    if (end.bottom < lastRowBottom - lineHeight) return 0;
+    const buttons = toolbar.getBoundingClientRect();
+    const isUnderButtons = style?.direction === "rtl" ? end.left < buttons.right : end.right > buttons.left;
+    return isUnderButtons ? lineHeight : 0;
   }
   public syncMirrorScroll(textarea: HTMLTextAreaElement, mirror: HTMLElement): void {
     if (!textarea || !mirror) return;

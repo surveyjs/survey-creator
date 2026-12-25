@@ -29,6 +29,8 @@ export var traditionalChineseTranslation = {
     checkbox: "多項選擇",
     // "Long Text"
     comment: "多行文本框",
+    // [Auto-translated] "Rich Text"
+    richtext: "富文本",
     // [Auto-translated] "Image Picker"
     imagepicker: "圖像選取器",
     // [Auto-translated] "Ranking"
@@ -306,8 +308,8 @@ export var traditionalChineseTranslation = {
     translationClearAll: "清除全部",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "清除所有翻譯{0}？",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "你將無法將其恢復",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "你可以使用「還原」恢復這些翻譯。",
     // [Auto-translated] "Actions"
     translationActions: "行動",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var traditionalChineseTranslation = {
     choicesLoadedFromWebLinkText: "前往“設置”",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "載入選項的預覽",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "無表達式集合",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "編輯表達式",
     // [Auto-translated] "HTML content will be here."
@@ -1443,6 +1443,8 @@ export var traditionalChineseTranslation = {
     autoFocusFirstQuestion: "改變頁面時聚焦在第一個問題",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "啟用選擇捷徑",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "顯示格式工具列",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "顯示鍵盤提示",
     // "Question order"
@@ -2687,6 +2689,16 @@ export var traditionalChineseTranslation = {
       // [Auto-translated] "Same as container"
       container: "與容器相同"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "永遠",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "當編輯者有焦點時",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "選取文字時",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "從不（僅限鍵盤快速鍵）"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "繼承",
@@ -3429,6 +3441,8 @@ export var traditionalChineseTranslation = {
     valueFalse: "當受訪者給出否定答案時保存在調查結果中的值。",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "不建議禁用此選項，因為它會覆蓋預覽圖像，並使用戶難以了解檔是否已上傳。",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "為每個排名選項新增下拉選單，可在不拖曳的情況下設定其位置。",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "啟用此選項可僅對選定的選項進行排名。使用者將從選項清單中拖動所選專案，以在排名區域內對它們進行排序。",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3736,6 +3750,8 @@ export var traditionalChineseTranslation = {
     backgroundImageAttachment: "背景圖像附件", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "背景不透明度", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "啟用排名下拉選單",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "允許選擇性排名",
     // [Auto-translated] "Ranking area alignment"

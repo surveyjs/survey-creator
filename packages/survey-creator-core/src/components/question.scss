@@ -1094,6 +1094,11 @@ svc-question,
     margin-top: var(--sjs2-spacing-x200, 16px);
   }
 
+  // the expression's field is as far from the title as the input of any other question
+  &.svc-question__content--expression .svc-carry-forward-panel {
+    margin-top: 0;
+  }
+
   .sd-question__content {
     min-width: min(var(--sjs2-size-x800), 100%);
     // margin-left: var(--sjs2-spacing-negative-x500, -40px);
@@ -1122,7 +1127,7 @@ svc-question,
   }
 }
 
-// The expression banner: the expression, or its field, across the banner.
+// The expression banner: the expression, or its field, takes the whole banner, with no background and no padding.
 // Inside the container query: a narrow container hides every banner (carry-forward-panel.scss).
 @container (min-width: #{$sd-panel-medium-min-width}) {
   .svc-question__content--expression {
@@ -1130,6 +1135,9 @@ svc-question,
       display: flex;
       flex-direction: column;
       align-items: center;
+      padding: 0;
+      border-radius: 0;
+      background: none;
 
       // A long question name has no line break opportunities
       & > span:first-child {

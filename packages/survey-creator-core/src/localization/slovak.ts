@@ -29,6 +29,8 @@ export var skStrings = {
     checkbox: "Začiarkavacie políčko",
     // "Long Text"
     comment: "Komentár",
+    // [Auto-translated] "Rich Text"
+    richtext: "Bohatý text",
     // "Image Picker"
     imagepicker: "Nástroj na výber obrázkov",
     // "Ranking"
@@ -306,8 +308,8 @@ export var skStrings = {
     translationClearAll: "Vymazať všetko",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Vymazať všetky preklady pre {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nebudete ho môcť obnoviť",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Tieto preklady môžete obnoviť pomocou tlačidla „Späť“.",
     // [Auto-translated] "Actions"
     translationActions: "Akcie",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var skStrings = {
     choicesLoadedFromWebLinkText: "Prejdite na nastavenia",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Ukážka načítaných možností výberu",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Žiadna množina výrazov",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit výraz",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var skStrings = {
     autoFocusFirstQuestion: "Prechod na prvú otázku pri zmene stránky",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Povoliť skratky na výber",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Zobraziť panel nástrojov formátovania",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Zobraziť tipy na klávesnicu",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var skStrings = {
       // [Auto-translated] "Same as container"
       container: "Rovnaké ako kontajner"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Vždy",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Keď má editor zameranie",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Keď je text vybraný",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nikdy (len klávesové skratky)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Dedičstvo",
@@ -3428,6 +3440,8 @@ export var skStrings = {
     valueFalse: "Hodnota, ktorú je potrebné uložiť do výsledkov prieskumu, keď respondenti poskytnú zápornú odpoveď.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Neodporúča sa vypnúť túto možnosť, pretože prepíše obrázok ukážky a používateľovi sťaží pochopenie, či boli súbory nahrané.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Pridáva rozbaľovací zoznam ku každej hodnotenej voľbe na nastavenie jej pozície bez ťahania.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Povoľte zoradiť iba vybrané možnosti. Používatelia presunú vybrané položky zo zoznamu možností a zoradia ich v oblasti poradia.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var skStrings = {
     backgroundImageAttachment: "Príloha obrázka na pozadí", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Nepriehľadnosť pozadia", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Rozbaľovací zoznam Povoliť hodnosť",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Povoliť selektívne poradie",
     // [Auto-translated] "Ranking area alignment"

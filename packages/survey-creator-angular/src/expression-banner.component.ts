@@ -8,7 +8,7 @@ const key2clickKeys = ["Enter", " ", "Spacebar", "Escape", "Esc"];
 
 // An Expression question's banner: its expression in a read-only field that turns into the editor in place.
 // svc-question-banner gets new params on every check of the adorner, so it can't redraw on the banner's changes:
-// this component does. The model keeps the focus, the keys and the toolbar fit: the component calls its hooks.
+// this component does. The model keeps the focus and the keys: the component calls its hooks.
 @Component({
   selector: "svc-expression-banner",
   templateUrl: "./expression-banner.component.html",
@@ -18,7 +18,6 @@ const key2clickKeys = ["Enter", " ", "Spacebar", "Escape", "Esc"];
 export class ExpressionBannerComponent extends BaseAngular<ExpressionBannerModel> {
   @Input() model!: ExpressionBannerModel;
   @ViewChild("field") fieldRef?: ElementRef<HTMLDivElement>;
-  @ViewChild("text") textRef?: ElementRef<HTMLDivElement>;
 
   protected getModel(): ExpressionBannerModel {
     return this.model;
@@ -30,12 +29,8 @@ export class ExpressionBannerComponent extends BaseAngular<ExpressionBannerModel
     super.afterUpdate(isSync);
     this.afterRender();
   }
-  override ngOnDestroy(): void {
-    super.ngOnDestroy();
-    this.model?.beforeDestroyField();
-  }
   private afterRender(): void {
-    this.model?.afterRender(this.fieldRef?.nativeElement, this.textRef?.nativeElement);
+    this.model?.afterRender(this.fieldRef?.nativeElement);
   }
   public onEditorKeyDown(event: KeyboardEvent): void {
     this.model.onEditorKeyDown(event);

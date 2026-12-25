@@ -29,6 +29,8 @@ export var bgStrings = {
     checkbox: "Квадратчета за отметка",
     // "Long Text"
     comment: "Дълъг текст",
+    // [Auto-translated] "Rich Text"
+    richtext: "Форматиран текст",
     // "Image Picker"
     imagepicker: "Избор на изображение",
     // "Ranking"
@@ -306,8 +308,8 @@ export var bgStrings = {
     translationClearAll: "Изчисти всичко",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Да изчистя всички преводи за {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Няма да можете да го възстановите",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Можете да възстановите тези преводи с бутона „Отмяна“ в лентата с инструменти.",
     // [Auto-translated] "Actions"
     translationActions: "Действия",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var bgStrings = {
     choicesLoadedFromWebLinkText: "Отидете в настройките",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Визуализация на заредените опции за избор",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Без набор от изрази",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Редакция на израза",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var bgStrings = {
     autoFocusFirstQuestion: "Постави първия въпрос на нова страница",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Активиране на преки пътища за избор",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Показване на лентата с инструменти за форматиране",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Покажи подсказки за клавиатура",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var bgStrings = {
       // [Auto-translated] "Same as container"
       container: "Същото като контейнера"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Винаги",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Когато редакторът има фокус",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Когато текстът е избран",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Никога (само клавишни комбинации)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Наследи",
@@ -3428,6 +3440,8 @@ export var bgStrings = {
     valueFalse: "Стойност, която трябва да се спести в резултатите от проучването, когато респондентите дадат отрицателен отговор.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Не се препоръчва да деактивирате тази опция, тъй като тя игнорира изображението за визуализация и затруднява потребителя да разбере дали файловете са качени.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Добавя падащо меню към всеки рангиран избор, за да зададете позицията му без плъзгане.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Разреши да се класират само избраните възможности за избор. Потребителите ще плъзгат избраните елементи от списъка за избор, за да ги подредят в областта за класиране.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var bgStrings = {
     backgroundImageAttachment: "Прикачен файл с фоново изображение", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Непрозрачност на фона", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Активиране на падащото меню за ранг",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Позволете селективно класиране",
     // [Auto-translated] "Ranking area alignment"

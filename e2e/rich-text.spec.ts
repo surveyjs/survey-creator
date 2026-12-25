@@ -183,6 +183,78 @@ test.describe(title, () => {
     expect(result.description).toContain("From the grid");
   });
 
+  test("html question: the property grid edits the source, and a click on the design surface does not change it", async ({ page }) => {
+    const html = "<p>See <a href=\"https://example.com/en\">policy</a></p>";
+    const getHtml = async () => (await getJSON(page)).pages[0].elements[0].html;
+    const select = async () => {
+      await page.evaluate(() => {
+        const creator = (window as any).creator;
+        creator.selectElement(creator.survey.getQuestionByName("q"), undefined, false);
+      });
+      await revealCategory(page, "html");
+    };
+    const source = page.locator(".svc-side-bar [data-name='html'] textarea");
+    const surface = page.locator(".svc-html-question .sv-string-editor");
+
+    await setJSON(page, { elements: [{ type: "html", name: "q" }] });
+    await select();
+    await source.click();
+    // Plain text of the clipboard, as copied from a code editor.
+    await page.evaluate((text) => document.execCommand("insertText", false, text), html);
+    await source.blur();
+    await expect(surface.locator("a")).toHaveText("policy");
+    expect(await getHtml()).toBe(html);
+
+    await setJSON(page, { locale: "de", elements: [{ type: "html", name: "q", html: html }] });
+    await select();
+    await expect(source).toHaveValue("");
+    await expect(source).toHaveAttribute("placeholder", html);
+    await surface.click();
+    await expect(surface).toBeFocused();
+    await surface.blur();
+    await expect(surface).not.toBeFocused();
+    expect(await getHtml()).toBe(html);
+    expect(await page.evaluate(() => (window as any).creator.undoRedoManager.canUndo())).toBe(false);
+  });
+
+  test("html question: the design surface follows the markup typed in the property grid", async ({ page }) => {
+    const tableHtml = "<table><tbody><tr><td>Hours</td></tr></tbody></table>";
+    const card = page.locator(".svc-question__content--html");
+    const editor = card.locator(".sv-string-editor");
+    const source = page.locator(".svc-side-bar [data-name='html'] textarea");
+    const typeSource = async (html: string) => {
+      await source.fill(html);
+      await source.blur();
+    };
+    await setJSON(page, { elements: [{ type: "html", name: "q" }] });
+    await page.evaluate(() => {
+      const creator = (window as any).creator;
+      creator.selectElement(creator.survey.getQuestionByName("q"), undefined, false);
+    });
+    await revealCategory(page, "html");
+    await expect(editor).toBeVisible();
+
+    // The rich text editor would drop the table: it is rendered.
+    await typeSource(tableHtml);
+    await expect(card.locator("td")).toHaveText("Hours");
+    await expect(editor).toHaveCount(0);
+
+    await typeSource("<p>Simple <b>text</b></p>");
+    await expect(editor.locator("b")).toHaveText("text");
+    await expect(card.locator("td")).toHaveCount(0);
+    await editor.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("Edited in place");
+    await editor.blur();
+    await expect(source).toHaveValue("Edited in place");
+
+    // Undo takes back the edit, then the simple markup, and brings the table back.
+    await page.evaluate(() => { const creator = (window as any).creator; creator.undo(); creator.undo(); });
+    await expect(card.locator("td")).toHaveText("Hours");
+    await expect(editor).toHaveCount(0);
+    expect((await getJSON(page)).pages[0].elements[0].html).toBe(tableHtml);
+  });
+
   test("preview renders formatting and a rich text answer stores HTML", async ({ page }) => {
     await setJSON(page, {
       title: "Tom & Jerry",
@@ -223,6 +295,10 @@ test.describe(title, () => {
     await getTabbedMenuItemByText(page, creatorTabTranslationName).click();
     await page.getByRole("button", { name: "Add Language" }).click();
     await page.locator("span").getByText("Deutsch").click();
+    // The language popup gives the focus back to its button when its hide animation ends. A cell
+    // clicked before that loses the focus, and the text typed into it, to the button. The popup's
+    // search box is hidden right after the focus moves.
+    await expect(page.getByPlaceholder("Type to search...").filter({ visible: true })).toHaveCount(0);
 
     const row = (text: string): Locator => page.locator(".st-strings table tr").filter({ hasText: text });
     await expect(row("Question title").locator(".sd-rich-text").first()).toBeVisible();
@@ -257,9 +333,9 @@ test.describe(title, () => {
   });
 });
 
-async function revealCategory(page: Page): Promise<void> {
-  const description = page.locator(".svc-side-bar [data-name='description']");
-  if (!(await description.isVisible())) {
+async function revealCategory(page: Page, propertyName: string = "description"): Promise<void> {
+  const editor = page.locator(`.svc-side-bar [data-name='${propertyName}']`);
+  if (!(await editor.isVisible())) {
     await getPropertyGridCategory(page, generalGroupName).click();
   }
 }
