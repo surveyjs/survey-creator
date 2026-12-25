@@ -1,6 +1,7 @@
 import { Action, ArrayChanges, Base, ComputedUpdater, property, EventBase, ILocalizableStringChange } from "survey-core";
 import { SurveyCreatorModel } from "../../creator-base";
 import { IUndoRedoChange, UndoRedoAction, UndoRedoManager } from "./undo-redo-manager";
+import { notShortCircuitAnd } from "../../utils/utils";
 
 export class UndoRedoController extends Base {
   private undoAction: Action;
@@ -140,16 +141,23 @@ export class UndoRedoController extends Base {
     this.selectElementAfterUndoCore(this.creator.selectedElement);
   }
   private selectElementAfterUndoCore(obj: Base) {
+    // Outside the Designer (for example, in the Translations tab) the selection follows the survey, but the focus stays in the tab
+    const focus = this.creator.activeTab === "designer";
     if (
       !!obj &&
       !obj.isDisposed &&
       !!obj.getSurvey() &&
       (!this.creator.isObjQuestion(obj) || !!obj["parent"])
     ) {
-      this.creator.selectElement(obj);
+      this.creator.selectElement(obj, undefined, focus);
       return;
     }
-    this.creator.selectElement(this.creator.survey);
+    this.creator.selectElement(this.creator.survey, undefined, focus);
+  }
+  // The tabs that show the Undo and Redo buttons. The Theme tab has its own undo stack and buttons
+  private isUndoRedoTab(): boolean {
+    const tab = this.creator.activeTab;
+    return tab === "designer" || tab === "translation";
   }
   public undo() {
     if (!this.undoRedoManager) return;
@@ -191,9 +199,10 @@ export class UndoRedoController extends Base {
       iconSize: "auto",
       locTitleName: "ed.undo",
       showTitle: false,
-      visible: <any>new ComputedUpdater(() => this.creator.activeTab === "designer"),
+      visible: <any>new ComputedUpdater(() => this.isUndoRedoTab()),
+      // In the mobile footer, the separator follows the Designer's tab buttons; the Translations tab has none
       needSeparator: <any>new ComputedUpdater<boolean>(() => {
-        return this.creator.isMobileView;
+        return notShortCircuitAnd(this.creator.isMobileView, this.creator.activeTab === "designer");
       }),
       action: () => this.undo()
     });
@@ -204,7 +213,7 @@ export class UndoRedoController extends Base {
       iconSize: "auto",
       locTitleName: "ed.redo",
       showTitle: false,
-      visible: <any>new ComputedUpdater(() => this.creator.activeTab === "designer"),
+      visible: <any>new ComputedUpdater(() => this.isUndoRedoTab()),
       action: () => this.redo()
     });
     items.push(this.undoAction);

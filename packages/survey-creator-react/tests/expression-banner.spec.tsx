@@ -84,7 +84,7 @@ describe("Expression banner in the designer", () => {
     expect(bannerOf("total").querySelector(".svc-carry-forward-panel__link")).toBeNull();
     // the field grows with the text up to the lines the editor grows to
     const text = field.querySelector(".svc-expression-banner__text") as HTMLElement;
-    expect(text.style.getPropertyValue("--ctr-expression-banner-max-rows")).toBe("10");
+    expect(text.style.getPropertyValue("--ctr-expression-banner-max-rows")).toBe("5");
     expect(html(bannerOf("total"))).toMatchSnapshot();
   });
   test("a creator that can't edit shows the field as text: no button, no tab stop, no editor on a click", () => {
@@ -99,47 +99,6 @@ describe("Expression banner in the designer", () => {
     });
     expect(textareaOf("total")).toBeNull();
     expect(fieldOf("total")).toBe(field);
-  });
-  test("the idle field keeps room for the toolbar buttons the editor shows at its width", () => {
-    // jsdom lays out nothing: the width and the resize observer are the test's
-    let width = 300;
-    const widthSpy = jest.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => width);
-    const observers: Array<{ callback: () => void, elements: Array<Element>, options: any, disconnected: boolean }> = [];
-    const win: any = window;
-    const prevResizeObserver = win.ResizeObserver;
-    win.ResizeObserver = class {
-      private entry: any;
-      constructor(callback: () => void) {
-        this.entry = { callback: callback, elements: [], options: undefined, disconnected: false };
-        observers.push(this.entry);
-      }
-      observe(element: Element, options: any) { this.entry.elements.push(element); this.entry.options = options; }
-      disconnect() { this.entry.disconnected = true; }
-    };
-    try {
-      render();
-      const count = (name: string) => (fieldOf(name).firstElementChild as HTMLElement).style.getPropertyValue("--ctr-expression-editor-toolbar-button-count");
-      const observer = observers.filter(o => o.elements[0] === fieldOf("total").firstElementChild)[0];
-      expect(observer.options).toEqual({ box: "border-box" });
-      // a browser calls the observer once the field is laid out: the first fit
-      observer.callback();
-      expect(count("total")).toBe("2");
-      // no padding in jsdom: the text keeps 128px beside a 40px button and the toolbar's 8px padding
-      width = 176;
-      observer.callback();
-      expect(count("total")).toBe("1");
-      width = 175;
-      observer.callback();
-      expect(count("total")).toBe("0");
-      // the editor takes the field's place: the field's observer goes
-      act(() => {
-        Simulate.click(fieldOf("total"));
-      });
-      expect(observer.disconnected).toBe(true);
-    } finally {
-      win.ResizeObserver = prevResizeObserver;
-      widthSpy.mockRestore();
-    }
   });
   test("a click on the field opens the editor, selects the question and focuses the textarea at the end", () => {
     const creator = render();

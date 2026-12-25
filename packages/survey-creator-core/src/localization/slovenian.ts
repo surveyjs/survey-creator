@@ -308,8 +308,8 @@ export var slStrings = {
     translationClearAll: "Počisti vse",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Počistiti vse prevode za {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Ne boste ga mogli obnoviti",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Te prevode lahko obnovite z ukazom »Razveljavi«.",
     // [Auto-translated] "Actions"
     translationActions: "Dejanja",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var slStrings = {
     valueFalse: "Vrednost, ki se shrani v rezultate ankete, ko anketiranec poda negativen odgovor",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Ni priporočljivo, da onemogočite to možnost, saj preglasi predogled slike in uporabniku oteži razumevanje, ali so bile datoteke naložene",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Doda spustni meni k vsaki rangirani izbiri za nastavitev položaja brez vlečenja.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Omogoči razvrščanje samo izbranih možnosti. Uporabniki bodo povlekli izbrane elemente s seznama možnosti in jih razvrstili v območju za razvrščanje",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var slStrings = {
     backgroundImageAttachment: "Pripenjanje slike ozadja", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Prosojnost ozadja", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Spustni meni Omogoči rang",
     // "Allow selective ranking"
     selectToRankEnabled: "Omogoči selektivno razvrščanje",
     // "Ranking area alignment"

@@ -308,8 +308,8 @@ export var arStrings = {
     translationClearAll: "مسح الكل",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "هل يمكنني إلغاء جميع الترجمات {0}؟",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "لن تتمكن من استعادته",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "يمكنك استعادة هذه الترجمات باستخدام «التراجع».",
     // [Auto-translated] "Actions"
     translationActions: "الإجراءات",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var arStrings = {
     valueFalse: "قيمة يجب حفظها في نتائج الاستطلاع عندما يعطي المستجيبون إجابة سلبية.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "لا يوصى بتعطيل هذا الخيار لأنه يتجاوز صورة المعاينة ويجعل من الصعب على المستخدم فهم ما إذا كان قد تم تحميل الملفات.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "يضيف قائمة منسدلة لكل اختيار مصنف لتعيين موقعه دون الحاجة للسحب.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "تمكين لترتيب الخيارات المحددة فقط. سيقوم المستخدمون بسحب العناصر المحددة من قائمة الاختيار لترتيبها داخل منطقة الترتيب.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var arStrings = {
     backgroundImageAttachment: "مرفق صورة الخلفية", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "عتامة الخلفية", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "تمكين قائمة الترتيب المنسدلة",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "السماح بالترتيب الانتقائي",
     // [Auto-translated] "Ranking area alignment"

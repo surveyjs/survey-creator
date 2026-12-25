@@ -3,9 +3,11 @@
     <span class="svc-string-editor__content" :class="baseModel.richTextContentClass">
       <div
         class="svc-string-editor__border svc-string-editor__border--hover"
+        @click="edit"
       ></div>
       <div
         class="svc-string-editor__border svc-string-editor__border--focus"
+        @click="edit"
       ></div>
       <span class="svc-string-editor__input">
         <div

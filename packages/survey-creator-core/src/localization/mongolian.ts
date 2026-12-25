@@ -308,8 +308,8 @@ export var mnStrings = {
     translationClearAll: "Бүгдийг арилгах",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Бүх орчуулгыг цэвэрлэх {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Та үүнийг сэргээж чадахгүй",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Та эдгээр орчуулгыг «Буцаах» үйлдлээр сэргээж болно.",
     // [Auto-translated] "Actions"
     translationActions: "Үйл ажиллагаа",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var mnStrings = {
     valueFalse: "Судалгаанд оролцогчдын сөрөг хариулт өгөхөд судалгааны үр дүнг хадгалах үнэ цэнэ.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Энэ сонголтыг унтраахыг зөвлөхгүй. Учир нь энэ нь Preview зургийг давамгайлж, файлуудыг оруулсан эсэхийг ойлгоход хэрэглэгчдэд хэцүү болгодог.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Зэрэглэсэн сонголт бүрт байрлалыг чирэлгүйгээр тохируулах унадаг цэс нэмнэ.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Зөвхөн сонгосон сонголтуудыг зэрэгцүүлэх боломжийг олгоно. Хэрэглэгчид сонгосон зүйлсийг сонгосон жагсаалтаас чирч, зэрэглэлийн бүс дотор тушаана.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var mnStrings = {
     backgroundImageAttachment: "Ар талын зургийн хавсралт", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Ар талын харанхуй байдал", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Зэрэглэлийн унах цэсийг идэвхжүүлэх",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Сонгон шалгаруулах боломж олгох",
     // [Auto-translated] "Ranking area alignment"

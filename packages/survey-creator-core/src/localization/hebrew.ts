@@ -308,8 +308,8 @@ export var hebrewStrings = {
     translationClearAll: "נקה הכל",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "נקה את כל התרגומים עבור {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "לא תוכל לשחזר אותו",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "ניתן לשחזר את התרגומים האלה באמצעות הלחצן ״בטל״ בסרגל הכלים.",
     // [Auto-translated] "Actions"
     translationActions: "פעולות",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var hebrewStrings = {
     valueFalse: "ערך שיש לשמור בתוצאות הסקר כאשר המשיבים נותנים תשובה שלילית.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "לא מומלץ להשבית אפשרות זו מכיוון שהיא עוקפת את תמונת התצוגה המקדימה ומקשה על המשתמש להבין אם הקבצים הועלו.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "מוסיף תפריט נפתח לכל בחירה מדורגת כדי להגדיר את מיקומה ללא גרירה.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "אפשר לדרג רק בחירות נבחרות. המשתמשים יגררו פריטים נבחרים מרשימת האפשרויות כדי לסדר אותם באזור הדירוג.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var hebrewStrings = {
     backgroundImageAttachment: "קשר תמונת רקע", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "שקיפות רקע", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "תפריט נפתח של הפעלת דרגות",
     // "Allow selective ranking"
     selectToRankEnabled: "אפשר בחירה לדירוג",
     // "Ranking area alignment"

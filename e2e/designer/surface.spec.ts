@@ -131,6 +131,50 @@ test.describe(title, () => {
     await page.locator(".svc-image-item-value-controls button.sd-action").first().click();
   });
 
+  test("Image picker items stay within a narrow design surface", async ({ page }) => {
+    // The picker has to be narrower than minImageWidth (200px) to reproduce #8319
+    await page.setViewportSize({ width: 1300, height: 900 });
+    await explicitErrorHandler(page);
+    await setJSON(page, {
+      elements: [{
+        type: "checkbox",
+        name: "q1",
+        choices: ["Item 1", "Item 2", "Item 3"]
+      }, {
+        type: "panel",
+        name: "panel1",
+        startWithNewLine: false,
+        elements: [{
+          type: "imagepicker",
+          name: "q2",
+          choices: [
+            { value: "left", imageLink: leftArrowImageLink },
+            { value: "right", imageLink: rigthArrowImageLink }
+          ],
+          imageFit: "cover"
+        }]
+      }]
+    });
+
+    const root = page.locator(".sd-imagepicker").filter({ visible: true });
+    const wrappers = page.locator(".svc-image-item-value-wrapper").filter({ visible: true });
+    const images = root.locator("img");
+    await expect(wrappers).toHaveCount(3);
+    await expect(images).toHaveCount(2);
+
+    await expect(async () => {
+      const rootWidth = await root.evaluate((element) => element.getBoundingClientRect().width);
+      expect(rootWidth).toBeLessThan(200);
+
+      const wrapperWidths = await wrappers.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().width));
+      expect(Math.max(...wrapperWidths)).toBeLessThanOrEqual(rootWidth + 1);
+
+      // The default minImageHeight is 133px
+      const imageHeights = await images.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().height));
+      expect(Math.min(...imageHeights)).toBeGreaterThanOrEqual(132);
+    }).toPass({ timeout: 5000 });
+  });
+
   test("Check imagepicker add/delete - 5817", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await explicitErrorHandler(page);
