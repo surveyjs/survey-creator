@@ -21,8 +21,9 @@
         </div>
       </div>
       <ng-container *ngIf="adorner.needToRenderContent">
-        <svc-question-element-content 
-          [componentName]="componentName" 
+        <svc-question-element-content
+          *ngIf="showElementContent"
+          [componentName]="componentName"
           [componentData]="componentData">
         </svc-question-element-content>
         <div *ngIf="adorner.isEmptyElement && !showPlaceholderComponent" class="svc-panel__placeholder_frame-wrapper">

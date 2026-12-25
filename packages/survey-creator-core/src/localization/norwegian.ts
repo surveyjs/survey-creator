@@ -29,6 +29,8 @@ export var nbStrings = {
     checkbox: "Sjekkboks",
     // "Long Text"
     comment: "Kommentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Bildevelger",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var nbStrings = {
     choicesLoadedFromWebLinkText: "Gå til innstillinger",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Forhåndsvisning av alternativer for lastet valg",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Ingen uttrykksmengde",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Redigeringsuttrykk",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var nbStrings = {
     autoFocusFirstQuestion: "Sett fokus på første spørsmål når en endrer side",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktiver snarveier til valg",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Vis formateringsverktøylinjen",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Show-tastaturtips",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var nbStrings = {
       // [Auto-translated] "Same as container"
       container: "Samme som container"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Alltid",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Når redaktøren har fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Når tekst er valgt",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Aldri (kun hurtigtaster)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Arv",
@@ -3246,8 +3258,8 @@ export var nbStrings = {
     navigationButtonsLocation: "Angir plasseringen av navigasjonsknapper på en side.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktiver forhåndsvisningssiden med alle eller besvarte spørsmål.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Legger til forhåndsvisningssiden som siste steg i innholdsfortegnelsen og i fremdriftslinjen for typen «Sider».",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Legger til forhåndsvisningssiden som siste steg i innholdsfortegnelsen og i fremdriftslinjen for typen «Fullførte sider».",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Gjelder alle spørsmålene i undersøkelsen. Denne innstillingen kan overstyres av titteljusteringsregler på lavere nivåer: panel, side eller spørsmål. En innstilling på lavere nivå vil overstyre de på et høyere nivå.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

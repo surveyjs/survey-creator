@@ -50,6 +50,8 @@ export class ExpressionEditorModel extends Base {
     target.revalidate();
   } }) readOnly: boolean;
   @property({ defaultValue: [] }) problems: Array<IExpressionProblem>;
+  // the suggestions or a toolbar picker is open: the host raises the editor over the designer's overlay scrollbar
+  @property({ defaultValue: false }) isPopupVisible: boolean;
 
   // readOnly is the host's: the question sets it from its isInputReadOnly
   constructor(public owner: IExpressionEditorOwner) {
@@ -143,6 +145,7 @@ export class ExpressionEditorModel extends Base {
         // hidden from outside (a click elsewhere): the suggestions end
         if (!this.hidingForNoItems.isActive)this.closeSuggestions();
       });
+      this.suggestionsPopupValue.onVisibilityChanged.add(() => this.updatePopupVisible());
       updateDetailsExpandedCss(this.suggestionsPopupValue, this.functionDetails.expanded);
     }
     return this.suggestionsPopupValue;
@@ -255,6 +258,9 @@ export class ExpressionEditorModel extends Base {
   private isAnyPopupVisible(): boolean {
     return this.isSuggestionsVisible || this.isToolbarListVisible;
   }
+  private updatePopupVisible(): void {
+    this.isPopupVisible = this.isAnyPopupVisible();
+  }
   public get isToolbarListVisible(): boolean {
     return !!this.toolbarValue && this.toolbarValue.actions.some(a => !!a.popupModel && a.popupModel.isVisible);
   }
@@ -314,7 +320,6 @@ export class ExpressionEditorModel extends Base {
   public get toolbar(): ActionContainer {
     if (!this.toolbarValue) {
       this.toolbarValue = new ActionContainer();
-      // the input keeps room for these buttons: $expression-editor-toolbar-button-count in expression-editor.scss
       this.toolbarValue.setItems([
         this.createToolbarAction("expression-insert-variable", "icon-codeeditor-24x24", "ed.expressionInsertVariable", "variables",
           () => this.source.getVariableEntries()),
@@ -334,10 +339,14 @@ export class ExpressionEditorModel extends Base {
         // the list opens with the lists read again; ending active suggestions drops them already
         if (!this.activeContext)this.releaseLists();
         this.closeSuggestions();
+        this.updatePopupVisible();
         this.onToolbarListShowing.fire(this, {});
         return getEntries();
       },
-      onClose: () => this.releaseLists(),
+      onClose: () => {
+        this.updatePopupVisible();
+        this.releaseLists();
+      },
       onHidden: (byPicker: boolean) => this.onToolbarListHidden.fire(this, { byPicker: byPicker }),
       // the choice is not committed: the user goes on editing, and the text is validated when the input is left
       onSelect: (item: IExpressionSuggestion) => this.insert(item.insertText, { caretOffset: item.caretOffset, commit: false })
@@ -345,6 +354,9 @@ export class ExpressionEditorModel extends Base {
   }
   private onReadOnlyChanged(): void {
     if (this.readOnly)this.closeSuggestions();
+    this.updateToolbarVisibility();
+  }
+  private updateToolbarVisibility(): void {
     if (!this.toolbarValue) return;
     this.toolbarValue.actions.forEach(action => action.visible = !this.readOnly);
   }

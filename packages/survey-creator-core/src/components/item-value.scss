@@ -202,6 +202,23 @@
   max-width: fit-content;
 }
 
+// Ranking with the rank dropdown: the rank button of a choice that is not added yet is dimmed.
+// A click on it adds the choice (see the rule for choices that are not added yet), so the disabled
+// button lets the click through to its container, which shows the pointer
+.svc-tab-designer .svc-item-value--new .sv-ranking-item__rank-dropdown {
+  cursor: pointer;
+
+  .sv-ranking-item__rank-dropdown-control {
+    opacity: var(--sjs2-opacity-x050);
+    pointer-events: none;
+  }
+}
+
+// Select to rank with the rank dropdown: the "+" of a choice that is not added yet is dimmed in the same way
+.svc-tab-designer .sv-ranking--rank-dropdown .svc-item-value--new .sv-ranking-item__index--empty {
+  opacity: var(--sjs2-opacity-x050);
+}
+
 .svc-item-value__item {
   .sv-ranking-item__content {
     padding-left: 0;

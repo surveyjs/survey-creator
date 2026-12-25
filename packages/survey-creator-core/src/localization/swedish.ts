@@ -29,6 +29,8 @@ export let svStrings = {
     checkbox: "Kryssrutor",
     // "Long Text"
     comment: "Kommentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Bild-väljare",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export let svStrings = {
     choicesLoadedFromWebLinkText: "Gå till inställningar",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Förhandsgranskning av inlästa alternativalternativ",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Ingen uttrycksmängd",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Redigeringsuttryck",
     // [Auto-translated] "HTML content will be here."
@@ -1443,6 +1443,8 @@ export let svStrings = {
     autoFocusFirstQuestion: "Fokusera på första frågan vid ändring av sidan",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktivera valgenvägar",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Visa formateringsverktygsfält",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Visa tangentbordstips",
     // "Question order"
@@ -2687,6 +2689,16 @@ export let svStrings = {
       // [Auto-translated] "Same as container"
       container: "Samma som behållare"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Alltid",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "När redigeraren har fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "När text är markerad",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Aldrig (endast tangentbordsgenvägar)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Ärva",
@@ -3247,8 +3259,8 @@ export let svStrings = {
     navigationButtonsLocation: "Anger placeringen av navigeringsknapparna på en sida.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktivera förhandsgranskningssidan med alla eller endast besvarade frågor.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Lägger till förhandsgranskningssidan som sista steg i innehållsförteckningen och i framstegsfältet för typen \"Sidor\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Lägger till förhandsgranskningssidan som sista steg i innehållsförteckningen och i framstegslistan för typen \"Färdiga sidor\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Gäller alla frågor i undersökningen. Den här inställningen kan åsidosättas av regler för justering av rubriker på lägre nivåer: panel, sida eller fråga. En inställning på lägre nivå åsidosätter de på en högre nivå.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

@@ -29,6 +29,8 @@ export const roStrings = {
     checkbox: "Casete de selectare",
     // "Long Text"
     comment: "Text lung",
+    // [Auto-translated] "Rich Text"
+    richtext: "Text îmbogățit",
     // "Image Picker"
     imagepicker: "Selector de imagini",
     // "Ranking"
@@ -356,8 +358,6 @@ export const roStrings = {
     choicesLoadedFromWebLinkText: "Mergeți la setări",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Previzualizare opțiuni încărcate",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Fără mulțime de expresii",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Editare expresie",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export const roStrings = {
     autoFocusFirstQuestion: "Focalizați pe prima întrebare la o pagină nouă",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activează scurtăturile de alegere",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Afișează bara de formatare",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Arată indicii pentru tastatură",
     // "Question order"
@@ -2686,6 +2688,16 @@ export const roStrings = {
       // [Auto-translated] "Same as container"
       container: "La fel ca containerul"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Întotdeauna",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Când editorul are focus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Când este selectat textul",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Niciodată (doar scurtături de tastatură)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Moștenire",
@@ -3246,8 +3258,8 @@ export const roStrings = {
     navigationButtonsLocation: "Setează locația butoanelor de navigare dintr-o pagină.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Activează pagina de previzualizare cu toate sau doar întrebările la care s-a răspuns.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Adaugă pagina de previzualizare ca ultim pas în cuprins și în bara de progres a tipului \"Pagini\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Adaugă pagina de previzualizare ca ultim pas în cuprins și în bara de progres a tipului \"Pagini finalizate\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Se aplică tuturor întrebărilor din chestionar. Această setare poate fi înlocuită de regulile de aliniere a titlului la niveluri inferioare: panou, pagină sau întrebare. O setare de nivel inferior va înlocui setările de nivel superior.",
     // "A symbol or a sequence of symbols indicating that an answer is required."

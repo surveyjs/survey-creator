@@ -116,7 +116,7 @@ export var settings = {
     defaultExpandedTabName: "general",
     allowExpandMultipleCategories: false,
     // the expression editor grows with its content up to this many rows, then scrolls
-    expressionEditorMaxRows: 10
+    expressionEditorMaxRows: 5
   },
   toolbox: {
     /*
@@ -251,6 +251,7 @@ export interface ISurveyCreatorOptions {
   forbiddenNestedElements: { panel: string[], paneldynamic: string[] };
 
   enableLinkFileEditor: boolean;
+  enableRichTextEdit: boolean;
   inplaceEditChoiceValues: boolean;
   rootElement?: HTMLElement;
   previewShowResults: boolean;
@@ -390,6 +391,7 @@ export class EmptySurveyCreatorOptions implements ISurveyCreatorOptions, ILocali
   previewShowResults: boolean;
   rootElement: HTMLElement;
   enableLinkFileEditor: boolean;
+  enableRichTextEdit: boolean = true;
   getProcessedTranslationItemText(locale: string, locString: ILocalizableString, newText: string, obj: any): string {
     return newText;
   }

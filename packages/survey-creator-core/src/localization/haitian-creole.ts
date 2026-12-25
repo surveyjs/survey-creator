@@ -29,6 +29,8 @@ export var htStrings = {
     checkbox: "Bwat chèk",
     // "Long Text"
     comment: "Tèks Long",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Seleksyon imaj",
     // "Ranking"
@@ -356,8 +358,6 @@ export var htStrings = {
     choicesLoadedFromWebLinkText: "Ale nan paramèt",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Preview nan opsyon chwa chaje",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Pa gen ekspresyon mete",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit ekspresyon",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var htStrings = {
     autoFocusFirstQuestion: "Konsantre premye kesyon sou yon nouvo paj",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Pèmèt rakoursi chwa",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Montre ba zouti fòma",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Montre endikasyon klavye",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var htStrings = {
       // "Same as container"
       container: "Menm jan ak veso"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Toujou",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Lè editè a gen konsantrasyon",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Lè tèks la chwazi",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Never (sèlman rakoursi klavye)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Eritye",
@@ -3246,8 +3258,8 @@ export var htStrings = {
     navigationButtonsLocation: "Mete kote bouton navigasyon yo sou yon paj.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktive paj preview la ak tout kesyon oswa kesyon yo reponn sèlman.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Ajoute paj aperçu a kòm dènye etap nan tab kontni an ak nan ba pwogrè tip \"Pages\" lan.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Ajoute paj aperçu a kòm dènye etap nan tab kontni an ak nan ba pwogrè tip \"Paj Konplete\" a.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Aplike pou tout kesyon ki nan sondaj la. Anviwònman sa a ka pase sou règ aliyman tit nan nivo ki pi ba yo: panèl, paj, oswa kesyon. Yon anviwònman ki pi ba yo pral pase sou tèt moun ki sou yon nivo ki pi wo.",
     // "A symbol or a sequence of symbols indicating that an answer is required."

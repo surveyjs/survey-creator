@@ -29,6 +29,8 @@ export var ruStrings = {
     checkbox: "Множественный выбор",
     // "Long Text"
     comment: "Комментарий",
+    // [Auto-translated] "Rich Text"
+    richtext: "Форматированный текст",
     // "Image Picker"
     imagepicker: "Выбор изображения",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var ruStrings = {
     choicesLoadedFromWebLinkText: "Перейдите в настройки",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Предварительный просмотр загруженных вариантов выбора",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Нет множества выражений",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Редактировать выражение",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var ruStrings = {
     autoFocusFirstQuestion: "Фокусирование на первом вопросе при изменении страницы",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Включить ярлыки выбора",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Показать панель инструментов форматирования",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Показать подсказки по клавиатуре",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var ruStrings = {
       // [Auto-translated] "Same as container"
       container: "То же, что и контейнер"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Всегда",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Когда у редактора фокус",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Когда выделен текст",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Никогда (только сочетания клавиш)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Наследование",
@@ -3246,8 +3258,8 @@ export var ruStrings = {
     navigationButtonsLocation: "Задает расположение кнопок навигации на странице.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Включите страницу предварительного просмотра, на которой отображаются все вопросы или только ответы на них.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Добавляет страницу предварительного просмотра в качестве последнего шага в оглавление и в полосу прогресса типа «Страницы».",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Добавляет страницу предварительного просмотра в качестве последнего шага в оглавление и в панель прогресса типа «Завершенные страницы».",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Применяется ко всем вопросам в опросе. Этот параметр может быть переопределен правилами выравнивания заголовков на более низких уровнях: панели, странице или вопросе. Настройки более низкого уровня будут переопределять настройки на более высоком уровне.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

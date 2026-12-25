@@ -48,6 +48,15 @@
   display: block;
 }
 
+// an Expression cell renders nothing in the designer: the column's expression shows instead, on one line
+.svc-matrix-cell__expression {
+  @include sjs2--typography--default;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--sjs2-color-fg-basic-secondary);
+}
+
 .svc-matrix-cell__question-controls {
   opacity: var(--sjs2-opacity-hidden);
   position: absolute;

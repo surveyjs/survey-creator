@@ -24,6 +24,7 @@ export var enStrings = {
     default: "Default",
     checkbox: "Checkboxes",
     comment: "Long Text",
+    richtext: "Rich Text",
     imagepicker: "Image Picker",
     ranking: "Ranking",
     image: "Image",
@@ -190,7 +191,6 @@ export var enStrings = {
     choicesLoadedFromWebText: "Choices are loaded from a web service.",
     choicesLoadedFromWebLinkText: "Go to settings",
     choicesLoadedFromWebPreviewTitle: "Preview of loaded choice options",
-    expressionBannerPlaceholder: "No expression set",
     expressionBannerLinkText: "Edit expression",
     htmlPlaceHolder: "HTML content will be here.",
     panelPlaceHolder: "Drop a question from the toolbox here.",
@@ -766,6 +766,7 @@ export var enStrings = {
     questionErrorLocation: "Error message alignment",
     autoFocusFirstQuestion: "Focus first question on a new page",
     choiceShortcutsEnabled: "Enable choice shortcuts",
+    toolbarVisibility: "Show formatting toolbar",
     showKeyboardHints: "Show keyboard hints",
     questionOrder: "Question order",
     timeLimit: "Time limit to complete the survey",
@@ -1448,6 +1449,12 @@ export var enStrings = {
       survey: "Same as survey",
       container: "Same as container"
     },
+    toolbarVisibility: {
+      always: "Always",
+      onFocus: "When the editor has focus",
+      onTextSelection: "When text is selected",
+      never: "Never (keyboard shortcuts only)"
+    },
     showKeyboardHints: {
       auto: "Inherit",
       "false": "Hide",
@@ -1764,7 +1771,7 @@ export var enStrings = {
     showNavigationButtons: "Sets the visibility of navigation buttons on a page.",
     navigationButtonsLocation: "Sets the location of navigation buttons on a page.",
     showPreviewBeforeComplete: "Enable the preview page with all or answered questions only.",
-    showPreviewInNavigation: "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type.",
+    showPreviewInNavigation: "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type.",
     questionTitleLocation: "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level.",
     requiredMark: "A symbol or a sequence of symbols indicating that an answer is required.",
     questionStartIndex: "Enter a number or letter with which you want to start numbering.",
@@ -1861,6 +1868,7 @@ export var enStrings = {
     valueTrue: "A value to save in survey results when respondents give a positive answer.",
     valueFalse: "A value to save in survey results when respondents give a negative answer.",
     showPreview: "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded.",
+    rankDropdownEnabled: "Adds a dropdown to each ranked choice to set its position without dragging.",
     selectToRankEnabled: "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area.",
     dataList: "Enter a list of choices that will be suggested to the respondent during input.",
     inputSize: "The setting only resizes the input fields and doesn't affect the width of the question box.",
@@ -2027,6 +2035,7 @@ export var enStrings = {
     backgroundImageFit: "Background image fit", // Auto-generated string
     backgroundImageAttachment: "Background image attachment", // Auto-generated string
     backgroundOpacity: "Background opacity", // Auto-generated string
+    rankDropdownEnabled: "Enable rank dropdown",
     selectToRankEnabled: "Allow selective ranking",
     selectToRankAreasLayout: "Ranking area alignment",
     selectToRankEmptyRankedAreaText: "Text to show if all options are selected",

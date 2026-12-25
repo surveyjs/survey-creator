@@ -29,6 +29,8 @@ export var traditionalChineseTranslation = {
     checkbox: "多項選擇",
     // "Long Text"
     comment: "多行文本框",
+    // [Auto-translated] "Rich Text"
+    richtext: "富文本",
     // [Auto-translated] "Image Picker"
     imagepicker: "圖像選取器",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var traditionalChineseTranslation = {
     choicesLoadedFromWebLinkText: "前往“設置”",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "載入選項的預覽",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "無表達式集合",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "編輯表達式",
     // [Auto-translated] "HTML content will be here."
@@ -1443,6 +1443,8 @@ export var traditionalChineseTranslation = {
     autoFocusFirstQuestion: "改變頁面時聚焦在第一個問題",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "啟用選擇捷徑",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "顯示格式工具列",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "顯示鍵盤提示",
     // "Question order"
@@ -2687,6 +2689,16 @@ export var traditionalChineseTranslation = {
       // [Auto-translated] "Same as container"
       container: "與容器相同"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "永遠",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "當編輯者有焦點時",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "選取文字時",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "從不（僅限鍵盤快速鍵）"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "繼承",
@@ -3247,8 +3259,8 @@ export var traditionalChineseTranslation = {
     navigationButtonsLocation: "設置頁面上導航按鈕的位置。",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "啟用僅包含所有問題或已回答問題的預覽頁面。",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "將預覽頁面作為目錄的最後一步，以及「頁面」類型的進度列中新增。",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "將預覽頁面作為目錄的最後一步，並加入「已完成頁面」類型的進度列。",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "適用於調查中的所有問題。此設置可以被較低級別的標題對齊規則覆蓋：面板、頁面或問題。較低級別的設置將覆蓋較高級別的設置。",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

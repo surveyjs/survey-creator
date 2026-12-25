@@ -69,7 +69,6 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
     if (!this.textModel) {
       this.textModel = !!this.editorState ? this.editorState.data.textModel : monaco.editor.createModel("", "json");
     }
-    this.textModel.updateOptions({ tabSize: settings.jsonEditor.indentation, insertSpaces: true });
     this.monacoEditor = monaco.editor.create(element, this.getEditorOptions());
     this.changeSubscription = this.monacoEditor.onDidChangeModelContent(() => {
       this.onTextChanged();
@@ -79,6 +78,9 @@ export class MonacoJsonEditorModel extends JsonEditorBaseModel {
   protected getEditorOptions(): any {
     const options: any = {
       model: this.textModel,
+      tabSize: settings.jsonEditor.indentation,
+      insertSpaces: true,
+      detectIndentation: false,
       automaticLayout: true,
       fontSize: 14,
       minimap: { enabled: false },

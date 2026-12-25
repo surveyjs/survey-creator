@@ -29,6 +29,8 @@ export var turkishStrings = {
     checkbox: "Onay Kutusu",
     // "Long Text"
     comment: "Yorum",
+    // [Auto-translated] "Rich Text"
+    richtext: "Zengin Metin",
     // "Image Picker"
     imagepicker: "Resim seçici",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var turkishStrings = {
     choicesLoadedFromWebLinkText: "Ayarlara git",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Yüklenen seçim seçeneklerinin önizlemesi",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "İfade kümesi yok",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Düzenleme ifadesi",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var turkishStrings = {
     autoFocusFirstQuestion: "İlk soruyu sayfayı değiştirmeye odakla",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Seçim kısayollarını etkinleştir",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Biçimlendirme araç çubuğunu göster",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Klavye ipuçlarını göster",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var turkishStrings = {
       // [Auto-translated] "Same as container"
       container: "Konteyner ile aynı"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Her zaman",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Editörün odak noktası olduğunda",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Metin seçili olduğunda",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Asla (sadece klavye kısayolları)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Miras Alma",
@@ -3246,8 +3258,8 @@ export var turkishStrings = {
     navigationButtonsLocation: "Sayfadaki gezinme düğmelerinin konumunu ayarlar.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Önizleme sayfasını tüm sorularla veya yalnızca yanıtlanmış sorularla etkinleştirin.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Önizleme sayfasını içindekiler tablosuna ve \"Sayfalar\" türünün ilerleme çubuğuna son adım olarak ekler.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Önizleme sayfasını içindekiler tablosuna ve \"Tamamlanmış sayfalar\" türündeki ilerleme çubuğuna son adım olarak ekler.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Anketteki tüm sorular için geçerlidir. Bu ayar, panel, sayfa veya soru gibi daha düşük düzeylerdeki başlık hizalama kuralları tarafından geçersiz kılınabilir. Daha düşük düzeydeki bir ayar, daha yüksek düzeydeki ayarları geçersiz kılar.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

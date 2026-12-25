@@ -29,6 +29,8 @@ export var fiStrings = {
     checkbox: "Valintaruutu",
     // "Long Text"
     comment: "Kommentti",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rikas teksti",
     // "Image Picker"
     imagepicker: "Kuvanvalitsin",
     // "Ranking"
@@ -356,8 +358,6 @@ export var fiStrings = {
     choicesLoadedFromWebLinkText: "Siirry asetuksiin",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Ladattujen valintavaihtoehtojen esikatselu",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Ei lausekkeiden joukkoa",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Muokkauslauseke",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var fiStrings = {
     autoFocusFirstQuestion: "Fokusoi ensimmäiseen kysymykseen sivun vaihtuessa",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Ota valintapikakuvakkeet käyttöön",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Näytä muotoilutyökalurivi",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Näytä näppäimistövihjeet",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var fiStrings = {
       // [Auto-translated] "Same as container"
       container: "Sama kuin kontti"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Aina",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Kun editorilla on fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Kun teksti on valittu",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Ei koskaan (vain pikanäppäimet)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Perity",
@@ -3246,8 +3258,8 @@ export var fiStrings = {
     navigationButtonsLocation: "Määrittää navigointipainikkeiden sijainnin sivulla.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Ota esikatselusivu käyttöön vain kaikilla kysymyksillä tai vastatuilla kysymyksillä.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Lisää esikatselusivun sisällysluettelon viimeisenä vaiheena ja \"Sivut\"-tyypin etenemispalkkiin.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Lisää esikatselusivun sisällysluettelon viimeisenä vaiheena ja \"Valmiit sivut\" -tyypin etenemispalkkiin.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Koskee kaikkia kyselyn kysymyksiä. Tämä asetus voidaan ohittaa otsikon tasaussäännöillä alemmilla tasoilla: paneeli, sivu tai kysymys. Alemman tason asetus ohittaa korkeammalla tasolla olevat.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

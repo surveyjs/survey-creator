@@ -29,6 +29,8 @@ export var polishStrings = {
     checkbox: "Wielokrotny wybór",
     // "Long Text"
     comment: "Komentarz",
+    // [Auto-translated] "Rich Text"
+    richtext: "Tekst sformatowany",
     // [Auto-translated] "Image Picker"
     imagepicker: "Selektor obrazów",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var polishStrings = {
     choicesLoadedFromWebLinkText: "Przejdź do ustawień",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Podgląd wczytanych opcji wyboru",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Brak zbioru wyrażeń",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Wyrażenie edytucyjne",
     // [Auto-translated] "HTML content will be here."
@@ -1443,6 +1443,8 @@ export var polishStrings = {
     autoFocusFirstQuestion: "Focus first question on changing the page",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Włącz skróty wyboru",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Pokaż pasek narzędzi formatowania",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Pokaż wskazówki klawiatury",
     // "Question order"
@@ -2687,6 +2689,16 @@ export var polishStrings = {
       // [Auto-translated] "Same as container"
       container: "Tak samo jak kontener"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Zawsze",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Gdy edytor ma fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Gdy tekst jest zaznaczony",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nigdy (tylko skróty klawiaturowe)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Dziedziczenie",
@@ -3247,8 +3259,8 @@ export var polishStrings = {
     navigationButtonsLocation: "Określa położenie przycisków nawigacyjnych na stronie.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Włącz stronę podglądu ze wszystkimi pytaniami lub tylko odpowiedziami.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Dodaje stronę podglądu jako ostatni krok do spisu treści oraz do paska postępu typu \"Strony\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Dodaje stronę podglądu jako ostatni krok do spisu treści oraz do paska postępu typu \"Zakończone strony\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Dotyczy wszystkich pytań w ankiecie. To ustawienie może zostać zastąpione przez reguły wyrównania tytułu na niższych poziomach: panelu, strony lub pytania. Ustawienie niższego poziomu zastąpi ustawienia wyższego poziomu.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

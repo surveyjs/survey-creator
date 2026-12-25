@@ -1,3 +1,4 @@
+import { onTestFinished } from "vitest";
 import { PropertyAccessTracker, QuestionTextModel, Serializer, SurveyTriggerRunExpression } from "survey-core";
 import { CreatorTester } from "../creator-tester";
 import { settings } from "../../src/creator-settings";
@@ -94,6 +95,26 @@ describe("expressionedit question", () => {
     expect(question.editorText).toBe("{age} > 1 and {");
     expect(question.editor.isSuggestionsVisible).toBe(true);
     expect(question.editor.problems).toHaveLength(0);
+  });
+  test("the editor's root class marks an open popup: the suggestions or a toolbar picker", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
+    const root = question.textAreaModel.getCssClasses().root;
+    const closedClass = root + " svc-expression-editor svc-expression-editor--with-toolbar";
+    const openClass = closedClass + " svc-expression-editor--popup-open";
+    expect(question.editorRootClass).toBe(closedClass);
+    input(question, "{");
+    expect(question.editor.isSuggestionsVisible).toBe(true);
+    expect(question.editorRootClass).toBe(openClass);
+    question.editor.suggestionsPopup.hide();
+    expect(question.editorRootClass).toBe(closedClass);
+    const picker = question.editor.toolbar.actions[0].popupModel;
+    picker.show();
+    expect(question.editorRootClass).toBe(openClass);
+    picker.hide();
+    expect(question.editorRootClass).toBe(closedClass);
+    question.readOnly = true;
+    expect(question.editorRootClass).toBe(question.textAreaModel.getCssClasses().root + " svc-expression-editor");
   });
   test("validation messages are unchanged", () => {
     const creator = createCreator(json, true);
@@ -243,6 +264,88 @@ describe("expressionedit question", () => {
     expression.readOnly = false;
     expect(expression.editor.readOnly).toBe(false);
   });
+  describe("fitToolbarRow: the toolbar shares the last row of the text or takes a row of its own", () => {
+    // A 300px wide box: 4px of the root's padding around the input, 8px of the input's padding around 20px lines.
+    // The toolbar is 88px x 44px, at the bottom end of the root.
+    const rowHeight = "20px";
+    const scrollingRowHeight = "40px";
+    function createBox(options: { rows: number, textRow: number, textEnd: number, hasToolbar?: boolean, isRtl?: boolean, isScrolling?: boolean }) {
+      const setRect = (el: HTMLElement, left: number, top: number, width: number, height: number) => {
+        el.getBoundingClientRect = () => <any>{ left, top, width, height, right: left + width, bottom: top + height };
+        Object.defineProperty(el, "offsetWidth", { get: () => width });
+        Object.defineProperty(el, "offsetHeight", { get: () => height });
+      };
+      const root = document.createElement("div");
+      root.innerHTML = "<div><div><span></span><span></span></div><textarea></textarea></div>" +
+        (options.hasToolbar === false ? "" : "<div class='svc-expression-editor__toolbar'></div>");
+      root.style.paddingBottom = "4px";
+      const field = <HTMLElement>root.firstElementChild;
+      const mirror = <HTMLElement>field.firstElementChild;
+      const textarea = <HTMLTextAreaElement>field.lastElementChild;
+      textarea.style.cssText = "line-height: 20px; padding: 8px; border-width: 0; direction: " + (options.isRtl ? "rtl" : "ltr");
+      const height = options.rows * 20 + 16;
+      setRect(textarea, 0, 0, 300, height);
+      Object.defineProperty(textarea, "clientHeight", { get: () => height });
+      Object.defineProperty(textarea, "scrollHeight", { get: () => options.isScrolling ? height + 40 : height });
+      setRect(<HTMLElement>mirror.lastElementChild, options.textEnd, 8 + options.textRow * 20 + 2, 0, 16);
+      const toolbar = <HTMLElement>root.querySelector(".svc-expression-editor__toolbar");
+      if (!!toolbar) setRect(toolbar, options.isRtl ? 0 : 212, height + 4 - 44, 88, 44);
+      document.body.appendChild(root);
+      onTestFinished(() => root.remove());
+      return { field, mirror, textarea };
+    }
+    function getToolbarRow(options: { rows: number, textRow: number, textEnd: number, hasToolbar?: boolean, isRtl?: boolean, isScrolling?: boolean }): string {
+      const { field, mirror, textarea } = createBox(options);
+      new QuestionExpressionEditModel("q").fitToolbarRow(textarea, mirror);
+      return field.style.marginBottom;
+    }
+    test("the last row has room for the buttons: they share it", () => {
+      expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 212 })).toBe("");
+      expect(getToolbarRow({ rows: 3, textRow: 2, textEnd: 50 })).toBe("");
+    });
+    test("the text of the last row reaches the buttons: one row more", () => {
+      expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 213 })).toBe(rowHeight);
+      expect(getToolbarRow({ rows: 3, textRow: 2, textEnd: 290 })).toBe(rowHeight);
+    });
+    test("the text ends above the last row: the buttons are on an empty row", () => {
+      expect(getToolbarRow({ rows: 2, textRow: 0, textEnd: 290 })).toBe("");
+      expect(getToolbarRow({ rows: 5, textRow: 3, textEnd: 290 })).toBe("");
+    });
+    test("the text scrolls: any row can be the last one, the buttons are always below the input and its scrollbar", () => {
+      expect(getToolbarRow({ rows: 5, textRow: 6, textEnd: 50, isScrolling: true })).toBe(scrollingRowHeight);
+      expect(getToolbarRow({ rows: 5, textRow: 6, textEnd: 290, isScrolling: true })).toBe(scrollingRowHeight);
+    });
+    test("right-to-left: the buttons are on the left", () => {
+      expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 88, isRtl: true })).toBe("");
+      expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 87, isRtl: true })).toBe(rowHeight);
+    });
+    test("the suggestions open right under the caret's line, also when the buttons are on the next row", () => {
+      const { field, mirror } = createBox({ rows: 2, textRow: 0, textEnd: 50 });
+      mirror.style.lineHeight = "20px";
+      const caret = <HTMLElement>mirror.firstElementChild;
+      caret.className = "svc-expression-editor__caret";
+      caret.getBoundingClientRect = () => <any>{ left: 50, top: 10, height: 16 };
+      mirror.getBoundingClientRect = () => <any>{ left: 0, top: 0 };
+      const anchor = document.createElement("div");
+      anchor.innerHTML = "<div class='svc-expression-editor__popup-target'></div>";
+      field.appendChild(anchor);
+      new QuestionExpressionEditModel("q").updateCaretAnchor(mirror, anchor);
+      expect(anchor.style.height).toBe("20px");
+      // the list's target takes the anchor's height, the caret's line
+      expect((<HTMLElement>anchor.firstElementChild).style.height).toBe("");
+    });
+    test("no toolbar: no row for it, and the row it had goes away", () => {
+      expect(getToolbarRow({ rows: 1, textRow: 0, textEnd: 290, hasToolbar: false })).toBe("");
+      const question = new QuestionExpressionEditModel("q");
+      const { field, mirror, textarea } = createBox({ rows: 1, textRow: 0, textEnd: 290 });
+      question.fitToolbarRow(textarea, mirror);
+      expect(field.style.marginBottom).toBe(rowHeight);
+      field.nextElementSibling.remove();
+      question.fitToolbarRow(textarea, mirror);
+      expect(field.style.marginBottom).toBe("");
+      expect(() => question.fitToolbarRow(undefined, undefined)).not.toThrow();
+    });
+  });
   test("keys go to the engine first", () => {
     const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
@@ -304,10 +407,10 @@ describe("expressionedit question", () => {
     expect(question.editor.isSuggestionsVisible).toBe(false);
   });
   test("the expressionEditorMaxRows setting is honored by the model", () => {
-    expect(settings.propertyGrid.expressionEditorMaxRows).toBe(10);
+    expect(settings.propertyGrid.expressionEditorMaxRows).toBe(5);
     const creator = createCreator(json, true);
     const question = getEditorQuestion(creator, "q1", "visibleIf");
-    expect(question.maxRows).toBe(10);
+    expect(question.maxRows).toBe(5);
     // 1 line of content: never below rows (2)
     let element = createElement(28);
     question.fitHeight(element, computedStyle);
@@ -318,10 +421,10 @@ describe("expressionedit question", () => {
     question.fitHeight(element, computedStyle);
     expect(element.style.height).toBe("110px");
     expect(element.style.overflowY).toBe("hidden");
-    // 30 lines: stops at 10 and scrolls
+    // 30 lines: stops at 5 and scrolls
     element = createElement(608);
     question.fitHeight(element, computedStyle);
-    expect(element.style.height).toBe("210px");
+    expect(element.style.height).toBe("110px");
     expect(element.style.overflowY).toBe("auto");
     const old = settings.propertyGrid.expressionEditorMaxRows;
     try {
@@ -390,11 +493,53 @@ describe("expressionedit question", () => {
     expect(question.signatureHint).toBeUndefined();
     question.onFocus({});
     const hint = question.signatureHint;
-    expect(hint.parts.map(p => p.text).join("")).toBe(question.editor.getSignatureHelp().signature);
+    expect(hint.parts.map(p => p.text).join("").replace(/\u00A0/g, " ")).toBe(question.editor.getSignatureHelp().signature);
     expect(hint.parts.filter(p => p.isCurrent).map(p => p.text)).toEqual([hint.parts.filter(p => p.isCurrent)[0].text]);
     expect(hint.parts.filter(p => p.isCurrent)[0].text.indexOf(question.editor.getSignatureHelp().parameters[1].name)).toBe(0);
     input(question, "{age} > 1");
     expect(question.signatureHint).toBeUndefined();
+  });
+  test("a renderer mounted again over the focused input (React StrictMode) keeps the focus state and the signature hint", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
+    const textarea = document.createElement("textarea");
+    document.body.appendChild(textarea);
+    try {
+      textarea.focus();
+      question.onFocus({ target: textarea });
+      input(question, "iif({age} > 1, ");
+      expect(question.signatureHint).toBeTruthy();
+      // StrictMode unmounts and mounts the component again over the same input: it gets no new focus event
+      question.onEditorRemoved();
+      expect(question.isEditorFocused).toBe(false);
+      expect(question.signatureHint).toBeUndefined();
+      question.onEditorMounted(textarea);
+      expect(question.isEditorFocused).toBe(true);
+      expect(question.signatureHint).toBeTruthy();
+      // an input that doesn't have the focus: the state stays
+      question.onEditorRemoved();
+      textarea.blur();
+      question.onEditorMounted(textarea);
+      expect(question.isEditorFocused).toBe(false);
+      expect(question.signatureHint).toBeUndefined();
+      question.onEditorMounted(undefined);
+      expect(question.isEditorFocused).toBe(false);
+    } finally {
+      textarea.remove();
+    }
+  });
+  test("the signature hint wraps only between parameters", () => {
+    const creator = createCreator(json, true);
+    const question = getEditorQuestion(creator, "q1", "defaultValueExpression");
+    input(question, "iif({age} > 1, ");
+    question.onFocus({});
+    const texts = question.signatureHint.parts.map(p => p.text);
+    // the separators are the only places a line can break: a parameter and the return type keep their spaces non-breaking
+    texts.forEach(text => {
+      if (text !== ", ") expect(text.indexOf(" "), text).toBe(-1);
+    });
+    expect(texts.filter(text => text === ", ").length).toBe(question.editor.getSignatureHelp().parameterTexts.length - 1);
+    expect(texts[texts.length - 1]).toBe(")" + (question.editor.getSignatureHelp().returnType ? ":\u00A0" + question.editor.getSignatureHelp().returnType : ""));
   });
   test("a11y: list and row ids, aria-activedescendant and aria-describedby; the root's aria-expanded is survey-core's", () => {
     const creator = createCreator(json, true);

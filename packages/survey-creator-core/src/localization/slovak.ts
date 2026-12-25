@@ -29,6 +29,8 @@ export var skStrings = {
     checkbox: "Začiarkavacie políčko",
     // "Long Text"
     comment: "Komentár",
+    // [Auto-translated] "Rich Text"
+    richtext: "Bohatý text",
     // "Image Picker"
     imagepicker: "Nástroj na výber obrázkov",
     // "Ranking"
@@ -356,8 +358,6 @@ export var skStrings = {
     choicesLoadedFromWebLinkText: "Prejdite na nastavenia",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Ukážka načítaných možností výberu",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Žiadna množina výrazov",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit výraz",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var skStrings = {
     autoFocusFirstQuestion: "Prechod na prvú otázku pri zmene stránky",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Povoliť skratky na výber",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Zobraziť panel nástrojov formátovania",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Zobraziť tipy na klávesnicu",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var skStrings = {
       // [Auto-translated] "Same as container"
       container: "Rovnaké ako kontajner"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Vždy",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Keď má editor zameranie",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Keď je text vybraný",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nikdy (len klávesové skratky)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Dedičstvo",
@@ -3246,8 +3258,8 @@ export var skStrings = {
     navigationButtonsLocation: "Nastaví umiestnenie navigačných tlačidiel na stránke.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Povoľte stránku ukážky so všetkými alebo iba zodpovedanými otázkami.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Pridá náhľadovú stránku ako posledný krok do obsahu a do ukazovateľa priebehu typu \"Stránky\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Pridá náhľadovú stránku ako posledný krok do obsahu a do ukazovateľa priebehu typu \"Dokončené stránky\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Vzťahuje sa na všetky otázky v rámci prieskumu. Toto nastavenie je možné prepísať pravidlami zarovnania názvov na nižších úrovniach: panel, stránka alebo otázka. Nastavenie nižšej úrovne prepíše nastavenia na vyššej úrovni.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

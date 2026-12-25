@@ -29,6 +29,8 @@ export var hebrewStrings = {
     checkbox: "תיבות סימון",
     // "Long Text"
     comment: "טקסט ארוך",
+    // [Auto-translated] "Rich Text"
+    richtext: "טקסט עשיר",
     // "Image Picker"
     imagepicker: "בורר תמונות",
     // "Ranking"
@@ -356,8 +358,6 @@ export var hebrewStrings = {
     choicesLoadedFromWebLinkText: "עבור אל הגדרות",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "תצוגה מקדימה של אפשרויות בחירה שנטענו",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "אין קבוצת ביטויים",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "ביטוי עריכה",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var hebrewStrings = {
     autoFocusFirstQuestion: "התמקד על השאלה הראשונה בעמוד חדש",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "הפעלת קיצורי דרך לבחירה",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "הצג סרגל כלים לעיצוב",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "רמזים למקלדת הצג",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var hebrewStrings = {
       // [Auto-translated] "Same as container"
       container: "זהה למיכל"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "תמיד",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "כאשר לעורך יש פוקוס",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "כאשר הטקסט נבחר",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "לעולם לא (קיצורי מקלדת בלבד)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "יורש",
@@ -3246,8 +3258,8 @@ export var hebrewStrings = {
     navigationButtonsLocation: "הגדרת המיקום של לחצני ניווט בעמוד.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "הפעל את דף התצוגה המקדימה עם כל השאלות או שאלות שנענו בלבד.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "מוסיף את דף התצוגה המקדימה כשלב האחרון לתוכן העניינים ולסרגל ההתקדמות מסוג \"Pages\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "מוסיף את דף התצוגה המקדימה כשלב האחרון לתוכן העניינים ולסרגל ההתקדמות מסוג \"דפים שהושלמו\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "חל על כל השאלות בסקר. ניתן לדרוס הגדרה זו באמצעות כללי יישור כותרות ברמות נמוכות יותר: חלונית, עמוד או שאלה. הגדרה ברמה נמוכה יותר תעקוף את אלה ברמה גבוהה יותר.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

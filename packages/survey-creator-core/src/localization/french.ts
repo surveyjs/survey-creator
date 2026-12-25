@@ -29,6 +29,8 @@ export var frenchTranslation = {
     checkbox: "Cases à cocher",
     // "Long Text"
     comment: "Commentaire",
+    // [Auto-translated] "Rich Text"
+    richtext: "Texte enrichi",
     // "Image Picker"
     imagepicker: "Choix d'image",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var frenchTranslation = {
     choicesLoadedFromWebLinkText: "Accédez aux paramètres",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Aperçu des options de choix chargées",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Sans ensemble d’expressions",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Expression de modification",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var frenchTranslation = {
     autoFocusFirstQuestion: "Focus sur la première question au changement de page",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activer les raccourcis de choix",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Afficher la barre d’outils de mise en forme",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Montrer des astuces clavier",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var frenchTranslation = {
       // [Auto-translated] "Same as container"
       container: "Identique au conteneur"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Toujours",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Quand l’éditeur a la concentration",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Lorsque le texte est sélectionné",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Jamais (raccourcis clavier uniquement)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Héritage",
@@ -3246,8 +3258,8 @@ export var frenchTranslation = {
     navigationButtonsLocation: "Définit l’emplacement des boutons de navigation sur une page.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Activez la page d’aperçu avec toutes les questions ou les questions auxquelles on a répondu uniquement.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Ajoute la page d’aperçu comme dernière étape à la table des matières et à la barre de progression du type « Pages ».",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Ajoute la page d’aperçu comme dernière étape à la table des matières et à la barre de progression du type « Pages terminées ».",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "S’applique à toutes les questions de l’enquête. Ce paramètre peut être remplacé par des règles d’alignement des titres aux niveaux inférieurs : panneau, page ou question. Un paramètre de niveau inférieur remplacera ceux d’un niveau supérieur.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
