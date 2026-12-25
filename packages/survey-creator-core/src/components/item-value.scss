@@ -82,15 +82,80 @@
   padding: var(--sjs2-spacing-x050) var(--sjs2-spacing-x100);
   height: auto;
   width: auto;
-  cursor: move;
-  opacity: var(--sjs2-opacity-x050);
+  cursor: grab;
 
   .svc-item-value-controls__drag-icon {
     opacity: var(--sjs2-opacity-hidden);
   }
 
+  // Same color as the drag handle in the survey (tertiary)
   use {
-    fill: var(--sjs2-color-fg-basic-secondary);
+    fill: var(--sjs2-color-fg-basic-tertiary);
+  }
+}
+
+// A choice can be dragged from any place of its row, so the row shows the drag cursor;
+// its text keeps the text cursor and its buttons the pointer
+.svc-tab-designer .svc-item-value-wrapper:not(.svc-item-value--new):has(.svc-item-value-controls__drag) {
+  cursor: grab;
+
+  .svc-item-value__item,
+  .sd-selectbase__label,
+  .sd-item__decorator,
+  .sv-ranking-item {
+    cursor: inherit;
+  }
+}
+
+// Choice drag handles are always visible (not only on hover), as the drag handle in the survey;
+// the "new item" row can't be dragged
+.svc-tab-designer {
+  .svc-question__content--ranking,
+  .sd-selectbase,
+  .svc-question__dropdown-choices {
+    .svc-item-value-wrapper:not(.svc-item-value--new) .svc-item-value-controls__drag-icon {
+      opacity: var(--sjs2-opacity-visible);
+    }
+  }
+}
+
+// Choice rows on the design surface are laid out like the ranking items in the survey: a row stays in
+// the question content area, only its start goes 8px into the question padding, and the row (its hover fill)
+// is 8px wider than the content on the right as well. The drag handle icon starts at the edge of the row and
+// has no side paddings (a choice can be dragged from any place of its row, so no extra hit area is needed):
+// the remove / add button follows the icon, and the controls column is the icon + the button.
+// Touch screens and narrow layouts keep their own layout
+.svc-creator:not(.svc-creator--touch):not(.svc-creator--mobile) {
+  .svc-tab-designer .svc-question__content--ranking,
+  .svc-tab-designer .sd-selectbase,
+  .svc-tab-designer .svc-question__dropdown-choices {
+    .svc-item-value-wrapper {
+      margin-left: var(--sjs2-spacing-negative-x100);
+      margin-right: var(--sjs2-spacing-negative-x100);
+      padding-right: var(--sjs2-spacing-x100);
+      border-radius: var(--sjs2-radius-form);
+    }
+
+    // Hover fill on a choice that can be dragged, as on the ranking items in the survey
+    @media (hover: hover) {
+      .svc-item-value-wrapper:not(.svc-item-value--new, .svc-item-value--ghost):has(.svc-item-value-controls__drag):hover {
+        background: var(--sjs2-color-bg-basic-primary-dim);
+      }
+    }
+  }
+
+  .svc-tab-designer .svc-question__content--ranking,
+  .svc-tab-designer .sd-selectbase,
+  .svc-tab-designer .svc-question__dropdown-choices,
+  .sv-drag-drop-choices-shortcut {
+    .svc-item-value-controls__drag {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .svc-item-value-wrapper .svc-item-value-controls {
+      min-width: calc(var(--sjs2-size-x300) + var(--sjs2-size-x400));
+    }
   }
 }
 
@@ -184,9 +249,8 @@
   }
 }
 
+// The drop placeholder keeps the size of the dragged choice row: the row content is hidden, not removed
 .svc-item-value--ghost {
-  height: var(--sjs2-size-x600);
-
   .svc-item-value__ghost {
     display: block;
   }
@@ -196,7 +260,7 @@
   }
 
   .svc-item-value__item {
-    display: none;
+    visibility: hidden;
   }
 
   .sv-string-viewer,
@@ -241,11 +305,9 @@
   display: none;
   background: var(--sjs2-color-bg-basic-primary-dim);
   border-radius: var(--sjs2-radius-x100);
-  width: calc(var(--sjs2-base-unit-size) * 25);
-  height: var(--sjs2-size-x500);
   z-index: 11;
   position: absolute;
-  left: 35px;
+  inset: 0;
 }
 
 .svc-creator--mobile .svc-tab-designer {
@@ -295,4 +357,39 @@
 
 .svc-choice-elements-button-container {
   margin-left: auto;
+}
+
+// Touch screens: the drag handle of a choice is on the right edge of the row, as in the survey on mobile;
+// the remove / add button stays on the left. The rows keep room for the handle on the right,
+// and the handle is aligned with the first line of the choice text, as the other controls.
+// The dragged copy of a choice has the same layout.
+.svc-creator--touch {
+  .svc-tab-designer .svc-question__content--ranking,
+  .svc-tab-designer .sd-selectbase,
+  .svc-tab-designer .svc-question__dropdown-choices,
+  .sv-drag-drop-choices-shortcut {
+    // The row stays inside the question paddings, so the controls have the same inset on both sides
+    .svc-item-value-wrapper.svc-item-value-wrapper {
+      margin-left: 0;
+      padding-right: var(--sjs2-size-x400);
+    }
+
+    // The left controls hold only the remove / add button: no empty space where the handle was
+    .svc-item-value-wrapper .svc-item-value-controls:not(.svc-choice-elements-button-container) {
+      min-width: var(--sjs2-size-x400);
+    }
+
+    .svc-item-value-controls__drag {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      height: var(--sjs2-size-x400);
+      padding: 0 var(--sjs2-spacing-x050);
+      line-height: var(--sjs2-typography-line-height-component-label-content);
+      margin: calc(var(--sjs2-spacing-x150) - 0.5 * var(--sjs2-size-x400) + 0.5 * max(var(--sjs2-size-component-radio-box), 1lh)) 0;
+    }
+  }
 }
