@@ -120,6 +120,20 @@
   }
 }
 
+// Choices that are not added yet (the "new item" row, None, Other, Select All): a click on the check box,
+// radio button or ranking marker adds them, so it shows the pointer; the rest of the row does nothing on click
+.svc-tab-designer .svc-item-value--new {
+  .sd-selectbase__label,
+  .sv-ranking-item {
+    cursor: default;
+  }
+
+  .sd-item__decorator,
+  .sv-ranking-item__index {
+    cursor: pointer;
+  }
+}
+
 .sv-ranking {
   .svc-item-value-wrapper {
     align-items: center;

@@ -2476,7 +2476,14 @@ export class SurveyCreatorModel extends Base
         obj.ownerPropertyName || propertyName
       );
       let allowEdit = true;
-      if (parentObj instanceof QuestionSelectBase) allowEdit = (parentObj as QuestionSelectBase).isItemInList(obj);
+      // The "new item" row and the unadded None / Other / Select All rows are not in the list:
+      // editing their text adds the choice, so they are editable when a choice can be added
+      const selectQuestion = parentObj instanceof QuestionSelectBase ? parentObj as QuestionSelectBase : null;
+      const isNewChoice = !!selectQuestion && selectQuestion.newItem === obj;
+      const isUnaddedSpecialChoice = !!selectQuestion && !selectQuestion.isItemInList(obj) && isSpecialChoiceItem(selectQuestion, obj);
+      const isPendingChoice = isNewChoice || isUnaddedSpecialChoice;
+      if (!!selectQuestion && !isPendingChoice) allowEdit = selectQuestion.isItemInList(obj);
+      if (isNewChoice && this.maxChoices > 0 && selectQuestion.choices.length >= this.maxChoices) return false;
 
       const allowQuestionOperations = this.getElementAllowOperations(parentObj);
       if (allowQuestionOperations.allowEdit === false)
@@ -2489,7 +2496,7 @@ export class SurveyCreatorModel extends Base
         obj,
         options
       );
-      if (options.allowEdit === false) {
+      if (options.allowEdit === false || isPendingChoice && options.allowAdd === false) {
         return false;
       }
 
@@ -5494,6 +5501,10 @@ export function isTextInput(target: any): boolean {
     return target.isContentEditable;
   }
   return false;
+}
+
+function isSpecialChoiceItem(question: QuestionSelectBase, item: ItemValue): boolean {
+  return question.isBuiltInChoice(item) && !item.isGhost;
 }
 
 export function registerAdorner(name, adorner) {
