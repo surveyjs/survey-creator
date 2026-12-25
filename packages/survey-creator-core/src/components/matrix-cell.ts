@@ -19,6 +19,7 @@ import { SurveyCreatorModel } from "../creator-base";
 import { toggleHovered } from "../utils/html-element-utils";
 import { SurveyHelper } from "../survey-helper";
 import { editorLocalization } from "../editorLocalization";
+import { expressionToEditorText } from "../expression-editor/expression-text-escapes";
 
 import "./matrix-cell.scss";
 
@@ -73,14 +74,57 @@ export class MatrixCellWrapperEditSurvey {
 }
 
 export class MatrixCellWrapperViewModel extends Base {
-  constructor(public creator: SurveyCreatorModel, public templateData: any, public question: Question, public row: any, public column: any) {
+  private questionValue: Question;
+  constructor(public creator: SurveyCreatorModel, public templateData: any, question: Question, public row: any, public column: any) {
     super();
-    // if(!question && !!this.templateData.data) {
-    //   this.question = this.templateData.data;
-    // }
+    this.question = question;
     creator.onElementSelected.add(this.onSelectionChanged);
   }
   @property() isSelected: boolean;
+
+  // The renderers may pass the wrapper another cell question
+  public get question(): Question {
+    return this.questionValue;
+  }
+  public set question(val: Question) {
+    if (val === this.questionValue) return;
+    this.unbindExpression();
+    this.questionValue = val;
+    this.bindExpression();
+  }
+  // An Expression cell renders nothing in the designer (its value is calculated at runtime),
+  // so the cell shows the column's expression instead, as the banner of an Expression question does.
+  // The cells of the total row are Expression questions too, with no parent question: they show the totals.
+  public get isExpressionCell(): boolean {
+    const q: any = this.question;
+    if (!q || typeof q.isDescendantOf !== "function" || !q.isDescendantOf("expression")) return false;
+    const matrix = <QuestionMatrixDropdownModelBase>q.parentQuestion;
+    return !!matrix && (!matrix.hasTotal || q.data !== matrix.visibleTotalRow);
+  }
+  // Stored: the renderers redraw on the wrapper's property changes, not on the cell question's
+  public get expressionText(): string {
+    return this.getPropertyValue("expressionText", undefined, () => this.calcExpressionText());
+  }
+  public get expressionCss(): string {
+    return "svc-matrix-cell__expression";
+  }
+  private calcExpressionText(): string {
+    if (!this.isExpressionCell) return "";
+    return expressionToEditorText(String((<any>this.question).expression ?? ""));
+  }
+  private get expressionListenerKey(): string {
+    return "matrixCellExpression" + this.uniqueId;
+  }
+  private bindExpression(): void {
+    this.resetPropertyValue("expressionText");
+    if (!this.isExpressionCell) return;
+    this.question.registerFunctionOnPropertyValueChanged("expression", () => {
+      this.setPropertyValue("expressionText", this.calcExpressionText());
+    }, this.expressionListenerKey);
+  }
+  private unbindExpression(): void {
+    this.questionValue?.unRegisterFunctionOnPropertyValueChanged?.("expression", this.expressionListenerKey);
+  }
 
   private onSelectionChanged = (sender, options) => {
     if (this.context && this.context.getPropertyValue) {
@@ -164,6 +208,7 @@ export class MatrixCellWrapperViewModel extends Base {
     return this.editActionValue;
   }
   public dispose(): void {
+    this.unbindExpression();
     this.creator.onElementSelected.remove(this.onSelectionChanged);
     super.dispose();
   }

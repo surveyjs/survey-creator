@@ -29,6 +29,8 @@ export var catalanTranslation = {
     checkbox: "Caselles",
     // "Long Text"
     comment: "Text llarg",
+    // [Auto-translated] "Rich Text"
+    richtext: "Text enriquit",
     // "Image Picker"
     imagepicker: "Selector de imatges",
     // [Auto-translated] "Ranking"
@@ -306,8 +308,8 @@ export var catalanTranslation = {
     translationClearAll: "Esborrar-ho tot",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Pots aclarir totes les traduccions per {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "No podràs restaurar-lo",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Pots restaurar aquestes traduccions amb «Deshacer».",
     // [Auto-translated] "Actions"
     translationActions: "Accions",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var catalanTranslation = {
     choicesLoadedFromWebLinkText: "Ir a la configuració",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Vista prèvia de las opcions de elección cargadas",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Sense conjunt d'expressions",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Expressió d'edició",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var catalanTranslation = {
     autoFocusFirstQuestion: "Enfoca la primera pregunta al cambiar la pàgina",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activar dreceres d'elecció",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Mostra la barra d'eines de format",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Mostra consells de teclat",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var catalanTranslation = {
       // [Auto-translated] "Same as container"
       container: "Igual que el contenedor"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Sempre",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Quan l'editor té focus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Quan es selecciona el text",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Mai (només dreceres de teclat)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Heretar",
@@ -3428,6 +3440,8 @@ export var catalanTranslation = {
     valueFalse: "Un valor que se debe desar en los resultados de la enquesta cuando los encuestados dan una respuesta negativa.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "No se recomienda deshabilitar esta opción, ya que invalida la imatge de vista prèvia y dificulta que un usuario comprenda si los fitxers se han cargado.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Afegeix un desplegable a cada elecció classificada per establir-ne la posició sense arrossegar-la.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Habilite esta opción para clasificar solo las opciones seleccionadas. Los usuarios arrastrarán los elementos seleccionados de la lista de opcions para ordenarlos dentro del área de clasificación.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var catalanTranslation = {
     backgroundImageAttachment: "Datos adjuntos de imatge de fondo", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Opacidad de fondo", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Activa el desplegable de rang",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Permitir clasificación selectiva",
     // [Auto-translated] "Ranking area alignment"

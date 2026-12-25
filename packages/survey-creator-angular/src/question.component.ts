@@ -41,6 +41,12 @@ export class QuestionDesignerComponent<T extends QuestionAdornerViewModel = Ques
   public get showPlaceholderComponent(): boolean {
     return false;
   }
+  public get showElementContent(): boolean {
+    return true;
+  }
+  public get showAdornerComponent(): boolean {
+    return !!this.adornerComponent;
+  }
   public selectQuestionType(event: any) {
     event.stopPropagation();
     this.adorner.questionTypeSelectorModel?.action(this.adorner.questionTypeSelectorModel, event);

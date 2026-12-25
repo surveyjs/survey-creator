@@ -29,6 +29,8 @@ export const roStrings = {
     checkbox: "Casete de selectare",
     // "Long Text"
     comment: "Text lung",
+    // [Auto-translated] "Rich Text"
+    richtext: "Text îmbogățit",
     // "Image Picker"
     imagepicker: "Selector de imagini",
     // "Ranking"
@@ -306,8 +308,8 @@ export const roStrings = {
     translationClearAll: "Șterge totul",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Ștergi toate traducerile pentru {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nu vei putea să-l restaurezi",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Poți restaura aceste traduceri cu butonul „Anulează” din bara de instrumente.",
     // [Auto-translated] "Actions"
     translationActions: "Acțiuni",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export const roStrings = {
     choicesLoadedFromWebLinkText: "Mergeți la setări",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Previzualizare opțiuni încărcate",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Fără mulțime de expresii",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Editare expresie",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export const roStrings = {
     autoFocusFirstQuestion: "Focalizați pe prima întrebare la o pagină nouă",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activează scurtăturile de alegere",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Afișează bara de formatare",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Arată indicii pentru tastatură",
     // "Question order"
@@ -2686,6 +2688,16 @@ export const roStrings = {
       // [Auto-translated] "Same as container"
       container: "La fel ca containerul"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Întotdeauna",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Când editorul are focus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Când este selectat textul",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Niciodată (doar scurtături de tastatură)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Moștenire",
@@ -3428,6 +3440,8 @@ export const roStrings = {
     valueFalse: "O valoare de salvat în rezultatele chestionarului atunci când respondenții oferă un răspuns negativ.",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Nu este recomandat să dezactivați această opțiune, deoarece suprascrie Previzualizarea imaginii și face dificilă pentru utilizator înțelegerea dacă fișierele au fost încărcate.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Adaugă un meniu derulant fiecărei opțiuni clasate pentru a-i seta poziția fără a trage.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Activați pentru a clasifica doar opțiunile selectate. Utilizatorii vor trage elementele selectate din lista de opțiuni pentru a le ordona în zona de clasificare.",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export const roStrings = {
     backgroundImageAttachment: "Atașament imagine de fundal", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Opacitatea fundalului", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Activează meniul derulant clasament",
     // "Allow selective ranking"
     selectToRankEnabled: "Permite clasificarea selectivă",
     // "Ranking area alignment"

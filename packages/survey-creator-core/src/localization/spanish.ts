@@ -29,6 +29,8 @@ export var spanishTranslation = {
     checkbox: "Caja",
     // "Long Text"
     comment: "Comentario",
+    // [Auto-translated] "Rich Text"
+    richtext: "Texto enriquecido",
     // "Image Picker"
     imagepicker: "Selector de imágenes",
     // [Auto-translated] "Ranking"
@@ -306,8 +308,8 @@ export var spanishTranslation = {
     translationClearAll: "Borrar todo",
     // "Clear all translations in this language?"
     translationClearAllTitle: "¿Borrar todas las traducciones en este idioma?",
-    // "You will not be able to restore it"
-    translationClearAllMessage: "No podrá restaurarlo",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Puede restaurar estas traducciones con «Deshacer».",
     // "Actions"
     translationActions: "Acciones",
     // "Download as CSV"
@@ -356,8 +358,6 @@ export var spanishTranslation = {
     choicesLoadedFromWebLinkText: "Ir a la configuración",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Vista previa de las opciones cargadas",
-    // "No expression set"
-    expressionBannerPlaceholder: "No hay ninguna expresión definida",
     // "Edit expression"
     expressionBannerLinkText: "Editar expresión",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var spanishTranslation = {
     autoFocusFirstQuestion: "Enfoca la primera pregunta al cambiar la página",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activar accesos directos de elección",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Mostrar barra de herramientas de formato",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Consejos para mostrar el teclado",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var spanishTranslation = {
       // [Auto-translated] "Same as container"
       container: "Igual que el contenedor"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Siempre",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Cuando el editor tiene el foco",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Cuando se selecciona el texto",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nunca (solo atajos de teclado)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Heredaje",
@@ -3428,6 +3440,8 @@ export var spanishTranslation = {
     valueFalse: "Un valor que se debe guardar en los resultados de la encuesta cuando los encuestados dan una respuesta negativa.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "No se recomienda deshabilitar esta opción, ya que invalida la imagen de vista previa y dificulta que un usuario comprenda si los archivos se han cargado.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Añade un desplegable a cada opción clasificada para establecer su posición sin arrastrar.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Habilite esta opción para clasificar solo las opciones seleccionadas. Los usuarios arrastrarán los elementos seleccionados de la lista de opciones para ordenarlos dentro del área de clasificación.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var spanishTranslation = {
     backgroundImageAttachment: "Datos adjuntos de imagen de fondo", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Opacidad de fondo", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Activar el menú desplegable de rango",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Permitir clasificación selectiva",
     // [Auto-translated] "Ranking area alignment"

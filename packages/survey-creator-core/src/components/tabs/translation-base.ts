@@ -4,12 +4,14 @@ import {
   QuestionMatrixDynamicModel,
   Helpers,
   MatrixCells,
+  RichText,
   Question, QuestionPanelDynamicModel,
   DomDocumentHelper, DomWindowHelper, QuestionHtmlModel, Scope
 } from "survey-core";
 import { SurveyElementActionContainer } from "../action-container-view-model";
 import { getActualLocaleName } from "../../utils/creator-locstrings";
 import { escapeHtml } from "../../utils/html";
+import { getCreatorRichTextEditMode } from "../../utils/rich-text";
 import { unparse, parse } from "papaparse";
 import { editorLocalization, getLocString } from "../../editorLocalization";
 import { EmptySurveyCreatorOptions, ISurveyCreatorOptions, settings } from "../../creator-settings";
@@ -23,6 +25,16 @@ import {
 import {
   forEachItemValueString, forEachMatrixCell, forEachTranslatableChild, isItemValueArray, isTranslationElement
 } from "./translation-tree-walk";
+
+// The ANSI code page Excel on Windows saves "CSV (comma delimited)" in, by the locale of its letters.
+// A locale that is not listed is read as Windows-1252 (Western European).
+const ansiCodePages: HashTable<string> = {
+  pl: "windows-1250", cs: "windows-1250", sk: "windows-1250", hu: "windows-1250", ro: "windows-1250", hr: "windows-1250", sl: "windows-1250",
+  ru: "windows-1251", uk: "windows-1251", bg: "windows-1251", be: "windows-1251", mk: "windows-1251", kk: "windows-1251", tg: "windows-1251",
+  el: "windows-1253", tr: "windows-1254", he: "windows-1255", ar: "windows-1256", fa: "windows-1256",
+  lt: "windows-1257", lv: "windows-1257", et: "windows-1257", vi: "windows-1258", th: "windows-874",
+  ja: "shift_jis", ko: "euc-kr", zh: "gbk", "zh-cn": "gbk", "zh-tw": "big5"
+};
 
 // The library localizes a few strings outside their localizable string: the property itself stays
 // empty and the text the survey renders comes from the error class that falls back to it (see
@@ -224,6 +236,8 @@ export class TranslationItem extends TranslationItemBase {
     this.locString.setLocaleText(loc, null);
   }
   public deleteLocaleStrings(locale: string): void {
+    // Nothing to delete: a list of strings (dataList) reports a change even then, and it becomes a part of the undo step
+    if (!!locale && this.locString.getLocales().indexOf(locale) < 0) return;
     this.setLocText(locale, undefined);
   }
   public getDefaultLocaleText(ignorePlaceHolder: boolean = false): string {
@@ -1038,8 +1052,10 @@ export class TranslationBase extends Base implements ITranslationLocales {
   public getStringsCellPlaceholder(item: TranslationItem, columnName: string): string {
     const locales = this.getTableLocales();
     const target = locales.targets.filter(loc => this.getLocaleColumnName(loc) === columnName)[0];
-    if (target === undefined) return item.getPlaceholder(columnName);
-    return this.getUntranslatedTargetText(item, target, locales.source) || item.getPlaceholder(columnName, true);
+    const text = target === undefined
+      ? item.getPlaceholder(columnName)
+      : (this.getUntranslatedTargetText(item, target, locales.source) || item.getPlaceholder(columnName, true));
+    return this.plainRichPlaceholder(text, item);
   }
   // getUntranslatedText has no answer for the default locale (it is the source everywhere else): the
   // machine-translation dialog translates into it from another language.
@@ -1050,6 +1066,27 @@ export class TranslationBase extends Base implements ITranslationLocales {
   // The text the group counts of the strings table measure.
   public getTargetText(item: TranslationItem, locale: string): string {
     return item.locString.getLocaleText(locale);
+  }
+  // "inline" / "block" when the string is edited as rich text. A list of strings (LocalizableStrings)
+  // stays plain: one cell cannot edit several texts. So does a string with markup the rich text
+  // editor would drop: its cells edit the source.
+  public getRichTextMode(item: TranslationItem): "none" | "inline" | "block" {
+    if (!item) return "none";
+    const loc = <LocalizableString>item.locString;
+    if (!loc || (typeof loc.getIsMultiple === "function" && loc.getIsMultiple())) return "none";
+    return getCreatorRichTextEditMode(item.context, loc.name, loc, this.options);
+  }
+  // A rich-text placeholder is shown as plain text: the cell placeholder cannot render markup.
+  private plainRichPlaceholder(text: string, item: TranslationItem): string {
+    const mode = this.getRichTextMode(item);
+    if (mode === "none" || !text) return text || "";
+    const html = RichText.sanitizeHtml(text, { inline: mode === "inline" });
+    if (!html) return "";
+    const document = DomDocumentHelper.getDocument();
+    if (!document) return html;
+    const element = document.createElement("div");
+    element.innerHTML = html;
+    return element.textContent || "";
   }
   // The single write path for translation item edits on the real survey; subclasses hook it
   // to react to the change. No-op writes are filtered out.
@@ -1395,8 +1432,11 @@ export class TranslationBase extends Base implements ITranslationLocales {
     const window = DomWindowHelper.getWindow();
     const document = DomDocumentHelper.getDocument();
     if (!window || !document) return;
-    var data = this.exportToCSV();
-    var blob = new Blob([data], { type: "text/csv" });
+    const data = this.exportToCSV();
+    // Excel on Windows reads a CSV without the UTF-8 byte order mark in the ANSI code page.
+    // Only the file gets the mark: exportToCSV() returns the text as before.
+    const bom = data.charCodeAt(0) === 0xfeff ? "" : "\uFEFF";
+    const blob = new Blob([bom + data], { type: "text/csv" });
     if (window.navigator["msSaveOrOpenBlob"]) {
       window.navigator["msSaveBlob"](blob, fileName);
     } else {
@@ -1409,12 +1449,49 @@ export class TranslationBase extends Base implements ITranslationLocales {
     }
   }
   public importFromCSVFile(file: File) {
-    var self = this;
-    parse(file, {
-      complete: function (results, file) {
-        self.importFromNestedArray(<string[][]>results.data);
-      }
-    });
+    if (typeof TextDecoder === "undefined" || typeof FileReader === "undefined") {
+      parse(file, { complete: (results) => this.importFromNestedArray(<string[][]>results.data) });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = TranslationBase.decodeCSVFileBytes(<ArrayBuffer>reader.result);
+      this.importFromNestedArray(<string[][]>parse(text).data);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+  // A byte order mark names the encoding (Excel's "Unicode Text" is UTF-16 LE with one). Otherwise a file
+  // that is not valid UTF-8 is the one Excel on Windows saves as "CSV (comma delimited)": it is in the
+  // system's ANSI code page, which the bytes cannot tell, so it is taken from the file's locale columns.
+  private static decodeCSVFileBytes(buffer: ArrayBuffer): string {
+    const bytes = new Uint8Array(buffer);
+    const bomEncoding = TranslationBase.getBOMEncoding(bytes);
+    if (bomEncoding) return new TextDecoder(bomEncoding).decode(bytes);
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch{
+      return new TextDecoder(TranslationBase.getANSICodePage(bytes)).decode(bytes);
+    }
+  }
+  private static getBOMEncoding(bytes: Uint8Array): string {
+    if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return "utf-8";
+    if (bytes[0] === 0xff && bytes[1] === 0xfe) return "utf-16le";
+    if (bytes[0] === 0xfe && bytes[1] === 0xff) return "utf-16be";
+    return "";
+  }
+  // The header row holds the locale codes in ASCII, which every ANSI code page keeps. Excel saves in one
+  // code page, the translator's, so the first locale that has its own code page decides.
+  private static getANSICodePage(bytes: Uint8Array): string {
+    let end = bytes.indexOf(0x0a);
+    if (end < 0) end = bytes.length;
+    const header = new TextDecoder("windows-1252").decode(bytes.subarray(0, end));
+    const cells = header.split(/[,;\t]/).slice(1);
+    for (let i = 0; i < cells.length; i++) {
+      const loc = cells[i].replace(/"/g, "").trim().toLowerCase();
+      const codePage = ansiCodePages[loc] || ansiCodePages[loc.split("-")[0]];
+      if (codePage) return codePage;
+    }
+    return "windows-1252";
   }
   translateItemAfterRender(item: TranslationItem, el: any, locale: string) {
     if (!this.translateItemAfterRenderCallback) return;

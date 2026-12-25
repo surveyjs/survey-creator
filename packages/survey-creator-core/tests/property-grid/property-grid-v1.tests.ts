@@ -150,7 +150,7 @@ test("Create correct questions for property editors", () => {
     boolean: "boolean",
     number: "text",
     text: "comment",
-    html: "comment",
+    html: "richtext",
     "itemvalue[]": "matrixdynamic",
     matrixdropdowncolumns: "matrixdynamic",
     textitems: "matrixdynamic",

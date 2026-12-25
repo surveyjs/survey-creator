@@ -37,6 +37,7 @@ export * from "../components/tabs/theme-model-definition";
 export * from "../components/tabs/logic";
 export * from "../components/tabs/translation";
 export * from "../components/tabs/translation-dropdown";
+export * from "../components/tabs/translation-html";
 export * from "../components/tabs/translation-side-by-side";
 // The types of the public stringsTable and untranslatedStringsModel members. Named exports: the rest of
 // these modules is internal.
@@ -57,10 +58,12 @@ export * from "../components/page-navigator/page-navigator";
 export * from "../components/page";
 export * from "../components/row";
 export * from "../components/question";
+export * from "../components/expression-banner";
 export * from "../components/panel";
 export * from "../components/dropdown-choices";
 export * from "../components/question-dropdown";
 export * from "../components/question-image";
+export * from "../components/question-html";
 export * from "../components/question-rating";
 export * from "../components/item-value";
 export * from "../components/image-item-value";
@@ -69,6 +72,7 @@ export * from "../components/simulator";
 export * from "../components/results";
 export * from "../components/header/logo-image";
 export * from "../components/string-editor";
+export * from "../components/rich-string-editor";
 export * from "../components/embedded-survey";
 export * from "../components/link-value";
 export * from "../components/search-manager";

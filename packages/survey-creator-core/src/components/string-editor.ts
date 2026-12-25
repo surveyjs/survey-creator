@@ -1,9 +1,9 @@
-import { Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, sanitizeEditableContent, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
+import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, QuestionHtmlModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
 import { editorLocalization } from "../editorLocalization";
 import { clearNewLines } from "../utils/utils";
 import { getNextColumnTitle, getNextItemText, getNextItemValue, getNextValue } from "../utils/creator-utils";
-import { select } from "../utils/html-element-utils";
+import { getNodeSelection, select } from "../utils/html-element-utils";
 import { ItemValueWrapperViewModel } from "./item-value";
 import { QuestionAdornerViewModel } from "./question";
 import { QuestionRatingAdornerViewModel } from "./question-rating";
@@ -248,7 +248,13 @@ export class StringEditorViewModelBase extends Base {
 
   private blurredByEscape: boolean = false;
   private focusedProgram: boolean = false;
-  private valueBeforeEdit: string;
+  protected valueBeforeEdit: string;
+  // HTML snapshot for Escape. Kept separate from valueBeforeEdit so plain text never flows into innerHTML.
+  protected markupBeforeEdit: string;
+  // Set by getClearedText when the value being edited is markup (rich text or markdown HTML), not DOM text.
+  protected markupToRestore: string;
+  // What the element holds once it is focused, to tell whether the user has typed anything
+  private contentOnFocus: string;
   private connector: StringEditorConnector;
 
   public getEditorElement: () => HTMLElement;
@@ -257,16 +263,20 @@ export class StringEditorViewModelBase extends Base {
   @property() errorText: string;
   @property() focused: boolean;
   @property({ defaultValue: true }) editAsText: boolean;
+  // Filled in by RichStringEditorViewModel. Plain editors stay at "none" and never attach an editor.
+  @property({ defaultValue: "none" }) richTextMode: "none" | "inline" | "block";
+  @property() richTextToolbar: ActionContainer;
+  @property({ defaultValue: false }) richTextToolbarOpen: boolean;
   // The muted look of an untranslated string of a translation pane (see isUntranslatedString), kept
   // as a property so that a renderer that tracks the view model's properties only (Vue) re-renders
   // the class when the text is written outside this editor: undo, Auto-translate All, a dialog.
   @property({ defaultValue: false }) private isUntranslated: boolean;
   compostionInProgress: boolean;
 
-  constructor(private locString: LocalizableString, private creator?: SurveyCreatorModel) {
+  constructor(protected locString: LocalizableString, protected creator?: SurveyCreatorModel) {
     super();
     this.locString = locString;
-    this.checkMarkdownToTextConversion(this.locString.owner, this.locString.name);
+    this.updateEditorMode();
     this.addCreatorEvents();
     // The renderers listen through setLocString, which they call right after creating the model.
     this.updateIsUntranslated();
@@ -281,6 +291,7 @@ export class StringEditorViewModelBase extends Base {
   }
 
   public detachFromUI() {
+    this.detachEditor();
     this.removeCreatorEvents();
     this.removeLocStringEvents();
     this.connector?.onDoActivate.remove(this.activate);
@@ -299,10 +310,11 @@ export class StringEditorViewModelBase extends Base {
   private removeCreatorEvents() {
     this.creator?.onLocaleChanded.remove(this.onLocaleChanged);
   }
-  // Only a string of a translation pane can be untranslated: the designer's editors do not listen.
+  // Only a string of a translation pane can be untranslated: the designer's plain editors do not listen.
+  // A rich editor listens to re-check its mode (listensToStringChanges).
   private addLocStringEvents() {
     this.removeLocStringEvents();
-    if (this.canBeUntranslated) {
+    if (this.canBeUntranslated || this.listensToStringChanges()) {
       this.locString.onStringChanged.add(this.onLocStringChanged);
     }
     this.updateIsUntranslated();
@@ -312,7 +324,12 @@ export class StringEditorViewModelBase extends Base {
   }
   private onLocStringChanged = () => {
     this.updateIsUntranslated();
+    this.onLocStringTextChanged();
   };
+  protected listensToStringChanges(): boolean {
+    return false;
+  }
+  protected onLocStringTextChanged(): void {}
   private updateIsUntranslated() {
     this.isUntranslated = this.isUntranslatedString;
   }
@@ -338,6 +355,7 @@ export class StringEditorViewModelBase extends Base {
     this.connector = StringEditorConnector.get(locString);
     this.connector.onDoActivate.add(this.activate);
     this.addCreatorEvents();
+    this.updateEditorMode();
     this.addLocStringEvents();
   }
   public checkConstraints(event: any) {
@@ -346,7 +364,9 @@ export class StringEditorViewModelBase extends Base {
     }
 
     if (event.ctrlKey || event.metaKey) {
-      if ([89, 90, 66, 73].indexOf(event.keyCode) !== -1) {
+      // Ctrl+Z/Ctrl+Y are blocked for the browser: Creator undo applies to the committed value (see executeUndoRedoShortcut).
+      const blocked = this.getBlockedKeyCodes();
+      if (blocked.indexOf(event.keyCode) !== -1) {
         event.stopImmediatePropagation();
         event.preventDefault();
       }
@@ -357,13 +377,21 @@ export class StringEditorViewModelBase extends Base {
 
   public onClick(event: any) {
     event.stopPropagation();
+    // Frame clicks focus the editor on click, after mouseup, so select-all runs here.
+    if (this.justFocused && this.focusedEditor) {
+      select(this.focusedEditor);
+    }
+    // The next gesture must place the caret.
+    this.justFocused = false;
   }
 
   public onFocus(event: any): void {
     const text = this.locString.hasHtml ? event.target.innerHTML : event.target.innerText;
-    if (!this.focusedProgram) {
-      this.valueBeforeEdit = text;
-      this.focusedProgram = false;
+    // The focus that comes back after a rejected edit continues that edit: it keeps the value it started from.
+    const isFocusReturned = this.focusedProgram;
+    this.focusedProgram = false;
+    if (!isFocusReturned) {
+      this.rememberValueBeforeEdit(event, text);
     }
     if (this.maxLength > 0) {
       this.characterCounter.updateRemainingCharacterCounter(text, this.maxLength);
@@ -383,9 +411,43 @@ export class StringEditorViewModelBase extends Base {
     event.target.spellcheck = true;
     this.focused = true;
     this.justFocused = true;
+    this.focusedEditor = event.target;
+    this.onEditorFocused(event.target);
+    // The focus returned to a rejected text: it is still a change
+    this.contentOnFocus = isFocusReturned ? undefined : event.target.innerHTML;
   }
-
-  private checkMarkdownToTextConversion(element, name): void {
+  // Plain editing also blocks Ctrl+B/Ctrl+I. Rich text leaves those to the editor.
+  protected getBlockedKeyCodes(): number[] {
+    return [89, 90, 66, 73];
+  }
+  protected rememberValueBeforeEdit(event: any, text: string): void {
+    if (this.locString.hasHtml) {
+      this.markupBeforeEdit = event.target.innerHTML;
+    } else {
+      this.markupBeforeEdit = undefined;
+      this.valueBeforeEdit = text;
+    }
+  }
+  protected updateEditorMode(): void {
+    this.checkMarkdownToTextConversion(this.locString.owner, this.locString.name);
+  }
+  protected onEditorFocused(_element: HTMLElement): void {}
+  protected detachEditor(): void {}
+  protected shouldCancelBlur(_event: any): boolean {
+    return false;
+  }
+  public get richTextContentClass(): string {
+    return "";
+  }
+  // The question's own content class (sd-html) of an html question edited in the translation form
+  // view. It goes on the editable text and not around the editor: survey-core's .sd-html styles every
+  // button, div and span inside it, so the rich text toolbar and its link popup have to stay outside.
+  public get contentCss(): string {
+    const owner = <any>this.locString.owner;
+    if (!(owner instanceof QuestionHtmlModel) || this.locString !== owner.locHtml || !this.isTranslationSurfaceString) return "";
+    return owner.renderCssRoot || "";
+  }
+  protected checkMarkdownToTextConversion(element, name): void {
     if (!this.creator) return;
     const options = {
       element: element,
@@ -401,11 +463,10 @@ export class StringEditorViewModelBase extends Base {
     this.compostionInProgress = true;
   }
   public onBeforeInput(event: any): void {
-    const window = DomWindowHelper.getWindow();
     if (!this.compostionInProgress && this.maxLength > 0) {
       const currentValue = event.target.innerText;
       const insertedData = event.data || "";
-      const selectionLength = window?.getSelection()?.toString().length || 0;
+      const selectionLength = getNodeSelection(event.target)?.toString().length || 0;
       const newValueLength = currentValue.length + insertedData.length - selectionLength;
       if (newValueLength > this.maxLength) {
         event.preventDefault();
@@ -414,8 +475,7 @@ export class StringEditorViewModelBase extends Base {
   }
   public onInput(event: any): void {
     if (this.maxLength > 0) {
-      var text: string = this.getClearedText(event.target);
-      this.characterCounter.updateRemainingCharacterCounter(text, this.maxLength);
+      this.characterCounter.updateRemainingCharacterCounter(this.getCounterText(event.target), this.maxLength);
     }
     if (this.editAsText && !this.compostionInProgress) {
       const options = { value: event.target?.innerText, cancel: null };
@@ -431,27 +491,58 @@ export class StringEditorViewModelBase extends Base {
     this.onInput(event);
   }
 
+  protected restoresMarkup(): boolean {
+    return !!this.locString.hasHtml;
+  }
+  // Rich mode and markdown both display markup. Plain strings display text.
+  // Callers must pass markup here, not text read from the DOM: text written to innerHTML is parsed as HTML.
+  private restoreEditorContent(target: HTMLElement, value: string): void {
+    if (!target) return;
+    if (this.restoresMarkup()) {
+      target.innerHTML = value;
+    } else {
+      target.innerText = value;
+    }
+  }
+  private restoreEditorText(target: HTMLElement, text: string): void {
+    if (!target) return;
+    target.innerText = text;
+  }
+  private restoreCanceledEdit(target: HTMLElement): void {
+    if (this.markupBeforeEdit !== undefined) {
+      this.restoreEditorContent(target, this.markupBeforeEdit);
+    } else {
+      this.restoreEditorText(target, this.valueBeforeEdit);
+    }
+  }
+  // Escape has to put the previous text back before blur. React 19 does not deliver onBlur
+  // when blur() is called from a keydown handler, so waiting for blur leaves the typed text on screen.
+  private completeEscape(target: HTMLElement): void {
+    this.blurredByEscape = false;
+    this.detachEditor();
+    this.restoreCanceledEdit(target);
+    this.errorText = null;
+    this.focused = false;
+    getNodeSelection(target)?.removeAllRanges();
+  }
+  private isEscapeKey(event: KeyboardEvent): boolean {
+    return event.key === "Escape" || event.keyCode === 27;
+  }
   public onBlur(event: any): void {
-    const window = DomWindowHelper.getWindow();
     if (this.blurredByEscape) {
-      this.blurredByEscape = false;
-      if (this.locString.hasHtml) {
-        event.target.innerHTML = this.valueBeforeEdit;
-      } else {
-        event.target.innerText = this.valueBeforeEdit;
-      }
-      this.errorText = null;
-      this.focused = false;
-      window?.getSelection().removeAllRanges();
+      this.completeEscape(event.target);
       return;
     }
+    if (this.shouldCancelBlur(event)) return;
+    this.detachEditor();
 
     let clearedText = this.getClearedText(event.target);
     this.errorText = this.getErrorTextOnChanged(clearedText);
 
     // An untranslated string of a translation pane shows a text that is not its own (the source
     // language's one): leaving it unchanged must not store that text as the translation.
-    const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText;
+    const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText ||
+      this.isEditedMarkupUnchanged(event.target);
     if (this.locString.text != clearedText && !isShownTextUnchanged) {
       if (!this.errorText) {
         if (this.isFocusMovingToAddQuestionButton(event)) {
@@ -464,27 +555,43 @@ export class StringEditorViewModelBase extends Base {
       } else {
         this.creator?.notify(this.errorText, "error");
         this.focusedProgram = true;
-        event.target.innerText = clearedText;
+        if (this.markupToRestore !== undefined) {
+          this.restoreEditorContent(event.target, this.markupToRestore);
+        } else {
+          this.restoreEditorText(event.target, clearedText);
+        }
         event.target.focus();
         return;
       }
     } else {
-      if (this.locString.hasHtml) {
-        event.target.innerHTML = this.locString.renderedHtml;
-      } else {
-        event.target.innerText = this.locString.renderedHtml;
-      }
+      // html markup is not markdown, so hasHtml stays false. Write it back as HTML.
+      this.restoreEditorContent(event.target, this.locString.renderedHtml);
       this.locString.strChanged();
     }
     this.focused = false;
-    window?.getSelection().removeAllRanges();
+    getNodeSelection(event.target)?.removeAllRanges();
   }
 
   private isFocusMovingToAddQuestionButton(event: any): boolean {
     const related = event && event.relatedTarget;
     return !!related && typeof related.closest === "function" && !!related.closest(".svc-surface-btn__title-button");
   }
+  // The rich text editor rewrites the markup it stores (tags, spaces between them), so its text
+  // cannot be compared with the shown one.
+  protected isEditedMarkupUnchanged(_target: HTMLElement): boolean {
+    return false;
+  }
+  protected readEditedMarkup(_target: HTMLElement): string | undefined {
+    return undefined;
+  }
+  // The text the character counter measures while typing.
+  protected getCounterText(target: HTMLElement): string {
+    return this.getClearedText(target);
+  }
   private getClearedText(target: HTMLElement): string {
+    this.markupToRestore = undefined;
+    const editedMarkup = this.readEditedMarkup(target);
+    if (editedMarkup !== undefined) return editedMarkup;
     let html = target.innerHTML;
     // innerText depends on layout: on blur a single-line editor loses "white-space: pre-wrap" (it is set on :focus-within only)
     // and the browser drops trailing spaces from innerText. Line breaks are removed from single-line strings anyway,
@@ -505,18 +612,36 @@ export class StringEditorViewModelBase extends Base {
       this.creator.onHtmlToMarkdown.fire(this.creator, options);
       mdText = options.text;
     }
-    let clearedText;
+    // markup is only HTML or markdown produced as markup. textContent/innerText stay out of it,
+    // so a rejected edit can write markup back with innerHTML without parsing typed text as HTML.
+    let markup: string = undefined;
     if (mdText) {
-      clearedText = mdText;
-    } else {
-      clearedText = this.locString.hasHtml && !this.editAsText ? html : text;
-      const txt = clearNewLines(clearedText);
+      markup = mdText;
+    } else if (this.locString.hasHtml && !this.editAsText) {
+      markup = html;
+      const txt = clearNewLines(markup);
       if (!this.locString.allowLineBreaks || !txt) {
-        clearedText = txt;
+        markup = txt;
       }
     }
     const owner = this.locString.owner as any;
-
+    if (markup !== undefined) {
+      const changingOptions = {
+        obj: owner,
+        propertyName: this.locString.name,
+        value: this.locString.text,
+        newValue: markup,
+        doValidation: false
+      };
+      if (this.creator)this.creator.onValueChangingCallback(changingOptions);
+      this.markupToRestore = changingOptions.newValue;
+      return this.markupToRestore;
+    }
+    let clearedText = text;
+    const txt = clearNewLines(clearedText);
+    if (!this.locString.allowLineBreaks || !txt) {
+      clearedText = txt;
+    }
     const changingOptions = {
       obj: owner,
       propertyName: this.locString.name,
@@ -536,7 +661,7 @@ export class StringEditorViewModelBase extends Base {
     if (propJSON && propJSON.isRequired) return editorLocalization.getString("pe.propertyIsEmpty");
     return "";
   }
-  private get isInplaceForEditValues(): boolean {
+  protected get isInplaceForEditValues(): boolean {
     return !!this.creator && this.creator.inplaceEditChoiceValues &&
       this.locString.owner instanceof ItemValue &&
       !this.isTranslationSurfaceString &&
@@ -615,25 +740,87 @@ export class StringEditorViewModelBase extends Base {
       this.getEditorElement().dispatchEvent(new Event("input", { bubbles: true }));
     }
   }
+  public onKeyDownCapture(event: KeyboardEvent): void {
+    if (!this.shouldInterceptEnter(event)) return;
+    event.stopImmediatePropagation();
+    this.onKeyDown(event);
+  }
+  // Plain Enter commits the string. Rich text keeps Enter inside inline text and list items.
+  protected shouldInterceptEnter(_event: KeyboardEvent): boolean {
+    return false;
+  }
+  protected shouldCommitEnter(event: KeyboardEvent): boolean {
+    return event.keyCode === 13 && !event.shiftKey;
+  }
   public onKeyDown(event: KeyboardEvent): boolean {
-    if (event.keyCode === 13 && !event.shiftKey) {
+    if (this.shouldCommitEnter(event)) {
+      // Stop the browser before blur. A contenteditable applies Enter while the key is down,
+      // and that turns the markup written on blur into visible source.
+      this.done(event);
       this.blurEditor();
       if (!event.ctrlKey && !event.metaKey) {
         this.connector.onEditComplete.fire(this, {});
       }
-      this.done(event);
     }
-    if (event.keyCode === 27) {
-      this.blurredByEscape = true;
-      this.blurEditor();
+    if (this.isEscapeKey(event)) {
+      const target = event.target as HTMLElement;
+      // Stop the key before restoring. A contenteditable can put the typed text back when the key ends.
       this.done(event);
+      this.blurredByEscape = true;
+      this.detachEditor();
+      this.restoreCanceledEdit(target);
+      this.blurEditor();
+      // onBlur clears the flag when it runs. React 19 skips that blur, so finish the cancel on the next turn.
+      setTimeout(() => {
+        if (!this.blurredByEscape) return;
+        const active = target && target.ownerDocument ? target.ownerDocument.activeElement : null;
+        if (active === target) {
+          this.blurredByEscape = false;
+          return;
+        }
+        this.completeEscape(target);
+      }, 0);
     }
     if (event.keyCode === 8 && !clearNewLines((event.target as any).innerText)) {
       this.done(event);
       this.connector.onBackspaceEmptyString.fire(this, {});
     }
     this.checkConstraints(event);
+    this.executeUndoRedoShortcut(event);
     return true;
+  }
+  // Ctrl+Z / Ctrl+Y undo and redo from inside the editor. The typed text is committed first, so it is a step
+  // of the Creator's undo stack like any other: Ctrl+Z takes it back and Ctrl+Y returns it.
+  private executeUndoRedoShortcut(event: KeyboardEvent): void {
+    if (!this.creator || [89, 90].indexOf(event.keyCode) < 0) return;
+    const shortcuts = this.creator.findSuitableShortcuts(event);
+    if (shortcuts.length === 0) return;
+    this.leaveEditorForUndoRedo(<HTMLElement>event.target);
+    // The text is rejected: it stays in the editor for the user to correct
+    if (!!this.errorText) return;
+    shortcuts.forEach(shortcut => shortcut.execute(this.creator.selectedElement));
+    // The renderers can replace the element with the text, so the focus returns after they have updated.
+    // There is no editor to return to when the undo has removed it
+    setTimeout(() => {
+      const element = !!this.getEditorElement ? this.getEditorElement() : undefined;
+      if (!element) return;
+      // An undo of the text typed just now brings back the text rendered last: the renderers see no
+      // change and leave the typed text in the element
+      this.restoreEditorContent(element, this.locString.renderedHtml);
+      this.activate();
+    }, 0);
+  }
+  private leaveEditorForUndoRedo(target: HTMLElement): void {
+    const isUntouched = this.contentOnFocus !== undefined && target.innerHTML === this.contentOnFocus;
+    if (!isUntouched) {
+      this.blurEditor();
+      return;
+    }
+    // A blur can change a text nobody has typed in (rich text normalizes its markup). The undo would take
+    // back this change only, and never get to the previous ones: the editor is left as by Escape
+    this.blurredByEscape = true;
+    this.blurEditor();
+    if (this.blurredByEscape)this.completeEscape(target);
   }
   public onKeyUp(event: KeyboardEvent): boolean {
     const rootNode = (event.target as HTMLElement).getRootNode() as Document | ShadowRoot;
@@ -643,12 +830,13 @@ export class StringEditorViewModelBase extends Base {
     return true;
   }
   private justFocused = false;
+  private focusedEditor: HTMLElement;
   public onMouseUp(event: MouseEvent): boolean {
-    const window = DomWindowHelper.getWindow();
     if (this.justFocused) {
       this.justFocused = false;
-      if (!window) return false;
-      if (window.getSelection().focusNode && (window.getSelection().focusNode.parentElement !== event.target) || window.getSelection().toString().length == 0) {
+      const selection = getNodeSelection(event.target as Node);
+      if (!selection) return false;
+      if (selection.focusNode && (selection.focusNode.parentElement !== event.target) || selection.toString().length == 0) {
         select(event.target as HTMLElement);
       }
       return false;

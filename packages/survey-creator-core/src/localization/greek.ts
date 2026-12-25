@@ -29,6 +29,8 @@ export var grStrings = {
     checkbox: "Πολλαπλές Επιλογές",
     // "Long Text"
     comment: "Κείμενο Πολλών Γραμμών",
+    // [Auto-translated] "Rich Text"
+    richtext: "Πλούσιο Κείμενο",
     // "Image Picker"
     imagepicker: "Επιλογή Εικόνας",
     // "Ranking"
@@ -306,8 +308,8 @@ export var grStrings = {
     translationClearAll: "Καθαρισμός Όλων",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Να καθαρίσω όλες τις μεταφράσεις για {0};",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Δεν θα μπορέσεις να το επαναφέρεις",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Μπορείς να επαναφέρεις αυτές τις μεταφράσεις με την «Αναίρεση».",
     // [Auto-translated] "Actions"
     translationActions: "Ενέργειες",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var grStrings = {
     choicesLoadedFromWebLinkText: "Μετάβαση στις ρυθμίσεις",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Προεπισκόπηση επιλογών",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Δεν έχει οριστεί καμία έκφραση",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Επεξεργασία έκφρασης",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var grStrings = {
     autoFocusFirstQuestion: "Εστίαση στην πρώτη ερώτηση της νέας σελίδας",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Ενεργοποίηση συντομεύσεων επιλογής",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Εμφάνιση γραμμής εργαλείων μορφοποίησης",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Εμφάνιση υποδείξεων πληκτρολογίου",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var grStrings = {
       // "Same as container"
       container: "Ίδιο με το κοντέινερ"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Πάντα",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Όταν ο επεξεργαστής έχει εστίαση",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Όταν είναι επιλεγμένο κείμενο",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Ποτέ (μόνο συντομεύσεις πληκτρολογίου)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Κληρονομώ",
@@ -3428,6 +3440,8 @@ export var grStrings = {
     valueFalse: "Μια τιμή που αποθηκεύεται στα αποτελέσματα της έρευνας όταν οι συμμετέχοντες δίνουν αρνητική απάντηση.",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Δεν συνιστάται να απενεργοποιήσετε αυτήν την επιλογή, καθώς παρακάμπτει την εικόνα προεπισκόπησης και καθιστά δύσκολο για έναν χρήστη να καταλάβει αν τα αρχεία έχουν ανέβει.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Προσθέτει ένα αναδυόμενο μενού σε κάθε επιλογή κατάταξης για να ορίσετε τη θέση της χωρίς σύρσιμο.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Ενεργοποιήστε για να κατατάξετε μόνο τις επιλεγμένες επιλογές. Οι χρήστες θα σύρουν τα επιλεγμένα στοιχεία από τη λίστα επιλογών για να τα κατατάξουν στην περιοχή κατάταξης.",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var grStrings = {
     backgroundImageAttachment: "Συνημμένο εικόνας φόντου", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Διαφάνεια φόντου", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Ενεργοποίηση αναδυόμενου μενού κατάταξης",
     // "Allow selective ranking"
     selectToRankEnabled: "Επιτρέψτε την επιλεκτική κατάταξη",
     // "Ranking area alignment"

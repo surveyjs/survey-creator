@@ -29,6 +29,8 @@ export var huStrings = {
     checkbox: "Jelölőnégyzet",
     // "Long Text"
     comment: "Megjegyzés",
+    // [Auto-translated] "Rich Text"
+    richtext: "Gazdag szöveg",
     // "Image Picker"
     imagepicker: "Képválasztó",
     // [Auto-translated] "Ranking"
@@ -306,8 +308,8 @@ export var huStrings = {
     translationClearAll: "Összes törlése",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Törölni az összes fordítást {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nem fogja tudni visszaállítani",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Ezeket a fordításokat az eszköztár „Mégse” gombjával állíthatja vissza.",
     // [Auto-translated] "Actions"
     translationActions: "Akciók",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var huStrings = {
     choicesLoadedFromWebLinkText: "Válassza a beállítások",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "A betöltött választási lehetőségek előnézete",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Nincs kifejezéshalmaz",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Szerkesztési kifejezés",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var huStrings = {
     autoFocusFirstQuestion: "Első kérdés automatikus kijelölése lapváltás esetén",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Opció gyorsítványok engedélyezése",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Formázási eszköztár megjelenítése",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Billentyűs tippek megjelenítése",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var huStrings = {
       // [Auto-translated] "Same as container"
       container: "Ugyanaz, mint a konténer"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Mindig",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Amikor a szerkesztő fókuszban van",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Amikor a szöveg ki van jelölve",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Soha (csak billentyűparancsok)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Öröklés",
@@ -3428,6 +3440,8 @@ export var huStrings = {
     valueFalse: "A felmérés eredményeiben mentendő érték, ha a válaszadók negatív választ adnak.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Nem ajánlott letiltani ezt a beállítást, mivel felülbírálja az előnézeti képet, és megnehezíti a felhasználó számára annak megértését, hogy a fájlok fel vannak-e töltve.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Minden rangsorolt választáshoz legördülő menüt ad hozzá, hogy beállítsa a pozíciót húzás nélkül.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Engedélyezésével csak a kiválasztott választásokat rangsorolhatja. A felhasználók a kiválasztott elemeket az adatválaszték-listából húzzák, hogy a rangsorolási területen belül rendezzék őket.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var huStrings = {
     backgroundImageAttachment: "Háttérkép melléklet", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Háttér átlátszatlansága", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Rangsorok legördülő engedélyezése",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Szelektív rangsorolás engedélyezése",
     // [Auto-translated] "Ranking area alignment"

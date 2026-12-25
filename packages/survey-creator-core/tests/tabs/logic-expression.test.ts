@@ -31,3 +31,31 @@ test("SurveyLogicExpressionUpdater renders through survey-core's toString hooks"
     .toEqual("(({q1} = 'z') or ({q2} > (1 + 2))) and ({q1} anyof ['z', 'b'])");
   expect(updateLogicExpression("'a' = {q1} and {q1} contains 'a'", "q1", "a", "z")).toEqual("('z' = {q1}) and ({q1} contains 'z')");
 });
+test("Bug#8299: a renamed choice value is quoted when it is a text", () => {
+  expect(updateLogicExpression("{q1} = 1", "q1", 1, "yes"), "#1").toEqual("{q1} = 'yes'");
+  expect(updateLogicExpression("{q1} = 2", "q1", 2, "very good"), "#2").toEqual("{q1} = 'very good'");
+  expect(updateLogicExpression("{q1} = 1", "q1", 1, "01"), "#3").toEqual("{q1} = '01'");
+  expect(updateLogicExpression("{q1} = 1", "q1", 1, "true"), "#4").toEqual("{q1} = 'true'");
+  expect(updateLogicExpression("{q1} anyof [1, 2]", "q1", 1, "a b"), "#5").toEqual("{q1} anyof ['a b', 2]");
+  expect(updateLogicExpression("{q1} = 1", "q1", 1, 3), "#6: a number").toEqual("{q1} = 3");
+  expect(updateLogicExpression("{q1} = 1", "q1", 1, "3"), "#7: a number text").toEqual("{q1} = 3");
+  expect(updateLogicExpression("{q1} = 'a'", "q1", "a", 3), "#8: a quoted value stays quoted").toEqual("{q1} = '3'");
+  const withQuote = updateLogicExpression("{q1} = 'a'", "q1", "a", "it's");
+  expect(withQuote, "#9").toEqual("{q1} = 'it\\'s'");
+  expect(updateLogicExpression(withQuote, "q1", "it's", "b"), "#10: the escaped quote parses back").toEqual("{q1} = 'b'");
+});
+
+test("Bug#8299: a renamed choice value is updated in unary operands and function parameters", () => {
+  expect(updateLogicExpression("!({q1} = 1)", "q1", 1, "yes"), "#1").toEqual("! ({q1} = 'yes')");
+  expect(updateLogicExpression("iif({q1} = 1, 1, 0)", "q1", 1, "yes"), "#2").toEqual("iif(({q1} = 'yes'), 1, 0)");
+  expect(updateLogicExpression("{q2} = iif({q1} = 1, 1, 0)", "q1", 1, "yes"), "#3").toEqual("{q2} = iif(({q1} = 'yes'), 1, 0)");
+  expect(updateLogicExpression("{q2} = 1 and !({q1} anyof [1, 2])", "q1", 2, "b"), "#4").toEqual("({q2} = 1) and ! ({q1} anyof [1, 'b'])");
+  expect(updateLogicExpression("{q2} = 1 and {q3} = iif({q4} = 1, 1, 0)", "q1", 1, "yes"), "#5: no other constant changes")
+    .toEqual("{q2} = 1 and {q3} = iif({q4} = 1, 1, 0)");
+});
+
+test("Bug#8299: an expression that does not parse is left as is", () => {
+  expect(updateLogicExpression("{q1} = very good", "q1", "very good", "excellent"), "#1").toEqual("{q1} = very good");
+  expect(updateLogicExpression("{q1} = 01", "q1", "01", "02"), "#2").toEqual("{q1} = 01");
+  expect(new SurveyLogicExpressionUpdater("{q1} = very good").isModified, "#3").toBe(false);
+});

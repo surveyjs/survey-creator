@@ -1,5 +1,6 @@
 <ng-template #template>
-  <div [attr.class]="'svc-expression-editor__picker svc-expression-editor__picker--' + model.kind">
+  <div [attr.class]="'svc-expression-editor__picker svc-expression-editor__picker--' + model.kind"
+    (mousedown)="model.onMouseDown($event)" (dblclick)="model.onDoubleClick($event)">
     <div class="svc-expression-editor__picker-search">
       <input type="text" class="svc-expression-editor__picker-search-input"
         [value]="model.filterText"

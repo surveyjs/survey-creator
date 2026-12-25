@@ -33,6 +33,8 @@ export var euStrings = {
     checkbox: "Kontrol-laukitxoak",
     // "Long Text"
     comment: "Testu luzea",
+    // [Auto-translated] "Rich Text"
+    richtext: "Testu aberatsa",
     // "Image Picker"
     imagepicker: "Irudi-hautatzailea",
     // "Ranking"
@@ -310,8 +312,8 @@ export var euStrings = {
     translationClearAll: "Denak garbitu",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Itzulpen guztiak garbitu {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Ezingo duzu berreskuratu",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Itzulpen hauek «Desegin» aukerarekin berreskura ditzakezu.",
     // [Auto-translated] "Actions"
     translationActions: "Ekintzak",
     // [Auto-translated] "Download as CSV"
@@ -360,8 +362,6 @@ export var euStrings = {
     choicesLoadedFromWebLinkText: "Joan ezarpenetara",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Kargatutako aukeren aurrebista",
-    // "No expression set"
-    expressionBannerPlaceholder: "Ez da adierazpenik ezarri",
     // "Edit expression"
     expressionBannerLinkText: "Editatu adierazpena",
     // "HTML content will be here."
@@ -1446,6 +1446,8 @@ export var euStrings = {
     autoFocusFirstQuestion: "Fokua jarri orrialde berriko lehen galderan",
     // "Enable choice shortcuts"
     choiceShortcutsEnabled: "Gaitu aukera-lasterbideak",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Formatu tresna-barra erakutsi",
     // "Show keyboard hints"
     showKeyboardHints: "Erakutsi teklatu-iradokizunak",
     // "Question order"
@@ -2690,6 +2692,16 @@ export var euStrings = {
       // "Same as container"
       container: "Edukiontziaren berdina"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Betiko",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Editoreak fokua duenean",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Testua hautatzen denean",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Inoiz ez (teklatu lasterbideak bakarrik)"
+    },
     showKeyboardHints: {
       // "Inherit"
       auto: "Heredatu",
@@ -3432,6 +3444,8 @@ export var euStrings = {
     valueFalse: "Erantzuleek erantzun negatiboa ematen dutenean inkestaren emaitzetan gordetzeko balioa.",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Ez da gomendatzen aukera hau desgaitatzea, aurrebista-irudia gainidazten baitu eta erabiltzaileak zail du ulertzea fitxategiak igo diren ala ez.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Sailkapen bakoitzari behera jaisten zaio bere posizioa arrastatu gabe ezartzeko.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Gaitu hautatutako aukerak soilik ordenatzeko. Erabiltzaileek hautatutako elementuak aukera-zerrendatik arrastatuko dituzte, ordena-arearen barruan ordenatzeko.",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3739,6 +3753,8 @@ export var euStrings = {
     backgroundImageAttachment: "Atzeko planoaren irudiaren finkatzea", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Atzeko planoaren opakutasuna", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Gaitu rank dropdown",
     // "Allow selective ranking"
     selectToRankEnabled: "Baimendu hautapen bidezko ordenatzea",
     // "Ranking area alignment"

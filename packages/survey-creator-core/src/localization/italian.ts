@@ -29,6 +29,8 @@ export var italianTranslation = {
     checkbox: "Casella di controllo",
     // "Long Text"
     comment: "Commento",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich-text",
     // "Image Picker"
     imagepicker: "Selezionatore di immagini",
     // "Ranking"
@@ -306,8 +308,8 @@ export var italianTranslation = {
     translationClearAll: "Cancella tutto",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Cancellare tutte le traduzioni per {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Non potrai ripristinarlo",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Puoi ripristinare queste traduzioni con il pulsante «Annulla» nella barra degli strumenti.",
     // [Auto-translated] "Actions"
     translationActions: "Azioni",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var italianTranslation = {
     choicesLoadedFromWebLinkText: "Vai alle impostazioni",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Anteprima delle opzioni di scelta caricate",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Nessun insieme di espressioni",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Modifica espressione",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var italianTranslation = {
     autoFocusFirstQuestion: "Al cambio pagina, posiziona il cursore sulla prima domanda",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Abilita scorciatoie di scelta",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Mostra barra di formattazione",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Mostra suggerimenti per la tastiera",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var italianTranslation = {
       // [Auto-translated] "Same as container"
       container: "Uguale al contenitore"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Sempre",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Quando l'editor ha il focus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Quando il testo è selezionato",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Mai (solo scorciatoie da tastiera)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Ereditare",
@@ -3428,6 +3440,8 @@ export var italianTranslation = {
     valueFalse: "Un valore da salvare nei risultati dell'indagine quando i rispondenti danno una risposta negativa.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Non è consigliabile disabilitare questa opzione in quanto sostituisce l'immagine di anteprima e rende difficile per un utente capire se i file sono stati caricati.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Aggiunge un menu a tendina a ogni scelta classificata per impostare la sua posizione senza trascinare.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Abilita per classificare solo le scelte selezionate. Gli utenti trascineranno gli elementi selezionati dall'elenco di scelta per ordinarli all'interno dell'area di classificazione.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var italianTranslation = {
     backgroundImageAttachment: "Allegato immagine di sfondo", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Opacità dello sfondo", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Abilita il menu a tendina del rango",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Consenti classificazione selettiva",
     // [Auto-translated] "Ranking area alignment"

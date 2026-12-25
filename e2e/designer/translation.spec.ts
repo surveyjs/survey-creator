@@ -179,6 +179,34 @@ test.describe(title, () => {
     expect((await getJSON(page)).pages[0].elements[0].title).toEqual({ default: "Question 1", de: "Frage 1" });
   });
 
+  test("a deleted language comes back by the toolbar's Undo button and by Ctrl+Z, #8306", async ({ page }) => {
+    await openMultipleLanguagesTab(page);
+    const header = getGroup(page, "page1").locator("thead th");
+    const withGerman = ["Element", "String", "Source: Default (English)", "Target: Deutsch"];
+    const undoButton = page.locator(".svc-toolbar").getByRole("button", { name: "Undo" });
+    const deleteGerman = async () => {
+      await page.locator(".spg-table__row").filter({ hasText: "Deutsch" }).getByRole("button", { name: "Remove" }).click();
+      const confirm = page.locator(".sv-popup--confirm");
+      await confirm.getByRole("button", { name: "OK" }).click();
+      await expect(confirm).toHaveCount(0);
+      await expect(header).not.toHaveText(withGerman);
+      expect((await getJSON(page)).pages[0].elements[0].title).toEqual("Question 1");
+    };
+    await expect(header).toHaveText(withGerman);
+
+    await deleteGerman();
+    await undoButton.click();
+    await expect(header).toHaveText(withGerman);
+    expect((await getJSON(page)).pages[0].elements[0].title).toEqual({ default: "Question 1", de: "Frage 1" });
+
+    await deleteGerman();
+    // The shortcut works where the focus is in the Creator and not in a text input: on the Undo button here
+    await undoButton.focus();
+    await page.keyboard.press("Control+z");
+    await expect(header).toHaveText(withGerman);
+    expect((await getJSON(page)).pages[0].elements[0].title).toEqual({ default: "Question 1", de: "Frage 1" });
+  });
+
   test("Used Strings Only / All Strings and the page dropdown: All Strings adds the empty strings, a page shows its group alone with no header", async ({ page }) => {
     await openMultipleLanguagesTab(page);
     const group1Strings = getGroup(page, "page1").locator(".st-translation-table__cell--string");

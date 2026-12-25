@@ -1,7 +1,5 @@
 @use "../variables" as *;
 
-// the toolbar's buttons (ExpressionEditorModel.toolbar): change it when a button is added or removed
-$expression-editor-toolbar-button-count: 2;
 // the popups' widths follow the creator's scale, as their paddings do
 $expression-editor-problem-max-width: calc(var(--sjs2-base-unit-size, 8px) * 40);
 // the suggestions and the pickers: a fixed width, so a popup does not resize as the focused row and its details
@@ -40,10 +38,59 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
 // The expression editor: a transparent textarea over a mirror that draws the tokens and the problems.
 // The mirror copies the textarea's metrics at runtime (QuestionExpressionEditModel.updateMirror).
 .svc-expression-editor {
-  // the toolbar's buttons and its padding: the input keeps this much free on its right
-  --ctr-expression-editor-toolbar-width: calc(#{$expression-editor-toolbar-button-count} * var(--sjs2-size-x500, 40px) + 2 * var(--sjs2-spacing-x050, 4px));
   position: relative;
   align-items: stretch;
+}
+
+// An Expression question's banner in the designer: the expression in a read-only field that turns into the
+// editor on a click. The field has the classes of the editor's box and its text the same width, so the
+// text stays in place when the editor takes its place. A long expression makes the field taller, up to the
+// lines the editor grows to (--ctr-expression-banner-max-rows); the rest is cut with an ellipsis.
+.svc-expression-banner {
+  width: 100%;
+  text-align: start;
+}
+
+// The editor in the banner: its popups (pickers, suggestions, signature hint, problem box) render inside it, and
+// its toolbar's z-index makes the pickers stack within the editor. The editor stacks over the designer's elements
+// around it, the titles included, and under the page navigator (the levels in variables.scss); over it while the
+// suggestions or a picker is open (--popup-open below).
+.svc-expression-banner .svc-expression-editor {
+  z-index: $creator-z-index-expression-banner-editor;
+}
+
+// The suggestions or a picker is open (QuestionExpressionEditModel.editorRootClass): the editor, and its popup with
+// it, stacks over the overlay scrollbar of the area it scrolls in (the designer, the property grid). After the
+// banner's rule, which it overrides
+.svc-expression-editor.svc-expression-editor--popup-open {
+  z-index: $creator-z-index-expression-editor-popup-open;
+}
+
+.svc-expression-banner__field {
+  cursor: text;
+}
+
+// The field and the editor in its place have no fill of their own: the question's background shows.
+// With an error too: its border shows it.
+.svc-expression-banner .svc-expression-banner__field,
+.svc-expression-banner .svc-expression-editor {
+  background: transparent;
+}
+
+.svc-expression-banner__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--ctr-expression-banner-max-rows, 5);
+  line-clamp: var(--ctr-expression-banner-max-rows, 5);
+  overflow: hidden;
+  // the clamped lines are laid out under the last one shown: the bottom padding would show the top of the next line
+  clip-path: inset(0 0 var(--sjs2-layout-component-input-medium-content-padding-vertical) 0);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.svc-expression-banner__text--placeholder {
+  color: var(--sjs2-color-component-input-default-placeholder);
 }
 
 .svc-expression-editor__field {
@@ -83,10 +130,6 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
     background-color: $expression-editor-selection-fallback;
     background-color: color-mix(in srgb, Highlight 35%, transparent);
   }
-}
-
-.svc-expression-editor--with-toolbar .svc-expression-editor__input {
-  padding-inline-end: calc(var(--sjs2-layout-component-input-medium-content-padding-horizontal) + var(--ctr-expression-editor-toolbar-width));
 }
 
 // an empty inline: unlike an inline-block, it adds no place to wrap the line, so the mirror wraps where the textarea does
@@ -129,10 +172,11 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   text-underline-offset: 2px;
 }
 
-// the floating toolbar: on the top-right edge, over the padding the input keeps free for it
+// the floating toolbar: at the bottom end, over the last row of the text. The field gets a row more for it when the
+// text reaches the buttons or scrolls (QuestionExpressionEditModel.fitToolbarRow)
 .svc-expression-editor__toolbar {
   position: absolute;
-  top: 0;
+  bottom: 0;
   inset-inline-end: 0;
   z-index: 2;
   display: flex;
@@ -183,9 +227,12 @@ $expression-editor-selection-fallback: rgba(0, 120, 215, 0.35);
   bottom: 100%;
   left: 0;
   box-sizing: border-box;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  // as wide as the text, up to the field's width (updateCaretAnchor sets max-width); a longer signature wraps
+  // between parameters (findSignatureHint keeps a parameter's spaces non-breaking) and grows upward, away from
+  // the caret's line. A parameter wider than the field breaks anywhere
+  width: max-content;
+  white-space: normal;
+  overflow-wrap: anywhere;
   color: var(--sjs2-color-fg-basic-secondary, #00000091);
 }
 

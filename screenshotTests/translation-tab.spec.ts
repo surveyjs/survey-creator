@@ -420,6 +420,24 @@ test.describe(title, () => {
     await compareScreenshot(page, ".st-side-by-side", "translation-side-by-side-choices-show-more.png");
   });
 
+  test("side by side: html questions edited in place, html with a table is read-only", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openTranslation(page, {
+      locale: "de",
+      elements: [
+        { type: "text", name: "q1", title: { default: "Full name", de: "Name" } },
+        { type: "html", name: "q2", html: { default: "<p>Your request is <b>approved</b>.</p>", de: "Ihr Antrag ist <strong>genehmigt</strong>." } },
+        { type: "html", name: "q3", html: "<p>The reduction is spread evenly over the twelve months of the leave year.</p><ul><li>Monthly</li><li>Yearly</li></ul>" },
+        { type: "html", name: "q4", html: "<table><tbody><tr><td>Hours</td><td>Days</td></tr></tbody></table>" },
+        { type: "panel", name: "panel1", title: "Panel", elements: [{ type: "html", name: "q5", html: "<p>Nested text</p>" }] }
+      ]
+    });
+    const target = page.locator(".st-side-by-side__target");
+    await expect(target.locator(".st-html-question .svc-translation-state")).toHaveCount(4);
+    await movePointerAway(page);
+    await compareScreenshot(page, ".st-side-by-side", "translation-side-by-side-html.png");
+  });
+
   test("side by side: an empty survey title shows a placeholder with a translate action, an empty page has no header", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 700 });
     await openTranslation(page, {
