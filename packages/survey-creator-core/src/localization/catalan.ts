@@ -3440,6 +3440,8 @@ export var catalanTranslation = {
     valueFalse: "Un valor que se debe desar en los resultados de la enquesta cuando los encuestados dan una respuesta negativa.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "No se recomienda deshabilitar esta opción, ya que invalida la imatge de vista prèvia y dificulta que un usuario comprenda si los fitxers se han cargado.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Afegeix un desplegable a cada elecció classificada per establir-ne la posició sense arrossegar-la.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Habilite esta opción para clasificar solo las opciones seleccionadas. Los usuarios arrastrarán los elementos seleccionados de la lista de opcions para ordenarlos dentro del área de clasificación.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var catalanTranslation = {
     backgroundImageAttachment: "Datos adjuntos de imatge de fondo", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Opacidad de fondo", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Activa el desplegable de rang",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Permitir clasificación selectiva",
     // [Auto-translated] "Ranking area alignment"

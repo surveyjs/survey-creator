@@ -3440,6 +3440,8 @@ export var italianTranslation = {
     valueFalse: "Un valore da salvare nei risultati dell'indagine quando i rispondenti danno una risposta negativa.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Non è consigliabile disabilitare questa opzione in quanto sostituisce l'immagine di anteprima e rende difficile per un utente capire se i file sono stati caricati.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Aggiunge un menu a tendina a ogni scelta classificata per impostare la sua posizione senza trascinare.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Abilita per classificare solo le scelte selezionate. Gli utenti trascineranno gli elementi selezionati dall'elenco di scelta per ordinarli all'interno dell'area di classificazione.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var italianTranslation = {
     backgroundImageAttachment: "Allegato immagine di sfondo", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Opacità dello sfondo", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Abilita il menu a tendina del rango",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Consenti classificazione selettiva",
     // [Auto-translated] "Ranking area alignment"

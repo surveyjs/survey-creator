@@ -3444,6 +3444,8 @@ export var euStrings = {
     valueFalse: "Erantzuleek erantzun negatiboa ematen dutenean inkestaren emaitzetan gordetzeko balioa.",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Ez da gomendatzen aukera hau desgaitatzea, aurrebista-irudia gainidazten baitu eta erabiltzaileak zail du ulertzea fitxategiak igo diren ala ez.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Sailkapen bakoitzari behera jaisten zaio bere posizioa arrastatu gabe ezartzeko.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Gaitu hautatutako aukerak soilik ordenatzeko. Erabiltzaileek hautatutako elementuak aukera-zerrendatik arrastatuko dituzte, ordena-arearen barruan ordenatzeko.",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3751,6 +3753,8 @@ export var euStrings = {
     backgroundImageAttachment: "Atzeko planoaren irudiaren finkatzea", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Atzeko planoaren opakutasuna", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Gaitu rank dropdown",
     // "Allow selective ranking"
     selectToRankEnabled: "Baimendu hautapen bidezko ordenatzea",
     // "Ranking area alignment"

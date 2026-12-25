@@ -3440,6 +3440,8 @@ export var czStrings = {
     valueFalse: "Hodnota, která se má uložit do výsledků průzkumu, když respondenti odpoví záporně.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Nedoporučujeme tuto volbu vypínat, protože přepíše obraz náhledu a uživateli ztíží pochopení, zda byly soubory odeslány.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Přidává rozbalovací nabídku ke každé volbě v pořadí, kde lze nastavit její pozici bez přetahování.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Povolením seřadíte pouze vybrané volby. Uživatelé přetáhnou vybrané položky ze seznamu voleb a seřadí je v oblasti hodnocení.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var czStrings = {
     backgroundImageAttachment: "Příloha obrázku na pozadí", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Neprůhlednost pozadí", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Rozbalovací nabídka Povolit hodnost",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Povolit selektivní řazení",
     // [Auto-translated] "Ranking area alignment"

@@ -3440,6 +3440,8 @@ export var bgStrings = {
     valueFalse: "Стойност, която трябва да се спести в резултатите от проучването, когато респондентите дадат отрицателен отговор.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Не се препоръчва да деактивирате тази опция, тъй като тя игнорира изображението за визуализация и затруднява потребителя да разбере дали файловете са качени.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Добавя падащо меню към всеки рангиран избор, за да зададете позицията му без плъзгане.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Разреши да се класират само избраните възможности за избор. Потребителите ще плъзгат избраните елементи от списъка за избор, за да ги подредят в областта за класиране.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var bgStrings = {
     backgroundImageAttachment: "Прикачен файл с фоново изображение", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Непрозрачност на фона", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Активиране на падащото меню за ранг",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Позволете селективно класиране",
     // [Auto-translated] "Ranking area alignment"

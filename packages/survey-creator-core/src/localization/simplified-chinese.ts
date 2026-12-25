@@ -3440,6 +3440,8 @@ export var simplifiedChineseTranslation = {
     valueFalse: "当受访者给出否定答案时保存在调查结果中的值。",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "不建议禁用此选项，因为它会覆盖预览图像，并使用户难以了解文件是否已上传。",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "为每个排名选项添加下拉菜单，可在不拖动的情况下设置其位置。",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "启用此选项可仅对选定的选项进行排名。用户将从选项列表中拖动所选项目，以在排名区域内对它们进行排序。",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var simplifiedChineseTranslation = {
     backgroundImageAttachment: "背景图像附件", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "背景不透明度", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "启用排名下拉菜单",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "允许选择性排名",
     // [Auto-translated] "Ranking area alignment"

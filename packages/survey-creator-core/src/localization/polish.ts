@@ -3441,6 +3441,8 @@ export var polishStrings = {
     valueFalse: "Wartość, która ma zostać zapisana w wynikach ankiety, gdy respondenci udzielą odpowiedzi negatywnej.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Nie zaleca się wyłączania tej opcji, ponieważ zastępuje ona obraz podglądu i utrudnia użytkownikowi zrozumienie, czy pliki zostały przekazane.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Dodaje rozwijane menu do każdego ranked choice, aby ustawić pozycję bez przeciągania.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Włącz, aby uszeregować tylko wybrane wybory. Użytkownicy będą przeciągać wybrane elementy z listy wyboru, aby uporządkować je w obszarze rankingu.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3748,6 +3750,8 @@ export var polishStrings = {
     backgroundImageAttachment: "Załącznik obrazu tła", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Krycie tła", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Rozwijane menu Włącz stopnie",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Zezwalaj na selektywne klasyfikowanie",
     // [Auto-translated] "Ranking area alignment"

@@ -3440,6 +3440,8 @@ export const thStrings = {
     valueFalse: "ค่าที่จะบันทึกในผลลัพธ์แบบสำรวจเมื่อผู้ตอบให้คำตอบที่ลบ",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "ไม่แนะนำให้คุณปิดใช้งานตัวเลือกนี้เนื่องจากจะยกเลิกการพรีวิวภาพและทำให้ผู้ใช้เข้าใจได้ยากว่าไฟล์ได้ถูกอัปโหลดหรือไม่",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "เพิ่มเมนูดรอปดาวน์ในแต่ละตัวเลือกจัดอันดับเพื่อกําหนดตําแหน่งโดยไม่ต้องลาก",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "เปิดใช้งานเพื่อจัดอันดับเฉพาะตัวเลือกที่เลือก ผู้ใช้จะลากรายการที่เลือกจากรายการตัวเลือกเพื่อจัดลำดับในพื้นที่จัดอันดับ",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export const thStrings = {
     backgroundImageAttachment: "การแนบภาพพื้นหลัง", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "ความโปร่งใสของพื้นหลัง", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "เปิดใช้งานเมนูเลื่อนอันดับ",
     // "Allow selective ranking"
     selectToRankEnabled: "อนุญาตการจัดอันดับแบบเลือกได้",
     // "Ranking area alignment"

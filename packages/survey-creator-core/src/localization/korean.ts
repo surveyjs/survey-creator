@@ -3441,6 +3441,8 @@ export var koreanStrings = {
     valueFalse: "응답자들이 부정적인 답변을 할 때 설문조사 결과에 저장하는 값입니다.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "이 옵션은 미리 보기 이미지를 재정의하고 사용자가 파일이 업로드되었는지 여부를 이해하기 어렵게 만들기 때문에 사용하지 않도록 설정하지 않는 것이 좋습니다.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "각 랭크 선택에 드래그 없이 위치를 설정할 수 있는 드롭다운을 추가합니다.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "선택한 선택 항목만 순위를 지정할 수 있습니다. 사용자는 선택 목록에서 선택한 항목을 끌어 순위 영역 내에서 정렬합니다.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3748,6 +3750,8 @@ export var koreanStrings = {
     backgroundImageAttachment: "배경 이미지 첨부", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "배경 불투명도", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "랭크 드롭다운 활성화",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "선택적 순위 허용",
     // [Auto-translated] "Ranking area alignment"

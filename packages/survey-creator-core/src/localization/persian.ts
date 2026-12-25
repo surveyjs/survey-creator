@@ -3440,6 +3440,8 @@ export var persianStrings = {
     valueFalse: "ارزش برای صرفه جویی در نتایج نظرسنجی زمانی که پاسخ دهندگان پاسخ منفی می دهند.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "توصیه نمی شود که این گزینه را غیرفعال کنید زیرا تصویر پیش نمایش را لغو می کند و درک اینکه آیا فایل ها آپلود شده اند یا خیر را برای کاربر دشوار می کند.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "برای هر انتخاب رتبه بندی شده، یک منوی کشویی اضافه می کند تا موقعیت آن بدون کشیدن تنظیم شود.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "فقط گزینه های انتخاب شده را رتبه بندی کنید. کاربران موارد انتخاب شده را از لیست انتخاب می کنند تا انها را در منطقه رتبه بندی سفارش دهند.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var persianStrings = {
     backgroundImageAttachment: "پیوست تصویر پسزمینه", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "تاری پسزمینه", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "منوی کشویی فعال سازی رتبه",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "اجازه رتبه ��ندی انتخابی",
     // [Auto-translated] "Ranking area alignment"

@@ -3440,6 +3440,8 @@ export var huStrings = {
     valueFalse: "A felmérés eredményeiben mentendő érték, ha a válaszadók negatív választ adnak.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Nem ajánlott letiltani ezt a beállítást, mivel felülbírálja az előnézeti képet, és megnehezíti a felhasználó számára annak megértését, hogy a fájlok fel vannak-e töltve.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Minden rangsorolt választáshoz legördülő menüt ad hozzá, hogy beállítsa a pozíciót húzás nélkül.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Engedélyezésével csak a kiválasztott választásokat rangsorolhatja. A felhasználók a kiválasztott elemeket az adatválaszték-listából húzzák, hogy a rangsorolási területen belül rendezzék őket.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var huStrings = {
     backgroundImageAttachment: "Háttérkép melléklet", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Háttér átlátszatlansága", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Rangsorok legördülő engedélyezése",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Szelektív rangsorolás engedélyezése",
     // [Auto-translated] "Ranking area alignment"

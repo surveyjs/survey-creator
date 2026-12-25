@@ -3440,6 +3440,8 @@ export var germanTranslation = {
     valueFalse: "Ein Wert, der in den Umfrageergebnissen gespeichert werden soll, wenn die Befragten eine negative Antwort geben.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Es wird nicht empfohlen, diese Option zu deaktivieren, da sie das Vorschaubild überschreibt und es für einen Benutzer schwierig macht, zu verstehen, ob die Dateien hochgeladen wurden.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Fügt jeder Ranglistenwahl ein Dropdown-Menü hinzu, um deren Position ohne Ziehen festzulegen.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Aktivieren Sie diese Option, um nur ausgewählte Auswahlmöglichkeiten in eine Rangfolge zu bringen. Benutzer ziehen ausgewählte Elemente aus der Auswahlliste, um sie innerhalb des Ranking-Bereichs zu sortieren.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var germanTranslation = {
     backgroundImageAttachment: "Anhang des Hintergrundbildes", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Deckkraft des Hintergrunds", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Rank-Dropdown-Menü aktivieren",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Selektive Rangfolge zulassen",
     // [Auto-translated] "Ranking area alignment"

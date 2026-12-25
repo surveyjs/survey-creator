@@ -3440,6 +3440,8 @@ export var htStrings = {
     valueFalse: "Yon valè pou sove nan rezilta sondaj yo lè moun ki repond bay yon repons negatif.",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Li pa rekòmande pou ou enfim opsyon sa a paske li depase imaj Preview la epi li fè li difisil pou yon itilizatè konprann si wi ou non dosye yo te Uploaded.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Ajoute yon meni desann pou chak chwa klase pou mete pozisyon li san trennen.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Pèmèt yo klase sèlman chwa chwazi yo. Itilizatè yo pral trennen atik yo chwazi nan lis chwa a pou kòmande yo nan zòn klasman an.",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var htStrings = {
     backgroundImageAttachment: "Tachman imaj background", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Opakite background", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Aktive meni desann klasman",
     // "Allow selective ranking"
     selectToRankEnabled: "Pèmèt klasman selektif",
     // "Ranking area alignment"

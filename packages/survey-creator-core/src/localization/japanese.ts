@@ -3440,6 +3440,8 @@ export var jaStrings = {
     valueFalse: "回答者が否定的な回答をした場合にアンケート結果に保存する値。",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "このオプションはプレビュー画像を上書きし、ファイルがアップロードされたかどうかをユーザーが理解しにくくなるため、無効にすることはお勧めしません。",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "各ランク選択にドロップダウンを追加し、ドラッグせずに位置を設定することができます。",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "選択した選択肢のみをランク付けできるようにします。ユーザーは、選択した項目を選択リストからドラッグして、ランキング領域内で並べ替えます。",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var jaStrings = {
     backgroundImageAttachment: "背景画像の添付", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "背景の不透明度", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "ランクドロップダウンを有効にする",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "選択的ランク付けを許可する",
     // [Auto-translated] "Ranking area alignment"
