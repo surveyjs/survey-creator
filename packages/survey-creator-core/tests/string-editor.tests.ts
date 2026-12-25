@@ -574,15 +574,19 @@ test("StringEditorConnector for selectbase questions", (): any => {
   connectorTitle.onDoActivate.add(sender => activeLocString = sender);
   connectorItem1.onDoActivate.add(sender => activeLocString = sender);
   connectorItem2.onDoActivate.add(sender => activeLocString = sender);
+  StringEditorConnector.get(question.newItem.locText).onDoActivate.add(sender => activeLocString = sender);
 
   connectorTitle.onEditComplete.fire(null, {});
   expect(activeLocString).toEqual(question.choices[0].locText);
   connectorItem1.onEditComplete.fire(null, {});
   expect(activeLocString).toEqual(question.choices[1].locText);
   connectorItem2.onEditComplete.fire(null, {});
-  expect(question.choices.map(c => c.value)).toEqual(["item1", "item2", "item3"]);
+  expect(question.choices.map(c => c.value), "Enter on the last choice focuses the new item row and does not create a choice").toEqual(["item1", "item2"]);
+  expect(activeLocString).toEqual(question.newItem.locText);
+  question.choices.push(question.createItemValue("item3"));
   var connectorItem3 = StringEditorConnector.get(question.choices[2].locText);
   connectorItem3.onDoActivate.add(sender => activeLocString = sender);
+  StringItemsNavigatorBase.setQuestion(questionAdorner);
   connectorItem3.onEditComplete.fire(null, {});
   expect(question.choices.map(c => c.value)).toEqual(["item1", "item2", "item3"]);
 
@@ -658,13 +662,19 @@ test("StringEditorConnector for new choice, Bug#4292", (): any => {
   });
 
   connectorNewItem.onEditComplete.fire(null, {});
+  expect(question.choices, "Enter on the last choice focuses the new item row").toHaveLength(2);
+  new ItemValueWrapperViewModel(creator, question, question.newItem);
+  const editor = new StringEditorViewModelBase(question.newItem.locText, creator);
+  editor.onBlur({ target: { innerText: "item3", innerHTML: "item3", textContent: "item3", setAttribute: () => { }, removeAttribute: () => { } } });
+  expect(question.choices).toHaveLength(2);
+  editor.onBlur({ target: { innerText: "Apple", innerHTML: "Apple", textContent: "Apple", setAttribute: () => { }, removeAttribute: () => { } } });
   expect(question.choices).toHaveLength(3);
   const newItem = question.choices[2];
   expect(newItem.value).toBe("03");
-  expect(newItem.text).toBe("item3");
+  expect(newItem.text).toBe("Apple");
   expect(eventCounter).toBe(1);
   expect(eventValue).toBe("03");
-  expect(eventText).toBe("item3");
+  expect(eventText).toBe("Apple");
 });
 
 test("StringEditorConnector for multiple text questions", (): any => {
@@ -1352,7 +1362,6 @@ test("onCollectionItemDeleting should fire when removing matrixdropdown columns 
   expect(question.columns.map(c => c.name)).toEqual(["Column 1"]);
 });
 
-
 test("StringEditor: typing into the new item row adds a choice", (): any => {
   const creator = new CreatorTester();
   creator.JSON = { elements: [{ type: "checkbox", name: "q1", choices: ["Item 1", "Item 2"] }] };
@@ -1399,4 +1408,48 @@ test("StringEditor: the new item row is read-only when a choice can't be added",
   expect(editor.contentEditable, "adding is not allowed").toBeFalsy();
   editor.onBlur({ target: { innerText: "Apple", innerHTML: "Apple", textContent: "Apple", setAttribute: () => { }, removeAttribute: () => { } } });
   expect(question.choices.length).toBe(2);
+});
+
+test("StringEditor: typing into None, Other or Select All adds that choice", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "checkbox", name: "q1", choices: ["Item 1", "Item 2"] }] };
+  const question = <QuestionCheckboxModel>creator.survey.getQuestionByName("q1");
+  const target = (text: string) => ({ innerText: text, innerHTML: text, textContent: text, setAttribute: () => { }, removeAttribute: () => { } });
+
+  const noneEditor = new StringEditorViewModelBase(question.noneItem.locText, creator);
+  expect(noneEditor.contentEditable).toBeTruthy();
+  noneEditor.onBlur({ target: target(question.noneItem.text) });
+  expect(question.showNoneItem, "the default None text does not add the choice").toBeFalsy();
+  noneEditor.onBlur({ target: target("") });
+  expect(question.showNoneItem, "an empty None text does not add the choice").toBeFalsy();
+  noneEditor.onBlur({ target: target("Nothing") });
+  expect(question.showNoneItem).toBeTruthy();
+  expect(question.noneText).toBe("Nothing");
+  creator.undo();
+  expect(question.showNoneItem, "one undo step").toBeFalsy();
+
+  const otherEditor = new StringEditorViewModelBase(question.otherItem.locText, creator);
+  otherEditor.onBlur({ target: target("Something else") });
+  expect(question.showOtherItem).toBeTruthy();
+  expect(question.otherText).toBe("Something else");
+
+  const selectAllEditor = new StringEditorViewModelBase(question.selectAllItem.locText, creator);
+  selectAllEditor.onBlur({ target: target("Check all") });
+  expect(question.showSelectAllItem).toBeTruthy();
+  expect(question.selectAllText).toBe("Check all");
+});
+
+test("StringEditor: Enter on the last choice focuses the new item row", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "radiogroup", name: "q1", choices: ["item1", "item2"] }] };
+  const question = creator.survey.getQuestionByName("q1") as QuestionRadiogroupModel;
+  creator.selectElement(question);
+  const questionAdorner = new QuestionAdornerViewModel(creator, question, <any>undefined);
+  StringItemsNavigatorBase.setQuestion(questionAdorner);
+
+  let activeLocString;
+  StringEditorConnector.get(question.newItem.locText).onDoActivate.add(sender => activeLocString = sender);
+  StringEditorConnector.get(question.choices[1].locText).onEditComplete.fire(null, {});
+  expect(question.choices.map(c => c.value)).toEqual(["item1", "item2"]);
+  expect(activeLocString).toEqual(question.newItem.locText);
 });

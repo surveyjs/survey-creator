@@ -139,9 +139,9 @@ test("Special choices editability", (): any => {
 
   const q0 = <QuestionCheckboxModel>creator.survey.getQuestionByName("q0");
   expect(creator.isCanModifyProperty(q0.choices[0], "text")).toBeTruthy();
-  expect(creator.isCanModifyProperty(q0.selectAllItem, "text")).toBeFalsy();
-  expect(creator.isCanModifyProperty(q0.noneItem, "text")).toBeFalsy();
-  expect(creator.isCanModifyProperty(q0.otherItem, "text")).toBeFalsy();
+  expect(creator.isCanModifyProperty(q0.selectAllItem, "text"), "unadded Select All can be edited to add it").toBeTruthy();
+  expect(creator.isCanModifyProperty(q0.noneItem, "text"), "unadded None can be edited to add it").toBeTruthy();
+  expect(creator.isCanModifyProperty(q0.otherItem, "text"), "unadded Other can be edited to add it").toBeTruthy();
 
   q0.showSelectAllItem = true;
   expect(creator.isCanModifyProperty(q0.selectAllItem, "text")).toBeTruthy();

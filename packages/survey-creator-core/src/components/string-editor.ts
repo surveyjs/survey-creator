@@ -16,6 +16,17 @@ export abstract class StringItemsNavigatorBase {
   protected abstract getItemSets(): Array<any>;
   protected abstract addNewItem(creator: SurveyCreatorModel, items: any, text?: string): void;
   protected abstract getItemsPropertyName(items: any): string;
+  // Choice questions already show a "new item" row: Enter on the last choice focuses that row
+  // and waits until the user finishes typing, instead of creating the next choice at once.
+  protected focusNewItemRow(): boolean {
+    const question = this.question;
+    if (!(question instanceof QuestionSelectBase) || !question.newItem) return false;
+    if (!question.visibleChoices.some(choice => choice === question.newItem)) return false;
+    const connector = StringEditorConnector.get(question.newItem.locText);
+    connector.setAutoFocus();
+    connector.activateEditor();
+    return true;
+  }
   private static createItemsNavigator(question: any): StringItemsNavigatorBase {
     if (question instanceof QuestionImagePickerModel) return null;
     if (question instanceof QuestionMultipleTextModel) return new StringItemsNavigatorMultipleText(question);
@@ -52,6 +63,7 @@ export abstract class StringItemsNavigatorBase {
         StringEditorConnector.get(this.getItemLocString(items, items[itemIndex + 1])).activateEditor();
       }
       if (itemIndex == items.length - 1) {
+        if (this.focusNewItemRow()) return;
         this.addNewItem(creator, items);
         StringEditorConnector.get(this.getItemLocString(items, items[items.length - 1])).setAutoFocus();
         StringEditorConnector.get(this.getItemLocString(items, items[items.length - 1])).activateEditor();
@@ -220,6 +232,20 @@ class StringItemsNavigatorMatrixDynamic extends StringItemsNavigatorMatrixDropdo
   protected getItemSets() {
     return [this.question.columns];
   }
+}
+
+const specialChoiceShowProps: { [key: string]: string } = {
+  noneItem: "showNoneItem",
+  otherItem: "showOtherItem",
+  selectAllItem: "showSelectAllItem",
+  refuseItem: "showRefuseItem",
+  dontKnowItem: "showDontKnowItem"
+};
+function getSpecialChoiceShowProp(question: QuestionSelectBase, item: ItemValue): string {
+  for (const key in specialChoiceShowProps) {
+    if ((question as any)[key] === item) return specialChoiceShowProps[key];
+  }
+  return undefined;
 }
 
 export class StringEditorConnector {
@@ -456,6 +482,16 @@ export class StringEditorViewModelBase extends Base {
       return;
     }
 
+    const unaddedSpecialChoice = this.creator ? this.unaddedSpecialChoice : null;
+    if (unaddedSpecialChoice) {
+      this.addSpecialChoiceFromEdit(unaddedSpecialChoice, this.getClearedText(event.target));
+      event.target.innerText = this.locString.renderedHtml;
+      this.errorText = null;
+      this.focused = false;
+      window?.getSelection().removeAllRanges();
+      return;
+    }
+
     let clearedText = this.getClearedText(event.target);
     this.errorText = this.getErrorTextOnChanged(clearedText);
 
@@ -518,6 +554,24 @@ export class StringEditorViewModelBase extends Base {
     const nextText = getNextItemText(question.choices);
     if (nextText) question.newItem.text = nextText;
     this.newChoiceAdded = true;
+  }
+
+  // None / Other / Select All (and the same kind of built-in rows) that are shown but not added yet
+  private get unaddedSpecialChoice(): { question: QuestionSelectBase, item: ItemValue, showProp: string } {
+    const item = this.locString.owner;
+    if (!(item instanceof ItemValue)) return null;
+    const question = item.locOwner;
+    if (!(question instanceof QuestionSelectBase) || question.isItemInList(item)) return null;
+    const showProp = getSpecialChoiceShowProp(question, item);
+    return !!showProp ? { question, item, showProp } : null;
+  }
+  private addSpecialChoiceFromEdit(specialChoice: { question: QuestionSelectBase, item: ItemValue, showProp: string }, text: string): void {
+    if (!this.creator || !text || text === this.locString.renderedHtml) return;
+    if (!this.creator.isCanModifyProperty(specialChoice.item, this.locString.name)) return;
+    this.creator.startUndoRedoTransaction();
+    this.setValueIntoLocStr(text, undefined);
+    specialChoice.question[specialChoice.showProp] = true;
+    this.creator.stopUndoRedoTransaction();
   }
 
   private isFocusMovingToAddQuestionButton(event: any): boolean {
