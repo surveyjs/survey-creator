@@ -29,6 +29,8 @@ export var czStrings = {
     checkbox: "Zaškrtávací pole",
     // "Long Text"
     comment: "Komentář",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Nástroj pro výběr obrázku",
     // "Ranking"
@@ -356,8 +358,6 @@ export var czStrings = {
     choicesLoadedFromWebLinkText: "Přejděte do nastavení",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Náhled načtených voleb",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Žádná množina výrazů",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit expression",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var czStrings = {
     autoFocusFirstQuestion: "Zaměřte se na první otázku týkající se změny stránky",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Povolit zkratky volby",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Zobrazit panel nástrojů pro formátování",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Zobrazit tipy na klávesnici",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var czStrings = {
       // [Auto-translated] "Same as container"
       container: "Stejné jako u kontejneru"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Vždy",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Když má editor fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Když je text vybrán",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nikdy (pouze klávesové zkratky)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Dědit",
@@ -3246,8 +3258,8 @@ export var czStrings = {
     navigationButtonsLocation: "Nastaví umístění navigačních tlačítek na stránce.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Povolte stránku náhledu pouze se všemi nebo zodpovězenými otázkami.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Přidává náhled jako poslední krok do obsahu a do ukazatele průběhu typu \"Stránky\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Přidá stránku náhledu jako poslední krok do obsahu a do ukazatele průběhu typu \"Dokončené stránky\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Platí pro všechny otázky v rámci průzkumu. Toto nastavení lze přepsat pravidly zarovnání nadpisů na nižších úrovních: panel, stránka nebo otázka. Nastavení nižší úrovně přepíše nastavení na vyšší úrovni.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

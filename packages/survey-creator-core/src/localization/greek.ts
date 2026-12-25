@@ -29,6 +29,8 @@ export var grStrings = {
     checkbox: "Πολλαπλές Επιλογές",
     // "Long Text"
     comment: "Κείμενο Πολλών Γραμμών",
+    // [Auto-translated] "Rich Text"
+    richtext: "Πλούσιο Κείμενο",
     // "Image Picker"
     imagepicker: "Επιλογή Εικόνας",
     // "Ranking"
@@ -356,8 +358,6 @@ export var grStrings = {
     choicesLoadedFromWebLinkText: "Μετάβαση στις ρυθμίσεις",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Προεπισκόπηση επιλογών",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Δεν έχει οριστεί καμία έκφραση",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Επεξεργασία έκφρασης",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var grStrings = {
     autoFocusFirstQuestion: "Εστίαση στην πρώτη ερώτηση της νέας σελίδας",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Ενεργοποίηση συντομεύσεων επιλογής",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Εμφάνιση γραμμής εργαλείων μορφοποίησης",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Εμφάνιση υποδείξεων πληκτρολογίου",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var grStrings = {
       // "Same as container"
       container: "Ίδιο με το κοντέινερ"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Πάντα",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Όταν ο επεξεργαστής έχει εστίαση",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Όταν είναι επιλεγμένο κείμενο",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Ποτέ (μόνο συντομεύσεις πληκτρολογίου)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Κληρονομώ",
@@ -3246,8 +3258,8 @@ export var grStrings = {
     navigationButtonsLocation: "Ορίζει την τοποθεσία των κουμπιών πλοήγησης στη σελίδα.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Ενεργοποιεί τη σελίδα προεπισκόπησης με όλες τις ή μόνο τις απαντημένες ερωτήσεις.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Προσθέτει τη σελίδα προεπισκόπησης ως το τελευταίο βήμα στον πίνακα περιεχομένων και στη γραμμή προόδου τύπου \"Σελίδες\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Προσθέτει τη σελίδα προεπισκόπησης ως το τελευταίο βήμα στον πίνακα περιεχομένων και στη γραμμή προόδου τύπου «Ολοκληρωμένες σελίδες».",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Εφαρμόζεται σε όλες τις ερωτήσεις εντός της έρευνας. Αυτή η ρύθμιση μπορεί να παρακαμφθεί από τους κανόνες στοίχισης τίτλων σε χαμηλότερα επίπεδα: πάνελ, σελίδα ή ερώτηση. Μια ρύθμιση χαμηλότερου επιπέδου παρακάμπτει αυτές σε υψηλότερο επίπεδο.",
     // "A symbol or a sequence of symbols indicating that an answer is required."

@@ -29,6 +29,8 @@ export var catalanTranslation = {
     checkbox: "Caselles",
     // "Long Text"
     comment: "Text llarg",
+    // [Auto-translated] "Rich Text"
+    richtext: "Text enriquit",
     // "Image Picker"
     imagepicker: "Selector de imatges",
     // [Auto-translated] "Ranking"
@@ -356,8 +358,6 @@ export var catalanTranslation = {
     choicesLoadedFromWebLinkText: "Ir a la configuració",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Vista prèvia de las opcions de elección cargadas",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Sense conjunt d'expressions",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Expressió d'edició",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var catalanTranslation = {
     autoFocusFirstQuestion: "Enfoca la primera pregunta al cambiar la pàgina",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activar dreceres d'elecció",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Mostra la barra d'eines de format",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Mostra consells de teclat",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var catalanTranslation = {
       // [Auto-translated] "Same as container"
       container: "Igual que el contenedor"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Sempre",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Quan l'editor té focus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Quan es selecciona el text",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Mai (només dreceres de teclat)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Heretar",
@@ -3246,8 +3258,8 @@ export var catalanTranslation = {
     navigationButtonsLocation: "Establece la ubicación de los botones de navegación en una pàgina.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Habilite la pàgina de vista prèvia con todas las preguntes o solo las respondidas.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Afegeix la pàgina de previsualització com a últim pas a la taula de continguts i a la barra de progrés del tipus \"Pàgines\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Afegeix la pàgina de vista prèvia com a últim pas a la taula de continguts i a la barra de progrés del tipus \"Pàgines completades\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panell, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Se aplica a todas las preguntes de la enquesta. Esta configuración se puede anular mediante regles de alineación de títols en niveles inferiores: panell, pàgina o pregunta. Una configuració de nivel inferior anulará las de un nivel superior.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

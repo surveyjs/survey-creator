@@ -33,6 +33,8 @@ export var euStrings = {
     checkbox: "Kontrol-laukitxoak",
     // "Long Text"
     comment: "Testu luzea",
+    // [Auto-translated] "Rich Text"
+    richtext: "Testu aberatsa",
     // "Image Picker"
     imagepicker: "Irudi-hautatzailea",
     // "Ranking"
@@ -360,8 +362,6 @@ export var euStrings = {
     choicesLoadedFromWebLinkText: "Joan ezarpenetara",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Kargatutako aukeren aurrebista",
-    // "No expression set"
-    expressionBannerPlaceholder: "Ez da adierazpenik ezarri",
     // "Edit expression"
     expressionBannerLinkText: "Editatu adierazpena",
     // "HTML content will be here."
@@ -1446,6 +1446,8 @@ export var euStrings = {
     autoFocusFirstQuestion: "Fokua jarri orrialde berriko lehen galderan",
     // "Enable choice shortcuts"
     choiceShortcutsEnabled: "Gaitu aukera-lasterbideak",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Formatu tresna-barra erakutsi",
     // "Show keyboard hints"
     showKeyboardHints: "Erakutsi teklatu-iradokizunak",
     // "Question order"
@@ -2690,6 +2692,16 @@ export var euStrings = {
       // "Same as container"
       container: "Edukiontziaren berdina"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Betiko",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Editoreak fokua duenean",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Testua hautatzen denean",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Inoiz ez (teklatu lasterbideak bakarrik)"
+    },
     showKeyboardHints: {
       // "Inherit"
       auto: "Heredatu",
@@ -3250,8 +3262,8 @@ export var euStrings = {
     navigationButtonsLocation: "Orrialde bateko nabigazio-botoien kokapena ezartzen du.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Gaitu aurrebista-orrialdea, galdera guztiekin edo erantzundakoekin soilik.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Aurrebista orria azken urrats gisa gehitzen du edukien taulan eta \"Orrialdeak\" motako aurrerapen barran.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Aurrebista orria azken urrats gisa gehitzen du edukien taulan eta \"Orri osatuak\" motako aurrerapen barran.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Inkestako galdera guztiei aplikatzen zaie. Ezarpen hau maila baxuagoko izenburu-lerrokatze arauek gainidatz dezakete: panel, orrialde edo galdera. Maila baxuagoko ezarpen batek goi-mailakoak gainidatziko ditu.",
     // "A symbol or a sequence of symbols indicating that an answer is required."

@@ -29,6 +29,8 @@ export var jaStrings = {
     checkbox: "チェックボックス",
     // "Long Text"
     comment: "コメント",
+    // [Auto-translated] "Rich Text"
+    richtext: "リッチテキスト",
     // "Image Picker"
     imagepicker: "画像選択",
     // "Ranking"
@@ -356,8 +358,6 @@ export var jaStrings = {
     choicesLoadedFromWebLinkText: "設定に移動",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "読み込まれた選択肢オプションのプレビュー",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "式セットなし",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "編集式",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var jaStrings = {
     autoFocusFirstQuestion: "ページを変える際に最初の質問に焦点を合わせる",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "選択ショートカットを有効にする",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "書式設定ツールバーを表示",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "キーボードのヒントを表示",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var jaStrings = {
       // [Auto-translated] "Same as container"
       container: "コンテナと同じ"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "いつも",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "エディターに焦点があるとき",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "テキストが選択されたとき",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "決して(キーボードショートカットのみ)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "継承",
@@ -3246,8 +3258,8 @@ export var jaStrings = {
     navigationButtonsLocation: "ページ上のナビゲーション ボタンの位置を設定します。",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "すべての質問または回答済みの質問のみを含むプレビューページを有効にします。",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "「ページ」タイプの目次および進行状況バーの最後のステップとしてプレビューページを追加します。",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "プレビューページを目次および「完了ページ」タイプの進行状況バーの最後のステップとして追加します。",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "アンケート内のすべての質問に適用されます。この設定は、下位レベル(パネル、ページ、または質問)のタイトル配置ルールによって上書きできます。下位レベルの設定は、上位レベルの設定よりも優先されます。",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."

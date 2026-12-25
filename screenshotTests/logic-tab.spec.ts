@@ -232,6 +232,17 @@ test.describe(title, () => {
     await compareScreenshot(page, ruleRows.nth(2), "logic-tab-rule-action-row.png");
   });
 
+  test("rule title shows a rich text value as plain text", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 600 });
+    await setJSON(page, {
+      elements: [{ type: "text", name: "q1" }, { type: "richtext", name: "q2" }],
+      triggers: [{ type: "setvalue", expression: "{q1} = 1", setToName: "q2", setValue: "<p><strong>one</strong></p><p>two</p>" }]
+    });
+    await getTabbedMenuItemByText(page, creatorTabLogicName).click();
+    await resetHoverToCreator(page);
+    await compareScreenshot(page, page.locator(".sl-table__row .svc-link-value-button"), "logic-tab-rule-title-richtext.png");
+  });
+
   test("unsaved rule", async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 900 });
     await setJSON(page, jsonOneRule);

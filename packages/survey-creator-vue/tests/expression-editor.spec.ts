@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { defineComponent, h, nextTick } from "vue";
+import { defineComponent, h, nextTick, shallowRef } from "vue";
 import { FunctionFactory } from "survey-core";
 import { QuestionExpressionEditModel, SurveyCreatorModel, SurveyLogicUI } from "survey-creator-core";
 import { SvComponent } from "survey-vue3-ui";
@@ -140,6 +140,16 @@ async function showPicker(question: QuestionExpressionEditModel, id: string, sea
 }
 
 describe("Expression editor (expressionedit)", () => {
+  test("the toolbar's row is fitted when the editor renders and when its text changes", async () => {
+    const question = createQuestion();
+    const fitToolbarRow = vi.spyOn(question, "fitToolbarRow");
+    const textarea = await render(question);
+    const mirror = query(".svc-expression-editor__mirror");
+    expect(fitToolbarRow).toHaveBeenLastCalledWith(textarea, mirror);
+    fitToolbarRow.mockClear();
+    await type(textarea, "{age} > 1");
+    expect(fitToolbarRow).toHaveBeenLastCalledWith(textarea, mirror);
+  });
   test("the closed editor", async () => {
     const question = createQuestion();
     question.value = "{age} > 18 and iif({fruit} = 'apple', 1, 2) = 1";
@@ -413,6 +423,42 @@ describe("Expression editor (expressionedit)", () => {
     await settle();
     expect(textarea.value).toBe("{fruit} = 'apple'");
     expect(queryAll(".svc-expression-token--string")).toHaveLength(1);
+  });
+  test("a new question rendered in place of the old one gets its own editor", async () => {
+    const creator = new SurveyCreatorModel({});
+    creator.JSON = {
+      elements: [
+        { type: "expression", name: "e1", expression: "age({d1})" },
+        { type: "expression", name: "e2", expression: "dateDiff({d1}, {d2}, 'days')" },
+        { type: "text", name: "d1", inputType: "date" },
+        { type: "text", name: "d2", inputType: "date" }
+      ]
+    };
+    const getQuestion = (name: string): QuestionExpressionEditModel => {
+      creator.selectElement(creator.survey.getQuestionByName(name));
+      return creator.propertyGrid.getQuestionByName("expression") as QuestionExpressionEditModel;
+    };
+    const first = getQuestion("e1");
+    // the question's component, as survey-vue3-ui renders it: a new question comes as a new prop
+    const current = shallowRef(first);
+    const Host = defineComponent({ render: () => h(SvComponent, { is: "survey-expressionedit", question: current.value }) });
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    wrapper = mount(Host, { attachTo: host });
+    await nextTick();
+    // a new grid survey: its question has the id of the old one
+    const second = getQuestion("e2");
+    expect(second).not.toBe(first);
+    expect(second.id).toBe(first.id);
+    current.value = second;
+    await settle();
+    expect(second.editor).toBeTruthy();
+    expect(query(".svc-expression-editor")).toBeTruthy();
+    const textarea = query<HTMLTextAreaElement>("textarea");
+    expect(textarea.value).toBe("dateDiff({d1}, {d2}, 'days')");
+    expect(queryAll(".svc-expression-token--variable")).toHaveLength(2);
+    await type(textarea, "dateDiff({d1}, {d2}, 'days') + 1");
+    expect(query(".svc-expression-editor__mirror").textContent).toContain("+ 1");
   });
   test("without a property grid owner it renders a plain textarea", async () => {
     const question = new QuestionExpressionEditModel("q");

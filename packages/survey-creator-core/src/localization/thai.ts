@@ -29,6 +29,8 @@ export const thStrings = {
     checkbox: "กล่องเลือก",
     // "Long Text"
     comment: "ข้อความยาว",
+    // [Auto-translated] "Rich Text"
+    richtext: "ข้อความสมบูรณ์",
     // "Image Picker"
     imagepicker: "ตัวเลือกภาพ",
     // "Ranking"
@@ -356,8 +358,6 @@ export const thStrings = {
     choicesLoadedFromWebLinkText: "ไปที่การตั้งค่า",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "ดูตัวอย่างตัวเลือกที่โหลด",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "ไม่มีชุดนิพจน์",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "แก้ไขนิพจน์",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export const thStrings = {
     autoFocusFirstQuestion: "โฟกัสคำถามแรกในหน้าใหม่",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "เปิดใช้งานทางลัดตัวเลือก",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "แสดงแถบเครื่องมือการจัดรูปแบบ",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "แสดงคําแนะนําแป้นพิมพ์",
     // "Question order"
@@ -2686,6 +2688,16 @@ export const thStrings = {
       // [Auto-translated] "Same as container"
       container: "เหมือนกับคอนเทนเนอร์"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "เสมอ",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "เมื่อบรรณาธิการมีจุดโฟกัส",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "เมื่อเลือกข้อความ",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Never (เฉพาะทางลัดแป้นพิมพ์)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "สืบทอด",
@@ -3246,8 +3258,8 @@ export const thStrings = {
     navigationButtonsLocation: "ตั้งค่าตําแหน่งของปุ่มนําทางบนหน้า",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "เปิดใช้งานหน้าพรีวิวที่มีคำถามทั้งหมดหรือที่ตอบแล้ว",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "เพิ่มหน้าตัวอย่างเป็นขั้นตอนสุดท้ายในสารบัญและในแถบความคืบหน้าของประเภท \"Pages\"",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "เพิ่มหน้าตัวอย่างเป็นขั้นตอนสุดท้ายในสารบัญและในแถบความคืบหน้าประเภท \"หน้าที่เสร็จสมบูรณ์\"",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "ใช้กับคำถามทั้งหมดในแบบสำรวจ การตั้งค่านี้สามารถถูกแทนที่ได้โดยกฎการจัดตำแหน่งชื่อเรื่องที่ระดับต่ำกว่า: แผง, หน้า หรือคำถาม การตั้งค่าระดับต่ำกว่าจะยกเลิกการตั้งค่าระดับสูง",
     // "A symbol or a sequence of symbols indicating that an answer is required."

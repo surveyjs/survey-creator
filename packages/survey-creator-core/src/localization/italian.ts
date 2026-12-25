@@ -29,6 +29,8 @@ export var italianTranslation = {
     checkbox: "Casella di controllo",
     // "Long Text"
     comment: "Commento",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich-text",
     // "Image Picker"
     imagepicker: "Selezionatore di immagini",
     // "Ranking"
@@ -356,8 +358,6 @@ export var italianTranslation = {
     choicesLoadedFromWebLinkText: "Vai alle impostazioni",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Anteprima delle opzioni di scelta caricate",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Nessun insieme di espressioni",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Modifica espressione",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var italianTranslation = {
     autoFocusFirstQuestion: "Al cambio pagina, posiziona il cursore sulla prima domanda",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Abilita scorciatoie di scelta",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Mostra barra di formattazione",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Mostra suggerimenti per la tastiera",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var italianTranslation = {
       // [Auto-translated] "Same as container"
       container: "Uguale al contenitore"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Sempre",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Quando l'editor ha il focus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Quando il testo è selezionato",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Mai (solo scorciatoie da tastiera)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Ereditare",
@@ -3246,8 +3258,8 @@ export var italianTranslation = {
     navigationButtonsLocation: "Imposta la posizione dei pulsanti di navigazione in una pagina.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Abilita la pagina di anteprima con tutte le domande o solo con risposta.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Aggiunge la pagina di anteprima come ultimo passaggio al sommario e alla barra di progresso del tipo \"Pagine\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Aggiunge la pagina di anteprima come ultimo passaggio al sommario e alla barra di progresso del tipo \"Pagine completate\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Si applica a tutte le domande all'interno dell'indagine. Questa impostazione può essere sostituita dalle regole di allineamento del titolo ai livelli inferiori: pannello, pagina o domanda. Un'impostazione di livello inferiore sostituirà quelle di livello superiore.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
