@@ -1,0 +1,132 @@
+{
+  "name": "move_element",
+  "description": "Moves an element to another position: next to another element with after or before (in that element's page or panel), or into parent (page, panel or dynamic panel) at index (default: the end). Give exactly one of parent, after, before.",
+  "side": "client",
+  "kind": "write",
+  "modes": [
+    "apply"
+  ],
+  "contextTypes": [
+    "survey",
+    "element"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "address"
+    ],
+    "properties": {
+      "address": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name"
+        ],
+        "description": "{kind:\"element\",name} for a question or panel, {kind:\"templateElement\",container,name} in a dynamic panel, {kind:\"page\",name}.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "element",
+              "templateElement",
+              "page"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "parent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "description": "The parent: {kind:\"page\",name}, a panel or dynamic panel {kind:\"element\",name} (its template), or {kind:\"survey\"} to add pages.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "survey",
+              "page",
+              "element"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "index": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000
+      },
+      "after": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name"
+        ],
+        "description": "Place the element after this question, panel or page, in its page or panel (no parent or index then): {kind:\"element\",name}, {kind:\"templateElement\",container,name} or {kind:\"page\",name}.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "element",
+              "templateElement",
+              "page"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "before": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name"
+        ],
+        "description": "Place the element before this question, panel or page, in its page or panel (no parent or index then): {kind:\"element\",name}, {kind:\"templateElement\",container,name} or {kind:\"page\",name}.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "element",
+              "templateElement",
+              "page"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    }
+  },
+  "operation": "moveElement",
+  "caps": {}
+}

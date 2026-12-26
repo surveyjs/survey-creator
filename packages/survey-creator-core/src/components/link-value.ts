@@ -1,4 +1,4 @@
-import { Question, Serializer, QuestionFactory, property, Helpers } from "survey-core";
+import { Question, Serializer, QuestionFactory, property, propertyArray, Helpers, IAction } from "survey-core";
 import { editorLocalization } from "../editorLocalization";
 
 import "./link-value.scss";
@@ -18,6 +18,9 @@ export class QuestionLinkValueModel extends Question {
   @property({ defaultValue: false }) showTooltip: boolean;
   @property({ defaultValue: true }) isClickable: boolean;
   @property() iconName: string;
+  // Actions shown after the link (a link editor has no title, so it has no title actions); a plugin adds them
+  // from creator.onPropertyEditorCreated.
+  @propertyArray() extraActions: Array<IAction>;
   constructor(name: string, json: any = null) {
     super(name);
     const linkValueText = json && !json.showValueInLink && (editorLocalization.getString("pe.set")) + " " + json.title || null;

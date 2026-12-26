@@ -223,6 +223,27 @@ export interface ICreatorPlugin {
   model: Base;
 }
 
+// The target of an expression editor's AI button (creator.expressionAssistantProvider)
+export interface IExpressionAssistantTarget {
+  obj: Base;
+  propertyName: string;
+  getDisplayText?: (expression: string) => string;
+  writeValue: (expression: string) => void;
+  focusEditor?: () => void;
+}
+// Answers the AI button of expression editors instead of the released dialog (set by a plugin)
+export interface IExpressionAssistantProvider {
+  // without a target: whether the provider is on at all; with one: whether it answers that property
+  isAvailable(target?: { obj: Base, propertyName: string }): boolean;
+  open(target: IExpressionAssistantTarget): void;
+}
+// A panel a plugin docks next to the side bar (creator.layoutPanels)
+export interface ICreatorLayoutPanel {
+  id: string;
+  component: string;
+  model: any;
+}
+
 export interface ITabOptions {
   name: string;
   plugin?: ICreatorPlugin;
@@ -281,6 +302,7 @@ export interface ISurveyCreatorOptions {
     editor: Question,
     titleActions: IAction[]
   );
+  onLogicGetActionsCallback?(kind: "row" | "content", actions: Array<IAction>, getItem?: () => any): void;
   onPropertyGridShowModalCallback(object: any,
     property: JsonObjectProperty,
     editor: Question,

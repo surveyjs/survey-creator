@@ -17,7 +17,7 @@ import { ExpressionToDisplayText } from "../expressionToDisplayText";
 import { buildConditionQuestionList } from "./condition-question-list";
 import {
   ExpressionAssistant, expressionAssistantIconName, getExpressionAssistantCreator, IExpressionAssistantInput,
-  isExpressionAssistantAvailable, showExpressionAssistant,
+  isExpressionAssistantEventAvailable, showExpressionAssistant,
 } from "../expression-assistant/expression-assistant";
 // registers the expressionedit question the text editor is
 import "../custom-questions/question-expression-edit";
@@ -134,7 +134,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
     return this.editSurvey.getQuestionByName("aiPrompt");
   }
   private addAssistantPrompt(): void {
-    if (this.isModal || !!this.assistantPrompt || !isExpressionAssistantAvailable(getExpressionAssistantCreator(this.survey))) return;
+    if (this.isModal || !!this.assistantPrompt || !isExpressionAssistantEventAvailable(getExpressionAssistantCreator(this.survey))) return;
     // A title with the AI action only: an expression question has no input to render
     const question = <Question>Serializer.createClass("expression");
     question.fromJSON({ name: "aiPrompt", title: editorLocalization.getString("aiex.promptLineTitle") });
@@ -154,7 +154,7 @@ export class ConditionEditor extends PropertyEditorSetupValue {
   }
   public showExpressionAssistant(): ExpressionAssistant {
     const creator = getExpressionAssistantCreator(this.survey);
-    if (!isExpressionAssistantAvailable(creator) || this.editSurvey.readOnly) return undefined;
+    if (!isExpressionAssistantEventAvailable(creator) || this.editSurvey.readOnly) return undefined;
     return showExpressionAssistant({
       creator: creator,
       editor: this,

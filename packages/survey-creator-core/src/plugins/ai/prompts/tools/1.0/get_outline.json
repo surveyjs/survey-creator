@@ -1,0 +1,39 @@
+{
+  "name": "get_outline",
+  "description": "Without page: the pages and their elements (name, type, title, and the conditions and expressions an element has) within a size budget in tokens; omitted counts what did not fit. With page: that page's elements on every level in document order (parent: the panel an element is in), as many as fit; next is the position to read on from with from.",
+  "side": "client",
+  "kind": "read",
+  "modes": [
+    "propose",
+    "apply"
+  ],
+  "contextTypes": [
+    "expression",
+    "survey",
+    "property",
+    "element"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "budget": {
+        "type": "integer",
+        "minimum": 200,
+        "maximum": 4000
+      },
+      "page": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "The page's name, title or number (\"4\")."
+      },
+      "from": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "With page: the position to start from (next of the previous result)."
+      }
+    }
+  },
+  "caps": {}
+}

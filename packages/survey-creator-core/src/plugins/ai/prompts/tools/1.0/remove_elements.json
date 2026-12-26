@@ -1,0 +1,57 @@
+{
+  "name": "remove_elements",
+  "description": "Removes elements (questions, panels, pages). Conditions that reference a removed question are updated by Survey Creator.",
+  "side": "client",
+  "kind": "write",
+  "modes": [
+    "apply"
+  ],
+  "contextTypes": [
+    "survey",
+    "element"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "addresses"
+    ],
+    "properties": {
+      "addresses": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "name"
+          ],
+          "description": "{kind:\"element\",name} for a question or panel, {kind:\"templateElement\",container,name} in a dynamic panel, {kind:\"page\",name}.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "element",
+                "templateElement",
+                "page"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "container": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    }
+  },
+  "operation": "removeElement",
+  "caps": {
+    "addresses": 20
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "name": "update_elements",
+  "description": "Sets properties of existing elements (questions, panels, pages, the survey, columns, calculated values). changes: each element with its properties. select with properties: the same properties on every question of a page (name, title or number) or panel, on every level; types narrows it; elements without a property are skipped. null resets a property. Lists (choices, columns, validators, triggers, calculatedValues) are replaced whole. locale: the texts of that language only; a translation always passes it and never changes choice values.",
+  "side": "client",
+  "kind": "write",
+  "modes": [
+    "apply"
+  ],
+  "contextTypes": [
+    "survey",
+    "element"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "changes": {
+        "type": "array",
+        "maxItems": 40,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "address",
+            "properties"
+          ],
+          "properties": {
+            "address": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "description": "kind=element: {name}; templateElement (in a dynamic panel): {container,name}; column: {matrix,name}; calculatedValue: {name}; page: {name}; survey: {}.",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "survey",
+                    "page",
+                    "element",
+                    "templateElement",
+                    "column",
+                    "calculatedValue"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "container": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "matrix": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              }
+            },
+            "properties": {
+              "type": "object",
+              "description": "Property name to new value, for example {\"isRequired\":true,\"visibleIf\":\"{age} >= 18\"}."
+            }
+          }
+        }
+      },
+      "select": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "container": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "types": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 50
+            }
+          }
+        }
+      },
+      "properties": {
+        "type": "object",
+        "description": "With select: the values every selected element gets."
+      },
+      "locale": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "The language of the texts (de, fr...) when they are not in the survey's default language. Required to translate."
+      }
+    }
+  },
+  "operation": "setProperty",
+  "caps": {
+    "changes": 40
+  }
+}
