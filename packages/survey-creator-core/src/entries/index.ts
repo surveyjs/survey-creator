@@ -98,6 +98,7 @@ export * from "../property-grid/theme-settings";
 export * from "../property-grid/values";
 export * from "../property-grid/search-manager";
 export * from "../property-grid/maskSettings";
+export { PropertyGridEditorDateTimePickerLimit } from "../property-grid/datetimepicker-limit";
 export * from "../property-grid/header-settings";
 export * from "../property-grid/boolean-display-mode";
 export { propertyGridCss } from "../property-grid-theme/property-grid";
