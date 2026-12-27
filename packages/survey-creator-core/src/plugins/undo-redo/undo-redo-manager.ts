@@ -104,16 +104,16 @@ export class UndoRedoManager {
     return nextTransaction;
   }
   private notifyingTransaction: Transaction;
-  private notifyChangesFinished(transaction: Transaction, isUndo: boolean = false) {
-    if (transaction.actions.length > 0) {
+  private notifyChangesFinished(transaction: Transaction, isUndo: boolean = false, start: number = 0, end?: number) {
+    if (transaction.actions.length > start) {
       const prev = this.notifyingTransaction;
       this.notifyingTransaction = transaction;
       try {
         // A change made while the actions are reported joins the transaction (see stopTransaction): it is reported after them
         const actions = transaction.actions;
-        let reported = 0;
-        while(reported < actions.length && !!this.changesFinishedCallback) {
-          const count = actions.length;
+        let reported = start;
+        while(reported < (end ?? actions.length) && !!this.changesFinishedCallback) {
+          const count = end ?? actions.length;
           this.changesFinishedCallback(actions.slice(reported, count), isUndo);
           reported = count;
         }
@@ -141,10 +141,21 @@ export class UndoRedoManager {
     if (this._preparingTransaction === this.notifyingTransaction) return;
     this._addTransaction(this._preparingTransaction);
     if (this.transactionCounter === 0) {
-      this.notifyChangesFinished(this._preparingTransaction);
+      this.notifyChangesFinished(this._preparingTransaction, false, this._preparingTransaction.movedNamesCount);
     }
     this._preparingTransaction = null;
   }
+  // The open transaction has renamed the elements it is about to move to another name scope. The collaboration journal
+  // addresses an element by its place and name when a change is reported, so the names are reported before the move,
+  // and undone after it.
+  public reportMovedNames(): void {
+    const transaction = this._preparingTransaction;
+    if (!transaction || this.isIgnoring) return;
+    transaction.movedNamesCount = transaction.actions.length;
+    this.notifyChangesFinished(transaction, false, 0, transaction.movedNamesCount);
+  }
+  // An undo or redo changes the names of moved elements: it doesn't rewrite expressions, as the move didn't
+  public isChangingMovedNames: boolean = false;
   setUndoCallbackForTransaction(callback: () => void) {
     if (!this._preparingTransaction) return;
     this._preparingTransaction.undoCallback = callback;
@@ -154,13 +165,33 @@ export class UndoRedoManager {
   }
   // True while the changes an undo or redo has made are reported (changesFinishedCallback)
   public isFinishingUndoRedo: boolean = false;
-  private notifyUndoRedoFinished(transaction: Transaction, isUndo: boolean): void {
+  private notifyUndoRedoFinished(transaction: Transaction, isUndo: boolean, start: number, end: number): void {
     this.isFinishingUndoRedo = true;
     try {
-      this.notifyChangesFinished(transaction, isUndo);
+      this.notifyChangesFinished(transaction, isUndo, start, end);
     } finally {
       this.isFinishingUndoRedo = false;
     }
+  }
+  private executeTransaction(transaction: Transaction, isUndo: boolean): void {
+    this._currentTransactionIndex += isUndo ? -1 : 1;
+    const execute = (start?: number, end?: number): void => {
+      this._isExecuting = true;
+      this.isChangingMovedNames = end > 0;
+      if (isUndo) {
+        transaction.rollback(start, end);
+      } else {
+        transaction.apply(start, end);
+      }
+      this.isChangingMovedNames = false;
+      this._isExecuting = false;
+      this.canUndoRedoCallback();
+      this.notifyUndoRedoFinished(transaction, isUndo, start, end);
+    };
+    const count = transaction.movedNamesCount;
+    if (count > 0 && !isUndo) execute(0, count);
+    execute(count);
+    if (count > 0 && isUndo) execute(0, count);
   }
   canUndo() {
     return !!this._getCurrentTransaction();
@@ -169,14 +200,7 @@ export class UndoRedoManager {
     if (this._dropInvalidTransactions(true)) return;
     const currentTransaction = this._getCurrentTransaction();
     if (!this.canUndo()) return;
-
-    this._isExecuting = true;
-    currentTransaction.rollback();
-    this._isExecuting = false;
-
-    this._currentTransactionIndex--;
-    this.canUndoRedoCallback();
-    this.notifyUndoRedoFinished(currentTransaction, true);
+    this.executeTransaction(currentTransaction, true);
   }
   canRedo() {
     return !!this._getNextTransaction();
@@ -185,14 +209,7 @@ export class UndoRedoManager {
     if (this._dropInvalidTransactions(false)) return;
     const nextTransaction = this._getNextTransaction();
     if (!this.canRedo()) return;
-
-    this._isExecuting = true;
-    nextTransaction.apply();
-    this._isExecuting = false;
-
-    this._currentTransactionIndex++;
-    this.canUndoRedoCallback();
-    this.notifyUndoRedoFinished(nextTransaction, false);
+    this.executeTransaction(nextTransaction, false);
   }
   // Optional validity gate consulted before a transaction is undone/redone.
   // When it returns `false`, undo()/redo() consumes the transaction without
@@ -234,22 +251,24 @@ export class Transaction {
   private _actions: UndoRedoAction[] = [];
 
   public undoCallback: () => void = () => {};
+  // The number of the first actions that are reported and undone apart, see UndoRedoManager.reportMovedNames
+  public movedNamesCount: number = 0;
 
-  apply() {
-    const actions = this._actions;
+  apply(start: number = 0, end?: number) {
+    const actions = this._actions.slice(start, end);
     for (let index = 0; index < actions.length; index++) {
       const action = actions[index];
       action.apply();
     }
   }
 
-  rollback() {
-    const actions = this._actions;
+  rollback(start: number = 0, end?: number) {
+    const actions = this._actions.slice(start, end);
     for (let index = actions.length - 1; index >= 0; index--) {
       const action = actions[index];
       action.rollback();
     }
-    this.undoCallback();
+    if (start === 0)this.undoCallback();
   }
 
   addAction(action: any) {

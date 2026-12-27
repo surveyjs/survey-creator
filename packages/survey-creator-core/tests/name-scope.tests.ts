@@ -1,6 +1,7 @@
 import { DragDropSurveyElements } from "../src/dragdrop-survey-elements";
 import { SurveyLogic } from "../src/components/tabs/logic";
 import { CreatorTester } from "./creator-tester";
+import { DropIndicatorPosition } from "../src/drag-drop-enums";
 
 const allForms = "{city} = 1 and {panel.city} = 2 and {row.city} = 3";
 const witness = (name: string): any => ({ type: "text", name, visibleIf: allForms });
@@ -339,7 +340,7 @@ describe("An element is found by its place", () => {
     const question = <any>creator.survey.getQuestionByName(scope);
     expect(question.getPanelInDesignMode().elements).toHaveLength(1);
   });
-  test("undo of a change in a disposed template question doesn't change its namesakes", () => {
+  test("undo of a change in a disposed template question finds the question that took its place", () => {
     const creator = createCreator();
     const get = (scope: string): any => find(getScopes(creator)[scope], "city").choices.map((item: any) => item.value);
     const question = find(getScopes(creator).pd1, "city");
@@ -348,6 +349,188 @@ describe("An element is found by its place", () => {
     expect(question.isDisposed).toBeTruthy();
     creator.undo();
     creator.undo();
-    expect([get("survey"), get("pd2")]).toEqual([["a", "b"], ["a", "b"]]);
+    expect([get("survey"), get("pd1"), get("pd2")]).toEqual([["a", "b"], ["a", "b"], ["a", "b"]]);
+  });
+});
+
+describe("A name is unique in its scope", () => {
+  const typeName = (creator: CreatorTester, obj: any, name: string): boolean => {
+    creator.selectElement(obj);
+    const editor = creator["designerPropertyGrid"].survey.getQuestionByName("name");
+    editor.value = name;
+    return !editor.hasErrors() && obj.name === name;
+  };
+  test("a typed name is refused in its own scope and accepted in another one", () => {
+    const creator = createCreator();
+    const s = getScopes(creator);
+    expect(typeName(creator, find(s.pd1, "wPd1"), "City"), "taken in the template").toBe(false);
+    expect(typeName(creator, find(s.survey, "wSurvey"), "city"), "taken in the survey").toBe(false);
+    expect(typeName(creator, find(s.survey, "wSurvey"), "wPd1"), "taken in a template only").toBe(true);
+    expect(typeName(creator, find(s.pd1, "wPd1"), "pd2"), "taken in the survey only").toBe(true);
+    expect(typeName(creator, find(s.nested, "wNested"), "pdNested"), "taken in the outer template only").toBe(true);
+    expect(typeName(creator, find(s.m1, "wM1"), "wM2"), "taken in another detail panel only").toBe(true);
+  });
+  test("an ordinary panel doesn't open a scope, and a page name is taken in the survey only", () => {
+    const creator = createCreator();
+    const s = getScopes(creator);
+    expect(typeName(creator, find(find(s.pd2, "panelIn2"), "wPd2"), "city"), "a panel in a template").toBe(false);
+    expect(typeName(creator, find(s.survey, "wSurvey"), "page1"), "the survey").toBe(false);
+    expect(typeName(creator, find(s.pd1, "wPd1"), "page1"), "a template").toBe(true);
+  });
+  test("a column and a detail question can't have the same name", () => {
+    const creator = createCreator();
+    const s = getScopes(creator);
+    const m1 = <any>creator.survey.getQuestionByName("m1");
+    expect(typeName(creator, m1.columns[0], "City"), "a column").toBe(false);
+    expect(typeName(creator, find(s.m1, "city"), "c1"), "a detail question").toBe(false);
+    expect(typeName(creator, m1.columns[0], "wSurvey"), "a column named as a survey question").toBe(true);
+  });
+  test("an added question keeps the name another scope has; a taken one becomes a name nobody has", () => {
+    const creator = createCreator();
+    const s = getScopes(creator);
+    s.pd1.addNewQuestion("text", "city1");
+    expect(s.nested.addNewQuestion("text", "wSurvey").name).toBe("wSurvey");
+    expect(s.pd2.addNewQuestion("text", "city").name).toBe("city2");
+    expect(s.m1.addNewQuestion("text", "c1").name, "a column has it").toBe("c2");
+  });
+  test("onGenerateNewName can refuse a name that is used elsewhere", () => {
+    const creator = createCreator();
+    creator.onGenerateNewName.add((_, options) => {
+      if (creator.survey.getAllQuestions(false, true).some(q => q !== options.element && q.name === options.name)) options.name += "_new";
+    });
+    const s = getScopes(creator);
+    expect(typeName(creator, find(s.pd1, "wPd1"), "wSurvey"), "typed").toBe(false);
+    expect(s.pd1.addNewQuestion("text", "wSurvey").name, "added").toBe("wSurvey_new");
+  });
+  test("a copied Dynamic Panel gets a new name; the names inside it stay with their expressions", () => {
+    const creator = createCreator();
+    const pd1 = creator.survey.getQuestionByName("pd1");
+    const copy: any = creator.copyQuestion(pd1);
+    expect(copy.name).toBe("question1");
+    expect(copy.toJSON().templateElements).toEqual(pd1.toJSON().templateElements);
+    expect(getWitnesses(creator)).toEqual(getExpected({}));
+  });
+  test("a copied matrix with a detail panel gets a new name; the names inside it stay with their expressions", () => {
+    const creator = createCreator();
+    const m1 = creator.survey.getQuestionByName("m1");
+    const copy: any = creator.copyQuestion(m1);
+    expect(copy.name).toBe("question1");
+    expect(copy.toJSON().detailElements).toEqual(m1.toJSON().detailElements);
+    expect(copy.toJSON().columns).toEqual(m1.toJSON().columns);
+  });
+  test("a copied panel renames its questions and the ones in its choices, but not the ones of a template inside it", () => {
+    const creator = createCreator({ elements: [{ type: "panel", name: "p", elements: [{ type: "text", name: "a" },
+      { type: "radiogroup", name: "r", choices: [{ value: 1, elements: [{ type: "text", name: "inChoice", visibleIf: "{a} = 1" }] }] },
+      { type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "a", visibleIf: "{a} = 1 and {panel.b} = 1" }, { type: "text", name: "b" }] }] }] });
+    const copy: any = creator.copyQuestion(creator.survey.getPanelByName("p"));
+    expect(copy.elements.map((el: any) => el.name)).toEqual(["question1", "question2", "question4"]);
+    const inChoice = copy.elements[1].choices[0].panel.elements[0];
+    expect([inChoice.name, inChoice.visibleIf]).toEqual(["question3", "{question1} = 1"]);
+    expect(copy.elements[2].templateElements.map((el: any) => [el.name, el.visibleIf])).toEqual([["a", "{question1} = 1 and {panel.b} = 1"], ["b", undefined]]);
+  });
+  test("a Dynamic Panel converted to a panel: its questions get names the survey doesn't have", () => {
+    const creator = createCreator({ elements: [city(), { type: "paneldynamic", name: "pd", templateElements: [city(), { type: "text", name: "free" }] }] });
+    const json = creator.JSON;
+    const types: Array<string> = [];
+    creator.onModified.add((_, options) => { types.push(options.type); });
+    creator.selectElement(creator.survey.getQuestionByName("pd"));
+    creator.convertCurrentQuestion("panel");
+    expect((<any>creator.survey.pages[0].elements[1]).elements.map((el: any) => el.name)).toEqual(["city1", "free"]);
+    expect(types).toContain("QUESTION_CONVERTED");
+    const converted = creator.JSON;
+    creator.undo();
+    expect(creator.JSON, "undo").toEqual(json);
+    creator.redo();
+    expect(creator.JSON, "redo").toEqual(converted);
+  });
+  test("a merged survey renames only what the survey itself has", () => {
+    const creator = createCreator();
+    creator.addCollectionItemsJson({ pages: [{ name: "page2", elements: [city(), { type: "text", name: "w2", visibleIf: allForms },
+      { type: "text", name: "wPd1" },
+      { type: "paneldynamic", name: "pdNew", templateElements: [city(), witness("w3")] },
+      { type: "matrixdynamic", name: "mNew", columns: [{ name: "city" }], detailPanelMode: "underRow", detailElements: [witness("wM1")] }] }] });
+    const elements: Array<any> = creator.survey.pages[1].elements;
+    const renamed = "{question1} = 1 and {panel.city} = 2 and {row.city} = 3";
+    expect(elements.map(el => el.name)).toEqual(["question1", "w2", "wPd1", "pdNew", "mNew"]);
+    expect(elements[1].visibleIf).toBe(renamed);
+    expect(elements[3].templateElements.map((el: any) => [el.name, el.visibleIf])).toEqual([["city", undefined], ["w3", renamed]]);
+    expect([elements[4].columns[0].name, elements[4].detailElements[0].name, elements[4].detailElements[0].visibleIf]).toEqual(["city", "wM1", renamed]);
+    expect(getWitnesses(creator)).toEqual(getExpected({}));
+  });
+});
+
+describe("Drag and drop into another name scope", () => {
+  const drag = (creator: CreatorTester, element: any, target: any, location: DropIndicatorPosition = DropIndicatorPosition.Bottom): void => {
+    const helper: any = creator.dragDropSurveyElements;
+    helper.onDragStart.fire({ draggedElement: element }, {});
+    helper.draggedElement = element;
+    helper.parentElement = creator.survey.pages[0];
+    helper.dropTarget = target;
+    helper.dragOverIndicatorElement = target;
+    helper.dragOverLocation = location;
+    helper.doDrop();
+    helper.onDragEnd.fire({}, { draggedElement: element, fromElement: element });
+  };
+  test("a taken name is replaced; one undo restores the place and the name", () => {
+    const creator = createCreator();
+    const json = creator.JSON;
+    const s = getScopes(creator);
+    const moved = find(s.survey, "city");
+    drag(creator, moved, find(s.pd1, "wPd1"));
+    expect(s.pd1.elements.map((el: any) => el.name)).toEqual(["city", "wPd1", "city1", "pdNested"]);
+    expect(s.pd1.elements[2] === moved).toBe(true);
+    expect(find(s.survey, "city")).toBeFalsy();
+    expect(getWitnesses(creator), "a move doesn't rewrite").toEqual(getExpected({}));
+    const movedJSON = creator.JSON;
+    creator.undo();
+    expect(creator.JSON, "undo").toEqual(json);
+    creator.redo();
+    expect(creator.JSON, "redo").toEqual(movedJSON);
+  });
+  test("from a template to the survey, to the columns of a matrix, and inside an empty template", () => {
+    const creator = createCreator({ elements: [city(), { type: "paneldynamic", name: "pd1", templateElements: [city(), { type: "text", name: "c1" }] },
+      { type: "paneldynamic", name: "pd2" }, { type: "matrixdynamic", name: "m", columns: [{ name: "c1" }], detailPanelMode: "underRow", detailElements: [{ type: "text", name: "d" }] }] });
+    const q = (name: string): any => creator.survey.getQuestionByName(name);
+    drag(creator, find(q("pd1").template, "city"), q("m"));
+    expect(creator.survey.pages[0].elements.map((el: any) => el.name)).toEqual(["city", "pd1", "pd2", "m", "city1"]);
+    drag(creator, find(q("pd1").template, "c1"), q("m").detailElements[0]);
+    expect(q("m").detailElements.map((el: any) => el.name)).toEqual(["d", "c2"]);
+    drag(creator, q("city"), q("pd2"), DropIndicatorPosition.Inside);
+    expect(q("pd2").templateElements.map((el: any) => el.name), "a free name stays").toEqual(["city"]);
+  });
+  test("every element of a moved panel is checked, a template inside it is not", () => {
+    const creator = createCreator({ elements: [
+      { type: "panel", name: "p", elements: [city(), { type: "text", name: "free", visibleIf: "{city} = 1" }, { type: "paneldynamic", name: "pdIn", templateElements: [city()] }] },
+      { type: "paneldynamic", name: "pd", templateElements: [city(), { type: "panel", name: "p" }] }] });
+    const template = (<any>creator.survey.getQuestionByName("pd")).template;
+    const panel = creator.survey.getPanelByName("p");
+    drag(creator, panel, template.elements[1]);
+    expect(template.elements.map((el: any) => el.name)).toEqual(["city", "p", "p1"]);
+    expect(panel.elements.map((el: any) => [el.name, el.visibleIf])).toEqual([["city1", undefined], ["free", "{city} = 1"], ["pdIn", undefined]]);
+    expect((<any>panel.elements[2]).templateElements[0].name).toBe("city");
+  });
+  test("onGenerateNewName returns the same name for every moved element", () => {
+    const creator = createCreator({ elements: [{ type: "panel", name: "p", elements: [{ type: "text", name: "a" }, { type: "text", name: "b" }] },
+      { type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "a" }, { type: "text", name: "b" }] }] });
+    creator.onGenerateNewName.add((_, options) => { options.name = "fixed"; });
+    const panel = creator.survey.getPanelByName("p");
+    drag(creator, panel, (<any>creator.survey.getQuestionByName("pd")).templateElements[1]);
+    expect(panel.elements.map((el: any) => el.name)).toEqual(["fixed", "fixed1"]);
+  });
+  test("a rename still updates expressions after a handler has thrown during a drop", () => {
+    const creator = createCreator();
+    const s = getScopes(creator);
+    const handler = (): void => { throw new Error("handler"); };
+    creator.onGenerateNewName.add(handler);
+    expect(() => drag(creator, find(s.survey, "city"), find(s.pd1, "wPd1"))).toThrow("handler");
+    creator.onGenerateNewName.remove(handler);
+    find(s.survey, "city").name = "town";
+    expect(find(s.survey, "wSurvey").visibleIf).toBe(surveyRenamed);
+  });
+  test("a move inside its scope keeps the name", () => {
+    const creator = createCreator();
+    const s = getScopes(creator);
+    drag(creator, find(s.pd2, "city"), find(find(s.pd2, "panelIn2"), "wPd2"));
+    expect(find(s.pd2, "panelIn2").elements.map((el: any) => el.name)).toEqual(["wPd2", "city"]);
   });
 });

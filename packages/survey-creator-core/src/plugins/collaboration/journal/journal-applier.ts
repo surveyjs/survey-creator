@@ -199,16 +199,9 @@ export class JournalApplier {
       if (this.tryMoveExistingElement(payload.target, array, added.item, index)) continue;
       const item = deserializeValue(added.item);
       array.splice(index, 0, item);
-      this.restoreName(item, added.item);
       if (!!item && typeof item === "object")this.insertedItems.set(item, seq);
       this.ensureFirstRendering(item);
     }
-  }
-  // The creator renames an added question whose name another scope has
-  private restoreName(item: any, serializedItem: any): void {
-    const name = serializedItem?.json?.name;
-    if (!name || !item.parent || item.name === name) return;
-    if (!this.findInScope(name, SurveyHelper.getNameScope(item))) item.name = name;
   }
   private findInScope(name: string, scope: any): any {
     return [].concat(this.survey.getAllQuestions(false, true), this.survey.getAllPanels(false, true))

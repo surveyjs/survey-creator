@@ -1,4 +1,4 @@
-import { Base, IElement, ISurveyElement, PageModel, PanelModelBase, SurveyElement, SurveyModel } from "survey-core";
+import { Base, IElement, ISurveyElement, PageModel, PanelModelBase, Question, SurveyElement, SurveyModel } from "survey-core";
 import { ISurveyCreatorOptions } from "./creator-settings";
 import { SurveyHelper } from "./survey-helper";
 import { SurveyLogic } from "./components/tabs/logic";
@@ -14,28 +14,28 @@ export interface IElementNameGeneratorOwner {
 
 // Picks a unique name for a page, panel, question or calculated value before it joins the survey. Each path keeps
 // its own rule:
-// - generateUniqueName: a question added to the survey, a name typed by the user. Trimmed and case-insensitive,
-//   against pages, panels and questions. Fires onGenerateNewName.
+// - generateUniqueName: a question added to the survey or moved to another name scope, a name typed by the user.
+//   Trimmed and case-insensitive, against the name scope (SurveyHelper.getNameScope); a taken name is replaced by one
+//   that is free in the whole survey. Fires onGenerateNewName.
 // - setNewNames: an element from the toolbox or the clipboard (createNewElement). Exact case. The name is kept unless
 //   a page / panel / question already has it (needsNewName); new names avoid all panels and questions. Renames the
-//   element and everything in it, and rewrites the expressions and value names inside it.
-// - updateAddingSurvey: a survey merged by addCollectionItemsJson. Exact case. Renames the expressions that use
-//   the renamed questions and calculated values.
-// - isNameUniqueInArray: a matrix column, against the columns of its own matrix.
+//   element and everything in its name scope, and rewrites the expressions and value names inside it.
+// - updateAddingSurvey: a survey merged by addCollectionItemsJson. Exact case, the names outside of the records only.
+//   Renames the expressions that use the renamed questions and calculated values.
 export class ElementNameGenerator {
   private newQuestions: Array<any> = [];
   private newPanels: Array<any> = [];
-  private renamedQuestions: Array<{ element: any, oldName: string, newName: string }> = [];
+  private renamedQuestions: Array<{ oldName: string, newName: string }> = [];
 
   constructor(private owner: IElementNameGeneratorOwner) {}
 
-  public generateUniqueName(el: Base, newName: string): string {
-    const options = { element: el, name: newName, isDone: true };
+  public generateUniqueName(el: Base, newName: string, scope: Question = SurveyHelper.getNameScope(el)): string {
+    const options = { element: el, name: newName, scope: scope, isDone: true };
     const list = [];
     do {
       this.generateUniqueNameCore(options);
       if (!options.isDone && list.indexOf(options.name) > -1) {
-        options.name = this.checkForUniqueName(el, options.name);
+        options.name = this.checkForUniqueName(options);
         break;
       }
       list.push(options.name);
@@ -43,26 +43,30 @@ export class ElementNameGenerator {
     return options.name;
   }
   private generateUniqueNameCore(options: any): void {
-    options.name = this.checkForUniqueName(options.element, options.name);
+    options.name = this.checkForUniqueName(options);
     const evnOptions = { element: options.element, name: options.name };
     this.owner.fireGenerateNewName(evnOptions);
     if (options.name !== evnOptions.name) {
       options.name = evnOptions.name;
-      options.name = this.checkForUniqueName(options.element, options.name);
+      options.name = this.checkForUniqueName(options);
       options.isDone = options.name === evnOptions.name;
     }
   }
-  private checkForUniqueName(el: Base, newName: string): string {
-    while(!this.isNameUnique(el, newName, false)) {
-      newName = SurveyHelper.generateNewName(newName);
-    }
-    return newName;
+  private checkForUniqueName(options: { element: Base, name: string, scope: Question }): string {
+    const { element, scope } = options;
+    return this.isNameUnique(element, options.name, scope) ? options.name : this.getFreeName(element, options.name, scope);
   }
-  private isNameUnique(el: Base, newName: string, includeNewItems: boolean = true): boolean {
-    if (!this.isNameUniqueInArray(this.owner.survey.pages, el, newName)) return false;
-    if (!this.isNameUniqueInArray(this.getAllPanels(includeNewItems), el, newName))
-      return false;
-    return this.isNameUniqueInArray(this.getAllQuestions(includeNewItems), el, newName);
+  private getFreeName(element: Base, name: string, scope: Question): string {
+    do {
+      name = SurveyHelper.generateNewName(name);
+    } while(!this.isNameUnique(element, name, scope) || !this.isNameUnique(element, name));
+    return name;
+  }
+  // In the whole survey without a scope
+  public isNameUnique(el: Base, newName: string, scope?: Question): boolean {
+    if (!this.isNameUniqueInArray(!!scope ? scope["columns"] : this.owner.survey.pages, el, newName)) return false;
+    const elements = this.getAllPanels(false).concat(this.getAllQuestions(false));
+    return this.isNameUniqueInArray(scope === undefined ? elements : elements.filter(item => SurveyHelper.getNameScope(item) === scope), el, newName);
   }
   public isNameUniqueInArray(
     elements: Array<any>,
@@ -76,6 +80,28 @@ export class ElementNameGenerator {
         return false;
     }
     return true;
+  }
+  // Replaces the names of an element and its content that the scope it moves to has already
+  public updateMovingElement(element: any, scope: Question): boolean {
+    let isChanged = false;
+    const update = (el: any): void => {
+      if (!SurveyHelper.isPanelOrQuestion(el)) return;
+      // The content first: the collaboration journal reports the changes in the reverse order, and a peer finds
+      // the content by the new name of the panel
+      this.getElementsOfSameScope(el).forEach(update);
+      if (!this.isNameUnique(el, el.name, scope)) {
+        // onGenerateNewName can return a name that the scope the element is still in has
+        const name = this.generateUniqueName(el, el.name, scope);
+        el.name = this.isNameUnique(el, name) ? name : this.getFreeName(el, name, scope);
+        isChanged = true;
+      }
+    };
+    update(element);
+    return isChanged;
+  }
+  // Without a Dynamic Panel template and a detail panel, they have names of their own
+  private getElementsOfSameScope(element: any): Array<any> {
+    return SurveyHelper.getElements(element).filter(el => SurveyHelper.getNameScope(el) !== element);
   }
 
   public getNewPageName(): string {
@@ -117,14 +143,11 @@ export class ElementNameGenerator {
     });
     const logic = new SurveyLogic(survey);
     const questions = survey.getAllQuestions(false, true);
-    this.renamedQuestions.forEach(({ element, oldName, newName }) => {
-      const scope = SurveyHelper.getNameScope(element);
-      logic.renameQuestion(oldName, newName, scope);
-      if (!scope) {
-        this.renameInCopyFromRecord(logic, oldName, newName);
-      }
+    this.renamedQuestions.forEach(({ oldName, newName }) => {
+      logic.renameQuestion(oldName, newName, null);
+      this.renameInCopyFromRecord(logic, oldName, newName);
       questions.forEach(q => {
-        if (q["valueName"] === oldName && SurveyHelper.getNameScope(q) === scope) {
+        if (q["valueName"] === oldName && !SurveyHelper.getNameScope(q)) {
           q["valueName"] = newName;
         }
       });
@@ -179,7 +202,7 @@ export class ElementNameGenerator {
     var newName = this.getNewName(elType, element.isPanel);
     if (newName != element.name) {
       if (element.isQuestion && !!element.name) {
-        this.renamedQuestions.push({ element, oldName: element.name, newName });
+        this.renamedQuestions.push({ oldName: element.name, newName });
       }
       element.name = newName;
     }
@@ -191,9 +214,9 @@ export class ElementNameGenerator {
       panel.elements.forEach(el => this.setNewNamesCore(el));
     } else {
       this.newQuestions.push(element);
-      //Nested elements: a dynamic panel template, a matrix detail panel or questions inside choices.
+      //Nested elements: questions inside choices.
       //Columns and multiple text items are filtered out - they are not questions/panels and keep their names.
-      SurveyHelper.getElements(element).forEach(el => {
+      this.getElementsOfSameScope(element).forEach(el => {
         if (SurveyHelper.isPanelOrQuestion(el)) {
           this.setNewNamesCore(el);
         }
@@ -230,7 +253,7 @@ export class ElementNameGenerator {
       (el: SurveyElement, allElements: Array<SurveyElement>): void => {
         const oldName = el.name;
         el.name = SurveyHelper.getNewQuestionName(allElements);
-        logic.renameQuestion(oldName, el.name, SurveyHelper.getNameScope(el));
+        logic.renameQuestion(oldName, el.name, null);
       });
   }
   private updateAddingCalculatedValules(survey: SurveyModel): void {
@@ -246,13 +269,15 @@ export class ElementNameGenerator {
     existingElements: Array<SurveyElement>, onChange: (element: SurveyElement, allElements: Array<SurveyElement>) => void): void {
     const elementsToChange = [];
     const hash = {};
+    // The names inside the added records don't meet the ones of the designer survey
+    const isInSurveyScope = (el: SurveyElement): boolean => !!el.name && !SurveyHelper.getNameScope(el);
     existingElements.forEach(el => {
-      if (!!el.name) {
+      if (isInSurveyScope(el)) {
         hash[el.name] = el;
       }
     });
     changingElements.forEach(el => {
-      if (!!el.name && !!hash[el.name]) {
+      if (isInSurveyScope(el) && !!hash[el.name]) {
         elementsToChange.push(el);
       }
     });

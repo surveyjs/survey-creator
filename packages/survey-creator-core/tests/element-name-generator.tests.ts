@@ -132,7 +132,7 @@ describe("ElementNameGenerator", () => {
     const panel = create({ type: "panel", name: "panelX", elements: [{ type: "text", name: "q1" }, { type: "text", name: "zz", visibleIf: "{q1} = 1" }] });
     expect(panel.elements.map(el => [el.name, el.visibleIf])).toEqual([["q1", undefined], ["zz", "{q1} = 1"]]);
   });
-  test("setNewNames: a page renames its questions; nested template elements get names", () => {
+  test("setNewNames: a page renames its questions; nested template elements keep their names", () => {
     const { create } = createGenerator({ pages: [{ name: "page1", elements: [{ type: "text", name: "question1" }] }] });
     const page = create({
       type: "page", name: "page1", elements: [
@@ -142,7 +142,7 @@ describe("ElementNameGenerator", () => {
     });
     expect(page.name).toBe("page2");
     expect(page.elements.map(el => el.name)).toEqual(["question2", "question3"]);
-    expect(page.elements[1].templateElements.map(el => el.name)).toEqual(["question4"]);
+    expect(page.elements[1].templateElements.map(el => el.name)).toEqual(["inner"]);
   });
   test("getAllQuestions / getAllPanels read the elements setNewNames renamed last", () => {
     let inside: Array<string> = [];

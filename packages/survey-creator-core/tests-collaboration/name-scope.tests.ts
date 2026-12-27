@@ -71,6 +71,9 @@ describe("journal: equal names in different scopes", () => {
     move(a, find(page(a), "city"), pd(a, "pd2"), 0);
     expect(b.JSON).toEqual(a.JSON);
     expect(find(pd(b, "pd2"), "city") === cityB, "the peer keeps its instance").toBe(true);
+    a.undo();
+    expect(b.JSON).toEqual(a.JSON);
+    expect(titles(page(b))[0]).toBe("city:survey");
   });
   test("a move finds the question that the peer has moved within its scope meanwhile", () => {
     const { b, pluginB } = createLivePair(() => ({ pages: [{ name: "page1", elements: [{ type: "paneldynamic", name: "pd1", templateElements: [{ type: "text", name: "city", title: "pd1" }] }, { type: "text", name: "city", title: "survey" }] }, { name: "page2" }, { name: "page3" }] }));
@@ -101,6 +104,53 @@ describe("journal: equal names in different scopes", () => {
     expect(pluginA.records.filter(r => r.op === JournalOp.ElementMoved)).toHaveLength(0);
     expect(titles(page(b)).map(title => title.split(":")[0])).toEqual(["pd1", "pd2"]);
     expect(titles(pd(b, "pd2"))).toEqual(["other:other", "city:pd2"]);
+  });
+});
+
+describe("journal: drag and drop into a scope that has the name", () => {
+  const drag = (creator: CreatorTester, moved: any, target: any): void => {
+    const helper: any = creator.dragDropSurveyElements;
+    helper.onDragStart.fire({ draggedElement: moved }, {});
+    helper.draggedElement = moved;
+    helper.parentElement = page(creator);
+    helper.dropTarget = helper.dragOverIndicatorElement = target;
+    helper.dragOverLocation = "bottom";
+    helper.doDrop();
+    helper.onDragEnd.fire({}, { draggedElement: moved, fromElement: moved });
+  };
+  test("a peer gets the new names of a panel and its questions", () => {
+    const text = (name: string, title: string): any => ({ type: "text", name, title });
+    const { a, b } = createLivePair(() => ({ pages: [{ name: "page1", elements: [
+      { type: "panel", name: "p", elements: [text("x", "survey"), text("y", "survey")] },
+      { type: "paneldynamic", name: "pd1", templateElements: [text("x", "pd1"), text("y", "pd1"), { type: "panel", name: "p", elements: [text("z", "pd1")] }] }] }] }));
+    const panel = find(page(a), "p");
+    drag(a, panel, find(pd(a, "pd1"), "y"));
+    expect([panel.name].concat(titles(panel))).toEqual(["p1", "x1:survey", "y1:survey"]);
+    expect(b.JSON, "drop").toEqual(a.JSON);
+    a.undo();
+    expect(b.JSON, "undo").toEqual(a.JSON);
+    a.redo();
+    expect(b.JSON, "redo").toEqual(a.JSON);
+  });
+  test("onGenerateNewName returns a name of the survey", () => {
+    const { a, b } = createLivePair(() => ({ pages: [{ name: "page1", elements: [{ type: "text", name: "z", title: "Z" }, { type: "text", name: "q", title: "Q" },
+      { type: "paneldynamic", name: "pd1", templateElements: [{ type: "text", name: "q", title: "pd1" }] }] }] }));
+    a.onGenerateNewName.add((_, options) => { options.name = "z"; });
+    drag(a, find(page(a), "q"), find(pd(a, "pd1"), "q"));
+    expect(titles(pd(a, "pd1"))).toEqual(["q:pd1", "z1:Q"]);
+    expect(b.JSON).toEqual(a.JSON);
+  });
+  test("a peer gets the new name and the new place", () => {
+    const { a, b } = createLivePair();
+    drag(a, find(page(a), "city"), find(pd(a, "pd1"), "zip"));
+    expect(titles(pd(a, "pd1"))).toEqual(["city:pd1", "zip:zip", "city1:survey"]);
+    expect(b.JSON).toEqual(a.JSON);
+    a.undo();
+    expect(titles(page(a))[0]).toBe("city:survey");
+    expect(b.JSON).toEqual(a.JSON);
+    a.redo();
+    expect(titles(pd(a, "pd1"))).toEqual(["city:pd1", "zip:zip", "city1:survey"]);
+    expect(b.JSON).toEqual(a.JSON);
   });
 });
 
@@ -152,6 +202,6 @@ describe("locks: equal names in different scopes", () => {
     creator.deleteElement(find(page(creator), "city"));
     expect(find(page(creator), "city")).toBeFalsy();
     creator.undo();
-    expect(page(creator).elements[0].title).toBe("survey");
+    expect(titles(page(creator))[0]).toBe("city:survey");
   });
 });

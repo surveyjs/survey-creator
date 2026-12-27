@@ -1,4 +1,4 @@
-import { DragDropAllowEvent, DragDropCore, EventBase, getIconNameFromProxy, IElement, IPanel, ISurveyElement, JsonObject, PageModel, PanelModelBase, QuestionRowModel, Serializer, SurveyElement, SurveyModel } from "survey-core";
+import { DragDropAllowEvent, DragDropCore, EventBase, getIconNameFromProxy, IElement, IPanel, ISurveyElement, JsonObject, PageModel, PanelModelBase, Question, QuestionRowModel, Serializer, SurveyElement, SurveyModel } from "survey-core";
 import { settings } from "./creator-settings";
 import { IQuestionToolboxItem } from "./toolbox";
 import { SurveyHelper } from "./survey-helper";
@@ -83,6 +83,7 @@ export class DragDropSurveyElements extends DragDropCore<any> {
   public onGetMaxNestedPanels: () => number;
   public onGetMaxPanelNestingLevel: () => number;
   public onDragOverLocationCalculating: (options: any) => void;
+  public onElementMoving: (element: SurveyElement, scope: Question) => void;
   public get maxNestedPanels(): number { return this.onGetMaxNestedPanels ? this.onGetMaxNestedPanels() : -1; }
   public get maxPanelNestingLevel(): number { return this.onGetMaxPanelNestingLevel ? this.onGetMaxPanelNestingLevel() : -1; }
   public isAllowedToAdd: (elementType: string, container: SurveyElement) => boolean = (elementType: string, container: SurveyElement): boolean => true;
@@ -536,17 +537,23 @@ export class DragDropSurveyElements extends DragDropCore<any> {
       }
     };
 
+    const isInside = this.dragOverLocation === DropIndicatorPosition.Inside;
+    let dest = this.dragOverIndicatorElement?.isPanel ? this.dragOverIndicatorElement : this.dropTarget;
+    if (isInside) {
+      dest = dest.getPanelInDesignMode() || dest;
+    }
+
     const srcContainer = src.parent || src.page;
     let movingSurvey: SurveyModel = null;
     if (!!srcContainer) {
+      // Before the move: a name scope never has two equal names, the collaboration journal finds elements by name
+      this.onElementMoving?.(src, SurveyHelper.getNameScope(dest));
       movingSurvey = page.survey as SurveyModel;
       movingSurvey?.startMovingQuestion();
       srcContainer.removeElement(src);
     }
-    let dest = this.dragOverIndicatorElement?.isPanel ? this.dragOverIndicatorElement : this.dropTarget;
 
-    if (this.dragOverLocation === DropIndicatorPosition.Inside) {
-      dest = dest.getPanelInDesignMode() || dest;
+    if (isInside) {
       (<PanelModelBase>dest).insertElement(src);
     } else {
       const destParent = dest.parent || dest.page;
