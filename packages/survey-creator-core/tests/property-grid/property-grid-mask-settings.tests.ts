@@ -280,3 +280,23 @@ test("Date time picker pattern is a text input, min and max use the picker", () 
   expect(minQuestion["timeView"]).toBe("multiSection");
   expect(maxQuestion["timeView"]).toBe("multiSection");
 });
+
+test("Date time picker: the labels of the range fields", () => {
+  const question = <Question>Serializer.createClass("datetimepicker");
+  question.name = "q1";
+  const survey = new PropertyGridModelTester(question).survey;
+  const names = ["showRangeLabels", "startLabel", "endLabel"];
+  const questions = names.map(name => survey.getQuestionByName(name));
+  expect(questions.map(q => q.parent.name)).toEqual(["specific", "specific", "specific"]);
+  expect(questions.map(q => q.title)).toEqual(["Show start and end labels", "Start date label", "End date label"]);
+  expect(questions.map(q => q.isVisible)).toEqual([false, false, false]);
+
+  question["range"] = true;
+  expect(questions.map(q => q.isVisible)).toEqual([true, true, true]);
+  questions[1].value = "Check-in";
+  questions[2].value = "Check-out";
+  questions[0].value = false;
+  expect(question.toJSON()).toStrictEqual({
+    name: "q1", range: true, startLabel: "Check-in", endLabel: "Check-out", showRangeLabels: false
+  });
+});
