@@ -204,30 +204,21 @@ export class DragDropSurveyElements extends DragDropCore<any> {
       return DragDropSurveyElements.newGhostPage;
     }
 
+    // By the enclosing nodes: a name is unique inside its scope only
+    const dropTarget: any = SurveyHelper.findElementByNode(this.survey, dropTargetNode, this.dropTargetDataAttributeName.slice(1, -1));
     // drop to page
-    let page: any = this.survey.getPageByName(dataAttributeValue);
-    if (page) {
-      return page;
+    if (dropTarget.isPage) {
+      return dropTarget;
     }
 
     // drop to question or panel
-    let dropTarget: any;
-    let dragOverElement: any;
-
-    this.survey.pages.forEach((page: PageModel) => {
-      const question = page.getElementByName(dataAttributeValue);
-      if (question) {
-        dropTarget = question;
-        dragOverElement = question;
-      }
-    });
     if (!dropTarget.page) {
       const nearestDropTargetPageElement = dropTargetNode.parentElement.closest<HTMLElement>("[data-sv-drop-target-page]");
       dataAttributeValue = nearestDropTargetPageElement.dataset.svDropTargetPage;
       let page: any = this.survey.getPageByName(dataAttributeValue);
       dropTarget.__page = page;
     }
-    this.dragOverIndicatorElement = dragOverElement;
+    this.dragOverIndicatorElement = dropTarget;
     if (this.dragOverIndicatorElement != oldDragOverIndicatorElement) {
       this.removeDragOverMarker(oldDragOverIndicatorElement);
     }

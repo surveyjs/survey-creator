@@ -1,5 +1,5 @@
 import { Helpers, JsonObject, Serializer, SurveyModel, settings } from "survey-core";
-import { SurveyCreatorModel } from "survey-creator-core";
+import { SurveyCreatorModel, SurveyHelper } from "survey-creator-core";
 import {
   IJournalApplyResult,
   IJournalArrayChangedPayload,
@@ -36,6 +36,8 @@ export interface IJournalApplyOptions {
 // `onModified` paths are driven by survey events outside the suppressed
 // pipeline (e.g. PAGE_ADDED).
 export class JournalApplier {
+  // The items inserted by an arrayChanged record -> its seq: an elementMoved record may replace it, see applyElementMoved
+  private insertedItems: WeakMap<any, number> = new WeakMap();
   constructor(private creator: SurveyCreatorModel, private recorder: JournalRecorder, private guard?: JournalStackGuard) { }
 
   public apply(input: IJournalRecord | Array<IJournalRecord> | string, options: IJournalApplyOptions = {}): Array<IJournalApplyResult> {
@@ -92,7 +94,7 @@ export class JournalApplier {
         this.applyPropertyChanged(<IJournalPropertyChangedPayload>record.payload);
         break;
       case JournalOp.ArrayChanged:
-        this.applyArrayChanged(<IJournalArrayChangedPayload>record.payload);
+        this.applyArrayChanged(<IJournalArrayChangedPayload>record.payload, record.seq);
         break;
       case JournalOp.ElementRemoved:
         this.applyElementRemoved(<IJournalElementRemovedPayload>record.payload);
@@ -104,7 +106,7 @@ export class JournalApplier {
         this.applyElementConverted(<IJournalElementConvertedPayload>record.payload);
         break;
       case JournalOp.ElementMoved:
-        this.applyElementMoved(<IJournalElementMovedPayload>record.payload);
+        this.applyElementMoved(<IJournalElementMovedPayload>record.payload, record.seq);
         break;
       case JournalOp.FullSnapshot:
         this.creator.JSON = (<IJournalFullSnapshotPayload>record.payload).json;
@@ -172,7 +174,7 @@ export class JournalApplier {
       if (locStr.getLocaleText(loc) !== text) locStr.setLocaleText(loc, text);
     }
   }
-  private applyArrayChanged(payload: IJournalArrayChangedPayload): void {
+  private applyArrayChanged(payload: IJournalArrayChangedPayload, seq: number): void {
     const array: any = resolveLocator(payload.target, this.survey);
     if (!Array.isArray(array)) throw new Error("Cannot resolve array: " + JSON.stringify(payload.target));
     if (Array.isArray(payload.fullValue)) {
@@ -197,16 +199,48 @@ export class JournalApplier {
       if (this.tryMoveExistingElement(payload.target, array, added.item, index)) continue;
       const item = deserializeValue(added.item);
       array.splice(index, 0, item);
+      this.restoreName(item, added.item);
+      if (!!item && typeof item === "object")this.insertedItems.set(item, seq);
       this.ensureFirstRendering(item);
     }
   }
-  private applyElementMoved(payload: IJournalElementMovedPayload): void {
+  // The creator renames an added question whose name another scope has
+  private restoreName(item: any, serializedItem: any): void {
+    const name = serializedItem?.json?.name;
+    if (!name || !item.parent || item.name === name) return;
+    if (!this.findInScope(name, SurveyHelper.getNameScope(item))) item.name = name;
+  }
+  private findInScope(name: string, scope: any): any {
+    return [].concat(this.survey.getAllQuestions(false, true), this.survey.getAllPanels(false, true))
+      .filter(el => el.name === name && !!el.parent && SurveyHelper.getNameScope(el) === scope)[0];
+  }
+  // The element a move takes: in its array, or elsewhere in the same name scope as a peer may have moved it meanwhile
+  private findMovedElement(from: string, name: string): any {
+    const array: any = resolveLocator(from, this.survey);
+    const element = Array.isArray(array) ? findItemByIdentity(array, name) : undefined;
+    if (!!element) return element;
+    for (let path = splitPointer(from).container; !!path; path = splitPointer(path).container) {
+      const container: any = resolveElementContainer(path, this.survey);
+      if (!!container && !Array.isArray(container)) return this.findInScope(name, SurveyHelper.getNameScope(container));
+      // The template is gone together with its question, and so are its names
+      if (splitPointer(path).key === "template") return undefined;
+    }
+    return this.findInScope(name, null);
+  }
+  private applyElementMoved(payload: IJournalElementMovedPayload, seq: number): void {
     const array: any = resolveLocator(payload.to, this.survey);
     if (!Array.isArray(array)) {
       throw new JournalSyncError("Cannot apply element move: destination array not found: " + JSON.stringify(payload.to));
     }
-    if (!!findItemByIdentity(array, payload.key)) return; // already moved - no-op for idempotency
-    const existing: any = this.survey.getQuestionByName(String(payload.key)) || this.survey.getPanelByName(String(payload.key));
+    // This very record has been applied as an addition: the original takes the place of the copy. The name is checked
+    // as every peer numbers its own records.
+    const copy = array.filter(item => this.insertedItems.get(item) === seq && item.name === payload.key)[0];
+    if (!copy && !!findItemByIdentity(array, payload.key)) return; // already moved - no-op for idempotency
+    const existing: any = this.findMovedElement(payload.from, String(payload.key));
+    if (!!copy) {
+      if (!existing || existing === copy) return;
+      this.removeArrayItem(array, array.indexOf(copy));
+    }
     if (!existing) {
       throw new JournalSyncError("Cannot apply element move: \"" + payload.key + "\" not found (from " + JSON.stringify(payload.from) + " to " + JSON.stringify(payload.to) + ")");
     }
@@ -228,12 +262,13 @@ export class JournalApplier {
     if (!isSerializedSurveyObj(serializedItem) || !serializedItem.json) return false;
     const name = serializedItem.json.name;
     if (!name) return false;
-    const existing: any = this.survey.getQuestionByName(name) || this.survey.getPanelByName(name);
-    if (!existing) return false;
-    const parent: any = existing.parent;
-    if (!parent || typeof parent.removeElement !== "function" || parent.elements === array) return false;
     const dest: any = resolveElementContainer(splitPointer(target).container, this.survey);
     if (!dest || typeof dest.addElement !== "function") return false;
+    // Another scope has its own element with this name
+    const existing: any = this.findInScope(name, SurveyHelper.getNameScope(dest));
+    if (!existing) return false;
+    const parent: any = existing.parent;
+    if (typeof parent.removeElement !== "function" || parent.elements === array) return false;
     this.relocateElement(existing, dest, index, array.length);
     return true;
   }

@@ -8,6 +8,7 @@ import {
   SurveyModel
 } from "survey-core";
 import { EditableObject } from "../../editable-object";
+import { SurveyHelper } from "../../survey-helper";
 
 export interface IUndoRedoChange {
   object: any;
@@ -351,6 +352,8 @@ export class UndoRedoArrayAction implements IUndoRedoAction {
   private _index: number = 0;
   private _itemsToAdd: any[] = [];
   private _deletedItems: any[] = [];
+  // Where the sender is now: another object is there once the sender is disposed
+  private _senderPath: Array<string>;
 
   constructor(
     private _propertyName: string,
@@ -361,6 +364,7 @@ export class UndoRedoArrayAction implements IUndoRedoAction {
     this._index = arrayChanges.index;
     this._itemsToAdd = arrayChanges.itemsToAdd;
     this._deletedItems = arrayChanges.deletedItems;
+    this._senderPath = SurveyHelper.getElementPath(_sender);
   }
   apply(): void {
     this.rollback();
@@ -400,14 +404,14 @@ export class UndoRedoArrayAction implements IUndoRedoAction {
   }
   private getSenderElement(): Base {
     if (!this._sender.isDisposed || !this.survey) return this._sender;
-    const name = this._sender["name"];
     if (this._sender["isPage"] === true) {
       if (this.survey.pages.length === 0) return this.survey.addNewPage();
-      return this.survey.getPageByName(name);
+      return this.survey.getPageByName(this._sender["name"]);
     }
-    if (this._sender["isPanel"] === true) return this.survey.getPanelByName(name);
-    if (this._sender["isQuestion"] === true) return this.survey.getQuestionByName(name);
-    return this._sender;
+    if (!SurveyHelper.isPanelOrQuestion(this._sender)) return this._sender;
+    const res = SurveyHelper.findElementByPath(this.survey, this._senderPath);
+    // The panel of a template and a detail panel have no name, their path ends with the question
+    return this._sender["isPanel"] && res?.isQuestion ? res.getPanelInDesignMode() : res;
   }
   private getItemsToAdd(): Array<any> {
     const res = [];

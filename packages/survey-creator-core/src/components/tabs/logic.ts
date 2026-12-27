@@ -2,6 +2,7 @@ import { SurveyModel, Base, Serializer, Event, ExpressionRunner, Question, HashT
 import { editorLocalization } from "../../editorLocalization";
 import { ISurveyCreatorOptions, EmptySurveyCreatorOptions, settings } from "../../creator-settings";
 import { ISurveyLogicItemOwner, SurveyLogicItem, SurveyLogicAction } from "./logic-items";
+import { SurveyHelper } from "../../survey-helper";
 import { SurveyLogicTypes, SurveyLogicType, ISurveyLogicType } from "./logic-types";
 import "./logic.scss";
 
@@ -157,9 +158,11 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
       this.onChangedCallback(item, changeType);
     }
   }
-  public renameQuestion(oldName: string, newName: string): void {
-    this.items.forEach(item => item.renameQuestion(oldName, newName));
-    this.invisibleItems.forEach(item => item.renameQuestion(oldName, newName));
+  // scope: the question's name scope, see SurveyHelper.getNameScope
+  public renameQuestion(oldName: string, newName: string, scope?: Question): void {
+    this.getNameScopes(oldName, scope).forEach(nameScope => {
+      this.items.concat(this.invisibleItems).forEach(item => item.renameQuestion(oldName, newName, nameScope));
+    });
   }
   public renameItemValue(item: ItemValue, oldValue: any): void {
     const question = this.getItemValueQuestion(item, oldValue);
@@ -196,9 +199,11 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
     const owner: any = item.locOwner;
     return owner.isQuestion ? owner : null;
   }
-  public removeQuestion(name: string) {
-    this.removeQuestionCore(name, this.items);
-    this.removeQuestionCore(name, this.invisibleItems);
+  public removeQuestion(name: string, scope?: Question) {
+    this.getNameScopes(name, scope).forEach(nameScope => {
+      this.removeQuestionCore(name, nameScope, this.items);
+      this.removeQuestionCore(name, nameScope, this.invisibleItems);
+    });
   }
   public hasError(): boolean {
     if (!this.editableItem) return false;
@@ -263,9 +268,15 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
     return [];
   }
   protected onReadOnlyChanged(): void { }
-  private removeQuestionCore(name: string, items: Array<SurveyLogicItem>) {
+  // Without a scope the name is of a survey question, or of the records that have it if the survey doesn't
+  private getNameScopes(name: string, scope: Question): Array<Question> {
+    if (scope !== undefined) return [scope];
+    const scopes = new Set(this.survey.getAllQuestions(false, true).filter(q => q.name === name).map(q => SurveyHelper.getNameScope(q)));
+    return scopes.size === 0 || scopes.has(null) ? [null] : Array.from(scopes);
+  }
+  private removeQuestionCore(name: string, scope: Question, items: Array<SurveyLogicItem>) {
     for (var i = 0; i < items.length; i++) {
-      items[i].removeQuestion(name);
+      items[i].removeQuestion(name, scope);
     }
   }
   public addNew() {
@@ -356,7 +367,15 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
     for (var i = 0; i < elements.length; i++) {
       this.buildItemsByElement(elements[i], res, hash, showInUI);
     }
+    if (!showInUI) {
+      this.getUnlistedElements(elements).forEach(el => this.buildItemsByElement(el, res, hash));
+    }
     return res;
+  }
+  // The Logic tab doesn't show the elements of a nested template or of a choice, but their expressions follow a rename
+  private getUnlistedElements(listed: Array<Base>): Array<Base> {
+    const elements = new Set<Base>(listed);
+    return [].concat(this.survey.getAllQuestions(false, true), this.survey.getAllPanels(false, true)).filter(el => !elements.has(el));
   }
   protected getAllElements(): Array<Base> {
     var res = [];
@@ -413,30 +432,31 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
     element: Base,
     dest: Array<SurveyLogicItem>,
     hash: HashTable<SurveyLogicItem>,
-    showInUI: boolean
+    showInUI?: boolean
   ) {
     var types = this.getElementAllTypes(element);
     for (var i = 0; i < this.logicTypes.length; i++) {
       var lt = this.logicTypes[i];
-      if (lt.showInUI !== showInUI) continue;
+      if (showInUI !== undefined && lt.showInUI !== showInUI) continue;
       var expression = element[lt.propertyName];
       if (lt.hasNeededTypes(types) && !Helpers.isValueEmpty(expression)) {
-        var key = this.getLogicItemHashKey(expression, element);
+        var action = this.createNewAction(lt, element);
+        var key = this.getLogicItemHashKey(expression, action);
         var item = hash[key];
         if (!item) {
           item = new SurveyLogicItem(this, expression);
           hash[key] = item;
           dest.push(item);
         }
-        var action = this.createNewAction(lt, element);
         item.addNewAction(action);
       }
     }
   }
-  private getLogicItemHashKey(expression: string, element: Base): string {
-    const parentQuestion = this.getParentQuestion(element);
-    const parentName = !!parentQuestion ? "@" + parentQuestion.name : "";
-    return parentName + expression.replace(" ", "").toLowerCase();
+  private getLogicItemHashKey(expression: string, action: SurveyLogicAction): string {
+    // The parent question besides the scope: a rule of a column and the same rule of a detail question are two items
+    const scope = /\{\s*(panel|row)\./i.test(expression) ? action.nameScope : null;
+    const owners = [this.getParentQuestion(action.element), scope].map(owner => !!owner ? owner.uniqueId : "");
+    return owners.join("@") + "@" + expression.replace(" ", "").toLowerCase();
   }
   private getParentQuestion(element: Base): Question {
     const parentQuestion = (<any>element).parentQuestion;

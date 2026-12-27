@@ -125,9 +125,15 @@ export class ExpressionRemoveVariable {
     op: Survey.Variable,
     variable: string
   ): Survey.Operand {
-    if (op.variable !== variable) return op;
+    if (!this.isReference(op.variable.toLowerCase(), variable.toLowerCase())) return op;
     this.wasRemoved = true;
     return null;
+  }
+  // The same names a rename rewrites: {city}, {city.row1}, {city[0].q1} and {city-total.col1}
+  private isReference(name: string, variable: string): boolean {
+    // {panel.city} and {row.city} are names of a record, not a path in a survey question named "panel" or "row"
+    if (variable === "panel" || variable === "row") return name === variable;
+    return name === variable || [".", "[", Survey.settings.matrix.totalsSuffix + "."].some(postfix => name.indexOf(variable + postfix) === 0);
   }
   private processUnary(
     op: Survey.UnaryOperand,

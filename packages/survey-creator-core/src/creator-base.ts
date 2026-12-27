@@ -3527,6 +3527,7 @@ export class SurveyCreatorModel extends Base
   private isCopyingPage: boolean;
 
   protected deleteObjectCore(obj: any) {
+    const scope = SurveyHelper.getNameScope(obj);
     if (obj.isPage) {
       var newPage = this.getNextPage(obj);
       obj.delete(false);
@@ -3545,7 +3546,7 @@ export class SurveyCreatorModel extends Base
       type: "OBJECT_DELETED",
       target: obj
     });
-    this.updateConditionsOnRemove(obj);
+    this.updateConditionsOnRemove(obj, scope);
   }
   private getNextPage(page: PageModel): PageModel {
     var index = this.survey.pages.indexOf(page);
@@ -3563,8 +3564,8 @@ export class SurveyCreatorModel extends Base
     if (!this.checkOnElementDeleting(obj)) return;
     this.deleteObjectCore(obj);
   }
-  protected updateConditionsOnRemove(obj: any) {
-    this.renameUpdater.onRemoved(obj);
+  protected updateConditionsOnRemove(obj: any, scope?: Question) {
+    this.renameUpdater.onRemoved(obj, scope);
   }
   private checkOnElementDeleting(obj: any): boolean {
     const options = {

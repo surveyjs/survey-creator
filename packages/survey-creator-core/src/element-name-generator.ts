@@ -25,7 +25,7 @@ export interface IElementNameGeneratorOwner {
 export class ElementNameGenerator {
   private newQuestions: Array<any> = [];
   private newPanels: Array<any> = [];
-  private newQuestionChangedNames: {};
+  private renamedQuestions: Array<{ element: any, oldName: string, newName: string }> = [];
 
   constructor(private owner: IElementNameGeneratorOwner) {}
 
@@ -100,12 +100,12 @@ export class ElementNameGenerator {
   public setNewNames(element: ISurveyElement) {
     this.newQuestions = [];
     this.newPanels = [];
-    this.newQuestionChangedNames = {};
+    this.renamedQuestions = [];
     this.setNewNamesCore(element);
     this.updateNewElementExpressions(element);
   }
   private updateNewElementExpressions(element: ISurveyElement) {
-    if (Object.keys(this.newQuestionChangedNames).length === 0) return;
+    if (this.renamedQuestions.length === 0) return;
     const survey = this.owner.createSurvey({}, "updateNewElementExpressions", (survey: SurveyModel): void => {
       survey.setDesignMode(true);
       if (element.isPage) {
@@ -116,13 +116,28 @@ export class ElementNameGenerator {
       }
     });
     const logic = new SurveyLogic(survey);
-    for (let key in this.newQuestionChangedNames) {
-      logic.renameQuestion(key, this.newQuestionChangedNames[key]);
-    }
-    survey.getAllQuestions(false, true).forEach(q => {
-      const valName = q["valueName"];
-      if (valName && this.newQuestionChangedNames[valName]) {
-        q["valueName"] = this.newQuestionChangedNames[valName];
+    const questions = survey.getAllQuestions(false, true);
+    this.renamedQuestions.forEach(({ element, oldName, newName }) => {
+      const scope = SurveyHelper.getNameScope(element);
+      logic.renameQuestion(oldName, newName, scope);
+      if (!scope) {
+        this.renameInCopyFromRecord(logic, oldName, newName);
+      }
+      questions.forEach(q => {
+        if (q["valueName"] === oldName && SurveyHelper.getNameScope(q) === scope) {
+          q["valueName"] = newName;
+        }
+      });
+    });
+  }
+  // The questions of an element copied from a record read each other as {panel.q1} or {row.q1}
+  private renameInCopyFromRecord(logic: SurveyLogic, oldName: string, newName: string): void {
+    logic.items.concat(logic.invisibleItems).forEach(item => {
+      if (item.actions.every(action => !SurveyHelper.getNameScope(action.element))) {
+        item.renameQuestion("panel." + oldName, "panel." + newName);
+      }
+      if (item.actions.every(action => !action.nameScope)) {
+        item.renameQuestion("row." + oldName, "row." + newName);
       }
     });
   }
@@ -163,8 +178,8 @@ export class ElementNameGenerator {
     var elType = element["getType"]();
     var newName = this.getNewName(elType, element.isPanel);
     if (newName != element.name) {
-      if (element.isQuestion) {
-        this.newQuestionChangedNames[element.name] = newName;
+      if (element.isQuestion && !!element.name) {
+        this.renamedQuestions.push({ element, oldName: element.name, newName });
       }
       element.name = newName;
     }
@@ -215,7 +230,7 @@ export class ElementNameGenerator {
       (el: SurveyElement, allElements: Array<SurveyElement>): void => {
         const oldName = el.name;
         el.name = SurveyHelper.getNewQuestionName(allElements);
-        logic.renameQuestion(oldName, el.name);
+        logic.renameQuestion(oldName, el.name, SurveyHelper.getNameScope(el));
       });
   }
   private updateAddingCalculatedValules(survey: SurveyModel): void {
@@ -224,7 +239,7 @@ export class ElementNameGenerator {
       (el: SurveyElement, allElements: Array<SurveyElement>): void => {
         const oldName = el.name;
         el.name = SurveyHelper.getNewName(allElements, "var");
-        logic.renameQuestion(oldName, el.name);
+        logic.renameQuestion(oldName, el.name, null);
       });
   }
   private updateAddingElements(survey: SurveyModel, changingElements: Array<SurveyElement>,

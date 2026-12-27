@@ -41,6 +41,18 @@ export class SurveyLogicAction {
   public get survey(): SurveyModel {
     return this.surveyValue;
   }
+  // The record that {panel.city} and {row.city} of the expression are read from
+  public get nameScope(): Question {
+    return this.isRowsExpression ? <Question>this.element : SurveyHelper.getNameScope(this.element);
+  }
+  public isInNameScope(scope: Question): boolean {
+    if (this.nameScope === scope) return true;
+    return this.isRowsExpression && SurveyHelper.getNameScopePrefix(scope) === "panel." && SurveyHelper.getNameScope(this.element) === scope;
+  }
+  // rowsVisibleIf runs in the rows of its matrix: {row.city} is there its own, {panel.city} is of the panel around the matrix
+  private get isRowsExpression(): boolean {
+    return this.logicTypeName === "matrixdropdown_rowsVisibleIf";
+  }
   public apply(expression: string, isRenaming: boolean = false): void {
     if (!!this.element && !!this.logicType) {
       this.element[this.logicType.propertyName] = expression;
@@ -128,7 +140,7 @@ export class SurveyLogicAction {
     if (!this.element || !this.logicType) return;
     const qNames = this.questionNames;
     for (let i = 0; i < qNames.length; i++) {
-      if (this.element[qNames[i]] === name) {
+      if (this.element[qNames[i]]?.toLowerCase() === name.toLowerCase()) {
         this.element[qNames[i]] = "";
       }
     }
@@ -299,17 +311,18 @@ export class SurveyLogicItem {
     this.removedActions = [];
     this.applyExpression(expression, false);
   }
-  public renameQuestion(oldName: string, newName: string): void {
-    if (!oldName || !newName || oldName === newName) return;
+  // scope: the question's name scope, see SurveyHelper.getNameScope
+  public renameQuestion(oldName: string, newName: string, scope: Question = null): void {
+    if (!oldName || !newName || oldName === newName || !this.canReadNamesOf(scope)) return;
     // "{matrix-total.column}" refers to a column total of the matrix "matrix"
     const postFixes = [surveyLibSettings.expressionVariableDelimiters.end, ".", "["];
     const totalsSuffix = surveyLibSettings.matrix.totalsSuffix;
     if (!!totalsSuffix) {
       postFixes.push(totalsSuffix + ".");
     }
-    ["", "panel.", "row."].forEach(prefix =>
-      this.renameQuestionInExpression(prefix + oldName, prefix + newName, postFixes)
-    );
+    const prefix = SurveyHelper.getNameScopePrefix(scope);
+    this.renameQuestionInExpression(prefix + oldName, prefix + newName, postFixes);
+    if (!!scope) return;
     var ops = this.actions;
     for (var i = 0; i < ops.length; i++) {
       ops[i].renameQuestion(oldName, newName);
@@ -317,7 +330,7 @@ export class SurveyLogicItem {
   }
   public renameColumn(question: Question, column: MatrixDropdownColumn, oldName: string): void {
     if (!this.canUpdateExpressionByQuestion(question)) return;
-    if (this.actions[0].parentElement === question) {
+    if (this.canReadNamesOf(question)) {
       this.renameQuestionInExpression("row." + oldName, "row." + column.name, [surveyLibSettings.expressionVariableDelimiters.end]);
     }
     const rows: Array<ItemValue> = question["rows"];
@@ -331,11 +344,9 @@ export class SurveyLogicItem {
   }
   public renameItemValue(question: Question, item: ItemValue, oldValue: any): void {
     if (!this.canUpdateExpressionByQuestion(question)) return;
-    if (!!question.parentQuestion) {
-      if (Array.isArray(question.parentQuestion["rows"])) {
-        this.renameDropdownColumnItemValue(question, item, oldValue);
-      }
-      if (this.actions[0].parentElement !== question.parentQuestion) return;
+    const scope = SurveyHelper.getNameScope(question);
+    if (!!scope && Array.isArray(scope["rows"])) {
+      this.renameDropdownColumnItemValue(question, scope, item, oldValue);
     }
     if (!this.isQuestionInExpression(question)) return;
     const questionName = this.getItemValueQuestionName(question).toLocaleLowerCase();
@@ -354,12 +365,11 @@ export class SurveyLogicItem {
       this.applyExpression(newExpression, true);
     }
   }
-  private renameDropdownColumnItemValue(question: Question, item: ItemValue, oldValue: any): void {
-    const matrix: Question = question.parentQuestion;
+  private renameDropdownColumnItemValue(question: Question, matrix: Question, item: ItemValue, oldValue: any): void {
     if (!this.isQuestionInExpression(matrix)) return;
     const columnPostFix = "." + question.getValueName();
     if (!this.isStrContainsInExpression(columnPostFix + surveyLibSettings.expressionVariableDelimiters.end)) return;
-    const questionPrefix = matrix.getValueName() + ".";
+    const questionPrefix = this.getItemValueQuestionName(matrix) + ".";
     const rows: Array<ItemValue> = matrix["rows"];
     let newExpression = this.expression;
     for (var i = 0; i < rows.length; i++) {
@@ -379,24 +389,27 @@ export class SurveyLogicItem {
   private canUpdateExpressionByQuestion(question: Question): boolean {
     return !!this.expression && !!question.name && this.actions.length > 0;
   }
+  // The names of the survey are read from everywhere, the names of a record only from this record
+  private canReadNamesOf(scope: Question): boolean {
+    return !scope || this.actions.some(action => action.isInNameScope(scope));
+  }
   private isQuestionInExpression(question: Question): boolean {
-    return this.isStrContainsInExpression(this.getItemValueQuestionName(question).toLocaleLowerCase());
+    return this.canReadNamesOf(SurveyHelper.getNameScope(question)) &&
+      this.isStrContainsInExpression(this.getItemValueQuestionName(question).toLocaleLowerCase());
   }
   private isStrContainsInExpression(str: string): boolean {
     if (!str) return false;
     return this.expression.toLocaleLowerCase().indexOf(str.toLocaleLowerCase()) > -1;
   }
   private getItemValueQuestionName(question: Question): string {
-    const valName = question.getValueName();
-    if (!!question.parentQuestion) {
-      if (question.parentQuestion.isDescendantOf("paneldynamic")) return "panel." + valName;
-      if (question.parentQuestion.isDescendantOf("matrixdropdownbase")) return "row." + valName;
-    }
-    return valName;
+    return SurveyHelper.getNameScopePrefix(SurveyHelper.getNameScope(question)) + question.getValueName();
   }
-  public removeQuestion(name: string): void {
-    this.removeQuestionInExpression(name);
-    this.clearActionsReferenceToQuestion(name);
+  public removeQuestion(name: string, scope: Question = null): void {
+    if (!this.canReadNamesOf(scope)) return;
+    this.removeQuestionInExpression(SurveyHelper.getNameScopePrefix(scope) + name);
+    if (!scope) {
+      this.clearActionsReferenceToQuestion(name);
+    }
   }
   private clearActionsReferenceToQuestion(name: string): void {
     this.actions.forEach(action => action.clearReferenceToQuestion(name));
