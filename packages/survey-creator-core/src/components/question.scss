@@ -734,8 +734,13 @@ svc-question,
       & > .svc-panel__add-new-question-container,
       & > .svc-carry-forward-panel-wrapper,
       & > .svc-image-question-controls,
+      & > .svc-html-question,
       & > .sd-file,
       & > sv-ng-file-question {
+        display: none;
+      }
+      // Angular and Vue wrap the editor in a component host, so it is not always a direct child.
+      .svc-html-question {
         display: none;
       }
       .svc-question__drop-indicator {
@@ -820,7 +825,7 @@ svc-question,
 
 .svc-question__drag-area {
   position: absolute;
-  cursor: move;
+  cursor: grab;
   top: 0;
   left: 0;
   height: var(--sjs2-size-x350, 28px);
@@ -957,7 +962,7 @@ svc-question,
   display: flex;
   justify-content: center;
   position: relative;
-  margin-top: var(--sjs2-spacing-x050, 4px);
+  margin-top: var(--sjs2-spacing-x200, 16px);
   margin-bottom: var(--sjs2-spacing-x200, 16px);
 }
 
@@ -978,6 +983,11 @@ svc-question,
 @container (max-width: #{$sd-panel-medium-min-width}) {
   .svc-panel__placeholder {
     display: none;
+  }
+
+  // No placeholder text above the button: no gap, so the button stays centered in the frame
+  .svc-panel__add-new-question-container {
+    margin-top: 0;
   }
 
   .svc-panel__placeholder_frame {
@@ -1093,6 +1103,11 @@ svc-question,
     margin-top: var(--sjs2-spacing-x200, 16px);
   }
 
+  // the expression's field is as far from the title as the input of any other question
+  &.svc-question__content--expression .svc-carry-forward-panel {
+    margin-top: 0;
+  }
+
   .sd-question__content {
     min-width: min(var(--sjs2-size-x800), 100%);
     // margin-left: var(--sjs2-spacing-negative-x500, -40px);
@@ -1121,7 +1136,7 @@ svc-question,
   }
 }
 
-// The expression banner shows the "Edit expression" link under the expression.
+// The expression banner: the expression, or its field, takes the whole banner, with no background and no padding.
 // Inside the container query: a narrow container hides every banner (carry-forward-panel.scss).
 @container (min-width: #{$sd-panel-medium-min-width}) {
   .svc-question__content--expression {
@@ -1129,7 +1144,9 @@ svc-question,
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: var(--sjs2-spacing-x300, 24px);
+      padding: 0;
+      border-radius: 0;
+      background: none;
 
       // A long question name has no line break opportunities
       & > span:first-child {

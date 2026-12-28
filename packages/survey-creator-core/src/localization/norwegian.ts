@@ -29,6 +29,8 @@ export var nbStrings = {
     checkbox: "Sjekkboks",
     // "Long Text"
     comment: "Kommentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Bildevelger",
     // [Auto-translated] "Ranking"
@@ -184,6 +186,22 @@ export var nbStrings = {
     expressionSyntaxError: "Syntaksfeil.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semantisk feil.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Mente du {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Sett inn spørsmål eller variabel",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Sett inn funksjon",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Skriv for å søke...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Forslag",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Avkastning: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Vis detaljer",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Skjul detaljer",
     // "Toolbox"
     toolbox: "Verktøyliste",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var nbStrings = {
     saved: "Lagret",
     // "Error! Editor content is not saved."
     saveError: "Feil! Skjema innhold er ikke lagret.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Språkinnstillinger",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Tema innstillinger",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var nbStrings = {
     translationShowAllStrings: "Vis alle strenger",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Bare brukte strenger",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Brukte strenger",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Strenger å vise frem",
     // "All Pages"
     translationShowAllPages: "Vis alle sider",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var nbStrings = {
     translationSource: "Kilde: ",
     // [Auto-translated] "Target: "
     translationTarget: "Mål: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "Streng",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Kildespråk",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var nbStrings = {
     translationProgress: "{0} av {1} strenger oversatt",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Er du sikker på at du ønsker å slette alle oversatte strenger for det valgte språket?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Skjemavisning",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Rutenettvisning",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Form",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Rutenett",
+    // [Auto-translated] "View"
+    translationView: "Vis",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Oversett manuelt",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Fjern alt",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Klarer du alle oversettelser for {0}?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Du kan gjenopprette disse oversettelsene med «Angre».",
+    // [Auto-translated] "Actions"
+    translationActions: "Handlinger",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Last ned som CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Oversett strenger",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var nbStrings = {
     surveyJsonImportButton: "Importere",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Kopiere til utklippstavlen",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Format JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Tilbakestill temainnstillinger til standard",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var nbStrings = {
     choicesLoadedFromWebLinkText: "Gå til innstillinger",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Forhåndsvisning av alternativer for lastet valg",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Ingen uttrykksmengde",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Redigeringsuttrykk",
     // [Auto-translated] "HTML content will be here."
@@ -822,36 +860,54 @@ export var nbStrings = {
       expression: "Uttrykk"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Datakilde",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Vis filterbrikker",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Vis Filter-knappen",
-      // [Auto-translated] "Show search"
-      showSearch: "Vis søk",
-      // [Auto-translated] "Search in"
-      searchFields: "Søk i",
-      // [Auto-translated] "Presets"
-      items: "Forhåndsinnstillinger",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Spørsmål som skal filtreres",
+      // [Auto-translated] "Filter fields"
+      fields: "Filterfelt",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Vis hurtigfiltre",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Vis søkefelt",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Felt å søke i",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Søk i plassholdertekst",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Vis knappen for alle filtre",
+      // [Auto-translated] "Filter presets"
+      presets: "Filterforhåndsinnstillinger",
       // [Auto-translated] "Default preset"
-      defaultItem: "Standard forhåndsinnstilling",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Tillat flere forhåndsinnstillinger",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Tillat respondenter å legge til forhåndsinnstillinger"
+      defaultPreset: "Standard forhåndsinnstilling",
+      // [Auto-translated] "Show presets"
+      showPresets: "Vis forhåndsinnstillinger",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Tillat brukere å redigere forhåndsinnstillinger",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Tillat brukere å legge til forhåndsinnstillinger",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Tillat brukere å slette forhåndsinnstillinger"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Forhåndsinnstilt navn",
       // [Auto-translated] "Preset title"
       title: "Forhåndsbestemt tittel",
       // [Auto-translated] "Filter expression"
       expression: "Filteruttrykk",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Tillat redigering",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Tillat sletting"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Tillat brukere å redigere denne forhåndsinnstillingen",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Tillat brukere å slette denne forhåndsinnstillingen"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Feltnavn",
+      // [Auto-translated] "Field title"
+      title: "Felttittel",
+      // [Auto-translated] "Available operators"
+      operators: "Tilgjengelige operatører",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Vis i hurtigfiltre"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var nbStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Hvert alternativ i en egen kolonne",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Tillat sortering etter denne kolonnen",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Tillat filtrering etter denne kolonnen"
+      allowSort: "Tillat sortering etter denne kolonnen"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1064,8 +1118,8 @@ export var nbStrings = {
     conditionSelectPanel: "Velg panel...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Trykk ctrl+mellomrom for å få hint til å fullføre formler",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Gjennomgå før du sender inn",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Forhåndsvis svar før innsending",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Aktivert av en betingelse",
     // [Auto-translated] "Reset"
@@ -1109,7 +1163,9 @@ export var nbStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Ingen sorteringsnivåer",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Ingen forhåndsinnstillinger",
+    "listIsEmpty@filterPresets": "Ingen forhåndsinnstillinger",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Ingen felt",
     // [Auto-translated] "Add choice"
     "addNew@choices": "Legg til valg",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var nbStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Legg til sorteringsnivå",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Legg til forhåndsinnstilling",
+    "addNew@filterPresets": "Legg til forhåndsinnstilling",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Legg til felt",
     // "Value"
     value: "Verdi",
     // "Text"
@@ -1252,10 +1310,6 @@ export var nbStrings = {
     pageSize: "Rader per side",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "La brukere sortere rader",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Tillat filtrering etter dette spørsmålet",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Filteroperatører",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Maksimale sorteringsnivåer",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export var nbStrings = {
     ruleIsNotSet: "Regelen er feil",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Legg til i undersøkelsesresultatene",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Beregn kun ut fra gjennomført undersøkelse",
     // "Make the title and description visible"
     showTitle: "Vis/skjul tittel",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export var nbStrings = {
     completeText: "Fullfør knapp tekst",
     // "\"Review Answers\" button text"
     previewText: "Forhåndsvisning knapp tekst",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Vis forhåndsvisningssiden i navigasjonen",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Forhåndsvis sidetittel i navigasjon",
     // "\"Edit Answer\" button text"
     editText: "Rediger knapp tekst",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var nbStrings = {
     autoFocusFirstQuestion: "Sett fokus på første spørsmål når en endrer side",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktiver snarveier til valg",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Vis formateringsverktøylinjen",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Show-tastaturtips",
     // "Question order"
@@ -1814,8 +1876,8 @@ export var nbStrings = {
       sliderSettings: "Innstillinger for glidebryter",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Filterinnstillinger",
-      // [Auto-translated] "Presets"
-      presets: "Forhåndsinnstillinger",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Filterforhåndsinnstillinger",
       // "Choices from a Web Service"
       choicesByUrl: "Valg fra web",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export var nbStrings = {
       // [Auto-translated] "Hidden"
       off: "Skjult"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Sum",
     // [Auto-translated] "Count"
@@ -2621,6 +2687,16 @@ export var nbStrings = {
       survey: "Samme som undersøkelse",
       // [Auto-translated] "Same as container"
       container: "Samme som container"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Alltid",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Når redaktøren har fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Når tekst er valgt",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Aldri (kun hurtigtaster)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export var nbStrings = {
       progressBarLocation: "Angir plasseringen av fremdriftslinjen. \"Auto\"-verdien viser fremdriftslinjen over eller under undersøkelsesoverskriften."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Velg en dynamisk matrise, en nedtrekksmenymatrise eller et dynamisk panel hvor filteret snevrer inn radene eller panelene.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Velg en flervalgsmatrise eller dynamisk matrise for å filtrere radene, eller et dynamisk panel for å filtrere oppføringene.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Når du velger et spørsmål under **Spørsmål som skal filtreres**, legger Survey Creator til sine synlige matrisekolonner eller panelspørsmål som filterfelt. Fjern felt for å utelukke dem fra filtrering og søk. Du kan også legge til felt basert på skjulte kolonner eller spørsmål.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Forhåndsinnstillingen som gjelder når undersøkelsen starter."
+      defaultPreset: "Forhåndsinnstillingen som gjelder når undersøkelsen starter.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Søkefeltet leter etter treff i de valgte feltene. La det være tomt for å søke i alle tilgjengelige felt."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Bruk feltnavn i krøllete parenteser, for eksempel: {price} < 20 og {category} any of ['Beverages']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Begrenser hvilke operatorer respondentene kan bruke for å filtrere etter dette feltet. La det være tomt for å tillate alle operatorer som passer til feltet.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Velg operatorene brukere kan bruke når de filtrerer etter dette feltet. La det stå tomt for å tilby alle operatorer som støttes av felttypen."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "En kolonne-ID som ikke er synlig for respondentene.",
@@ -3176,6 +3258,8 @@ export var nbStrings = {
     navigationButtonsLocation: "Angir plasseringen av navigasjonsknapper på en side.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktiver forhåndsvisningssiden med alle eller besvarte spørsmål.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Legger til forhåndsvisningssiden som siste steg i innholdsfortegnelsen og i fremdriftslinjen for typen «Fullførte sider».",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Gjelder alle spørsmålene i undersøkelsen. Denne innstillingen kan overstyres av titteljusteringsregler på lavere nivåer: panel, side eller spørsmål. En innstilling på lavere nivå vil overstyre de på et høyere nivå.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var nbStrings = {
     calculatedValues: "Egendefinerte variabler fungerer som mellomliggende variabler eller hjelpevariabler som brukes i skjemaberegninger. De tar respondentinnganger som kildeverdier. Hver egendefinerte variabel har et unikt navn og et uttrykk den er basert på.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Velg dette hvis du vil at den beregnede verdien for uttrykket skal lagres sammen med evalueringsresultatene.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Når den er valgt, forblir verdien tom til respondenten fullfører undersøkelsen. La denne innstillingen være av hvis verdien må oppdateres når svarene endres, eller hvis en betingelse, trigger eller annet uttrykk bruker den under undersøkelsen.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "En utløser er en hendelse eller betingelse som er basert på et uttrykk. Når uttrykket er evaluert til \"sann\", utløses en utløser en handling. En slik handling kan eventuelt ha et målspørsmål den påvirker.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export var nbStrings = {
     valueFalse: "En verdi å lagre i undersøkelsesresultater når respondentene gir et negativt svar.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Det anbefales ikke at du deaktiverer dette alternativet, da det overstyrer forhåndsvisningsbildet og gjør det vanskelig for en bruker å forstå om filene er lastet opp.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Legger til en nedtrekksmeny til hvert rangert valg for å sette posisjonen uten å dra.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Aktiver for å rangere bare valgte valg. Brukere vil dra valgte elementer fra valglisten for å sortere dem innenfor rangeringsområdet.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export var nbStrings = {
     backgroundImageAttachment: "Vedlegg til bakgrunnsbilde", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Ugjennomsiktighet i bakgrunnen", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Aktiver rangeringsnedtrekksmeny",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Tillat selektiv rangering",
     // [Auto-translated] "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export var nbStrings = {
         title: "Kolonne 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Beregner antall hele år siden en fødselsdato.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Fødselsdatoen, vanligvis lest fra et spørsmål som {fødselsdato}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Beregner gjennomsnittet av tallene som oppgis individuelt eller i matriser.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Individuelle tall eller matriser av tall til gjennomsnitt."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Beregner gjennomsnittet av tallene fra et spesifisert datafelt i en samling elementer.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Samlingen av elementer som skal leses, som et Multi-Select Matrix-, Dynamic Matrix- eller Dynamic Panel-svar referert til som '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Det siterte navnet på datafeltet som skal gjennomsnittes, for eksempel en matrisekolonne eller et panelspørsmål med navnet «kvantitet».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Et uttrykk som velger elementer etter feltverdiene deres, for eksempel '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Teller individuelle verdier og array-elementer sammen, inkludert elementer i nestede matriser. Hopper over 'null' og 'udefinert'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Individuelle verdier eller matriser av verdier som skal telles."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Teller hvor mange elementer som har en ikke-tom verdi i det angitte datafeltet.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Samlingen av elementer som skal leses, som et Multi-Select Matrix-, Dynamic Matrix- eller Dynamic Panel-svar referert til som '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Det anførte navnet på datafeltet for å sjekke for en verdi, for eksempel en matrisekolonne eller panelspørsmål med navnet «quantity».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Et uttrykk som velger elementer etter feltverdiene deres, for eksempel '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Returnerer gjeldende dato og klokkeslett."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Utdatert. Bruk funksjonen year() i stedet."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Flytter en dato med et gitt antall tidsenheter.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Datoen for å skifte.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Antall enheter som skal legges til. Bruk et negativt tall for å trekke fra.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Enhet for å legge til eller trekke fra. Bruk 'dager' (standard), 'timer', 'minutter', 'sekunder', 'måneder' eller 'år'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Måler forskjellen mellom to datoer i den forespurte enheten.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Startdatoen for sammenligningen.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Sluttdatoen for sammenligningen.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Enhet for resultatet. Bruk 'dager' (standard), 'timer', 'minutter', 'sekunder', 'måneder' eller 'år'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Trekker ut månedsdagen fra en dato som et tall fra 1 til 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "En datoverdi, for eksempel {startDate}. Bruker dagens dato hvis den er utelatt eller tom."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Utdatert. Bruk diffDays()-funksjonen i stedet."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Slår opp visningsteksten for svar på et spørsmål.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Det siterte navnet på spørsmålet, for eksempel 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Svaret som skal slås opp, for eksempel et valgs lagrede verdi. Bruker det gjeldende svaret hvis det er utelatt eller tomt."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Returnerer kommentaren en respondent la inn for et spørsmål: den som er valgt av et gitt valg, eller kommentaren til «Annet»-elementet og spørsmålskommentaren.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Sitat: «q1»"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Konverterer en verdi til en JavaScript-dato.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Svar på et datospørsmål eller en datostreng, for eksempel '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Utdatert. Bruk funksjonen year() i stedet."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Returnerer true når undersøkelsesdataene inneholder nøkkelen, selv når verdien er tom (\"\", null, {} eller []), og false når nøkkelen mangler.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Et verdinavn eller en sti, med sitater: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Velger mellom to verdier basert på en betingelse.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Et uttrykk som bestemmer hvilken verdi som skal returneres.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Resultatet når tilstanden er sannferdig.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Resultatet når tilstanden er falsk."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Returnerer true hvis hvert spørsmål i den angitte siden eller panelet består valideringen.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Det anførte navnet på siden eller panelet som skal valideres, for eksempel 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Returnerer true når undersøkelsen er i skrivebeskyttet visningsmodus eller forhåndsvisningsmodus."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Finner det største antallet blant individuelle argumenter og array-elementer.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Individuelle tall eller matriser av tall å sammenligne."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Finner det største tallet i et datafelt. Returnerer det tallet eller en verdi fra et annet felt i samme element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Samlingen av elementer som skal leses, som et Multi-Select Matrix-, Dynamic Matrix- eller Dynamic Panel-svar referert til som '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Det oppgitte navnet på datafeltet som skal sammenlignes, for eksempel en matrisekolonne eller panelspørsmål med navnet «pris».",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Et anført datafeltnavn eller et filteruttrykk. Hvis du sender et feltnavn, kommer resultatet fra elementet med det største tallet.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Et uttrykk som velger elementer etter feltverdiene deres, for eksempel '{price} > 0'. Bruk denne parameteren når 'returnFieldOrFilter' spesifiserer et datafelt."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Finner det minste tallet blant individuelle argumenter og array-elementer.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Individuelle tall eller matriser av tall å sammenligne."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Finner det minste tallet i et datafelt. Returnerer det tallet eller en verdi fra et annet felt i samme element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Samlingen av elementer som skal leses, som et Multi-Select Matrix-, Dynamic Matrix- eller Dynamic Panel-svar referert til som '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Det oppgitte navnet på datafeltet som skal sammenlignes, for eksempel en matrisekolonne eller panelspørsmål med navnet «pris».",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Et angitt datafeltnavn eller et filteruttrykk. Hvis du sender et feltnavn, kommer resultatet fra elementet med det minste tallet.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Et uttrykk som velger elementer etter feltverdiene deres, for eksempel '{price} > 0'. Bruk denne parameteren når 'returnFieldOrFilter' spesifiserer et datafelt."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Trekker ut måneden fra en dato som et tall fra 1 (januar) til 12 (desember).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "En datoverdi, for eksempel {startDate}. Bruker dagens dato hvis den er utelatt eller tom."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Utdatert. Bruk en egenskapsreferanse som for eksempel '{$q 1.visible}' i stedet.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Det siterte navnet på spørsmålet, for eksempel 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Det anførte navnet på eiendommen som skal leses, for eksempel 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Avrunder et tall til nærmeste verdi med angitt presisjon.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Tallet som skal avrundes.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Antall desimaler. Standard er 0 for avrunding til heltall."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Henter ut en del av teksten ved hjelp av nullbaserte tegnposisjoner.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Teksten som skal trekkes ut fra. Tall konverteres til strenger før tegn trekkes ut.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Nullbasert posisjon for det første tegnet som skal inkluderes.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Nullbasert posisjon for det første tegnet som skal utelates. Standard til slutten av teksten."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Adderer tall fra individuelle argumenter og matriser, inkludert nestede matriser.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Individuelle tall eller matriser av tall som skal legges sammen."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Legger til tallene fra et angitt datafelt i en samling elementer.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Samlingen av elementer som skal leses, som et Multi-Select Matrix-, Dynamic Matrix- eller Dynamic Panel-svar referert til som '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Det siterte navnet på datafeltet som skal summeres, for eksempel en matrisekolonne eller et panelspørsmål med navnet «total».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Et uttrykk som velger elementer etter feltverdiene deres, for eksempel '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Returnerer dagens dato med tiden satt til '00:00:00.000'. Du kan legge til eller trekke fra dager.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Dager til å skifte fra i dag. Standardinnstillingen er 0. Bruk -1 for i går."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Kaster sifre utover det angitte antallet desimaler.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Tallet som skal avkortes.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Antall desimalplasser som skal beholdes. Standard er 0 for å beholde bare heltallsdelen."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Trekker ut ukedagen fra en dato som et tall fra 0 (søndag) til 6 (lørdag).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "En datoverdi, for eksempel {startDate}. Bruker dagens dato hvis den er utelatt eller tom."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Henter ut kalenderåret fra en dato.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "En datoverdi, for eksempel {startDate}. Bruker dagens dato hvis den er utelatt eller tom."
+      }
+    }
   }
 };
 

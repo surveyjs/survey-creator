@@ -8,6 +8,7 @@ import {
   PanelModelBase,
   Question,
   QuestionButtonGroupModel,
+  QuestionHtmlModel,
   Serializer,
   settings,
   SurveyModel,
@@ -26,7 +27,11 @@ import {
   IAction
 } from "survey-core";
 import { editorLocalization, getLocString } from "../editorLocalization";
+import { getCreatorRichTextEditMode } from "../utils/rich-text";
+import { getHtmlText } from "../utils/html";
+import { isDefaultLocale } from "../survey-helper";
 import { EditableObject } from "../editable-object";
+import { addErroredValueListener, getErroredValue, removeErroredValueListener, setErroredValue } from "./errored-value-cache";
 import { propertyGridCss } from "../property-grid-theme/property-grid";
 import {
   SurveyQuestionEditorTabDefinition,
@@ -196,6 +201,9 @@ export interface IPropertyGridEditor {
   onMatrixCellCreated?: (obj: Base, options: any) => void;
   onMatrixCellValidate?: (obj: Base, options: any) => void;
   onMatrixCellValueChanged?: (obj: Base, options: any) => void;
+  // The matrix has added or removed a row: called at the end of its add or remove.
+  onMatrixRowAdded?: (obj: Base, options: any) => void;
+  onMatrixRowRemoved?: (obj: Base, options: any) => void;
   onMatrixAllowRemoveRow?: (obj: Base, row: any) => boolean;
   onGetQuestionTitleActions?: (obj: Base, options: any, creator: ISurveyCreatorOptions) => void;
   onUpdateQuestionCssClasses?: (obj: Base, options: any) => void;
@@ -220,8 +228,14 @@ export var PropertyGridEditorCollection = {
         if (ed.fit(prop, context) && this.isEditorEnabled(ed, options)) return ed;
       }
     }
+    // A lookup caches the editor for this property. The type can change afterwards
+    // (description becomes html once rich text is turned on), and the editor chosen
+    // for the previous type must not stay in front of the one that fits now.
     var fitEd = this.fitHash[prop.id];
-    if (!!fitEd) return fitEd;
+    if (!!fitEd) {
+      if (fitEd.fit(prop)) return fitEd;
+      delete this.fitHash[prop.id];
+    }
     const search = { dependsOnOptions: false };
     const ed = this.findEditor(prop, false, options, search) || this.findEditor(prop, true, options, search);
     if (!!ed && !search.dependsOnOptions) {
@@ -336,6 +350,18 @@ export var PropertyGridEditorCollection = {
       if (!!cellQuestion) {
         row.runCondition({ question: cellQuestion });
       }
+    }
+  },
+  onMatrixRowAdded(obj: Base, prop: JsonObjectProperty, options: any, creatorOptions?: ISurveyCreatorOptions) {
+    const res = this.getEditor(prop, undefined, creatorOptions);
+    if (!!res && !!res.onMatrixRowAdded) {
+      res.onMatrixRowAdded(options.question.obj, options);
+    }
+  },
+  onMatrixRowRemoved(obj: Base, prop: JsonObjectProperty, options: any, creatorOptions?: ISurveyCreatorOptions) {
+    const res = this.getEditor(prop, undefined, creatorOptions);
+    if (!!res && !!res.onMatrixRowRemoved) {
+      res.onMatrixRowRemoved(options.question.obj, options);
     }
   },
   onMatrixAllowRemoveRow(
@@ -838,9 +864,12 @@ export class PropertyJSONGenerator {
     const isDynamicFunc = !!dynamicFunc && typeof dynamicFunc === "function";
     if (isDynamicFunc) {
       const dType = (<any>this.obj).getDynamicType();
-      if (dType !== "question" && !Serializer.findProperty(this.obj.getType(), prop.name) &&
-        Serializer.findProperty(dType, prop.name)) {
-        titleClass = dType;
+      if (dType !== "question" && !Serializer.findProperty(this.obj.getType(), prop.name)) {
+        if (Serializer.findProperty(dType, prop.name)) {
+          titleClass = dType;
+        } else if (!!prop.classInfo) {
+          titleClass = prop.classInfo.name;
+        }
       }
     }
     return editorLocalization.getPropertyNameInEditor(titleClass, prop.name);
@@ -984,7 +1013,9 @@ export class PropertyGridModel {
     owner.onPropertyChanged.add(this.onColumnOwnerPropertyChanged);
   }
   private setObj(value: Base) {
+    removeErroredValueListener(this.objValue, this.onErroredValueChanged);
     this.objValue = value;
+    addErroredValueListener(value, this.onErroredValueChanged);
     this.connectColumnOwner();
     if (this.onSetNewObjectCallback) {
       this.onSetNewObjectCallback();
@@ -1069,6 +1100,9 @@ export class PropertyGridModel {
     });
     this.survey.onMatrixRowAdded.add((sender, options) => {
       this.onMatrixRowAdded(options);
+    });
+    this.survey.onMatrixRowRemoved.add((sender, options) => {
+      PropertyGridEditorCollection.onMatrixRowRemoved(this.obj, (<any>options.question).property, options, this.options);
     });
     this.survey.onGetMatrixRowActions.add((sender, options) => {
       this.onGetMatrixRowAction(options);
@@ -1340,16 +1374,19 @@ export class PropertyGridModel {
     options.error = this.validateQuestionValue(q.obj || this.obj, q, q.property, options.value);
     this.updateErroredValueCache(q.obj || this.obj, q.property, options.value, options.error);
   }
-  private getErroredPropertyName(propertyName: string): string {
-    return "errored_" + propertyName;
-  }
+  // Set while the grid writes the cache (its editor already shows the text) and while it shows a text written
+  // elsewhere (its own check of that text doesn't write the cache)
+  private isSyncingErroredValue: boolean;
   private updateErroredValueCache(obj: Base, prop: JsonObjectProperty, value: any, error: string): void {
-    if (!obj || !prop || !prop.type || ["condition", "expression"].indexOf(prop.type) < 0) return;
-    const erroredPropertyName = this.getErroredPropertyName(prop.name);
-    if (!!error) {
-      (<any>obj)[erroredPropertyName] = value;
-    } else {
-      delete (<any>obj)[erroredPropertyName];
+    if (this.isSyncingErroredValue || !obj || !prop || !prop.type || ["condition", "expression"].indexOf(prop.type) < 0) return;
+    this.runSyncingErroredValue(() => setErroredValue(obj, prop.name, !!error ? value : undefined));
+  }
+  private runSyncingErroredValue(func: () => void): void {
+    this.isSyncingErroredValue = true;
+    try {
+      func();
+    } finally {
+      this.isSyncingErroredValue = false;
     }
   }
   private applyErroredValuesToEditors(): void {
@@ -1358,13 +1395,33 @@ export class PropertyGridModel {
       const prop = (<any>question).property as JsonObjectProperty;
       const obj = (<any>question).obj || this.obj;
       if (!prop || !obj) return;
-      const erroredPropertyName = this.getErroredPropertyName(prop.name);
-      const erroredValue = (<any>obj)[erroredPropertyName];
+      const erroredValue = getErroredValue(obj, prop.name);
       if (erroredValue !== undefined) {
         question.value = erroredValue;
       }
     });
   }
+  // The errored text of the grid's object changed elsewhere (the designer's in-place expression editor).
+  // The editor shows it with its error, as after an edit in the grid, or shows the property's value again.
+  // Neither writes to the object: the value is taken as the survey's data and the editor is validated.
+  // The cache stays as the other side wrote it, even when the grid's editor finds no error in the text.
+  private onErroredValueChanged = (obj: Base, propertyName: string): void => {
+    if (this.isSyncingErroredValue || !this.surveyValue) return;
+    const question: any = this.surveyValue.getQuestionByName(propertyName);
+    if (!question || !question.property || question.property.name !== propertyName || (question.obj || this.obj) !== obj) return;
+    const erroredValue = getErroredValue(obj, propertyName);
+    this.runSyncingErroredValue(() => {
+      if (erroredValue !== undefined) {
+        const toData = question.valueToDataCallback;
+        question.updateValueFromSurvey(!!toData ? toData(erroredValue) : erroredValue);
+        question.validate(true);
+      } else {
+        question.updateValueFromSurvey(this.surveyValue.getValue(question.getValueName()));
+        question.errors = [];
+        PropertyGridEditorCollection.onAfterSetValue(obj, question, question.property, this.options);
+      }
+    });
+  };
   private onValueChanging(options: any) {
     var q = options.question;
     if (!q || !q.property || !Array.isArray(options.value) && Helpers.isTwoValueEquals(options.value, options.oldValue, false, false, false)) return;
@@ -1609,6 +1666,8 @@ export class PropertyGridModel {
         options.question.value
       );
     }
+    // Last: the editor may rebuild the matrix's rows, options.row among them.
+    PropertyGridEditorCollection.onMatrixRowAdded(this.obj, options.question.property, options, this.options);
   }
 }
 
@@ -1850,11 +1909,15 @@ export abstract class PropertyGridEditorStringBase extends PropertyGridEditor {
     if (prop.name === "title") {
       question.allowSpaceAsAnswer = true;
     }
-    if (question.getType() == "text" || question.getType() == "comment") {
+    if (question.getType() == "text" || question.getType() == "comment" || question.getType() == "richtext") {
       const textQuestion = question as QuestionTextBase;
-      if (!textQuestion.getMaxLength() && obj.hasDefaultPropertyValue(prop.name)) {
-        this.setupDefaultValuePlaceholder(obj, textQuestion, prop);
+      const hasDefaultValue = !textQuestion.getMaxLength() && obj.hasDefaultPropertyValue(prop.name);
+      if (hasDefaultValue || prop.isLocalizable) {
+        this.setupDefaultValuePlaceholder(obj, textQuestion, prop, hasDefaultValue);
+      }
+      if (hasDefaultValue) {
         const isDefaultValue = () => prop.isDefaultValueByObj(obj, prop.getValue(obj));
+        const isRichText = question.getType() == "richtext";
         const action = new Action({
           id: "reset",
           title: editorLocalization.getString("pe.resetToDefaultCaption"),
@@ -1865,6 +1928,10 @@ export abstract class PropertyGridEditorStringBase extends PropertyGridEditor {
           },
           enabled: !isDefaultValue()
         });
+        if (isRichText) {
+          action.iconSize = 16;
+          action.appearance = { size: "x-small" };
+        }
         obj.registerFunctionOnPropertyValueChanged(prop.name, () => {
           action.enabled = !isDefaultValue();
         });
@@ -1872,19 +1939,34 @@ export abstract class PropertyGridEditorStringBase extends PropertyGridEditor {
       }
     }
   }
-  //Show the default property value as the placeholder. It is based on the edited object locale and doesn't depend on the creator locale.
-  private setupDefaultValuePlaceholder(obj: Base, question: QuestionTextBase, prop: JsonObjectProperty): void {
+  //Show the text that is used while the property is empty as the placeholder: the text in the default language or the default property value.
+  //It is based on the edited object locale and doesn't depend on the creator locale.
+  private setupDefaultValuePlaceholder(obj: Base, question: QuestionTextBase, prop: JsonObjectProperty, hasDefaultValue: boolean): void {
     Object.defineProperty(question, "renderedPlaceholder", {
       configurable: true,
       get: (): string => {
         if (question.isReadOnly) return "";
         if (!!question.placeholder) return question.placeholder;
         const locStr = obj.getLocalizableString(prop.name);
-        const res = !!locStr ? locStr.getPlaceholder() : "";
-        return res || obj.getDefaultPropertyValue(prop.name) || "";
+        //Without a default value there is a text to show only when the property is not translated.
+        if (!hasDefaultValue && (!locStr || locStr.isEmpty || isDefaultLocale(locStr.locale))) return "";
+        const res = (!!locStr ? locStr.getPlaceholder() : "") || obj.getDefaultPropertyValue(prop.name) || "";
+        //A placeholder cannot render markup
+        return question.getType() == "richtext" ? getHtmlText(res, res) : res;
       }
     });
   }
+}
+function applyRichTextPropertyEditor(obj: Base, prop: JsonObjectProperty, options: ISurveyCreatorOptions, json: any): any {
+  const mode = getCreatorRichTextEditMode(obj, prop.name, obj.getLocalizableString(prop.name), options);
+  if (mode === "none") return json;
+  json.type = "richtext";
+  json.acceptCarriageReturn = mode === "block";
+  if (mode === "inline") {
+    json.rows = 1;
+    json.allowResize = false;
+  }
+  return json;
 }
 export class PropertyGridEditorString extends PropertyGridEditorStringBase {
   public fit(prop: JsonObjectProperty): boolean {
@@ -2123,11 +2205,26 @@ export class PropertyGridEditorHtml extends PropertyGridEditorStringBase {
     prop: JsonObjectProperty,
     options: ISurveyCreatorOptions
   ): any {
-    return this.updateMaxLength(prop, {
+    const json = this.updateMaxLength(prop, {
       type: "comment",
       "allowResize": true,
       "autoGrow": false,
     });
+    //The design surface is the visual editor of an html question, the property grid edits its source.
+    if (obj instanceof QuestionHtmlModel && prop.name === "html") return json;
+    return applyRichTextPropertyEditor(obj, prop, options, json);
+  }
+}
+export class PropertyGridEditorInlineHtml extends PropertyGridEditorStringBase {
+  public fit(prop: JsonObjectProperty): boolean {
+    return prop.type === "inlinehtml";
+  }
+  public getJSON(
+    obj: Base,
+    prop: JsonObjectProperty,
+    options: ISurveyCreatorOptions
+  ): any {
+    return applyRichTextPropertyEditor(obj, prop, options, this.updateMaxLength(prop, { type: "text" }));
   }
 }
 export class PropertyGridEditorStringArray extends PropertyGridEditor {
@@ -2256,7 +2353,7 @@ export class PropertyGridEditorDropdown extends PropertyGridEditor {
       if (text && text !== value) return text;
     }
     // The operators are named the way the logic tab names them.
-    if (prop.name === "filterOperators") {
+    if (prop.name === "operators" && !!prop.classInfo && prop.classInfo.name === "filterfield") {
       let text = editorLocalization.getString("op." + value);
       if (text && text !== value) return text;
     }
@@ -2337,7 +2434,7 @@ export class PropertyGridEditorSet extends PropertyGridEditorDropdown {
     }
   }
 }
-// A string[] property that names its choices (the Filter Control's searchFields, filterOperators) is
+// A string[] property that names its choices (the Filter Control's searchFields, a fields entry's operators) is
 // a pick list; one without them (dataList) stays a text area, see PropertyGridEditorStringArray.
 export class PropertyGridEditorStringArrayChoices extends PropertyGridEditorSet {
   public fit(prop: JsonObjectProperty): boolean {
@@ -2442,9 +2539,9 @@ export class PropertyGridEditorQuestionSelectBase extends PropertyGridEditorQues
 }
 // The Filter Control's source: a question that holds records the control can filter - a dynamic or
 // dropdown matrix, a dynamic panel. survey-core resolves it by the same duck typing.
-export class PropertyGridEditorQuestionFilterSource extends PropertyGridEditorQuestionSelectBase {
+export class PropertyGridEditorQuestionFilterTarget extends PropertyGridEditorQuestionSelectBase {
   public fit(prop: JsonObjectProperty): boolean {
-    return prop.type == "question_filtersource";
+    return prop.type == "question_filtertarget";
   }
   protected isQuestionFit(question: Question): boolean {
     const q: any = question;
@@ -2507,6 +2604,7 @@ PropertyGridEditorCollection.register(new PropertyGridEditorNumber());
 PropertyGridEditorCollection.register(new PropertyGridEditorSpinEdit());
 PropertyGridEditorCollection.register(new PropertyGridEditorText());
 PropertyGridEditorCollection.register(new PropertyGridEditorHtml());
+PropertyGridEditorCollection.register(new PropertyGridEditorInlineHtml());
 PropertyGridEditorCollection.register(new PropertyGridEditorDropdown());
 PropertyGridEditorCollection.register(new PropertyGridEditorSet());
 PropertyGridEditorCollection.register(new PropertyGridEditorPage());
@@ -2516,7 +2614,7 @@ PropertyGridEditorCollection.register(new PropertyGridEditorQuestion());
 PropertyGridEditorCollection.register(new PropertyGridEditorQuestionValue());
 PropertyGridEditorCollection.register(new PropertyGridEditorQuestionSelectBase());
 PropertyGridEditorCollection.register(new PropertyGridEditorQuestionCarryForward());
-PropertyGridEditorCollection.register(new PropertyGridEditorQuestionFilterSource());
+PropertyGridEditorCollection.register(new PropertyGridEditorQuestionFilterTarget());
 PropertyGridEditorCollection.register(new PropertyGridEditorImageSize());
 PropertyGridEditorCollection.register(new PropertyGridEditorColor());
 PropertyGridEditorCollection.register(new PropertyGridEditorColorWithAlpha());

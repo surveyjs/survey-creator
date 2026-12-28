@@ -141,7 +141,9 @@ test("a replaced designer survey keeps the single mode and the JSON does not con
 
 function openTranslationPanes(pageEditMode: "standard" | "single"): TranslationSideBySide {
   const creator = new CreatorTester({ pageEditMode: pageEditMode, showTranslationTab: true, translationMode: "sideBySide" });
-  creator.JSON = { locale: "de", pages: [{ name: "page1", elements: [{ type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } }] }] };
+  // A titled page: the panes render no title row (and so no description) for a page without a
+  // title and a description in any locale.
+  creator.JSON = { locale: "de", pages: [{ name: "page1", title: "Page 1", elements: [{ type: "text", name: "q1", title: { default: "Question 1", de: "Frage 1" } }] }] };
   // The customer's globals, set after the creator exists (at the baseline the setter overwrites earlier values).
   surveySettings.designMode.showEmptyTitles = true;
   surveySettings.designMode.showEmptyDescriptions = true;
@@ -154,7 +156,7 @@ function openTranslationPanes(pageEditMode: "standard" | "single"): TranslationS
 test("the translation panes follow the single mode", () => {
   const single = openTranslationPanes("single");
   expect(single.targetSurvey.pages[0]["_showDescription"], "single: target").toBe(false);
-  // The source pane forces its page-title row (setupSourceEmptySpaces), so only the description follows the mode.
+  // The title row stays in single mode, only the empty description follows the mode.
   expect(single.sourceSurvey.pages[0].hasTitle, "single: source title row").toBe(true);
   expect(single.sourceSurvey.pages[0]["_showDescription"], "single: source").toBe(false);
 

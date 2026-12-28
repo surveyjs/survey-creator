@@ -29,6 +29,8 @@ export var indonesianStrings = {
     checkbox: "Kotak Centang",
     // "Long Text"
     comment: "Komentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Teks Kaya",
     // "Image Picker"
     imagepicker: "Gambar",
     // [Auto-translated] "Ranking"
@@ -184,6 +186,22 @@ export var indonesianStrings = {
     expressionSyntaxError: "Kesalahan sintaks.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Kesalahan semantik.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Maksudmu {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Sisipkan pertanyaan atau variabel",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Fungsi Sisipkan",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Ketik untuk mencari...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Saran",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Pengembalian: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Tampilkan detail",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Sembunyikan detail",
     // "Toolbox"
     toolbox: "Kotak Perkakas",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var indonesianStrings = {
     saved: "Tersimpan",
     // "Error! Editor content is not saved."
     saveError: "Error! Konten editor tidak berhasil disimpan.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Pengaturan Bahasa",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Pengaturan Tema",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var indonesianStrings = {
     translationShowAllStrings: "Tampilkan seluruh string",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Hanya String yang Digunakan",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Senar Bekas",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "String yang ditampilkan",
     // "All Pages"
     translationShowAllPages: "Tampilkan seluruh halaman",
     // "No strings to translate. Please change the filter."
@@ -264,18 +284,36 @@ export var indonesianStrings = {
     translationSource: "Sumber: ",
     // [Auto-translated] "Target: "
     translationTarget: "Target: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Elemen",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Bahasa sumber",
     // [Auto-translated] "Target language"
     translationTargetLanguage: "Bahasa target",
-    // [Auto-translated] "{0} of {1} strings translated"
-    translationProgress: "{0} string {1} diterjemahkan",
+    // "{0} of {1} strings translated"
+    translationProgress: "{0} dari {1} string diterjemahkan",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Apakah Anda yakin ingin menghapus semua string terjemahan untuk bahasa yang dipilih?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Tampilan Formulir",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Tampilan Grid",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Bentuk",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Grid",
+    // [Auto-translated] "View"
+    translationView: "Lihat",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Terjemahkan Secara Manual",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Bersihkan Semua",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Menghapus semua terjemahan untuk {0}?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Anda dapat memulihkan terjemahan ini dengan “Urungkan”.",
+    // [Auto-translated] "Actions"
+    translationActions: "Tindakan",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Unduh sebagai CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Terjemahkan string",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var indonesianStrings = {
     surveyJsonImportButton: "Mengimpor",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Salin ke papan klip",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Format JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Setel ulang pengaturan tema ke default",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var indonesianStrings = {
     choicesLoadedFromWebLinkText: "Buka pengaturan",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Pratinjau opsi pilihan yang dimuat",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Tidak ada himpunan ekspresi",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Edit ekspresi",
     // [Auto-translated] "HTML content will be here."
@@ -350,10 +388,10 @@ export var indonesianStrings = {
     previewPlaceholderDescription: "Survei tidak berisi elemen yang terlihat.",
     // [Auto-translated] "The survey doesn't contain any visible elements."
     previewPlaceholderDescriptionMobile: "Survei tidak berisi elemen yang terlihat.",
-    // [Auto-translated] "No strings to translate"
-    translationsPlaceholderTitle: "Tidak ada ikatan untuk diterjemahkan",
-    // [Auto-translated] "No strings to translate"
-    translationsPlaceholderTitleMobile: "Tidak ada ikatan untuk diterjemahkan",
+    // "No strings to translate"
+    translationsPlaceholderTitle: "Tidak ada string untuk diterjemahkan",
+    // "No strings to translate"
+    translationsPlaceholderTitleMobile: "Tidak ada string untuk diterjemahkan",
     // [Auto-translated] "Add elements to your form or change the strings filter in the toolbar."
     translationsPlaceholderDescription: "Tambahkan elemen ke formulir Anda atau ubah filter string di toolbar.",
     // [Auto-translated] "Add elements to your form or change the strings filter in the toolbar."
@@ -495,8 +533,8 @@ export var indonesianStrings = {
       trigger_completeText: "Survei menjadi selesai",
       // [Auto-translated] "set into question: {0} value {1}"
       trigger_setvalueText: "Pertanyaan: {0} nilai {1}", // {0} question name, {1} setValue
-      // [Auto-translated] "clear question value: {0}"
-      trigger_setvalueEmptyText: "Nilai Pertanyaan yang Jelas: {0}", // {0} question name
+      // "clear question value: {0}"
+      trigger_setvalueEmptyText: "hapus nilai pertanyaan: {0}", // {0} question name
       // [Auto-translated] "copy into question: {0} value from question {1}"
       trigger_copyvalueText: "Salin ke pertanyaan: {0} nilai dari pertanyaan {1}", // {0} and {1} question names
       // [Auto-translated] "survey skip to the question {0}"
@@ -511,8 +549,8 @@ export var indonesianStrings = {
       showAllQuestions: "Semua Pertanyaan",
       // [Auto-translated] "All Action Types"
       showAllActionTypes: "Semua Jenis Tindakan",
-      // [Auto-translated] "Condition(s)"
-      conditions: "Ketentuan",
+      // "Condition(s)"
+      conditions: "Kondisi",
       // [Auto-translated] "Action(s)"
       actions: "Tindakan",
       // [Auto-translated] "Define action(s)"
@@ -584,8 +622,8 @@ export var indonesianStrings = {
     promptPlaceholder: "Misalnya: tampilkan pertanyaan ini saat responden berusia 18 tahun atau lebih",
     // [Auto-translated] "Describe the condition in words"
     promptLineTitle: "Jelaskan kondisi dengan kata-kata",
-    // [Auto-translated] "Generate"
-    generate: "Menghasilkan",
+    // "Generate"
+    generate: "Hasilkan",
     // [Auto-translated] "Refine"
     refine: "menyempurnakan",
     // [Auto-translated] "Explain"
@@ -606,8 +644,8 @@ export var indonesianStrings = {
     readsAs: "Dibaca sebagai",
     // [Auto-translated] "The assistant's explanation"
     explanation: "Penjelasan dari asisten",
-    // [Auto-translated] "Check results"
-    findings: "Periksa hasil",
+    // "Check results"
+    findings: "Hasil pemeriksaan",
     // [Auto-translated] "Error"
     severityError: "Kesalahan",
     // [Auto-translated] "Warning"
@@ -616,8 +654,8 @@ export var indonesianStrings = {
     severityInfo: "Info",
     // [Auto-translated] "in \"{0}\""
     inAction: "dalam \"{0}\"",
-    // [Auto-translated] "Describe the expression and select Generate."
-    statusReady: "Jelaskan ekspresi dan pilih Generate.",
+    // "Describe the expression and select Generate."
+    statusReady: "Jelaskan ekspresi lalu pilih Hasilkan.",
     // [Auto-translated] "Waiting for the assistant..."
     statusLoading: "Menunggu asisten...",
     // [Auto-translated] "The request was cancelled."
@@ -706,8 +744,8 @@ export var indonesianStrings = {
       templateDescription: "Pola deskripsi entri",
       // [Auto-translated] "Entry title pattern"
       templateTitle: "Pola judul entri",
-      // [Auto-translated] "Entry title placeholder"
-      templateTitlePlaceholder: "Penanda penanda judul entri",
+      // "Entry title placeholder"
+      templateTitlePlaceholder: "Placeholder judul entri",
       // [Auto-translated] "Empty panel text"
       noEntriesText: "Teks panel kosong",
       // [Auto-translated] "Tab title pattern"
@@ -716,8 +754,8 @@ export var indonesianStrings = {
       tabTitlePlaceholder: "Tempat penampung judul tab",
       // [Auto-translated] "Make an individual entry visible if"
       templateVisibleIf: "Membuat entri individual terlihat jika",
-      // [Auto-translated] "Number the panel"
-      showNumber: "Nomor panel",
+      // "Number the panel"
+      showNumber: "Beri nomor panel",
       // [Auto-translated] "Panel title alignment"
       titleLocation: "Perataan judul panel",
       // [Auto-translated] "Panel description alignment"
@@ -754,16 +792,16 @@ export var indonesianStrings = {
       page: "Memindahkan pertanyaan ke halaman",
       // [Auto-translated] "Question box collapse state"
       state: "Status ciutkan kotak pertanyaan",
-      // [Auto-translated] "Number this question"
-      showNumber: "Nomor pertanyaan ini",
+      // "Number this question"
+      showNumber: "Beri nomor pertanyaan ini",
       // [Auto-translated] "Question title alignment"
       titleLocation: "Perataan judul pertanyaan",
       // [Auto-translated] "Question description alignment"
       descriptionLocation: "Perataan deskripsi pertanyaan",
       // [Auto-translated] "Error message alignment"
       errorLocation: "Perataan pesan kesalahan",
-      // [Auto-translated] "Increase the inner indent"
-      indent: "Tingkatkan lekukan bagian dalam",
+      // "Increase the inner indent"
+      indent: "Tambah indentasi dalam",
       // [Auto-translated] "Inline question width"
       width: "Lebar pertanyaan sebaris",
       // [Auto-translated] "Minimum question width"
@@ -822,36 +860,54 @@ export var indonesianStrings = {
       expression: "Ekspresi"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Sumber data",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Tampilkan chip filter",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Tampilkan tombol Filter",
-      // [Auto-translated] "Show search"
-      showSearch: "Tampilkan pencarian",
-      // [Auto-translated] "Search in"
-      searchFields: "Cari di",
-      // [Auto-translated] "Presets"
-      items: "Preset",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Pertanyaan untuk disaring",
+      // [Auto-translated] "Filter fields"
+      fields: "Bidang filter",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Tampilkan filter cepat",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Tampilkan bilah pencarian",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Bidang yang akan dicari",
+      // "Search placeholder text"
+      searchPlaceholder: "Teks placeholder pencarian",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Tampilkan tombol Semua Filter",
+      // [Auto-translated] "Filter presets"
+      presets: "Preset filter",
       // [Auto-translated] "Default preset"
-      defaultItem: "Prasetel default",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Izinkan beberapa preset",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Izinkan responden menambahkan preset"
+      defaultPreset: "Prasetel default",
+      // [Auto-translated] "Show presets"
+      showPresets: "Tampilkan preset",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Izinkan pengguna mengedit preset",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Izinkan pengguna menambahkan preset",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Izinkan pengguna menghapus preset"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Nama preset",
       // [Auto-translated] "Preset title"
       title: "Judul preset",
       // [Auto-translated] "Filter expression"
       expression: "Ekspresi filter",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Izinkan pengeditan",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Izinkan penghapusan"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Izinkan pengguna mengedit preset ini",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Izinkan pengguna menghapus preset ini"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Nama bidang",
+      // "Field title"
+      title: "Judul bidang",
+      // [Auto-translated] "Available operators"
+      operators: "Operator yang tersedia",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Tampilkan di filter cepat"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var indonesianStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Setiap opsi dalam kolom terpisah",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Izinkan pengurutan berdasarkan kolom ini",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Izinkan penyaringan berdasarkan kolom ini"
+      allowSort: "Izinkan pengurutan berdasarkan kolom ini"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -925,12 +979,12 @@ export var indonesianStrings = {
     multipletextitem: {
       // [Auto-translated] "Name"
       name: "Nama",
-      // [Auto-translated] "Title"
-      title: "Titel"
+      // "Title"
+      title: "Judul"
     },
     masksettings: {
-      // [Auto-translated] "Save masked value in survey results"
-      saveMaskedValue: "Simpan nilai terselubung dalam hasil survei"
+      // "Save masked value in survey results"
+      saveMaskedValue: "Simpan nilai bermasker dalam hasil survei"
     },
     regionalformat: {
       // [Auto-translated] "Region"
@@ -1028,12 +1082,12 @@ export var indonesianStrings = {
     dragItem: "Seret item",
     // [Auto-translated] "Expand nested choices"
     expandNestedChoices: "Perluas pilihan bersarang",
-    // [Auto-translated] "Collapse nested choices"
-    collapseNestedChoices: "Menggabungkan pilihan bersarang",
+    // "Collapse nested choices"
+    collapseNestedChoices: "Ciutkan pilihan bersarang",
     // [Auto-translated] "Expand nested choices of {0}"
     expandNestedChoicesAriaLabel: "Perluas pilihan bersarang {0}",
-    // [Auto-translated] "Collapse nested choices of {0}"
-    collapseNestedChoicesAriaLabel: "Pilihan bertingkat {0}",
+    // "Collapse nested choices of {0}"
+    collapseNestedChoicesAriaLabel: "Ciutkan pilihan bersarang {0}",
     // [Auto-translated] "Show description"
     showDescription: "Tampilkan deskripsi",
     // [Auto-translated] "Hide description"
@@ -1064,8 +1118,8 @@ export var indonesianStrings = {
     conditionSelectPanel: "Pilih panel...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Tekan ctrl+spasi untuk mendapatkan petunjuk penyelesaian ekspresi",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Tinjau sebelum mengirimkan",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Pratinjau jawaban sebelum mengirim",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Diaktifkan oleh kondisi",
     // [Auto-translated] "Reset"
@@ -1109,7 +1163,9 @@ export var indonesianStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Tidak ada tingkat pengurutan",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Tidak ada preset",
+    "listIsEmpty@filterPresets": "Tidak ada preset",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Tidak ada bidang",
     // [Auto-translated] "Add choice"
     "addNew@choices": "Tambahkan pilihan",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var indonesianStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Tambahkan tingkat pengurutan",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Tambahkan preset",
+    "addNew@filterPresets": "Tambahkan preset",
+    // "Add field"
+    "addNew@filterFields": "Tambah bidang",
     // "Value"
     value: "Nilai",
     // "Text"
@@ -1220,8 +1278,8 @@ export var indonesianStrings = {
     requireTrue: "Membutuhkan jawaban positif",
     // "Mark as required"
     markRequired: "Tandai sebagai wajib",
-    // [Auto-translated] "Remove the required mark"
-    removeRequiredMark: "Hapus tanda yang diperlukan",
+    // "Remove the required mark"
+    removeRequiredMark: "Hapus tanda wajib",
     // [Auto-translated] "Require an answer in each row"
     eachRowRequired: "Memerlukan jawaban di setiap baris",
     // [Auto-translated] "Prevent duplicate responses in rows"
@@ -1252,10 +1310,6 @@ export var indonesianStrings = {
     pageSize: "Baris per halaman",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Izinkan pengguna mengurutkan baris",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Izinkan penyaringan berdasarkan pertanyaan ini",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Operator filter",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Tingkat pengurutan maksimum",
     // [Auto-translated] "Default sort order"
@@ -1304,18 +1358,20 @@ export var indonesianStrings = {
     emptyLogicPopupMessage: "Pilih pertanyaan untuk mulai mengonfigurasi kondisi.",
     // [Auto-translated] "If"
     if: "Kalau",
-    // [Auto-translated] "then"
-    then: "kemudian",
+    // "then"
+    then: "maka",
     // [Auto-translated] "Target question"
     setToName: "Pertanyaan target",
     // [Auto-translated] "Question to copy answer from"
     fromName: "Pertanyaan untuk disalin jawabannya",
-    // [Auto-translated] "Question to skip to"
-    gotoName: "Pertanyaan untuk dilewati",
+    // "Question to skip to"
+    gotoName: "Pertanyaan tujuan",
     // [Auto-translated] "Rule is incorrect"
     ruleIsNotSet: "Aturan salah",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Tambahkan ke hasil survei",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Hitung hanya setelah survei selesai",
     // "Make the title and description visible"
     showTitle: "Tampilkan/sembunyikan judul",
     // "Select a survey language"
@@ -1344,8 +1400,12 @@ export var indonesianStrings = {
     pageNextText: "Teks halaman tombol selanjutnya",
     // "\"Complete Survey\" button text"
     completeText: "Teks tombol selesai",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "Teks tombol \"Tinjau Jawaban\"",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "Teks tombol \"Pratinjau Jawaban\"",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Tampilkan halaman pratinjau di navigasi",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Pratinjau judul halaman di navigasi",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "Teks tombol \"Edit Jawaban\"",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var indonesianStrings = {
     autoFocusFirstQuestion: "Fokus ke pertanyaan pertama saat pergantian halaman",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktifkan pintasan pilihan",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Tampilkan toolbar pemformatan",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Tampilkan petunjuk keyboard",
     // "Question order"
@@ -1447,8 +1509,8 @@ export var indonesianStrings = {
     surveyvalidator: {
       // [Auto-translated] "Notification message for invalid input"
       text: "Pesan pemberitahuan untuk input yang tidak valid",
-      // [Auto-translated] "Valid when"
-      expression: "Berlaku saat",
+      // "Valid when"
+      expression: "Valid jika",
       // [Auto-translated] "Notification type"
       notificationType: "Jenis notifikasi",
       // [Auto-translated] "Maximum length (in characters)"
@@ -1583,8 +1645,8 @@ export var indonesianStrings = {
       showLabels: "Tampilkan label skala",
       // [Auto-translated] "Show tooltips"
       tooltipVisibility: "Tampilkan tooltip",
-      // [Auto-translated] "Allow thumb crossing"
-      allowSwap: "Izinkan menyilangkan ibu jari",
+      // "Allow thumb crossing"
+      allowSwap: "Izinkan pegangan saling melewati",
       // [Auto-translated] "Number of auto-generated labels"
       labelCount: "Jumlah label yang dibuat secara otomatis",
       // [Auto-translated] "Min value expression"
@@ -1619,16 +1681,16 @@ export var indonesianStrings = {
       shape: "Bentuk",
       // [Auto-translated] "Idle fill color"
       idleFillColor: "Warna isian idle",
-      // [Auto-translated] "Idle stroke color"
-      idleStrokeColor: "Warna goresan menganggur",
-      // [Auto-translated] "Idle stroke width"
-      idleStrokeWidth: "Lebar goresan menganggur",
-      // [Auto-translated] "Hover fill color"
-      hoverFillColor: "Warna isian kursor",
-      // [Auto-translated] "Hover stroke color"
-      hoverStrokeColor: "Warna goresan kursor",
-      // [Auto-translated] "Hover stroke width"
-      hoverStrokeWidth: "Lebar goresan kursor",
+      // "Idle stroke color"
+      idleStrokeColor: "Warna goresan idle",
+      // "Idle stroke width"
+      idleStrokeWidth: "Lebar goresan idle",
+      // "Hover fill color"
+      hoverFillColor: "Warna isian saat hover",
+      // "Hover stroke color"
+      hoverStrokeColor: "Warna goresan saat hover",
+      // "Hover stroke width"
+      hoverStrokeWidth: "Lebar goresan saat hover",
       // [Auto-translated] "Selected fill color"
       selectedFillColor: "Warna isian yang dipilih",
       // [Auto-translated] "Selected stroke color"
@@ -1649,16 +1711,16 @@ export var indonesianStrings = {
       coords: "Koordinat",
       // [Auto-translated] "Idle fill color"
       idleFillColor: "Warna isian idle",
-      // [Auto-translated] "Idle stroke color"
-      idleStrokeColor: "Warna goresan menganggur",
-      // [Auto-translated] "Idle stroke width"
-      idleStrokeWidth: "Lebar goresan menganggur",
-      // [Auto-translated] "Hover fill color"
-      hoverFillColor: "Warna isian kursor",
-      // [Auto-translated] "Hover stroke color"
-      hoverStrokeColor: "Warna goresan kursor",
-      // [Auto-translated] "Hover stroke width"
-      hoverStrokeWidth: "Lebar goresan kursor",
+      // "Idle stroke color"
+      idleStrokeColor: "Warna goresan idle",
+      // "Idle stroke width"
+      idleStrokeWidth: "Lebar goresan idle",
+      // "Hover fill color"
+      hoverFillColor: "Warna isian saat hover",
+      // "Hover stroke color"
+      hoverStrokeColor: "Warna goresan saat hover",
+      // "Hover stroke width"
+      hoverStrokeWidth: "Lebar goresan saat hover",
       // [Auto-translated] "Selected fill color"
       selectedFillColor: "Warna isian yang dipilih",
       // [Auto-translated] "Selected stroke color"
@@ -1782,8 +1844,8 @@ export var indonesianStrings = {
     gridLayoutEnabled: "Mengaktifkan tata letak kisi",
     // [Auto-translated] "Grid columns"
     gridLayoutColumns: "Kolom kisi",
-    // [Auto-translated] "Mask settings"
-    maskSettings: "Pengaturan topeng",
+    // "Mask settings"
+    maskSettings: "Pengaturan masker input",
     // [Auto-translated] "Row details error message alignment"
     detailErrorLocation: "Perataan pesan kesalahan detail baris",
     // Creator tabs
@@ -1814,8 +1876,8 @@ export var indonesianStrings = {
       sliderSettings: "Pengaturan Penggeser",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Pengaturan Filter",
-      // [Auto-translated] "Presets"
-      presets: "Preset",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Preset Filter",
       // "Choices from a Web Service"
       choicesByUrl: "Pilih dari Web",
       // [Auto-translated] "Numbering"
@@ -1876,19 +1938,19 @@ export var indonesianStrings = {
       accentColors: "Warna aksen",
       // [Auto-translated] "Surface background"
       surfaceBackground: "Latar belakang permukaan",
-      // [Auto-translated] "Scaling"
-      scaling: "Scaling",
+      // "Scaling"
+      scaling: "Penskalaan",
       // [Auto-translated] "Others"
       others: "Lain"
     },
     // "Items"
-    items: "[ Barang: {0} ]",
+    items: "Barang",
     // [Auto-translated] "Make choices visible if"
     choicesVisibleIf: "Buat pilihan terlihat jika",
-    // [Auto-translated] "Make choices selectable if"
-    choicesEnableIf: "Buat pilihan yang dapat dipilih jika",
-    // [Auto-translated] "Increase the inner indent"
-    innerIndent: "Tingkatkan lekukan bagian dalam",
+    // "Make choices selectable if"
+    choicesEnableIf: "Buat pilihan dapat dipilih jika",
+    // "Increase the inner indent"
+    innerIndent: "Tambah indentasi dalam",
     // [Auto-translated] "Use answers from the last entry as default"
     copyDefaultValueFromLastEntry: "Gunakan jawaban dari entri terakhir sebagai default",
     // [Auto-translated] "Type expression here..."
@@ -2012,8 +2074,8 @@ export var indonesianStrings = {
       backgroundColorSwitch: "Warna latar belakang",
       // [Auto-translated] "Background image"
       backgroundImage: "Gambar latar belakang",
-      // [Auto-translated] "Opacity"
-      backgroundImageOpacity: "Opacity",
+      // "Opacity"
+      backgroundImageOpacity: "Opasitas",
       // [Auto-translated] "Overlap"
       overlapEnabled: "Tumpang tindih",
       // [Auto-translated] "Logo alignment"
@@ -2088,8 +2150,8 @@ export var indonesianStrings = {
     left: "kiri",
     // [Auto-translated] "Right"
     right: "Kanan",
-    // [Auto-translated] "Center"
-    center: "Pusat",
+    // "Center"
+    center: "Tengah",
     // [Auto-translated] "Left and right"
     leftRight: "Kiri dan kanan",
     // [Auto-translated] "Middle"
@@ -2124,8 +2186,8 @@ export var indonesianStrings = {
     week: "minggu",
     // "Hidden"
     hidden: "tersembunyi",
-    // [Auto-translated] "Contain"
-    contain: "Mengandung",
+    // "Contain"
+    contain: "Muat",
     // [Auto-translated] "Cover"
     cover: "Menutupi",
     // [Auto-translated] "Fill"
@@ -2229,20 +2291,20 @@ export var indonesianStrings = {
     autocomplete: {
       // [Auto-translated] "Full Name"
       name: "Nama lengkap",
-      // [Auto-translated] "Prefix"
-      "honorific-prefix": "Awalan",
+      // "Prefix"
+      "honorific-prefix": "Gelar Depan",
       // [Auto-translated] "First Name"
       "given-name": "Nama depan",
       // [Auto-translated] "Middle Name"
       "additional-name": "Nama tengah",
       // [Auto-translated] "Last Name"
       "family-name": "Nama Belakang",
-      // [Auto-translated] "Suffix"
-      "honorific-suffix": "Akhiran",
-      // [Auto-translated] "Nickname"
-      nickname: "Nickname",
-      // [Auto-translated] "Job Title"
-      "organization-title": "Judul Pekerjaan",
+      // "Suffix"
+      "honorific-suffix": "Gelar Belakang",
+      // "Nickname"
+      nickname: "Nama Panggilan",
+      // "Job Title"
+      "organization-title": "Jabatan",
       // [Auto-translated] "User Name"
       username: "Nama pengguna",
       // [Auto-translated] "New Password"
@@ -2299,14 +2361,14 @@ export var indonesianStrings = {
       "transaction-amount": "Jumlah Transaksi",
       // [Auto-translated] "Preferred Language"
       language: "Bahasa Pilihan",
-      // [Auto-translated] "Birthday"
-      bday: "Ulang tahun",
-      // [Auto-translated] "Birthday Day"
-      "bday-day": "Hari Ulang Tahun",
-      // [Auto-translated] "Birthday Month"
-      "bday-month": "Bulan Ulang Tahun",
-      // [Auto-translated] "Birthday Year"
-      "bday-year": "Tahun Ulang Tahun",
+      // "Birthday"
+      bday: "Tanggal Lahir",
+      // "Birthday Day"
+      "bday-day": "Tanggal Lahir (Hari)",
+      // "Birthday Month"
+      "bday-month": "Bulan Lahir",
+      // "Birthday Year"
+      "bday-year": "Tahun Lahir",
       // [Auto-translated] "Gender"
       sex: "Jenis kelamin",
       // [Auto-translated] "Website URL"
@@ -2335,8 +2397,8 @@ export var indonesianStrings = {
       impp: "Protokol Pesan Instan"
     },
     maskType: {
-      // [Auto-translated] "None"
-      none: "Tidak",
+      // "None"
+      none: "Tidak ada",
       // [Auto-translated] "Pattern"
       pattern: "Pola",
       // [Auto-translated] "Numeric"
@@ -2378,12 +2440,12 @@ export var indonesianStrings = {
     allQuestions: "Tampilkan semua pertanyaan",
     // [Auto-translated] "Show answered questions only"
     answeredQuestions: "Tampilkan pertanyaan yang dijawab saja",
-    // [Auto-translated] "Completed pages"
-    pages: "Halaman lengkap",
+    // "Completed pages"
+    pages: "Halaman yang selesai",
     // [Auto-translated] "Answered questions"
     questions: "Pertanyaan yang dijawab",
-    // [Auto-translated] "Answered required questions"
-    requiredQuestions: "Menjawab pertanyaan yang diperlukan",
+    // "Answered required questions"
+    requiredQuestions: "Pertanyaan wajib yang dijawab",
     // [Auto-translated] "Valid answers"
     correctQuestions: "Jawaban yang valid",
     // [Auto-translated] "Completed pages (button UI)"
@@ -2505,8 +2567,8 @@ export var indonesianStrings = {
     selectToRankAreasLayout: {
       // [Auto-translated] "Next to choices"
       horizontal: "Di samping pilihan",
-      // [Auto-translated] "Above choices"
-      vertical: "Pilihan di atas"
+      // "Above choices"
+      vertical: "Di atas pilihan"
     },
     displayStyle: {
       // [Auto-translated] "Decimal"
@@ -2547,8 +2609,12 @@ export var indonesianStrings = {
       aboveheader: "Di atas header",
       // [Auto-translated] "Below the header"
       belowheader: "Di bawah header",
-      // [Auto-translated] "Hidden"
-      off: "Sembunyi"
+      // "Hidden"
+      off: "Tersembunyi"
+    },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
     },
     // [Auto-translated] "Sum"
     sum: "Jumlah",
@@ -2558,8 +2624,8 @@ export var indonesianStrings = {
     min: "Min",
     // [Auto-translated] "Max"
     max: "Maks",
-    // [Auto-translated] "Avg"
-    avg: "Avg",
+    // "Avg"
+    avg: "Rata-rata",
     searchMode: {
       // [Auto-translated] "Contains"
       contains: "Berisi",
@@ -2571,12 +2637,12 @@ export var indonesianStrings = {
       auto: "Auto",
       // [Auto-translated] "Cover"
       cover: "Menutupi",
-      // [Auto-translated] "Contain"
-      contain: "Mengandung",
+      // "Contain"
+      contain: "Muat",
       // [Auto-translated] "Stretch"
       fill: "Merentangkan",
-      // [Auto-translated] "Tile"
-      tile: "Ubin"
+      // "Tile"
+      tile: "Berulang"
     },
     backgroundImageAttachment: {
       // [Auto-translated] "Fixed"
@@ -2597,8 +2663,8 @@ export var indonesianStrings = {
       container: "Sama seperti kontainer"
     },
     backgroundColorSwitch: {
-      // [Auto-translated] "None"
-      none: "Tidak",
+      // "None"
+      none: "Tidak ada",
       // [Auto-translated] "Accent color"
       accentColor: "Warna aksen",
       // "Custom"
@@ -2621,6 +2687,16 @@ export var indonesianStrings = {
       survey: "Sama seperti survei",
       // [Auto-translated] "Same as container"
       container: "Sama seperti wadah"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Selalu",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Saat editor memiliki fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Saat teks dipilih",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Tidak pernah (hanya pintasan keyboard)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -2780,8 +2856,8 @@ export var indonesianStrings = {
     notcontains: "tidak mengandung",
     // [Auto-translated] "Any of"
     anyof: "Salah satu dari",
-    // [Auto-translated] "None of"
-    noneof: "Tidak ada",
+    // "None of"
+    noneof: "Tidak satu pun dari",
     // [Auto-translated] "All of"
     allof: "Semua",
     // "Greater than"
@@ -2848,8 +2924,8 @@ export var indonesianStrings = {
       pattern: "Contoh: +1(999)-999-99-99"
     },
     datetimemask: {
-      // [Auto-translated] "Ex.: mm/dd/yyyy HH:MM:ss"
-      pattern: "Contoh: mm / dd / yyyy HH: MM: ss"
+      // "Ex.: mm/dd/yyyy HH:MM:ss"
+      pattern: "Contoh: mm/dd/yyyy HH:MM:ss"
     },
     panelbase: {
       // [Auto-translated] "Ex.: 200px"
@@ -3087,17 +3163,23 @@ export var indonesianStrings = {
       progressBarLocation: "Mengatur lokasi bilah progres. Nilai \"Otomatis\" menampilkan bilah kemajuan di atas atau di bawah header survei."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Pilih matriks dinamis, matriks dropdown, atau panel dinamis yang baris atau panelnya dipersempit oleh filter.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Pilih Multi-Select Matrix atau Dynamic Matrix untuk memfilter barisnya, atau Dynamic Panel untuk memfilter entrinya.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Saat Anda memilih pertanyaan di bawah **Pertanyaan untuk disaring**, Survey Creator menambahkan kolom matriks yang terlihat atau pertanyaan panel sebagai bidang filter. Hapus bidang untuk mengecualikannya dari penyaringan dan pencarian. Anda juga dapat menambahkan bidang berdasarkan kolom atau pertanyaan tersembunyi.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Preset diterapkan saat survei dimulai."
+      defaultPreset: "Preset diterapkan saat survei dimulai.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Bilah pencarian mencari kecocokan di kolom yang dipilih. Biarkan kosong untuk mencari di semua bidang yang tersedia."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Gunakan nama bidang dalam tanda kurung melingkar, misalnya: {price} < 20 dan {category} anyof ['Beverages']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Membatasi operator yang dapat digunakan responden untuk memfilter berdasarkan bidang ini. Biarkan kosong untuk mengizinkan semua operator yang sesuai dengan bidang tersebut.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Pilih operator yang dapat diterapkan pengguna saat memfilter berdasarkan bidang ini. Biarkan kosong untuk menawarkan semua operator yang didukung oleh jenis kolom."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "ID kolom yang tidak terlihat oleh responden.",
@@ -3176,6 +3258,8 @@ export var indonesianStrings = {
     navigationButtonsLocation: "Mengatur lokasi tombol navigasi pada halaman.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktifkan halaman pratinjau hanya dengan semua atau pertanyaan yang dijawab.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Menambahkan halaman pratinjau sebagai langkah terakhir ke daftar isi dan ke bilah kemajuan tipe \"Halaman Selesai\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Berlaku untuk semua pertanyaan dalam survei. Setelan ini dapat diganti dengan aturan penyelarasan judul di tingkat yang lebih rendah: panel, halaman, atau pertanyaan. Pengaturan tingkat yang lebih rendah akan menggantikan pengaturan tingkat yang lebih tinggi.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var indonesianStrings = {
     calculatedValues: "Variabel kustom berfungsi sebagai variabel perantara atau tambahan yang digunakan dalam perhitungan formulir. Mereka mengambil input responden sebagai nilai sumber. Setiap variabel kustom memiliki nama unik dan ekspresi yang menjadi dasarnya.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Pilih apakah Anda ingin nilai terhitung ekspresi disimpan bersama dengan hasil survei.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Saat dipilih, nilai tetap kosong sampai responden menyelesaikan survei. Biarkan pengaturan ini dimatikan jika nilai perlu diperbarui seiring perubahan jawaban, atau jika kondisi, pemicu, atau ekspresi lain menggunakannya selama survei.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Pemicu adalah peristiwa atau kondisi yang didasarkan pada ekspresi. Setelah ekspresi dievaluasi ke \"true\", pemicu memicu tindakan. Tindakan semacam itu secara opsional dapat memiliki pertanyaan target yang dipengaruhinya.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3247,7 +3333,7 @@ export var indonesianStrings = {
     // "Sets the location of a detail section in relation to a row. Choose from: \"None\" - no detail section is added; \"Under the row\" - a detail section is placed under each row of the matrix; \"Under the row, display one detail section only\" - a detail section is displayed under a single row only, the remaining sections are collapsed."
     detailPanelMode: "Mengatur lokasi bagian detail dalam kaitannya dengan baris. Pilih dari: \"Tidak ada\" - tidak ada ekspansi yang ditambahkan; \"Di bawah baris\" - ekspansi baris ditempatkan di bawah setiap baris matriks; \"Di bawah baris, tampilkan satu baris ekspansi saja\" - ekspansi ditampilkan di bawah satu baris saja, ekspansi baris yang tersisa diciutkan.",
     // "Choose from: \"None\" - image maintains its original size; \"Contain\" - image is resized to fit while maintaining its aspect ratio; \"Cover\" - image fills the entire box while maintaining its aspect ratio; \"Fill\" - image is stretched to fill the box without maintaining its aspect ratio."
-    imageFit: "Pilih dari: \"Tidak ada\" - gambar mempertahankan ukuran aslinya; \"Berisi\" - gambar diubah ukurannya agar pas dengan tetap mempertahankan rasio aspeknya; \"Cover\" - gambar mengisi seluruh kotak sambil mempertahankan rasio aspeknya; \"Isi\" - gambar direntangkan untuk mengisi kotak tanpa mempertahankan rasio aspeknya.",
+    imageFit: "Pilih dari: \"Tidak ada\" - gambar mempertahankan ukuran aslinya; \"Muat\" - gambar diubah ukurannya agar pas dengan tetap mempertahankan rasio aspeknya; \"Menutupi\" - gambar mengisi seluruh kotak sambil mempertahankan rasio aspeknya; \"Isi\" - gambar direntangkan untuk mengisi kotak tanpa mempertahankan rasio aspeknya.",
     // "The \"Inherit\" option applies a survey-level setting (\"Disabled\" by default)."
     autoGrow: "Secara bertahap meningkatkan ketinggian bidang input saat data dimasukkan. Mengganti setelan \"Tinggi bidang input (dalam baris)\".",
     // [Auto-translated] "The \"Inherit\" option applies a survey-level setting (\"Enabled\" by default)."
@@ -3295,9 +3381,9 @@ export var indonesianStrings = {
     // [Auto-translated] "Enter a shared property name within the array of objects that contains the image or video file URLs you want to display in the choice list."
     imageLinkName: "Masukkan nama properti bersama dalam array objek yang berisi URL file gambar atau video yang ingin Anda tampilkan di daftar pilihan.",
     // "The left value serves as an item ID used in conditional rules, the right value is displayed to respondents."
-    choices: "Nilai kiri berfungsi sebagai ID item yang digunakan dalam aturan bersyarat, nilai yang tepat ditampilkan kepada responden.",
-    // [Auto-translated] "Type a user-friendly title to display."
-    title: "Ketik judul yang mudah digunakan untuk ditampilkan.",
+    choices: "Nilai kiri berfungsi sebagai ID item yang digunakan dalam aturan bersyarat, nilai kanan ditampilkan kepada responden.",
+    // "Type a user-friendly title to display."
+    title: "Ketik judul yang mudah dipahami untuk ditampilkan.",
     // [Auto-translated] "Ensures that users won't complete the survey until files are uploaded."
     waitForUpload: "Memastikan bahwa pengguna tidak akan menyelesaikan survei sampai file diunggah.",
     // [Auto-translated] "Accepts CSS values (px, %, in, pt, etc.)."
@@ -3338,8 +3424,8 @@ export var indonesianStrings = {
     allowEmptyResponse: "Pilih untuk mengizinkan layanan mengembalikan respons atau array kosong.",
     // [Auto-translated] "Use the magic wand icon to set a conditional rule that determines the visibility of all choice options."
     choicesVisibleIf: "Gunakan ikon tongkat ajaib untuk mengatur aturan bersyarat yang menentukan visibilitas semua opsi pilihan.",
-    // [Auto-translated] "The left value serves as an item ID used in conditional rules, the right value is displayed to respondents."
-    rateValues: "Nilai kiri berfungsi sebagai ID item yang digunakan dalam aturan bersyarat, nilai yang tepat ditampilkan kepada responden.",
+    // "The left value serves as an item ID used in conditional rules, the right value is displayed to respondents."
+    rateValues: "Nilai kiri berfungsi sebagai ID item yang digunakan dalam aturan bersyarat, nilai kanan ditampilkan kepada responden.",
     rating: {
       // "\"Auto\" selects between the \"Buttons\" and \"Dropdown\" modes based on the available width. When the width is insufficient to display buttons, the question displays a dropdown."
       displayMode: "\"Otomatis\" memilih antara mode \"Tombol\" dan \"Tarik-turun\" berdasarkan lebar yang tersedia. Ketika lebar tidak cukup untuk menampilkan tombol, pertanyaan menampilkan dropdown."
@@ -3354,6 +3440,8 @@ export var indonesianStrings = {
     valueFalse: "Nilai untuk disimpan dalam hasil survei ketika responden memberikan jawaban negatif.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Anda tidak disarankan untuk menonaktifkan opsi ini karena menggantikan gambar Pratinjau dan menyulitkan pengguna untuk memahami apakah file telah diunggah.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Menambahkan dropdown pada setiap pilihan ranked untuk mengatur posisinya tanpa menyeret.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Aktifkan untuk memberi peringkat hanya pada pilihan yang dipilih. Pengguna akan menyeret item yang dipilih dari daftar pilihan untuk memesannya di dalam area peringkat.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3501,8 +3589,8 @@ export var indonesianStrings = {
     setValueExpression: "Mengatur ekspresi nilai",
     // "Description"
     description: "deskripsi", // Auto-generated string
-    // [Auto-translated] "Logo fit"
-    logoFit: "Kecocokan logo",
+    // "Logo fit"
+    logoFit: "Penyesuaian logo",
     // [Auto-translated] "Pages"
     pages: "Halaman", // Auto-generated string
     // [Auto-translated] "Questions"
@@ -3623,8 +3711,8 @@ export var indonesianStrings = {
     label: "label", // Auto-generated string
     // [Auto-translated] "Content mode"
     contentMode: "Mode konten",
-    // [Auto-translated] "Image and thumbnail fit"
-    imageFit: "Gambar dan thumbnail cocok",
+    // "Image and thumbnail fit"
+    imageFit: "Penyesuaian ukuran gambar dan thumbnail",
     // [Auto-translated] "Alt text"
     altText: "Teks alternatif",
     // [Auto-translated] "Height"
@@ -3661,6 +3749,8 @@ export var indonesianStrings = {
     backgroundImageAttachment: "Lampiran gambar latar belakang", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Opasitas latar belakang", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Aktifkan dropdown peringkat",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Izinkan peringkat selektif",
     // [Auto-translated] "Ranking area alignment"
@@ -3705,8 +3795,8 @@ export var indonesianStrings = {
     cornerRadius: "Radius sudut",
     // [Auto-translated] "Default background"
     backcolor: "Latar belakang default",
-    // [Auto-translated] "Hover background"
-    hovercolor: "Arahkan kursor ke latar belakang",
+    // "Hover background"
+    hovercolor: "Latar belakang saat hover",
     // [Auto-translated] "Font color"
     fontColor: "Warna font",
     // [Auto-translated] "Background color"
@@ -3723,8 +3813,8 @@ export var indonesianStrings = {
     fontFamily: "Keluarga font",
     // [Auto-translated] "Regular"
     fontWeightRegular: "Biasa",
-    // [Auto-translated] "Heavy"
-    fontWeightHeavy: "Berat",
+    // "Heavy"
+    fontWeightHeavy: "Sangat tebal",
     // [Auto-translated] "Semi-bold"
     fontWeightSemiBold: "Semi-tebal",
     // "Bold"
@@ -3733,12 +3823,12 @@ export var indonesianStrings = {
     color: "Warna",
     // [Auto-translated] "Placeholder color"
     placeholderColor: "Warna tempat penampung",
-    // [Auto-translated] "Size"
-    size: "Tingginya",
-    // [Auto-translated] "Line height"
-    lineHeight: "Tinggi garis",
-    // [Auto-translated] "Opacity"
-    opacity: "Opacity",
+    // "Size"
+    size: "Ukuran",
+    // "Line height"
+    lineHeight: "Tinggi baris",
+    // "Opacity"
+    opacity: "Opasitas",
     // [Auto-translated] "X"
     boxShadowX: "X",
     // [Auto-translated] "Y"
@@ -3758,8 +3848,8 @@ export var indonesianStrings = {
       default: "Default",
       // [Auto-translated] "Contrast"
       contrast: "Kontras",
-      // [Auto-translated] "Borderless"
-      borderless: "Tanpa batas",
+      // "Borderless"
+      borderless: "Tanpa garis tepi",
       // [Auto-translated] "Flat"
       flat: "Rata",
       // [Auto-translated] "Plain"
@@ -3841,12 +3931,12 @@ export var indonesianStrings = {
         setMaskType: "Gunakan masker yang disarankan"
       },
       "name/duplicate": {
-        // [Auto-translated] "Give the element a free name"
-        renameElement: "Berikan elemen nama gratis"
+        // "Give the element a free name"
+        renameElement: "Beri elemen nama yang belum dipakai"
       },
       "name/reserved": {
-        // [Auto-translated] "Give the element a free name"
-        renameElement: "Berikan elemen nama gratis"
+        // "Give the element a free name"
+        renameElement: "Beri elemen nama yang belum dipakai"
       },
       "property/dead": {
         // [Auto-translated] "Remove the property"
@@ -3911,8 +4001,8 @@ export var indonesianStrings = {
         functionArgNotFound: "\"{name}\" tidak ditemukan."
       },
       "reference/self": {
-        // [Auto-translated] "The {prop} of \"{name}\" references the element itself (reference: {reference})."
-        selfReference: "{prop} dari \"{name}\" merujuk pada elemen itu sendiri (referensi: {referensi})."
+        // "The {prop} of \"{name}\" references the element itself (reference: {reference})."
+        selfReference: "{prop} dari \"{name}\" merujuk pada elemen itu sendiri (referensi: {reference})."
       },
       "name/duplicate": {
         // [Auto-translated] "The name \"{name}\" is duplicated."
@@ -3931,10 +4021,10 @@ export var indonesianStrings = {
         dropdownRowConflict: "Baris \"{key}\" dari dropdown matrix: \"{otherName}\" juga berbagi nilai {sharedKeyText} \"{name}\" - objek sel dan satu nilai tidak dapat keduanya berada di bawah satu kunci; runtime mempertahankan satu dan menghapus yang lain.",
         // [Auto-translated] "The {type} \"{name}\" shares the data key \"{dataKey}\" with {otherType} \"{otherName}\" - it keeps {shapeText} there, while \"{otherName}\" keeps {otherShapeText}; one cannot hold the other's value, so clearIncorrectValues() deletes it."
         valueShapeConflict: "{type} \"{name}\" berbagi kunci data \"{dataKey}\" dengan {otherType} \"{otherName}\" - ia mempertahankan {shapeText} di sana, sementara \"{otherName}\" menyimpan {otherShapeText}; satu tidak dapat menyimpan nilai yang lain, jadi clearIncorrectValues() menghapusnya.",
-        // [Auto-translated] "The data key \"{dataName}\" is also the comment key of \"{base}\" (its data key plus \"{suffix}\") - one write silently overwrites the other."
-        commentKeyCollision: "Kunci data \"{dataName}\" juga merupakan kunci komentar dari \"{base}\" (kunci data ditambah \"{sufiks}\") - satu write secara diam-diam menimpa yang lain.",
-        // [Auto-translated] "The data key \"{dataName}\" is also the totals key of \"{base}\" (its data key plus \"{suffix}\") - one write silently overwrites the other."
-        totalKeyCollision: "Kunci data \"{dataName}\" juga merupakan kunci total dari \"{base}\" (kunci data ditambah \"{suffix }\") - satu write secara diam-diam menimpa yang lain.",
+        // "The data key \"{dataName}\" is also the comment key of \"{base}\" (its data key plus \"{suffix}\") - one write silently overwrites the other."
+        commentKeyCollision: "Kunci data \"{dataName}\" juga merupakan kunci komentar dari \"{base}\" (kunci data ditambah \"{suffix}\") - penulisan yang satu menimpa yang lain tanpa peringatan.",
+        // "The data key \"{dataName}\" is also the totals key of \"{base}\" (its data key plus \"{suffix}\") - one write silently overwrites the other."
+        totalKeyCollision: "Kunci data \"{dataName}\" juga merupakan kunci total dari \"{base}\" (kunci data ditambah \"{suffix}\") - penulisan yang satu menimpa yang lain tanpa peringatan.",
         // [Auto-translated] "The {trigger} trigger sets the variable \"{name}\", which is also the data key of question \"{questionName}\" - the variable answers {{name}} from then on, not the question."
         variableShadowsQuestion: "Pemicu {trigger} mengatur variabel \"{name}\", yang juga merupakan kunci data dari pertanyaan \"{questionName}\" - variabel menjawab {{name}} mulai saat itu, bukan pertanyaannya."
       },
@@ -3953,8 +4043,8 @@ export var indonesianStrings = {
         calculatedValueName: "Nilai terhitung \"{name}\" dicadangkan - anggota Object.prototype."
       },
       "element/unknown-type": {
-        // [Auto-translated] "\"{name}\" has an unknown type \"{type}\"."
-        unknownType: "\"{name}\" memiliki tipe \"{type} yang tidak diketahui\".",
+        // "\"{name}\" has an unknown type \"{type}\"."
+        unknownType: "\"{name}\" memiliki tipe \"{type}\" yang tidak diketahui.",
         // [Auto-translated] "\"{name}\" has no type - an element without a type is dropped."
         missingType: "\"{name}\" tidak memiliki tipe - elemen tanpa tipe akan dihapus."
       },
@@ -4007,8 +4097,8 @@ export var indonesianStrings = {
         presetVariablesNotAnObject: "Preset \"{preset}\" tidak membawa objek variabel, jadi tidak mengatur apa-apa.",
         // [Auto-translated] "Preset \"{preset}\" is declared twice - a lookup by that name answers with the first one."
         duplicateName: "Preset \"{preset}\" dideklarasikan dua kali - pencarian dengan nama tersebut menjawab dengan yang pertama.",
-        // [Auto-translated] "Preset \"{preset}\" sets \"{variable}\", which the variable definition does not declare."
-        unknownVariable: "Preset \"{preset}\" mengatur \"{variabel}\", yang tidak dideklarasikan oleh definisi variabel.",
+        // "Preset \"{preset}\" sets \"{variable}\", which the variable definition does not declare."
+        unknownVariable: "Preset \"{preset}\" mengatur \"{variable}\", yang tidak dideklarasikan oleh definisi variabel.",
         // [Auto-translated] "Preset \"{preset}\" sets \"{variable}\" to a value the variable definition rejects: {errors}"
         invalidValue: "Preset \"{preset}\" mengatur \"{variable}\" ke nilai yang ditolak definisi variabel: {errors}"
       },
@@ -4019,8 +4109,8 @@ export var indonesianStrings = {
       "cycle/calculated-value": {
         // [Auto-translated] "The calculated value \"{names}\" references itself in its own expression."
         self: "Nilai terhitung \"{names}\" merujuk pada dirinya sendiri dalam ekspresi tersendiri.",
-        // [Auto-translated] "Calculated values {names} depend on each other."
-        loop: "Nilai yang dihitung {nama} saling bergantung satu sama lain."
+        // "Calculated values {names} depend on each other."
+        loop: "Nilai yang dihitung {names} saling bergantung satu sama lain."
       },
       "cycle/trigger": {
         // [Auto-translated] "The trigger reacts to the value it sets itself (\"{setToName}\")."
@@ -4037,10 +4127,10 @@ export var indonesianStrings = {
         loop: "Nilai-nilai ditulis dalam loop: {chain}. Setiap tulisan menjalankan ulang ekspresi yang membacanya, sehingga nilai akhir bergantung pada urutan menjawab pertanyaan."
       },
       "expression/unknown-choice": {
-        // [Auto-translated] "The condition compares \"{name}\" to {values} - not among its choices. Available: {available}."
-        notAmongChoices: "Kondisi membandingkan \"{name}\" dengan {values} - bukan salah satu pilihannya. Tersedia: {tersedia}.",
-        // [Auto-translated] "The condition compares \"{name}\" to {values} - no choice value contains it. Available: {available}."
-        noChoiceContains: "Kondisi membandingkan \"{name}\" dengan {values} - tidak ada nilai pilihan yang memuatnya. Tersedia: {tersedia}."
+        // "The condition compares \"{name}\" to {values} - not among its choices. Available: {available}."
+        notAmongChoices: "Kondisi membandingkan \"{name}\" dengan {values} - bukan salah satu pilihannya. Tersedia: {available}.",
+        // "The condition compares \"{name}\" to {values} - no choice value contains it. Available: {available}."
+        noChoiceContains: "Kondisi membandingkan \"{name}\" dengan {values} - tidak ada nilai pilihan yang memuatnya. Tersedia: {available}."
       },
       "expression/type-mismatch": {
         // [Auto-translated] "The condition applies \"{operator}\" to \"{name}\": \"{recordName}\" ({questionType}) has no value to compare."
@@ -4063,22 +4153,22 @@ export var indonesianStrings = {
       "expression/contradiction": {
         // [Auto-translated] "The {prop} \"{expression}\" is always false, so \"{name}\" is never shown."
         alwaysFalse: "{prop} \"{expression}\" selalu salah, sehingga \"{name}\" tidak pernah ditampilkan.",
-        // [Auto-translated] "The {prop} \"{expression}\" never holds, because {facts}."
-        alwaysFalseViaConstants: "{prop} \"{ekspresi}\" tidak pernah berlaku, karena {fakta}.",
-        // [Auto-translated] "The {prop} \"{expression}\" never holds - no allowed value satisfies it: {facts}."
-        outOfRange: "{prop} \"{ekspresi}\" tidak pernah berlaku - tidak ada nilai yang diizinkan yang memenuhinya: {facts}.",
-        // [Auto-translated] "The {prop} \"{expression}\" contradicts itself: {facts}."
-        unsatisfiable: "{prop} \"{ekspresi}\" bertentangan dengan dirinya sendiri: {fakta}."
+        // "The {prop} \"{expression}\" never holds, because {facts}."
+        alwaysFalseViaConstants: "{prop} \"{expression}\" tidak pernah berlaku, karena {facts}.",
+        // "The {prop} \"{expression}\" never holds - no allowed value satisfies it: {facts}."
+        outOfRange: "{prop} \"{expression}\" tidak pernah berlaku - tidak ada nilai yang diizinkan yang memenuhinya: {facts}.",
+        // "The {prop} \"{expression}\" contradicts itself: {facts}."
+        unsatisfiable: "{prop} \"{expression}\" bertentangan dengan dirinya sendiri: {facts}."
       },
       "expression/meaningless-condition": {
-        // [Auto-translated] "The {prop} \"{expression}\" is always true, so it decides nothing."
-        alwaysTrue: "{prop} \"{ekspresi}\" selalu benar, jadi tidak ada yang diputuskan.",
-        // [Auto-translated] "The {prop} \"{expression}\" is arithmetic, not a comparison, so it never gives a yes or no."
-        notABoolean: "{prop} \"{ekspresi}\" adalah aritmatika, bukan perbandingan, jadi tidak pernah memberikan jawaban ya atau tidak.",
+        // "The {prop} \"{expression}\" is always true, so it decides nothing."
+        alwaysTrue: "{prop} \"{expression}\" selalu benar, jadi tidak ada yang diputuskan.",
+        // "The {prop} \"{expression}\" is arithmetic, not a comparison, so it never gives a yes or no."
+        notABoolean: "{prop} \"{expression}\" adalah aritmatika, bukan perbandingan, jadi tidak pernah memberikan jawaban ya atau tidak.",
         // [Auto-translated] "Part of the {prop} \"{expression}\" has a result that is known upfront."
         meaninglessFragment: "Sebagian dari {prop} \"{expression}\" memiliki hasil yang diketahui secara langsung.",
-        // [Auto-translated] "The {prop} \"{expression}\" always holds, because {facts} - it decides nothing."
-        alwaysTrueViaConstants: "{prop} \"{ekspresi}\" selalu berlaku, karena {facts} - tidak menentukan apa pun."
+        // "The {prop} \"{expression}\" always holds, because {facts} - it decides nothing."
+        alwaysTrueViaConstants: "{prop} \"{expression}\" selalu berlaku, karena {facts} - tidak menentukan apa pun."
       },
       "expression/no-reference": {
         // [Auto-translated] "The {prop} \"{expression}\" does not read any question or variable."
@@ -4159,8 +4249,8 @@ export var indonesianStrings = {
         minAboveMax: "{minProp} dari \"{name}\" adalah {min}, di atas {maxProp}-nya dari {max} - waktu run secara diam-diam mengatur salah satunya.",
         // [Auto-translated] "The {countProp} of \"{name}\" is {count}, {direction} its {boundProp} of {bound} - the run time clamps it."
         countOutOfBounds: "{countProp} dari \"{name}\" adalah {count}, {direction} {boundProp} dari {bound} - waktu run yang menjepitnya.",
-        // [Auto-translated] "The {stepProp} of \"{name}\" is {step}, but the range it steps through ({minProp}..{maxProp}) spans only {range} - the run time clamps it."
-        stepAboveRange: "{stepProp} dari \"{name}\" adalah {step}, tetapi rentang yang dilaluinya ({minProp}.. {maxProp}) hanya mencakup {rentang} - waktu eksekusi yang menjepitnya.",
+        // "The {stepProp} of \"{name}\" is {step}, but the range it steps through ({minProp}..{maxProp}) spans only {range} - the run time clamps it."
+        stepAboveRange: "{stepProp} dari \"{name}\" adalah {step}, tetapi rentang yang dilaluinya ({minProp}..{maxProp}) hanya mencakup {range} - nilainya dibatasi saat dijalankan.",
         // [Auto-translated] "The minSelectedChoices of \"{name}\" is {min}, above the {selectable} choices that can be selected together - the question can never be answered."
         minAboveChoicesCount: "MinSelectedChoices dari \"{name}\" adalah {min}, di atas pilihan {selectable} yang dapat dipilih bersama - pertanyaan ini tidak akan pernah bisa dijawab."
       },
@@ -4251,8 +4341,8 @@ export var indonesianStrings = {
       // [Auto-translated] "at most {0}"
       atMost: "paling banyak {0}",
       conflict: {
-        // [Auto-translated] "{ref} cannot be both {values}"
-        equalValues: "{ref} tidak bisa menjadi kedua {nilai}",
+        // "{ref} cannot be both {values}"
+        equalValues: "{ref} tidak bisa sekaligus {values}",
         // [Auto-translated] "{ref} cannot be {value} and not be it"
         equalAndNotEqual: "{ref} tidak bisa menjadi {value} dan bukan menjadi itu",
         // [Auto-translated] "{ref} cannot be empty and be {value}"
@@ -4350,8 +4440,8 @@ export var indonesianStrings = {
         noAnswer: "Pertanyaan tidak memiliki jawaban untuk divalidasi",
         // [Auto-translated] "a length is read off a text value, and this answer has none"
         textLength: "Sebuah panjang dibaca dari nilai teks, dan jawaban ini tidak memiliki",
-        // [Auto-translated] "the answer is not a number and never can be"
-        notANumber: "jawabannya bukan angka dan tidak pernah bisa menjadi",
+        // "the answer is not a number and never can be"
+        notANumber: "jawabannya bukan angka dan tidak akan pernah bisa menjadi angka",
         // [Auto-translated] "a number never matches an e-mail address"
         numberVsEmail: "angka tidak pernah cocok dengan alamat email",
         // [Auto-translated] "the answer is not a list of values"
@@ -4513,6 +4603,300 @@ export var indonesianStrings = {
         title: "Kolom 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Menghitung jumlah tahun penuh sejak tanggal lahir.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Tanggal lahir, biasanya dibaca dari pertanyaan seperti {tanggal lahir}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Menghitung rata-rata angka yang disediakan secara individual atau dalam array.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Angka individu atau array angka untuk rata-rata."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Menghitung rata-rata angka dari bidang data tertentu dalam kumpulan item.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Kumpulan item yang harus dibaca, seperti Multi-Select Matrix, Dynamic Matrix, atau Dynamic Panel menjawab yang dirujuk sebagai '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Nama yang dikutip dari bidang data untuk rata-rata, seperti kolom matriks atau pertanyaan panel bernama ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Sebuah ekspresi yang memilih item berdasarkan nilai bidangnya, seperti '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Menghitung nilai individual dan item array bersama-sama, termasuk item dalam array bersarang. Melewati 'null' dan 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Nilai individual atau array nilai yang akan dihitung."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Menghitung berapa banyak item yang memiliki nilai tidak kosong di bidang data yang ditentukan.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Kumpulan item yang harus dibaca, seperti Multi-Select Matrix, Dynamic Matrix, atau Dynamic Panel menjawab yang dirujuk sebagai '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Nama yang dikutip dari bidang data untuk memeriksa nilai, seperti kolom matriks atau pertanyaan panel bernama ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Sebuah ekspresi yang memilih item berdasarkan nilai bidangnya, seperti '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Mengembalikan tanggal dan waktu saat ini."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Usang. Gunakan fungsi year() sebagai gantinya."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Menggeser tanggal dengan sejumlah unit waktu tertentu.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Tanggal untuk bergeser.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Jumlah unit yang akan ditambahkan. Gunakan angka negatif untuk mengurangi.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unit untuk menambah atau mengurangi. Gunakan 'hari' (default), 'jam', 'menit', 'detik', 'bulan', atau 'tahun'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Mengukur perbedaan antara dua tanggal dalam unit yang diminta.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Tanggal mulai untuk perbandingan.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Tanggal akhir untuk perbandingan tersebut.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Satuan hasil. Gunakan 'hari' (default), 'jam', 'menit', 'detik', 'bulan', atau 'tahun'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Mengekstrak hari dalam bulan dari tanggal sebagai angka dari 1 sampai 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Nilai tanggal, seperti {startDate}. Menggunakan tanggal hari ini jika dihilangkan atau kosong."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Usang. Gunakan fungsi diffDays() sebagai gantinya."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Mencari teks tampilan untuk jawaban pertanyaan.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Nama pertanyaan yang dikutip, seperti 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Jawaban yang akan dicari, seperti nilai yang disimpan pada sebuah pilihan. Menggunakan jawaban saat ini jika dihilangkan atau kosong."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Mengembalikan komentar yang dimasukkan responden untuk sebuah pertanyaan: yang dipilih, atau dari item 'Lainnya' dan komentar pertanyaan.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Dikutip: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Mengonversi nilai menjadi Tanggal JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Jawaban pertanyaan tanggal atau string tanggal, seperti '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Usang. Gunakan fungsi year() sebagai gantinya."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Mengembalikan true ketika data survei memegang kunci, bahkan ketika nilainya kosong (\"\", null, {} atau []), dan false ketika kunci hilang.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Nama nilai atau jalur, dikutip: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Memilih antara dua nilai berdasarkan suatu kondisi.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Sebuah ekspresi yang menentukan nilai mana yang akan dikembalikan.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Hasilnya adalah ketika kondisi tersebut benar.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Hasilnya adalah kondisi palsu."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Mengembalikan true jika setiap pertanyaan di halaman atau panel yang ditentukan lolos validasi.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Nama halaman atau panel yang dikutip untuk divalidasi, seperti 'halaman1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Mengembalikan true saat survei dalam mode tampilan hanya-baca atau mode pratinjau."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Menemukan jumlah terbesar di antara argumen dan item array individual.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Angka individual atau array angka untuk dibandingkan."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Menemukan angka terbesar dalam bidang data. Mengembalikan angka tersebut atau nilai dari bidang lain dalam item yang sama.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Kumpulan item yang harus dibaca, seperti Multi-Select Matrix, Dynamic Matrix, atau Dynamic Panel menjawab yang dirujuk sebagai '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Nama yang dikutip dari bidang data yang akan dibandingkan, seperti kolom matriks atau pertanyaan panel bernama ''harga''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Nama field data yang dikutip atau ekspresi filter. Jika Anda mengirimkan nama field, hasilnya berasal dari item dengan angka terbesar.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Ekspresi yang memilih item berdasarkan nilai bidangnya, seperti '{price} > 0'. Gunakan parameter ini ketika 'returnFieldOrFilter' menentukan bidang data."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Menemukan jumlah terkecil di antara argumen dan item array individual.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Angka individual atau array angka untuk dibandingkan."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Menemukan angka terkecil dalam bidang data. Mengembalikan angka tersebut atau nilai dari bidang lain dalam item yang sama.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Kumpulan item yang harus dibaca, seperti Multi-Select Matrix, Dynamic Matrix, atau Dynamic Panel menjawab yang dirujuk sebagai '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Nama yang dikutip dari bidang data yang akan dibandingkan, seperti kolom matriks atau pertanyaan panel bernama ''harga''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Nama field data yang dikutip atau ekspresi filter. Jika Anda mengirimkan nama field, hasilnya berasal dari item dengan angka terkecil.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Ekspresi yang memilih item berdasarkan nilai bidangnya, seperti '{price} > 0'. Gunakan parameter ini ketika 'returnFieldOrFilter' menentukan bidang data."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Mengekstrak bulan dari tanggal sebagai angka dari 1 (Januari) hingga 12 (Desember).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Nilai tanggal, seperti {startDate}. Menggunakan tanggal hari ini jika dihilangkan atau kosong."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Usang. Gunakan referensi properti seperti '{$q 1.visible}' sebagai gantinya.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Nama pertanyaan yang dikutip, seperti 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Nama properti yang dikutip untuk dibaca, seperti 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Membulatkan angka ke nilai terdekat pada presisi yang ditentukan.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Angka yang harus dibulatkan.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Jumlah angka desimal. Secara default menjadi 0 untuk pembulatan ke angka bulat."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Mengekstrak sebagian teks menggunakan posisi karakter berbasis nol.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Teks yang akan diekstrak. Angka diubah menjadi string sebelum karakter diekstrak.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Posisi nol dari karakter pertama yang dimasukkan.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Posisi karakter pertama yang ditinggalkan berdasarkan nol. Secara default berada di akhir teks."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Menambahkan angka dari argumen dan array individual, termasuk array bersarang.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Angka individual atau array angka yang akan ditambahkan."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Menambahkan angka dari bidang data tertentu dalam kumpulan item.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Kumpulan item yang harus dibaca, seperti Multi-Select Matrix, Dynamic Matrix, atau Dynamic Panel menjawab yang dirujuk sebagai '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Nama yang dikutip dari bidang data untuk dijumlahkan, seperti kolom matriks atau pertanyaan panel bernama ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Sebuah ekspresi yang memilih item berdasarkan nilai bidangnya, seperti '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Mengembalikan tanggal hari ini dengan waktu diatur ke '00:00:00.000'. Anda dapat menambah atau mengurangi hari.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Hari untuk bergeser dari hari ini. Default ke 0. Gunakan -1 untuk kemarin."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Membuang digit di luar jumlah angka desimal yang ditentukan.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Nomor yang harus dipotong.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Jumlah tempat desimal yang harus disimpan. Secara default 0 untuk mempertahankan hanya bagian bilangan bulat."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Mengambil hari dalam seminggu dari tanggal sebagai angka dari 0 (Minggu) hingga 6 (Sabtu).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Nilai tanggal, seperti {startDate}. Menggunakan tanggal hari ini jika dihilangkan atau kosong."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Mengekstrak tahun kalender dari suatu tanggal.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Nilai tanggal, seperti {startDate}. Menggunakan tanggal hari ini jika dihilangkan atau kosong."
+      }
+    }
   }
 };
 

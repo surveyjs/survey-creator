@@ -29,6 +29,8 @@ export var hrStrings = {
     checkbox: "Ček",
     // "Long Text"
     comment: "Komentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Bogati tekst",
     // "Image Picker"
     imagepicker: "Berač slika",
     // [Auto-translated] "Ranking"
@@ -184,6 +186,22 @@ export var hrStrings = {
     expressionSyntaxError: "Sintaksna pogreška.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semantička pogreška.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Jesi li mislio {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Umetnite pitanje ili varijablu",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Funkcija umetanja",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Upišite za pretraživanje...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Prijedlozi",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Povrati: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Prikaži detalje",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Sakrij detalje",
     // "Toolbox"
     toolbox: "Alatni okvir",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var hrStrings = {
     saved: "Spremiti",
     // "Error! Editor content is not saved."
     saveError: "Pogreška! Sadržaj urednika nije spremljen.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Jezične postavke",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Postavke teme",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var hrStrings = {
     translationShowAllStrings: "Pokažite sve žice",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Samo korišteni nizovi",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Korišteni stringovi",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Nizovi za prikaz",
     // "All Pages"
     translationShowAllPages: "Pokažite sve stranice",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var hrStrings = {
     translationSource: "Izvor: ",
     // [Auto-translated] "Target: "
     translationTarget: "Cilj: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Izvorni jezik",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var hrStrings = {
     translationProgress: "{0} {1} prevedenih žica",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Jeste li sigurni da želite izbrisati sve prevedene nizove za odabrani jezik?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Prikaz forme",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Prikaz mreže",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Oblik",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Mreža",
+    // [Auto-translated] "View"
+    translationView: "Pogled",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Prevedi ručno",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Očisti sve",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Očistiti sve prijevode za {0}?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Ove prijevode možete vratiti pomoću naredbe „Poništiti”.",
+    // [Auto-translated] "Actions"
+    translationActions: "Akcije",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Preuzmi kao CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Prevedite stringove",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var hrStrings = {
     surveyJsonImportButton: "Uvoz",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Kopiraj u međuspremnik",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Format JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Vraćanje zadanih postavki teme na zadano",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var hrStrings = {
     choicesLoadedFromWebLinkText: "Idi na postavke",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Pretpregled učitanih mogućnosti izbora",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Skup izraza bez izraza",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Izraz uređivanja",
     // [Auto-translated] "HTML content will be here."
@@ -822,36 +860,54 @@ export var hrStrings = {
       expression: "Izraz"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Izvor podataka",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Prikaži filter čipove",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Prikaži gumb Filteri",
-      // [Auto-translated] "Show search"
-      showSearch: "Prikaži pretraživanje",
-      // [Auto-translated] "Search in"
-      searchFields: "Pretraži u",
-      // [Auto-translated] "Presets"
-      items: "Predlošci",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Pitanje za filtriranje",
+      // [Auto-translated] "Filter fields"
+      fields: "Polja filtra",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Prikaži brze filtre",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Prikaži traku za pretraživanje",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Polja za pretraživanje",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Pretraži tekst rezerviranog mjesta",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Prikaži gumb Svi filtri",
+      // [Auto-translated] "Filter presets"
+      presets: "Predlošci filtera",
       // [Auto-translated] "Default preset"
-      defaultItem: "Zadani predložak",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Dopusti više predložaka",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Dopusti ispitanicima dodavanje predložaka"
+      defaultPreset: "Zadani predložak",
+      // [Auto-translated] "Show presets"
+      showPresets: "Prikaži predloške",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Dopusti korisnicima uređivanje predložaka",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Dopusti korisnicima dodavanje predložaka",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Dopusti korisnicima brisanje predložaka"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Naziv predloška",
       // [Auto-translated] "Preset title"
       title: "Unaprijed postavljeni naslov",
       // [Auto-translated] "Filter expression"
       expression: "Izraz filtra",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Dopusti uređivanje",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Dopusti brisanje"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Dopusti korisnicima uređivanje ovog predloška",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Dopusti korisnicima brisanje ove unaprijed postavljene postavke"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Naziv polja",
+      // [Auto-translated] "Field title"
+      title: "Naziv terena",
+      // [Auto-translated] "Available operators"
+      operators: "Dostupni operateri",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Prikaži u brzim filtrima"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var hrStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Svaka mogućnost u zasebnom stupcu",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Dopustite sortiranje po ovom stupcu",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Dopusti filtriranje prema ovom stupcu"
+      allowSort: "Dopustite sortiranje po ovom stupcu"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1064,8 +1118,8 @@ export var hrStrings = {
     conditionSelectPanel: "Odabir ploče...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Pritisnite ctrl + prostor kako biste dobili savjet o završetku ekspresije",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Pregledajte prije slanja",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Pregledajte odgovore prije slanja",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Omogućeno uvjetom",
     // [Auto-translated] "Reset"
@@ -1109,7 +1163,9 @@ export var hrStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Nema razina sortiranja",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Bez predložaka",
+    "listIsEmpty@filterPresets": "Bez predložaka",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Nema polja",
     // [Auto-translated] "Add choice"
     "addNew@choices": "Dodaj izbor",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var hrStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Dodaj razinu sortiranja",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Dodaj predložak",
+    "addNew@filterPresets": "Dodaj predložak",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Dodaj polje",
     // "Value"
     value: "Vrijednost",
     // "Text"
@@ -1252,10 +1310,6 @@ export var hrStrings = {
     pageSize: "Redovi po stranici",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Dopustite korisnicima sortiranje redaka",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Dopusti filtriranje prema ovom pitanju",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Operatori filtra",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Maksimalne razine sortiranja",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export var hrStrings = {
     ruleIsNotSet: "Pravilo nije ispravno",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Dodaj u rezultate ankete",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Izračunajte samo po završetku ankete",
     // "Make the title and description visible"
     showTitle: "Pokaži/sakrij naslov",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export var hrStrings = {
     completeText: "Complete button text",
     // "\"Review Answers\" button text"
     previewText: "Tekst gumba za pretpregled",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Prikaži stranicu pregleda u navigaciji",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Pregled naslova stranice u navigaciji",
     // "\"Edit Answer\" button text"
     editText: "Uređivanje teksta gumba",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var hrStrings = {
     autoFocusFirstQuestion: "Usredotočite prvo pitanje na promjenu stranice",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Omogući prečace za odabir",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Prikaži alatnu traku za oblikovanje",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Prikaži savjete za tipkovnicu",
     // "Question order"
@@ -1814,8 +1876,8 @@ export var hrStrings = {
       sliderSettings: "Postavke klizača",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Postavke filtera",
-      // [Auto-translated] "Presets"
-      presets: "Predlošci",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Predlošci filtera",
       // "Choices from a Web Service"
       choicesByUrl: "Izbori s weba",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export var hrStrings = {
       // [Auto-translated] "Hidden"
       off: "Skriven"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Suma",
     // [Auto-translated] "Count"
@@ -2621,6 +2687,16 @@ export var hrStrings = {
       survey: "Isto kao i anketa",
       // [Auto-translated] "Same as container"
       container: "Isto kao spremnik"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Uvijek",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Kada uređivač ima fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Kada je tekst odabran",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nikad (samo prečaci na tipkovnici)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export var hrStrings = {
       progressBarLocation: "Postavlja lokaciju trake napretka. Vrijednost \"Automatski\" prikazuje traku napretka iznad ili ispod zaglavlja ankete."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Odaberite dinamičku matricu, padajuću matricu ili dinamički panel čije retke ili panele filtar sužava.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Odaberite Matricu višestrukog odabira ili Dinamičku matricu za filtriranje redaka, ili Dinamički panel za filtriranje unosa.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Kada odaberete pitanje pod **Pitanje za filtriranje**, Survey Creator dodaje njegove vidljive matrične stupce ili panel pitanja kao polja za filtriranje. Uklonite polja kako biste ih isključili iz filtriranja i pretraživanja. Također možete dodati polja temeljena na skrivenim stupcima ili pitanjima.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Predložak primijenjen na početku ankete."
+      defaultPreset: "Predložak primijenjen na početku ankete.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Traka za pretraživanje traži podudaranja u odabranim poljima. Ostavite prazno za pretraživanje u svim dostupnim poljima."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Koristite nazive polja u vitičastim zagradama, na primjer: {price} < 20 i {category} bilo koji od ['Beverages']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Ograničava operatore koje ispitanici mogu koristiti za filtriranje po ovom polju. Ostavite prazno da biste dopustili sve operatore koji odgovaraju polju.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Odaberite operatore koje korisnici mogu primijeniti prilikom filtriranja prema ovom polju. Ostavite prazno da biste ponudili sve operatore koje podržava tip polja."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "ID stupca koji nije vidljiv ispitanicima.",
@@ -3176,6 +3258,8 @@ export var hrStrings = {
     navigationButtonsLocation: "Postavlja mjesto navigacijskih gumba na stranici.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Omogućite stranicu pretpregleda samo sa svim ili odgovorenim pitanjima.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Dodaje stranicu pregleda kao posljednji korak u sadržaj i na traku napretka tipa \"Završene stranice\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Odnosi se na sva pitanja unutar ankete. Ova postavka može se nadjačati pravilima poravnanja naslova na nižim razinama: ploča, stranica ili pitanje. Postavka niže razine nadjačat će one na višoj razini.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var hrStrings = {
     calculatedValues: "Prilagođene varijable služe kao srednje ili pomoćne varijable koje se koriste u izračunima obrazaca. Oni uzimaju unose ispitanika kao izvorne vrijednosti. Svaka prilagođena varijabla ima jedinstveni naziv i izraz na kojem se temelji.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Odaberite želite li spremiti izračunatu vrijednost izraza zajedno s rezultatima upitnika.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Kada je odabrano, vrijednost ostaje prazna dok ispitanik ne dovrši anketu. Ostavite ovu postavku isključenom ako vrijednost treba ažurirati kako se odgovori mijenjaju ili ako je tijekom ankete koristi uvjet, okidač ili drugi izraz.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Okidač je događaj ili uvjet koji se temelji na izrazu. Nakon što se izraz procijeni kao \"istinit\", okidač pokreće radnju. Takva radnja može po želji imati ciljano pitanje na koje utječe.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export var hrStrings = {
     valueFalse: "Vrijednost koju treba spremiti u rezultatima ankete kada ispitanici daju negativan odgovor.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Ne preporučuje se da onemogućite ovu opciju jer ona nadjačava sliku pretpregleda i otežava korisniku da shvati jesu li datoteke prenesene.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Dodaje padajući izbornik svakom rangiranom izboru za postavljanje pozicije bez povlačenja.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Omogućite rangiranje samo odabranih odabira. Korisnici će povući odabrane stavke s popisa izbora kako bi ih naručili unutar područja rangiranja.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export var hrStrings = {
     backgroundImageAttachment: "Privitak pozadinske slike", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Neprozirnost pozadine", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Padajući izbornik Omogući rang",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Dopusti selektivno rangiranje",
     // [Auto-translated] "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export var hrStrings = {
         title: "Stupca 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Izračunava broj punih godina od datuma rođenja.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Datum rođenja, obično se čita iz pitanja poput {datum rođenja}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Izračunava prosjek brojeva pojedinačno ili u nizovima.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Pojedinačni brojevi ili nizovi brojeva za prosjek."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Izračunava prosjek brojeva iz određenog podatkovnog polja u zbirci stavki.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Skup stavki za čitanje, poput odgovora Multi-Select Matrix, Dynamic Matrix ili Dynamic Panel označen kao '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Navodnik naziva polja podataka za prosjek, poput matriksnog stupca ili pitanja u panelu nazvanog ''količina''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Izraz koji odabire stavke prema njihovim vrijednostima polja, poput '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Broji pojedinačne vrijednosti i stavke niza zajedno, uključujući stavke u ugniježđenim nizovima. Preskače 'null' i 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Pojedinačne vrijednosti ili nizovi vrijednosti za brojanje."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Broji koliko stavki ima nepraznu vrijednost u navedenom podatkovnom polju.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Skup stavki za čitanje, poput odgovora Multi-Select Matrix, Dynamic Matrix ili Dynamic Panel označen kao '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Navodnik naziva polja podataka koje se provjerava za vrijednost, poput matrice, stupca ili pitanja u panelu nazvanog ''količina''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Izraz koji odabire stavke prema njihovim vrijednostima polja, poput '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Vraća trenutačni datum i vrijeme."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Zastarjelo. Umjesto toga koristite funkciju year()."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Pomakne datum za određeni broj vremenskih jedinica.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Datum za promjenu.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Broj jedinica za zbrajanje. Koristite negativan broj za oduzimanje.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Jedinica za zbrajanje ili oduzimanje. Koristite 'dane' (zadano), 'sate', 'minute', 'sekunde', 'mjesece' ili 'godine'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Mjeri razliku između dva datuma u traženoj jedinici.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Datum početka usporedbe.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Datum završetka usporedbe.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Jedinica rezultata. Koristite 'dani' (zadano), 'sati', 'minute', 'sekunde', 'mjeseci' ili 'godine'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Izvlači dan u mjesecu iz datuma kao broj od 1 do 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Vrijednost datuma, poput {startDate}. Koristi današnji datum ako je izostavljen ili prazan."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Zastarjelo. Umjesto toga koristite funkciju diffDays()."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Traži prikazni tekst za odgovor na pitanje.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Citirani naziv pitanja, poput 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Odgovor koji treba potražiti, poput pohranjene vrijednosti izbora. Koristi trenutni odgovor ako je izostavljen ili prazan."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Vraća komentar koji je ispitanik unio za pitanje: komentar određenog izbora ili komentar 'Ostalo' i komentar pitanja.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Citirano: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Pretvara vrijednost u JavaScript datum.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Odgovor na pitanje o datumu ili niz datuma, poput '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Zastarjelo. Umjesto toga koristite funkciju year()."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Vraća true kada podaci ankete sadrže ključ, čak i kada je vrijednost prazna (\"\", null, {} ili []), a false kada ključ nedostaje.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Naziv vrijednosti ili putanja, navodno: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Odabire između dvije vrijednosti na temelju uvjeta.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Izraz koji određuje koju vrijednost vratiti.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Rezultat je kada je uvjet istinit.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Rezultat je kada je uvjet lažan."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Vraća true ako svako pitanje na određenoj stranici ili panelu prođe provjeru valjanosti.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Navodnik naziva stranice ili panela koji treba validirati, poput 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Vraća true kada je anketa u načinu prikaza samo za čitanje ili načinu pregleda."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Pronalazi najveći broj među pojedinačnim argumentima i elementima niza.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Pojedinačni brojevi ili nizovi brojeva za usporedbu."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Pronalazi najveći broj u polju podataka. Vraća taj broj ili vrijednost iz drugog polja u istoj stavci.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Skup stavki za čitanje, poput odgovora Multi-Select Matrix, Dynamic Matrix ili Dynamic Panel označen kao '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Citirani naziv polja podataka za usporedbu, poput matrice, stupca ili pitanja u panelu nazvanog ''cijena''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Naziv polja podataka u navodnicima ili izraz filtra. Ako proslijedite naziv polja, rezultat dolazi od stavke s najvećim brojem.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Izraz koji odabire stavke prema njihovim vrijednostima polja, poput '{price} > 0'. Koristite ovaj parametar kada 'returnFieldOrFilter' specificira podatkovno polje."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Pronalazi najmanji broj među pojedinačnim argumentima i elementima niza.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Pojedinačni brojevi ili nizovi brojeva za usporedbu."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Pronalazi najmanji broj u polju podataka. Vraća taj broj ili vrijednost iz drugog polja u istoj stavci.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Skup stavki za čitanje, poput odgovora Multi-Select Matrix, Dynamic Matrix ili Dynamic Panel označen kao '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Citirani naziv polja podataka za usporedbu, poput matrice, stupca ili pitanja u panelu nazvanog ''cijena''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Naziv polja podataka u navodnicima ili izraz filtra. Ako proslijedite naziv polja, rezultat dolazi od stavke s najmanjim brojem.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Izraz koji odabire stavke prema njihovim vrijednostima polja, poput '{price} > 0'. Koristite ovaj parametar kada 'returnFieldOrFilter' specificira podatkovno polje."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Izvlači mjesec iz datuma kao broj od 1 (siječanj) do 12 (prosinac).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Vrijednost datuma, poput {startDate}. Koristi današnji datum ako je izostavljen ili prazan."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Zastarjelo. Umjesto toga koristite referencu svojstva poput '{$q 1.visible}'.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Citirani naziv pitanja, poput 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Navodnik svojstva koje treba pročitati, poput 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Zaokružuje broj na najbližu vrijednost s određenom preciznošću.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Broj koji se zaokružuje.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Broj decimalnih mjesta. Zadano je 0 za zaokruživanje na cijeli broj."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Izvlači dio teksta koristeći položaje znakova na nuli.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Tekst iz kojeg se izdvaja. Brojevi se pretvaraju u nizove prije nego što se znakovi izdvoje.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Pozicija prvog znaka koja se uključuje s nulom.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Položaj prvog znaka koji se izostavlja na nuli. Zadano na kraj teksta."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Zbraja brojeve iz pojedinačnih argumenata i nizova, uključujući ugniježđene nizove.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Pojedinačni brojevi ili nizovi brojeva za zbrajanje."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Zbraja brojeve iz određenog polja podataka u kolekciji stavki.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Skup stavki za čitanje, poput odgovora Multi-Select Matrix, Dynamic Matrix ili Dynamic Panel označen kao '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Navodni naziv podatkovnog polja koje treba zbrojiti, poput matričnog stupca ili pitanja u panelu nazvanog ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Izraz koji odabire stavke prema njihovim vrijednostima polja, poput '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Vraća današnji datum s vremenom postavljenim na '00:00:00.000'. Možete dodavati ili oduzimati dane.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Dani za pomak s današnjeg dana. Zadano je 0. Koristite -1 za jučer."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Odbacuje znamenke izvan zadanog broja decimalnih mjesta.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Broj koji treba skratiti.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Broj decimalnih mjesta za zadržavanje. Zadano je 0 za zadržavanje samo cjelobrojnog dijela."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Izvlači dan u tjednu iz datuma kao broj od 0 (nedjelja) do 6 (subota).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Vrijednost datuma, poput {startDate}. Koristi današnji datum ako je izostavljen ili prazan."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Izvlači kalendarsku godinu iz datuma.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Vrijednost datuma, poput {startDate}. Koristi današnji datum ako je izostavljen ili prazan."
+      }
+    }
   }
 };
 setupLocale({ localeCode: "hr", strings: hrStrings });

@@ -168,7 +168,11 @@
 }
 
 .sps-matrixdynamic__dragged-row {
+  .sps-table__cell--actions {
+    width: auto;
+  }
   .sps-table__cell {
+    border: none;
     padding: 0;
   }
   .sd-formbox {

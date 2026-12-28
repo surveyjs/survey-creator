@@ -312,16 +312,26 @@ export class LogicItemEditor extends PropertyEditorSetupValue {
     }
     const parentName = question.parent?.name;
     if (selectorsNames.indexOf(question.name) < 0 && (parentName === "triggerEditorPanel" || parentName === "setValueIfPanel")) {
-      const qType = question.getType();
+      // the expression editor is a comment for the styles, as its getCssType says
+      const qType = Serializer.isDescendantOf(question.getType(), "comment") ? "comment" : question.getType();
       assignDefaultClasses(cssClasses, qType);
       if (!defaultCss[qType] && propertyGridCss[qType]) {
         copyCssClasses(cssClasses, propertyGridCss.question);
         copyCssClasses(cssClasses, propertyGridCss[qType]);
       }
       const els = question.parent.elements.filter(el => selectorsNames.indexOf(el.name) < 0 && el.name !== "expression");
-      if ((question.name !== "runExpression" && qType !== "comment") || (Array.isArray(els) && els.length > 1)) {
+      // A set-value rich text descends from comment, so qType is "comment" and the reset above
+      // drops the value frame. Put it back: this editor takes the same frame as the other values.
+      const isSetValueRichText = question.name === "setValue" && question.getType() === "richtext";
+      if ((question.name !== "runExpression" && qType !== "comment") || (Array.isArray(els) && els.length > 1) || isSetValueRichText) {
         cssClasses.mainRoot += " svc-logic-question-value sd-element--with-frame sd-question--with-frame";
       }
+    }
+    // Rich text is a comment, so the reset above loads defaultCss.comment and drops the names
+    // updateCssClasses adds (editor, area, toolbar, grip). Run it again against defaultCss,
+    // the same classes a rich text question gets in a survey.
+    if (question.getType() === "richtext") {
+      (question as any).updateCssClasses(cssClasses, defaultCss);
     }
     if (question.name === "removeAction") {
       question.allowRootStyle = false;

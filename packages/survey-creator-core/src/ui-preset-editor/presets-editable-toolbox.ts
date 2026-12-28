@@ -326,7 +326,7 @@ export class CreatorPresetEditableToolboxConfigurator extends CreatorPresetEdita
   private getCategoriesJson(model: SurveyModel): any {
     const categories = model.getValue(this.nameCategories);
     if (!Array.isArray(categories)) return undefined;
-    return categories.map(c => ({ category: c.category, items: c.items?.map(i => i.name) }));
+    return categories.map(c => ({ category: c.category, items: c.items?.filter(i => !!i?.name).map(i => i.name) }));
   }
   private cleanIfNotDiffers(item, defaultItem) {
     if (!defaultItem) return true;
@@ -343,7 +343,8 @@ export class CreatorPresetEditableToolboxConfigurator extends CreatorPresetEdita
   private getJsonItemsDefinition(model: SurveyModel): any {
     const mode = model.getValue(this.nameCategoriesMode);
     const itemsRaw = (mode === "items") ? model.getValue(this.nameItems) : (model.getValue(this.nameCategories) || []).map(c => c.items).flat();
-    const items = (itemsRaw || []).map(i => ({ ...i }));
+    // A record without a name - a row just added, before it is named - is not an item yet.
+    const items = (itemsRaw || []).filter(i => !!i?.name).map(i => ({ ...i }));
     let differs = false;
     items.forEach(item => {
       const defaultItem = this.defaultItems.filter(i => i.name == item.name)[0];

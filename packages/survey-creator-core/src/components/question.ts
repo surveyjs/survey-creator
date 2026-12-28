@@ -29,7 +29,8 @@ import {
   cleanHtmlElementAfterAnimation,
   prepareElementForVerticalAnimation
 } from "survey-core";
-import { SurveyCreatorModel, isContentElement } from "../creator-base";
+import { SurveyCreatorModel } from "../creator-base";
+import { isContentElement } from "../utils/creator-utils";
 import { editorLocalization, getLocString } from "../editorLocalization";
 import { QuestionConverter } from "../questionconverter";
 import { IPortableEvent } from "../utils/events";
@@ -42,16 +43,17 @@ import { DragDropSurveyElements } from "../dragdrop-survey-elements";
 import { DropIndicatorPosition } from "../drag-drop-enums";
 import { QuestionToolbox, QuestionToolboxItem } from "../toolbox";
 import { SurveyHelper } from "../survey-helper";
-import type { TabDesignerPlugin } from "./tabs/designer-plugin";
-import { DomDocumentHelper } from "survey-core";
+import { DomDocumentHelper, QuestionExpressionModel } from "survey-core";
+import { ExpressionBannerModel } from "./expression-banner";
 
 export interface QuestionBannerParams {
   text: string;
-  actionText: string;
-  onClick: () => void;
+  // the Expression question's banner has no action
+  actionText?: string;
+  onClick?: () => void;
+  // An Expression question's banner: the renderer shows the model's field, and its editor while the edit mode is on
+  expression?: ExpressionBannerModel;
 }
-
-const maxExpressionBannerTextLength = 100;
 
 interface IConvertToSelection {
   item?: QuestionToolboxItem;
@@ -119,19 +121,19 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
   }
   // A Filter Control's button clicked in the designer. Its click never reaches select(): an action
   // stops the event. Any button selects the control; a preset's chip also opens the preset - its row
-  // in the presets matrix ("items") with the details open.
+  // in the presets matrix ("presets") with the details open.
   private onFilterDesignClick(item?: Base): void {
     if (!this.canSelectElement()) return;
     if (!item) {
       this.creator.selectElement(this.surveyElement, undefined, false);
       return;
     }
-    this.creator.selectElement(this.surveyElement, "items", false);
+    this.creator.selectElement(this.surveyElement, "presets", false);
     // The sidebar keeps one callback to run once it shows, and this one takes the place of the
-    // grid's own: it goes to the category of "items" itself.
+    // grid's own: it goes to the category of "presets" itself.
     this.creator.sidebar.executeOnExpand(() => {
       const grid = this.creator.propertyGrid;
-      const matrix = <QuestionMatrixDynamicModel>grid?.getQuestionByName("items");
+      const matrix = <QuestionMatrixDynamicModel>grid?.getQuestionByName("presets");
       if (!matrix) return;
       const category = this.creator.showOneCategoryInPropertyGrid ? matrix.page?.name : (<any>matrix.parent)?.name;
       if (!!category) {
@@ -246,18 +248,25 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     const el: any = this.surveyElement;
     return !!el && el.isQuestion && el.isDescendantOf("expression") && !isContentElement(el);
   }
-  // Stored on the adorner: the renderers re-render on the adorner's property changes, not on the question's.
-  public get expressionBannerText(): string {
-    return this.getPropertyValue("expressionBannerText", undefined, () => this.getExpressionBannerText());
+  // The model of an Expression question's banner: created while the adorner holds an Expression question
+  public get expressionBanner(): ExpressionBannerModel {
+    return this.getPropertyValue("expressionBanner");
   }
-  private updateExpressionBannerText(): void {
-    this.setPropertyValue("expressionBannerText", this.getExpressionBannerText());
+  private createExpressionBanner(surveyElement: SurveyElement): void {
+    const banner = new ExpressionBannerModel(this.creator, <QuestionExpressionModel>surveyElement, () => {
+      // no focus: it goes to the editor
+      if (this.canSelectElement() && this.creator.selectedElement !== surveyElement) {
+        this.creator.selectElement(surveyElement, undefined, false);
+      }
+    });
+    this.setPropertyValue("expressionBanner", banner);
   }
-  private getExpressionBannerText(): string {
-    // JSON can store the expression as a number or a boolean
-    const expression: string = String((<any>this.surveyElement)?.expression ?? "").replace(/\s+/g, " ").trim();
-    if (expression.length <= maxExpressionBannerTextLength) return expression;
-    return expression.substring(0, maxExpressionBannerTextLength - 3) + "...";
+  // The text being edited is dropped: the property keeps the committed value
+  private disposeExpressionBanner(): void {
+    const banner = this.expressionBanner;
+    if (!banner) return;
+    this.setPropertyValue("expressionBanner", undefined);
+    banner.dispose();
   }
   private get isUsingCarryForward(): boolean {
     return (<any>this.element)?.isUsingCarryForward;
@@ -283,29 +292,12 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     return this.createCarryForwardParams() || this.createUsingRestfulParams() || this.createCustomMessagePanel() || this.createExpressionParams();
   }
   private createExpressionParams(): QuestionBannerParams {
-    if (!this.isExpressionQuestion) return null;
-    return {
-      text: this.expressionBannerText || this.creator.getLocString("ed.expressionBannerPlaceholder"),
-      // An empty actionText renders the banner without a link.
-      actionText: this.canEditExpression() ? this.creator.getLocString("ed.expressionBannerLinkText") : "",
-      onClick: () => {
-        if (!this.canEditExpression()) return;
-        if (!this.creator.showSidebar) {
-          this.creator.setShowSidebar(true, true);
-        }
-        this.creator.selectElement(this.surveyElement, "expression");
-      }
-    };
-  }
-  private canEditExpression(): boolean {
-    const creator = this.creator;
-    const el = this.surveyElement;
-    if (!el || creator.readOnly || !creator.isSidebarVisible) return false;
-    // setSidebarEnabled(false) collapses the sidebar and keeps it closed: the link must not reopen it.
-    const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
-    if (!!designer && !designer.isSidebarEnabled) return false;
-    const prop = Serializer.findProperty(el.getType(), "expression");
-    return SurveyHelper.isPropertyVisible(el, prop, creator) && creator.isCanModifyProperty(el, "expression");
+    const banner = this.expressionBanner;
+    if (!banner) return null;
+    // No action under the expression: the field edits it in place, when canEdit() allows it.
+    // The renderers show the banner model; the text is the field's, for the interface. A getter: the adorner's
+    // redraws don't read it, so they don't follow the field's text.
+    return { get text() { return banner.fieldText; }, expression: banner };
   }
   private createCarryForwardParams(): QuestionBannerParams {
     if (!this.isUsingCarryForward) return null;
@@ -350,6 +342,7 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
     // detachElement is skipped for an element that is disposed or adorned by
     // a newer adorner by now.
     this.unsubscribeWysiwygMode();
+    this.disposeExpressionBanner();
     super.detachFromUI();
   }
   protected detachElement(surveyElement: SurveyElement): void {
@@ -361,28 +354,28 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
         surveyElement.unRegisterFunctionOnPropertiesValueChanged(["rows", "elements"], "isEmptyAdorner");
       }
       surveyElement.unRegisterFunctionOnPropertyValueChanged("isRequired", "isRequiredAdorner");
-      surveyElement.unRegisterFunctionOnPropertyValueChanged("expression", "expressionBannerAdorner");
       surveyElement.unRegisterFunctionOnPropertiesValueChanged(["inputType", "rateType"], "inputTypeAdorner");
       this.unsubscribeWysiwygMode();
-      if (!!surveyElement["setDesignItemClickCallback"]) {
-        (<any>surveyElement).setDesignItemClickCallback(undefined);
+      if (!!surveyElement["setDesignPresetClickCallback"]) {
+        (<any>surveyElement).setDesignPresetClickCallback(undefined);
       }
       delete (<any>surveyElement.locDescription).placeholder;
     }
     this.unsubscribeWysiwygFooterSelection();
     this.disposeRatingFooterAdorner();
     this.resetPropertyValue("isEmptyElement");
-    this.resetPropertyValue("expressionBannerText");
     super.detachElement(this.element);
   }
   protected attachElement(surveyElement: SurveyElement): void {
     this.wysiwygMode = this.readWysiwygMode();
     this.subscribeWysiwygMode();
+    // the banner of the previous element is left when its detach was skipped (a newer adorner owns it)
+    this.disposeExpressionBanner();
     super.attachElement(surveyElement);
     if (surveyElement) {
       // The Filter Control: its buttons clicked in the designer select it, a preset's chip opens the preset
-      if (!!surveyElement["setDesignItemClickCallback"]) {
-        (<any>surveyElement).setDesignItemClickCallback((item?: Base): void => { this.onFilterDesignClick(item); });
+      if (!!surveyElement["setDesignPresetClickCallback"]) {
+        (<any>surveyElement).setDesignPresetClickCallback((item?: Base): void => { this.onFilterDesignClick(item); });
       }
       if (this.surveyElement instanceof QuestionHtmlModel) {
         surveyElement.registerFunctionOnPropertyValueChanged("html", (newValue: any) => {
@@ -400,12 +393,8 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
           this.updateRequiredAction(requiredAction);
         }
       }, "isRequiredAdorner");
-      // The text cached for the previous element stays when its detach was skipped (a newer adorner owns it)
-      this.resetPropertyValue("expressionBannerText");
       if (this.isExpressionQuestion) {
-        surveyElement.registerFunctionOnPropertyValueChanged("expression", () => {
-          this.updateExpressionBannerText();
-        }, "expressionBannerAdorner");
+        this.createExpressionBanner(surveyElement);
       }
       (<any>surveyElement.locDescription).placeholder = "pe.descriptionPlaceholder";
       this.subscribeWysiwygFooterSelection();
@@ -654,9 +643,11 @@ export class QuestionAdornerViewModel extends SurveyElementAdornerBase {
       let jsonValue = json[p];
       // Choices, rows, columns, etc. are stored as ItemValue/MatrixColumn objects while the json holds
       // plain objects or strings, so compare both values serialized the same way.
+      // The json may describe another type (Convert To compares the element with the target toolbox items):
+      // load it into an element of its own type, a matrix json loaded into a matrix dropdown has columns without names.
       if (Helpers.isValueObject(propertyValue)) {
         if (!jsonElement) {
-          jsonElement = Serializer.createClass(question.getType());
+          jsonElement = Serializer.createClass(json.type || question.getType());
           jsonElement?.fromJSON(json);
         }
         if (jsonElement) {

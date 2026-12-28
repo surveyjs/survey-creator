@@ -143,15 +143,56 @@ export class SurveyElementAdornerBase<T extends SurveyElement = SurveyElement> e
         };
       },
       getAnimatedElement: () => this.getAnimatedElement(),
-      isAnimationEnabled: () => this.animationAllowed
+      isAnimationEnabled: () => this.isExpandCollapseAnimationEnabled()
     };
+  }
+  private isExpandCollapseAnimationEnabled(): boolean {
+    if (!this.animationAllowed || !this.rootElement || !this.creator.rootElement) return false;
+    const container = (this.rootElement.closest?.(".sv-scroll__scroller") as HTMLElement) || this.creator.rootElement;
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = this.rootElement.getBoundingClientRect();
+    return targetRect.top < containerRect.bottom &&
+      targetRect.bottom > containerRect.top &&
+      targetRect.left < containerRect.right &&
+      targetRect.right > containerRect.left;
   }
 
   private animationCollapsed = new AnimationBoolean(this.getExpandCollapseAnimationOptions(), (val) => {
     this._renderedCollapsed = !val;
+    this.flushRenderedCollapsedUpdatedCallbacks();
   }, () => !this.renderedCollapsed);
+
+  private renderedCollapsedUpdatedCallbacks: Array<() => void> = [];
+  private flushRenderedCollapsedUpdatedCallbacks(): void {
+    const callbacks = this.renderedCollapsedUpdatedCallbacks;
+    this.renderedCollapsedUpdatedCallbacks = [];
+    callbacks.forEach(callback => callback());
+  }
+  public onNextRenderedCollapsedUpdate(callback: () => void): void {
+    if (this.isDisposed) {
+      callback();
+      return;
+    }
+    this.renderedCollapsedUpdatedCallbacks.push(callback);
+  }
+
+  private renderedCollapsedLock: number = 0;
+  public get isRenderedCollapsedBlocked(): boolean {
+    return this.renderedCollapsedLock > 0;
+  }
+  public blockRenderedCollapsed() {
+    this.renderedCollapsedLock++;
+  }
+  public releaseRenderedCollapsed() {
+    if (this.renderedCollapsedLock <= 0) return;
+    this.renderedCollapsedLock--;
+    if (this.renderedCollapsedLock === 0 && !this.isDisposed) {
+      this.renderedCollapsed = this.collapsed;
+    }
+  }
   public set renderedCollapsed(val: boolean) {
-    if (this.animationAllowed && val !== this.renderedCollapsed)this.expandCollapseAnimationRunning = true;
+    if (this.renderedCollapsedLock > 0) return;
+    if (val !== this.renderedCollapsed && this.isExpandCollapseAnimationEnabled())this.expandCollapseAnimationRunning = true;
     this.animationCollapsed.sync(!val);
   }
   public get renderedCollapsed(): boolean {
@@ -362,6 +403,7 @@ export class SurveyElementAdornerBase<T extends SurveyElement = SurveyElement> e
     this.disposeActions(this.actionContainerValue);
     this.disposeActions(this.topActionContainerValue);
     super.dispose();
+    this.flushRenderedCollapsedUpdatedCallbacks();
     this.sidebarFlyoutModeChangedFunc = undefined;
     this.animationCollapsed = undefined;
   }

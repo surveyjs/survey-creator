@@ -441,16 +441,16 @@ export const koStrings = {
     importConfirmation: "새 프리셋을 가져오나요?",
     // [Auto-translated] "You will lose all unsaved changes."
     importConfirmationMessage: "저장되지 않은 모든 변경 사항이 사라집니다.",
-    // [Auto-translated] "Import"
-    importConfirmationOk: "수입",
+    // "Import"
+    importConfirmationOk: "가져오기",
     // [Auto-translated] "Cancel"
     importConfirmationCancel: "취소",
     // [Auto-translated] "File"
     file: "파일",
-    // [Auto-translated] "Import"
-    import: "수입",
-    // [Auto-translated] "Export"
-    export: "수출",
+    // "Import"
+    import: "가져오기",
+    // "Export"
+    export: "내보내기",
     // [Auto-translated] "Edit"
     edit: "편집하다",
     // [Auto-translated] "Reset Languages"

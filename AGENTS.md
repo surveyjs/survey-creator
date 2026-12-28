@@ -105,13 +105,16 @@ Prerequisites for Playwright runs:
 - Run one package's tests at a time to keep output manageable.
 
 ### Performance tests
-`perf/` holds the nightly perf suites (Creator in Node + jsdom, and React 19 in headless Chromium); they only measure, and the perf server judges.
-Build the chain first; `perf/README.md` has the variables and how to add a scenario, `perf/CONTRACT.md` what the perf server relies on.
+`perf/` holds the nightly perf suites (Creator in Node + jsdom, and the React 19, Vue 3, Angular and survey-creator-js UIs in headless Chromium); they only measure, and the perf server judges.
+Build the chain first (a browser suite needs its own library UI and creator UI builds); `perf/README.md` has the suites, the variables and how to add a scenario, `perf/CONTRACT.md` what the perf server relies on.
 
 ```bash
-cd packages/survey-creator-core && npm run perf       # core suite
-cd packages/survey-creator-react && npm run perf:ci   # react suite
-cd packages/survey-creator-core && npm run perf:test  # the perf code's own unit tests
+cd packages/survey-creator-core && npm run perf         # core suite
+cd packages/survey-creator-react && npm run perf:ci     # react suite
+cd packages/survey-creator-vue && npm run perf:ci       # vue3 suite
+cd packages/survey-creator-angular && npm run perf:ci   # angular suite
+cd packages/survey-creator-js && npm run perf:ci        # survey-creator-js suite
+cd packages/survey-creator-core && npm run perf:test    # the perf code's own unit tests
 ```
 
 ## Architecture

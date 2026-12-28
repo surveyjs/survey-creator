@@ -1,13 +1,14 @@
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Suite } from "./harness/ids.ts";
-import { SUITES, idsOfSuite } from "./harness/ids.ts";
+import type { Suite, BrowserSuite } from "./harness/ids.ts";
+import { SUITES, BROWSER_SUITES, idsOfSuite } from "./harness/ids.ts";
 import type { MachineInfo } from "./harness/node/machine.ts";
 import { machineInfo } from "./harness/node/machine.ts";
+import { uiTargets } from "./harness/node/build.ts";
 
 // The runner contract (CONTRACT.md): what a caller, such as the perf server in surveyjs-performance-monitor, needs to
 // build a creator target and run the suites of this checkout. `node perf/manifest.ts` prints it as JSON; it needs no
-// build and no installed package, so it imports nothing but ids.ts and machine.ts.
+// build and no installed package, so it imports nothing but ids.ts, machine.ts and build.ts (Node's modules only).
 // The creator's contract has its own numbering (C11); the result file is survey-library's schema 2 with additions.
 export const product = "creator";
 export const contractVersion = 1;
@@ -70,31 +71,33 @@ export interface Manifest {
 // "sibling": the creator packages are installed with a survey-library checkout next to this one
 // (<parent>/survey-library), because their package.json files name the library builds by a relative path and npm
 // links them into node_modules. The library builds must exist before the creator builds run.
-// survey-core: creator-core bundles survey-core/themes and survey-core/linter (its build fails without them), the react
-// page loads themes/index.min.js, and survey-react-ui's build imports survey-core/icons. i18n is not needed.
-export const libraryBuilds: Array<LibraryBuild> = [
-  { env: "PERF_CORE_DIR", package: "survey-core", cwd: "packages/survey-core",
-    commands: ["npm run build", "npm run build:icons", "npm run build:linter", "npm run build:themes"], dir: "packages/survey-core/build" },
-  { env: "PERF_LIB_UI_DIR", package: "survey-react-ui", cwd: "packages/survey-react-ui", commands: ["npm run build"],
-    dir: "packages/survey-react-ui/build", suites: ["react"] }
-];
+// survey-core: creator-core bundles survey-core/themes and survey-core/linter (its build fails without them), the
+// pages load themes/index.min.js, the library UI builds import survey-core/icons (the angular page links icons/iconsV2.js
+// from the survey-core build). i18n is not needed.
+// Each browser suite has its own library UI build: a target variable has one build in each suite (CONTRACT.md).
+const coreBuild: LibraryBuild = { env: "PERF_CORE_DIR", package: "survey-core", cwd: "packages/survey-core",
+  commands: ["npm run build", "npm run build:icons", "npm run build:linter", "npm run build:themes"], dir: "packages/survey-core/build" };
+export const libraryBuilds: Array<LibraryBuild> = [coreBuild].concat(BROWSER_SUITES.map((suite: BrowserSuite): LibraryBuild => ({
+  env: "PERF_LIB_UI_DIR", package: uiTargets[suite].libraryUi, cwd: "packages/" + uiTargets[suite].libraryUi, commands: ["npm run build"],
+  dir: "packages/" + uiTargets[suite].libraryUi + "/build", suites: [suite] })));
 
 // The minimum that builds what the suites load (04 reports the commands it verified). creator-core's `build:main` makes
-// the ESM entry of the core suite and the UMD build and stylesheet of the react page. survey-creator-react imports types
-// from survey-creator-core/collaboration, and its build type-checks them (TS2307 without build:collaboration). The
+// the ESM entry of the core suite and the UMD build and stylesheet of the pages. The UI packages import types from
+// survey-creator-core/collaboration, and their builds type-check them (TS2307 without build:collaboration). The
 // preset builds are not needed.
-// Each package is installed right before its build: survey-creator-react's install links node_modules/survey-creator-core
-// to creator-core's build folder, which must exist by then. `npm install`, not `npm ci`: the lock files are git-ignored.
+// Each package is installed right before its build: a UI package's install links node_modules/survey-creator-core to
+// creator-core's build folder, which must exist by then. `npm install`, not `npm ci`: the lock files are git-ignored.
 // creator-core's rollup keeps only the bare survey-core external, so survey-core/themes and survey-core/linter (its
 // subpath imports) are copied into its build: that build changes with the library target too.
+// Each browser suite has its own creator UI build; survey-creator-js's src includes survey-creator-react/src, whose
+// components it compiles.
 export const rootInstall: Array<string> = ["npm install"];
-export const creatorBuilds: Array<CreatorBuild> = [
-  { env: "PERF_CREATOR_CORE_DIR", cwd: "packages/survey-creator-core", install: ["npm install"],
-    commands: ["npm run build:main", "npm run build:collaboration"], dir: "packages/survey-creator-core/build",
-    src: ["packages/survey-creator-core/src"], bundles: ["survey-core/linter", "survey-core/themes"] },
-  { env: "PERF_UI_DIR", cwd: "packages/survey-creator-react", install: ["npm install"], commands: ["npm run build"],
-    dir: "packages/survey-creator-react/build", src: ["packages/survey-creator-react/src"], suites: ["react"] }
-];
+const creatorCoreBuild: CreatorBuild = { env: "PERF_CREATOR_CORE_DIR", cwd: "packages/survey-creator-core", install: ["npm install"],
+  commands: ["npm run build:main", "npm run build:collaboration"], dir: "packages/survey-creator-core/build",
+  src: ["packages/survey-creator-core/src"], bundles: ["survey-core/linter", "survey-core/themes"] };
+export const creatorBuilds: Array<CreatorBuild> = [creatorCoreBuild].concat(BROWSER_SUITES.map((suite: BrowserSuite): CreatorBuild => ({
+  env: "PERF_UI_DIR", cwd: "packages/" + uiTargets[suite].ui, install: ["npm install"], commands: ["npm run build"],
+  dir: "packages/" + uiTargets[suite].ui + "/build", src: uiTargets[suite].src.map((dir: string) => "packages/" + dir), suites: [suite] })));
 
 export function manifest(env: NodeJS.ProcessEnv = process.env): Manifest {
   const suites: { [suite: string]: SuiteManifest } = {};
@@ -103,8 +106,9 @@ export function manifest(env: NodeJS.ProcessEnv = process.env): Manifest {
       suites[suite] = { ids: idsOfSuite(suite), cwd: "packages/survey-creator-core", script: "perf/core/run.ts", args: [] };
       return;
     }
-    // @playwright/test is in the root node_modules; the package's playwright.perf.config.ts is read from cwd.
-    suites[suite] = { ids: idsOfSuite(suite), cwd: "packages/survey-creator-react", script: "node_modules/@playwright/test/cli.js",
+    // @playwright/test is in the root node_modules; the UI package's playwright.perf.config.ts is read from cwd and names
+    // the suite (perfConfig(suite) sets PERF_SUITE).
+    suites[suite] = { ids: idsOfSuite(suite), cwd: "packages/" + uiTargets[suite as BrowserSuite].ui, script: "node_modules/@playwright/test/cli.js",
       args: ["test", "-c", "playwright.perf.config.ts"] };
   });
   return {

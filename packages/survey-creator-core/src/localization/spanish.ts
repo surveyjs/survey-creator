@@ -29,6 +29,8 @@ export var spanishTranslation = {
     checkbox: "Caja",
     // "Long Text"
     comment: "Comentario",
+    // [Auto-translated] "Rich Text"
+    richtext: "Texto enriquecido",
     // "Image Picker"
     imagepicker: "Selector de imágenes",
     // [Auto-translated] "Ranking"
@@ -100,12 +102,12 @@ export var spanishTranslation = {
     surveySettings: "Opciones encuesta",
     // "Survey settings"
     surveySettingsTooltip: "Configuración de la encuesta",
-    // [Auto-translated] "Theme Settings"
+    // "Theme Settings"
     themeSettings: "Configuración del tema",
-    // [Auto-translated] "Theme settings"
+    // "Theme settings"
     themeSettingsTooltip: "Configuración del tema",
-    // [Auto-translated] "Creator Settings"
-    creatorSettingTitle: "Configuración del creador",
+    // "Creator Settings"
+    creatorSettingTitle: "Configuración de Creator",
     // "Show Panel"
     showPanel: "Mostrar panel",
     // "Hide Panel"
@@ -114,9 +116,9 @@ export var spanishTranslation = {
     prevSelected: "Seleccionar anterior",
     // "Select next"
     nextSelected: "Seleccionar siguiente",
-    // [Auto-translated] "Focus previous"
+    // "Focus previous"
     prevFocus: "Enfoque anterior",
-    // [Auto-translated] "Focus next"
+    // "Focus next"
     nextFocus: "Enfoque siguiente",
     // "Survey"
     surveyTypeName: "Encuesta",
@@ -136,72 +138,88 @@ export var spanishTranslation = {
     saveSurvey: "Guardar la encuesta",
     // "Save Survey"
     saveSurveyTooltip: "Guardar la encuesta",
-    // [Auto-translated] "Save Theme"
+    // "Save Theme"
     saveTheme: "Guardar tema",
-    // [Auto-translated] "Save Theme"
+    // "Save Theme"
     saveThemeTooltip: "Guardar tema",
     // "Hide errors"
     jsonHideErrors: "Ocultar errores",
     // "Show errors"
     jsonShowErrors: "Mostrar errores",
-    // [Auto-translated] "Fix error"
-    jsonFixError: "Error de corrección",
-    // [Auto-translated] "The survey JSON must be an object."
+    // "Fix error"
+    jsonFixError: "Corregir error",
+    // "The survey JSON must be an object."
     jsonRootNotObject: "El JSON de la encuesta debe ser un objeto.",
     // "Undo"
     undo: "Deshacer",
     // "Redo"
     redo: "Rehacer",
-    // [Auto-translated] "Expand"
+    // "Expand"
     expandTooltip: "Expandir",
-    // [Auto-translated] "Collapse"
-    collapseTooltip: "Colapso",
+    // "Collapse"
+    collapseTooltip: "Contraer",
     // "Expand All"
     expandAllTooltip: "Expandir todo",
     // "Collapse All"
     collapseAllTooltip: "Contraer todo",
-    // [Auto-translated] "Zoom In"
+    // "Zoom In"
     zoomInTooltip: "Acercar",
-    // [Auto-translated] "Zoom to 100%"
+    // "Zoom to 100%"
     zoom100Tooltip: "Zoom al 100%",
-    // [Auto-translated] "Zoom Out"
+    // "Zoom Out"
     zoomOutTooltip: "Alejar",
-    // [Auto-translated] "Lock expand/collapse state for questions"
+    // "Lock expand/collapse state for questions"
     lockQuestionsTooltip: "Bloquear el estado de expansión/contracción de las preguntas",
     // "Show more"
     showMoreChoices: "Mostrar más",
     // "Show less"
     showLessChoices: "Mostrar menos",
-    // [Auto-translated] "Unknown function: \"{0}\"."
+    // "Unknown function: \"{0}\"."
     expressionUnknownFunction: "Función desconocida: \"{0}\".",
-    // [Auto-translated] "Unknown functions: \"{0}\"."
+    // "Unknown functions: \"{0}\"."
     expressionUnknownFunctions: "Funciones desconocidas: \"{0}\".",
-    // [Auto-translated] "Unknown variable: \"{0}\"."
+    // "Unknown variable: \"{0}\"."
     expressionUnknownVariable: "Variable desconocida: \"{0}\".",
-    // [Auto-translated] "Unknown variables: \"{0}\"."
+    // "Unknown variables: \"{0}\"."
     expressionUnknownVariables: "Variables desconocidas: \"{0}\".",
-    // [Auto-translated] "Syntax error."
+    // "Syntax error."
     expressionSyntaxError: "Error de sintaxis.",
-    // [Auto-translated] "Semantic error."
+    // "Semantic error."
     expressionSemanticsError: "Error semántico.",
+    // "Did you mean {0}?"
+    expressionDidYouMean: "¿Quiso decir {0}?",
+    // "Insert question or variable"
+    expressionInsertVariable: "Insertar pregunta o variable",
+    // "Insert function"
+    expressionInsertFunction: "Insertar función",
+    // "Type to search..."
+    expressionPickerSearchPlaceholder: "Escriba para buscar...",
+    // "Suggestions"
+    expressionSuggestions: "Sugerencias",
+    // "Returns: {0}"
+    expressionFunctionReturns: "Devuelve: {0}", // {0} the function's return type
+    // "Show details"
+    expressionShowDetails: "Mostrar detalles",
+    // "Hide details"
+    expressionHideDetails: "Ocultar detalles",
     // "Toolbox"
     toolbox: "Caja de herramientas",
-    // [Auto-translated] "Search"
+    // "Search"
     toolboxSearch: "Buscar",
-    // [Auto-translated] "Type to search..."
+    // "Type to search..."
     toolboxFilteredTextPlaceholder: "Escriba para buscar...",
-    // [Auto-translated] "No results found"
-    toolboxNoResultsFound: "No se han encontrado resultados",
-    // [Auto-translated] "No properties to display"
+    // "No results found"
+    toolboxNoResultsFound: "No se encontraron resultados",
+    // "No properties to display"
     propertyGridEmptySurveyText: "No hay propiedades que mostrar",
     // "Type to search..."
     propertyGridFilteredTextPlaceholder: "Escribe para buscar...",
-    // [Auto-translated] "No results found"
-    propertyGridNoResultsFound: "No se han encontrado resultados",
-    // [Auto-translated] "Start configuring your form"
-    propertyGridPlaceholderTitle: "Empieza a configurar tu formulario",
-    // [Auto-translated] "Click any category icon to explore survey settings. Additional settings will become available once you add a survey element to the design surface."
-    propertyGridPlaceholderDescription: "Haga clic en cualquier icono de categoría para explorar la configuración de la encuesta. Los ajustes adicionales estarán disponibles una vez que agregue un elemento de topografía a la superficie de diseño.",
+    // "No results found"
+    propertyGridNoResultsFound: "No se encontraron resultados",
+    // "Start configuring your form"
+    propertyGridPlaceholderTitle: "Empiece a configurar su formulario",
+    // "Click any category icon to explore survey settings. Additional settings will become available once you add a survey element to the design surface."
+    propertyGridPlaceholderDescription: "Haga clic en cualquier icono de categoría para explorar la configuración de la encuesta. Los ajustes adicionales estarán disponibles una vez que agregue un elemento de la encuesta a la superficie de diseño.",
     // "Survey Results "
     surveyResults: "Resultado de la encuesta:",
     // "As Table"
@@ -224,15 +242,13 @@ export var spanishTranslation = {
     saved: "Guardado",
     // "Error! Editor content is not saved."
     saveError: "¡Error!El contenido del editor no se ha guardado",
-    // "Language Settings"
-    translationPropertyGridTitle: "Opciones de lenguaje",
-    // [Auto-translated] "Theme Settings"
+    // "Theme Settings"
     themePropertyGridTitle: "Configuración del tema",
-    // [Auto-translated] "Add Language"
+    // "Add Language"
     addLanguageTooltip: "Agregar idioma",
     // "Languages"
     translationLanguages: "Lenguajes",
-    // [Auto-translated] "Are you certain you wish to delete all strings for this language?"
+    // "Are you certain you wish to delete all strings for this language?"
     translationDeleteLanguage: "¿Está seguro de que desea eliminar todas las cadenas de este idioma?",
     // "Select language to translate"
     translationAddLanguage: "Seleccione el idioma para traducir",
@@ -240,6 +256,10 @@ export var spanishTranslation = {
     translationShowAllStrings: "Mostrar todos los textos",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Sólo textos utilizados",
+    // "Used Strings"
+    translationUsedStrings: "Cadenas usadas",
+    // "Strings to show"
+    translationStringsFilter: "Cadenas que mostrar",
     // "All Pages"
     translationShowAllPages: "Mostrar todas las páginas",
     // "No strings to translate. Please change the filter."
@@ -248,135 +268,153 @@ export var spanishTranslation = {
     translationExportToSCVButton: "Exportar a CSV",
     // "Import from CSV"
     translationImportFromSCVButton: "Importación de CSV",
-    // [Auto-translated] "Auto-translate All"
+    // "Auto-translate All"
     translateUsigAI: "Traducir automáticamente todo",
-    // [Auto-translated] "Translate from: "
+    // "Translate from: "
     translateUsigAIFrom: "Traducir de: ",
-    // [Auto-translated] "Translate remaining strings"
-    translateRemainingStrings: "Trasladar las cadenas restantes",
-    // [Auto-translated] "Untranslated strings"
+    // "Translate remaining strings"
+    translateRemainingStrings: "Traducir las cadenas restantes",
+    // "Untranslated strings"
     translationDialogTitle: "Cadenas sin traducir",
     // "Merge {0} with default locale"
     translationMergeLocaleWithDefault: "Merge {0} con lugar predeterminado",
     // "Translation..."
     translationPlaceHolder: "Traducción...",
-    // [Auto-translated] "Source: "
+    // "Source: "
     translationSource: "Fuente: ",
-    // [Auto-translated] "Target: "
-    translationTarget: "Blanco: ",
-    // [Auto-translated] "Source language"
-    translationSourceLanguage: "Idioma fuente",
-    // [Auto-translated] "Target language"
-    translationTargetLanguage: "Idioma objetivo",
-    // [Auto-translated] "{0} of {1} strings translated"
-    translationProgress: "{0} de {1} cuerdas traducidas",
-    // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
-    translationClearProgress: "¿Estás seguro de que quieres eliminar todas las cadenas traducidas del idioma seleccionado?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Vista de Formulario",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Vista de cuadrícula",
-    // [Auto-translated] "Translate strings"
+    // "Target: "
+    translationTarget: "Destino: ",
+    // "Element"
+    translationColumnElement: "Elemento",
+    // "String"
+    translationColumnString: "Cadena",
+    // "Source language"
+    translationSourceLanguage: "Idioma de origen",
+    // "Target language"
+    translationTargetLanguage: "Idioma de destino",
+    // "{0} of {1} strings translated"
+    translationProgress: "{0} de {1} cadenas traducidas",
+    // "Are you certain you wish to delete all translated strings for the selected language?"
+    translationClearProgress: "¿Está seguro de que desea eliminar todas las cadenas traducidas del idioma seleccionado?",
+    // "Form"
+    translationSideBySideViewForm: "Formulario",
+    // "Grid"
+    translationSideBySideViewGrid: "Cuadrícula",
+    // "View"
+    translationView: "Ver",
+    // "Translate manually"
+    translationTranslateManually: "Traducir manualmente",
+    // "Clear all"
+    translationClearAll: "Borrar todo",
+    // "Clear all translations in this language?"
+    translationClearAllTitle: "¿Borrar todas las traducciones en este idioma?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Puede restaurar estas traducciones con «Deshacer».",
+    // "Actions"
+    translationActions: "Acciones",
+    // "Download as CSV"
+    translationDownloadCSV: "Descargar como CSV",
+    // "Translate strings"
     translateStrings: "Traducir cadenas",
-    // [Auto-translated] "Survey Strings"
-    translationSurveyStrings: "Cadenas de Encuesta",
-    // [Auto-translated] "No strings to translate"
-    translationStateNothingToTranslate: "No hay cuerdas que traducir",
-    // [Auto-translated] "All strings are translated"
-    translationStateAllTranslated: "Todas las cadenas se traducen",
-    // [Auto-translated] "{0} strings are not translated"
-    translationStateUntranslated: "{0} cadenas no se traducen",
-    // [Auto-translated] "YouTube links are not supported."
+    // "Survey Strings"
+    translationSurveyStrings: "Cadenas de la encuesta",
+    // "No strings to translate"
+    translationStateNothingToTranslate: "No hay cadenas que traducir",
+    // "All strings are translated"
+    translationStateAllTranslated: "Todas las cadenas están traducidas",
+    // "{0} strings are not translated"
+    translationStateUntranslated: "{0} cadenas sin traducir",
+    // "YouTube links are not supported."
     translationYouTubeNotSupported: "Los enlaces de YouTube no son compatibles.",
-    // [Auto-translated] "Export"
+    // "Export"
     themeExportButton: "Exportar",
-    // [Auto-translated] "Import"
-    themeImportButton: "Importación",
-    // [Auto-translated] "Export"
+    // "Import"
+    themeImportButton: "Importar",
+    // "Export"
     surveyJsonExportButton: "Exportar",
-    // [Auto-translated] "Import"
-    surveyJsonImportButton: "Importación",
-    // [Auto-translated] "Copy to clipboard"
-    surveyJsonCopyButton: "Copiar en el portapapeles",
-    // [Auto-translated] "Reset theme settings to default"
-    themeResetButton: "Restablecer la configuración predeterminada del tema",
-    // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
-    themeResetConfirmation: "¿Realmente quieres resetear el tema? Todas tus personalizaciones se perderán.",
-    // [Auto-translated] "Yes, reset the theme"
-    themeResetConfirmationOk: "Sí, restablece el tema",
+    // "Import"
+    surveyJsonImportButton: "Importar",
+    // "Copy to clipboard"
+    surveyJsonCopyButton: "Copiar al portapapeles",
+    // "Format JSON"
+    surveyJsonFormatButton: "Dar formato al JSON",
+    // "Reset theme settings to default"
+    themeResetButton: "Restablecer la configuración del tema a los valores predeterminados",
+    // "Do you really want to reset the theme? All your customizations will be lost."
+    themeResetConfirmation: "¿Realmente desea restablecer el tema? Se perderán todas sus personalizaciones.",
+    // "Yes, reset the theme"
+    themeResetConfirmationOk: "Sí, restablecer el tema",
     // "Add Question"
     addNewQuestion: "Añadir pregunta",
-    // [Auto-translated] "Select question type"
+    // "Select question type"
     selectQuestionType: "Seleccionar tipo de pregunta",
     // "Select page..."
     selectPage: "Seleccionar página ...",
-    // [Auto-translated] "Choices are copied from"
+    // "Choices are copied from"
     carryForwardChoicesCopied: "Las opciones se copian de",
-    // [Auto-translated] "Choices are loaded from a web service."
+    // "Choices are loaded from a web service."
     choicesLoadedFromWebText: "Las opciones se cargan desde un servicio web.",
-    // [Auto-translated] "Go to settings"
+    // "Go to settings"
     choicesLoadedFromWebLinkText: "Ir a la configuración",
-    // [Auto-translated] "Preview of loaded choice options"
-    choicesLoadedFromWebPreviewTitle: "Vista previa de las opciones de elección cargadas",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Sin conjunto de expresiones",
-    // [Auto-translated] "Edit expression"
-    expressionBannerLinkText: "Expresión de edición",
+    // "Preview of loaded choice options"
+    choicesLoadedFromWebPreviewTitle: "Vista previa de las opciones cargadas",
+    // "Edit expression"
+    expressionBannerLinkText: "Editar expresión",
     // "HTML content will be here."
     htmlPlaceHolder: "Contenido HTML irá aquí.",
     // "Drop a question from the toolbox here."
     panelPlaceHolder: "Arrastra aquí una pregunta desde la caja de herramientas.",
     // "The survey is empty. Drag an element from the toolbox or click the button below."
     surveyPlaceHolder: "La encuesta está vacía. Arrastra una pregunta desde la caja de herramientas o haz click en el botón de abajo.",
-    // [Auto-translated] "The page is empty. Drag an element from the toolbox or click the button below."
+    // "The page is empty. Drag an element from the toolbox or click the button below."
     pagePlaceHolder: "La página está vacía. Arrastre un elemento desde la caja de herramientas o haga clic en el botón de abajo.",
-    // [Auto-translated] "Drag and drop an image here or click the button below and choose an image to upload"
-    imagePlaceHolder: "Arrastre y suelte una imagen aquí o haga clic en el botón de abajo y elija una imagen para cargar",
+    // "Drag and drop an image here or click the button below and choose an image to upload"
+    imagePlaceHolder: "Arrastre y suelte una imagen aquí o haga clic en el botón de abajo y elija una imagen para subir",
     // "Click the \"Add Question\" button below to start creating your form."
     surveyPlaceHolderMobile: "Haga clic en el botón \"Agregar pregunta\" a continuación para comenzar a crear su formulario.",
-    // [Auto-translated] "Your form is empty"
-    surveyPlaceholderTitle: "Tu formulario está vacío",
-    // [Auto-translated] "Your form is empty"
-    surveyPlaceholderTitleMobile: "Tu formulario está vacío",
-    // [Auto-translated] "Drag an element from the toolbox or click the button below."
+    // "Your form is empty"
+    surveyPlaceholderTitle: "Su formulario está vacío",
+    // "Your form is empty"
+    surveyPlaceholderTitleMobile: "Su formulario está vacío",
+    // "Drag an element from the toolbox or click the button below."
     surveyPlaceholderDescription: "Arrastre un elemento desde la caja de herramientas o haga clic en el botón de abajo.",
-    // [Auto-translated] "Drag an element from the toolbox or click the button below."
+    // "Drag an element from the toolbox or click the button below."
     surveyPlaceholderDescriptionMobile: "Arrastre un elemento desde la caja de herramientas o haga clic en el botón de abajo.",
-    // [Auto-translated] "No preview"
+    // "No preview"
     previewPlaceholderTitle: "Sin vista previa",
-    // [Auto-translated] "No preview"
+    // "No preview"
     previewPlaceholderTitleMobile: "Sin vista previa",
-    // [Auto-translated] "The survey doesn't contain any visible elements."
+    // "The survey doesn't contain any visible elements."
     previewPlaceholderDescription: "La encuesta no contiene ningún elemento visible.",
-    // [Auto-translated] "The survey doesn't contain any visible elements."
+    // "The survey doesn't contain any visible elements."
     previewPlaceholderDescriptionMobile: "La encuesta no contiene ningún elemento visible.",
-    // [Auto-translated] "No strings to translate"
-    translationsPlaceholderTitle: "Sin ataduras para traducir",
-    // [Auto-translated] "No strings to translate"
-    translationsPlaceholderTitleMobile: "Sin ataduras para traducir",
-    // [Auto-translated] "Add elements to your form or change the strings filter in the toolbar."
+    // "No strings to translate"
+    translationsPlaceholderTitle: "No hay cadenas que traducir",
+    // "No strings to translate"
+    translationsPlaceholderTitleMobile: "No hay cadenas que traducir",
+    // "Add elements to your form or change the strings filter in the toolbar."
     translationsPlaceholderDescription: "Agregue elementos a su formulario o cambie el filtro de cadenas en la barra de herramientas.",
-    // [Auto-translated] "Add elements to your form or change the strings filter in the toolbar."
+    // "Add elements to your form or change the strings filter in the toolbar."
     translationsPlaceholderDescriptionMobile: "Agregue elementos a su formulario o cambie el filtro de cadenas en la barra de herramientas.",
     // "Click the \"Add Question\" button below to add a new element to the page."
     pagePlaceHolderMobile: "Haga clic en el botón \"Agregar pregunta\" a continuación para agregar un nuevo elemento a la página.",
     // "Click the \"Add Question\" button below to add a new element to the panel."
     panelPlaceHolderMobile: "Haga clic en el botón \"Agregar pregunta\" a continuación para agregar un nuevo elemento al panel.",
-    // [Auto-translated] "Click the button below and choose an image to upload"
-    imagePlaceHolderMobile: "Haga clic en el botón de abajo y elija una imagen para cargar",
-    // [Auto-translated] "Choose Image"
+    // "Click the button below and choose an image to upload"
+    imagePlaceHolderMobile: "Haga clic en el botón de abajo y elija una imagen para subir",
+    // "Choose Image"
     imageChooseImage: "Elegir imagen",
     // "Add {0}"
     addNewTypeQuestion: "Añadir {0}", // {0} is localizable question type
-    // [Auto-translated] "[LOGO]"
+    // "[LOGO]"
     chooseLogoPlaceholder: "[LOGOTIPO]",
-    // [Auto-translated] "Upload logo"
-    chooseLogoAriaLabel: "Logo de subida",
-    // [Auto-translated] "Item "
-    choices_Item: "Artículo ",
-    // [Auto-translated] "Select a file"
+    // "Upload logo"
+    chooseLogoAriaLabel: "Subir logotipo",
+    // "Item "
+    choices_Item: "Elemento ",
+    // "Select a file"
     selectFile: "Seleccionar un archivo",
-    // [Auto-translated] "Remove the file"
+    // "Remove the file"
     removeFile: "Eliminar el archivo",
     lg: {
       // "Add New Rule"
@@ -822,36 +860,54 @@ export var spanishTranslation = {
       expression: "Expresión"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Fuente de datos",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Mostrar chips de filtro",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Mostrar el botón Filtros",
-      // [Auto-translated] "Show search"
-      showSearch: "Mostrar búsqueda",
-      // [Auto-translated] "Search in"
-      searchFields: "Buscar en",
-      // [Auto-translated] "Presets"
-      items: "Presets",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Pregunta a filtrar",
+      // [Auto-translated] "Filter fields"
+      fields: "Campos de filtro",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Mostrar filtros rápidos",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Mostrar barra de búsqueda",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Campos a buscar",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Buscar texto marcador de posición",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Mostrar el botón Todos los filtros",
+      // [Auto-translated] "Filter presets"
+      presets: "Preajustes de filtro",
       // [Auto-translated] "Default preset"
-      defaultItem: "Ajuste predeterminado",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Permitir múltiples ajustes preestablecidos",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Permitir que los encuestados añadan ajustes preestablecidos"
+      defaultPreset: "Ajuste predeterminado",
+      // [Auto-translated] "Show presets"
+      showPresets: "Mostrar presets",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Permitir a los usuarios editar ajustes preestablecidos",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Permitir que los usuarios añadan ajustes preestablecidos",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Permitir que los usuarios eliminen ajustes preestablecidos"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Nombre predefinido",
       // [Auto-translated] "Preset title"
       title: "Título predefinido",
       // [Auto-translated] "Filter expression"
       expression: "Expresión del filtro",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Permitir edición",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Permitir la eliminación"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Permitir que los usuarios editen este ajuste preestablecido",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Permitir que los usuarios eliminen este ajuste preestablecido"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Nombre del campo",
+      // [Auto-translated] "Field title"
+      title: "Título del campo",
+      // [Auto-translated] "Available operators"
+      operators: "Operadores disponibles",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Mostrar en filtros rápidos"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var spanishTranslation = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Cada opción en una columna separada",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Permitir ordenación por esta columna",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Permitir filtrado por esta columna"
+      allowSort: "Permitir ordenación por esta columna"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1163,9 @@ export var spanishTranslation = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "No hay niveles de suerte",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Sin ajustes preestablecidos",
+    "listIsEmpty@filterPresets": "Sin ajustes preestablecidos",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Sin campos",
     // "Add new choice"
     "addNew@choices": "Añade una opción",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var spanishTranslation = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Añadir nivel de ordenación",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Añadir preajuste",
+    "addNew@filterPresets": "Añadir preajuste",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Campo Agregar",
     // "Value"
     value: "Valor",
     // "Text"
@@ -1252,10 +1310,6 @@ export var spanishTranslation = {
     pageSize: "Filas por página",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Permitir a los usuarios ordenar filas",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Permitir filtrar por esta pregunta",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Operadores de filtro",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Niveles máximos de ordenación",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export var spanishTranslation = {
     ruleIsNotSet: "La regla no es correcta",
     // "Add to the survey results"
     includeIntoResult: "Incluir en los resultados de la encuesta",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calcular solo al completar la encuesta",
     // "Make the title and description visible"
     showTitle: "Mostrar / Ocultar Título",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export var spanishTranslation = {
     completeText: "Texto completo del botón",
     // "\"Review Answers\" button text"
     previewText: "Vista previa del botón del botón",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Mostrar la página de vista previa en la navegación",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Previsualizar el título de la página en la navegación",
     // "\"Edit Answer\" button text"
     editText: "Editar botón de texto",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var spanishTranslation = {
     autoFocusFirstQuestion: "Enfoca la primera pregunta al cambiar la página",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activar accesos directos de elección",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Mostrar barra de herramientas de formato",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Consejos para mostrar el teclado",
     // "Question order"
@@ -1814,8 +1876,8 @@ export var spanishTranslation = {
       sliderSettings: "Configuración del control deslizante",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Configuración del filtro",
-      // [Auto-translated] "Presets"
-      presets: "Presets",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Preajustes de filtro",
       // "Choices from a Web Service"
       choicesByUrl: "Opciones de la web",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export var spanishTranslation = {
       // [Auto-translated] "Hidden"
       off: "Escondido"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "En línea"
+    },
     // [Auto-translated] "Sum"
     sum: "Suma",
     // [Auto-translated] "Count"
@@ -2621,6 +2687,16 @@ export var spanishTranslation = {
       survey: "Igual que la encuesta",
       // [Auto-translated] "Same as container"
       container: "Igual que el contenedor"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Siempre",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Cuando el editor tiene el foco",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Cuando se selecciona el texto",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nunca (solo atajos de teclado)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export var spanishTranslation = {
       progressBarLocation: "Establece la ubicación de la barra de progreso. El valor \"Auto\" muestra la barra de progreso por encima o por debajo del encabezado de la encuesta."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Selecciona una matriz dinámica, una matriz desplegable o un panel dinámico cuyas filas o paneles el filtro acota a la retaguardia.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Seleccione una matriz de selección múltiple o una matriz dinámica para filtrar sus filas, o un panel dinámico para filtrar sus entradas.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Cuando seleccionas una pregunta bajo **Pregunta a filtrar**, Survey Creator añade sus columnas matriciales visibles o preguntas de panel como campos de filtro. Elimina campos para excluirlos del filtrado y la búsqueda. También puedes añadir campos basados en columnas o preguntas ocultas.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "El ajuste preestablecido se aplica cuando comienza la encuesta."
+      defaultPreset: "El ajuste preestablecido se aplica cuando comienza la encuesta.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "La barra de búsqueda busca coincidencias en los campos seleccionados. Deje vacío para buscar en todos los campos disponibles."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Utilice nombres de campos entre corchetes, por ejemplo: {price} < 20 y {category} anyof ['Beverages']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Limita los operadores que los encuestados pueden usar para filtrar por este campo. Dejar vacío para permitir todos los operadores que se adapten al campo.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Seleccione los operadores que los usuarios pueden aplicar al filtrar por este campo. Deje vacío para ofrecer todos los operadores soportados por el tipo de campo."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Un identificador de columna que no es visible para los encuestados.",
@@ -3176,6 +3258,8 @@ export var spanishTranslation = {
     navigationButtonsLocation: "Establece la ubicación de los botones de navegación en una página.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Habilite la página de vista previa con todas las preguntas o solo las respondidas.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Añade la página de vista previa como último paso al índice y a la barra de progreso del tipo \"Páginas completadas\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Se aplica a todas las preguntas de la encuesta. Esta configuración se puede anular mediante reglas de alineación de títulos en niveles inferiores: panel, página o pregunta. Una configuración de nivel inferior anulará las de un nivel superior.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var spanishTranslation = {
     calculatedValues: "Las variables personalizadas sirven como variables intermedias o auxiliares que se utilizan en los cálculos de formularios. Toman las entradas de los encuestados como valores de origen. Cada variable personalizada tiene un nombre único y una expresión en la que se basa.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Seleccione si desea que el valor calculado de la expresión se guarde junto con los resultados de la encuesta.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Cuando se selecciona, el valor permanece vacío hasta que el encuestado complete la encuesta. Deja desactivada esta configuración si el valor necesita actualizarse a medida que cambian las respuestas, o si una condición, disparador u otra expresión lo utiliza durante la encuesta.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Un desencadenador es un evento o condición que se basa en una expresión. Una vez que la expresión se evalúa como \"verdadera\", un desencadenador desencadena una acción. Opcionalmente, una acción de este tipo puede tener una pregunta de destino a la que afecta.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export var spanishTranslation = {
     valueFalse: "Un valor que se debe guardar en los resultados de la encuesta cuando los encuestados dan una respuesta negativa.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "No se recomienda deshabilitar esta opción, ya que invalida la imagen de vista previa y dificulta que un usuario comprenda si los archivos se han cargado.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Añade un desplegable a cada opción clasificada para establecer su posición sin arrastrar.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Habilite esta opción para clasificar solo las opciones seleccionadas. Los usuarios arrastrarán los elementos seleccionados de la lista de opciones para ordenarlos dentro del área de clasificación.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export var spanishTranslation = {
     backgroundImageAttachment: "Datos adjuntos de imagen de fondo", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Opacidad de fondo", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Activar el menú desplegable de rango",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Permitir clasificación selectiva",
     // [Auto-translated] "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export var spanishTranslation = {
         title: "Columna 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Calcula el número de años completos transcurridos desde una fecha de nacimiento.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "La fecha de nacimiento, normalmente se lee a partir de una pregunta como {fecha de nacimiento}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Calcula la media de los números proporcionados individualmente o en arrays.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Números individuales o conjuntos de números para promediar."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Calcula el promedio de los números a partir de un campo de datos especificado en una colección de elementos.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La colección de elementos a leer, como una matriz Multi-Select, Matriz Dinámica o Panel Dinámico, que se refiere como '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "El nombre entre comillas del campo de datos a promediar, como una columna matricial o una pregunta de panel llamada ''cantidad''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Una expresión que selecciona elementos por sus valores de campo, como '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Cuenta valores individuales y elementos del array juntos, incluidos los elementos en matrices anidadas. Omite 'null' y 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Valores individuales o matrices de valores a contar."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Cuenta cuántos elementos tienen un valor no vacío en el campo de datos especificado.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La colección de elementos a leer, como una matriz Multi-Select, Matriz Dinámica o Panel Dinámico, que se refiere como '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "El nombre entre comillas del campo de datos para comprobar un valor, como una columna matricial o una pregunta de panel llamada ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Una expresión que selecciona elementos por sus valores de campo, como '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Devuelve la fecha y hora actuales."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Obsoleto. Utilice la función year() en su lugar."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Despliega una fecha en un número determinado de unidades de tiempo.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "La fecha para cambiar.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Número de unidades a añadir. Utilice un número negativo para restar.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unidad para añadir o restar. Usa 'días' (por defecto), 'horas', 'minutos', 'segundos', 'meses' o 'años'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Mide la diferencia entre dos fechas en la unidad solicitada.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "La fecha de inicio de la comparación.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "La fecha de finalización para la comparación.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unidad del resultado. Usa 'días' (por defecto), 'horas', 'minutos', 'segundos', 'meses' o 'años'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Extrae el día del mes de una fecha como número del 1 al 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de fecha, como {startDate}. Utiliza la fecha de hoy si se omite o está vacía."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Obsoleto. Usa la función diffDays() en su lugar."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Busca el texto de visualización para ver la respuesta de una pregunta.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "El nombre citado de la pregunta, como 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "La respuesta a consultar, como el valor almacenado de una elección. Utiliza la respuesta actual si se omite o está vacía."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Devuelve el comentario que un encuestado introdujo para una pregunta: el de una elección determinada, o el elemento 'Otro' y el comentario de la pregunta.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Citado: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Convierte un valor a una fecha de JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "La respuesta de una pregunta de fecha o una cadena de fechas, como '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Obsoleto. Utilice la función year() en su lugar."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Devuelve true cuando los datos de la encuesta contienen la clave, incluso cuando su valor está vacío (\"\", null, {} o []), y false cuando falta la clave.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Un nombre de valor o una ruta, entre comillas: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Elige entre dos valores basándose en una condición.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Una expresión que determina qué valor devolver.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "El resultado es cuando la condición es vera.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "El resultado cuando la condición es falsa."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Devuelve true si cada pregunta en la página o panel especificado pasa la validación.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "El nombre entre comillas de la página o panel a validar, como 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Devuelve true cuando la encuesta está en modo de visualización solo lectura o en modo de vista previa."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Encuentra el mayor número entre los argumentos individuales y los elementos del array.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Números individuales o conjuntos de números para comparar."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Encuentra el número más grande en un campo de datos. Devuelve ese número o un valor de otro campo dentro del mismo elemento.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La colección de elementos a leer, como una matriz Multi-Select, Matriz Dinámica o Panel Dinámico, que se refiere como '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "El nombre citado del campo de datos a comparar, como una columna matricial o una pregunta de panel llamada ''precio''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Un nombre de campo de datos entre comillas o una expresión de filtro. Si pasas un nombre de campo, el resultado proviene del elemento con el número más grande.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Una expresión que selecciona elementos por sus valores de campo, como '{price} > 0'. Usa este parámetro cuando 'returnFieldOrFilter' especifique un campo de datos."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Encuentra el número más pequeño entre los argumentos individuales y los elementos del array.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Números individuales o conjuntos de números para comparar."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Encuentra el número más pequeño en un campo de datos. Devuelve ese número o un valor de otro campo dentro del mismo elemento.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La colección de elementos a leer, como una matriz Multi-Select, Matriz Dinámica o Panel Dinámico, que se refiere como '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "El nombre citado del campo de datos a comparar, como una columna matricial o una pregunta de panel llamada ''precio''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Un nombre de campo de datos entre comillas o una expresión de filtro. Si pasas un nombre de campo, el resultado proviene del elemento con el número más pequeño.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Una expresión que selecciona elementos por sus valores de campo, como '{price} > 0'. Usa este parámetro cuando 'returnFieldOrFilter' especifique un campo de datos."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Extrae el mes de una fecha como número del 1 (enero) al 12 (diciembre).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de fecha, como {startDate}. Utiliza la fecha de hoy si se omite o está vacía."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Obsoleto. Utilice una referencia de propiedad como '{$q 1.visible}' en su lugar.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "El nombre citado de la pregunta, como 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "El nombre entre comillas de la propiedad a leer, como 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Redondea un número al valor más cercano con la precisión especificada.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "El número a redondear.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Número de decimales. Por defecto es 0 para redondear a un número entero."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Extrae una porción de texto usando posiciones de caracteres basadas en cero.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "El texto del que extraer se debe extraer. Los números se convierten en cadenas antes de extraer caracteres.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Posición base cero del primer carácter que se incluye.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Posición base cero del primer carácter a omitir. Por defecto se establece al final del texto."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Suma números de argumentos y matrices individuales, incluyendo matrices anidadas.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Números individuales o matrices de números para añadir."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Suma los números de un campo de datos especificado en una colección de elementos.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La colección de elementos a leer, como una matriz Multi-Select, Matriz Dinámica o Panel Dinámico, que se refiere como '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "El nombre entre comillas del campo de datos a sumar, como una columna matricial o una pregunta de panel llamada ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Una expresión que selecciona elementos por sus valores de campo, como '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Devuelve la fecha de hoy con la hora establecida en '00:00:00.000'. Puedes añadir o restar días.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Días para cambiar desde hoy. Por defecto es 0. Usa -1 para ayer."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Descarta dígitos que superen el número especificado de decimales.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "El número a recortar.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Número de decimales a conservar. Por defecto es 0 para conservar solo la parte entera."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Extrae el día de la semana de una fecha como número del 0 (domingo) al 6 (sábado).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de fecha, como {startDate}. Utiliza la fecha de hoy si se omite o está vacía."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Extrae el año natural de una fecha.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de fecha, como {startDate}. Utiliza la fecha de hoy si se omite o está vacía."
+      }
+    }
   }
 };
 

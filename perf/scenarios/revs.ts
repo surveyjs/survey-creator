@@ -16,8 +16,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const fileArg = process.argv.indexOf("--file");
 const revsFile = fileArg > -1 ? path.resolve(process.argv[fileArg + 1]) : path.join(here, "revs.json");
 
-// A browser sample's time also depends on the page helpers (perf/browser/page-helpers.ts).
-const pageHelpersSource = fs.readFileSync(path.join(here, "..", "browser", "page-helpers.ts"), "utf8");
+// A browser sample's time also depends on the page code: the page helpers (perf/browser/page-helpers.ts) and the
+// Angular mount they call (perf/browser/angular-entry.ts).
+const pageHelpersSource = ["page-helpers.ts", "angular-entry.ts"]
+  .map((file: string) => fs.readFileSync(path.join(here, "..", "browser", file), "utf8")).join("\n");
 // An object's function members (selectors.tab, ...) are hashed by their source: JSON.stringify alone drops them (R03-F5).
 export const sourceOf = (value: any): string => (typeof value === "function" ? String(value) :
   JSON.stringify(value, (key: string, v: any) => (typeof v === "function" ? String(v) : v)));

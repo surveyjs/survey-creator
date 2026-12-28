@@ -215,8 +215,14 @@ export class FastEntryEditor extends FastEntryEditorBase {
         src.splice(i, 1, item);
       }
     }
+    // Empty the array first, so the property grid matrix re-creates its rows for the new items,
+    // then insert all items in one step: every change of a non-empty choices array makes the question drop
+    // correctAnswer/defaultValue that are not among the choices, so pushing the items one by one
+    // clears the values whose choices come later in the list
     dest.splice(0, dest.length);
-    src.forEach((item) => dest.push(item));
+    if (src.length > 0) {
+      dest.splice(0, 0, ...src);
+    }
   }
   protected convertItemValuesToText(): string {
     var text = "";

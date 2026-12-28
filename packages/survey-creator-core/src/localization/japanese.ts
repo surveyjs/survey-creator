@@ -29,6 +29,8 @@ export var jaStrings = {
     checkbox: "チェックボックス",
     // "Long Text"
     comment: "コメント",
+    // [Auto-translated] "Rich Text"
+    richtext: "リッチテキスト",
     // "Image Picker"
     imagepicker: "画像選択",
     // "Ranking"
@@ -184,6 +186,22 @@ export var jaStrings = {
     expressionSyntaxError: "構文の誤りです。",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "意味誤りです。",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "{0}って言いたかったの?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "質問または変数を挿入",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Insert関数",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "検索するには入力してください...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "提案",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "返品:{0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "詳細を表示",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "詳細を非表示",
     // "Toolbox"
     toolbox: "ツールボックス",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var jaStrings = {
     saved: "保存済み",
     // "Error! Editor content is not saved."
     saveError: "エラー！ エディタのコンテンツは保存されません。",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "言語設定",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "テーマ設定",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var jaStrings = {
     translationShowAllStrings: "すべての文字列を表示する",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "使用される文字列のみ",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "使用済み文字列",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "表示する文字列",
     // "All Pages"
     translationShowAllPages: "すべてのページを表示する",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var jaStrings = {
     translationSource: "源：",
     // [Auto-translated] "Target: "
     translationTarget: "ターゲット：",
+    // [Auto-translated] "Element"
+    translationColumnElement: "要素",
+    // [Auto-translated] "String"
+    translationColumnString: "ストリング",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "出典言語",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var jaStrings = {
     translationProgress: "翻訳された文字列{1}の音{0}",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "選択した言語の翻訳文字列をすべて削除したいと確信していますか?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "フォームビュー",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "グリッドビュー",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "形式",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "グリッド",
+    // [Auto-translated] "View"
+    translationView: "View",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "手動で翻訳",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "すべてクリア",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "{0}の翻訳をすべてクリアしますか?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "「元に戻す」でこれらの翻訳を復元できます。",
+    // [Auto-translated] "Actions"
+    translationActions: "行動",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "CSV としてダウンロード",
     // [Auto-translated] "Translate strings"
     translateStrings: "文字列を翻訳する",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var jaStrings = {
     surveyJsonImportButton: "輸入",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "クリップボードにコピー",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "JSON のフォーマット",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "テーマ設定をデフォルトにリセットする",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var jaStrings = {
     choicesLoadedFromWebLinkText: "設定に移動",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "読み込まれた選択肢オプションのプレビュー",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "式セットなし",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "編集式",
     // [Auto-translated] "HTML content will be here."
@@ -822,36 +860,54 @@ export var jaStrings = {
       expression: "表現"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "データソース",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "フィルターチップを表示",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "フィルターボタンを表示する",
-      // [Auto-translated] "Show search"
-      showSearch: "検索を表示",
-      // [Auto-translated] "Search in"
-      searchFields: "検索",
-      // [Auto-translated] "Presets"
-      items: "プリセット",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "フィルターをかける質問",
+      // [Auto-translated] "Filter fields"
+      fields: "フィルターフィールド",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "クイックフィルターを表示",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "検索バーを表示",
+      // [Auto-translated] "Fields to search"
+      searchFields: "検索するフィールド",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "検索プレースホルダーテキスト",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "すべてのフィルターを表示ボタン",
+      // [Auto-translated] "Filter presets"
+      presets: "フィルタープリセット",
       // [Auto-translated] "Default preset"
-      defaultItem: "デフォルトプリセット",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "複数のプリセットを許可する",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "回答者がプリセットを追加できるようにする"
+      defaultPreset: "デフォルトプリセット",
+      // [Auto-translated] "Show presets"
+      showPresets: "プリセットを表示",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "ユーザーがプリセットを編集できるようにする",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "ユーザーがプリセットを追加できるようにする",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "ユーザーがプリセットを削除できるようにする"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "プリセット名",
       // [Auto-translated] "Preset title"
       title: "プリセットタイトル",
       // [Auto-translated] "Filter expression"
       expression: "フィルター式",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "編集を許可する",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "削除を許可する"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "ユーザーがこのプリセットを編集できるようにする",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "ユーザーがこのプリセットを削除できるようにします"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "フィールド名",
+      // [Auto-translated] "Field title"
+      title: "フィールドタイトル",
+      // [Auto-translated] "Available operators"
+      operators: "利用可能なオペレーター",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "クイックフィルターで表示"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var jaStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "個別の列に各オプション",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "この列によるソートを許可してください",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "この列によるフィルタリングを許可する"
+      allowSort: "この列によるソートを許可してください"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1064,8 +1118,8 @@ export var jaStrings = {
     conditionSelectPanel: "パネルを選択...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "表現の補完のヒントを取得するには「ctrl+space」を押してください",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "提出前に確認する",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "提出前に回答をプレビューする",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "条件によって有効にされる",
     // [Auto-translated] "Reset"
@@ -1109,7 +1163,9 @@ export var jaStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "レベルはない",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "プリセットなし",
+    "listIsEmpty@filterPresets": "プリセットなし",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "フィールドなし",
     // [Auto-translated] "Add choice"
     "addNew@choices": "選択肢を加える",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var jaStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "ソートレベルを追加",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "プリセットを追加",
+    "addNew@filterPresets": "プリセットを追加",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "追加フィールド",
     // "Value"
     value: "値",
     // "Text"
@@ -1252,10 +1310,6 @@ export var jaStrings = {
     pageSize: "ページあたりの行数",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "ユーザーが行を並べ替えることを許可します",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "この質問によるフィルタリングを許可する",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "フィルター演算子",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "最大ソートレベル",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export var jaStrings = {
     ruleIsNotSet: "ルールが正しくありません",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "アンケート結果に追加する",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "調査完了時のみ計算",
     // "Make the title and description visible"
     showTitle: "タイトルの表示/非表示",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export var jaStrings = {
     completeText: "「完了」ボタンのテキスト",
     // "\"Review Answers\" button text"
     previewText: "「プレビュー」ボタンのテキスト",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "ナビゲーションでプレビューページを表示する",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "ナビゲーションでページタイトルをプレビューする",
     // "\"Edit Answer\" button text"
     editText: "「編集」ボタンのテキスト",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var jaStrings = {
     autoFocusFirstQuestion: "ページを変える際に最初の質問に焦点を合わせる",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "選択ショートカットを有効にする",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "書式設定ツールバーを表示",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "キーボードのヒントを表示",
     // "Question order"
@@ -1814,8 +1876,8 @@ export var jaStrings = {
       sliderSettings: "スライダー設定",
       // [Auto-translated] "Filter Settings"
       filterSettings: "フィルター設定",
-      // [Auto-translated] "Presets"
-      presets: "プリセット",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "フィルタープリセット",
       // "Choices from a Web Service"
       choicesByUrl: "ウェブの選択",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export var jaStrings = {
       // [Auto-translated] "Hidden"
       off: "隠れた"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "インライン"
+    },
     // [Auto-translated] "Sum"
     sum: "和",
     // [Auto-translated] "Count"
@@ -2621,6 +2687,16 @@ export var jaStrings = {
       survey: "調査と同じ",
       // [Auto-translated] "Same as container"
       container: "コンテナと同じ"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "いつも",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "エディターに焦点があるとき",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "テキストが選択されたとき",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "決して(キーボードショートカットのみ)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export var jaStrings = {
       progressBarLocation: "プログレスバーの位置を設定します。「自動」の値は、調査ヘッダーの上または下に進行状況バーを表示します。"
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "動的マトリックス、ドロップダウンマトリックス、またはフィルターの行やパネルを絞り込む動的パネルを選択します。",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "行をフィルタリングするにはマルチセレクトマトリックスまたはダイナミックマトリックス、またはエントリをフィルタリングするにはダイナミックパネルを選択します。",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**フィルター対象の質問**で質問を選択すると、Survey Creatorは表示されるマトリックス列やパネル質問をフィルターフィールドとして追加します。フィールドを削除してフィルターや検索から除外します。隠しカラムや質問に基づいてフィールドを追加することもできます。",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "調査開始時に適用されたプリセット。"
+      defaultPreset: "調査開始時に適用されたプリセット。",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "検索バーは選択したフィールド内の一致を探します。空欄のままにして、利用可能なすべてのフィールドを検索します。"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "フィールド名はカールボッコで囲み、例:{price} < 20 や {category} anyof ['Beverages']] を選びます。"
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "回答者がこのフィールドでフィルタリングするために使用できる演算子を制限します。フィールドに合うすべての演算子を使用できるように、空欄のままにします。",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "このフィールドでフィルタリングする際にユーザーが適用できる演算子を選択します。フィールドタイプでサポートされているすべての演算子を提供する場合は、空欄のままにします。"
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "回答者に表示されない列 ID。",
@@ -3176,6 +3258,8 @@ export var jaStrings = {
     navigationButtonsLocation: "ページ上のナビゲーション ボタンの位置を設定します。",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "すべての質問または回答済みの質問のみを含むプレビューページを有効にします。",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "プレビューページを目次および「完了ページ」タイプの進行状況バーの最後のステップとして追加します。",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "アンケート内のすべての質問に適用されます。この設定は、下位レベル(パネル、ページ、または質問)のタイトル配置ルールによって上書きできます。下位レベルの設定は、上位レベルの設定よりも優先されます。",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var jaStrings = {
     calculatedValues: "カスタム変数は、フォーム計算で使用される中間変数または補助変数として機能します。回答者の入力をソース値として受け取ります。各カスタム変数には、一意の名前と基になる式があります。",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "式の計算値をアンケート結果とともに保存する場合に選択します。",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "選択すると、回答者がアンケートを完了するまでその値は空のままです。回答の変化に応じて値を更新する必要がある場合や、調査中に条件、トリガー、その他の式が使用する場合は、この設定をオフにしてください。",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "トリガーは、式に基づくイベントまたは条件です。式が \"true\" と評価されると、トリガーによってアクションが開始されます。このようなアクションには、必要に応じて、影響するターゲットの質問を含めることができます。",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export var jaStrings = {
     valueFalse: "回答者が否定的な回答をした場合にアンケート結果に保存する値。",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "このオプションはプレビュー画像を上書きし、ファイルがアップロードされたかどうかをユーザーが理解しにくくなるため、無効にすることはお勧めしません。",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "各ランク選択にドロップダウンを追加し、ドラッグせずに位置を設定することができます。",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "選択した選択肢のみをランク付けできるようにします。ユーザーは、選択した項目を選択リストからドラッグして、ランキング領域内で並べ替えます。",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export var jaStrings = {
     backgroundImageAttachment: "背景画像の添付", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "背景の不透明度", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "ランクドロップダウンを有効にする",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "選択的ランク付けを許可する",
     // [Auto-translated] "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export var jaStrings = {
         title: "列 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "生年月日から丸ごと年数を計算します。",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "生年月日。通常は「{birthdate}」のような質問から読み取られます。"
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "個別または配列で提供された数値の平均を計算します。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "個々の数値、または数値の配列で平均化します。"
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "指定されたデータフィールドのアイテムコレクション内の数値の平均を計算します。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "マルチセレクトマトリックス、ダイナミックマトリックス、ダイナミックパネルの回答など、読みたいアイテムの集合で「{orders}」として参照されます。",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "平均値としてデータフィールドの名前を引用したもの(例:マトリックス列やパネル質問「quantity」など)。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "項目をフィールド値(例:'{price} > 0' で選択する式。"
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "入れ子された配列内の項目を含め、個々の値と配列項目を一緒に数えます。「null」と「undefined」はスキップします。",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "カウントする個々の値または値の配列。"
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "指定されたデータフィールドに非空の値を持つアイテムの数をカウントします。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "マルチセレクトマトリックス、ダイナミックマトリックス、ダイナミックパネルの回答など、読みたいアイテムの集合で「{orders}」として参照されます。",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "値を確認するためのデータフィールドの引用符付き名前(例:行列列やパネル質問 ''quantity' など)。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "項目をフィールド値(例:'{price} > 0' で選択する式。"
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "現在の日付と時刻を返します。"
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "不要です。代わりにyear()関数を使用してください。"
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "日付を一定時間単位だけずらします。",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "移動の日。",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "足し算する単位数。減算には負の数を使います。",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "加算または減算する単位。「日」(デフォルト)、「時間」、「分」、「秒」、「月」、「年」を使用します。"
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "要求された単位内の2つの日付の差を測定します。",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "比較開始日。",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "比較の終了日。",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "結果の単位。「日」(デフォルト)、「時間」、「分」、「秒」、「月」、または「年」を使用します。"
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "日付から月の日を1から31までの数字として抽出します。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} のような日付値。省略または空の場合は今日の日付を使用します。"
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "廃止済み。代わりにdiffDays()関数を使用してください。"
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "質問の回答を表示テキストで検索します。",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "質問の引用された名前(例:『q1』)。",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "検索する答え(例えば、選択肢の保存値など)。省略または空の場合は現在の回答を使用します。"
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "回答者が質問に対して入力したコメントを返します。すなわち、与えられた選択肢のコメント、または「その他」項目と質問コメントのコメントのコメントです。",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "引用:「q1」"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "値を JavaScript 日付に変換します。",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "日付質問の回答や日付文字列(例:『2026-01-15』)。"
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "不要です。代わりにyear()関数を使用してください。"
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "キーが空(「\"、null、{}、または[]」)であっても、調査データにキーが保持されている場合はtrueを返し、キーが欠落している場合はfalseを返します。",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "値名またはパス(引用符付き:'q1', 'panel.q1', 'matrix.row1.col1')"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "条件に基づいて2つの値のいずれかを選択します。",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "返す値を決定する式です。",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "条件が真理である場合の結果。",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "条件がファルシーの場合の結果。"
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "指定されたページまたはパネルのすべての質問が検証に合格した場合にtrueを返します。",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "検証対象のページまたはパネルの名前(例:'page1')。"
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "アンケートが読み取り専用表示モードまたはプレビューモードの場合にtrueを返します。"
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "個々の引数および配列項目の中で最も多くの数を見つけます。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "比較するための個々の数字や数字の配列。"
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "データフィールド内で最大の数値を見つけます。同じアイテム内の別のフィールドからその数値または値を返します。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "マルチセレクトマトリックス、ダイナミックマトリックス、ダイナミックパネルの回答など、読みたいアイテムの集合で「{orders}」として参照されます。",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "比較対象のデータフィールドの引用名(例:マトリックス列やパネル質問「price」など)。",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "引用符付きのデータフィールド名またはフィルター式。フィールド名を渡すと、結果は最大の番号を持つ項目から取得されます。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "項目をフィールド値で選択する式(例:'{price} > 0'。'returnFieldOrFilter' がデータフィールドを指定する場合にこのパラメーターを使用します。"
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "個々の引数および配列項目の中で最も小さい数を見つけます。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "比較するための個々の数字や数字の配列。"
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "データフィールド内の最小数を見つけます。同じ項目内の別のフィールドからその数値または値を返します。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "マルチセレクトマトリックス、ダイナミックマトリックス、ダイナミックパネルの回答など、読みたいアイテムの集合で「{orders}」として参照されます。",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "比較対象のデータフィールドの引用名(例:マトリックス列やパネル質問「price」など)。",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "引用符付きのデータフィールド名またはフィルター式。フィールド名を渡すと、結果は最も数字の小さい項目から取得されます。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "項目をフィールド値で選択する式(例:'{price} > 0'。'returnFieldOrFilter' がデータフィールドを指定する場合にこのパラメーターを使用します。"
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "1(1月)から12(12月)までの数字から月を抽出します。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} のような日付値。省略または空の場合は今日の日付を使用します。"
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "不要です。代わりに '{$q 1.visible}' のようなプロパティ参照を使用してください。",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "質問の引用された名前(例:『q1』)。",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "読みたいプロパティの引用された名前(例:『visible』など)。"
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "指定した精度で数値を最も近い値に丸めます。",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "四捨五入すべき数字。",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "小数点以下の桁数。整数に丸めた場合はデフォルトで0になります。"
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "ゼロベースの文字位置を使ってテキストの一部を抽出します。",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "抽出するテキスト。文字を抽出する前に数値が文字列に変換されます。",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "最初に含める文字のゼロ基位置。",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "最初に省略する文字のゼロベースの位置。テキストの末尾にデフォルト設定されます。"
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "入れ子された配列を含む個々の引数や配列から数値を加算します。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "個別の数値、または加算する数値の配列。"
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "指定されたデータフィールドからアイテムのコレクション内の数値を合計します。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "マルチセレクトマトリックス、ダイナミックマトリックス、ダイナミックパネルの回答など、読みたいアイテムの集合で「{orders}」として参照されます。",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "合計対象のデータフィールドの引用符付き名前(例:行列列やパネル質問「total」など)。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "項目をフィールド値(例:'{price} > 0' で選択する式。"
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "今日の日付を、時刻を「00:00:00.000」に設定したものを返します。日数を追加または減算できます。",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "今日からシフトする日数。デフォルトは0です。昨日には -1 を使用します。"
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "指定された小数点以下の桁数を超える数字は破棄します。",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "切り捨てる数。",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "保持する小数点以下の桁数。整数部分のみを保持する場合はデフォルトで0にします。"
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "日付から曜日を0(日曜日)から6(土曜日)までの数字として抽出します。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} のような日付値。省略または空の場合は今日の日付を使用します。"
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "日付から暦年を抽出します。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate} のような日付値。省略または空の場合は今日の日付を使用します。"
+      }
+    }
   }
 };
 

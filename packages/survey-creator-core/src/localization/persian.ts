@@ -29,6 +29,8 @@ export var persianStrings = {
     checkbox: "چند انتخابی",
     // "Long Text"
     comment: "نظر",
+    // [Auto-translated] "Rich Text"
+    richtext: "متن غنی",
     // "Image Picker"
     imagepicker: "انتخاب عکس",
     // "Ranking"
@@ -184,6 +186,22 @@ export var persianStrings = {
     expressionSyntaxError: "خطای نحوی.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "خطای معنایی.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "منظورت {0}؟",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "وارد کردن سوال یا متغیر",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "تابع درج",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "برای جستجو تایپ کنید...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "پیشنهادات",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "بازگشت کالا: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "جزئیات نمایش",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "پنهان کردن جزئیات",
     // "Toolbox"
     toolbox: "جعبه ابزار",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var persianStrings = {
     saved: "ذخیره شد",
     // "Error! Editor content is not saved."
     saveError: "خطا! محتوای ویرایشگر ذخیره نشده است.",
-    // "Language Settings"
-    translationPropertyGridTitle: "تنظیمات زبان",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "تنظیمات تم",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var persianStrings = {
     translationShowAllStrings: "نمایش تمام عبارات",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "فقط از عبارات استفاده کنید",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "سیم های استفاده شده",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "رشته هایی که باید نمایش داده شوند",
     // "All Pages"
     translationShowAllPages: "نمایش تمام صفحات",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var persianStrings = {
     translationSource: "منبع: ",
     // [Auto-translated] "Target: "
     translationTarget: "هدف: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "عنصر",
+    // [Auto-translated] "String"
+    translationColumnString: "ریسمان",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "زبان مبدأ",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var persianStrings = {
     translationProgress: "{0} از رشته های {1} ترجمه شده",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "آیا مطمئن هستید که می خواهید تمام رشته های ترجمه شده زبان انتخاب شده را حذف کنید؟",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "نمای فرم",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "نمای شبکه ای",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "فرم",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "شبکه",
+    // [Auto-translated] "View"
+    translationView: "مشاهده",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "ترجمه دستی",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "پاک کردن همه",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "همه ترجمه ها را برای {0} پاک کنید؟",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "می‌توانید این ترجمه‌ها را با «بازگردانی» بازیابی کنید.",
+    // [Auto-translated] "Actions"
+    translationActions: "اقدامات",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "دانلود به صورت CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "رشته های ترجمه",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var persianStrings = {
     surveyJsonImportButton: "واردات",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "رونوشت در تخته یادداشت",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "فرمت JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "بازنشانی تنظیمات تم به حالت پیشفرض",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var persianStrings = {
     choicesLoadedFromWebLinkText: "رفتن به تنظیمات",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "پیش نمایش گزینه های انتخاب بار شده",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "بدون مجموعه عبارات",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "ویرایش عبارت",
     // "HTML content will be here."
@@ -822,36 +860,54 @@ export var persianStrings = {
       expression: "بیان"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "منبع داده",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "نمایش تراشه های فیلتر",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "نمایش دکمه فیلترها",
-      // [Auto-translated] "Show search"
-      showSearch: "نمایش جستجو",
-      // [Auto-translated] "Search in"
-      searchFields: "جستجو در",
-      // [Auto-translated] "Presets"
-      items: "پیش تنظیم ها",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "سوالی برای فیلتر کردن",
+      // [Auto-translated] "Filter fields"
+      fields: "فیلدهای فیلتر",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "نمایش فیلترهای سریع",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "نمایش نوار جستجو",
+      // [Auto-translated] "Fields to search"
+      searchFields: "فیلدهای جستجو",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "جستجوی متن جایگزین",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "نمایش دکمه همه فیلترها",
+      // [Auto-translated] "Filter presets"
+      presets: "پیش تنظیم های فیلتر",
       // [Auto-translated] "Default preset"
-      defaultItem: "پیش تنظیم پیش فرض",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "اجازه دادن به چندین پیش تنظیم",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "اجازه دادن به پاسخ دهندگان برای افزودن پیش تنظیم ها"
+      defaultPreset: "پیش تنظیم پیش فرض",
+      // [Auto-translated] "Show presets"
+      showPresets: "نمایش پیش تنظیم ها",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "اجازه دادن به کاربران برای ویرایش پیش تنظیم ها",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "اجازه دادن به کاربران برای افزودن پیش تنظیم ها",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "اجازه دادن به کاربران برای حذف پیش تنظیم ها"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "نام پیش تنظیم",
       // [Auto-translated] "Preset title"
       title: "عنوان پیش فرض",
       // [Auto-translated] "Filter expression"
       expression: "عبارت فیلتر",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "اجازه ویرایش",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "اجازه حذف"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "اجازه دهید کاربران این پیش تنظیم را ویرایش کنند",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "اجازه دهید کاربران این پیش تنظیم را حذف کنند"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "نام فیلد",
+      // [Auto-translated] "Field title"
+      title: "عنوان قهرمانی زمین",
+      // [Auto-translated] "Available operators"
+      operators: "اپراتورهای موجود",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "نمایش در فیلترهای سریع"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var persianStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "هر گزینه در یک ستون جداگانه",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "اجازه مرتب سازی بر اساس این ستون را بدهید",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "اجازه فیلتر کردن بر اساس این ستون"
+      allowSort: "اجازه مرتب سازی بر اساس این ستون را بدهید"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1064,8 +1118,8 @@ export var persianStrings = {
     conditionSelectPanel: "انتخاب پنل...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "برای مشاهده نکات تکمیلی ctrl+space را بفشارید",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "قبل از ارسال مرور کنید",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "پیش نمایش پاسخ ها قبل از ارسال",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "فعال شده توسط یک شرط",
     // [Auto-translated] "Reset"
@@ -1109,7 +1163,9 @@ export var persianStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "بدون سطح مرتب سازی",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "بدون پیش تنظیم",
+    "listIsEmpty@filterPresets": "بدون پیش تنظیم",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "بدون فیلد",
     // [Auto-translated] "Add choice"
     "addNew@choices": "انتخاب اضافه کنید",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var persianStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "افزودن سطح مرتب سازی",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "افزودن پیش تنظیم",
+    "addNew@filterPresets": "افزودن پیش تنظیم",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "افزودن فیلد",
     // "Value"
     value: "مقدار",
     // "Text"
@@ -1252,10 +1310,6 @@ export var persianStrings = {
     pageSize: "ردیف ها در هر صفحه",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "اجازه دادن به کاربران برای مرتب سازی ردیف ها",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "اجازه فیلتر کردن بر اساس این سؤال",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "عملگرهای فیلتر",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "حداکثر سطوح مرتب سازی",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export var persianStrings = {
     ruleIsNotSet: "قانون نادرست است",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "به نتایج نظرسنجی اضافه کنید",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "فقط پس از اتمام نظرسنجی محاسبه کنید",
     // "Make the title and description visible"
     showTitle: "نمایش/پنهان کردن عنوان",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export var persianStrings = {
     completeText: "متن دکمه تکمیل نظرسنجی",
     // "\"Review Answers\" button text"
     previewText: "پیش نمایش متن دکمه",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "نمایش صفحه پیش نمایش در ناوبری",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "پیش نمایش عنوان صفحه در ناوبری",
     // "\"Edit Answer\" button text"
     editText: "ویرایش متن دکمه",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var persianStrings = {
     autoFocusFirstQuestion: "تمرکز بر روی اولین سوال با تغییر صفحه",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "فعال سازی میانبرهای انتخاب",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "نمایش نوار ابزار قالب بندی",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "نمایش نکات صفحه کلید",
     // "Question order"
@@ -1814,8 +1876,8 @@ export var persianStrings = {
       sliderSettings: "تنظیمات نوار لغزنده",
       // [Auto-translated] "Filter Settings"
       filterSettings: "تنظیمات فیلتر",
-      // [Auto-translated] "Presets"
-      presets: "پیش تنظیم ها",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "پیش تنظیم های فیلتر",
       // "Choices from a Web Service"
       choicesByUrl: "انتخاب ها از وب",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export var persianStrings = {
       // [Auto-translated] "Hidden"
       off: "پنهان"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "درون خطی"
+    },
     // [Auto-translated] "Sum"
     sum: "مجموع",
     // [Auto-translated] "Count"
@@ -2621,6 +2687,16 @@ export var persianStrings = {
       survey: "همانند نظرسنجی",
       // [Auto-translated] "Same as container"
       container: "همانند کانتینر"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "همیشه",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "وقتی ویراستار فوکوس دارد",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "وقتی متن انتخاب شده باشد",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "هرگز (فقط میانبرهای صفحه کلید)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export var persianStrings = {
       progressBarLocation: "مکان نوار پیشرفت را تنظیم می کند. مقدار \"خودکار\" نوار پیشرفت را در بالا یا پایین سربرگ نظرسنجی نشان می دهد."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "یک ماتریس پویا، ماتریس کشویی یا پنل پویا را انتخاب کنید که فیلتر ردیف ها یا پنل های آن را محدود می کند.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "یک ماتریس چندانتخابی یا ماتریس پویا را برای فیلتر کردن ردیف هایش انتخاب کنید، یا یک پنل پویا برای فیلتر کردن ورودی ها.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "وقتی سوالی را زیر **سؤال برای فیلتر** انتخاب می کنید، Survey Creator ستون های ماتریسی قابل مشاهده یا سوالات پنلی را به عنوان فیلدهای فیلتر اضافه می کند. فیلدها را حذف کنید تا از فیلتر کردن و جستجو مستثنی شوند. همچنین می توانید فیلدها را بر اساس ستون ها یا سوالات پنهان اضافه کنید.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "پیش تنظیمی که هنگام شروع نظرسنجی اعمال می شود."
+      defaultPreset: "پیش تنظیمی که هنگام شروع نظرسنجی اعمال می شود.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "نوار جستجو به دنبال تطابق ها در فیلدهای انتخاب شده می گردد. برای جستجو در تمام فیلدهای موجود، خالی بگذارید."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "از نام فیلدها در کروشه های پیچ خورده استفاده کنید، برای مثال: {price} < 20 و {category} هر یک از ['Beverages']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "محدودیت هایی که عملگرهایی که پاسخ دهندگان می توانند برای فیلتر کردن بر اساس این فیلد استفاده کنند را مشخص می کند. خالی بگذارید تا همه عملگرهای مناسب برای فیلد مجاز باشند.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "عملگرهایی را که کاربران می توانند هنگام فیلتر کردن بر اساس این فیلد اعمال کنند، انتخاب کنید. خالی بگذارید تا همه عملگرهای پشتیبانی شده توسط نوع فیلد ارائه شود."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "یک شناسه ستون که برای پاسخ دهندگان قابل مشاهده نیست.",
@@ -3176,6 +3258,8 @@ export var persianStrings = {
     navigationButtonsLocation: "مکان دکمه های پیمایش را در یک صفحه تنظیم می کند.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "صفحه پیش نمایش را فقط با تمام سوالات یا پاسخ داده شده فعال کنید.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "صفحه پیش نمایش را به عنوان آخرین مرحله به فهرست مطالب و نوار پیشرفت نوع «صفحات تکمیل شده» اضافه می کند.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "به تمام سوالات در نظرسنجی اعمال می شود. این تنظیم را می توان با قوانین هم ترازی عنوان در سطوح پایین تر لغو کرد: پانل، صفحه یا سوال. یک تنظیم سطح پایین تر، کسانی را که در سطح بالاتری قرار دارند، نادیده می گیرد.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var persianStrings = {
     calculatedValues: "متغیرهای سفارشی به عنوان متغیرهای متوسط یا کمکی مورد استفاده در محاسبات فرم عمل می کنند. انها ورودی های پاسخ دهنده را به عنوان مقادیر منبع می گیرند. هر متغیر سفارشی دارای یک نام منحصر به فرد و یک عبارت است که بر اساس ان است.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "اگر میخواهید مقدار محاسبهشده عبارت همراه با نتایج نظرسنجی ذخیره شود ، برگزینید.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "وقتی انتخاب شود، مقدار تا زمانی که پاسخ دهنده نظرسنجی را کامل نکند، خالی باقی می ماند. اگر مقدار نیاز به به روزرسانی با تغییر پاسخ ها دارد یا اگر شرط، محرک یا عبارت دیگری در طول نظرسنجی از آن استفاده می کند، این تنظیم را فعال نگه دارید.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Trigger یک رویداد یا شرایطی است که بر اساس یک عبارت است. هنگامی که عبارت به \"درست\" ارزیابی می شود، یک ماشه یک عمل را تنظیم می کند. چنین اقدامی می تواند به صورت اختیاری یک سوال هدف داشته باشد که بر ان تاثیر می گذارد.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export var persianStrings = {
     valueFalse: "ارزش برای صرفه جویی در نتایج نظرسنجی زمانی که پاسخ دهندگان پاسخ منفی می دهند.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "توصیه نمی شود که این گزینه را غیرفعال کنید زیرا تصویر پیش نمایش را لغو می کند و درک اینکه آیا فایل ها آپلود شده اند یا خیر را برای کاربر دشوار می کند.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "برای هر انتخاب رتبه بندی شده، یک منوی کشویی اضافه می کند تا موقعیت آن بدون کشیدن تنظیم شود.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "فقط گزینه های انتخاب شده را رتبه بندی کنید. کاربران موارد انتخاب شده را از لیست انتخاب می کنند تا انها را در منطقه رتبه بندی سفارش دهند.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export var persianStrings = {
     backgroundImageAttachment: "پیوست تصویر پسزمینه", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "تاری پسزمینه", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "منوی کشویی فعال سازی رتبه",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "اجازه رتبه ��ندی انتخابی",
     // [Auto-translated] "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export var persianStrings = {
         title: "ستون 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "تعداد سال های کامل از تاریخ تولد را محاسبه می کند.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "تاریخ تولد، معمولا از سوالی مانند {تاریخ تولد} خوانده می شود."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "میانگین اعداد ارائه شده به صورت فردی یا در آرایه ها را محاسبه می کند.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "اعداد جداگانه یا آرایه هایی از اعداد برای میانگین."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "میانگین اعداد را از یک فیلد داده مشخص شده در مجموعه ای از موارد محاسبه می کند.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "مجموعه ای از مواردی که باید خوانده شوند، مانند پاسخ ماتریس چندانتخابی، ماتریس پویا یا پنل پویا که به عنوان '{orders}' ارجاع داده شده اند.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "نام نقل قول شده فیلد داده ای که باید میانگین بگیرد، مانند ستون ماتریس یا سوال پنلی به نام «quantity».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "عبارتی که آیتم ها را بر اساس مقادیر فیلدشان انتخاب می کند، مانند '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "مقادیر منفرد و آیتم های آرایه را با هم شمارش می کند، از جمله آیتم های موجود در آرایه های تو در تو. از گزینه های 'null' و 'undefined' عبور می کند.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "مقادیر جداگانه یا آرایه هایی از مقادیر برای شمارش."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "تعداد آیتم هایی که در فیلد داده مشخص شده مقدار غیرخالی دارند را می شمارد.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "مجموعه ای از مواردی که باید خوانده شوند، مانند پاسخ ماتریس چندانتخابی، ماتریس پویا یا پنل پویا که به عنوان '{orders}' ارجاع داده شده اند.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "نام نقل قول شده فیلد داده ای که باید برای یک مقدار بررسی شود، مانند ستون ماتریسی یا سوال پنلی به نام «quantity».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "عبارتی که آیتم ها را بر اساس مقادیر فیلدشان انتخاب می کند، مانند '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "تاریخ و زمان فعلی را برمی گرداند."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "منسوخ شده است. به جای آن از تابع year() استفاده کنید."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "یک تاریخ را به تعداد واحدهای زمانی مشخصی جابجا می کند.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "تاریخ جابجایی.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "تعداد واحدهایی که باید جمع شوند. از عدد منفی برای تفریق استفاده کنید.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "واحد برای جمع یا تفریق. از «روزها» (پیش فرض)، «ساعت ها»، «دقیقه»، «ثانیه ها»، «ماه ها» یا «سال ها» استفاده کنید."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "تفاوت بین دو تاریخ در واحد درخواست شده را اندازه گیری می کند.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "تاریخ شروع مقایسه.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "تاریخ پایان مقایسه.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "واحد نتیجه. از «روزها» (پیش فرض)، «ساعت ها»، «دقیقه»، «ثانیه»، «ماه ها» یا «سال ها» استفاده کنید."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "روز ماه را از یک تاریخ به صورت عددی از ۱ تا ۳۱ استخراج می کند.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "یک مقدار تاریخ، مانند {startDate}. اگر حذف شده یا خالی باشد، از تاریخ امروز استفاده می کند."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "منسوخ شده است. به جای آن از تابع diffDays() استفاده کنید."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "متن نمایشی را برای پاسخ یک سؤال جستجو می کند.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "نام نقل قول شده سوال، مانند «q1».",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "پاسخی که باید جستجو شود، مانند مقدار ذخیره شده یک انتخاب. در صورت حذف یا خالی بودن از پاسخ فعلی استفاده می کند."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "نظری را که پاسخ دهنده برای یک سؤال وارد کرده است، برمی گرداند: نظری که مربوط به یک انتخاب خاص است، یا مورد «سایر» و نظر سؤال.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "نقل قول: «q1»"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "یک مقدار را به تاریخ جاوااسکریپت تبدیل می کند.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "پاسخ سوال تاریخ یا رشته تاریخ، مانند «2026-01-15»."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "منسوخ شده است. به جای آن از تابع year() استفاده کنید."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "زمانی که داده های نظرسنجی کلید را نگه دارند، حتی زمانی که مقدار آن خالی است (\"\"\", null, {} یا []) مقدار true را برمی گرداند و زمانی که کلید گم شده باشد، مقدار false را برمی گرداند.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "نام مقدار یا مسیری، نقل قول شده: 'q1'، 'panel.q1'، 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "بر اساس یک شرط بین دو مقدار انتخاب می کند.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "عبارتی که تعیین می کند کدام مقدار بازگردانده شود.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "نتیجه زمانی است که شرایط واقعی باشد.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "نتیجه زمانی که این وضعیت کاذب باشد."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "اگر هر سوال در صفحه یا پنل مشخص شده اعتبارسنجی را بگذراند، true را برمی گرداند.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "نام نقل قول شده صفحه یا پنلی که باید اعتبارسنجی شود، مانند 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "وقتی نظرسنجی در حالت نمایش فقط خواندنی یا پیش نمایش باشد، مقدار true را برمی گرداند."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "بیشترین تعداد را در میان آرگومان ها و آیتم های آرایه منفرد پیدا می کند.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "اعداد جداگانه یا آرایه هایی از اعداد برای مقایسه."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "بزرگ ترین عدد را در یک فیلد داده پیدا می کند. آن عدد یا مقداری را از فیلد دیگری در همان مورد برمی گرداند.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "مجموعه ای از مواردی که باید خوانده شوند، مانند پاسخ ماتریس چندانتخابی، ماتریس پویا یا پنل پویا که به عنوان '{orders}' ارجاع داده شده اند.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "نام نقل قول شده فیلد داده ای که باید مقایسه شود، مانند ستون ماتریس یا سوال پنلی به نام «قیمت».",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "نام فیلد داده نقل قول شده یا عبارت فیلتر. اگر نام فیلدی را ارسال کنید، نتیجه از موردی با بزرگ ترین عدد می آید.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "عبارتی که آیتم ها را بر اساس مقادیر فیلدشان انتخاب می کند، مانند '{price} > 0'. این پارامتر را زمانی استفاده کنید که 'returnFieldOrFilter' یک فیلد داده مشخص می کند."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "کمترین تعداد را در میان آرگومان ها و آیتم های آرایه منفرد پیدا می کند.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "اعداد جداگانه یا آرایه هایی از اعداد برای مقایسه."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "کوچک ترین عدد را در یک فیلد داده پیدا می کند. آن عدد یا مقداری را از فیلد دیگری در همان مورد برمی گرداند.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "مجموعه ای از مواردی که باید خوانده شوند، مانند پاسخ ماتریس چندانتخابی، ماتریس پویا یا پنل پویا که به عنوان '{orders}' ارجاع داده شده اند.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "نام نقل قول شده فیلد داده ای که باید مقایسه شود، مانند ستون ماتریس یا سوال پنلی به نام «قیمت».",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "نام فیلد داده نقل قول شده یا عبارت فیلتر. اگر نام فیلدی را ارسال کنید، نتیجه از آیتمی با کوچک ترین عدد می آید.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "عبارتی که آیتم ها را بر اساس مقادیر فیلدشان انتخاب می کند، مانند '{price} > 0'. این پارامتر را زمانی استفاده کنید که 'returnFieldOrFilter' یک فیلد داده مشخص می کند."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "ماه را از یک تاریخ به صورت عددی از ۱ (ژانویه) تا ۱۲ (دسامبر) استخراج می کند.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "یک مقدار تاریخ، مانند {startDate}. اگر حذف شده یا خالی باشد، از تاریخ امروز استفاده می کند."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "منسوخ شده است. به جای آن از مرجع ویژگی ای مانند '{$q 1.visible}' استفاده کنید.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "نام نقل قول شده سوال، مانند «q1».",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "نام نقل قول شده ویژگی ای که باید خوانده شود، مانند «قابل مشاهده»."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "یک عدد را با دقت مشخص شده به نزدیک ترین مقدار گرد می کند.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "عددی که باید گرد شود.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "تعداد ارقام اعشار. به طور پیش فرض برای گرد کردن به عدد صحیح، ۰ است."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "بخشی از متن را با استفاده از موقعیت های کاراکتر مبتنی بر صفر استخراج می کند.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "متنی که باید از آن استخراج شود. اعداد قبل از استخراج کاراکترها به رشته تبدیل می شوند.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "موقعیت صفر اولین کاراکتری که باید شامل شود.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "موقعیت صفر اولین کاراکتری که حذف می شود. به طور پیش فرض انتهای متن است."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "اعداد را از آرگومان ها و آرایه های جداگانه، از جمله آرایه های تو در تو اضافه می کند.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "اعداد جداگانه یا آرایه هایی از اعداد برای جمع."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "اعداد را از یک فیلد داده مشخص شده در مجموعه ای از آیتم ها اضافه می کند.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "مجموعه ای از مواردی که باید خوانده شوند، مانند پاسخ ماتریس چندانتخابی، ماتریس پویا یا پنل پویا که به عنوان '{orders}' ارجاع داده شده اند.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "نام نقل قول شده فیلد داده ای که باید جمع شود، مانند ستون ماتریس یا سوال پنلی به نام «total».",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "عبارتی که آیتم ها را بر اساس مقادیر فیلدشان انتخاب می کند، مانند '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "تاریخ امروز را با زمان تنظیم شده روی '00:00:00.000' برمی گرداند. می توانید روزها را جمع یا کم کنید.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "روزهایی برای تغییر از امروز. پیش فرض روی ۰. برای دیروز از -۱ استفاده کن."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "ارقام فراتر از تعداد مشخص شده اعشار را دور می اندازد.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "عددی که باید حذف شود.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "تعداد ارقام اعشار برای نگهداری. به طور پیش فرض ۰ است تا فقط بخش صحیح حفظ شود."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "روز هفته را از یک تاریخ به صورت عددی از ۰ (یکشنبه) تا ۶ (شنبه) استخراج می کند.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "یک مقدار تاریخ، مانند {startDate}. اگر حذف شده یا خالی باشد، از تاریخ امروز استفاده می کند."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "سال تقویمی را از یک تاریخ استخراج می کند.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "یک مقدار تاریخ، مانند {startDate}. اگر حذف شده یا خالی باشد، از تاریخ امروز استفاده می کند."
+      }
+    }
   }
 };
 

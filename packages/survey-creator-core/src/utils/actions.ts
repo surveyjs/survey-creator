@@ -87,8 +87,9 @@ class ReadOnlyLocalizableOwner implements ILocalizableOwner {
   getRenderer(): string { return undefined; }
   getRendererContext(locStr: LocalizableString): any { return locStr; }
 }
-export function createReadOnlyLocString(owner: ILocalizableOwner, useMarkdown: boolean = false): LocalizableString {
-  return new LocalizableString(new ReadOnlyLocalizableOwner(owner), useMarkdown);
+// name: the property the string shows (e.g. "title"), the name the survey's onTextMarkdown gets
+export function createReadOnlyLocString(owner: ILocalizableOwner, useMarkdown: boolean = false, name?: string): LocalizableString {
+  return new LocalizableString(new ReadOnlyLocalizableOwner(owner), useMarkdown, name);
 }
 // Page titles support markdown, so a page selector item (the preview and the translation tabs)
 // shows its title via a localizable string that takes the markdown of the page - this is what

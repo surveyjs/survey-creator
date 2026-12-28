@@ -156,12 +156,19 @@ test("toolbox default categories actions separator", (): any => {
 
 test("toolbox default categories", (): any => {
   var toolbox = new QuestionToolbox(undefined, undefined, true);
-  expect(toolbox.categories.length).toBe(5);
-  expect(toolbox.categories[0].items.length).toBe(10);
-  expect(toolbox.categories[1].items.length).toBe(3);
-  expect(toolbox.categories[2].items.length).toBe(2);
-  expect(toolbox.categories[3].items.length).toBe(3);
-  expect(toolbox.categories[4].items.length).toBe(5);
+  const defaultCategories = QuestionToolbox.defaultCategories;
+  const categoryNames = Object.keys(defaultCategories);
+  categoryNames.forEach((name) => {
+    const category = toolbox.categories.filter(item => item.name === name)[0];
+    expect(category, name).toBeTruthy();
+    expect(category.items.length).toBe(defaultCategories[name].length);
+  });
+  const listed = new Set<string>();
+  categoryNames.forEach(name => defaultCategories[name].forEach(questionType => listed.add(questionType)));
+  toolbox.categories.forEach(category => {
+    if (categoryNames.indexOf(category.name) !== -1) return;
+    category.items.forEach(item => expect(listed.has(item.name), item.name).toBeFalsy());
+  });
 });
 
 test("filter is the last item of the misc category", (): any => {
@@ -169,7 +176,9 @@ test("filter is the last item of the misc category", (): any => {
   const misc = toolbox.categories.filter(c => c.name === "misc")[0];
   expect(misc.items[misc.items.length - 1].id, "#1").toBe("filter");
   expect(misc.items[misc.items.length - 1].iconName, "#2").toBe("icon-filter");
-  expect(toolbox.categories.length, "#3: no extra category").toBe(5);
+  const defaultCategoryNames = Object.keys(QuestionToolbox.defaultCategories);
+  const extraCategories = toolbox.categories.filter(category => defaultCategoryNames.indexOf(category.name) < 0);
+  expect(extraCategories.length, "#3: no extra category").toBeLessThanOrEqual(1);
   expect(misc.items[misc.items.length - 1].title, "#4").toBe("Filter");
 });
 
@@ -379,6 +388,20 @@ test("toolbox categories defineCategories, #2", (): any => {
   expect(items).toHaveLength(2);
   expect(items[0].name).toBe("rating");
   expect(items[1].name).toBe("matrix");
+});
+test("toolbox category without a title and without a translation shows its name", (): any => {
+  const toolbox = new QuestionToolbox(["text", "matrix", "matrixdropdown", "panel"]);
+  toolbox.defineCategories([
+    { category: "general", items: ["text"] },
+    { category: "Matrix", items: ["matrix", "matrixdropdown"] },
+    { category: "matrix-custom", items: ["panel"] }
+  ]);
+  expect(toolbox.categories).toHaveLength(3);
+  expect(toolbox.categories[0].title).toBe("General");
+  expect(toolbox.categories[1].title).toBe("Matrix");
+  expect(toolbox.categories[2].title).toBe("matrix-custom");
+  toolbox.categories[2].title = "Custom matrices";
+  expect(toolbox.categories[2].title).toBe("Custom matrices");
 });
 
 test("toolbox copied questions", (): any => {

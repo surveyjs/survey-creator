@@ -10,6 +10,34 @@ vi.mock("survey-core", async () => ({
   ...await vi.importActual("survey-core"),
   sanitizeEditableContent: vi.fn(),
 }));
+test("Clicking the string editor frame selects all text", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = {
+    pages: [{ elements: [{ type: "text", name: "q1", title: "Question 1" }] }]
+  };
+  const editor = new StringEditorViewModelBase(creator.survey.getQuestionByName("q1").locTitle, creator);
+  const wrapper = document.createElement("span");
+  const element = document.createElement("span");
+  element.contentEditable = "true";
+  element.tabIndex = 0;
+  element.textContent = "Question 1";
+  wrapper.appendChild(element);
+  document.body.appendChild(wrapper);
+  try {
+    element.focus();
+    editor.onFocus({ target: element });
+    expect(window.getSelection()?.toString()).toEqual("");
+    editor.onClick({ stopPropagation: () => { } });
+    expect(window.getSelection()?.toString()).toEqual("Question 1");
+    editor.onClick({ stopPropagation: () => { } });
+    window.getSelection()?.collapse(element.firstChild, 0);
+    editor.onMouseUp({ target: element } as any);
+    expect(window.getSelection()?.toString()).toEqual("");
+  } finally {
+    document.body.removeChild(wrapper);
+    editor.dispose();
+  }
+});
 test("Test css", (): any => {
   const creator = new CreatorTester();
   creator.JSON = {

@@ -33,6 +33,8 @@ export var euStrings = {
     checkbox: "Kontrol-laukitxoak",
     // "Long Text"
     comment: "Testu luzea",
+    // [Auto-translated] "Rich Text"
+    richtext: "Testu aberatsa",
     // "Image Picker"
     imagepicker: "Irudi-hautatzailea",
     // "Ranking"
@@ -188,6 +190,22 @@ export var euStrings = {
     expressionSyntaxError: "Sintaxi-errorea.",
     // "Semantic error."
     expressionSemanticsError: "Errore semantikoa.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Esan nahi zenuen {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Sartu galdera edo aldagaia",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Txertatu funtzioa",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Idatzi bilatzeko...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Gomendioak",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Itzulketak: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Erakutsi xehetasunak",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Xehetasunak ezkutatu",
     // "Toolbox"
     toolbox: "Tresna-kutxa",
     // "Search"
@@ -228,8 +246,6 @@ export var euStrings = {
     saved: "Gordeta",
     // "Error! Editor content is not saved."
     saveError: "Errorea! Editorearen edukia ez da gorde.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Hizkuntza-ezarpenak",
     // "Theme Settings"
     themePropertyGridTitle: "Gaiaren ezarpenak",
     // "Add Language"
@@ -244,6 +260,10 @@ export var euStrings = {
     translationShowAllStrings: "Kate guztiak",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Erabilitako kateak soilik",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Erabilitako hariak",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Erakutsi beharreko kateak",
     // "All Pages"
     translationShowAllPages: "Orrialde guztiak",
     // "No strings to translate. Please change the filter."
@@ -268,6 +288,10 @@ export var euStrings = {
     translationSource: "Iturria: ",
     // "Target: "
     translationTarget: "Helburua: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Elementua",
+    // [Auto-translated] "String"
+    translationColumnString: "Katea",
     // "Source language"
     translationSourceLanguage: "Iturburu-hizkuntza",
     // "Target language"
@@ -280,6 +304,20 @@ export var euStrings = {
     translationSideBySideViewForm: "Inprimaki-ikuspegia",
     // "Grid View"
     translationSideBySideViewGrid: "Sare-ikuspegia",
+    // [Auto-translated] "View"
+    translationView: "Ikusi",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Itzuli eskuz",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Denak garbitu",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Itzulpen guztiak garbitu {0}?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Itzulpen hauek «Desegin» aukerarekin berreskura ditzakezu.",
+    // [Auto-translated] "Actions"
+    translationActions: "Ekintzak",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Deskargatu CSV gisa",
     // "Translate strings"
     translateStrings: "Itzuli kateak",
     // "Survey Strings"
@@ -302,6 +340,8 @@ export var euStrings = {
     surveyJsonImportButton: "Inportatu",
     // "Copy to clipboard"
     surveyJsonCopyButton: "Kopiatu arbelera",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Formatua JSON",
     // "Reset theme settings to default"
     themeResetButton: "Berrezarri gaiaren ezarpenak lehenetsietara",
     // "Do you really want to reset the theme? All your customizations will be lost."
@@ -322,8 +362,6 @@ export var euStrings = {
     choicesLoadedFromWebLinkText: "Joan ezarpenetara",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Kargatutako aukeren aurrebista",
-    // "No expression set"
-    expressionBannerPlaceholder: "Ez da adierazpenik ezarri",
     // "Edit expression"
     expressionBannerLinkText: "Editatu adierazpena",
     // "HTML content will be here."
@@ -826,36 +864,54 @@ export var euStrings = {
       expression: "Adierazpena"
     },
     filter: {
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Iragazi beharreko galdera",
+      // [Auto-translated] "Filter fields"
+      fields: "Iragazki eremuak",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Erakutsi iragazki azkarrak",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Bilaketa barra erakutsi",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Bilatu beharreko eremuak",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Bilatu leku-hartzaile testua",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Erakutsi Iragazki Guztiak botoia",
+      // [Auto-translated] "Filter presets"
+      presets: "Iragazki aurrezarpenak",
       // "Data source"
-      source: "Datu-iturria",
-      // "Show filter chips"
-      allowFastMode: "Erakutsi iragazki-txipak",
-      // "Show the Filters button"
-      allowAdvancedMode: "Erakutsi Iragazkiak botoia",
-      // "Show search"
-      showSearch: "Erakutsi bilaketa",
-      // "Search in"
-      searchFields: "Bilatu hemen",
-      // "Presets"
-      items: "Aurrezarpenak",
-      // "Default preset"
-      defaultItem: "Aurrezarpen lehenetsia",
+      defaultPreset: "Aurrezarpen lehenetsia",
+      // [Auto-translated] "Show presets"
+      showPresets: "Erakutsi aurrezarpenak",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Erabiltzaileei aurrezarpenak editatzeko aukera eman",
       // "Allow multiple presets"
-      allowMultipleItems: "Baimendu aurrezarpen anitz",
-      // "Allow respondents to add presets"
-      allowAddItems: "Baimendu erantzuleei aurrezarpenak gehitzen"
+      allowAddPresets: "Baimendu erantzuleei aurrezarpenak gehitzen",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Erabiltzaileei aurrezarpenak ezabatzeko aukera eman"
     },
-    filteritem: {
+    filterpreset: {
       // "Preset name"
       name: "Aurrezarpenaren izena",
       // "Preset title"
       title: "Aurrezarpenaren izenburua",
       // "Filter expression"
       expression: "Iragazki-adierazpena",
-      // "Allow editing"
-      allowEdit: "Baimendu editatzea",
-      // "Allow deleting"
-      allowDelete: "Baimendu ezabatzea"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Erabiltzaileei aurrezarpen hau editatzeko aukera eman",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Erabiltzaileei aurrezarpen hau ezabatzeko aukera eman"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Eremuaren izena",
+      // [Auto-translated] "Field title"
+      title: "Zelaiaren izenburua",
+      // [Auto-translated] "Available operators"
+      operators: "Eskuragarri dauden operadoreak",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Erakutsi iragazki azkarretan"
     },
     sortcriterion: {
       // "Sort by"
@@ -918,9 +974,7 @@ export var euStrings = {
       // "Each option in a separate column"
       showInMultipleColumns: "Aukera bakoitza zutabe bereizi batean",
       // "Allow sorting by this column"
-      allowSort: "Baimendu zutabe honen araberako ordenatzea",
-      // "Allow filtering by this column"
-      allowFiltering: "Baimendu zutabe honen araberako iragazketa"
+      allowSort: "Baimendu zutabe honen araberako ordenatzea"
     },
     matrixcolumn: {
       // "Clear others in the same row"
@@ -1113,7 +1167,9 @@ export var euStrings = {
     // "No sort levels"
     "listIsEmpty@sortCriteria": "Ez dago ordenatze-mailarik",
     // "No presets"
-    "listIsEmpty@filterItems": "Ez dago aurrezarpenik",
+    "listIsEmpty@filterPresets": "Ez dago aurrezarpenik",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Ez eremurik",
     // "Add choice"
     "addNew@choices": "Gehitu aukera",
     // "Add rating value"
@@ -1141,7 +1197,9 @@ export var euStrings = {
     // "Add sort level"
     "addNew@sortCriteria": "Gehitu ordenatze-maila",
     // "Add preset"
-    "addNew@filterItems": "Gehitu aurrezarpena",
+    "addNew@filterPresets": "Gehitu aurrezarpena",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Gehitu eremua",
     // "Value"
     value: "Balioa",
     // "Text"
@@ -1256,10 +1314,6 @@ export var euStrings = {
     pageSize: "Errenkadak orrialde bakoitzeko",
     // "Allow users to sort rows"
     allowSort: "Baimendu erabiltzaileei errenkadak ordenatzen",
-    // "Allow filtering by this question"
-    allowFiltering: "Baimendu galdera honen araberako iragazketa",
-    // "Filter operators"
-    filterOperators: "Iragazki-eragileak",
     // "Maximum sort levels"
     maxSortLevel: "Gehieneko ordenatze-mailak",
     // "Default sort order"
@@ -1320,6 +1374,8 @@ export var euStrings = {
     ruleIsNotSet: "Araua okerra da",
     // "Add to the survey results"
     includeIntoResult: "Gehitu inkestaren emaitzetan",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Kalkulatu soilik inkesta amaitzean",
     // "Make the title and description visible"
     showTitle: "Egin izenburua eta deskribapena ikusgai",
     // "Select a survey language"
@@ -1350,6 +1406,10 @@ export var euStrings = {
     completeText: "\"Osatu inkesta\" botoiaren testua",
     // "\"Review Answers\" button text"
     previewText: "\"Berrikusi erantzunak\" botoiaren testua",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Erakutsi aurrebista orria nabigazioan",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Aurrebista orriaren izenburua nabigazioan",
     // "\"Edit Answer\" button text"
     editText: "\"Editatu erantzuna\" botoiaren testua",
     // "\"Start Survey\" button text"
@@ -1386,6 +1446,8 @@ export var euStrings = {
     autoFocusFirstQuestion: "Fokua jarri orrialde berriko lehen galderan",
     // "Enable choice shortcuts"
     choiceShortcutsEnabled: "Gaitu aukera-lasterbideak",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Formatu tresna-barra erakutsi",
     // "Show keyboard hints"
     showKeyboardHints: "Erakutsi teklatu-iradokizunak",
     // "Question order"
@@ -1818,8 +1880,8 @@ export var euStrings = {
       sliderSettings: "Gradutzailearen ezarpenak",
       // "Filter Settings"
       filterSettings: "Iragazkiaren ezarpenak",
-      // "Presets"
-      presets: "Aurrezarpenak",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Iragazki Aurrezarpenak",
       // "Choices from a Web Service"
       choicesByUrl: "Aukerak web-zerbitzu batetik",
       // "Numbering"
@@ -2554,6 +2616,10 @@ export var euStrings = {
       // "Hidden"
       off: "Ezkutatuta"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // "Sum"
     sum: "Batura",
     // "Count"
@@ -2625,6 +2691,16 @@ export var euStrings = {
       survey: "Inkestaren berdina",
       // "Same as container"
       container: "Edukiontziaren berdina"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Betiko",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Editoreak fokua duenean",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Testua hautatzen denean",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Inoiz ez (teklatu lasterbideak bakarrik)"
     },
     showKeyboardHints: {
       // "Inherit"
@@ -3092,16 +3168,22 @@ export var euStrings = {
     },
     filter: {
       // "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Hautatu matrize dinamiko bat, goitibeherako matrize bat edo panel dinamiko bat, iragazkiak haien errenkadak edo panelak murrizteko.",
+      targetQuestion: "Hautatu matrize dinamiko bat, goitibeherako matrize bat edo panel dinamiko bat, iragazkiak haien errenkadak edo panelak murrizteko.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**Iragazi beharreko galdera** azpian galdera bat hautatzen duzunean, Survey Creator-ek bere matrize ikusgai zutabeak edo panel galderak iragazki eremu gisa gehitzen ditu. Kendu eremuak iragazketa eta bilaketatik kanpo uzteko. Eremuak ere gehitu ditzakezu zutabe edo galderen arabera.",
       // "The preset applied when the survey starts."
-      defaultItem: "Inkesta hastean aplikatzen den aurrezarpena."
+      defaultPreset: "Inkesta hastean aplikatzen den aurrezarpena.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Bilaketa barrak hautatutako eremuetan bat etorriak bilatzen ditu. Utzi hutsik eskuragarri dauden eremu guztietan bilatzeko."
     },
-    filteritem: {
+    filterpreset: {
       // "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Erabili eremu-izenak giltzen artean, adibidez: {price} < 20 and {category} anyof ['Beverages']."
     },
-    // "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Erantzuleek eremu honen arabera iragazteko erabil ditzaketen eragileak mugatzen ditu. Utzi hutsik eremuari egokitzen zaizkion eragile guztiak baimentzeko.",
+    filterfield: {
+      // "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
+      operators: "Erantzuleek eremu honen arabera iragazteko erabil ditzaketen eragileak mugatzen ditu. Utzi hutsik eremuari egokitzen zaizkion eragile guztiak baimentzeko."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Erantzulearentzat ikusgai ez dagoen zutabe-ID bat.",
@@ -3180,6 +3262,8 @@ export var euStrings = {
     navigationButtonsLocation: "Orrialde bateko nabigazio-botoien kokapena ezartzen du.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Gaitu aurrebista-orrialdea, galdera guztiekin edo erantzundakoekin soilik.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Aurrebista orria azken urrats gisa gehitzen du edukien taulan eta \"Orri osatuak\" motako aurrerapen barran.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Inkestako galdera guztiei aplikatzen zaie. Ezarpen hau maila baxuagoko izenburu-lerrokatze arauek gainidatz dezakete: panel, orrialde edo galdera. Maila baxuagoko ezarpen batek goi-mailakoak gainidatziko ditu.",
     // "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3214,6 +3298,8 @@ export var euStrings = {
     calculatedValues: "Aldagai pertsonalizatuak inprimakien kalkuluetan erabiltzen diren tarteko edo laguntza-aldaerak dira. Erantzuleen sarrerak hartzen dituzte iturburu-balio gisa. Aldagai pertsonalizatu bakoitzak izen bakarra eta oinarri duen adierazpen bat ditu.",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Hautatu adierazpenaren kalkulatutako balioa inkestaren emaitzekin batera gordetzea nahi baduzu.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Hautatzen denean, balioa hutsik geratzen da inkesta bete arte. Ezarpen hau itzali balioa eguneratu behar bada erantzunak aldatzen direnean, edo baldintza, trigger edo beste adierazpen batek inkestan erabiltzen badu.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Abiarazlea adierazpen batean oinarritutako gertaera edo baldintza bat da. Adierazpena \"egia\" ebaluatzen denean, abiarazleak ekintza bat abiatzen du. Ekintza horrek, aukeran, eragiten dion helburuko galdera bat izan dezake.",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3358,6 +3444,8 @@ export var euStrings = {
     valueFalse: "Erantzuleek erantzun negatiboa ematen dutenean inkestaren emaitzetan gordetzeko balioa.",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Ez da gomendatzen aukera hau desgaitatzea, aurrebista-irudia gainidazten baitu eta erabiltzaileak zail du ulertzea fitxategiak igo diren ala ez.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Sailkapen bakoitzari behera jaisten zaio bere posizioa arrastatu gabe ezartzeko.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Gaitu hautatutako aukerak soilik ordenatzeko. Erabiltzaileek hautatutako elementuak aukera-zerrendatik arrastatuko dituzte, ordena-arearen barruan ordenatzeko.",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3665,6 +3753,8 @@ export var euStrings = {
     backgroundImageAttachment: "Atzeko planoaren irudiaren finkatzea", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Atzeko planoaren opakutasuna", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Gaitu rank dropdown",
     // "Allow selective ranking"
     selectToRankEnabled: "Baimendu hautapen bidezko ordenatzea",
     // "Ranking area alignment"
@@ -4517,6 +4607,300 @@ export var euStrings = {
         title: "3. zutabea"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Jaiotze data batetik aurrera urte oso kopurua kalkulatzen du.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Jaiotze-data, normalean {jaiotze-data} bezalako galdera batetik irakurtzen da."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Banaka edo arrayetan emandako zenbakien batez bestekoa kalkulatzen du.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Zenbaki indibidualak edo zenbaki multzoak batez besteko."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Zenbakien batez bestekoa kalkulatzen du elementu multzo bateko datu eremu zehatz batetik.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Irakurri beharreko elementuen bilduma, hala nola Multi-Select Matrix, Dynamic Matrix edo Dynamic Panel erantzuna, '{orders}' bezala erreferentziatutako erantzuna.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Batez besteko datu eremuaren izena komatxatzen da, hala nola ''kantitatea' izeneko matrize zutabe edo panel galdera.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Adierazpen bat, elementuak beren eremu-balioen arabera hautatzen dituena, hala nola '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Balio indibidualak eta array elementuak batera kontatzen ditu, tartean txertatutako arrayetan. 'Null' eta 'undefined' saltatzen ditu.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Balio indibidualak edo zenbatu beharreko balio multzoak."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Zenbat elementu dauden balio hutsik dagoen zehaztutako datu eremuan zenbatzen du.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Irakurri beharreko elementuen bilduma, hala nola Multi-Select Matrix, Dynamic Matrix edo Dynamic Panel erantzuna, '{orders}' bezala erreferentziatutako erantzuna.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Balio bat egiaztatzeko datu eremuaren komatxo izena, hala nola ''quantity'' izeneko matrize zutabe edo panel galdera.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Adierazpen bat, elementuak beren eremu-balioen arabera hautatzen dituena, hala nola '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Uneko data eta ordua itzultzen du."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Zaharkitua. Erabili year() funtzioa ordez."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Data bat denbora-unitate kopuru jakin batez aldatzen du.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Aldaketa data.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Gehitu beharreko unitate kopurua. Erabili zenbaki negatibo bat kentzeko.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Gehitzeko edo kentzeko unitatea. Erabili 'egunak' (lehenetsia), 'orduak', 'minutuak', 'segundoak', 'hilabeteak' edo 'urteak'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Eskatutako unitateko bi dataren arteko aldea neurtzen du.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Konparazioaren hasiera data.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Konparazioaren amaiera data.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Emaitzaren unitatea. Erabili 'egunak' (lehenetsia), 'orduak', 'minutuak', 'segundoak', 'hilabeteak' edo 'urteak'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Hilabeteko eguna data batetik ateratzen du 1etik 31ra bitarteko zenbaki gisa.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Data balio bat, adibidez {startDate}. Gaurko data erabiltzen du baztertuta edo hutsik badago."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Zaharkitua. Erabili diffDays() funtzioa ordez."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Galdera baten erantzunaren bistaratze testua bilatzen du.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Galderaren aipatutako izena, adibidez 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Bilatu beharreko erantzuna, adibidez, aukera baten gordetako balioa. Uneko erantzuna erabiltzen du baztertuta edo hutsik badago."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Erantzun batek galdera baterako sartutako iruzkina itzultzen du: aukeratutako iruzkina, edo 'Bestea' elementua eta galdera iruzkina.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Aipamena: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Balio bat JavaScript Data bihurtzen du.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Data galderaren erantzuna edo data kate bat, adibidez '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Zaharkitua. Erabili year() funtzioa ordez."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Egia itzultzen du inkesta datuek giltza dutenean, balioa hutsik dagoenean ere (\"\", null, {} edo []), eta gezurra gakoa falta denean.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Balio izena edo bide bat, aipatuta: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Baldintza baten arabera bi balio artean aukeratzen du.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Adierazpen bat, zein balio itzuli erabakitzen duena.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Egoera egiazkoa denean emaitza da.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Baldintza faltsua denean emaitza da."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Egia itzultzen du zehaztutako orri edo panelean dauden galdera guztiek balidazioa gainditzen badute.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Baliozkotu beharreko orri edo panelaren izen komatxo bat, adibidez 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Egia itzultzen du inkesta irakurketa bakarreko bistaratze moduan edo aurrebista moduan dagoenean."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Banakako argumentu eta array elementuen artean kopuru handiena aurkitzen du.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Zenbaki indibidualak edo zenbaki multzoak konparatzeko."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Datu eremu batean zenbaki handiena aurkitzen du. Zenbaki hori edo beste eremu bateko balio bat itzultzen du elementu berean.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Irakurri beharreko elementuen bilduma, hala nola Multi-Select Matrix, Dynamic Matrix edo Dynamic Panel erantzuna, '{orders}' bezala erreferentziatutako erantzuna.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Konparatu beharreko datu-eremuaren aipatutako izena, hala nola ''price'' izeneko matrize zutabe edo panel galdera.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Datu eremu izen bat edo iragazki adierazpen bat. Eremu izen bat pasatzen baduzu, emaitza zenbaki handiena duen elementutik dator.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Elementuak beren eremu balioen arabera hautatzen dituen adierazpen bat, hala nola '{price} > 0'. Parametro hau erabili 'returnFieldOrFilter' datu eremu bat zehazten duenean."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Banakako argumentu eta array elementuen artean kopuru txikiena aurkitzen du.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Zenbaki indibidualak edo zenbaki multzoak konparatzeko."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Datu eremu batean zenbaki txikiena aurkitzen du. Zenbaki hori edo beste eremu bateko balio bat itzultzen du elementu berean.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Irakurri beharreko elementuen bilduma, hala nola Multi-Select Matrix, Dynamic Matrix edo Dynamic Panel erantzuna, '{orders}' bezala erreferentziatutako erantzuna.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Konparatu beharreko datu-eremuaren aipatutako izena, hala nola ''price'' izeneko matrize zutabe edo panel galdera.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Datu eremu izen bat edo iragazki adierazpen bat. Eremu izen bat pasatzen baduzu, emaitza zenbaki txikiena duen elementutik dator.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Elementuak beren eremu balioen arabera hautatzen dituen adierazpen bat, hala nola '{price} > 0'. Parametro hau erabili 'returnFieldOrFilter' datu eremu bat zehazten duenean."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Hilabetea data batetik zenbaki gisa ateratzen du 1etik (urtarrilera) eta 12ra (abendua).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Data balio bat, adibidez {startDate}. Gaurko data erabiltzen du baztertuta edo hutsik badago."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Zaharkitua. Erabili '{$q 1.visible}' bezalako propietate erreferentzia bat.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Galderaren aipatutako izena, adibidez 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Irakurri beharreko propietatearen izena komatxo bidez, adibidez 'ikusgarria'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Zenbaki bat zehaztutako zehaztasunarekin hurbilen dagoen baliora biribiltzen du.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Biribildu beharreko zenbakia.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Hamartarren kopurua. Zenbaki oso batera biribiltzeko 0ra lehenetsita."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Testuaren zati bat ateratzen du zero oinarritutako karaktere posizioak erabiliz.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Atera beharreko testua. Zenbakiak kate bihurtzen dira karaktereak atera aurretik.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Lehen karakterearen zero oinarritutako posizioa.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Lehen karakterearen posizio zero-oinarritua. Testuaren amaierara lehenetsita."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Zenbakiak gehitzen ditu argumentu eta array indibidualetatik, tartean txertatutako arrayak.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Gehitu beharreko zenbaki indibidualak edo zenbaki multzoak."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Elementu multzo batean datu eremu zehatz bateko zenbakiak gehitzen ditu.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Irakurri beharreko elementuen bilduma, hala nola Multi-Select Matrix, Dynamic Matrix edo Dynamic Panel erantzuna, '{orders}' bezala erreferentziatutako erantzuna.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Batu beharreko datu-eremuaren aipatutako izena, hala nola 'total'' izeneko matrize zutabe edo panel galdera.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Adierazpen bat, elementuak beren eremu-balioen arabera hautatzen dituena, hala nola '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Gaurko data itzultzen du, ordua '00:00:00.000' ezarrita. Egunak gehitu edo kendu ditzakezu.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Gaurtik aurrera aldatzeko egunak. Lehenetsitako 0ra. Erabili -1 atzoko."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Hamartar kopuru zehatz zehatz kopurua gainditzen duten digituak baztertzen ditu.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Moztu beharreko zenbakia.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Mantendu beharreko hamartar kopurua. Lehenetsitako 0 da, osoko zatia bakarrik mantentzeko."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Asteko eguna data batetik 0 (igandea) eta 6 (larunbata) zenbaki gisa ateratzen du.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Data balio bat, adibidez {startDate}. Gaurko data erabiltzen du baztertuta edo hutsik badago."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Data batetik egutegi urtea ateratzen du.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Data balio bat, adibidez {startDate}. Gaurko data erabiltzen du baztertuta edo hutsik badago."
+      }
+    }
   }
 };
 

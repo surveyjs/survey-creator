@@ -35,7 +35,8 @@ export class PropertyGridEditorBooleanDisplayMode extends PropertyGridEditor {
   }
   private getChoicesForObj(obj: Base): Array<any> {
     const values = booleanDisplayModeChoices.slice();
-    if (obj.getPropertyValue("displayMode") === "custom") {
+    // Read through the property accessor: a matrix column forwards "displayMode" to its template question
+    if ((<any>obj)["displayMode"] === "custom") {
       values.push("custom");
     }
     return values.map(value => {

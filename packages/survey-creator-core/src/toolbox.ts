@@ -119,6 +119,9 @@ export class QuestionToolboxCategory extends Base {
   protected onPropertyValueChanged(name: string, oldValue: any, newValue: any): void {
     super.onPropertyValueChanged(name, oldValue, newValue);
     if (name === "name") {
+      // A custom category has no "toolboxCategories.<name>" string, and the external string hook answers "" for it.
+      // defaultValue is set first: the localizationName setter is what refreshes the string.
+      this.locTitle.defaultValue = newValue;
       this.locTitle.localizationName = newValue ? "toolboxCategories." + newValue : "";
     }
   }
@@ -400,18 +403,14 @@ export class QuestionToolbox
   static defaultItemGroupComponent = "svc-toolbox-item-group";
   static defaultCategories = {
     choice: ["radiogroup", "rating", "slider", "checkbox", "dropdown", "tagbox", "boolean", "file", "imagepicker", "ranking"],
-    text: ["text", "comment", "multipletext"],
+    text: ["text", "comment", "richtext", "multipletext"],
     containers: ["panel", "paneldynamic"],
     matrix: ["matrix", "matrixdropdown", "matrixdynamic"],
     misc: ["html", "expression", "image", "signaturepad", "filter"]
   };
-  private _orderedQuestions = [
-    "radiogroup", "rating", "slider", "checkbox", "dropdown", "tagbox", "boolean", "file", "imagepicker", "ranking",
-    "text", "comment", "multipletext",
-    "panel", "paneldynamic",
-    "matrix", "matrixdropdown", "matrixdynamic",
-    "html", "expression", "image", "signaturepad", "filter"
-  ];
+  private _orderedQuestions: Array<string> = Object.values(QuestionToolbox.defaultCategories).reduce((result: Array<string>, items) => {
+    return result.concat(items);
+  }, []);
   private _containerElementValue: HTMLElement;
   private _rootElementValue: HTMLElement;
   //The JSON that has been generated for the default toolbox items, see updateDefaultJson

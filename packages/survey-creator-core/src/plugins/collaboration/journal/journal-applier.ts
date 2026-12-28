@@ -67,7 +67,7 @@ export class JournalApplier {
       // The suppressed pipeline is what invalidated the logic-tab cache for
       // remote edits before; reset it so the next local rename does not
       // rewrite expressions from a stale model.
-      (<any>this.creator).surveyLogicForUpdate = undefined;
+      (<any>this.creator).renameUpdater.clearLogic();
     }
     return results;
   }

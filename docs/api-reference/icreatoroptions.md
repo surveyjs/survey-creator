@@ -152,6 +152,27 @@ Default value: `"text"`
 
 Available since: v2.4.1
 
+### `enableRichTextEdit`
+
+**Type**: `boolean`
+
+Specifies whether form authors can edit rich text on the design surface, in the Property Grid, and on the Translations tab.
+
+Default value: `true` (applies to properties configured for rich text)
+
+To enable rich text for supported titles, descriptions, and choice labels, call `setupRichContent()` before creating the Survey Creator instance:
+
+```js
+import { setupRichContent } from "survey-core";
+import { SurveyCreatorModel } from "survey-creator-core";
+
+setupRichContent();
+
+const creator = new SurveyCreatorModel();
+```
+
+[Demo: Rich Text Editing](https://surveyjs.io/survey-creator/examples/rich-text-editing/ (linkStyle))
+
 ### `expandCollapseButtonVisibility`
 
 **Type**: `"never" | "onhover" | "always"`
@@ -607,6 +628,16 @@ Default value: `false`
 [View Demo](https://surveyjs.io/survey-creator/examples/create-multilingual-forms/ (linkStyle))
 
 **Related APIs:** [`clearTranslationsOnSourceTextChange`](#clearTranslationsOnSourceTextChange)
+
+### `surveyOptions`
+
+**Type**: `ISurveyOptions`
+
+Specifies runtime settings, property defaults, and event handlers for the survey being edited.
+
+When rendering the survey, pass the same [`ISurveyOptions`](https://surveyjs.io/form-library/documentation/api-reference/isurveyoptions) object as the second argument to the [`SurveyModel`](https://surveyjs.io/form-library/documentation/api-reference/survey-data-model) constructor.
+
+**Related APIs:** [`SurveyCreatorModel.surveyOptions`](https://surveyjs.io/survey-creator/documentation/api-reference/survey-creator#surveyOptions)
 
 ### `useElementTitles`
 

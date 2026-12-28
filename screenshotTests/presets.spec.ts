@@ -1,4 +1,4 @@
-import { urlPresets, compareScreenshot, test, expect, changeToolboxSearchEnabled, changeToolboxScrolling, showCreatorSettings, showPresets, hideContentBehindPopup, showContentBehindPopup, loadCreatorLocales } from "./helper";
+import { urlPresets, compareScreenshot, test, expect, changeToolboxSearchEnabled, changeToolboxScrolling, showCreatorSettings, showPresets, hideContentBehindPopup, showContentBehindPopup, loadCreatorLocales, doDrag } from "./helper";
 
 const title = "Presets";
 
@@ -164,6 +164,21 @@ test.describe(title, () => {
     await compareScreenshot(page, root, "presets-categories-expanded-subitems.png");
   });
 
+  test("Presets dragged toolbox item", async ({ page }) => {
+    await page.locator(".sps-navigation-bar .sd-action").nth(1).click();
+    await page.locator(".sd-menu-list__container").filter({ visible: true }).getByText("Toolbox").click();
+    expect(await page.locator(".sps-page__title").getByText("Toolbox")).toBeVisible();
+
+    await page.locator(".sps-table__row").first().getByTitle("Expand").click();
+    const items = page.locator(".sps-table__row--detail").first().locator("[data-sv-drop-target-matrix-row]");
+    const draggedItem = items.nth(1);
+    await draggedItem.hover();
+    await doDrag({ page, element: draggedItem.locator(".sps-drag-element__svg"), target: items.nth(3) });
+
+    await compareScreenshot(page, page.locator(".sps-matrixdynamic__dragged-row"), "presets-dragged-toolbox-item.png");
+    await page.mouse.up();
+  });
+
   test("Presets Context Menu", async ({ page }) => {
     await page.locator(".sps-navigation-bar .sd-action").nth(1).click();
     await page.locator(".sd-menu-list__container").filter({ visible: true }).getByText("Toolbox").click();
@@ -194,6 +209,11 @@ test.describe(title, () => {
     await page.getByRole("combobox", { name: "Icon name" }).click({ force: true });
 
     await hideContentBehindPopup(page);
+    await page.locator(".sv-dropdown-popup .sd-selectlist, .sv-dropdown-popup .sv-popup__scrolling-content").evaluateAll((elements) => {
+      elements.forEach((element: HTMLElement) => {
+        element.style.overflow = "hidden";
+      });
+    });
     await compareScreenshot(page, ".sv-dropdown-popup .sd-selectlist__container", "presets-icon-edit-popup.png", { maxDiffPixels: 1 });
     await showContentBehindPopup(page);
   });

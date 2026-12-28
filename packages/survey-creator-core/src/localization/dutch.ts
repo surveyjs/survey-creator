@@ -29,6 +29,8 @@ export var nlStrings = {
     checkbox: "Selectievakje",
     // "Long Text"
     comment: "Commentaar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Afbeelingsvraag",
     // [Auto-translated] "Ranking"
@@ -184,6 +186,22 @@ export var nlStrings = {
     expressionSyntaxError: "Syntaxisfout.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semantische fout.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Bedoelde je {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Vraag of variabele invoegen",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Invoegfunctie",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Typ om te zoeken...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Suggesties",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Retouren: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Details weergeven",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Details verbergen",
     // "Toolbox"
     toolbox: "Gereedschap",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var nlStrings = {
     saved: "Opgeslagen",
     // "Error! Editor content is not saved."
     saveError: "Fout! De inhoud van de editor wordt niet opgeslagen.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Taalinstellingen",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Thema-instellingen",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var nlStrings = {
     translationShowAllStrings: "Toon alle snaren",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Alleen gebruikte tekenreeksen",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Gebruikte snaren",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Strijkers om te tonen",
     // "All Pages"
     translationShowAllPages: "Toon alle paginas",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var nlStrings = {
     translationSource: "Bron: ",
     // [Auto-translated] "Target: "
     translationTarget: "Doel: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Brontaal",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var nlStrings = {
     translationProgress: "{0} van {1} snaren vertaald",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Weet je zeker dat je alle vertaalde strings voor de geselecteerde taal wilt verwijderen?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Formulierweergave",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Rasterweergave",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Vorm",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Raster",
+    // [Auto-translated] "View"
+    translationView: "Bekijken",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Handmatig vertalen",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Alles schoonmaken",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Alle vertalingen voor {0} wissen?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Je kunt deze vertalingen herstellen met ‘Ongedaan maken’.",
+    // [Auto-translated] "Actions"
+    translationActions: "Acties",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Download als CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Vertaal snaren",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var nlStrings = {
     surveyJsonImportButton: "Importeren",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Naar klembord kopiëren",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Format JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Thema-instellingen terugzetten op de standaardinstellingen",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var nlStrings = {
     choicesLoadedFromWebLinkText: "Ga naar instellingen",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Voorbeeld van geladen keuzeopties",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Geen expressieset",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Bewerkingsuitdrukking",
     // [Auto-translated] "HTML content will be here."
@@ -822,36 +860,54 @@ export var nlStrings = {
       expression: "Uitdrukking"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Gegevensbron",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Filterchips weergeven",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "De knop Filters weergeven",
-      // [Auto-translated] "Show search"
-      showSearch: "Zoek weergeven",
-      // [Auto-translated] "Search in"
-      searchFields: "Zoeken in",
-      // [Auto-translated] "Presets"
-      items: "Presets",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Vraag om te filteren",
+      // [Auto-translated] "Filter fields"
+      fields: "Filtervelden",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Snelle filters weergeven",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Zoekbalk weergeven",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Velden om te doorzoeken",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Zoek plaatsaanduidingstekst",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "De knop Alle filters weergeven",
+      // [Auto-translated] "Filter presets"
+      presets: "Filterpresets",
       // [Auto-translated] "Default preset"
-      defaultItem: "Standaardpreset",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Meerdere presets toestaan",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Sta respondenten toe om presets toe te voegen"
+      defaultPreset: "Standaardpreset",
+      // [Auto-translated] "Show presets"
+      showPresets: "Presets weergeven",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Sta gebruikers toe om presets te bewerken",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Sta gebruikers toe om presets toe te voegen",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Sta gebruikers toe om presets te verwijderen"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Vooraf ingestelde naam",
       // [Auto-translated] "Preset title"
       title: "Vooraf ingestelde titel",
       // [Auto-translated] "Filter expression"
       expression: "Filterexpressie",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Staat bewerken toe",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Verwijderen toestaan"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Sta gebruikers toe deze preset te bewerken",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Sta gebruikers toe deze preset te verwijderen"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Veldnaam",
+      // [Auto-translated] "Field title"
+      title: "Veldtitel",
+      // [Auto-translated] "Available operators"
+      operators: "Beschikbare operators",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Toon in snelle filters"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var nlStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Elke optie in een aparte kolom",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Sta sortering toe op deze kolom",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Filteren op deze kolom toestaan"
+      allowSort: "Sta sortering toe op deze kolom"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1163,9 @@ export var nlStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Geen sort-levels",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Geen presets",
+    "listIsEmpty@filterPresets": "Geen presets",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Geen velden",
     // [Auto-translated] "Add choice"
     "addNew@choices": "Voeg keuze toe",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var nlStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Voeg sorteerniveau toe",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Preset toevoegen",
+    "addNew@filterPresets": "Preset toevoegen",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Veld toevoegen",
     // "Value"
     value: "Waarde",
     // "Text"
@@ -1252,10 +1310,6 @@ export var nlStrings = {
     pageSize: "Rijen per pagina",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Laat gebruikers rijen sorteren",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Filter op deze vraag toestaan",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Filteroperatoren",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Maximale sorteerniveaus",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export var nlStrings = {
     ruleIsNotSet: "Regel is onjuist",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Toevoegen aan de enquêteresultaten",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Bereken alleen op basis van het voltooien van het onderzoek",
     // "Make the title and description visible"
     showTitle: "Titel weergeven/verbergen",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export var nlStrings = {
     completeText: "Knoptitel 'Afronden'",
     // "\"Review Answers\" button text"
     previewText: "Knoptitel 'Voorbeeldweergave'",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Toon de previewpagina in navigatie",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Paginatitel bekijken in navigatie",
     // "\"Edit Answer\" button text"
     editText: "Knoptitel 'Bewerken'",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var nlStrings = {
     autoFocusFirstQuestion: "Op volgende pagina focus op de eerste vraag zetten",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Schakel keuzesnelkoppelingen in",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Opmaakbalk weergeven",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Toon toetsenbordhints",
     // "Question order"
@@ -1814,8 +1876,8 @@ export var nlStrings = {
       sliderSettings: "Instellingen voor schuifregelaars",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Filterinstellingen",
-      // [Auto-translated] "Presets"
-      presets: "Presets",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Filterpresets",
       // "Choices from a Web Service"
       choicesByUrl: "Keuzes van internet",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export var nlStrings = {
       // [Auto-translated] "Hidden"
       off: "Verborgen"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Som",
     // [Auto-translated] "Count"
@@ -2621,6 +2687,16 @@ export var nlStrings = {
       survey: "Zelfde als enquête",
       // [Auto-translated] "Same as container"
       container: "Zelfde als container"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Altijd",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Wanneer de editor focus heeft",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Wanneer tekst is geselecteerd",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nooit (alleen sneltoetsen)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export var nlStrings = {
       progressBarLocation: "Hiermee stelt u de locatie van de voortgangsbalk in. De waarde \"Auto\" geeft de voortgangsbalk boven of onder de kop van de enquête weer."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Selecteer een dynamische matrix, een dropdown-matrix of een dynamisch paneel waarvan de rijen of panelen door het filter wordt verkleind.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Selecteer een Multi-Select Matrix of Dynamic Matrix om de rijen te filteren, of een Dynamic Panel om de items te filteren.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Wanneer u een vraag selecteert onder **Vraag om te filteren**, voegt Survey Creator zijn zichtbare matrixkolommen of paneelvragen toe als filtervelden. Verwijder velden om ze uit te sluiten van filteren en zoeken. U kunt ook velden toevoegen op basis van verborgen kolommen of vragen.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "De preset die wordt toegepast wanneer de enquête begint."
+      defaultPreset: "De preset die wordt toegepast wanneer de enquête begint.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "De zoekbalk zoekt naar overeenkomsten in de geselecteerde velden. Laat leeg om in alle beschikbare velden te zoeken."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Gebruik veldnamen tussen krullende haakjes, bijvoorbeeld: {price} < 20 en {category} elk van ['Beverages']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Beperkt de operatoren die respondenten kunnen gebruiken om op dit veld te filteren. Laat leeg om alle operatoren toe te laten die bij het veld passen.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Selecteer de operatoren die gebruikers kunnen toepassen bij het filteren op dit veld. Laat leeg om alle operatoren aan te geven die door het veldtype worden ondersteund."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Een kolom-id die niet zichtbaar is voor respondenten.",
@@ -3176,6 +3258,8 @@ export var nlStrings = {
     navigationButtonsLocation: "Hiermee stelt u de locatie van navigatieknoppen op een pagina in.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Schakel de voorbeeldpagina in met alleen alle of beantwoorde vragen.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Voegt de previewpagina toe als laatste stap aan de inhoudsopgave en aan de voortgangsbalk van het type \"Voltooide pagina's\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Geldt voor alle vragen in de enquête. Deze instelling kan worden overschreven door regels voor titeluitlijning op lagere niveaus: deelvenster, pagina of vraag. Een instelling op een lager niveau heeft voorrang op die op een hoger niveau.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var nlStrings = {
     calculatedValues: "Aangepaste variabelen dienen als tussenliggende of hulpvariabelen die worden gebruikt in formulierberekeningen. Ze nemen de input van respondenten als bronwaarden. Elke aangepaste variabele heeft een unieke naam en een expressie waarop deze is gebaseerd.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Selecteer of u wilt dat de berekende waarde van de expressie samen met de enquêteresultaten wordt opgeslagen.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Wanneer geselecteerd, blijft de waarde leeg totdat de respondent de enquête voltooit. Laat deze instelling uit als de waarde moet worden bijgewerkt naarmate antwoorden veranderen, of als een conditie, trigger of andere uitdrukking deze tijdens de enquête gebruikt.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Een trigger is een gebeurtenis of voorwaarde die is gebaseerd op een expressie. Zodra de expressie is geëvalueerd naar 'waar', wordt een actie geactiveerd door een trigger. Zo'n actie kan optioneel een doelvraag hebben die het beïnvloedt.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export var nlStrings = {
     valueFalse: "Een waarde die moet worden opgeslagen in enquêteresultaten wanneer respondenten een negatief antwoord geven.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Het wordt niet aanbevolen om deze optie uit te schakelen, omdat deze de voorbeeldafbeelding overschrijft en het voor een gebruiker moeilijk maakt om te begrijpen of de bestanden zijn geüpload.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Voegt een dropdownmenu toe aan elke gerangschikte keuze om de positie in te stellen zonder te slepen.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Schakel in om alleen geselecteerde keuzes te rangschikken. Gebruikers slepen geselecteerde items uit de keuzelijst om ze binnen het rangschikkingsgebied te rangschikken.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export var nlStrings = {
     backgroundImageAttachment: "Bijlage bij achtergrondafbeelding", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Dekking op de achtergrond", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Rank inschakelen dropdown",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Selectieve rangschikking toestaan",
     // [Auto-translated] "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export var nlStrings = {
         title: "Kolom 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Berekent het aantal volledige jaren sinds een geboortedatum.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "De geboortedatum, meestal voorgelezen uit een vraag zoals {geboortedatum}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Berekent het gemiddelde van de aantallen die individueel of in arrays worden opgegeven.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Individuele getallen of arrays van getallen om te gemiddelden."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Berekent het gemiddelde van de getallen uit een opgegeven gegevensveld in een verzameling items.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "De verzameling te lezen items, zoals een Multi-Select Matrix, Dynamic Matrix of Dynamic Panel-antwoord dat wordt aangeduid als '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "De geciteerde naam van het dataveld om te gemiddelden, zoals een matrixkolom of paneelvraag met de naam ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Een expressie die items selecteert op basis van hun veldwaarden, zoals '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Telt individuele waarden en array-items samen, inclusief items in geneste arrays. Slaat 'null' en 'undefined' over.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Individuele waarden of arrays van waarden om te tellen."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Telt hoeveel items een niet-lege waarde hebben in het opgegeven gegevensveld.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "De verzameling te lezen items, zoals een Multi-Select Matrix, Dynamic Matrix of Dynamic Panel-antwoord dat wordt aangeduid als '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "De aangevoerde naam van het gegevensveld om een waarde te controleren, zoals een matrixkolom of paneelvraag met de naam ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Een expressie die items selecteert op basis van hun veldwaarden, zoals '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Geeft de huidige datum en tijd terug."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Verouderd. Gebruik in plaats daarvan de year()-functie."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Verschuift een datum met een bepaald aantal tijdseenheden.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "De datum om te verschuiven.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Aantal eenheden dat moet worden opgeteld. Gebruik een negatief getal om af te trekken.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Eenheid om op te tellen of af te trekken. Gebruik 'dagen' (standaard), 'uren', 'minuten', 'seconden', 'maanden' of 'jaren'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Meet het verschil tussen twee data in de aangevraagde eenheid.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "De startdatum voor de vergelijking.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "De einddatum voor de vergelijking.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Eenheid van het resultaat. Gebruik 'dagen' (standaard), 'uren', 'minuten', 'seconden', 'maanden' of 'jaren'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Haalt de dag van de maand uit een datum als een getal van 1 tot 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Een datumwaarde, zoals {startDate}. Gebruikt de datum van vandaag als deze is weggelaten of leeg is."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Verouderd. Gebruik in plaats daarvan de diffDays()-functie."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Zoekt de weergavetekst op voor het antwoord op een vraag.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "De aangehaalde naam van de vraag, zoals 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Het antwoord dat opgezocht moet worden, zoals de opgeslagen waarde van een keuze. Gebruikt het huidige antwoord als het is weggelaten of leeg is."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Geeft de opmerking terug die een respondent heeft ingediend voor een vraag: die van een gegeven keuze, of van het 'Overige' item en de reactie van de vraag.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Geciteerd: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Converteert een waarde naar een JavaScript Date.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Het antwoord op een datumvraag of een datumstring, zoals '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Verouderd. Gebruik in plaats daarvan de year()-functie."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Geeft true terug wanneer de enquêtegegevens de sleutel bevatten, zelfs wanneer de waarde leeg is (\"\", null, {} of []), en false wanneer de sleutel ontbreekt.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Een waardenaam of een pad, met aanhalingsteken: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Kiest tussen twee waarden op basis van een voorwaarde.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Een expressie die bepaalt welke waarde wordt teruggegeven.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Het resultaat wanneer de aandoening waarheidsgetrouw is.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Het resultaat wanneer de voorwaarde onwaar is."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Geeft true terug als elke vraag in de opgegeven pagina of het paneel de validatie doorstaat.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "De aangevoerde naam van de te valideren pagina of paneel, zoals 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Geeft true terug wanneer de enquête in alleen-lezen-weergavemodus of preview-modus staat."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Vindt het grootste aantal onder individuele argumenten en array-items.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Individuele getallen of arrays van getallen om te vergelijken."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Vindt het grootste getal in een gegevensveld. Geeft dat getal of een waarde terug uit een ander veld in hetzelfde item.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "De verzameling te lezen items, zoals een Multi-Select Matrix, Dynamic Matrix of Dynamic Panel-antwoord dat wordt aangeduid als '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "De geciteerde naam van het dataveld dat moet worden vergeleken, zoals een matrixkolom of paneelvraag met de naam ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Een aangevoerde gegevensveldnaam of een filterexpressie. Als u een veldnaam doorgeeft, komt het resultaat van het item met het grootste nummer.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Een expressie die items selecteert op basis van hun veldwaarden, zoals '{price} > 0'. Gebruik deze parameter wanneer 'returnFieldOrFilter' een gegevensveld specificeert."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Vindt het kleinste getal onder individuele argumenten en array-items.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Individuele getallen of arrays van getallen om te vergelijken."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Vindt het kleinste getal in een gegevensveld. Geeft dat getal of een waarde terug uit een ander veld in hetzelfde item.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "De verzameling te lezen items, zoals een Multi-Select Matrix, Dynamic Matrix of Dynamic Panel-antwoord dat wordt aangeduid als '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "De geciteerde naam van het dataveld dat moet worden vergeleken, zoals een matrixkolom of paneelvraag met de naam ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Een aangehaalde gegevensveldnaam of een filterexpressie. Als u een veldnaam doorgeeft, komt het resultaat van het item met het kleinste getal.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Een expressie die items selecteert op basis van hun veldwaarden, zoals '{price} > 0'. Gebruik deze parameter wanneer 'returnFieldOrFilter' een gegevensveld specificeert."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Haalt de maand uit een datum als een nummer van 1 (januari) tot 12 (december).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Een datumwaarde, zoals {startDate}. Gebruikt de datum van vandaag als deze is weggelaten of leeg is."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Verouderd. Gebruik in plaats daarvan een eigenschapsreferentie zoals '{$q 1.visible}'.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "De aangehaalde naam van de vraag, zoals 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "De aangevoerde naam van de eigenschap die gelezen moet worden, zoals 'zichtbaar'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Rond een getal af naar de dichtstbijzijnde waarde met de opgegeven precisie.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Het aantal dat afgerond moet worden.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Aantal decimalen. Standaard staat 0 voor afronding naar een geheel getal."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Extraheert een deel tekst met behulp van nul-gebaseerde tekenposities.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "De tekst waaruit extrahert moet worden. Getallen worden omgezet in reeksen voordat tekens worden geëxtraheerd.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Nul-gebaseerde positie van het eerste te includeren karakter.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Nul-gebaseerde positie van het eerste teken dat wordt weggelaten. Standaard aan het einde van de tekst."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Voegt getallen op uit individuele argumenten en arrays, inclusief geneste arrays.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Individuele getallen of arrays van getallen om op te tellen."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Voegt de nummers op uit een opgegeven gegevensveld in een verzameling items.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "De verzameling te lezen items, zoals een Multi-Select Matrix, Dynamic Matrix of Dynamic Panel-antwoord dat wordt aangeduid als '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "De aangevoerde naam van het dataveld dat opgeteld moet worden, zoals een matrixkolom of paneelvraag met de naam 'totaal''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Een expressie die items selecteert op basis van hun veldwaarden, zoals '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Geeft de datum van vandaag terug met de tijd ingesteld op '00:00:00.000'. U kunt dagen optellen of aftrekken.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Dagen om te verschuiven vanaf vandaag. Standaard staat 0. Gebruik -1 voor gisteren."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Gooit cijfers weg boven het opgegeven aantal decimalen.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Het aantal dat ingekort moet worden.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Aantal decimalplaatsen dat bewaard moet worden. Standaard staat 0 om alleen het geheel deel te behouden."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Haalt de dag van de week uit een datum als een getal van 0 (zondag) tot 6 (zaterdag).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Een datumwaarde, zoals {startDate}. Gebruikt de datum van vandaag als deze is weggelaten of leeg is."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Haalt het kalenderjaar uit een datum.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Een datumwaarde, zoals {startDate}. Gebruikt de datum van vandaag als deze is weggelaten of leeg is."
+      }
+    }
   }
 };
 setupLocale({ localeCode: "nl", strings: nlStrings });

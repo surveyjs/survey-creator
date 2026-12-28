@@ -89,7 +89,7 @@ To reduce visual clutter and focus on specific languages, uncheck unwanted langu
 
 To permanently remove translations for a specific language, click the **trash bin** icon next to the language name in the right-side panel and confirm the deletion.
 
-If you need to restore a deleted language, switch to the Designer tab and click **Undo**.
+If you need to restore a deleted language, click **Undo** in the Translations tab toolbar or press Ctrl+Z (Cmd+Z on macOS).
 
 <img src="images/eud-localization-remove-translation.png" width="1544" height="760" alt="Removing a language">
 

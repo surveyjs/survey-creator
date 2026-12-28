@@ -77,7 +77,7 @@ svc-page-navigator-item,
   position: absolute;
   top: 0;
   right: 0;
-  z-index: 15;
+  z-index: $creator-z-index-page-navigator;
   display: none;
 
   .svc-page-navigator-item__dot-content {

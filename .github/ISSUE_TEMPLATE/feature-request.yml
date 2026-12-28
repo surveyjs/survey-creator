@@ -1,0 +1,47 @@
+name: Feature request
+description: Functionality that Survey Creator doesn't provide and that you built or need in your application.
+title: "[Feature request] "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        SurveyJS can ship a larger feature within several weeks when we find it important, and the scenarios developers report help us decide. Describe the scenario with generic examples, not your application's domain.
+        Please don't include application code, credentials or real data.
+        Form Library issues (a survey that behaves the same without Survey Creator) go to https://github.com/surveyjs/survey-library/issues.
+  - type: input
+    id: version
+    attributes:
+      label: Package and version
+      description: For example, survey-creator-core 3.2.7 and survey-creator-react 3.2.7.
+      placeholder: survey-creator-core 3.2.7, survey-creator-react 3.2.7
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Scenario
+      description: What should survey authors be able to do in Survey Creator, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Generic examples
+      description: One or more made-up examples, such as a survey JSON, the Survey Creator options (ICreatorOptions) and what survey authors should see or get.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today instead
+      description: The functionality you built in your application, a workaround, or "not possible yet".
+    validations:
+      required: false
+  - type: textarea
+    id: expected
+    attributes:
+      label: How you would expect to enable it
+      description: For example, a creator option, a property, an event or a toolbox or property grid setting, and how you would use it.
+    validations:
+      required: false

@@ -8,4 +8,12 @@
   --sjs-code-purple-500: #c22fa2ff;
   --sjs-code-yellow-500: #f58d06ff;
   --sjs-code-gray-500: #8a8a8aff;
+  // the expression editor's tokens and problem underline: a theme overrides these
+  --ctr-expression-editor-token-variable-color: var(--sjs-code-blue-500);
+  --ctr-expression-editor-token-function-color: var(--sjs-code-purple-500);
+  --ctr-expression-editor-token-operator-color: var(--sjs-code-yellow-500);
+  --ctr-expression-editor-token-string-color: var(--sjs-code-green-500);
+  --ctr-expression-editor-token-number-color: var(--sjs-code-red-500);
+  --ctr-expression-editor-token-punctuation-color: var(--sjs-code-gray-500);
+  --ctr-expression-editor-problem-color: var(--sjs2-color-bg-alert-primary, #e50a3e);
 }

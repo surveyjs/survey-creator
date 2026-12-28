@@ -29,6 +29,8 @@ export var hebrewStrings = {
     checkbox: "תיבות סימון",
     // "Long Text"
     comment: "טקסט ארוך",
+    // [Auto-translated] "Rich Text"
+    richtext: "טקסט עשיר",
     // "Image Picker"
     imagepicker: "בורר תמונות",
     // "Ranking"
@@ -184,6 +186,22 @@ export var hebrewStrings = {
     expressionSyntaxError: "שגיאת תחביר.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "טעות סמנטית.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "התכוונת {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "הכנס שאלה או משתנה",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "פונקציית Insert",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "הקלד כדי לחפש...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "הצעות",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "החזרות: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "פרטי הצג",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "הסתר פרטים",
     // "Toolbox"
     toolbox: "ארגז הכלים",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var hebrewStrings = {
     saved: "נשמר",
     // "Error! Editor content is not saved."
     saveError: "שגיאה! התוכן של העורך לא נשמר.",
-    // "Language Settings"
-    translationPropertyGridTitle: "הגדרות שפה",
     // "Theme Settings"
     themePropertyGridTitle: "הגדרות ערכת העיצוב",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var hebrewStrings = {
     translationShowAllStrings: "כל המחרוזות",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "רק מחרוזות בשימוש",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "מיתרים משומשים",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "מחרוזות להצגה",
     // "All Pages"
     translationShowAllPages: "כל הדפים",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var hebrewStrings = {
     translationSource: "מקור: ",
     // [Auto-translated] "Target: "
     translationTarget: "יעד: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "אלמנט",
+    // [Auto-translated] "String"
+    translationColumnString: "מיתר",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "שפת המקור",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var hebrewStrings = {
     translationProgress: "{0} המיתרים {1} מתורגמים",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "האם אתה בטוח שאתה רוצה למחוק את כל המחרוזות המתורגמות לשפה שנבחרה?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "תצוגת טופס",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "תצוגת רשת",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "צורה",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "רשת",
+    // [Auto-translated] "View"
+    translationView: "תצוגה",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "תרגום ידני",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "נקה הכל",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "נקה את כל התרגומים עבור {0}?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "ניתן לשחזר את התרגומים האלה באמצעות הלחצן ״בטל״ בסרגל הכלים.",
+    // [Auto-translated] "Actions"
+    translationActions: "פעולות",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "הורד כ-CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "תרגם מחרוזות",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var hebrewStrings = {
     surveyJsonImportButton: "ייבוא",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "העתק ללוח",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "פורמט JSON",
     // "Reset theme settings to default"
     themeResetButton: "אפס הגדרות ערכת העיצוב לברירת המחדל",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var hebrewStrings = {
     choicesLoadedFromWebLinkText: "עבור אל הגדרות",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "תצוגה מקדימה של אפשרויות בחירה שנטענו",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "אין קבוצת ביטויים",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "ביטוי עריכה",
     // "HTML content will be here."
@@ -822,36 +860,54 @@ export var hebrewStrings = {
       expression: "ביטוי"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "מקור הנתונים",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "הצג שבבי סינון",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "הצג את כפתור המסננים",
-      // [Auto-translated] "Show search"
-      showSearch: "הצג חיפוש",
-      // [Auto-translated] "Search in"
-      searchFields: "חפש ב",
-      // [Auto-translated] "Presets"
-      items: "פריסטים",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "שאלה לסינון",
+      // [Auto-translated] "Filter fields"
+      fields: "סינון שדות",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "הצג מסננים מהירים",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "הצג שורת חיפוש",
+      // [Auto-translated] "Fields to search"
+      searchFields: "שדות לחיפוש",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "חיפוש טקסט במקום",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "הצג את כפתור כל המסננים",
+      // [Auto-translated] "Filter presets"
+      presets: "סינון פריסטים",
       // [Auto-translated] "Default preset"
-      defaultItem: "הגדרה מראש ברירת מחדל",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "אפשר פריסטים מרובים",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "אפשר למשיבים להוסיף פריסטים"
+      defaultPreset: "הגדרה מראש ברירת מחדל",
+      // [Auto-translated] "Show presets"
+      showPresets: "הצג פריסטים",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "אפשר למשתמשים לערוך פריסטים",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "אפשר למשתמשים להוסיף פריסטים",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "אפשר למשתמשים למחוק פריסטים"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "שם פריסט",
       // [Auto-translated] "Preset title"
       title: "כותרת פריסט",
       // [Auto-translated] "Filter expression"
       expression: "ביטוי מסנן",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "אפשר עריכה",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "אפשר מחיקה"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "אפשר למשתמשים לערוך פריסט זה",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "אפשר למשתמשים למחוק פריסט זה"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "שם השדה",
+      // [Auto-translated] "Field title"
+      title: "תואר השדה",
+      // [Auto-translated] "Available operators"
+      operators: "מפעילים זמינים",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "הצג במסננים מהירים"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var hebrewStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "כל אפשרות בעמודה נפרדת",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "אפשר מיון לפי עמודה זו",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "אפשר סינון לפי עמודה זו"
+      allowSort: "אפשר מיון לפי עמודה זו"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1163,9 @@ export var hebrewStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "אין רמות מיון",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "ללא פריסטים",
+    "listIsEmpty@filterPresets": "ללא פריסטים",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "ללא שדות",
     // "Add new choice"
     "addNew@choices": "הוסף ברירת בחירה",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var hebrewStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "הוספת רמת מיון",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "הוסף פריסט",
+    "addNew@filterPresets": "הוסף פריסט",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "שדה הוסף",
     // "Value"
     value: "ערך",
     // "Text"
@@ -1252,10 +1310,6 @@ export var hebrewStrings = {
     pageSize: "שורות בעמוד",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "אפשר למשתמשים למיין שורות",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "אפשר סינון לפי שאלה זו",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "מפעילי סינון",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "רמות מיון מקסימליות",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export var hebrewStrings = {
     ruleIsNotSet: "הכלל אינו נקבע",
     // "Add to the survey results"
     includeIntoResult: "כלול בתוצאות הסקר",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "חשב רק עם סיום הסקר",
     // "Make the title and description visible"
     showTitle: "הצג את הכותרת",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export var hebrewStrings = {
     completeText: "טקסט לכפתור 'סיום סקר'",
     // "\"Review Answers\" button text"
     previewText: "טקסט לכפתור 'תצוגה מקדימה לתשובות'",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "הצג את דף התצוגה המקדימה בניווט",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "תצוגה מקדימה של כותרת הדף בניווט",
     // "\"Edit Answer\" button text"
     editText: "טקסט לכפתור 'ערוך תשובה'",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var hebrewStrings = {
     autoFocusFirstQuestion: "התמקד על השאלה הראשונה בעמוד חדש",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "הפעלת קיצורי דרך לבחירה",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "הצג סרגל כלים לעיצוב",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "רמזים למקלדת הצג",
     // "Question order"
@@ -1814,8 +1876,8 @@ export var hebrewStrings = {
       sliderSettings: "הגדרות מחוון",
       // [Auto-translated] "Filter Settings"
       filterSettings: "הגדרות סינון",
-      // [Auto-translated] "Presets"
-      presets: "פריסטים",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "הגדרות מסנן מראש",
       // "Choices from a Web Service"
       choicesByUrl: "בחירות משירות RESTful",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export var hebrewStrings = {
       // [Auto-translated] "Hidden"
       off: "מוסתרים"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "אינליין"
+    },
     // [Auto-translated] "Sum"
     sum: "סכום",
     // [Auto-translated] "Count"
@@ -2621,6 +2687,16 @@ export var hebrewStrings = {
       survey: "זהה לסקר",
       // [Auto-translated] "Same as container"
       container: "זהה למיכל"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "תמיד",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "כאשר לעורך יש פוקוס",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "כאשר הטקסט נבחר",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "לעולם לא (קיצורי מקלדת בלבד)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export var hebrewStrings = {
       progressBarLocation: "מגדיר את המיקום של מד ההתקדמות. הערך \"אוטומטי\" מציג את מד ההתקדמות מעל או מתחת לכותרת הסקר."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "בחר מטריצה דינמית, מטריצה נפתחת או לוח דינמי שהמסנן מצמצם את השורות או הלוחות שלו.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "בחר מטריצה Multi-Select או מטריצה דינמית כדי לסנן את השורות שלה, או לוח דינמי לסינון הערכים שלו.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "כאשר אתה בוחר שאלה תחת **שאלה לסינון**, Survey Creator מוסיף את עמודות המטריצה הגלויות או שאלות הלוח שלו כשדות סינון. הסר שדות כדי להוציא אותם מסינון וחיפוש. אתה יכול גם להוסיף שדות בהתבסס על עמודות או שאלות מוסתרות.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "ההגדרה המוקדמת שהוחלה כאשר הסקר מתחיל."
+      defaultPreset: "ההגדרה המוקדמת שהוחלה כאשר הסקר מתחיל.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "סרגל החיפוש מחפש התאמות בשדות שנבחרו. השאר ריק כדי לחפש בכל השדות הזמינים."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "השתמש בשמות שדות בסוגריים מסולסלים, לדוגמה: {price} < 20 ו-{category} כל אחד מ-['משקאות']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "מגביל את האופרטורים שהמשיבים יכולים להשתמש בהם כדי לסנן לפי שדה זה. השאר ריק כדי לאפשר לכל האופרטורים המתאימים לשדה.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "בחר את המפעילים שמשתמשים יכולים להחיל בעת סינון לפי שדה זה. השאר ריק כדי להציע את כל המפעילים הנתמכים על ידי סוג השדה."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "מזהה עמודה שאינו גלוי למשיבים.",
@@ -3176,6 +3258,8 @@ export var hebrewStrings = {
     navigationButtonsLocation: "הגדרת המיקום של לחצני ניווט בעמוד.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "הפעל את דף התצוגה המקדימה עם כל השאלות או שאלות שנענו בלבד.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "מוסיף את דף התצוגה המקדימה כשלב האחרון לתוכן העניינים ולסרגל ההתקדמות מסוג \"דפים שהושלמו\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "חל על כל השאלות בסקר. ניתן לדרוס הגדרה זו באמצעות כללי יישור כותרות ברמות נמוכות יותר: חלונית, עמוד או שאלה. הגדרה ברמה נמוכה יותר תעקוף את אלה ברמה גבוהה יותר.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var hebrewStrings = {
     calculatedValues: "משתנים מותאמים אישית משמשים כמשתני ביניים או משתני עזר המשמשים בחישובי טפסים. הם לוקחים תשומות משיבים כערכי מקור. לכל משתנה מותאם אישית יש שם ייחודי וביטוי שעליו הוא מבוסס.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "בחר אם ברצונך לשמור את הערך המחושב של הביטוי יחד עם תוצאות הסקר.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "כאשר נבחר, הערך נשאר ריק עד שהמשיב מסיים את הסקר. השאר הגדרה זו כבוי אם הערך צריך להתעדכן ככל שהתשובות משתנות, או אם תנאי, טריגר או ביטוי אחר משתמשים בו במהלך הסקר.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "גורם מפעיל הוא אירוע או תנאי המבוסס על ביטוי. לאחר הערכת הביטוי כ- \"true\", גורם מפעיל מגדיר פעולה. לפעולה כזו יכולה להיות שאלת יעד שהיא משפיעה עליה.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export var hebrewStrings = {
     valueFalse: "ערך שיש לשמור בתוצאות הסקר כאשר המשיבים נותנים תשובה שלילית.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "לא מומלץ להשבית אפשרות זו מכיוון שהיא עוקפת את תמונת התצוגה המקדימה ומקשה על המשתמש להבין אם הקבצים הועלו.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "מוסיף תפריט נפתח לכל בחירה מדורגת כדי להגדיר את מיקומה ללא גרירה.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "אפשר לדרג רק בחירות נבחרות. המשתמשים יגררו פריטים נבחרים מרשימת האפשרויות כדי לסדר אותם באזור הדירוג.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export var hebrewStrings = {
     backgroundImageAttachment: "קשר תמונת רקע", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "שקיפות רקע", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "תפריט נפתח של הפעלת דרגות",
     // "Allow selective ranking"
     selectToRankEnabled: "אפשר בחירה לדירוג",
     // "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export var hebrewStrings = {
         title: "טור 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "מחשב את מספר השנים המלאות מאז תאריך לידה.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "תאריך הלידה, בדרך כלל נקרא משאלה כמו {תאריך לידה}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "מחשב את ממוצע המספרים המסופקים בנפרד או במערכות.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "מספרים בודדים או מערכים של מספרים לממוצע."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "מחשב את ממוצע המספרים משדה נתונים מסוים באוסף פריטים.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "אוסף הפריטים לקריאה, כגון תשובה של Multi-Select Matrix, Dynamic Matrix או Dynamic Panel המוזכרת כ-'{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "השם המצוטט של שדה הנתונים לממוצע, כגון עמודת מטריצה או שאלה בלוח בשם ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "ביטוי שבוחר פריטים לפי ערכי השדות שלהם, כגון '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "סופר ערכים בודדים ופריטי מערך יחד, כולל פריטים במערכים מקוננים. מדלג על 'null' ו-'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "ערכים בודדים או מערכי ערכים לספירה."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "סופר כמה פריטים יש להם ערך לא ריק בשדה הנתונים שצויין.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "אוסף הפריטים לקריאה, כגון תשובה של Multi-Select Matrix, Dynamic Matrix או Dynamic Panel המוזכרת כ-'{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "השם המצוטט של שדה הנתונים לבדוק עבור ערך, כגון עמודת מטריצה או שאלה בלוח בשם ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "ביטוי שבוחר פריטים לפי ערכי השדות שלהם, כגון '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "מחזיר את התאריך והשעה הנוכחיים."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "מיושן. השתמש בפונקציה year() במקום."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "מזיז תאריך במספר נתון של יחידות זמן.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "התאריך לשינוי.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "מספר היחידות להוספה. השתמש במספר שלילי לחיסור.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "יחידה לחיבור או חיסור. השתמש ב'ימים' (ברירת מחדל), 'שעות', 'דקות', 'שניות', 'חודשים' או 'שנים'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "מודד את ההפרש בין שני תאריכים ביחידה המבוקשת.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "תאריך ההתחלה של ההשוואה.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "תאריך הסיום של ההשוואה.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "יחידת התוצאה. השתמש ב'ימים' (ברירת מחדל), 'שעות', 'דקות', 'שניות', 'חודשים' או 'שנים'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "מחלץ את יום החודש מתאריך כמספר מ-1 עד 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ערך תאריך, כגון {startDate}. משתמש בתאריך של היום אם הוא מושמט או ריק."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "מיושן. השתמש בפונקציה diffDays() במקום."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "מחפש את טקסט התצוגה לתשובה לשאלה.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "השם המצוטט של השאלה, כמו 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "התשובה שיש לחפש, כמו הערך השמור של בחירה. משתמש בתשובה הנוכחית אם הושמטה או ריקה."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "מחזיר את ההערה שהמשיב הזין לשאלה: זו של בחירה מסוימת, או של הפריט 'אחר' וההערה לשאלה.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "מצוטט: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "ממיר ערך לתאריך JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "תשובה לשאלה בתאריך או מחרוזת תאריך, כמו '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "מיושן. השתמש בפונקציה year() במקום."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "מחזיר true כאשר נתוני הסקר מחזיקים את המפתח, גם כאשר ערכו ריק (\"\", null, {} או []), ומחזיר false כאשר המפתח חסר.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "שם ערך או נתיב, מצוטטים: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "בוחר בין שני ערכים בהתבסס על תנאי.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "ביטוי שקובע איזה ערך להחזיר.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "התוצאה כאשר המצב הוא אמיתי.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "התוצאה כאשר המצב הוא שגוי."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "מחזיר true אם כל שאלה בעמוד או בפאנל שצוינו עוברת אימות.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "השם המצוטט של העמוד או הפאנל לאימות, כגון 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "מחזיר true כאשר הסקר נמצא במצב תצוגה לקריאה בלבד או במצב תצוגה מקדימה."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "מוצא את המספר הגדול ביותר בין ארגומנטים בודדים ופריטי מערך.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "מספרים בודדים או מערכי מספרים להשוואה."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "מוצא את המספר הגדול ביותר בשדה נתונים. מחזיר את המספר או ערך משדה אחר באותו פריט.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "אוסף הפריטים לקריאה, כגון תשובה של Multi-Select Matrix, Dynamic Matrix או Dynamic Panel המוזכרת כ-'{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "השם המצוטט של שדה הנתונים להשוואה, כגון עמודת מטריצה או שאלה בלוח בשם ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "שם שדה נתונים במרכאות או ביטוי מסנן. אם תעביר שם שדה, התוצאה מגיעה מהפריט עם המספר הגדול ביותר.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "ביטוי שבוחר פריטים לפי ערכי השדות שלהם, כגון '{price} > 0'. השתמש בפרמטר זה כאשר 'returnFieldOrFilter' מציין שדה נתונים."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "מוצא את המספר הקטן ביותר בין ארגומנטים בודדים ופריטי מערך.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "מספרים בודדים או מערכי מספרים להשוואה."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "מוצא את המספר הקטן ביותר בשדה נתונים. מחזיר את המספר או ערך משדה אחר באותו פריט.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "אוסף הפריטים לקריאה, כגון תשובה של Multi-Select Matrix, Dynamic Matrix או Dynamic Panel המוזכרת כ-'{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "השם המצוטט של שדה הנתונים להשוואה, כגון עמודת מטריצה או שאלה בלוח בשם ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "שם שדה נתונים במרכאות או ביטוי סינון. אם תעביר שם שדה, התוצאה תגיע מהפריט עם המספר הקטן ביותר.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "ביטוי שבוחר פריטים לפי ערכי השדות שלהם, כגון '{price} > 0'. השתמש בפרמטר זה כאשר 'returnFieldOrFilter' מציין שדה נתונים."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "מחלץ את החודש מתאריך כמספר מ-1 (ינואר) עד 12 (דצמבר).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ערך תאריך, כגון {startDate}. משתמש בתאריך של היום אם הוא מושמט או ריק."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "מיושן. השתמש בהפניה למאפיין כמו '{$q 1.visible}' במקום זאת.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "השם המצוטט של השאלה, כמו 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "השם המצוטט של הנכס לקריאה, כגון 'נראה'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "מעגל מספר לערך הקרוב ביותר בדיוק שצוין.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "המספר לעיגול.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "מספר הספרות העשרוניות. ברירת המחדל היא 0 לעיגול למספר מלא."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "מחלץ חלק מהטקסט באמצעות מיקומי תווים מבוססי אפס.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "הטקסט שממנו יש לחלץ. מספרים מומרת למחרוזות לפני שמחלצים תווים.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "מיקום מבוסס אפס של הדמות הראשונה שיש לכלול.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "מיקום מבוסס אפס של התו הראשון להשמיט. ברירת מחדל היא סוף הטקסט."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "מוסיף מספרים מארגומנטים ומערכים בודדים, כולל מערכים מקוננים.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "מספרים בודדים או מערכים של מספרים לחיבור."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "מוסיף את המספרים משדה נתונים שצויין באוסף פריטים.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "אוסף הפריטים לקריאה, כגון תשובה של Multi-Select Matrix, Dynamic Matrix או Dynamic Panel המוזכרת כ-'{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "השם המצטט של שדה הנתונים שיש לסכום, כגון מטריצה או שאלה בלוח בשם ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "ביטוי שבוחר פריטים לפי ערכי השדות שלהם, כגון '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "מחזיר את התאריך של היום עם הזמן המוגדר ל-'00:00:00.000'. ניתן להוסיף או לחסר ימים.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "ימים להזיז מהיום. ברירת מחדל ל-0. השתמשו ב--1 עבור אתמול."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "מבטלת ספרות מעבר למספר הספרות העשרוניות שצוין.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "המספר שצריך לחתוך.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "מספר הספרות העשרוניות לשמור. ברירת מחדל היא 0 כדי לשמור רק את החלק השלם."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "מחלץ את יום השבוע מתאריך כמספר מ-0 (ראשון) עד 6 (שבת).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ערך תאריך, כגון {startDate}. משתמש בתאריך של היום אם הוא מושמט או ריק."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "מחלץ את שנת הלוח מתאריך.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ערך תאריך, כגון {startDate}. משתמש בתאריך של היום אם הוא מושמט או ריק."
+      }
+    }
   }
 };
 

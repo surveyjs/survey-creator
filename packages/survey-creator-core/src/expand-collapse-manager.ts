@@ -7,6 +7,18 @@ export interface IExpandCollapseChoice {
   expandCollapse(val: boolean): void;
 }
 
+interface SurveyElementsTree {
+  children: Array<SurveyElementsTreeNode>;
+}
+interface SurveyElementsTreeNode extends SurveyElementsTree {
+  element: SurveyElement;
+}
+interface IExpandCollapseContext {
+  value: boolean;
+  reason: ElementGetExpandCollapseStateEventReason;
+  lockQuestions: boolean;
+}
+
 export class ExpandCollapseManager {
   private _lockQuestions: boolean = false;
   private expandChoicesStates: { [index: number]: Array<IExpandCollapseChoice> } = {};
@@ -92,23 +104,99 @@ export class ExpandCollapseManager {
       .concat(this.creator.survey.getAllPanels() as unknown as SurveyElement[])
       .concat(this.creator.survey.getAllQuestions() as SurveyElement[]);
   }
-  private sortElements(elements: SurveyElement[]): Array<SurveyElement> {
-    return [].concat(elements).sort((el, el2) => {
-      const a = el.isPage ? 2 : el.isPanel ? 1 : 0;
-      const b = el2.isPage ? 2 : el2.isPanel ? 1 : 0;
-      return a - b;
+  private traverseNodeChildren(tree: SurveyElementsTree, func: (node: SurveyElementsTreeNode) => void) {
+    for (const child of tree.children) {
+      func(child);
+    }
+  }
+  private traverseNodeTree(node: SurveyElementsTreeNode, func: (node: SurveyElementsTreeNode) => void) {
+    func(node);
+    this.traverseNodeChildren(node, (node) => this.traverseNodeTree(node, func));
+  }
+  private getExpandCollapseInfo(element: SurveyElement, context: IExpandCollapseContext): {
+    adorner: SurveyElementAdornerBase,
+    newState: boolean,
+    allow: boolean,
+  } {
+    const adorner = SurveyElementAdornerBase.GetAdorner(element);
+    if (element.isQuestion && context.lockQuestions) return { adorner, newState: undefined, allow: false };
+    const newState = this.creator.getElementExpandCollapseState(element as Question | PageModel | PanelModel, context.reason, context.value);
+    this.creator.designerStateManager?.setElementCollapsed(element, newState);
+    return { newState, adorner, allow: !!adorner && adorner.allowExpandCollapse && newState !== adorner.collapsed };
+  }
+  private updateCollapsedNodeSync(node: SurveyElementsTreeNode, context: IExpandCollapseContext) {
+    const { adorner, allow, newState } = this.getExpandCollapseInfo(node.element, context);
+    if (allow) {
+      adorner.runWithoutAnimations(() => { adorner.collapsed = newState; });
+    }
+  }
+  private updateDescendantsSync(node: SurveyElementsTreeNode, context: IExpandCollapseContext) {
+    this.traverseNodeChildren(node, (child) => {
+      this.traverseNodeTree(child, (descendant) => this.updateCollapsedNodeSync(descendant, context));
     });
   }
-  private updateCollapsed(elements: SurveyElement[], value: boolean, reason: ElementGetExpandCollapseStateEventReason) {
-    this.sortElements(elements).forEach(element => {
-      if (element.isQuestion && this._lockQuestions) return;
-      const collapsed = this.creator.getElementExpandCollapseState(element as Question | PageModel | PanelModel, reason, value);
-      this.creator.designerStateManager?.setElementCollapsed(element, collapsed);
-      const adorner = SurveyElementAdornerBase.GetAdorner(element);
-      if (adorner && adorner.allowExpandCollapse) {
-        const newState = this.creator.getElementExpandCollapseState(element as Question | PageModel | PanelModel, reason, value);
-        adorner.collapsed = newState;
-      }
+  private getDescendantAdorners(node: SurveyElementsTreeNode): Array<SurveyElementAdornerBase> {
+    const adorners: Array<SurveyElementAdornerBase> = [];
+    this.traverseNodeChildren(node, (child) => {
+      this.traverseNodeTree(child, (descendant) => {
+        const adorner = SurveyElementAdornerBase.GetAdorner<SurveyElementAdornerBase>(descendant.element);
+        if (adorner) adorners.push(adorner);
+      });
     });
+    return adorners;
+  }
+  private updateDescendantsAfterParentCollapse(adorner: SurveyElementAdornerBase, node: SurveyElementsTreeNode, context: IExpandCollapseContext) {
+    const descendants = this.getDescendantAdorners(node);
+    descendants.forEach(descendant => descendant.blockRenderedCollapsed());
+    this.updateDescendantsSync(node, context);
+    adorner.onNextRenderedCollapsedUpdate(() => {
+      descendants.forEach(descendant => descendant.runWithoutAnimations(() => descendant.releaseRenderedCollapsed()));
+    });
+  }
+  private isCollapsing(adorner: SurveyElementAdornerBase): boolean {
+    return !!adorner && adorner.collapsed === true && !adorner.renderedCollapsed;
+  }
+  private updateCollapsedNode(node: SurveyElementsTreeNode, context: IExpandCollapseContext) {
+    const { adorner, allow, newState } = this.getExpandCollapseInfo(node.element, context);
+    if (allow) {
+      if (newState) {
+        this.updateDescendantsAfterParentCollapse(adorner, node, context);
+      } else {
+        this.updateDescendantsSync(node, context);
+      }
+      adorner.collapsed = newState;
+    } else if (newState === true && this.isCollapsing(adorner)) {
+      this.updateDescendantsAfterParentCollapse(adorner, node, context);
+    } else {
+      this.traverseNodeChildren(node, (child) => { this.updateCollapsedNode(child, context); });
+    }
+  }
+
+  private createTree(elements: SurveyElement[]): SurveyElementsTree {
+    const root: SurveyElementsTree = { children: [] };
+    const nodes = new Map<SurveyElement, SurveyElementsTreeNode>();
+    for (const element of elements) {
+      nodes.set(element, { element, children: [] });
+    }
+    nodes.forEach((node, element) => {
+      let parentNode: SurveyElementsTree = root;
+      let parent = element.parent as unknown as SurveyElement;
+      while(parent) {
+        const found = nodes.get(parent);
+        if (found) {
+          parentNode = found;
+          break;
+        }
+        parent = parent.parent as unknown as SurveyElement;
+      }
+      parentNode.children.push(node);
+    });
+    return root;
+  }
+
+  private updateCollapsed(elements: SurveyElement[], value: boolean, reason: ElementGetExpandCollapseStateEventReason) {
+    const context: IExpandCollapseContext = { value, reason, lockQuestions: this._lockQuestions };
+    const tree = this.createTree(elements);
+    this.traverseNodeChildren(tree, (node) => { this.updateCollapsedNode(node, context); });
   }
 }

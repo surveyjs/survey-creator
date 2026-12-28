@@ -29,6 +29,8 @@ export var traditionalChineseTranslation = {
     checkbox: "多項選擇",
     // "Long Text"
     comment: "多行文本框",
+    // [Auto-translated] "Rich Text"
+    richtext: "富文本",
     // [Auto-translated] "Image Picker"
     imagepicker: "圖像選取器",
     // [Auto-translated] "Ranking"
@@ -184,6 +186,22 @@ export var traditionalChineseTranslation = {
     expressionSyntaxError: "語法錯誤。",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "語意錯誤。",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "你是說{0}嗎？",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "插入問題或變數",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "插入函數",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "輸入搜尋...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "建議",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "退貨次數：{0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "節目詳情",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "隱藏詳細資訊",
     // "Toolbox"
     toolbox: "工具箱",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var traditionalChineseTranslation = {
     saved: "已保存",
     // [Auto-translated] "Error! Editor content is not saved."
     saveError: "錯誤！不保存編輯器內容。",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "語言設置",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "主題設置",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var traditionalChineseTranslation = {
     translationShowAllStrings: "所有字串",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "僅使用的字串",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "已使用字串",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "顯示字串",
     // [Auto-translated] "All Pages"
     translationShowAllPages: "所有頁面",
     // [Auto-translated] "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var traditionalChineseTranslation = {
     translationSource: "源：",
     // [Auto-translated] "Target: "
     translationTarget: "目標：",
+    // [Auto-translated] "Element"
+    translationColumnElement: "元素",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "原始語言",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var traditionalChineseTranslation = {
     translationProgress: "{0}{1}字串翻譯",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "你確定要刪除所選語言的所有翻譯字串嗎？",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "形態檢視",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "格狀視圖",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "形式",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "格網",
+    // [Auto-translated] "View"
+    translationView: "檢視",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "手動翻譯",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "清除全部",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "清除所有翻譯{0}？",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "你可以使用「還原」恢復這些翻譯。",
+    // [Auto-translated] "Actions"
+    translationActions: "行動",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "下載為 CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "翻譯字串",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var traditionalChineseTranslation = {
     surveyJsonImportButton: "進口",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "複製到剪貼板",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "格式化 JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "將主題設置重置為預設值",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var traditionalChineseTranslation = {
     choicesLoadedFromWebLinkText: "前往“設置”",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "載入選項的預覽",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "無表達式集合",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "編輯表達式",
     // [Auto-translated] "HTML content will be here."
@@ -823,36 +861,54 @@ export var traditionalChineseTranslation = {
       expression: "表達"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "資料來源",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "顯示濾波晶片",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "顯示篩選器按鈕",
-      // [Auto-translated] "Show search"
-      showSearch: "顯示搜尋",
-      // [Auto-translated] "Search in"
-      searchFields: "搜尋",
-      // [Auto-translated] "Presets"
-      items: "預設",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "篩選問題",
+      // [Auto-translated] "Filter fields"
+      fields: "篩選欄位",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "顯示快速篩選",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "顯示搜尋欄",
+      // [Auto-translated] "Fields to search"
+      searchFields: "要搜尋的欄位",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "搜尋佔位符文字",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "顯示所有篩選器按鈕",
+      // [Auto-translated] "Filter presets"
+      presets: "篩選預設",
       // [Auto-translated] "Default preset"
-      defaultItem: "預設預設",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "允許多個預設",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "允許受訪者新增預設"
+      defaultPreset: "預設預設",
+      // [Auto-translated] "Show presets"
+      showPresets: "顯示預設",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "允許使用者編輯預設",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "允許使用者新增預設",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "允許使用者刪除預設"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "預設名稱",
       // [Auto-translated] "Preset title"
       title: "預設標題",
       // [Auto-translated] "Filter expression"
       expression: "篩選表達式",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "允許編輯",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "允許刪除"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "允許使用者編輯此預設",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "允許使用者刪除此預設"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "田名",
+      // [Auto-translated] "Field title"
+      title: "賽事名稱",
+      // [Auto-translated] "Available operators"
+      operators: "可用營運商",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "快速篩選顯示"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -915,9 +971,7 @@ export var traditionalChineseTranslation = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "每個選項都在單獨的列中",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "允許依此欄位排序",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "允許依此欄位進行篩選"
+      allowSort: "允許依此欄位排序"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1065,8 +1119,8 @@ export var traditionalChineseTranslation = {
     conditionSelectPanel: "選擇面板...",
     // [Auto-translated] "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "按 ctrl+空格鍵獲取表達式完成提示",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "提交前審核",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "在提交前預覽答案",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "由條件啟用",
     // [Auto-translated] "Reset"
@@ -1110,7 +1164,9 @@ export var traditionalChineseTranslation = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "無分類等級",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "無預設",
+    "listIsEmpty@filterPresets": "無預設",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "無欄位",
     // [Auto-translated] "Add choice"
     "addNew@choices": "增加選擇",
     // [Auto-translated] "Add rating value"
@@ -1138,7 +1194,9 @@ export var traditionalChineseTranslation = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "新增排序層級",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "新增預設",
+    "addNew@filterPresets": "新增預設",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "新增欄位",
     // "Value"
     value: "值",
     // "Text"
@@ -1253,10 +1311,6 @@ export var traditionalChineseTranslation = {
     pageSize: "每頁行數",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "允許使用者排序資料列",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "允許依此問題進行篩選",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "篩選運算子",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "最高排序等級",
     // [Auto-translated] "Default sort order"
@@ -1317,6 +1371,8 @@ export var traditionalChineseTranslation = {
     ruleIsNotSet: "規則不正確",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "添加到調查結果",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "僅在調查完成時計算",
     // "Make the title and description visible"
     showTitle: "顯示/隱藏 標題",
     // "Select a survey language"
@@ -1345,8 +1401,12 @@ export var traditionalChineseTranslation = {
     pageNextText: "後一頁按鈕文本",
     // "\"Complete Survey\" button text"
     completeText: "完成按鈕文本",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "“查看答案”按鈕文本",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "「預覽答案」按鈕文字",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "在導覽中顯示預覽頁面",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "在導覽中預覽頁面標題",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "“編輯答案”按鈕文本",
     // "\"Start Survey\" button text"
@@ -1383,6 +1443,8 @@ export var traditionalChineseTranslation = {
     autoFocusFirstQuestion: "改變頁面時聚焦在第一個問題",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "啟用選擇捷徑",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "顯示格式工具列",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "顯示鍵盤提示",
     // "Question order"
@@ -1815,8 +1877,8 @@ export var traditionalChineseTranslation = {
       sliderSettings: "滑塊設置",
       // [Auto-translated] "Filter Settings"
       filterSettings: "篩選條件設定",
-      // [Auto-translated] "Presets"
-      presets: "預設",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "濾鏡預設",
       // "Choices from a Web Service"
       choicesByUrl: "通過 URL 導入選項",
       // [Auto-translated] "Numbering"
@@ -2551,6 +2613,10 @@ export var traditionalChineseTranslation = {
       // [Auto-translated] "Hidden"
       off: "隱藏"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "直列式"
+    },
     // [Auto-translated] "Sum"
     sum: "和",
     // [Auto-translated] "Count"
@@ -2622,6 +2688,16 @@ export var traditionalChineseTranslation = {
       survey: "與調查相同",
       // [Auto-translated] "Same as container"
       container: "與容器相同"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "永遠",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "當編輯者有焦點時",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "選取文字時",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "從不（僅限鍵盤快速鍵）"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3088,17 +3164,23 @@ export var traditionalChineseTranslation = {
       progressBarLocation: "設置進度條的位置。“自動”值在調查標題的上方或下方顯示進度條。"
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "選擇動態矩陣、下拉式矩陣或動態面板，其列或面板可被篩選器縮小範圍。",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "選擇多重選擇矩陣或動態矩陣以篩選其列，或選擇動態面板以篩選其條目。",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "當您在**要篩選的問題**下選擇問題時，調查建立器會將其可見的矩陣欄位或面板問題加入篩選欄位。移除欄位以排除它們在篩選與搜尋之外。您也可以根據隱藏欄位或問題新增欄位。",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "預設值在調查開始時套用。"
+      defaultPreset: "預設值在調查開始時套用。",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "搜尋列會尋找所選欄位中的匹配。留空以搜尋所有可用欄位。"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "使用大括號內的欄位名稱，例如：{price} < 20 和 {category} 任意 ['Beverages']。"
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "限制受訪者可用來篩選此欄位的運算子。留空以允許所有適合該欄位的運算子。",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "選擇使用者在此欄位篩選時可套用的運算子。留空以提供該欄位類型支援的所有運算子。"
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "受訪者不可見的列ID。",
@@ -3177,6 +3259,8 @@ export var traditionalChineseTranslation = {
     navigationButtonsLocation: "設置頁面上導航按鈕的位置。",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "啟用僅包含所有問題或已回答問題的預覽頁面。",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "將預覽頁面作為目錄的最後一步，並加入「已完成頁面」類型的進度列。",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "適用於調查中的所有問題。此設置可以被較低級別的標題對齊規則覆蓋：面板、頁面或問題。較低級別的設置將覆蓋較高級別的設置。",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3211,6 +3295,8 @@ export var traditionalChineseTranslation = {
     calculatedValues: "自訂變數用作表單計算中使用的中間變數或輔助變數。他們將受訪者的輸入作為源值。每個自定義變數都有一個唯一的名稱和它所基於的表達式。",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "選擇是否希望將表達式的計算值與調查結果一起保存。",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "選取此值時，該值會保持空白，直到受訪者完成調查。如果值需要隨著答案變動而更新，或在調查期間有條件、觸發條件或其他表達式使用，請關閉此設定。",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "觸發器是基於表達式的事件或條件。一旦表達式被計算為「true」，觸發器就會觸發一個操作。這樣的操作可以選擇性地影響它的目標問題。",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3355,6 +3441,8 @@ export var traditionalChineseTranslation = {
     valueFalse: "當受訪者給出否定答案時保存在調查結果中的值。",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "不建議禁用此選項，因為它會覆蓋預覽圖像，並使用戶難以了解檔是否已上傳。",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "為每個排名選項新增下拉選單，可在不拖曳的情況下設定其位置。",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "啟用此選項可僅對選定的選項進行排名。使用者將從選項清單中拖動所選專案，以在排名區域內對它們進行排序。",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3662,6 +3750,8 @@ export var traditionalChineseTranslation = {
     backgroundImageAttachment: "背景圖像附件", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "背景不透明度", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "啟用排名下拉選單",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "允許選擇性排名",
     // [Auto-translated] "Ranking area alignment"
@@ -4514,6 +4604,300 @@ export var traditionalChineseTranslation = {
         title: "列 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "計算自出生日期起的完整年數。",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "出生日期，通常從像 {birthdate} 這樣的問題中讀出。"
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "計算單獨或陣列中所提供的數字的平均值。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "個別數字或數字陣列以平均值。"
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "計算指定資料欄位中項目集合中數字的平均值。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "要讀取的項目集合，例如多選矩陣、動態矩陣或動態面板答案，標示為「{orders}」。",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "引用的欄位名稱，例如矩陣欄位或名為「quantity」的面板問題。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "一個根據欄位值選取項目的表達式，例如 '{price} > 0'。"
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "將個別值與陣列項目一起計數，包括巢狀陣列中的項目。跳過「null」與「undefined」。",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "要計數的個別值或數值陣列。"
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "計算指定資料欄位中有多少項目的非空值。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "要讀取的項目集合，例如多選矩陣、動態矩陣或動態面板答案，標示為「{orders}」。",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "用來檢查值的資料欄位名稱，例如名為「quantity」的矩陣欄位或面板問題。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "一個根據欄位值選取項目的表達式，例如 '{price} > 0'。"
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "回傳目前的日期和時間。"
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "已過時。改用 year（） 函數。"
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "將日期偏移指定時間單位。",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "調整日期。",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "要加的單位數。使用負數來減法。",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "要加或減的單位。使用「天」（預設）、「小時」、「分鐘」、「秒」、「月」或「年」。"
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "衡量所請求單位中兩個日期之間的差異。",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "比較的開始日期。",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "比較的結束日期。",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "結果的單位。使用「天」（預設值）、「小時」、「分鐘」、「秒」、「月」或「年」。"
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "從日期中擷取月份的日期，以 1 到 31 的數字表示。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "日期值，例如 {startDate}。若省略或為空，則使用今日日期。"
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "已過時。請改用 diffDays（） 函式。"
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "查詢問題答案的顯示文字。",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "問題的引用名稱，例如「q1」。",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "要查找的答案，例如選項的儲存值。若省略或為空，則使用目前的答案。"
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "回傳受訪者對問題所留下的留言：無論是對某個選項的留言，或是「其他」項目與問題留言的留言。",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "引用：「q1」"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "將值轉換為 JavaScript 日期。",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "日期問題的答案或日期字串，例如「2026-01-15」。"
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "已過時。改用 year（） 函數。"
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "當調查資料持有該鍵時回傳 true，即使其值為空（“”， null， {} 或 []），若缺少鍵，則回傳 false。",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "一個值名稱或路徑，引號為：'q1'， 'panel.q1'， 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "根據條件在兩個值之間選擇。",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "一個決定要回傳哪個值的運算式。",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "當條件為真值時的結果。",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "當條件為 falsy 時的結果。"
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "如果指定頁面或面板中的每個問題都通過驗證，則回傳 true。",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "要驗證的頁面或面板的引號名稱，例如「page1」。"
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "當調查處於唯讀顯示模式或預覽模式時，回傳 true。"
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "在個別參數與陣列項目中尋找數量最多的。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "個別數字或數字陣列可供比較。"
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "尋找資料欄位中最大的數字。回傳該數字或同一項目中其他欄位的值。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "要讀取的項目集合，例如多選矩陣、動態矩陣或動態面板答案，標示為「{orders}」。",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "要比較的資料欄位的引用名稱，例如矩陣欄位或名為「price」的面板問題。",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "引號中的資料欄位名稱或篩選表達式。若您傳入欄位名稱，結果來自數字最大的項目。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "一個根據欄位值選取項目的表達式，例如 '{price} > 0'。當「returnFieldOrFilter」指定資料欄位時，請使用此參數。"
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "在個別參數與陣列項目中尋找最小的數量。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "個別數字或數字陣列可供比較。"
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "尋找資料欄位中最小的數字。傳回該數字或同一項目中其他欄位的值。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "要讀取的項目集合，例如多選矩陣、動態矩陣或動態面板答案，標示為「{orders}」。",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "要比較的資料欄位的引用名稱，例如矩陣欄位或名為「price」的面板問題。",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "一個引號中的資料欄位名稱或篩選運算式。如果您傳入欄位名稱，結果會來自數字最小的項目。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "一個根據欄位值選取項目的表達式，例如 '{price} > 0'。當「returnFieldOrFilter」指定資料欄位時，請使用此參數。"
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "從日期中擷取月份，為 1（1 月）至 12 日（12 月）之間的數字。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "日期值，例如 {startDate}。若省略或為空，則使用今日日期。"
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "已過時。請改用屬性參照，例如 '{$q 1.visible}'。",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "問題的引用名稱，例如「q1」。",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "要讀取的物件名稱，例如「可見」。"
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "將數字四捨五入至指定精度下的最近值。",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "要四捨五入的數字。",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "小數位數。四捨五入為整數時預設為 0。"
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "使用零基字元位置擷取部分文字。",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "要擷取的文字。數字會先轉換為字串，再先擷取字元。",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "第一個包含字元的零基位。",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "第一個要省略字元的零基位置。預設為文字結尾。"
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "從個別參數與陣列（包括巢狀陣列）加總數字。",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "要加的個別數字或數字陣列。"
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "將指定資料欄位中的數字相加於項目集合中的數字。",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "要讀取的項目集合，例如多選矩陣、動態矩陣或動態面板答案，標示為「{orders}」。",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "要加總的資料欄位名稱，例如矩陣欄位或名為「total」的面板問題。",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "一個根據欄位值選取項目的表達式，例如 '{price} > 0'。"
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "回傳今日日期，時間設定為「00：00：00.000」。您可以加減天數。",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "從今天起移動天數。預設為 0。昨天使用 -1。"
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "捨棄超過指定小數位數的數字。",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "要截斷的數字。",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "要保留的小數位數。預設為 0，只保留整數部分。"
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "從日期中擷取星期幾，從 0（星期日）到 6（星期六）之間。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "日期值，例如 {startDate}。若省略或為空，則使用今日日期。"
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "從日期擷取曆年。",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "日期值，例如 {startDate}。若省略或為空，則使用今日日期。"
+      }
+    }
   }
 };
 

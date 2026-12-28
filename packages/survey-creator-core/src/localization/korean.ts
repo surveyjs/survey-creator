@@ -3,8 +3,8 @@ import { setupLocale } from "survey-creator-core";
 export var koreanStrings = {
   // survey templates
   survey: {
-    // [Auto-translated] "Duplicate"
-    duplicate: "복사하다"
+    // "Duplicate"
+    duplicate: "복제"
   },
   // Creator tabs
   tabs: {
@@ -29,6 +29,8 @@ export var koreanStrings = {
     checkbox: "체크박스",
     // "Long Text"
     comment: "설명",
+    // [Auto-translated] "Rich Text"
+    richtext: "리치 텍스트",
     // [Auto-translated] "Image Picker"
     imagepicker: "이미지 선택기",
     // [Auto-translated] "Ranking"
@@ -152,10 +154,10 @@ export var koreanStrings = {
     undo: "실행 취소",
     // "Redo"
     redo: "복원",
-    // [Auto-translated] "Expand"
-    expandTooltip: "넓히다",
-    // [Auto-translated] "Collapse"
-    collapseTooltip: "무너지다",
+    // "Expand"
+    expandTooltip: "펼치기",
+    // "Collapse"
+    collapseTooltip: "접기",
     // "Expand All"
     expandAllTooltip: "모두 확장",
     // "Collapse All"
@@ -184,6 +186,22 @@ export var koreanStrings = {
     expressionSyntaxError: "문법 오류입니다.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "의미 오류입니다.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "{0}를 말한 거야?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "질문 또는 변수 삽입",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "삽입 함수",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "검색하려면 입력하세요...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "제안",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "반품: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "상세 정보 보기",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "세부 정보 숨기기",
     // "Toolbox"
     toolbox: "도구상자",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var koreanStrings = {
     saved: "저장됨",
     // [Auto-translated] "Error! Editor content is not saved."
     saveError: "오류! 편집기 컨텐츠는 저장되지 않습니다.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "언어 설정",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "테마 설정",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var koreanStrings = {
     translationShowAllStrings: "모든 문자열",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "사용된 문자열만",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "사용한 문자열",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "표시할 문자열",
     // [Auto-translated] "All Pages"
     translationShowAllPages: "모든 페이지",
     // [Auto-translated] "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var koreanStrings = {
     translationSource: "근원: ",
     // [Auto-translated] "Target: "
     translationTarget: "과녁: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "원소",
+    // [Auto-translated] "String"
+    translationColumnString: "스트링",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "원천 언어",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var koreanStrings = {
     translationProgress: "번역된 {1} 줄의 {0}",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "선택한 언어에 대해 모든 번역된 문자열을 삭제하고 싶으신가요?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "폼 뷰",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "격자 뷰",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "형식",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "그리드",
+    // [Auto-translated] "View"
+    translationView: "보기",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "수동으로 번역하기",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "모두 지우기",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "{0}의 모든 번역을 지우나요?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "‘실행 취소’로 이 번역을 복원할 수 있습니다.",
+    // [Auto-translated] "Actions"
+    translationActions: "행동",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "CSV 형식으로 다운로드",
     // [Auto-translated] "Translate strings"
     translateStrings: "문자열 번역",
     // [Auto-translated] "Survey Strings"
@@ -288,16 +326,18 @@ export var koreanStrings = {
     translationStateUntranslated: "{0} 스트링은 번역되지 않습니다",
     // [Auto-translated] "YouTube links are not supported."
     translationYouTubeNotSupported: "YouTube 링크는 지원되지 않습니다.",
-    // [Auto-translated] "Export"
-    themeExportButton: "수출",
-    // [Auto-translated] "Import"
-    themeImportButton: "수입",
-    // [Auto-translated] "Export"
-    surveyJsonExportButton: "수출",
-    // [Auto-translated] "Import"
-    surveyJsonImportButton: "수입",
+    // "Export"
+    themeExportButton: "내보내기",
+    // "Import"
+    themeImportButton: "가져오기",
+    // "Export"
+    surveyJsonExportButton: "내보내기",
+    // "Import"
+    surveyJsonImportButton: "가져오기",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "클립보드에 복사",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "JSON 형식 지정",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "테마 설정을 기본값으로 재설정",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var koreanStrings = {
     choicesLoadedFromWebLinkText: "설정으로 바로 가기",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "로드된 선택 옵션 미리보기",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "표현식 집합이 없습니다",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "편집 표현",
     // [Auto-translated] "HTML content will be here."
@@ -445,8 +483,8 @@ export var koreanStrings = {
       question_visibilityDescription: "논리식이 true로 평가될 때 질문을 표시하도록 합니다. 그렇지 않으면 질문을 보이지 않게 유지하십시오.",
       // [Auto-translated] "Make the question enabled when the logical expression evaluates to true. Otherwise, keep the question disabled."
       question_enableDescription: "논리식이 true로 평가될 때 질문을 사용하도록 설정합니다. 그렇지 않으면 질문을 비활성화된 상태로 유지합니다.",
-      // [Auto-translated] "Question becomes required when the logical expression evaluates to true."
-      question_requireDescription: "논리식이 true로 평가되면 Question이 필요합니다.",
+      // "Question becomes required when the logical expression evaluates to true."
+      question_requireDescription: "논리식이 true로 평가되면 질문이 필수 항목이 됩니다.",
       // [Auto-translated] "When the logical expression evaluates to true, the survey ends, and the respondent sees the \"Thank you\" page."
       trigger_completeDescription: "논리식이 true로 평가되면 설문조사가 종료되고 응답자에게 \"감사합니다\" 페이지가 표시됩니다.",
       // [Auto-translated] "When question values used in the logical expression are changed, and the expression evaluates to true, the specified value is assigned to the selected question."
@@ -823,36 +861,54 @@ export var koreanStrings = {
       expression: "식"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "데이터 소스",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "필터 칩 표시",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "필터 버튼 표시",
-      // [Auto-translated] "Show search"
-      showSearch: "검색 보기",
-      // [Auto-translated] "Search in"
-      searchFields: "검색",
-      // [Auto-translated] "Presets"
-      items: "프리셋",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "필터링할 질문",
+      // [Auto-translated] "Filter fields"
+      fields: "필터 필드",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "빠른 필터 보기",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "검색 표시줄 보기",
+      // [Auto-translated] "Fields to search"
+      searchFields: "검색할 필드",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "검색 자리 표시자 텍스트",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "모든 필터 표시 버튼",
+      // [Auto-translated] "Filter presets"
+      presets: "필터 프리셋",
       // [Auto-translated] "Default preset"
-      defaultItem: "기본 프리셋",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "여러 프리셋 허용",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "응답자가 프리셋을 추가할 수 있도록 허용"
+      defaultPreset: "기본 프리셋",
+      // [Auto-translated] "Show presets"
+      showPresets: "프리셋 표시",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "사용자가 프리셋을 편집할 수 있도록 허용하기",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "사용자가 프리셋을 추가할 수 있도록 허용",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "사용자가 프리셋을 삭제할 수 있도록 허용"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "프리셋 이름",
       // [Auto-translated] "Preset title"
       title: "프리셋 제목",
       // [Auto-translated] "Filter expression"
       expression: "필터 표현식",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "편집 허용",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "삭제 허용"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "사용자가 이 프리셋을 편집할 수 있도록 허용합니다.",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "사용자가 이 프리셋을 삭제하도록 허용합니다."
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "필드 이름",
+      // [Auto-translated] "Field title"
+      title: "필드 타이틀",
+      // [Auto-translated] "Available operators"
+      operators: "사용 가능한 운영자",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "빠른 필터에서 표시"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -915,9 +971,7 @@ export var koreanStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "별도의 열에 있는 각 옵션",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "이 열에 따라 정렬 허용",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "이 열에 따른 필터링 허용"
+      allowSort: "이 열에 따라 정렬 허용"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1064,9 +1118,9 @@ export var koreanStrings = {
     // [Auto-translated] "Select a panel..."
     conditionSelectPanel: "패널 선택...",
     // "Press ctrl+space to get expression completion hint"
-    aceEditorHelp: "ctrl+space를 눌러 완성된 수식에 대한 힌트를 얻으십시오",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "제출 전 검토",
+    aceEditorHelp: "Ctrl+Space를 누르면 수식 자동 완성 힌트가 표시됩니다",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "제출 전에 답변을 미리 보기",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "조건에 의해 활성화됨",
     // [Auto-translated] "Reset"
@@ -1089,12 +1143,12 @@ export var koreanStrings = {
     "listIsEmpty@customLabels": "커스텀 라벨은 없습니다",
     // [Auto-translated] "No areas"
     "listIsEmpty@areas": "구역 없음",
-    // [Auto-translated] "No columns"
-    "listIsEmpty@columns": "기둥은 없습니다",
+    // "No columns"
+    "listIsEmpty@columns": "열이 없습니다",
     // [Auto-translated] "No layout columns"
     "listIsEmpty@gridLayoutColumns": "레이아웃 칼럼은 없습니다",
-    // [Auto-translated] "No rows"
-    "listIsEmpty@rows": "다툼 금지",
+    // "No rows"
+    "listIsEmpty@rows": "행이 없습니다",
     // [Auto-translated] "No validation rules"
     "listIsEmpty@validators": "검증 규칙은 없습니다",
     // [Auto-translated] "No custom variables"
@@ -1110,7 +1164,9 @@ export var koreanStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "분류 없는 레벨",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "프리셋 없음",
+    "listIsEmpty@filterPresets": "프리셋 없음",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "필드 없음",
     // [Auto-translated] "Add choice"
     "addNew@choices": "선택권 추가로",
     // [Auto-translated] "Add rating value"
@@ -1138,7 +1194,9 @@ export var koreanStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "정렬 단계 추가",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "프리셋 추가",
+    "addNew@filterPresets": "프리셋 추가",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "필드 추가",
     // "Value"
     value: "값",
     // "Text"
@@ -1253,10 +1311,6 @@ export var koreanStrings = {
     pageSize: "페이지당 행 수",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "사용자가 행을 정렬할 수 있게 합니다",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "이 질문에 따라 필터링 허용",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "필터 연산자",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "최대 정렬 단계",
     // [Auto-translated] "Default sort order"
@@ -1297,8 +1351,8 @@ export var koreanStrings = {
     and: "그리고",
     // [Auto-translated] "or"
     or: "또는",
-    // [Auto-translated] "Remove"
-    remove: "제거하다",
+    // "Remove"
+    remove: "제거",
     // [Auto-translated] "Add Condition"
     addCondition: "조건 추가",
     // [Auto-translated] "Select a question to start configuring conditions."
@@ -1317,6 +1371,8 @@ export var koreanStrings = {
     ruleIsNotSet: "규칙이 올바르지 않습니다.",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "설문조사 결과에 추가",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "설문 완료 시에만 계산",
     // "Make the title and description visible"
     showTitle: "제목 표시/숨김",
     // "Select a survey language"
@@ -1345,8 +1401,12 @@ export var koreanStrings = {
     pageNextText: "다음 페이지 버튼 텍스트",
     // "\"Complete Survey\" button text"
     completeText: "완료 버튼 텍스트",
-    // [Auto-translated] "\"Review Answers\" button text"
-    previewText: "\"답변 검토\" 버튼 텍스트",
+    // [Auto-translated] "\"Preview Answers\" button text"
+    previewText: "\"답안 미리보기\" 버튼 텍스트",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "탐색 화면에서 미리보기 페이지 표시",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "탐색에서 페이지 제목 미리보기",
     // [Auto-translated] "\"Edit Answer\" button text"
     editText: "\"답안 편집\" 버튼 텍스트",
     // "\"Start Survey\" button text"
@@ -1383,6 +1443,8 @@ export var koreanStrings = {
     autoFocusFirstQuestion: "페이지 변경시 첫 번째 질문에 초점",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "선택 단축키를 활성화하세요",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "서식 도구 모음 표시",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "키보드 힌트 보여주기",
     // "Question order"
@@ -1692,9 +1754,9 @@ export var koreanStrings = {
     // [Auto-translated] "Row header width"
     rowTitleWidth: "행 머리글 너비",
     // "Value to store when \"True\" is selected"
-    valueTrue: "\"True\" 값",
+    valueTrue: "\"True\"를 선택했을 때 저장할 값",
     // "Value to store when \"False\" is selected"
-    valueFalse: "\"False\" 값",
+    valueFalse: "\"False\"를 선택했을 때 저장할 값",
     // "\"Value is below minimum\" error message"
     minErrorText: "\"값이 최소값 미만입니다.\" 오류 메시지",
     // "\"Value exceeds maximum\" error message"
@@ -1815,8 +1877,8 @@ export var koreanStrings = {
       sliderSettings: "슬라이더 설정",
       // [Auto-translated] "Filter Settings"
       filterSettings: "필터 설정",
-      // [Auto-translated] "Presets"
-      presets: "프리셋",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "필터 프리셋",
       // "Choices from a Web Service"
       choicesByUrl: "웹에서 선택",
       // [Auto-translated] "Numbering"
@@ -2125,12 +2187,12 @@ export var koreanStrings = {
     week: "주",
     // "Hidden"
     hidden: "숨김",
-    // [Auto-translated] "Contain"
-    contain: "포함하다",
-    // [Auto-translated] "Cover"
-    cover: "표지",
-    // [Auto-translated] "Fill"
-    fill: "채우다",
+    // "Contain"
+    contain: "맞춤",
+    // "Cover"
+    cover: "채우기",
+    // "Fill"
+    fill: "늘이기",
     // [Auto-translated] "Next"
     next: "다음",
     // [Auto-translated] "Last"
@@ -2393,8 +2455,8 @@ export var koreanStrings = {
     underInput: "입력 필드 아래",
     // [Auto-translated] "Under the question title"
     underTitle: "질문 제목 아래",
-    // [Auto-translated] "On lost focus"
-    onBlur: "초점 상실에 대해",
+    // "On lost focus"
+    onBlur: "포커스를 잃을 때",
     // [Auto-translated] "While typing"
     onTyping: "입력하는 동안",
     // [Auto-translated] "Under the row"
@@ -2551,6 +2613,10 @@ export var koreanStrings = {
       // [Auto-translated] "Hidden"
       off: "숨겨진"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "인라인"
+    },
     // [Auto-translated] "Sum"
     sum: "합계",
     // [Auto-translated] "Count"
@@ -2570,12 +2636,12 @@ export var koreanStrings = {
     backgroundImageFit: {
       // [Auto-translated] "Auto"
       auto: "자동",
-      // [Auto-translated] "Cover"
-      cover: "표지",
-      // [Auto-translated] "Contain"
-      contain: "포함하다",
-      // [Auto-translated] "Stretch"
-      fill: "뻗다",
+      // "Cover"
+      cover: "채우기",
+      // "Contain"
+      contain: "맞춤",
+      // "Stretch"
+      fill: "늘이기",
       // [Auto-translated] "Tile"
       tile: "타일"
     },
@@ -2622,6 +2688,16 @@ export var koreanStrings = {
       survey: "설문 조사와 동일",
       // [Auto-translated] "Same as container"
       container: "컨테이너와 동일"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "항상요",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "에디터가 초점을 가질 때",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "텍스트가 선택된 경우",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "절대 안 됩니다 (키보드 단축키만 해당)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3022,7 +3098,7 @@ export var koreanStrings = {
       // "Sets the width of the question in proportion to other survey elements in the same line. Accepts CSS values (px, %, in, pt, etc.)."
       width: "같은 줄에 있는 다른 설문조사 요소에 비례하여 질문의 너비를 설정합니다. CSS 값(px, %, in, pt 등)을 허용합니다.",
       // "Choose from: \"On lost focus\" - the value is updated when the input field loses focus; \"While typing\" - the value is updated in real-time, as users are typing. The \"Inherit\" option applies the survey-level setting (\"On lost focus\" by default)."
-      textUpdateMode: "다음 중에서 선택: \"초점을 잃을 때\" - 입력 필드가 초점을 잃을 때 값이 업데이트됩니다. \"While typing\" - 사용자가 입력할 때 값이 실시간으로 업데이트됩니다. \"상속\" 옵션은 설문조사 수준 설정(기본적으로 \"초점 손실 시\")을 적용합니다.",
+      textUpdateMode: "다음 중에서 선택: \"포커스를 잃을 때\" - 입력 필드가 포커스를 잃을 때 값이 업데이트됩니다. \"입력하는 동안\" - 사용자가 입력하는 동안 값이 실시간으로 업데이트됩니다. \"상속\" 옵션은 설문조사 수준 설정(기본값 \"포커스를 잃을 때\")을 적용합니다.",
       // [Auto-translated] "You can use any web service as a data source for multiple-choice questions. To populate choice values, enter the URL of the service providing the data."
       url: "모든 웹 서비스를 객관식 질문의 데이터 소스로 사용할 수 있습니다. 선택 항목 값을 채우려면 데이터를 제공하는 서비스의 URL을 입력합니다.",
       // [Auto-translated] "A comparison operation used to filter the drop-down list."
@@ -3088,17 +3164,23 @@ export var koreanStrings = {
       progressBarLocation: "진행률 표시줄의 위치를 설정합니다. \"자동\" 값은 설문조사 헤더 위 또는 아래에 진행률 표시줄을 표시합니다."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "필터가 줄 또는 패널을 좁히는 동적 매트릭스, 드롭다운 매트릭스 또는 동적 패널을 선택하세요.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "행을 필터링하려면 다중 선택 매트릭스 또는 동적 매트릭스를, 항목을 필터링하려면 동적 패널을 선택하세요.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**필터링할 질문**에서 질문을 선택하면, 설문 제작자는 보이는 매트릭스 열이나 패널 질문을 필터 필드로 추가합니다. 필드를 제거하면 필터링 및 검색에서 제외됩니다. 숨겨진 열이나 질문을 기반으로 필드를 추가할 수도 있습니다.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "설문조사가 시작될 때 적용된 프리셋입니다."
+      defaultPreset: "설문조사가 시작될 때 적용된 프리셋입니다.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "검색 창은 선택한 필드에서 일치하는 항목을 찾습니다. 모든 사용 가능한 필드를 검색하려면 빈 상태로 두세요."
     },
-    filteritem: {
-      // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
-      expression: "필드 이름을 중괄호 안에 두세요. 예를 들어 {price} < 20, {category} ['Beverages']의 어떤 항목이든지 함께 사용하세요."
+    filterpreset: {
+      // "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
+      expression: "필드 이름은 중괄호로 감싸서 사용하세요. 예: {price} < 20 and {category} anyof ['Beverages']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "응답자가 이 필드로 필터링할 수 있는 연산자 수를 제한합니다. 필드에 맞는 모든 연산자를 허용하려면 빈 상태로 두세요.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "이 필드로 필터링할 때 사용자가 적용할 수 있는 연산자를 선택하세요. 필드 유형에서 지원되는 모든 연산자를 제공하려면 빈 상태로 두세요."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "응답자에게 표시되지 않는 열 ID입니다.",
@@ -3177,6 +3259,8 @@ export var koreanStrings = {
     navigationButtonsLocation: "페이지에서 탐색 단추의 위치를 설정합니다.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "모든 질문 또는 답변된 질문만 있는 미리보기 페이지를 활성화합니다.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "미리보기 페이지를 목차의 마지막 단계로 추가하고, \"완료된 페이지\" 유형의 진행 표시줄에 추가합니다.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "설문조사 내의 모든 질문에 적용됩니다. 이 설정은 하위 수준(패널, 페이지 또는 질문)의 제목 정렬 규칙으로 재정의할 수 있습니다. 낮은 수준의 설정은 더 높은 수준의 설정보다 우선합니다.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3211,6 +3295,8 @@ export var koreanStrings = {
     calculatedValues: "사용자 지정 변수는 양식 계산에 사용되는 중간 또는 보조 변수 역할을 합니다. 응답자 입력을 소스 값으로 사용합니다. 각 맞춤 변수에는 고유한 이름과 기준이 되는 표현식이 있습니다.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "표현식의 계산된 값을 현장조사 결과와 함께 저장하려면 선택합니다.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "선택하면, 응답자가 설문을 완료할 때까지 값은 비어 있습니다. 응답 변경 시 값이 업데이트되어야 하거나, 설문 도중에 조건, 트리거 또는 다른 표현식이 이를 사용하는 경우 이 설정을 끄지 마세요.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "트리거는 표현식을 기반으로 하는 이벤트 또는 조건입니다. 표현식이 \"true\"로 평가되면 트리거가 작업을 시작합니다. 이러한 작업에는 선택적으로 영향을 미치는 대상 질문이 있을 수 있습니다.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3355,6 +3441,8 @@ export var koreanStrings = {
     valueFalse: "응답자들이 부정적인 답변을 할 때 설문조사 결과에 저장하는 값입니다.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "이 옵션은 미리 보기 이미지를 재정의하고 사용자가 파일이 업로드되었는지 여부를 이해하기 어렵게 만들기 때문에 사용하지 않도록 설정하지 않는 것이 좋습니다.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "각 랭크 선택에 드래그 없이 위치를 설정할 수 있는 드롭다운을 추가합니다.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "선택한 선택 항목만 순위를 지정할 수 있습니다. 사용자는 선택 목록에서 선택한 항목을 끌어 순위 영역 내에서 정렬합니다.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3640,8 +3728,8 @@ export var koreanStrings = {
     templateElements: "템플릿 요소", // Auto-generated string
     // [Auto-translated] "Operator"
     operator: "연산자", // Auto-generated string
-    // [Auto-translated] "Is variable"
-    isVariable: "가변적이다", // Auto-generated string
+    // "Is variable"
+    isVariable: "변수로 사용", // Auto-generated string
     // [Auto-translated] "Run expression"
     runExpression: "표현식 실행", // Auto-generated string
     // [Auto-translated] "Show caption"
@@ -3662,6 +3750,8 @@ export var koreanStrings = {
     backgroundImageAttachment: "배경 이미지 첨부", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "배경 불투명도", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "랭크 드롭다운 활성화",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "선택적 순위 허용",
     // [Auto-translated] "Ranking area alignment"
@@ -3724,12 +3814,12 @@ export var koreanStrings = {
     fontFamily: "글꼴 모음",
     // [Auto-translated] "Regular"
     fontWeightRegular: "일반",
-    // [Auto-translated] "Heavy"
-    fontWeightHeavy: "무겁다",
+    // "Heavy"
+    fontWeightHeavy: "아주 굵게",
     // [Auto-translated] "Semi-bold"
     fontWeightSemiBold: "세미 볼드(Semi-bold)",
-    // [Auto-translated] "Bold"
-    fontWeightBold: "대담한",
+    // "Bold"
+    fontWeightBold: "굵게",
     // [Auto-translated] "Color"
     color: "색",
     // [Auto-translated] "Placeholder color"
@@ -4162,22 +4252,22 @@ export var koreanStrings = {
         countOutOfBounds: "\"{name}\"의 {countProp}은 {count}, {direction} 즉 {bound}의 {boundProp} - 런타임이 이를 고정합니다.",
         // [Auto-translated] "The {stepProp} of \"{name}\" is {step}, but the range it steps through ({minProp}..{maxProp}) spans only {range} - the run time clamps it."
         stepAboveRange: "\"{name}\"의 {stepProp}은 {step}이지만, 그가 스텝하는 범위 ({minProp}.. {maxProp}) {range}만 스팬 - 런타임이 이를 제한합니다.",
-        // [Auto-translated] "The minSelectedChoices of \"{name}\" is {min}, above the {selectable} choices that can be selected together - the question can never be answered."
-        minAboveChoicesCount: "\"{name}\"의 minSelectedChoices는 {min}이며, {selectable} 선택지들 위에 위치해 있어 질문에 답할 수 없습니다."
+        // "The minSelectedChoices of \"{name}\" is {min}, above the {selectable} choices that can be selected together - the question can never be answered."
+        minAboveChoicesCount: "\"{name}\"의 minSelectedChoices는 {min}(으)로, 함께 선택할 수 있는 선택지 수({selectable})보다 커서 질문에 답할 수 없습니다."
       },
       "element/never-visible": {
-        // [Auto-translated] "\"{name}\" can never become visible: its visibleIf reads {reads}, which {deadClause}, so the condition never holds."
-        dependsOnDeadValue: "\"{name}\"은 결코 가시적이 될 수 없습니다: visibleIf는 {reads}를 읽고, {deadClause}이므로 이 조건은 성립하지 않습니다."
+        // "\"{name}\" can never become visible: its visibleIf reads {reads}, which {deadClause}, so the condition never holds."
+        dependsOnDeadValue: "\"{name}\"은(는) 절대 표시될 수 없습니다: visibleIf는 {reads}를 읽고, {deadClause}이므로 이 조건은 성립하지 않습니다."
       },
       "mask/mismatch": {
-        // [Auto-translated] "The maskType \"{maskType}\" of \"{name}\" is not a known mask - the run time falls back to no mask at all."
-        unknownMaskType: "\"{name}\"의 maskType \"{maskType}\"은 알려진 마스크가 아니며, 실행 시간은 마스크가 전혀 없는 상태로 되돌아갑니다.",
+        // "The maskType \"{maskType}\" of \"{name}\" is not a known mask - the run time falls back to no mask at all."
+        unknownMaskType: "\"{name}\"의 maskType \"{maskType}\"은(는) 알 수 없는 마스크입니다. 런타임에서는 마스크 없이 동작합니다.",
         // [Auto-translated] "The maskSettings of \"{name}\" set \"{key}\", which is not a property of the \"{maskType}\" mask - the run time drops it silently."
         unknownSettingsKey: "\"{name}\"의 maskSettings는 \"{key}\"를 설정하는데, 이는 \"{maskType}\" 마스크의 속성이 아닙니다 - 런타임이 조용히 삭제합니다.",
         // [Auto-translated] "The maskSettings of \"{name}\" are set without a maskType - the run time keeps only \"saveMaskedValue\" and drops the rest."
         settingsWithoutMask: "\"{name}\"의 maskSettings는 maskType 없이 설정되어 있습니다. 런타임은 \"saveMaskedValue\"만 유지하고 나머지는 버립니다.",
-        // [Auto-translated] "The {maskType} mask of \"{name}\" applies to no input: inputType \"{inputType}\" is masked only for text and tel."
-        maskInertForInputType: "\"{name}\"의 {maskType} 마스크는 입력이 없는 경우에 적용됩니다: inputType \"{inputType}\"은 텍스트와 tel에만 마스크가 적용됩니다.",
+        // "The {maskType} mask of \"{name}\" applies to no input: inputType \"{inputType}\" is masked only for text and tel."
+        maskInertForInputType: "\"{name}\"의 {maskType} 마스크는 어떤 입력에도 적용되지 않습니다: 마스크는 inputType이 text나 tel일 때만 적용되는데, 현재 inputType은 \"{inputType}\"입니다.",
         // [Auto-translated] "The datetime mask of \"{name}\" sets min/max without a pattern - the bounds apply to the pattern's date parts, so without one they do nothing."
         minMaxWithoutPattern: "\"{name}\"의 datetime 마스크는 패턴 없이 최소/최대 값을 설정합니다 - 경계는 패턴의 날짜 부분에 적용되므로, 하나가 없으면 아무 일도 하지 않습니다.",
         // [Auto-translated] "The {maskType} mask of \"{name}\" allows at least {min} and at most {max} - no value satisfies it."
@@ -4427,23 +4517,23 @@ export var koreanStrings = {
       sourceField: {
         // [Auto-translated] "template question"
         paneldynamic: "템플릿 질문",
-        // [Auto-translated] "column"
-        default: "기둥"
+        // "column"
+        default: "열"
       },
       // the noun for the container level an unknown trigger-target segment belongs to
       segmentNoun: {
         // [Auto-translated] "template question"
         paneldynamic: "템플릿 질문",
-        // [Auto-translated] "column"
-        matrixdynamic: "기둥",
+        // "column"
+        matrixdynamic: "열",
         // [Auto-translated] "item"
         multipletext: "항목",
         // [Auto-translated] "row"
         matrix: "로우",
         // [Auto-translated] "row"
         matrixdropdownRow: "로우",
-        // [Auto-translated] "column"
-        matrixdropdownColumn: "기둥",
+        // "column"
+        matrixdropdownColumn: "열",
         // [Auto-translated] "field"
         default: "필드"
       }
@@ -4514,6 +4604,300 @@ export var koreanStrings = {
         title: "열 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "출생일로부터 완전한 연수를 계산합니다.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "생년월일은 보통 {birthdate} 같은 질문에서 읽힌다."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "개별 또는 배열로 제공되는 숫자의 평균을 계산합니다.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "개별 숫자 또는 숫자 배열을 평균화합니다."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "지정된 데이터 필드에서 항목 집합의 숫자 평균을 계산합니다.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "'{orders}'로 참조된 다중 선택 매트릭스, 동적 매트릭스, 동적 패널 답변과 같이 읽어야 할 항목 모음입니다.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "평균을 위한 데이터 필드의 인용표 이름(예: 행렬 열이나 패널 질문 ''quantity').",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0'과 같이 필드 값으로 항목을 선택하는 식입니다."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "중첩된 배열의 항목을 포함해 개별 값과 배열 항목을 함께 세는 값입니다. 'null'과 'undefined'는 건너뛸습니다.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "개별적인 값 또는 값 배열을 포함합니다."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "지정된 데이터 필드에 비어 있지 않은 값이 있는 항목 수를 계산합니다.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "'{orders}'로 참조된 다중 선택 매트릭스, 동적 매트릭스, 동적 패널 답변과 같이 읽어야 할 항목 모음입니다.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "''quantity'라는 이름의 행렬 열이나 패널 질문과 같은 값을 검사할 데이터 필드의 인용표 이름입니다.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0'과 같이 필드 값으로 항목을 선택하는 식입니다."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "현재 날짜와 시간을 반환합니다."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "더 이상 사용되지 않음. 대신 year() 함수를 사용하세요."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "날짜를 주어진 시간 단위만큼 이동시킵니다.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "이동 날짜.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "더할 단위 수. 빼려면 음수를 사용하세요.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "더하기 또는 뺄셈할 단위. 'days'(기본값), 'hours', 'minutes', 'seconds', 'month', 또는 'years'를 사용하세요."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "요청된 단위 내 두 날짜 간의 차이를 측정합니다.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "비교를 위한 시작 날짜입니다.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "비교의 종료일입니다.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "결과의 단위. 'days'(기본값), 'hours', 'minutes', 'seconds', 'month' 또는 'years'를 사용하세요."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "날짜에서 1부터 31까지의 숫자로 월의 요일을 추출합니다.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate}와 같은 날짜 값입니다. 오늘 날짜를 누락하거나 비워 있으면 사용합니다."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "더 이상 사용되지 않음. 대신 diffDays() 함수를 사용하세요."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "질문 답변의 표시 텍스트를 조회합니다.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "인용된 질문 이름(예: 'q1').",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "검색할 답, 예를 들어 선택지의 저장된 값. 누락되거나 비워 있으면 현재 답을 사용합니다."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "응답자가 질문에 입력한 댓글을 반환합니다: 주어진 선택지에 대한 댓글 또는 '기타' 항목과 질문 댓글 중 댓글.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "인용: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "값을 JavaScript 날짜로 변환합니다.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "날짜 질문의 답변이나 날짜 문자열(예: '2026-01-15')."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "더 이상 사용되지 않음. 대신 year() 함수를 사용하세요."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "설문조사 데이터에 키가 있을 때는 값이 비어 있어도 true를 반환하며(\"\", null, {} 또는 []), 키가 없으면 false를 반환합니다.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "값 이름 또는 경로, 인용표: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "조건에 따라 두 가지 값 중 하나를 선택합니다.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "반환할 값을 결정하는 식입니다.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "조건이 진실일 때의 결과입니다.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "조건이 불가능했을 때의 결과."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "지정된 페이지 또는 패널의 모든 질문이 검증을 통과하면 true를 반환합니다.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "검증할 페이지 또는 패널의 인용표 이름(예: 'page1')."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "설문조사가 읽기 전용 표시 모드나 미리보기 모드일 때 true를 반환합니다."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "개별 인수 및 배열 항목 중에서 가장 큰 개수를 찾습니다.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "비교할 개별 숫자 또는 숫자 배열."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "데이터 필드에서 가장 큰 숫자를 찾습니다. 해당 숫자 또는 동일 항목 내 다른 필드의 값을 반환합니다.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "'{orders}'로 참조된 다중 선택 매트릭스, 동적 매트릭스, 동적 패널 답변과 같이 읽어야 할 항목 모음입니다.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "비교할 데이터 필드의 인용된 이름으로, 예를 들어 'price'라는 매트릭스 컬럼이나 패널 질문 등.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "따옴표로 묶인 데이터 필드 이름 또는 필터 식입니다. 필드 이름을 전달하면 결과는 숫자가 가장 큰 항목에서 옵니다.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "'{price} > 0'과 같이 필드 값으로 항목을 선택하는 식입니다. 'returnFieldOrFilter'가 데이터 필드를 지정할 때 이 매개변수를 사용하세요."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "개별 인수 및 배열 항목 중에서 가장 작은 숫자를 찾습니다.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "비교할 개별 숫자 또는 숫자 배열."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "데이터 필드에서 가장 작은 숫자를 찾습니다. 해당 숫자 또는 동일 항목 내 다른 필드의 값을 반환합니다.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "'{orders}'로 참조된 다중 선택 매트릭스, 동적 매트릭스, 동적 패널 답변과 같이 읽어야 할 항목 모음입니다.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "비교할 데이터 필드의 인용된 이름으로, 예를 들어 'price'라는 매트릭스 컬럼이나 패널 질문 등.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "따옴표로 묶은 데이터 필드 이름 또는 필터 식입니다. 필드 이름을 전달하면 결과는 숫자가 가장 작은 항목에서 가져옵니다.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "'{price} > 0'과 같이 필드 값으로 항목을 선택하는 식입니다. 'returnFieldOrFilter'가 데이터 필드를 지정할 때 이 매개변수를 사용하세요."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "날짜에서 월을 1(1월)부터 12(12월)까지의 숫자로 추출합니다.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate}와 같은 날짜 값입니다. 오늘 날짜를 누락하거나 비워 있으면 사용합니다."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "더 이상 사용되지 않음. 대신 '{$q 1.visible}'과 같은 속성 참조를 사용하세요.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "인용된 질문 이름(예: 'q1').",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "읽을 속성의 인용된 이름(예: '가시형')."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "지정된 정밀도에서 가장 가까운 값으로 숫자를 반올림합니다.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "반올림할 숫자.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "소수점 자리수. 정수로 반올림할 경우 기본값은 0입니다."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "0 기반 문자 위치를 사용하여 텍스트의 일부를 추출합니다.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "추출할 텍스트. 숫자는 문자를 추출하기 전에 문자열로 변환됩니다.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "처음 포함할 문자의 0기반 위치.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "가장 먼저 빠진 문자의 0기반 위치. 텍스트의 끝에 기본값을 둡니다."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "중첩된 배열을 포함한 개별 인수와 배열에서 숫자를 추가합니다.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "더할 개별 숫자 또는 숫자 배열."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "항목 모음 내 지정된 데이터 필드의 숫자를 더합니다.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "'{orders}'로 참조된 다중 선택 매트릭스, 동적 매트릭스, 동적 패널 답변과 같이 읽어야 할 항목 모음입니다.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "합산할 데이터 필드의 따옴표 이름으로, 예를 들어 행렬 열이나 패널 질문 'total' 같은 이름입니다.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0'과 같이 필드 값으로 항목을 선택하는 식입니다."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "오늘의 날짜를 반환하며, 시간은 '00:00:00.000'으로 설정되어 있습니다. 날짜를 추가하거나 빼 나갈 수 있습니다.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "오늘부터 이동할 수 있는 날짜. 기본값은 0입니다. 어제는 -1을 사용하세요."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "지정된 소수점 자리수를 초과한 숫자는 버립니다.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "잘라낼 수 있습니다.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "유지할 소수점 자리수의 수입니다. 정수 부분만 유지하려면 기본값은 0입니다."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "날짜에서 0(일요일)부터 6(토요일) 사이의 숫자로 요일을 추출합니다.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate}와 같은 날짜 값입니다. 오늘 날짜를 누락하거나 비워 있으면 사용합니다."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "날짜로부터 달력 연도를 추출합니다.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "{startDate}와 같은 날짜 값입니다. 오늘 날짜를 누락하거나 비워 있으면 사용합니다."
+      }
+    }
   }
 };
 setupLocale({ localeCode: "ko", strings: koreanStrings });

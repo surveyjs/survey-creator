@@ -43,11 +43,23 @@ test("Reason of question Added from toolbox, onclicking add question button, on 
   expect(reason).toHaveLength(9);
   expect(reason[8]).toEqual("ELEMENT_CONVERTED");
 });
-test("Click on toolbox and cancel survey.lazyRenderEnabled", (): any => {
+test("Click on toolbox keeps lazy rendering and force renders the new element row", (): any => {
   const creator = new CreatorTester();
+  creator.JSON = {
+    elements: [
+      { type: "text", name: "q1" },
+      { type: "panel", name: "panel1", elements: [{ type: "text", name: "q2" }] }
+    ]
+  };
   expect(creator.survey.isLazyRendering).toEqual(true);
-  creator.clickToolboxItem({ type: "text" });
-  expect(creator.survey.isLazyRendering).toEqual(false);
+  const panel = creator.survey.getPanelByName("panel1");
+  expect(panel.rows[0].isNeedRender).toEqual(false);
+  creator.clickToolboxItem({ type: "text", startWithNewLine: false }, panel);
+  expect(creator.survey.isLazyRendering).toEqual(true);
+  const newQuestion = creator.selectedElement as any;
+  expect(newQuestion.parent).toBe(panel);
+  expect(panel.findRowByElement(newQuestion)).toBe(panel.rows[0]);
+  expect(panel.rows[0].isNeedRender).toEqual(true);
 });
 test("Click on toolbox and insert into correct index", (): any => {
   const creator = new CreatorTester();

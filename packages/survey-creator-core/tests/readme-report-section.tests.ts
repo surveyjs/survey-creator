@@ -22,6 +22,34 @@ describe("README section 'Missing API or found a bug?'", () => {
   test("survey-creator-core README has the section", () => {
     expect(source.length).toBeGreaterThan(heading.length);
   });
+  // Agents in application projects read this section from node_modules, so it has to say
+  // when to report (a workaround, functionality built in the app, or the agent's own
+  // conclusion), what each kind of issue needs, and that the developer agrees before the
+  // issue is created.
+  test("section asks for reports of workarounds, app-built functionality and AI agent conclusions", () => {
+    expect(source).toContain("you had to work around Survey Creator");
+    expect(source).toContain("you built functionality in your application that Survey Creator could provide");
+    expect(source).toContain("AI coding agent");
+    expect(source).toContain("a Survey Creator bug, a missing");
+    expect(source).toContain("or missing functionality");
+  });
+  test("section lists what a bug, an API gap and a feature request issue need", () => {
+    expect(source).toContain("`[Bug]` title prefix");
+    expect(source).toContain("steps to reproduce, the actual behavior and the expected behavior");
+    expect(source).toContain("`[API gap]` title prefix");
+    expect(source).toContain("the API you expected");
+    expect(source).toContain("`[Feature request]` title prefix");
+    expect(source).toContain("the scenario the");
+    expect(source).toContain("generic examples");
+  });
+  test("section tells AI agents to ask the developer before creating the issue", () => {
+    expect(source).toContain("gh issue create --repo surveyjs/survey-creator");
+    expect(source).toContain("show it to the developer");
+    expect(source).toContain("only after they agree");
+  });
+  test("section sends Form Library issues to survey-library", () => {
+    expect(source).toContain("https://github.com/surveyjs/survey-library/issues");
+  });
   test.each(copies)("%s README has the same text as survey-creator-core", (packageName) => {
     expect(readSection(packageName)).toBe(source);
   });

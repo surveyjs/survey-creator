@@ -29,6 +29,8 @@ export var mnStrings = {
     checkbox: "Олон сонголттой",
     // "Long Text"
     comment: "Нээлттэй",
+    // [Auto-translated] "Rich Text"
+    richtext: "Баялаг текст",
     // "Image Picker"
     imagepicker: "Зураг сонгох",
     // "Ranking"
@@ -184,6 +186,22 @@ export var mnStrings = {
     expressionSyntaxError: "Синтаксын алдаа.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Семантик алдаа.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Чи {0} гэсэн үг үү?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Асуулт эсвэл хувьсагч оруулах",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Оруулах функц",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Хайлт хийхийн тулд бичнэ үү...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Зөвлөмжүүд",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Буцаалт: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Дэлгэрэнгүй үзэх",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Дэлгэрэнгүйг нуух",
     // "Toolbox"
     toolbox: "Хэрэглүүр",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var mnStrings = {
     saved: "Хадгалсан",
     // "Error! Editor content is not saved."
     saveError: "Алдаа! Зассан агуулга хадгалагдаагүй байна.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Хэлний тохиргоо",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Сэдвийн тохиргоо",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var mnStrings = {
     translationShowAllStrings: "Бүх текст",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Зөвхөн байгаа текстүүд",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Ашигласан утаснууд",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Харуулах мөрүүд",
     // "All Pages"
     translationShowAllPages: "Бүх хуудас",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var mnStrings = {
     translationSource: "Эх сурвалж: ",
     // [Auto-translated] "Target: "
     translationTarget: "Зорилго: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Элемент",
+    // [Auto-translated] "String"
+    translationColumnString: "Утас",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Эх хэл",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var mnStrings = {
     translationProgress: "{0} {1} утсыг орчуулсан",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Та сонгосон хэлний бүх орчуулсан мөрүүдийг устгахыг хүсэж байгаа гэдэгтээ итгэлтэй байна уу?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Хэлбэрийн үзэмж",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Сүлжээний харагдац",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Хэлбэр",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Тор",
+    // [Auto-translated] "View"
+    translationView: "Үзэх",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Гараар орчуулах",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Бүгдийг арилгах",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Бүх орчуулгыг цэвэрлэх {0}?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Та эдгээр орчуулгыг «Буцаах» үйлдлээр сэргээж болно.",
+    // [Auto-translated] "Actions"
+    translationActions: "Үйл ажиллагаа",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "CSV хэлбэрээр татаж авах",
     // [Auto-translated] "Translate strings"
     translateStrings: "Strings-ийг орчуулах",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var mnStrings = {
     surveyJsonImportButton: "Импорт",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Хавчуургыг хуулах",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "JSON формат",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Дахин сэдэвчилсэн тохиргоог default хийх",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var mnStrings = {
     choicesLoadedFromWebLinkText: "Тохиргоо руу явах",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Ачаалагдсан сонголтын урьдчилсан үзүүлэлт",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Илэрхийллийн багц байхгүй",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Илэрхийллийг засварлах",
     // "HTML content will be here."
@@ -822,36 +860,54 @@ export var mnStrings = {
       expression: "Өгүүлбэр"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Өгөгдлийн эх сурвалж",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Шүүлтүүрийн чипүүдийг харуулах",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Шүүлтүүрийн товчийг харуулах",
-      // [Auto-translated] "Show search"
-      showSearch: "Хайлтыг харуулах",
-      // [Auto-translated] "Search in"
-      searchFields: "Хайх",
-      // [Auto-translated] "Presets"
-      items: "Урьдчилсан тохиргоонууд",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Шүүлтүүр хийх асуулт",
+      // [Auto-translated] "Filter fields"
+      fields: "Талбаруудыг шүүх",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Хурдан шүүлтүүрүүдийг харуулах",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Хайлтын мөрийг харуулах",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Хайх талбарууд",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Орлуулагч текстийг хайх",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Бүх шүүлтүүрүүд товчийг харуулах",
+      // [Auto-translated] "Filter presets"
+      presets: "Шүүлтүүрийн урьдчилсан тохиргоонууд",
       // [Auto-translated] "Default preset"
-      defaultItem: "Анхдагч урьдчилсан тохиргоо",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Олон урьдчилсан тохиргоог зөвшөөрөх",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Оролцогчдод урьдчилсан тохиргоо нэмэхийг зөвшөөрөх"
+      defaultPreset: "Анхдагч урьдчилсан тохиргоо",
+      // [Auto-translated] "Show presets"
+      showPresets: "Урьдчилсан тохиргоог харуулах",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Хэрэглэгчдэд урьдчилсан тохиргоог засварлахыг зөвшөөрөх",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Хэрэглэгчдэд урьдчилсан тохиргоо нэмэхийг зөвшөөрөх",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Хэрэглэгчдэд урьдчилсан тохиргоог устгахыг зөвшөөрөх"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Урьдчилсан тохиргооны нэр",
       // [Auto-translated] "Preset title"
       title: "Урьдчилсан тохиргооны гарчиг",
       // [Auto-translated] "Filter expression"
       expression: "Шүүлтүүрийн илэрхийлэл",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Засварлахыг зөвшөөрөх",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Устгахыг зөвшөөрөх"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Хэрэглэгчдэд энэ тохиргоог засварлахыг зөвшөөрөх",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Хэрэглэгчдэд энэ тохиргоог устгахыг зөвшөөрөх"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Талбарын нэр",
+      // [Auto-translated] "Field title"
+      title: "Талбайн аварга",
+      // [Auto-translated] "Available operators"
+      operators: "Боломжит операторууд",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Хурдан шүүлтүүрээр харуулах"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var mnStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Тус тусдаа баганад байгаа сонголт бүр",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Энэ баганаар эрэмбэлэхийг зөвшөөрнө",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Энэ баганаар шүүлтүүр хийхийг зөвшөөрөх"
+      allowSort: "Энэ баганаар эрэмбэлэхийг зөвшөөрнө"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1163,9 @@ export var mnStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Сортлох түвшин байхгүй",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Урьдчилсан тохиргоо байхгүй",
+    "listIsEmpty@filterPresets": "Урьдчилсан тохиргоо байхгүй",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Талбар байхгүй",
     // "Add new choice"
     "addNew@choices": "Сонголт оруулах",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var mnStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Сорт түвшин нэмэх",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Урьдчилсан тохиргоо нэмэх",
+    "addNew@filterPresets": "Урьдчилсан тохиргоо нэмэх",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Талбар нэмэх",
     // "Value"
     value: "Утга",
     // "Text"
@@ -1252,10 +1310,6 @@ export var mnStrings = {
     pageSize: "Хуудас тутамд мөр",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Хэрэглэгчдэд мөрүүдийг эрэмбэлэх боломж олгох",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Энэ асуултаар шүүлтүүр хийхийг зөвшөөрөх",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Шүүлтүүрийн операторууд",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Хамгийн их ангиллын түвшин",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export var mnStrings = {
     ruleIsNotSet: "Дүрэм буруу байна",
     // "Add to the survey results"
     includeIntoResult: "Санал асуулгын үр дүнд оруулах",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Зөвхөн судалгаа дууссан үед тооцоолох",
     // "Make the title and description visible"
     showTitle: "Гарчиг харуулах",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export var mnStrings = {
     completeText: "Санал асуулга амжиллттай бөглөгдсөн - харагдах бичиг",
     // "\"Review Answers\" button text"
     previewText: "Хариулт урьдчилж харах - харагдах бичиг",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Навигацид урьдчилан харах хуудсыг харуулах",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Навигацид хуудасны гарчгийг урьдчилан харах",
     // "\"Edit Answer\" button text"
     editText: "Хариулт засах харагдах бичиг",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var mnStrings = {
     autoFocusFirstQuestion: "Эхний асуултыг шинэ хуудсанд төвлөрүүлэх",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Сонголтын богино замыг идэвхжүүлэх",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Форматлах хэрэгслийн самбарыг харуулах",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Гарын таавар үзүүл",
     // "Question order"
@@ -1814,8 +1876,8 @@ export var mnStrings = {
       sliderSettings: "Слайдерын тохиргоо",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Шүүлтүүрийн тохиргоо",
-      // [Auto-translated] "Presets"
-      presets: "Урьдчилсан тохиргоонууд",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Шүүлтүүрийн урьдчилсан тохиргоонууд",
       // "Choices from a Web Service"
       choicesByUrl: "RESTful сервисийн сонголтууд",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export var mnStrings = {
       // [Auto-translated] "Hidden"
       off: "Нуугдмал"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // [Auto-translated] "Sum"
     sum: "Сум",
     // [Auto-translated] "Count"
@@ -2621,6 +2687,16 @@ export var mnStrings = {
       survey: "Судалгаатай адил",
       // [Auto-translated] "Same as container"
       container: "Савтай адил"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Үргэлж",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Засварлагч төвлөрсөн үед",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Текст сонгогдсон үед",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Хэзээ ч (зөвхөн товчлуурын товчлолууд)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export var mnStrings = {
       progressBarLocation: "Явцын барын байршлыг тогтооно. \"Auto\" value нь судалгааны гарчгийн дээр эсвэл доод тал дахь явцын барыг харуулна."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Шүүлтүүр нь мөр эсвэл самбаруудыг нарийсгадаг динамик матриц, унадаг матриц эсвэл динамик самбарыг сонгоно уу.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Олон сонголтын матриц эсвэл Динамик матрицыг мөрүүдийг шүүхийн тулд сонгоно, эсвэл Динамик самбарыг сонгон бичвэрүүдийг шүүж болно.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "**Шүүлтүүрт асуулт** дор асуулт сонгох үед Survey Creator нь харагдах матриц баганууд эсвэл самбарын асуултуудыг шүүлтүүрийн талбар болгон нэмдэг. Талбаруудыг шүүлтүүр болон хайлтаас хасахын тулд устгана уу. Мөн нуусан баганууд эсвэл асуултууд дээр үндэслэн талбар нэмэх боломжтой.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Судалгаа эхлэх үед хэрэгжсэн урьдчилсан тохиргоо."
+      defaultPreset: "Судалгаа эхлэх үед хэрэгжсэн урьдчилсан тохиргоо.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Хайлтын мөр сонгогдсон талбаруудаас тохирох зүйлсийг хайна. Бүх боломжит талбаруудад хайхад хоосон үлдээнэ үү."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Талбарын нэрийг мушгирсан хаалтанд ашиглана уу, жишээ нь: {price} < 20 ба {category} ['Ундаан'] аль нэгэн."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Оролцогчдыг энэ талбараар шүүхэд ашиглаж болох операторуудыг хязгаарлана. Талбарт тохирох бүх операторыг зөвшөөрөхийн тулд хоосон үлдээнэ.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Энэ талбараар шүүх үед хэрэглэгчид ашиглаж болох операторуудыг сонгоно уу. Талбарын төрлөөр дэмжигдсэн бүх операторуудыг санал болгохын тулд хоосон үлдээнэ үү."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Хариулагчдад харагдахгүй байгаа баганын ID.",
@@ -3176,6 +3258,8 @@ export var mnStrings = {
     navigationButtonsLocation: "Хуудас дээрх навигацийн товчлууруудын байрлалыг тогтооно.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Зөвхөн бүх асуултаар эсвэл хариулт бүхий урьдчилан харах хуудсыг боломжтой болго.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Агуулгын хүснэгт болон \"Дууссан хуудсууд\" төрлийн явцын мөр рүү урьдчилсан харах хуудсыг сүүлийн алхам болгон нэмнэ.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Судалгааны бүх асуултад хамаарна. Энэ тохиргоог доод түвшний нэрийн зохицуулах дүрмээр давамгайлах боломжтой: panel, хуудас, эсвэл асуулт. Доод түвшний тохиргоо нь илүү өндөр түвшинд байгаа хүмүүсийг хүчингүй болгоно.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var mnStrings = {
     calculatedValues: "Үйлчилгээний хувьсагчид нь форм тооцоололд хэрэглэгддэг дундын буюу туслах хувьсагчид болж үйлчилдэг. Тэд хариулагчийн оруулсан хувь нэмрийг эх сурвалжийн үнэт зүйлс гэж үздэг. Custom хувьсагч бүр өвөрмөц нэртэй, дээр нь суурилсан илэрхийлэлтэй байдаг.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Тухайн илэрхийллийн тооцоолсон үнэ цэнийг судалгааны үр дүнгийн хамт хадгалахыг хүсвэл сонгоорой.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Сонгогдсон үед утга нь судалгааг дуусгах хүртэл хоосон хэвээр үлдэнэ. Хариулт өөрчлөгдөхөд утга шинэчлэгдэх шаардлагатай бол, эсвэл судалгааны явцад нөхцөл, триггер эсвэл өөр илэрхийлэл үүнийг ашиглаж байвал энэ тохиргоог унтраасан.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Триггер гэдэг нь илэрхийлэлд тулгуурласан үйл явдал буюу нөхцөл байдлыг хэлж байгаа юм. Илэрхийлэлийг \"үнэн\" гэж үнэлсний дараа триггер үйлдэл гаргадаг. Ийм үйлдэл нь үүнд нөлөөлдөг байны асуултыг сонголтоор тавьж болно.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export var mnStrings = {
     valueFalse: "Судалгаанд оролцогчдын сөрөг хариулт өгөхөд судалгааны үр дүнг хадгалах үнэ цэнэ.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Энэ сонголтыг унтраахыг зөвлөхгүй. Учир нь энэ нь Preview зургийг давамгайлж, файлуудыг оруулсан эсэхийг ойлгоход хэрэглэгчдэд хэцүү болгодог.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Зэрэглэсэн сонголт бүрт байрлалыг чирэлгүйгээр тохируулах унадаг цэс нэмнэ.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Зөвхөн сонгосон сонголтуудыг зэрэгцүүлэх боломжийг олгоно. Хэрэглэгчид сонгосон зүйлсийг сонгосон жагсаалтаас чирч, зэрэглэлийн бүс дотор тушаана.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export var mnStrings = {
     backgroundImageAttachment: "Ар талын зургийн хавсралт", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Ар талын харанхуй байдал", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Зэрэглэлийн унах цэсийг идэвхжүүлэх",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Сонгон шалгаруулах боломж олгох",
     // [Auto-translated] "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export var mnStrings = {
         title: "3-р багана"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Төрсөн өдрөөс хойшхи бүтэн жилийн тоог тооцоолно.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Төрсөн огноо нь ихэвчлэн {төрсөн огноо} гэх мэт асуултаас уншина."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Тоонуудын дундажийг тус тусад нь эсвэл массив хэлбэрээр тооцоолно.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Дундажлах тоонууд эсвэл тоонуудын массив тус бүр."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Зүйлсийн цуглуулгад тодорхой өгөгдлийн талбараас тоонуудын дундажийг тооцоолно.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Унших зүйлсийн цуглуулга, жишээ нь Multi-Select Matrix, Dynamic Matrix, эсвэл Dynamic Panel-ийн хариулт '{orders}' гэж нэрлэгддэг.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Өгөгдлийн талбарын дундаж нэр, жишээ нь ''quantity'' нэртэй матриц багана эсвэл самбарын асуулт.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0' гэх мэт талбарын утгаар нь зүйлсийг сонгодог илэрхийлэл."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Тус бүрийн утгууд болон массив элементүүдийг хамтад нь тоолно, үүнд давхарласан массив дахь зүйлсийг багтаана. 'null' болон 'undefinitionned'-ийг алгасна.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Тоолох утгуудын хувь хүн эсвэл массив."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Тодорхойлсон өгөгдлийн талбарт хоосон бус утгатай хэдэн зүйл байгааг тоолох.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Унших зүйлсийн цуглуулга, жишээ нь Multi-Select Matrix, Dynamic Matrix, эсвэл Dynamic Panel-ийн хариулт '{orders}' гэж нэрлэгддэг.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Утгыг шалгах өгөгдлийн талбарын ишлэгдсэн нэр, жишээ нь матриц багана эсвэл ''quantity'' нэртэй самбарын асуулт.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0' гэх мэт талбарын утгаар нь зүйлсийг сонгодог илэрхийлэл."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Одоогийн огноо, цагийг буцаана."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Хуучирсан. Оронд нь year() функцийг ашиглаарай."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Огноог өгөгдсөн хугацааны нэгжээр шилжүүлнэ.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Шилжих огноо.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Нэмэх нэгжийн тоо. Хасахад сөрөг тоо ашиглана.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Нэмэх эсвэл хасах нэгж. 'Өдөр' (анхдагч), 'цаг', 'минут', 'секунд', 'сар', эсвэл 'жил' ашиглана."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Хүссэн нэгжийн хоёр огнооны зөрүүг хэмждэг.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Харьцуулалтын эхлэх огноо.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Харьцуулалтын дуусах огноо.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Үр дүнгийн нэгж. 'days' (анхдагч), 'hours', 'minutes', 'seconds', 'months', 'years' ашиглана."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Сарын өдрийг огнооноос 1-ээс 31 хүртэлх тоо болгон гаргаж авна.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Огнооны утга, жишээ нь {startDate}. Хэрэв орхигдсон эсвэл хоосон бол өнөөдрийн огноог ашиглана."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Хуучирсан. Үүний оронд diffDays() функцийг ашиглаарай."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Асуултын хариултыг дэлгэцийн текстээс хайдаг.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Асуултын иш татсан нэр, жишээ нь 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Хайх хариулт, жишээ нь сонголтын хадгалсан утга. Хэрэв орхигдсон эсвэл хоосон бол одоогийн хариултыг ашиглана."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Хариулагч асуултад оруулсан сэтгэгдлийг буцаана: тодорхой сонголтын сэтгэгдэл эсвэл 'Бусад' зүйл болон асуултын сэтгэгдлийн сэтгэгдэл.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Ишлэл: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Утгыг JavaScript огноо болгон хөрвүүлнэ.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Огнооны асуултын хариулт эсвэл '2026-01-15' гэх мэт огнооны мөр."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Хуучирсан. Оронд нь year() функцийг ашиглаарай."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Судалгааны өгөгдөл түлхүүрийг агуулж байгаа үед, утга нь хоосон (\"\", null, {} эсвэл []), түлхүүр байхгүй үед үнэн буцаана.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Утгын нэр эсвэл зам, ишлэгдсэн: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Нөхцөлд үндэслэн хоёр утгын аль нэгийг сонгоно.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Ямар утгыг буцаахыг тодорхойлдог илэрхийлэл.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Нөхцөл үнэн байх үед үр дүн.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Нөхцөл худал бол үр дүн."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Тодорхойлсон хуудас эсвэл самбар дахь бүх асуулт баталгаажуулалтад тэнцвэл true буцаана.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Баталгаажуулах хуудас эсвэл самбарын ишлэгдсэн нэр, жишээ нь 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Судалгаа зөвхөн унших эсвэл урьдчилан харах горимд байх үед true утгыг буцаана."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Тус тусын аргумент болон массив элементүүдийн дунд хамгийн их тоог олно.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Харьцуулах тоонууд эсвэл тоонуудын массив тус тус."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Өгөгдлийн талбарт хамгийн том тоог олно. Тухайн зүйл дэх өөр талбараас тэр тоо эсвэл утгыг буцаана.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Унших зүйлсийн цуглуулга, жишээ нь Multi-Select Matrix, Dynamic Matrix, эсвэл Dynamic Panel-ийн хариулт '{orders}' гэж нэрлэгддэг.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Харьцуулах өгөгдлийн талбарын иш татсан нэр, жишээ нь матриц багана эсвэл ''үнэ'' нэртэй панелийн асуулт.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Ишлэлтэй өгөгдлийн талбарын нэр эсвэл шүүлтүүрийн илэрхийлэл. Хэрэв та талбарын нэр дамжуулбал, үр дүн нь хамгийн их тоотой зүйлээс гарна.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "'{price} > 0' гэх мэт талбарын утгаар нь зүйлсийг сонгодог илэрхийлэл. 'returnFieldOrFilter' өгөгдлийн талбар заахад энэ параметрийг ашиглана уу."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Тус бүрийн аргумент болон массивын элементүүдийн дунд хамгийн бага тоог олно.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Харьцуулах тоонууд эсвэл тоонуудын массив тус тус."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Өгөгдлийн талбарт хамгийн бага тоог олно. Тухайн зүйл дэх өөр талбараас тэр тоо эсвэл утгыг буцаана.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Унших зүйлсийн цуглуулга, жишээ нь Multi-Select Matrix, Dynamic Matrix, эсвэл Dynamic Panel-ийн хариулт '{orders}' гэж нэрлэгддэг.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Харьцуулах өгөгдлийн талбарын иш татсан нэр, жишээ нь матриц багана эсвэл ''үнэ'' нэртэй панелийн асуулт.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Ишлэлтэй өгөгдлийн талбарын нэр эсвэл шүүлтүүрийн илэрхийлэл. Хэрэв та талбарын нэрийг дамжуулбал, үр дүн нь хамгийн бага тоотой зүйлээс гарна.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "'{price} > 0' гэх мэт талбарын утгаар нь зүйлсийг сонгодог илэрхийлэл. 'returnFieldOrFilter' өгөгдлийн талбар заахад энэ параметрийг ашиглана уу."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Сарыг огнооноос 1 (нэгдүгээр сар)-аас 12 (арванхоёрдугаар сар) хүртэл тоогоор гаргаж авна.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Огнооны утга, жишээ нь {startDate}. Хэрэв орхигдсон эсвэл хоосон бол өнөөдрийн огноог ашиглана."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Хуучирсан. Оронд нь '{$q 1.visible}' гэх мэт шинж чанарын лавлагааг ашиглана.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Асуултын иш татсан нэр, жишээ нь 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Унших шинж чанарын ишлэгдсэн нэр, жишээ нь 'харагдах'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Тоог заасан нарийвчлалтай хамгийн ойрын утгад тойруулна.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Дугуйлах тоо.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Аравтын тоо. Бүхэл тоо болгон дугуйруулахад анхдагчаар 0 гэж тохирно."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Тэг суурилсан тэмдэгтийн байрлалыг ашиглан текстийн хэсгийг гаргаж авна.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Гаргаж авах текст. Тэмдэгтүүдийг гаргаж авахын өмнө тоонуудыг мөр болгон хөрвүүлнэ.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Оруулах эхний тэмдэгтийн байрлал тэг дээр суурилсан.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Эхний үсгийн байрлал тэг дээр суурилсан. Текстийн төгсгөлд анхдагчаар тохируулна."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Тус тусын аргумент болон массивуудаас, үүнд давхарласан массивуудаас тоо нэмнэ.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Нэмэх тоонуудын массив эсвэл тус тусын тоонууд."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Зүйлсийн цуглуулгад тодорхой өгөгдлийн талбараас тоонуудыг нэмнэ.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Унших зүйлсийн цуглуулга, жишээ нь Multi-Select Matrix, Dynamic Matrix, эсвэл Dynamic Panel-ийн хариулт '{orders}' гэж нэрлэгддэг.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Нийлбэрлэх өгөгдлийн талбарын ишлэгдсэн нэр, жишээ нь матриц багана эсвэл ''нийт'' нэртэй самбарын асуулт.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "'{price} > 0' гэх мэт талбарын утгаар нь зүйлсийг сонгодог илэрхийлэл."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Өнөөдрийн огноог '00:00:00.000' гэж тохируулан буцаана. Та өдрүүдийг нэмэх эсвэл хасах боломжтой.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Өнөөдрөөс шилжих өдрүүд. Анхдагчаар 0 гэж тохирно. Өчигдөрт -1 ашигла."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Заасан аравтын тооноос давсан тоог хаяна.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Таслах тоо.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Хадгалах аравтын тоо. Зөвхөн бүхэл тооны хэсгийг хадгалахын тулд анхдагчаар 0 гэж тохирно."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Долоо хоногийн өдрийг огнооноос 0 (Ням) -аас 6 (Бямба) хүртэл тоо болгон гаргаж авна.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Огнооны утга, жишээ нь {startDate}. Хэрэв орхигдсон эсвэл хоосон бол өнөөдрийн огноог ашиглана."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Огнооноос хуанлийн жилийг гаргаж авна.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Огнооны утга, жишээ нь {startDate}. Хэрэв орхигдсон эсвэл хоосон бол өнөөдрийн огноог ашиглана."
+      }
+    }
   }
 };
 

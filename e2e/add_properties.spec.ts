@@ -76,12 +76,12 @@ test.describe(title, () => {
 
     await page.getByText("Others").filter({ visible: true }).click();
 
-    const fooTextarea = page.locator("div").filter({ hasText: "Foo", visible: true }).locator("textarea").first();
+    const fooEditor = page.locator("[data-name=foo] .sd-rich-text__area");
 
-    await fooTextarea.click();
-    await fooTextarea.fill("Bar");
+    await fooEditor.click();
+    await fooEditor.fill("Bar");
 
-    await expect(fooTextarea).toHaveValue("Bar");
+    await expect(fooEditor).toHaveText("Bar");
   });
 
   test("Check itemvalues property", { tag: "@fresh-page" }, async ({ page }) => {

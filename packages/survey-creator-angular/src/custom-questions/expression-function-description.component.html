@@ -1,0 +1,13 @@
+<ng-template #template>
+  <div *ngIf="view as view" class="svc-expression-editor__function">
+    <div *ngIf="view.signature" class="svc-expression-editor__function-signature">{{ view.signature }}</div>
+    <div *ngIf="view.description" class="svc-expression-editor__function-description">{{ view.description }}</div>
+    <div *ngIf="view.parameters.length > 0" class="svc-expression-editor__function-parameters">
+      <div *ngFor="let parameter of view.parameters; trackBy: trackByIndex" class="svc-expression-editor__function-parameter"><span class="svc-expression-editor__function-parameter-name">{{ parameter.text }}</span><span *ngIf="parameter.description" class="svc-expression-editor__function-parameter-description">{{ parameter.description }}</span></div>
+    </div>
+    <div *ngIf="view.resultText" class="svc-expression-editor__function-result">{{ view.resultText }}</div>
+    <div *ngIf="details.canToggle(description)" class="svc-expression-editor__function-actions">
+      <sv-action-bar-item [model]="details.toggleAction"></sv-action-bar-item>
+    </div>
+  </div>
+</ng-template>

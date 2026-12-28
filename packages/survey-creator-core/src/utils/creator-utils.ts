@@ -136,3 +136,17 @@ export function assignDefaultClasses(destination: any, questionType: string) {
 export function wrapTextByCurlyBraces(text: string) {
   return surveySettings.expressionVariableDelimiters.start + text + surveySettings.expressionVariableDelimiters.end;
 }
+
+// The two live here, not in creator-base.ts, where they were: modules that creator-base imports read
+// them (translation-side-by-side.ts), and importing them from creator-base closed an import cycle.
+export const editableStringRendererName = "svc-string-editor";
+export function isContentElement(element: any) {
+  let current = element;
+  while(!!current) {
+    if (current.isContentElement) {
+      return true;
+    }
+    current = current.parent || current.parentQuestion;
+  }
+  return false;
+}

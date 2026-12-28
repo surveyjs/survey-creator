@@ -1,5 +1,5 @@
 import { DomDocumentHelper, DomWindowHelper } from "survey-core";
-import { SurveyCreatorModel } from "survey-creator-core";
+import { SurveyCreatorModel, TranslationTable } from "survey-creator-core";
 import { getCollabString } from "../collaboration-strings";
 import { buildLocator, resolveLocator } from "../journal/journal-locator";
 import { ElementLockGuard } from "./element-lock";
@@ -307,7 +307,7 @@ export class PresenceOverlay {
       } catch{ /* fall through to the name match */ }
       if (target) {
         const hit = survey.getAllQuestions().find((mx: any) => {
-          const item = mx.rows?.[0]?.["translationData"];
+          const item = TranslationTable.getRowItem(mx);
           return item && item.name === tr.p && item.context === target;
         });
         name = hit?.name ?? null;

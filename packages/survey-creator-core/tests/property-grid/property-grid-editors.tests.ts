@@ -158,6 +158,29 @@ test("boolean displayMode property editor", () => {
   const prop = Serializer.findProperty("boolean", "displayMode");
   expect(PropertyGridEditorCollection.getEditor(prop)).toBeInstanceOf(PropertyGridEditorBooleanDisplayMode);
 });
+test("boolean column displayMode property editor, Bug#8215", () => {
+  const matrix = new QuestionMatrixDynamicModel("q1");
+  const column = matrix.addColumn("col1");
+  column.cellType = "boolean";
+  const propertyGrid = new PropertyGridModelTester(column);
+  const displayModeQuestion = <QuestionDropdownModel>propertyGrid.survey.getQuestionByName("displayMode");
+  expect(displayModeQuestion).toBeTruthy();
+  expect(displayModeQuestion.getType()).toEqual("dropdown");
+  expect(displayModeQuestion.choices.map(c => c.value)).toEqual(["segmented", "radio", "checkbox", "switch"]);
+  expect(displayModeQuestion.value).toEqual("segmented");
+
+  displayModeQuestion.value = "switch";
+  expect((<any>column).displayMode).toEqual("switch");
+  expect((<QuestionBooleanModel>column.templateQuestion).displayMode).toEqual("switch");
+  expect(column.toJSON().displayMode).toEqual("switch");
+
+  (<QuestionBooleanModel>column.templateQuestion).displayMode = "custom";
+  PropertyGridEditorCollection.clearHash();
+  const propertyGridCustom = new PropertyGridModelTester(column);
+  const displayModeQuestionCustom = <QuestionDropdownModel>propertyGridCustom.survey.getQuestionByName("displayMode");
+  expect(displayModeQuestionCustom.choices.map(c => c.value)).toEqual(["segmented", "radio", "checkbox", "switch", "custom"]);
+  expect(displayModeQuestionCustom.value).toEqual("custom");
+});
 test("dropdown property editor", () => {
   var question = new QuestionTextModel("q1");
   var propertyGrid = new PropertyGridModelTester(question);
@@ -1250,8 +1273,10 @@ test("restfull property editor, blockitemvalue[] in choicesByUrl - serialize to 
     const q1JSON = creatorJSON.pages[0].elements[0];
     expect(q1JSON.choicesByUrl).toBeTruthy();
     expect(q1JSON.choicesByUrl.blocks).toHaveLength(2);
-    expect(q1JSON.choicesByUrl.blocks[0].value).toEqual("block1");
-    expect(q1JSON.choicesByUrl.blocks[1].value).toEqual("block2");
+    // An item without other properties can be serialized as its value: "block1" instead of { value: "block1" }
+    const getItemValue = (item: any): any => item?.value ?? item;
+    expect(getItemValue(q1JSON.choicesByUrl.blocks[0])).toEqual("block1");
+    expect(getItemValue(q1JSON.choicesByUrl.blocks[1])).toEqual("block2");
 
     // Simulate JSON editor deactivation - the JSON editor calls creator.changeText on deactivation
     creator.text = creatorText;
@@ -2698,4 +2723,27 @@ test("multiplevalues property with dependsOn drops only the values that are no l
 
   Serializer.removeProperty("question", "tags");
   Serializer.removeProperty("question", "mode");
+});
+test("Expression and condition editors are expressionedit, host events see the same name and title actions", () => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "text", name: "q2" }] };
+  const created: Array<string> = [];
+  creator.onPropertyEditorCreated.add((_, options) => {
+    if (["visibleIf", "defaultValueExpression"].indexOf(options.property.name) > -1) {
+      created.push(options.editor.name + ":" + options.editor.getType());
+    }
+  });
+  const titleActions: Array<string> = [];
+  creator.onPropertyEditorUpdateTitleActions.add((_, options) => {
+    if (options.property.name === "visibleIf") {
+      titleActions.push(options.editor.name + ":" + options.editor.getType() + ":" + options.titleActions.map(a => a.id).join(","));
+    }
+  });
+  creator.selectQuestionByName("q1");
+  const condition = creator.propertyGrid.getQuestionByName("visibleIf");
+  condition.getTitleToolbar();
+  expect(created).toEqual(["visibleIf:expressionedit", "defaultValueExpression:expressionedit"]);
+  expect(titleActions).toEqual(["visibleIf:expressionedit:property-grid-help,property-grid-clear,property-grid-setup"]);
+  expect(condition.rows).toBe(2);
+  expect(condition.textUpdateMode).toBe("onBlur");
 });

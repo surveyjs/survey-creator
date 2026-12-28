@@ -29,6 +29,8 @@ export var fiStrings = {
     checkbox: "Valintaruutu",
     // "Long Text"
     comment: "Kommentti",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rikas teksti",
     // "Image Picker"
     imagepicker: "Kuvanvalitsin",
     // "Ranking"
@@ -184,6 +186,22 @@ export var fiStrings = {
     expressionSyntaxError: "Syntaksivirhe.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Semanttinen virhe.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Tarkoititko {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Lisää kysymys tai muuttuja",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Lisää-toiminto",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Kirjoita hakua varten...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Ehdotuksia",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Palautukset: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Näytä tiedot",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Piilota tiedot",
     // "Toolbox"
     toolbox: "Työkalupakki",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var fiStrings = {
     saved: "Tallennettu",
     // "Error! Editor content is not saved."
     saveError: "Virhe! Editorin sisältöä ei ole tallennettu.",
-    // [Auto-translated] "Language Settings"
-    translationPropertyGridTitle: "Kieliasetukset",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Teeman asetukset",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var fiStrings = {
     translationShowAllStrings: "Näytä kaikki merkkijonot",
     // [Auto-translated] "Used Strings Only"
     translationShowUsedStringsOnly: "Vain käytetyt merkkijonot",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Käytetyt merkkijonot",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Näytettävät merkkijonot",
     // "All Pages"
     translationShowAllPages: "Näytä kaikki sivut",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var fiStrings = {
     translationSource: "Lähde: ",
     // [Auto-translated] "Target: "
     translationTarget: "Kohde: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Elementti",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Lähdekieli",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var fiStrings = {
     translationProgress: "{0} {1} kieliä käännetty",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Oletko varma, että haluat poistaa kaikki käännetyt merkkijonot valitulta kieleleltä?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Muotonäkymä",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Ruudukkonäkymä",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Muoto",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Ruudukko",
+    // [Auto-translated] "View"
+    translationView: "Näytä",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Käännä manuaalisesti",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Tyhjennä kaikki",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Tyhjennetäänkö kaikki käännökset {0}?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Voit palauttaa nämä käännökset Kumoa-toiminnolla.",
+    // [Auto-translated] "Actions"
+    translationActions: "Toiminta",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Lataa CSV-muodossa",
     // [Auto-translated] "Translate strings"
     translateStrings: "Käännä merkkijonot",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var fiStrings = {
     surveyJsonImportButton: "Tuo",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Kopioi leikepöydälle",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "JSON-muoto",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Palauta teema-asetukset oletusasetuksiin",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var fiStrings = {
     choicesLoadedFromWebLinkText: "Siirry asetuksiin",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Ladattujen valintavaihtoehtojen esikatselu",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Ei lausekkeiden joukkoa",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Muokkauslauseke",
     // [Auto-translated] "HTML content will be here."
@@ -822,36 +860,54 @@ export var fiStrings = {
       expression: "Lauseke"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Tietolähde",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Näytä suodatinpiirit",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Näytä Suodattimet-painike",
-      // [Auto-translated] "Show search"
-      showSearch: "Näytä haku",
-      // [Auto-translated] "Search in"
-      searchFields: "Hae",
-      // [Auto-translated] "Presets"
-      items: "Esiasetukset",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Suodatettava kysymys",
+      // [Auto-translated] "Filter fields"
+      fields: "Suodata kenttiä",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Näytä pikasuodattimet",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Näytä hakupalkki",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Haettavat kentät",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Hae paikkamerkkitekstiä",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Näytä Kaikki suodattimet -painike",
+      // [Auto-translated] "Filter presets"
+      presets: "Suodatinesiasetukset",
       // [Auto-translated] "Default preset"
-      defaultItem: "Oletusesiasetus",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Salli useita esiasetuksia",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Salli vastaajien lisätä esiasetuksia"
+      defaultPreset: "Oletusesiasetus",
+      // [Auto-translated] "Show presets"
+      showPresets: "Näytä esiasetukset",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Salli käyttäjien muokata esiasetuksia",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Salli käyttäjien lisätä esiasetuksia",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Salli käyttäjien poistaa esiasetuksia"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Esiasetuksen nimi",
       // [Auto-translated] "Preset title"
       title: "Esiasetettu otsikko",
       // [Auto-translated] "Filter expression"
       expression: "Suodatinlauseke",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Salli muokkaus",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Salli poistaminen"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Salli käyttäjien muokata tätä esiasetusta",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Salli käyttäjien poistaa tämä esiasetus"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Kentän nimi",
+      // [Auto-translated] "Field title"
+      title: "Kenttämestaruus",
+      // [Auto-translated] "Available operators"
+      operators: "Saatavilla olevat operaattorit",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Näytä pikasuodattimissa"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var fiStrings = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Jokainen vaihtoehto erillisessä sarakkeessa",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Salli lajittelu tämän sarakkeen mukaan",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Salli suodatus tämän sarakkeen mukaan"
+      allowSort: "Salli lajittelu tämän sarakkeen mukaan"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1064,8 +1118,8 @@ export var fiStrings = {
     conditionSelectPanel: "Valitse paneeli...",
     // "Press ctrl+space to get expression completion hint"
     aceEditorHelp: "Paina ctrl + välilyönti saadaksesi lausekkeen täydennysvihje",
-    // [Auto-translated] "Review before submit"
-    showPreviewBeforeComplete: "Tarkista ennen lähettämistä",
+    // [Auto-translated] "Preview answers before submitting"
+    showPreviewBeforeComplete: "Esikatsele vastauksia ennen lähettämistä",
     // [Auto-translated] "Enabled by a condition"
     overridingPropertyPrefix: "Ehto ottaa käyttöön",
     // [Auto-translated] "Reset"
@@ -1109,7 +1163,9 @@ export var fiStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Ei lajittelutasoja",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Ei esiasetuksia",
+    "listIsEmpty@filterPresets": "Ei esiasetuksia",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Ei kenttiä",
     // [Auto-translated] "Add choice"
     "addNew@choices": "Lisää valinta",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var fiStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Lisää lajittelutaso",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Lisää esiasetus",
+    "addNew@filterPresets": "Lisää esiasetus",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Lisää kenttä",
     // "Value"
     value: "Arvo",
     // "Text"
@@ -1252,10 +1310,6 @@ export var fiStrings = {
     pageSize: "Rivit per sivu",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Salli käyttäjien lajitella rivejä",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Salli suodatus tämän kysymyksen perusteella",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Suodatinoperaattorit",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Maksimilajittelutasot",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export var fiStrings = {
     ruleIsNotSet: "Sääntö on virheellinen",
     // [Auto-translated] "Add to the survey results"
     includeIntoResult: "Lisää kyselyn tuloksiin",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Laske vain kyselyn päättyessä",
     // "Make the title and description visible"
     showTitle: "Näytä/piilota otsikko",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export var fiStrings = {
     completeText: "Valmis -painikkeen teksti",
     // "\"Review Answers\" button text"
     previewText: "Esikatsele -painikkeen teksti",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Näytä esikatselusivu navigoinnissa",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Esikatsele sivun otsikko navigaatiossa",
     // "\"Edit Answer\" button text"
     editText: "Muokkaa -painikkeen teksti",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var fiStrings = {
     autoFocusFirstQuestion: "Fokusoi ensimmäiseen kysymykseen sivun vaihtuessa",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Ota valintapikakuvakkeet käyttöön",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Näytä muotoilutyökalurivi",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Näytä näppäimistövihjeet",
     // "Question order"
@@ -1814,8 +1876,8 @@ export var fiStrings = {
       sliderSettings: "Liukusäätimen asetukset",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Suodatinasetukset",
-      // [Auto-translated] "Presets"
-      presets: "Esiasetukset",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Suodatinesiasetukset",
       // "Choices from a Web Service"
       choicesByUrl: "Valintoja verkosta",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export var fiStrings = {
       // [Auto-translated] "Hidden"
       off: "Piilotettu"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline-versio"
+    },
     // [Auto-translated] "Sum"
     sum: "Summa",
     // "Count"
@@ -2621,6 +2687,16 @@ export var fiStrings = {
       survey: "Sama kuin kyselyssä",
       // [Auto-translated] "Same as container"
       container: "Sama kuin kontti"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Aina",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Kun editorilla on fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Kun teksti on valittu",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Ei koskaan (vain pikanäppäimet)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export var fiStrings = {
       progressBarLocation: "Määrittää edistymispalkin sijainnin. \"Auto\"-arvo näyttää edistymispalkin kyselyn otsikon ylä- tai alapuolella."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Valitse dynaaminen matriisi, pudotusvalikko tai dynaaminen paneeli, jonka rivejä tai paneeleja suodatin kaventaa.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Valitse monivalintamatriisi tai dynaaminen matriisi suodatetaksesi sen rivejä, tai Dynaaminen paneeli suodattaaksesi sen merkinnät.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Kun valitset kysymyksen kohdasta **Suodatettava kysymys**, Survey Creator lisää näkyvät matriisisarakkeet tai paneelikysymykset suodatinkenttinä. Poista kenttiä, jotta ne suljetaan pois suodatuksesta ja hausta. Voit myös lisätä kenttiä piilotettujen sarakkeiden tai kysymysten perusteella.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Esiasetus otetaan käyttöön kyselyn alkaessa."
+      defaultPreset: "Esiasetus otetaan käyttöön kyselyn alkaessa.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Hakupalkki etsii osumia valituista kentistä. Jätä tyhjäksi etsiäksesi kaikista käytettävissä olevista kentistä."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Käytä kenttien nimiä kiharoissa sulkeissa, esimerkiksi: {price} < 20 ja {category} jokin ['Juomat']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Rajoitukset, joita vastaajat voivat käyttää suodattaakseen tämän kentän perusteella. Jätä tyhjäksi, jotta kaikki kenttään sopivat operaattorit sallitaan.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Valitse operaattorit, joita käyttäjät voivat käyttää suodattaessaan tämän kentän perusteella. Jätä tyhjäksi tarjotaksesi kaikki kenttätyypin tukemat operaattorit."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Sarakkeen tunnus, joka ei näy vastaajille.",
@@ -3176,6 +3258,8 @@ export var fiStrings = {
     navigationButtonsLocation: "Määrittää navigointipainikkeiden sijainnin sivulla.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Ota esikatselusivu käyttöön vain kaikilla kysymyksillä tai vastatuilla kysymyksillä.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Lisää esikatselusivun sisällysluettelon viimeisenä vaiheena ja \"Valmiit sivut\" -tyypin etenemispalkkiin.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Koskee kaikkia kyselyn kysymyksiä. Tämä asetus voidaan ohittaa otsikon tasaussäännöillä alemmilla tasoilla: paneeli, sivu tai kysymys. Alemman tason asetus ohittaa korkeammalla tasolla olevat.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var fiStrings = {
     calculatedValues: "Mukautetut muuttujat toimivat väli- tai apumuuttujina, joita käytetään lomakelaskelmissa. He ottavat vastaajan syötteet lähdearvoina. Jokaisella mukautetulla muuttujalla on yksilöllinen nimi ja lauseke, johon se perustuu.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Valitse tämä, jos haluat, että lausekkeen laskettu arvo tallennetaan yhdessä kyselyn tulosten kanssa.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Kun arvo on valittu, se pysyy tyhjänä, kunnes vastaaja suorittaa kyselyn. Jätä tämä asetus pois päältä, jos arvoa täytyy päivittää vastausten muuttuessa tai jos ehto, laukaisin tai muu lauseke käyttää sitä kyselyn aikana.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Käynnistin on tapahtuma tai ehto, joka perustuu lausekkeeseen. Kun lausekkeen arvoksi on arvioitu \"tosi\", käynnistin käynnistää toiminnon. Tällaisella toiminnalla voi valinnaisesti olla kohdekysymys, johon se vaikuttaa.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export var fiStrings = {
     valueFalse: "Arvo, joka tallennetaan kyselyn tuloksiin, kun vastaajat antavat kielteisen vastauksen.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Tätä asetusta ei suositella poistettavaksi käytöstä, koska se ohittaa esikatselukuvan ja vaikeuttaa käyttäjän ymmärtämistä, onko tiedostot ladattu.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Lisää pudotusvalikon jokaiseen järjestettyyn valintaan asettaakseen sen sijainnin ilman vetämistä.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Ota käyttöön, jos haluat luokitella vain valitut vaihtoehdot. Käyttäjät vetävät valitut kohteet valintaluettelosta järjestääkseen ne sijoitusalueella.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export var fiStrings = {
     backgroundImageAttachment: "Taustakuvan liite", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Taustan peittävyys", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Ota sijoitus käyttöön pudotusvalikko",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Salli valikoiva sijoitus",
     // [Auto-translated] "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export var fiStrings = {
         title: "Sarake 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Laskee kokonaiset vuodet syntymäpäivästä.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Syntymäaika, yleensä luetaan kysymyksestä, kuten {birthdate}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Laskee yksittäisesti tai taulukoissa annettujen lukujen keskiarvon.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Yksittäiset luvut tai lukutaulukot keskiarvoistettavaksi."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Laskee määritellyn tietokentän lukujen keskiarvon kokoelmassa.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Luettavien kohteiden kokoelma, kuten Multi-Select Matrix, Dynamic Matrix tai Dynamic Panel -vastaus, johon viitataan '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Keskiarvoistettavan tietokentän lainausmerkitty nimi, kuten matriisisarake tai paneelikysymys nimeltä ''määrä''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Lauseke, joka valitsee kohteet niiden kenttäarvojen perusteella, kuten '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Laskee yksittäiset arvot ja taulukon kohteet yhdessä, mukaan lukien sisäkkäisissä taulukoissa olevat kohteet. Ohittaa 'null' ja 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Yksittäiset arvot tai arvotaulukot, jotka lasketaan."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Laskee, kuinka monella kohteella määritetyssä tietokentässä on ei-tyhjä arvo.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Luettavien kohteiden kokoelma, kuten Multi-Select Matrix, Dynamic Matrix tai Dynamic Panel -vastaus, johon viitataan '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Tietokentän lainausmerkitty nimi arvon tarkistamista varten, kuten matriisisarake tai paneelikysymys nimeltä ''määrä''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Lauseke, joka valitsee kohteet niiden kenttäarvojen perusteella, kuten '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Palauttaa nykyisen päivämäärän ja ajan."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Vanhentunut. Käytä sen sijaan year()-funktiota."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Siirtää päivämäärää tietyllä määrällä aikayksiköitä.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Muutospäivä.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Lisättävien yksiköiden määrä. Käytä negatiivista lukua vähentämiseen.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Yksikkö, johon lisätään tai vähennetään. Käytä 'päiviä' (oletus), 'tunteja', 'minuutteja', 'sekunteja', 'kuukausia' tai 'vuosia'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Mittaa kahden päivämäärän erotuksen pyydetyssä yksikössä.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Vertailun aloituspäivä.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Vertailun päättymispäivä.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Tuloksen yksikkö. Käytä 'päiviä' (oletus), 'tunteja', 'minuutteja', 'sekunteja', 'kuukausia' tai 'vuosia'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Erottaa kuukauden päivän päivämäärästä numerona 1–31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Päivämääräarvo, kuten {startDate}. Käyttää tämän päivän päivämäärää, jos se on jätetty pois tai tyhjä."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Vanhentunut. Käytä diffDays()-funktiota sen sijaan."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Etsii näyttötekstiä kysymyksen vastausta varten.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Kysymyksen lainattu nimi, kuten 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Etsittävä vastaus, kuten valinnan tallennettu arvo. Käyttää nykyistä vastausta, jos se on jätetty pois tai tyhjä."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Palauttaa vastauksen, jonka vastaaja syötti kysymykseen: valinnan tai 'Muu'-kohdan ja kysymyksen kommentin.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Lainaus: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Muuntaa arvon JavaScript-päivämääräksi.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Päivämääräkysymyksen vastaus tai päivämäärämerkkijono, kuten '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Vanhentunut. Käytä sen sijaan year()-funktiota."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Palauttaa true:n, kun kyselydatassa on avain, vaikka sen arvo olisi tyhjä (\"\", null, {} tai []), ja epätosi, kun avain puuttuu.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Arvon nimi tai polku, lainausmerkitty: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Valitsee kahden arvon välillä ehdon perusteella.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Lauseke, joka määrittää, minkä arvon palautetaan.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Tulos, kun ehto on totuudenmukainen.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Tulos, kun ehto on väärä."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Palauttaa true, jos jokainen kysymys määritetyllä sivulla tai paneelissa läpäisee validoinnin.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Validoitava sivun tai paneelin lainausmerkitty nimi, kuten 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Palauttaa true, kun kysely on vain luku -tilassa tai esikatselutilassa."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Löytää suurimman määrän yksittäisistä argumenteista ja taulukon kohteista.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Yksittäisiä numeroita tai numerotaulukoita vertailtavaksi."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Löytää suurimman numeron tietokentästä. Palauttaa kyseisen numeron tai arvon toisesta samassa kohteessa olevasta kentästä.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Luettavien kohteiden kokoelma, kuten Multi-Select Matrix, Dynamic Matrix tai Dynamic Panel -vastaus, johon viitataan '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Vertailtavan tietokentän lainausmerkitty nimi, kuten matriisisarake tai paneelikysymys nimeltä ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Lainausmerkityn tietokentän nimi tai suodatinlauseke. Jos annat kentän nimen, tulos tulee kohteesta, jolla on suurin numero.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Lauseke, joka valitsee kohteet niiden kenttäarvojen perusteella, kuten '{price} > 0'. Käytä tätä parametria, kun 'returnFieldOrFilter' määrittää tietokentän."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Löytää pienimmän määrän yksittäisistä argumenteista ja taulukon kohteista.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Yksittäisiä numeroita tai numerotaulukoita vertailtavaksi."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Löytää pienimmän numeron tietokentästä. Palauttaa kyseisen numeron tai arvon toisesta saman kohteen kentästä.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Luettavien kohteiden kokoelma, kuten Multi-Select Matrix, Dynamic Matrix tai Dynamic Panel -vastaus, johon viitataan '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Vertailtavan tietokentän lainausmerkitty nimi, kuten matriisisarake tai paneelikysymys nimeltä ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Lainausmerkityn tietokentän nimi tai suodatinlauseke. Jos annat kentän nimen, tulos tulee kohteesta, jolla on pienin numero.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Lauseke, joka valitsee kohteet niiden kenttäarvojen perusteella, kuten '{price} > 0'. Käytä tätä parametria, kun 'returnFieldOrFilter' määrittää tietokentän."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Poimee kuukauden päivämäärästä numerona 1. (tammikuu) – 12. (joulukuu).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Päivämääräarvo, kuten {startDate}. Käyttää tämän päivän päivämäärää, jos se on jätetty pois tai tyhjä."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Vanhentunut. Käytä sen sijaan ominaisuusviitettä kuten '{$q 1.visible}'.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Kysymyksen lainattu nimi, kuten 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Luettavan ominaisuuden lainausmerkitty nimi, kuten 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Pyöristää luvun lähimpään arvoon määritetyllä tarkkuudella.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Kierrosluku.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Desimaalien lukumäärä. Oletusarvo on 0 pyöristettäessä kokonaislukuon."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Poimii osan tekstistä käyttäen nollapohjaisia merkkisijainteja.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Teksti, josta poimitaan. Numerot muunnetaan merkkijonoiksi ennen merkkien poimimista.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Ensimmäisen mukaan ottavan merkin nolla-pohjainen sijainti.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Nollapohjainen sijainti ensimmäiselle pois jätetylle merkille. Oletuksena on tekstin loppu."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Lisää lukuja yksittäisistä argumenteista ja taulukoista, mukaan lukien sisäkkäiset taulukot.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Yksittäiset numerot tai numerotaulukot lisättäväksi."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Lisää määritetyn tietokentän numerot kokoelmaan kohteita.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Luettavien kohteiden kokoelma, kuten Multi-Select Matrix, Dynamic Matrix tai Dynamic Panel -vastaus, johon viitataan '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Summattavan tietokentän lainausmerkitty nimi, kuten matriisisarake tai paneelikysymys nimeltä ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Lauseke, joka valitsee kohteet niiden kenttäarvojen perusteella, kuten '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Palauttaa tämän päivän päivämäärän, jonka aika on asetettu arvoon '00:00:00.000'. Voit lisätä tai vähentää päiviä.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Päiviä siirtyä tästä päivästä. Oletusarvo on 0. Käytä eilistä -1."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Hylkää numerot, jotka ylittävät määritetyn desimaalimäärän.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Luku, joka leikataan.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Säilytettävien desimaalien määrä. Oletuksena arvo on 0, jolloin säilytetään vain kokonaislukuosa."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Poimee viikonpäivän päivämäärästä numerona 0:sta (sunnuntai) kuuteen (lauantai).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Päivämääräarvo, kuten {startDate}. Käyttää tämän päivän päivämäärää, jos se on jätetty pois tai tyhjä."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Poimii kalenterivuoden päivämäärästä.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Päivämääräarvo, kuten {startDate}. Käyttää tämän päivän päivämäärää, jos se on jätetty pois tai tyhjä."
+      }
+    }
   }
 };
 setupLocale({ localeCode: "fi", strings: fiStrings });

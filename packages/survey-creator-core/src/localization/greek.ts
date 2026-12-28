@@ -29,6 +29,8 @@ export var grStrings = {
     checkbox: "Πολλαπλές Επιλογές",
     // "Long Text"
     comment: "Κείμενο Πολλών Γραμμών",
+    // [Auto-translated] "Rich Text"
+    richtext: "Πλούσιο Κείμενο",
     // "Image Picker"
     imagepicker: "Επιλογή Εικόνας",
     // "Ranking"
@@ -184,6 +186,22 @@ export var grStrings = {
     expressionSyntaxError: "Συντακτικό σφάλμα.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Σημασιολογικό σφάλμα.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Εννοούσες {0};",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Εισαγωγή ερώτησης ή μεταβλητής",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Συνάρτηση Insert",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Πληκτρολογήστε για αναζήτηση...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Προτάσεις",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Επιστροφές: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Δείτε λεπτομέρειες",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Απόκρυψη λεπτομερειών",
     // "Toolbox"
     toolbox: "Εργαλειοθήκη",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var grStrings = {
     saved: "Αποθηκεύτηκε",
     // "Error! Editor content is not saved."
     saveError: "Σφάλμα! Το περιεχόμενο δεν αποθηκεύτηκε.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Ρυθμίσεις Γλώσσας",
     // "Theme Settings"
     themePropertyGridTitle: "Ρυθμίσεις Θέματος",
     // "Add Language"
@@ -240,6 +256,10 @@ export var grStrings = {
     translationShowAllStrings: "Όλες οι Συμβολοσειρές",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Μόνο Χρησιμοποιούμενες Συμβολοσειρές",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Χρησιμοποιημένες Χορδές",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Συμβολοσειρές προς εμφάνιση",
     // "All Pages"
     translationShowAllPages: "Όλες οι Σελίδες",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var grStrings = {
     translationSource: "Πηγή: ",
     // "Target: "
     translationTarget: "Προορισμός: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Στοιχείο",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Γλώσσα-πηγή",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var grStrings = {
     translationProgress: "{0} μεταφρασμένων συμβολοσειρών {1}",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Είστε βέβαιοι ότι θέλετε να διαγράψετε όλες τις μεταφρασμένες συμβολοσειρές για την επιλεγμένη γλώσσα;",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Προβολή φόρμας",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Προβολή πλέγματος",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Μορφή",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Πλέγμα",
+    // [Auto-translated] "View"
+    translationView: "Προβολή",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Μετάφραση Χειροκίνητα",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Καθαρισμός Όλων",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Να καθαρίσω όλες τις μεταφράσεις για {0};",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Μπορείς να επαναφέρεις αυτές τις μεταφράσεις με την «Αναίρεση».",
+    // [Auto-translated] "Actions"
+    translationActions: "Ενέργειες",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Λήψη ως CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Μετάφραση συμβολοσειρών",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var grStrings = {
     surveyJsonImportButton: "Εισαγωγή",
     // "Copy to clipboard"
     surveyJsonCopyButton: "Αντιγραφή στο πρόχειρο",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Μορφή JSON",
     // "Reset theme settings to default"
     themeResetButton: "Επαναφορά θέματος",
     // "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var grStrings = {
     choicesLoadedFromWebLinkText: "Μετάβαση στις ρυθμίσεις",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Προεπισκόπηση επιλογών",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Δεν έχει οριστεί καμία έκφραση",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Επεξεργασία έκφρασης",
     // "HTML content will be here."
@@ -822,36 +860,54 @@ export var grStrings = {
       expression: "Έκφραση"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Πηγή δεδομένων",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Εμφάνιση τσιπ φίλτρου",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Εμφάνιση του κουμπιού Φίλτρα",
-      // [Auto-translated] "Show search"
-      showSearch: "Εμφάνιση αναζήτησης",
-      // [Auto-translated] "Search in"
-      searchFields: "Αναζήτηση σε",
-      // [Auto-translated] "Presets"
-      items: "Προεπιλογές",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Ερώτηση προς φιλτράρισμα",
+      // [Auto-translated] "Filter fields"
+      fields: "Φιλτράρισμα πεδίων",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Εμφάνιση γρήγορων φίλτρων",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Εμφάνιση γραμμής αναζήτησης",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Πεδία προς αναζήτηση",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Αναζήτηση κειμένου κράτησης θέσης",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Κουμπί Εμφάνιση Όλων των Φίλτρων",
+      // [Auto-translated] "Filter presets"
+      presets: "Προεπιλογές φίλτρων",
       // [Auto-translated] "Default preset"
-      defaultItem: "Προεπιλεγμένη προεπιλογή",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Επιτρέψτε πολλαπλές προεπιλογές",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Επιτρέψτε στους συμμετέχοντες να προσθέτουν προεπιλογές"
+      defaultPreset: "Προεπιλεγμένη προεπιλογή",
+      // [Auto-translated] "Show presets"
+      showPresets: "Εμφάνιση προεπιλογών",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Επιτρέψτε στους χρήστες να επεξεργάζονται προεπιλογές",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Επιτρέψτε στους χρήστες να προσθέτουν προεπιλογές",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Επιτρέψτε στους χρήστες να διαγράφουν προεπιλογές"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Όνομα προεπιλογής",
       // [Auto-translated] "Preset title"
       title: "Τίτλος προεπιλογής",
       // [Auto-translated] "Filter expression"
       expression: "Έκφραση φίλτρου",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Επιτρέψτε την επεξεργασία",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Επιτρέψτε τη διαγραφή"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Επιτρέψτε στους χρήστες να επεξεργάζονται αυτήν την προεπιλογή",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Επιτρέψτε στους χρήστες να διαγράψουν αυτήν την προεπιλογή"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Όνομα πεδίου",
+      // [Auto-translated] "Field title"
+      title: "Τίτλος πεδίου",
+      // [Auto-translated] "Available operators"
+      operators: "Διαθέσιμοι τελεστές",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Εμφάνιση σε γρήγορα φίλτρα"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var grStrings = {
       // "Each option in a separate column"
       showInMultipleColumns: "Κάθε επιλογή σε ξεχωριστή στήλη",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Να επιτρέπεται η ταξινόμηση κατά αυτήν τη στήλη",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Επιτρέπεται το φιλτράρισμα με βάση αυτή τη στήλη"
+      allowSort: "Να επιτρέπεται η ταξινόμηση κατά αυτήν τη στήλη"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1163,9 @@ export var grStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Χωρίς επίπεδα ταξινόμησης",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Χωρίς προεπιλογές",
+    "listIsEmpty@filterPresets": "Χωρίς προεπιλογές",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Χωρίς πεδία",
     // "Add new choice"
     "addNew@choices": "Προσθήκη νέας επιλογής",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var grStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Προσθήκη επιπέδου ταξινόμησης",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Προσθήκη προεπιλογής",
+    "addNew@filterPresets": "Προσθήκη προεπιλογής",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Προσθήκη πεδίου",
     // "Value"
     value: "Τιμή",
     // "Text"
@@ -1252,10 +1310,6 @@ export var grStrings = {
     pageSize: "Σειρές ανά σελίδα",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Να επιτρέπεται στους χρήστες η ταξινόμηση γραμμών",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Να επιτρέπεται το φιλτράρισμα με βάση αυτή την ερώτηση",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Τελεστές φίλτρων",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Μέγιστα επίπεδα ταξινόμησης",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export var grStrings = {
     ruleIsNotSet: "Ο κανόνας είναι λανθασμένος",
     // "Add to the survey results"
     includeIntoResult: "Προσθήκη στα αποτελέσματα έρευνας",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Υπολογισμός μόνο κατά την ολοκλήρωση της έρευνας",
     // "Make the title and description visible"
     showTitle: "Εμφάνιση τίτλου και περιγραφής",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export var grStrings = {
     completeText: "Κείμενο κουμπιού \"Ολοκλήρωση Έρευνας\"",
     // "\"Review Answers\" button text"
     previewText: "Κείμενο κουμπιού \"Ανασκόπηση Απαντήσεων\"",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Εμφάνιση της σελίδας προεπισκόπησης στην πλοήγηση",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Προεπισκόπηση τίτλου σελίδας στην πλοήγηση",
     // "\"Edit Answer\" button text"
     editText: "Κείμενο κουμπιού \"Επεξεργασία Απάντησης\"",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var grStrings = {
     autoFocusFirstQuestion: "Εστίαση στην πρώτη ερώτηση της νέας σελίδας",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Ενεργοποίηση συντομεύσεων επιλογής",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Εμφάνιση γραμμής εργαλείων μορφοποίησης",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Εμφάνιση υποδείξεων πληκτρολογίου",
     // "Question order"
@@ -1814,8 +1876,8 @@ export var grStrings = {
       sliderSettings: "Ρυθμίσεις ρυθμιστικού",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Ρυθμίσεις Φίλτρου",
-      // [Auto-translated] "Presets"
-      presets: "Προεπιλογές",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Προεπιλογές Φίλτρων",
       // "Choices from a Web Service"
       choicesByUrl: "Επιλογές από Web Service",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export var grStrings = {
       // "Hidden"
       off: "Κρυφό"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Ενσωματωμένο"
+    },
     // "Sum"
     sum: "Άθροισμα",
     // "Count"
@@ -2621,6 +2687,16 @@ export var grStrings = {
       survey: "Ίδιο με την έρευνα",
       // "Same as container"
       container: "Ίδιο με το κοντέινερ"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Πάντα",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Όταν ο επεξεργαστής έχει εστίαση",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Όταν είναι επιλεγμένο κείμενο",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Ποτέ (μόνο συντομεύσεις πληκτρολογίου)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export var grStrings = {
       progressBarLocation: "Ορίζει την τοποθεσία της γραμμής προόδου. Η τιμή \"Αυτόματα\" εμφανίζει τη γραμμή προόδου πάνω ή κάτω από την κεφαλίδα της έρευνας."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Επιλέξτε έναν δυναμικό πίνακα, έναν πίνακα αναδυόμενου μενού ή ένα δυναμικό πάνελ του οποίου τις γραμμές ή πάνελ περιορίζει το φίλτρο.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Επιλέξτε έναν Πίνακα Πολλαπλής Επιλογής ή έναν Δυναμικό Πίνακα για να φιλτράρετε τις γραμμές του, ή έναν Δυναμικό Πίνακα για να φιλτράρετε τις καταχωρήσεις του.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Όταν επιλέγετε μια ερώτηση κάτω από **Ερώτηση προς φιλτράρισμα**, το Survey Creator προσθέτει τις ορατές στήλες πίνακα ή τις ερωτήσεις πάνελ ως πεδία φίλτρου. Αφαιρέστε πεδία για να τα εξαιρέσετε από το φιλτράρισμα και την αναζήτηση. Μπορείτε επίσης να προσθέσετε πεδία βασισμένα σε κρυφές στήλες ή ερωτήσεις.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Η προεπιλογή που εφαρμόζεται όταν ξεκινά η έρευνα."
+      defaultPreset: "Η προεπιλογή που εφαρμόζεται όταν ξεκινά η έρευνα.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Η γραμμή αναζήτησης αναζητά αντιστοιχίες στα επιλεγμένα πεδία. Αφήστε κενό για αναζήτηση σε όλα τα διαθέσιμα πεδία."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Χρησιμοποιήστε ονόματα πεδίων σε αγκύλες, για παράδειγμα: {price} < 20 και {category} οποιοδήποτε από τα ['Drinks']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Περιορίζει τους τελεστές που μπορούν να χρησιμοποιήσουν οι ερωτώμενοι για να φιλτράρουν με βάση αυτό το πεδίο. Αφήστε κενό για να επιτρέψετε σε όλους τους τελεστές που ταιριάζουν στο πεδίο.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Επιλέξτε τους τελεστές που μπορούν να εφαρμόσουν οι χρήστες κατά το φιλτράρισμα με βάση αυτό το πεδίο. Αφήστε κενό για να προσφέρετε σε όλους τους τελεστές που υποστηρίζονται από τον τύπο πεδίου."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Ένα ID στήλης που δεν είναι ορατό στους συμμετέχοντες.",
@@ -3176,6 +3258,8 @@ export var grStrings = {
     navigationButtonsLocation: "Ορίζει την τοποθεσία των κουμπιών πλοήγησης στη σελίδα.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Ενεργοποιεί τη σελίδα προεπισκόπησης με όλες τις ή μόνο τις απαντημένες ερωτήσεις.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Προσθέτει τη σελίδα προεπισκόπησης ως το τελευταίο βήμα στον πίνακα περιεχομένων και στη γραμμή προόδου τύπου «Ολοκληρωμένες σελίδες».",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Εφαρμόζεται σε όλες τις ερωτήσεις εντός της έρευνας. Αυτή η ρύθμιση μπορεί να παρακαμφθεί από τους κανόνες στοίχισης τίτλων σε χαμηλότερα επίπεδα: πάνελ, σελίδα ή ερώτηση. Μια ρύθμιση χαμηλότερου επιπέδου παρακάμπτει αυτές σε υψηλότερο επίπεδο.",
     // "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var grStrings = {
     calculatedValues: "Οι προσαρμοσμένες μεταβλητές χρησιμεύουν ως ενδιάμεσες ή βοηθητικές μεταβλητές που χρησιμοποιούνται σε υπολογισμούς φόρμας. Παίρνουν τις τιμές εισόδου του συμμετέχοντα ως πηγές τιμών. Κάθε προσαρμοσμένη μεταβλητή έχει ένα μοναδικό όνομα και μια έκφραση στην οποία βασίζεται.",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Επιλέξτε αν θέλετε η υπολογισμένη τιμή της έκφρασης να αποθηκευτεί μαζί με τα αποτελέσματα της έρευνας.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Όταν επιλεγεί, η τιμή παραμένει κενή μέχρι ο ερωτώμενος να ολοκληρώσει την έρευνα. Αφήστε αυτή τη ρύθμιση απενεργοποιημένη αν η τιμή χρειάζεται να ενημερώνεται καθώς αλλάζουν οι απαντήσεις ή αν κάποια συνθήκη, trigger ή άλλη έκφραση τη χρησιμοποιεί κατά τη διάρκεια της έρευνας.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Ένας ενεργοποιητής είναι ένα γεγονός ή συνθήκη που βασίζεται σε μια έκφραση. Μόλις η έκφραση αξιολογηθεί σε \"αληθές\", ο ενεργοποιητής προκαλεί μια ενέργεια. Μια τέτοια ενέργεια μπορεί προαιρετικά να έχει μια στόχο ερώτηση την οποία επηρεάζει.",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export var grStrings = {
     valueFalse: "Μια τιμή που αποθηκεύεται στα αποτελέσματα της έρευνας όταν οι συμμετέχοντες δίνουν αρνητική απάντηση.",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Δεν συνιστάται να απενεργοποιήσετε αυτήν την επιλογή, καθώς παρακάμπτει την εικόνα προεπισκόπησης και καθιστά δύσκολο για έναν χρήστη να καταλάβει αν τα αρχεία έχουν ανέβει.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Προσθέτει ένα αναδυόμενο μενού σε κάθε επιλογή κατάταξης για να ορίσετε τη θέση της χωρίς σύρσιμο.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Ενεργοποιήστε για να κατατάξετε μόνο τις επιλεγμένες επιλογές. Οι χρήστες θα σύρουν τα επιλεγμένα στοιχεία από τη λίστα επιλογών για να τα κατατάξουν στην περιοχή κατάταξης.",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export var grStrings = {
     backgroundImageAttachment: "Συνημμένο εικόνας φόντου", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Διαφάνεια φόντου", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Ενεργοποίηση αναδυόμενου μενού κατάταξης",
     // "Allow selective ranking"
     selectToRankEnabled: "Επιτρέψτε την επιλεκτική κατάταξη",
     // "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export var grStrings = {
         title: "Στήλη 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Υπολογίζει τον αριθμό των πλήρων ετών από μια ημερομηνία γέννησης.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Η ημερομηνία γέννησης, συνήθως διαβάζεται από μια ερώτηση όπως {birthdate}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Υπολογίζει τον μέσο όρο των αριθμών που παρέχονται μεμονωμένα ή σε πίνακες.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Ατομικοί αριθμοί ή πίνακες αριθμών για μέσο όρο."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Υπολογίζει τον μέσο όρο των αριθμών από ένα συγκεκριμένο πεδίο δεδομένων σε μια συλλογή αντικειμένων.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Η συλλογή αντικειμένων προς ανάγνωση, όπως μια απάντηση Multi-Select Matrix, Dynamic Matrix ή Dynamic Panel που αναφέρεται ως '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Το αναφερόμενο όνομα του πεδίου δεδομένων για μέσο όρο, όπως μια στήλη πίνακα ή ερώτηση πάνελ με όνομα ''ποσότητα''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Μια έκφραση που επιλέγει στοιχεία με βάση τις τιμές των πεδίων τους, όπως '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Μετρά μεμονωμένες τιμές και στοιχεία πίνακα μαζί, συμπεριλαμβανομένων των στοιχείων σε εμφωλευμένους πίνακες. Παραλείπει τα 'null' και 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Ατομικές τιμές ή πίνακες τιμών προς καταμέτρηση."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Μετρά πόσα αντικείμενα έχουν μη κενή τιμή στο καθορισμένο πεδίο δεδομένων.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Η συλλογή αντικειμένων προς ανάγνωση, όπως μια απάντηση Multi-Select Matrix, Dynamic Matrix ή Dynamic Panel που αναφέρεται ως '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Το όνομα σε εισαγωγικά του πεδίου δεδομένων για τον έλεγχο μιας τιμής, όπως μια στήλη πίνακα ή ερώτηση πάνελ με όνομα ''ποσότητα''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Μια έκφραση που επιλέγει στοιχεία με βάση τις τιμές των πεδίων τους, όπως '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Επιστρέφει την τρέχουσα ημερομηνία και ώρα."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Παρωχημένο. Χρησιμοποιήστε τη συνάρτηση year() αντί γι' αυτό."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Μετατοπίζει μια ημερομηνία κατά έναν δεδομένο αριθμό χρονικών μονάδων.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Η ημερομηνία της αλλαγής.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Αριθμός μονάδων προς πρόσθεση. Χρησιμοποιήστε αρνητικό αριθμό για αφαίρεση.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Μονάδα για πρόσθεση ή αφαίρεση. Χρησιμοποιήστε 'ημέρες' (προεπιλογή), 'ώρες', 'λεπτά', 'δευτερόλεπτα', 'μήνες' ή 'χρόνια'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Μετρά τη διαφορά μεταξύ δύο ημερομηνιών στη ζητούμενη μονάδα.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Η ημερομηνία έναρξης της σύγκρισης.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Η ημερομηνία λήξης της σύγκρισης.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Μονάδα του αποτελέσματος. Χρησιμοποιήστε 'ημέρες' (προεπιλογή), 'ώρες', 'λεπτά', 'δευτερόλεπτα', 'μήνες' ή 'χρόνια'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Εξάγει την ημέρα του μήνα από μια ημερομηνία ως αριθμό από το 1 έως το 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Μια τιμή ημερομηνίας, όπως {startDate}. Χρησιμοποιεί τη σημερινή ημερομηνία αν παραληφθεί ή είναι κενή."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Παρωχημένο. Χρησιμοποιήστε τη συνάρτηση diffDays() αντί γι' αυτό."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Αναζητά το κείμενο εμφάνισης για την απάντηση μιας ερώτησης.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Το αναφερόμενο όνομα της ερώτησης, όπως 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Η απάντηση που θα αναζητηθεί, όπως η αποθηκευμένη τιμή μιας επιλογής. Χρησιμοποιεί την τρέχουσα απάντηση αν παραληφθεί ή είναι κενή."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Επιστρέφει το σχόλιο που εισήγαγε ένας ερωτώμενος για μια ερώτηση: αυτό της συγκεκριμένης επιλογής, ή του στοιχείου 'Άλλο' και του σχολίου της ερώτησης.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Παρατίθεται: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Μετατρέπει μια τιμή σε ημερομηνία JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Απάντηση σε ερώτηση ημερομηνίας ή συμβολοσειρά ημερομηνίας, όπως '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Παρωχημένο. Χρησιμοποιήστε τη συνάρτηση year() αντί γι' αυτό."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Επιστρέφει true όταν τα δεδομένα της έρευνας κρατούν το κλειδί, ακόμα και όταν η τιμή τους είναι κενή (\"\", null, {} ή []), και false όταν λείπει το κλειδί.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Ένα όνομα τιμής ή μια διαδρομή, σε εισαγωγικά: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Επιλέγει μεταξύ δύο τιμών βάσει μιας συνθήκης.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Μια έκφραση που καθορίζει ποια τιμή θα επιστραφεί.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Το αποτέλεσμα όταν η συνθήκη είναι αληθής.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Το αποτέλεσμα όταν η κατάσταση είναι ψευδής."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Επιστρέφει true αν κάθε ερώτηση στη συγκεκριμένη σελίδα ή πίνακα περάσει την επικύρωση.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Το όνομα σε εισαγωγικά της σελίδας ή του πίνακα που θα επικυρωθεί, όπως 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Επιστρέφει true όταν η έρευνα βρίσκεται σε λειτουργία προβολής μόνο για ανάγνωση ή σε λειτουργία προεπισκόπησης."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Βρίσκει τον μεγαλύτερο αριθμό μεταξύ μεμονωμένων ορισμάτων και στοιχείων πίνακα.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Μεμονωμένοι αριθμοί ή πίνακες αριθμών για σύγκριση."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Βρίσκει τον μεγαλύτερο αριθμό σε ένα πεδίο δεδομένων. Επιστρέφει αυτόν τον αριθμό ή μια τιμή από άλλο πεδίο στο ίδιο στοιχείο.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Η συλλογή αντικειμένων προς ανάγνωση, όπως μια απάντηση Multi-Select Matrix, Dynamic Matrix ή Dynamic Panel που αναφέρεται ως '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Το αναφερόμενο όνομα του πεδίου δεδομένων προς σύγκριση, όπως μια στήλη πίνακα ή ερώτηση πάνελ με όνομα ''τιμή''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Ένα όνομα πεδίου δεδομένων σε εισαγωγικά ή μια έκφραση φίλτρου. Αν περάσετε ένα όνομα πεδίου, το αποτέλεσμα προέρχεται από το στοιχείο με τον μεγαλύτερο αριθμό.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Μια έκφραση που επιλέγει στοιχεία με βάση τις τιμές των πεδίων τους, όπως '{price} > 0'. Χρησιμοποιήστε αυτήν την παράμετρο όταν το 'returnFieldOrFilter' καθορίζει ένα πεδίο δεδομένων."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Βρίσκει τον μικρότερο αριθμό μεταξύ μεμονωμένων ορισμάτων και στοιχείων πίνακα.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Μεμονωμένοι αριθμοί ή πίνακες αριθμών για σύγκριση."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Βρίσκει τον μικρότερο αριθμό σε ένα πεδίο δεδομένων. Επιστρέφει αυτόν τον αριθμό ή μια τιμή από άλλο πεδίο στο ίδιο στοιχείο.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Η συλλογή αντικειμένων προς ανάγνωση, όπως μια απάντηση Multi-Select Matrix, Dynamic Matrix ή Dynamic Panel που αναφέρεται ως '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Το αναφερόμενο όνομα του πεδίου δεδομένων προς σύγκριση, όπως μια στήλη πίνακα ή ερώτηση πάνελ με όνομα ''τιμή''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Ένα όνομα πεδίου δεδομένων σε εισαγωγικά ή μια έκφραση φίλτρου. Αν περάσετε ένα όνομα πεδίου, το αποτέλεσμα προέρχεται από το στοιχείο με τον μικρότερο αριθμό.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Μια έκφραση που επιλέγει στοιχεία με βάση τις τιμές των πεδίων τους, όπως '{price} > 0'. Χρησιμοποιήστε αυτήν την παράμετρο όταν το 'returnFieldOrFilter' καθορίζει ένα πεδίο δεδομένων."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Εξάγει τον μήνα από μια ημερομηνία ως αριθμό από 1 (Ιανουάριος) έως 12 (Δεκέμβριος).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Μια τιμή ημερομηνίας, όπως {startDate}. Χρησιμοποιεί τη σημερινή ημερομηνία αν παραληφθεί ή είναι κενή."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Παρωχημένο. Χρησιμοποιήστε μια αναφορά ιδιότητας όπως '{$q 1.visible}' αντ' αυτού.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Το αναφερόμενο όνομα της ερώτησης, όπως 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Το όνομα της ιδιότητας που πρέπει να διαβαστεί σε εισαγωγικά, όπως 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Στρογγυλοποιεί έναν αριθμό στην πλησιέστερη τιμή με την καθορισμένη ακρίβεια.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Ο αριθμός που θα στρογγυλοποιηθεί.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Αριθμός δεκαδικών ψηφίων. Η προεπιλογή είναι 0 για στρογγυλοποίηση σε ακέραιο αριθμό."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Εξάγει ένα τμήμα κειμένου χρησιμοποιώντας θέσεις χαρακτήρων με μηδενική βάση.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Το κείμενο από το οποίο θα γίνει εξαγωγή. Οι αριθμοί μετατρέπονται σε συμβολοσειρές πριν εξαχθούν οι χαρακτήρες.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Μηδενική θέση του πρώτου χαρακτήρα που θα συμπεριληφθεί.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Μηδενική θέση του πρώτου χαρακτήρα που θα αποκλειστεί. Προεπιλογή στο τέλος του κειμένου."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Προσθέτει αριθμούς από μεμονωμένα ορίσματα και πίνακες, συμπεριλαμβανομένων εμφωλευμένων πινάκων.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Μεμονωμένοι αριθμοί ή πίνακες αριθμών για πρόσθεση."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Προσθέτει τους αριθμούς από ένα συγκεκριμένο πεδίο δεδομένων σε μια συλλογή στοιχείων.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Η συλλογή αντικειμένων προς ανάγνωση, όπως μια απάντηση Multi-Select Matrix, Dynamic Matrix ή Dynamic Panel που αναφέρεται ως '{orders}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Το αναφερόμενο όνομα του πεδίου δεδομένων που θα αθροιστεί, όπως μια στήλη πίνακα ή ερώτηση πάνελ με όνομα ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Μια έκφραση που επιλέγει στοιχεία με βάση τις τιμές των πεδίων τους, όπως '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Επιστρέφει τη σημερινή ημερομηνία με την ώρα ορισμένη σε '00:00:00.000'. Μπορείτε να προσθέσετε ή να αφαιρέσετε ημέρες.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Ημέρες για μετάβαση από σήμερα. Προεπιλογή 0. Χρησιμοποιήστε -1 για χθες."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Απορρίπτει ψηφία πέρα από τον καθορισμένο αριθμό δεκαδικών ψηφίων.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Ο αριθμός που θα περικοπεί.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Αριθμός δεκαδικών ψηφίων για διατήρηση. Προεπιλογή 0 για να διατηρηθεί μόνο το ακέραιο μέρος."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Εξάγει την ημέρα της εβδομάδας από μια ημερομηνία ως αριθμό από 0 (Κυριακή) έως 6 (Σάββατο).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Μια τιμή ημερομηνίας, όπως {startDate}. Χρησιμοποιεί τη σημερινή ημερομηνία αν παραληφθεί ή είναι κενή."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Εξάγει το ημερολογιακό έτος από μια ημερομηνία.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Μια τιμή ημερομηνίας, όπως {startDate}. Χρησιμοποιεί τη σημερινή ημερομηνία αν παραληφθεί ή είναι κενή."
+      }
+    }
   }
 };
 

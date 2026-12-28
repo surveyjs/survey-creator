@@ -385,10 +385,57 @@ export const treeOnceBaseline: any = {
       model: {
         root: "survey_props",
         tree: [
-          "survey_props: title=\"Survey title\"; description={\"default\":\"Survey description\",\"de\":\"Umfragebeschreibung\"}; completedHtml; completedBeforeHtml; loadingHtml; startSurveyText; pagePrevText; pageNextText; completeText; previewText; editText",
+          "survey_props: title=\"Survey title\"; description={\"default\":\"Survey description\",\"de\":\"Umfragebeschreibung\"}; completedHtml; completedBeforeHtml; loadingHtml; startSurveyText; pagePrevText; pageNextText; completeText; previewText; editText; previewNavigationTitle",
           "page1_props: title=\"Page 1\"; description; navigationTitle; navigationDescription",
           "page1_panel1_props: title=\"Panel 1\"; description; requiredErrorText",
           "panel1_q1_props: title={\"default\":\"Question 1\",\"de\":\"Frage 1\"}; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; minErrorText; maxErrorText; stepErrorText; placeholder; dataList",
+          "page1_q2_props: title=\"Question 2\"; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; otherPlaceholder; noneText; refuseText; dontKnowText; otherText; otherErrorText; selectAllText",
+          "q2_choices: item1=\"Item 1\"; item1.commentPlaceholder; item2={\"default\":\"Item 2\",\"de\":\"Element 2\"}; item2.commentPlaceholder",
+          "page2_props: title; description; navigationTitle; navigationDescription",
+          "page2_q3_props: title=\"Question 3\"; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; placeholder; keyDuplicationError; singleInputTitleTemplate; totalText",
+          "q3_col1_props: title=\"Column 1\"; requiredErrorText; totalFormat; defaultDisplayValue; description; commentText; commentPlaceholder; otherPlaceholder; noneText; refuseText; dontKnowText; otherText; otherErrorText; placeholder; createCustomChoiceText",
+          "q3_col2_props: title={\"default\":\"Column 2\",\"de\":\"Spalte 2\"}; requiredErrorText; totalFormat; defaultDisplayValue; description; commentText; commentPlaceholder; otherPlaceholder; noneText; refuseText; dontKnowText; otherText; otherErrorText; placeholder; createCustomChoiceText",
+          "q3_rows: row1=\"Row 1\"; row2=\"Row 2\"",
+          "page2_q4_props: title=\"Question 4\"; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; minErrorText; maxErrorText; stepErrorText; placeholder; dataList"
+        ],
+        strings: null,
+        locales: [],
+        showAllStrings: true,
+        isEmpty: false
+      },
+      sourceLocale: "",
+      targetLocale: "de",
+      readOnlyItems: "0/104",
+      usedStrings: [
+        "title",
+        "description",
+        "title",
+        "title",
+        "title",
+        "title",
+        "item1",
+        "item2",
+        "title",
+        "title",
+        "title",
+        "row1",
+        "row2",
+        "title"
+      ],
+      counters: [
+        "de: 4 / 14"
+      ],
+      copies: 104,
+      editableCopies: 104
+    },
+    hiddenTitle: {
+      model: {
+        root: "survey_props",
+        tree: [
+          "survey_props: title=\"Survey title\"; description={\"default\":\"Survey description\",\"de\":\"Umfragebeschreibung\"}; completedHtml; completedBeforeHtml; loadingHtml; startSurveyText; pagePrevText; pageNextText; completeText; previewText; editText; previewNavigationTitle",
+          "page1_props: title=\"Page 1\"; description; navigationTitle; navigationDescription",
+          "page1_panel1_props: title=\"Panel 1\"; description; requiredErrorText",
+          "panel1_q1_props: description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; minErrorText; maxErrorText; stepErrorText; placeholder; dataList",
           "page1_q2_props: title=\"Question 2\"; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; otherPlaceholder; noneText; refuseText; dontKnowText; otherText; otherErrorText; selectAllText",
           "q2_choices: item1=\"Item 1\"; item1.commentPlaceholder; item2={\"default\":\"Item 2\",\"de\":\"Element 2\"}; item2.commentPlaceholder",
           "page2_props: title; description; navigationTitle; navigationDescription",
@@ -412,7 +459,6 @@ export const treeOnceBaseline: any = {
         "title",
         "title",
         "title",
-        "title",
         "item1",
         "item2",
         "title",
@@ -423,19 +469,19 @@ export const treeOnceBaseline: any = {
         "title"
       ],
       counters: [
-        "de: 4 / 14"
+        "de: 3 / 13"
       ],
       copies: 103,
       editableCopies: 103
     },
-    hiddenTitle: {
+    readOnly: {
       model: {
         root: "survey_props",
         tree: [
-          "survey_props: title=\"Survey title\"; description={\"default\":\"Survey description\",\"de\":\"Umfragebeschreibung\"}; completedHtml; completedBeforeHtml; loadingHtml; startSurveyText; pagePrevText; pageNextText; completeText; previewText; editText",
+          "survey_props: title=\"Survey title\"; description={\"default\":\"Survey description\",\"de\":\"Umfragebeschreibung\"}; completedHtml; completedBeforeHtml; loadingHtml; startSurveyText; pagePrevText; pageNextText; completeText; previewText; editText; previewNavigationTitle",
           "page1_props: title=\"Page 1\"; description; navigationTitle; navigationDescription",
           "page1_panel1_props: title=\"Panel 1\"; description; requiredErrorText",
-          "panel1_q1_props: description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; minErrorText; maxErrorText; stepErrorText; placeholder; dataList",
+          "panel1_q1_props: title={\"default\":\"Question 1\",\"de\":\"Frage 1\"}; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; minErrorText; maxErrorText; stepErrorText; placeholder; dataList",
           "page1_q2_props: title=\"Question 2\"; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; otherPlaceholder; noneText; refuseText; dontKnowText; otherText; otherErrorText; selectAllText",
           "q2_choices: item1=\"Item 1\"; item1.commentPlaceholder; item2={\"default\":\"Item 2\",\"de\":\"Element 2\"}; item2.commentPlaceholder",
           "page2_props: title; description; navigationTitle; navigationDescription",
@@ -452,10 +498,11 @@ export const treeOnceBaseline: any = {
       },
       sourceLocale: "",
       targetLocale: "de",
-      readOnlyItems: "0/102",
+      readOnlyItems: "104/104",
       usedStrings: [
         "title",
         "description",
+        "title",
         "title",
         "title",
         "title",
@@ -469,19 +516,19 @@ export const treeOnceBaseline: any = {
         "title"
       ],
       counters: [
-        "de: 3 / 13"
+        "de: 4 / 14"
       ],
-      copies: 102,
-      editableCopies: 102
+      copies: 104,
+      editableCopies: 104
     },
-    readOnly: {
+    hiddenTitleReadOnly: {
       model: {
         root: "survey_props",
         tree: [
-          "survey_props: title=\"Survey title\"; description={\"default\":\"Survey description\",\"de\":\"Umfragebeschreibung\"}; completedHtml; completedBeforeHtml; loadingHtml; startSurveyText; pagePrevText; pageNextText; completeText; previewText; editText",
+          "survey_props: title=\"Survey title\"; description={\"default\":\"Survey description\",\"de\":\"Umfragebeschreibung\"}; completedHtml; completedBeforeHtml; loadingHtml; startSurveyText; pagePrevText; pageNextText; completeText; previewText; editText; previewNavigationTitle",
           "page1_props: title=\"Page 1\"; description; navigationTitle; navigationDescription",
           "page1_panel1_props: title=\"Panel 1\"; description; requiredErrorText",
-          "panel1_q1_props: title={\"default\":\"Question 1\",\"de\":\"Frage 1\"}; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; minErrorText; maxErrorText; stepErrorText; placeholder; dataList",
+          "panel1_q1_props: description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; minErrorText; maxErrorText; stepErrorText; placeholder; dataList",
           "page1_q2_props: title=\"Question 2\"; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; otherPlaceholder; noneText; refuseText; dontKnowText; otherText; otherErrorText; selectAllText",
           "q2_choices: item1=\"Item 1\"; item1.commentPlaceholder; item2={\"default\":\"Item 2\",\"de\":\"Element 2\"}; item2.commentPlaceholder",
           "page2_props: title; description; navigationTitle; navigationDescription",
@@ -505,53 +552,6 @@ export const treeOnceBaseline: any = {
         "title",
         "title",
         "title",
-        "title",
-        "item1",
-        "item2",
-        "title",
-        "title",
-        "title",
-        "row1",
-        "row2",
-        "title"
-      ],
-      counters: [
-        "de: 4 / 14"
-      ],
-      copies: 103,
-      editableCopies: 103
-    },
-    hiddenTitleReadOnly: {
-      model: {
-        root: "survey_props",
-        tree: [
-          "survey_props: title=\"Survey title\"; description={\"default\":\"Survey description\",\"de\":\"Umfragebeschreibung\"}; completedHtml; completedBeforeHtml; loadingHtml; startSurveyText; pagePrevText; pageNextText; completeText; previewText; editText",
-          "page1_props: title=\"Page 1\"; description; navigationTitle; navigationDescription",
-          "page1_panel1_props: title=\"Panel 1\"; description; requiredErrorText",
-          "panel1_q1_props: description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; minErrorText; maxErrorText; stepErrorText; placeholder; dataList",
-          "page1_q2_props: title=\"Question 2\"; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; otherPlaceholder; noneText; refuseText; dontKnowText; otherText; otherErrorText; selectAllText",
-          "q2_choices: item1=\"Item 1\"; item1.commentPlaceholder; item2={\"default\":\"Item 2\",\"de\":\"Element 2\"}; item2.commentPlaceholder",
-          "page2_props: title; description; navigationTitle; navigationDescription",
-          "page2_q3_props: title=\"Question 3\"; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; placeholder; keyDuplicationError; singleInputTitleTemplate; totalText",
-          "q3_col1_props: title=\"Column 1\"; requiredErrorText; totalFormat; defaultDisplayValue; description; commentText; commentPlaceholder; otherPlaceholder; noneText; refuseText; dontKnowText; otherText; otherErrorText; placeholder; createCustomChoiceText",
-          "q3_col2_props: title={\"default\":\"Column 2\",\"de\":\"Spalte 2\"}; requiredErrorText; totalFormat; defaultDisplayValue; description; commentText; commentPlaceholder; otherPlaceholder; noneText; refuseText; dontKnowText; otherText; otherErrorText; placeholder; createCustomChoiceText",
-          "q3_rows: row1=\"Row 1\"; row2=\"Row 2\"",
-          "page2_q4_props: title=\"Question 4\"; description; requiredErrorText; commentText; commentPlaceholder; defaultDisplayValue; minErrorText; maxErrorText; stepErrorText; placeholder; dataList"
-        ],
-        strings: null,
-        locales: [],
-        showAllStrings: true,
-        isEmpty: false
-      },
-      sourceLocale: "",
-      targetLocale: "de",
-      readOnlyItems: "102/102",
-      usedStrings: [
-        "title",
-        "description",
-        "title",
-        "title",
-        "title",
         "item1",
         "item2",
         "title",
@@ -564,8 +564,8 @@ export const treeOnceBaseline: any = {
       counters: [
         "de: 3 / 13"
       ],
-      copies: 102,
-      editableCopies: 102
+      copies: 103,
+      editableCopies: 103
     },
     grid: {
       model: {

@@ -322,6 +322,53 @@ test("import export copy actions", () => {
   expect(exportAction.visible).toBeTruthy();
   expect(copyAction.visible).toBeTruthy();
 });
+const compactJsonText = "{\"elements\":[{\"type\":\"text\",\"name\":\"q1\"}]}";
+const formattedJsonText = JSON.stringify(JSON.parse(compactJsonText), null, 2);
+test("format action formats the JSON text", () => {
+  const creator: CreatorTester = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  const editorPlugin = <TabJsonEditorTextareaPlugin>creator.getPlugin("json");
+  const formatAction = creator.getActionBarItem("svc-json-format");
+  expect(formatAction.visible).toBeFalsy();
+  expect(formatAction.iconName).toBe("icon-format-24x24");
+  expect(formatAction.locTooltipName).toBe("ed.surveyJsonFormatButton");
+
+  creator.activeTab = "json";
+  expect(formatAction.visible).toBeTruthy();
+  const model = editorPlugin.model;
+  model.text = compactJsonText;
+  model.isJSONChanged = true;
+  formatAction.action();
+  expect(model.text).toBe(formattedJsonText);
+  expect(model.isJSONChanged).toBeTruthy();
+
+  model.text = "{\"elements\":[{\"type\":\"text\",";
+  formatAction.action();
+  expect(model.text).toBe("{\"elements\":[{\"type\":\"text\",");
+
+  creator.readOnly = true;
+  expect(formatAction.visible).toBeFalsy();
+});
+test("format action keeps the JSON tab unchanged when the text was applied", () => {
+  const creator: CreatorTester = new CreatorTester();
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  creator.activeTab = "json";
+  const model = (<TabJsonEditorTextareaPlugin>creator.getPlugin("json")).model;
+  model.text = compactJsonText;
+  model.isJSONChanged = false;
+  creator.getActionBarItem("svc-json-format").action();
+  expect(model.text).toBe(formattedJsonText);
+  expect(model.isJSONChanged).toBeFalsy();
+});
+test("format action writes JSON5 when the creator does not generate valid JSON", () => {
+  const creator: CreatorTester = new CreatorTester({ generateValidJSON: false } as any);
+  creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+  creator.activeTab = "json";
+  const model = (<TabJsonEditorTextareaPlugin>creator.getPlugin("json")).model;
+  model.text = compactJsonText;
+  creator.getActionBarItem("svc-json-format").action();
+  expect(model.text).toBe("{\n  elements: [\n    {\n      type: \"text\",\n      name: \"q1\"\n    }\n  ]\n}");
+});
 test("import json from file", (done) => {
   const creator: CreatorTester = new CreatorTester();
   const editorPlugin: TabJsonEditorTextareaPlugin = <TabJsonEditorTextareaPlugin>creator.getPlugin("json");
@@ -1260,6 +1307,35 @@ test("Ace: the survey changed on another tab starts the undo history anew", () =
     expect(editor.getSession()).toBe(session);
     expect(model.text).toBe(creator.text);
     expect(session.undoManager.hasUndo()).toBeFalsy();
+  } finally {
+    delete (<any>window).ace;
+  }
+});
+
+// only Monaco formats the text of a tab opened again: its formatting changes the white space only
+test("Ace: the tab opened again keeps the text as it is written", () => {
+  (<any>window).ace = { createEditSession: (text: string) => createAceSessionMock(text) };
+  try {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+    creator.activeTab = "json";
+    const plugin = <TabJsonEditorAcePlugin>creator.getPlugin("json");
+    const firstEditor = createAceMock();
+    (<AceJsonEditorModel>plugin.model).init(firstEditor);
+    const session = firstEditor.getSession();
+    const edited = "{\"elements\":[{\"type\":\"text\", // renamed\n\"name\":\"q2\"}]}";
+    session.edit(edited);
+    creator.activeTab = "designer";
+    expect(creator.survey.getAllQuestions().map(q => q.name)).toEqual(["q2"]);
+
+    creator.activeTab = "json";
+    const model = <AceJsonEditorModel>plugin.model;
+    const editor = createAceMock();
+    model.init(editor);
+    expect(editor.getSession()).toBe(session);
+    expect(model.text).toBe(edited);
+    expect(model.isJSONChanged).toBeFalsy();
+    expect(model.hasErrors).toBeFalsy();
   } finally {
     delete (<any>window).ace;
   }

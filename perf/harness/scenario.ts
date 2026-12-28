@@ -17,10 +17,10 @@ export interface PerfFixture {
   meta: any;
 }
 
-// The page side of the react suite (03, perf/browser/page-helpers.ts); element arguments are DOM elements, typed
+// The page side of the browser suites (03, perf/browser/page-helpers.ts); element arguments are DOM elements, typed
 // loosely so the harness stays platform-neutral.
 export interface PerfPage {
-  framework: "react";
+  framework: "react" | "vue3" | "angular" | "survey-creator-js";
   // Mounts the creator in #root (the creator shown before is unmounted and disposed), then updated() and settle().
   showCreator(creator: any): Promise<void>;
   unmountCreator(): Promise<void>;
@@ -52,7 +52,8 @@ export interface PerfContext {
   Survey: any;
   // The survey-creator-core module of the target.
   Creator: any;
-  // Browser only: the SurveyCreator UMD global of the creator UI build.
+  // Browser only: the SurveyCreator UMD global of the React and survey-creator-js builds (its SurveyCreator class);
+  // undefined in Vue and Angular, whose creator is a SurveyCreatorModel.
   CreatorUI?: any;
   fixture: PerfFixture;
   platform: "node" | "browser";

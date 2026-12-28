@@ -4,6 +4,7 @@ import {
   test,
   expect,
   setJSON,
+  waitForFileChooser,
 } from "../helper";
 
 const title = "Logo Image";
@@ -70,12 +71,7 @@ test.describe(title, () => {
     await page.keyboard.press("Tab");
     await expect(placeholder).toBeFocused();
 
-    let fileChooser = page.waitForEvent("filechooser");
-    await page.keyboard.press("Enter");
-    await fileChooser;
-
-    fileChooser = page.waitForEvent("filechooser");
-    await page.keyboard.press("Space");
-    await fileChooser;
+    await waitForFileChooser(page, () => page.keyboard.press("Enter"));
+    await waitForFileChooser(page, () => page.keyboard.press("Space"));
   });
 });

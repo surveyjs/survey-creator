@@ -12,6 +12,11 @@
     ></div>
     <slot></slot>
     <div
+      v-if="adorner?.isExpressionCell"
+      :class="adorner.expressionCss"
+      :title="adorner.expressionText"
+    >{{ adorner.expressionText }}</div>
+    <div
       v-if="adorner?.isSupportCellEditor"
       class="svc-matrix-cell__question-controls"
     >

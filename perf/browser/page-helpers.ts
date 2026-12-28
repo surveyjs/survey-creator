@@ -2,12 +2,12 @@ import type { PerfPage } from "../harness/scenario.ts";
 
 // The page helpers that take part in a browser sample's time (03, the clock): the end of the framework update, the
 // UI triggers, the creator mount, and the settle between samples. revs.ts adds this file's source to the rev hash of
-// every react id, so a change here asks for a rev bump. Bundled into the page by page-entry.ts. Adapted from
+// every browser id, so a change here asks for a rev bump. Bundled into the page by page-entry.ts. Adapted from
 // survey-library perf/browser/page-helpers.ts: updated(), click, commit and type are the library's; the creator
-// mount, until(), the contenteditable branch of type and the settle are the creator's.
+// mount of each framework, until(), the contenteditable branch of type and the settle are the creator's.
 const W: any = globalThis;
 
-// Timer tracking (03, settle): perf-page.js loads before the builds (pages/react.html), so every setTimeout and
+// Timer tracking (03, settle): perf-page.js loads before the builds (pages/*.html), so every setTimeout and
 // setInterval they start goes through these wrappers. The harness itself uses the saved originals, so the settle
 // never waits for its own timers. The wrappers do a Map write per call and nothing else, so the timed runs pay a few
 // microseconds per timer.
@@ -73,25 +73,72 @@ export function registerThemes(): void {
   W.SurveyCreatorCore.registerCreatorTheme(W.SurveyTheme);
 }
 
+// The framework of the page, by the globals its builds define. Read when called: perf-page.js loads before them.
+export type PageFramework = "react" | "vue3" | "angular" | "survey-creator-js";
+export function pageFramework(): PageFramework {
+  if (W.SurveyNgPerf) return "angular";
+  if (W.SurveyCreatorVue) return "vue3";
+  if (W.SurveyUI) return "survey-creator-js";
+  return "react";
+}
+
+// How each framework renders a creator into #root and removes it, as an application does:
+// React 19: createRoot(#root).render(SurveyCreatorComponent); one root, unmounted with the creator.
+// Vue 3: createApp(SurveyCreatorComponent with the model prop) with surveyPlugin and surveyCreatorPlugin, mounted on #root.
+// Angular: a new <survey-creator> per creator (angular-entry.ts).
+// survey-creator-js: renderSurveyCreator (Preact's render into #root), and survey-js-ui's unmountComponentAtNode.
 let reactRoot: any;
+let vueApp: any;
+const creatorUi: { [framework in PageFramework]: { mount: (creator: any) => void, unmount: () => void } } = {
+  "react": {
+    mount: (creator: any): void => {
+      if (!reactRoot) reactRoot = W.ReactDOMClient.createRoot(rootElement());
+      reactRoot.render(W.React.createElement(W.SurveyCreator.SurveyCreatorComponent, { creator: creator }));
+    },
+    unmount: (): void => {
+      if (!reactRoot) return;
+      reactRoot.unmount();
+      reactRoot = undefined;
+    }
+  },
+  "vue3": {
+    mount: (creator: any): void => {
+      if (vueApp) creatorUi.vue3.unmount();
+      vueApp = W.Vue.createApp({ render: () => W.Vue.h(W.SurveyCreatorVue.SurveyCreatorComponent, { model: creator }) });
+      vueApp.use(W.SurveyVue.surveyPlugin);
+      vueApp.use(W.SurveyCreatorVue.surveyCreatorPlugin);
+      vueApp.mount(rootElement());
+    },
+    unmount: (): void => {
+      if (!vueApp) return;
+      vueApp.unmount();
+      vueApp = undefined;
+    }
+  },
+  "angular": {
+    mount: (creator: any): void => W.SurveyNgPerf.render(creator, rootElement()),
+    unmount: (): void => W.SurveyNgPerf.unmount()
+  },
+  "survey-creator-js": {
+    mount: (creator: any): void => W.SurveyCreator.renderSurveyCreator(creator, rootElement()),
+    unmount: (): void => { W.SurveyUI.unmountComponentAtNode(rootElement()); }
+  }
+};
+
 let shown: any;
 
 // Unmounts the creator shown, then disposes it (unmounted first, so no component renders a disposed model).
 export async function unmountCreator(): Promise<void> {
-  if (reactRoot) {
-    reactRoot.unmount();
-    reactRoot = undefined;
-  }
+  creatorUi[pageFramework()].unmount();
   if (shown && !shown.isDisposed) shown.dispose();
   shown = undefined;
   await updated();
 }
 
-// createRoot(#root).render(SurveyCreatorComponent), then updated(); the creator shown before goes first.
+// The framework's mount of the creator, then updated(); the creator shown before goes first.
 export async function mountCreator(creator: any): Promise<void> {
   if (shown && shown !== creator) await unmountCreator();
-  if (!reactRoot) reactRoot = W.ReactDOMClient.createRoot(rootElement());
-  reactRoot.render(W.React.createElement(W.SurveyCreator.SurveyCreatorComponent, { creator: creator }));
+  creatorUi[pageFramework()].mount(creator);
   shown = creator;
   await updated();
 }
@@ -153,7 +200,7 @@ export async function settle(): Promise<SettleResult> {
   }
 }
 
-// In the window and, inside a survey-react-ui scroll container (the designer surface, the side bar), in its visible
+// In the window and, inside a library UI scroll container (the designer surface, the side bar), in its visible
 // box: a placeholder below the container's edge is still inside the window, but not visible.
 export function inViewport(el: any): boolean {
   if (!el || !el.isConnected) return false;
@@ -193,7 +240,9 @@ function elementOf(target: any): any {
 }
 
 export const page: PerfPage = {
-  framework: "react",
+  get framework(): PageFramework {
+    return pageFramework();
+  },
   showCreator: async(creator: any): Promise<void> => {
     await mountCreator(creator);
     await settle();

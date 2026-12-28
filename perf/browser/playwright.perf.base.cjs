@@ -1,5 +1,5 @@
 /* eslint-env node */
-// The Playwright config of the react perf suite (03), adapted from survey-library perf/browser/playwright.perf.base.cjs.
+// The Playwright config of the browser perf suites (03), adapted from survey-library perf/browser/playwright.perf.base.cjs.
 // It does not import the root playwright.config.ts: one worker, no retries, no webServer (the page is served by
 // context.route from the target's builds).
 // CommonJS on purpose: the package config is loaded as CommonJS, and a .ts file under perf/ ("type": "module") that
@@ -10,9 +10,13 @@ const path = require("path");
 
 const browserDir = __dirname;
 const resultsDir = path.join(browserDir, "..", "results");
+// perf/harness/ids.ts BROWSER_SUITES (this CommonJS file cannot import it).
+const browserSuites = ["react", "vue3", "angular", "survey-creator-js"];
 
 function perfConfig(suite) {
-  if (suite !== "react") throw new Error("The creator has one browser suite, react: " + suite);
+  if (browserSuites.indexOf(suite) < 0) throw new Error("A browser suite is one of " + browserSuites.join(", ") + ": " + suite);
+  // The spec, the global setup and the reporter read the suite from here, in every Playwright process.
+  process.env.PERF_SUITE = suite;
   return {
     testDir: browserDir,
     testMatch: "**/*.perf.spec.ts",

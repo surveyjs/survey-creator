@@ -24,6 +24,7 @@ export var enStrings = {
     default: "Default",
     checkbox: "Checkboxes",
     comment: "Long Text",
+    richtext: "Rich Text",
     imagepicker: "Image Picker",
     ranking: "Ranking",
     image: "Image",
@@ -104,6 +105,14 @@ export var enStrings = {
     expressionUnknownVariables: "Unknown variables: \"{0}\".",
     expressionSyntaxError: "Syntax error.",
     expressionSemanticsError: "Semantic error.",
+    expressionDidYouMean: "Did you mean {0}?",
+    expressionInsertVariable: "Insert question or variable",
+    expressionInsertFunction: "Insert function",
+    expressionPickerSearchPlaceholder: "Type to search...",
+    expressionSuggestions: "Suggestions",
+    expressionFunctionReturns: "Returns: {0}", // {0} the function's return type
+    expressionShowDetails: "Show details",
+    expressionHideDetails: "Hide details",
     toolbox: "Toolbox",
     toolboxSearch: "Search",
     toolboxFilteredTextPlaceholder: "Type to search...",
@@ -124,7 +133,6 @@ export var enStrings = {
     saving: "Saving",
     saved: "Saved",
     saveError: "Error! Editor content is not saved.",
-    translationPropertyGridTitle: "Language Settings",
     themePropertyGridTitle: "Theme Settings",
     addLanguageTooltip: "Add Language",
     translationLanguages: "Languages",
@@ -132,6 +140,8 @@ export var enStrings = {
     translationAddLanguage: "Select language to translate",
     translationShowAllStrings: "All Strings",
     translationShowUsedStringsOnly: "Used Strings Only",
+    translationUsedStrings: "Used Strings",
+    translationStringsFilter: "Strings to show",
     translationShowAllPages: "All Pages",
     translationNoStrings: "No strings to translate. Please change the filter.",
     translationExportToSCVButton: "Export to CSV",
@@ -144,12 +154,21 @@ export var enStrings = {
     translationPlaceHolder: "Translation...",
     translationSource: "Source: ",
     translationTarget: "Target: ",
+    translationColumnElement: "Element",
+    translationColumnString: "String",
     translationSourceLanguage: "Source language",
     translationTargetLanguage: "Target language",
     translationProgress: "{0} of {1} strings translated",
     translationClearProgress: "Are you certain you wish to delete all translated strings for the selected language?",
-    translationSideBySideViewForm: "Form View",
-    translationSideBySideViewGrid: "Grid View",
+    translationSideBySideViewForm: "Form",
+    translationSideBySideViewGrid: "Grid",
+    translationView: "View",
+    translationTranslateManually: "Translate Manually",
+    translationClearAll: "Clear All",
+    translationClearAllTitle: "Clear all translations for {0}?",
+    translationClearAllMessage: "You can restore these translations with Undo.",
+    translationActions: "Actions",
+    translationDownloadCSV: "Download as CSV",
     translateStrings: "Translate strings",
     translationSurveyStrings: "Survey Strings",
     translationStateNothingToTranslate: "No strings to translate",
@@ -161,6 +180,7 @@ export var enStrings = {
     surveyJsonExportButton: "Export",
     surveyJsonImportButton: "Import",
     surveyJsonCopyButton: "Copy to clipboard",
+    surveyJsonFormatButton: "Format JSON",
     themeResetButton: "Reset theme settings to default",
     themeResetConfirmation: "Do you really want to reset the theme? All your customizations will be lost.",
     themeResetConfirmationOk: "Yes, reset the theme",
@@ -178,7 +198,6 @@ export var enStrings = {
     choicesLoadedFromWebText: "Choices are loaded from a web service.",
     choicesLoadedFromWebLinkText: "Go to settings",
     choicesLoadedFromWebPreviewTitle: "Preview of loaded choice options",
-    expressionBannerPlaceholder: "No expression set",
     expressionBannerLinkText: "Edit expression",
     htmlPlaceHolder: "HTML content will be here.",
     panelPlaceHolder: "Drop a question from the toolbox here.",
@@ -445,22 +464,32 @@ export var enStrings = {
       expression: "Expression"
     },
     filter: {
-      source: "Data source",
-      allowFastMode: "Show filter chips",
-      allowAdvancedMode: "Show the Filters button",
-      showSearch: "Show search",
-      searchFields: "Search in",
-      items: "Presets",
-      defaultItem: "Default preset",
-      allowMultipleItems: "Allow multiple presets",
-      allowAddItems: "Allow respondents to add presets"
+      targetQuestion: "Question to filter",
+      fields: "Filter fields",
+      showQuickFilters: "Show quick filters",
+      showSearchBar: "Show search bar",
+      searchFields: "Fields to search",
+      searchPlaceholder: "Search placeholder text",
+      showAllFiltersButton: "Show the All Filters button",
+      presets: "Filter presets",
+      defaultPreset: "Default preset",
+      showPresets: "Show presets",
+      allowEditPresets: "Allow users to edit presets",
+      allowAddPresets: "Allow users to add presets",
+      allowDeletePresets: "Allow users to delete presets"
     },
-    filteritem: {
+    filterpreset: {
       name: "Preset name",
       title: "Preset title",
       expression: "Filter expression",
-      allowEdit: "Allow editing",
-      allowDelete: "Allow deleting"
+      allowEdit: "Allow users to edit this preset",
+      allowDelete: "Allow users to delete this preset"
+    },
+    filterfield: {
+      name: "Field name",
+      title: "Field title",
+      operators: "Available operators",
+      showInQuickFilters: "Show in quick filters"
     },
     sortcriterion: {
       field: "Sort by",
@@ -498,8 +527,7 @@ export var enStrings = {
       visibleIf: "Make the column visible if",
       requiredIf: "Make the column required if",
       showInMultipleColumns: "Each option in a separate column",
-      allowSort: "Allow sorting by this column",
-      allowFiltering: "Allow filtering by this column"
+      allowSort: "Allow sorting by this column"
     },
     matrixcolumn: {
       isExclusive: "Clear others in the same row"
@@ -583,7 +611,7 @@ export var enStrings = {
     conditionSelectPage: "Select a page...",
     conditionSelectPanel: "Select a panel...",
     aceEditorHelp: "Press ctrl+space to get expression completion hint",
-    showPreviewBeforeComplete: "Review before submit",
+    showPreviewBeforeComplete: "Preview answers before submitting",
     overridingPropertyPrefix: "Enabled by a condition",
     resetToDefaultCaption: "Reset",
     propertyIsEmpty: "Please enter a value",
@@ -605,7 +633,8 @@ export var enStrings = {
     "listIsEmpty@navigateToUrlOnCondition": "No links",
     "listIsEmpty@pages": "No pages",
     "listIsEmpty@sortCriteria": "No sort levels",
-    "listIsEmpty@filterItems": "No presets",
+    "listIsEmpty@filterPresets": "No presets",
+    "listIsEmpty@filterFields": "No fields",
     "addNew@choices": "Add choice",
     "addNew@rateValues": "Add rating value",
     "addNew@customLabels": "Add label",
@@ -619,7 +648,8 @@ export var enStrings = {
     "addNew@navigateToUrlOnCondition": "Add link",
     "addNew@pages": "Add page",
     "addNew@sortCriteria": "Add sort level",
-    "addNew@filterItems": "Add preset",
+    "addNew@filterPresets": "Add preset",
+    "addNew@filterFields": "Add field",
     value: "Value",
     text: "Text",
     imageLink: "Image or video file URL",
@@ -678,8 +708,6 @@ export var enStrings = {
     rowCount: "Initial number of rows",
     pageSize: "Rows per page",
     allowSort: "Allow users to sort rows",
-    allowFiltering: "Allow filtering by this question",
-    filterOperators: "Filter operators",
     maxSortLevel: "Maximum sort levels",
     sortCriteria: "Default sort order",
     showSortBar: "Show sort bar",
@@ -710,6 +738,7 @@ export var enStrings = {
     gotoName: "Question to skip to",
     ruleIsNotSet: "Rule is incorrect",
     includeIntoResult: "Add to the survey results",
+    calculateOnComplete: "Calculate only on survey completion",
     showTitle: "Make the title and description visible",
     locale: "Select a survey language",
     simulator: "Select device type",
@@ -724,7 +753,9 @@ export var enStrings = {
     pagePrevText: "\"Previous Page\" button text",
     pageNextText: "\"Next Page\" button text",
     completeText: "\"Complete Survey\" button text",
-    previewText: "\"Review Answers\" button text",
+    previewText: "\"Preview Answers\" button text",
+    showPreviewInNavigation: "Show the preview page in navigation",
+    previewNavigationTitle: "Preview page title in navigation",
     editText: "\"Edit Answer\" button text",
     startSurveyText: "\"Start Survey\" button text",
     showNavigationButtons: "Show navigation buttons",
@@ -743,6 +774,7 @@ export var enStrings = {
     questionErrorLocation: "Error message alignment",
     autoFocusFirstQuestion: "Focus first question on a new page",
     choiceShortcutsEnabled: "Enable choice shortcuts",
+    toolbarVisibility: "Show formatting toolbar",
     showKeyboardHints: "Show keyboard hints",
     questionOrder: "Question order",
     timeLimit: "Time limit to complete the survey",
@@ -972,7 +1004,7 @@ export var enStrings = {
       rateValues: "Rating Values",
       sliderSettings: "Slider Settings",
       filterSettings: "Filter Settings",
-      presets: "Presets",
+      filterPresets: "Filter Presets",
       choicesByUrl: "Choices from a Web Service",
       numbering: "Numbering",
       validators: "Validators",
@@ -1377,6 +1409,9 @@ export var enStrings = {
       belowheader: "Below the header",
       off: "Hidden"
     },
+    progressBarNavigationTextLocation: {
+      inline: "Inline"
+    },
     sum: "Sum",
     count: "Count",
     min: "Min",
@@ -1421,6 +1456,12 @@ export var enStrings = {
     progressBarInheritWidthFrom: {
       survey: "Same as survey",
       container: "Same as container"
+    },
+    toolbarVisibility: {
+      always: "Always",
+      onFocus: "When the editor has focus",
+      onTextSelection: "When text is selected",
+      never: "Never (keyboard shortcuts only)"
     },
     showKeyboardHints: {
       auto: "Inherit",
@@ -1685,13 +1726,17 @@ export var enStrings = {
       progressBarLocation: "Sets the location of the progress bar. The \"Auto\" value displays the progress bar above or below the survey header."
     },
     filter: {
-      source: "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down.",
-      defaultItem: "The preset applied when the survey starts."
+      targetQuestion: "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries.",
+      fields: "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions.",
+      defaultPreset: "The preset applied when the survey starts.",
+      searchFields: "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
     },
-    filteritem: {
+    filterpreset: {
       expression: "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
     },
-    filterOperators: "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field.",
+    filterfield: {
+      operators: "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+    },
     matrixdropdowncolumn: {
       name: "A column ID that is not visible to respondents.",
       isUnique: "When enabled for a column, a respondent is required to provide a unique response for each question within this column.",
@@ -1734,6 +1779,7 @@ export var enStrings = {
     showNavigationButtons: "Sets the visibility of navigation buttons on a page.",
     navigationButtonsLocation: "Sets the location of navigation buttons on a page.",
     showPreviewBeforeComplete: "Enable the preview page with all or answered questions only.",
+    showPreviewInNavigation: "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type.",
     questionTitleLocation: "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level.",
     requiredMark: "A symbol or a sequence of symbols indicating that an answer is required.",
     questionStartIndex: "Enter a number or letter with which you want to start numbering.",
@@ -1752,6 +1798,7 @@ export var enStrings = {
     allowResizeComment: "For question comments and Long Text questions only.",
     calculatedValues: "Custom variables serve as intermediate or auxiliary variables used in form calculations. They take respondent inputs as source values. Each custom variable has a unique name and an expression it's based on.",
     includeIntoResult: "Select if you wish the calculated value of the expression to be saved along with survey results.",
+    calculateOnComplete: "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey.",
     triggers: "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects.",
     clearInvisibleValues: "Choose whether or not to clear values for questions hidden by conditional logic and when to do it.",
     textUpdateMode: "Choose from: \"On lost focus\" - the value is updated when the input field loses focus; \"While typing\" - the value is updated in real-time, as users are typing.",
@@ -1829,6 +1876,7 @@ export var enStrings = {
     valueTrue: "A value to save in survey results when respondents give a positive answer.",
     valueFalse: "A value to save in survey results when respondents give a negative answer.",
     showPreview: "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded.",
+    rankDropdownEnabled: "Adds a dropdown to each ranked choice to set its position without dragging.",
     selectToRankEnabled: "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area.",
     dataList: "Enter a list of choices that will be suggested to the respondent during input.",
     inputSize: "The setting only resizes the input fields and doesn't affect the width of the question box.",
@@ -1995,6 +2043,7 @@ export var enStrings = {
     backgroundImageFit: "Background image fit", // Auto-generated string
     backgroundImageAttachment: "Background image attachment", // Auto-generated string
     backgroundOpacity: "Background opacity", // Auto-generated string
+    rankDropdownEnabled: "Enable rank dropdown",
     selectToRankEnabled: "Allow selective ranking",
     selectToRankAreasLayout: "Ranking area alignment",
     selectToRankEmptyRankedAreaText: "Text to show if all options are selected",

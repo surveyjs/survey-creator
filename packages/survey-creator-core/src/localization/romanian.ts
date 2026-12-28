@@ -29,6 +29,8 @@ export const roStrings = {
     checkbox: "Casete de selectare",
     // "Long Text"
     comment: "Text lung",
+    // [Auto-translated] "Rich Text"
+    richtext: "Text îmbogățit",
     // "Image Picker"
     imagepicker: "Selector de imagini",
     // "Ranking"
@@ -184,6 +186,22 @@ export const roStrings = {
     expressionSyntaxError: "Eroare de sintaxă.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Eroare semantică.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Te refereai la {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Inserează întrebare sau variabilă",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Funcția Insert",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Tastați pentru a căuta...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Sugestii",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Retururi: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Detalii emisiunii",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Ascunde detalii",
     // "Toolbox"
     toolbox: "Cutia de instrumente",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export const roStrings = {
     saved: "Salvat",
     // "Error! Editor content is not saved."
     saveError: "Eroare! Conținutul editorului nu este salvat.",
-    // "Language Settings"
-    translationPropertyGridTitle: "Setări de limbă",
     // "Theme Settings"
     themePropertyGridTitle: "Setări de temă",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export const roStrings = {
     translationShowAllStrings: "Toate șirurile",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Doar șirurile folosite",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Corzi folosite",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Șiruri de arătat",
     // "All Pages"
     translationShowAllPages: "Toate paginile",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export const roStrings = {
     translationSource: "Sursă: ",
     // "Target: "
     translationTarget: "Țintă: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Limba sursă",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export const roStrings = {
     translationProgress: "{0} {1} corzi traduse",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Ești sigur că dorești să ștergi toate șirurile traduse pentru limba selectată?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Vizualizarea formularului",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Vizualizare în grilă",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Formă",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Grid",
+    // [Auto-translated] "View"
+    translationView: "Vizualizare",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Traduce manual",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Șterge totul",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Ștergi toate traducerile pentru {0}?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Poți restaura aceste traduceri cu butonul „Anulează” din bara de instrumente.",
+    // [Auto-translated] "Actions"
+    translationActions: "Acțiuni",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Descarcă ca CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Translatează corzile",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export const roStrings = {
     surveyJsonImportButton: "Importă",
     // "Copy to clipboard"
     surveyJsonCopyButton: "Copiază în clipboard",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Format JSON",
     // "Reset theme settings to default"
     themeResetButton: "Resetează setările temei la implicit",
     // "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export const roStrings = {
     choicesLoadedFromWebLinkText: "Mergeți la setări",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Previzualizare opțiuni încărcate",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Fără mulțime de expresii",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Editare expresie",
     // "HTML content will be here."
@@ -822,36 +860,54 @@ export const roStrings = {
       expression: "Expresie"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Sursa de date",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Afișează cipurile de filtru",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Afișează butonul Filtre",
-      // [Auto-translated] "Show search"
-      showSearch: "Afișează căutarea",
-      // [Auto-translated] "Search in"
-      searchFields: "Caută în",
-      // [Auto-translated] "Presets"
-      items: "Presetări",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Întrebare de filtrat",
+      // [Auto-translated] "Filter fields"
+      fields: "Câmpuri de filtrare",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Afișează filtre rapide",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Afișează bara de căutare",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Câmpuri de căutat",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Caută textul placeholder",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Afișează butonul Toate filtrele",
+      // [Auto-translated] "Filter presets"
+      presets: "Presetări de filtru",
       // [Auto-translated] "Default preset"
-      defaultItem: "Presetare implicită",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Permiteți mai multe presetări",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Permiteți respondenților să adauge presetări"
+      defaultPreset: "Presetare implicită",
+      // [Auto-translated] "Show presets"
+      showPresets: "Afișează presetările",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Permiteți utilizatorilor să editeze presetările",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Permiteți utilizatorilor să adauge presetări",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Permiteți utilizatorilor să șteargă presetările"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Nume presetat",
       // [Auto-translated] "Preset title"
       title: "Titlu presetat",
       // [Auto-translated] "Filter expression"
       expression: "Expresie de filtru",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Permite editarea",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Permiteți ștergerea"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Permiteți utilizatorilor să editeze această presetare",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Permiteți utilizatorilor să șteargă această presetare"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Denumirea domeniului",
+      // [Auto-translated] "Field title"
+      title: "Titlul terenului",
+      // [Auto-translated] "Available operators"
+      operators: "Operatori disponibili",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Afișează în filtre rapide"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export const roStrings = {
       // "Each option in a separate column"
       showInMultipleColumns: "Fiecare opțiune într-o coloană separată",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Permiteți sortarea după această coloană",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Permiteți filtrarea prin această coloană"
+      allowSort: "Permiteți sortarea după această coloană"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1163,9 @@ export const roStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "Fără niveluri de sortare",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Fără presetări",
+    "listIsEmpty@filterPresets": "Fără presetări",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Fără câmpuri",
     // "Add new choice"
     "addNew@choices": "Adăugați o alegere nouă",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export const roStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Adaugă nivelul de sortare",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Adaugă preset",
+    "addNew@filterPresets": "Adaugă preset",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Câmp Adaugă",
     // "Value"
     value: "Valoare",
     // [Auto-translated] "Text"
@@ -1252,10 +1310,6 @@ export const roStrings = {
     pageSize: "Rânduri pe pagină",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Permite utilizatorilor să sorteze rândurile",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Permiteți filtrarea după această întrebare",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Operatori de filtru",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Niveluri maxime de sortare",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export const roStrings = {
     ruleIsNotSet: "Regula este incorectă",
     // "Add to the survey results"
     includeIntoResult: "Adăugați la rezultatele chestionarului",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calculați doar la finalizarea sondajului",
     // "Make the title and description visible"
     showTitle: "Faceți titlul și descrierea vizibile",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export const roStrings = {
     completeText: "Textul butonului „Completează chestionarul”",
     // "\"Review Answers\" button text"
     previewText: "Textul butonului „Revizuiește răspunsurile”",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Afișează pagina de previzualizare în navigare",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Previzualizează titlul paginii în navigare",
     // "\"Edit Answer\" button text"
     editText: "Textul butonului „Editează răspunsul”",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export const roStrings = {
     autoFocusFirstQuestion: "Focalizați pe prima întrebare la o pagină nouă",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activează scurtăturile de alegere",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Afișează bara de formatare",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Arată indicii pentru tastatură",
     // "Question order"
@@ -1814,8 +1876,8 @@ export const roStrings = {
       sliderSettings: "Setări glisor",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Setări filtru",
-      // [Auto-translated] "Presets"
-      presets: "Presetări",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Presetări de filtru",
       // "Choices from a Web Service"
       choicesByUrl: "Alegeri dintr-un serviciu web",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export const roStrings = {
       // [Auto-translated] "Hidden"
       off: "Ascuns"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "Inline"
+    },
     // "Sum"
     sum: "Sumă",
     // "Count"
@@ -2621,6 +2687,16 @@ export const roStrings = {
       survey: "La fel ca sondajul",
       // [Auto-translated] "Same as container"
       container: "La fel ca containerul"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Întotdeauna",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Când editorul are focus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Când este selectat textul",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Niciodată (doar scurtături de tastatură)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export const roStrings = {
       progressBarLocation: "Setează locația barei de progres. Valoarea \"Auto\" afișează bara de progres deasupra sau dedesubtul antetului sondajului."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Selectați o matrice dinamică, o matrice derulantă sau un panou dinamic ale cărui rânduri sau panouri filtrul le restrânge.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Selectați o matrice multi-selectare sau o matrice dinamică pentru a filtra rândurile sale, sau un panou dinamic pentru a filtra intrările acesteia.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Când selectezi o întrebare sub **Întrebare de filtrat**, Survey Creator adaugă coloanele sale matriciale vizibile sau întrebările din panou ca câmpuri de filtrare. Elimină câmpurile pentru a le exclude din filtrare și căutare. De asemenea, puteți adăuga câmpuri bazate pe coloane sau întrebări ascunse.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "Presetul aplicat la începutul sondajului."
+      defaultPreset: "Presetul aplicat la începutul sondajului.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "Bara de căutare caută potriviri în câmpurile selectate. Lasă gol pentru a căuta în toate câmpurile disponibile."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Folosiți numele câmpurilor între paranteze, de exemplu: {price} < 20 și {category} anyof ['Drinks']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Limitează operatorii pe care respondenții îi pot folosi pentru a filtra după acest câmp. Lasă gol pentru a permite toți operatorii care corespund câmpului.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Selectați operatorii pe care utilizatorii îi pot aplica atunci când filtrați după acest câmp. Lasă gol pentru a oferi toți operatorii suportați de tipul câmpului."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Un ID al coloanei care nu este vizibil pentru respondenți.",
@@ -3176,6 +3258,8 @@ export const roStrings = {
     navigationButtonsLocation: "Setează locația butoanelor de navigare dintr-o pagină.",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Activează pagina de previzualizare cu toate sau doar întrebările la care s-a răspuns.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Adaugă pagina de previzualizare ca ultim pas în cuprins și în bara de progres a tipului \"Pagini finalizate\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Se aplică tuturor întrebărilor din chestionar. Această setare poate fi înlocuită de regulile de aliniere a titlului la niveluri inferioare: panou, pagină sau întrebare. O setare de nivel inferior va înlocui setările de nivel superior.",
     // "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export const roStrings = {
     calculatedValues: "Variabilele personalizate servesc drept variabile intermediare sau auxiliareutilizate în calculele formularului. Acestea iau intrările respondenților ca valori sursă. Fiecare variabilă personalizată are un nume unic și o expresie pe care se bazează.",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Selectați dacă doriți ca valoarea calculată a expresiei să fie salvată împreună cu rezultatele chestionarului.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Când este selectată, valoarea rămâne goală până când respondentul completează sondajul. Lasă această setare dezactivată dacă valoarea trebuie actualizată pe măsură ce răspunsurile se schimbă sau dacă o condiție, un declanșator sau o altă expresie o folosește în timpul sondajului.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Un declanșator este un eveniment sau o condiție bazată pe o expresie. Odată ce expresia este evaluată ca „adevărată”, declanșatorul declanșează o acțiune. O astfel de acțiune poate avea opțional o întrebare țintă pe care o afectează.",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export const roStrings = {
     valueFalse: "O valoare de salvat în rezultatele chestionarului atunci când respondenții oferă un răspuns negativ.",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Nu este recomandat să dezactivați această opțiune, deoarece suprascrie Previzualizarea imaginii și face dificilă pentru utilizator înțelegerea dacă fișierele au fost încărcate.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Adaugă un meniu derulant fiecărei opțiuni clasate pentru a-i seta poziția fără a trage.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Activați pentru a clasifica doar opțiunile selectate. Utilizatorii vor trage elementele selectate din lista de opțiuni pentru a le ordona în zona de clasificare.",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export const roStrings = {
     backgroundImageAttachment: "Atașament imagine de fundal", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Opacitatea fundalului", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Activează meniul derulant clasament",
     // "Allow selective ranking"
     selectToRankEnabled: "Permite clasificarea selectivă",
     // "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export const roStrings = {
         title: "Coloană 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Calculează numărul de ani întregi de la data nașterii.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "Data nașterii, de obicei citită dintr-o întrebare precum {birthdate}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Calculează media numerelor furnizate individual sau în tablouri.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Numere individuale sau serii de numere pentru medie."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Calculează media numerelor dintr-un câmp de date specificat dintr-o colecție de elemente.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Colecția de elemente de citit, cum ar fi răspunsul Multi-Select Matrix, Dynamic Matrix sau Dynamic Panel, referitat ca \"{orders}\".",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Numele citat al câmpului de date pentru medie, cum ar fi o întrebare matricială, coloană sau panou numită \"cantitate\".",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "O expresie care selectează elementele după valorile câmpurilor lor, cum ar fi '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Numără valorile individuale și elementele din array împreună, inclusiv elementele din matrici imbricate. Sare peste 'null' și 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Valori individuale sau tablouri de valori de numărat."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Numără câte elemente au o valoare negoală în câmpul de date specificat.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Colecția de elemente de citit, cum ar fi răspunsul Multi-Select Matrix, Dynamic Matrix sau Dynamic Panel, referitat ca \"{orders}\".",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "Numele ghilimelat al câmpului de date pentru a verifica o valoare, cum ar fi o coloană matricială sau o întrebare pe panou numită \"cantity\".",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "O expresie care selectează elementele după valorile câmpurilor lor, cum ar fi '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Returnează data și ora curente."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Învechit. Folosiți în schimb funcția year()."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Schimbă o dată cu un număr dat de unități de timp.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "Data de schimbare.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Numărul de unități de adăugat. Folosiți un număr negativ pentru a scăde.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unitate de adăugat sau scăzut. Folosiți \"zile\" (implicit), \"ore\", \"minute\", \"secunde\", \"luni\" sau \"ani\"."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Măsoară diferența dintre două date în unitatea solicitată.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "Data de începere a comparației.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "Data de sfârșit pentru comparație.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unitatea rezultatului. Folosiți \"zile\" (implicit), \"ore\", \"minute\", \"secunde\", \"luni\" sau \"ani\"."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Extrage ziua lunii dintr-o dată sub formă de număr de la 1 la 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "O valoare de dată, cum ar fi {startDate}. Folosește data de astăzi dacă este omisă sau este goală."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Învechit. Folosiți în schimb funcția diffDays()."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Caută textul afișat pentru răspunsul unei întrebări.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Numele citat al întrebării, cum ar fi \"q1\".",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "Răspunsul de căutat, cum ar fi valoarea stocată a unei opțiuni. Folosește răspunsul curent dacă este omis sau gol."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Returnează comentariul introdus de un respondent pentru o întrebare: cel de la o anumită opțiune sau al elementului \"Altul\" și comentariul la întrebare.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Citat: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Convertește o valoare într-o dată JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "Răspunsul unei întrebări legate de dată sau un șir de date, cum ar fi \"2026-01-15\"."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Învechit. Folosiți în schimb funcția year()."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Returnează true când datele sondajului dețin cheia, chiar și atunci când valoarea acesteia este goală (\"\", null, {} sau []), și false când cheia lipsește.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Un nume de valoare sau o cale, citată: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Alege între două valori pe baza unei condiții.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "O expresie care determină ce valoare să fie returnată.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "Rezultatul este când condiția este adevărată.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "Rezultatul când condiția este falsă."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Returnează true dacă fiecare întrebare din pagina sau panoul specificat trece validarea.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "Numele citat al paginii sau al panoului de validat, cum ar fi \"page1\"."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Returnează true când sondajul este în modul de afișare doar pentru citire sau în modul de previzualizare."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Găsește cel mai mare număr dintre argumente individuale și elemente din array.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Numere individuale sau serii de numere pentru comparație."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Găsește cel mai mare număr dintr-un câmp de date. Returnează acel număr sau o valoare dintr-un alt câmp din același element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Colecția de elemente de citit, cum ar fi răspunsul Multi-Select Matrix, Dynamic Matrix sau Dynamic Panel, referitat ca \"{orders}\".",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Numele citat al câmpului de date de comparat, cum ar fi o coloană matricială sau o întrebare pe panou numită \"price\".",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Un nume de câmp de date între ghilimele sau o expresie de filtru. Dacă treci un nume de câmp, rezultatul provine de la elementul cu cel mai mare număr.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "O expresie care selectează elementele după valorile câmpului lor, cum ar fi '{price} > 0'. Folosiți acest parametru când 'returnFieldOrFilter' specifică un câmp de date."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Găsește cel mai mic număr dintre argumente individuale și elemente din tablou.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Numere individuale sau serii de numere pentru comparație."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Găsește cel mai mic număr dintr-un câmp de date. Returnează acel număr sau o valoare dintr-un alt câmp din același element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Colecția de elemente de citit, cum ar fi răspunsul Multi-Select Matrix, Dynamic Matrix sau Dynamic Panel, referitat ca \"{orders}\".",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "Numele citat al câmpului de date de comparat, cum ar fi o coloană matricială sau o întrebare pe panou numită \"price\".",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Un nume de câmp de date între ghilimele sau o expresie de filtru. Dacă treci un nume de câmp, rezultatul provine de la elementul cu cel mai mic număr.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "O expresie care selectează elementele după valorile câmpului lor, cum ar fi '{price} > 0'. Folosiți acest parametru când 'returnFieldOrFilter' specifică un câmp de date."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Extrage luna dintr-o dată ca număr de la 1 (ianuarie) la 12 (decembrie).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "O valoare de dată, cum ar fi {startDate}. Folosește data de astăzi dacă este omisă sau este goală."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Învechit. Folosiți o referință de proprietate precum '$q 1.visible}' în schimb.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "Numele citat al întrebării, cum ar fi \"q1\".",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "Numele citat al proprietății de citat, cum ar fi \"vizibil\"."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Rotunjește un număr la cea mai apropiată valoare la precizia specificată.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "Numărul de rotunjit.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Numărul de zecimale. Se face la 0 pentru rotunjire la un număr întreg."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Extrage o porțiune de text folosind poziții de caractere bazate pe zero.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "Textul din care să extragi. Numerele sunt convertite în șiruri înainte de extragerea caracterelor.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Poziția bazată pe zero a primului caracter care trebuie inclus.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Poziția bazată pe zero a primului caracter care trebuie omisit. Implicit este la sfârșitul textului."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Adaugă numere din argumente și tablouri individuale, inclusiv matrici imbricate.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Numere individuale sau tablouri de numere de adăugat."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Adaugă numerele dintr-un câmp de date specificat într-o colecție de elemente.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "Colecția de elemente de citit, cum ar fi răspunsul Multi-Select Matrix, Dynamic Matrix sau Dynamic Panel, referitat ca \"{orders}\".",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "Numele citat al câmpului de date care trebuie sumat, cum ar fi o întrebare matricială, coloană sau panou numită \"total\".",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "O expresie care selectează elementele după valorile câmpurilor lor, cum ar fi '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Returnează data de astăzi cu ora setată la '00:00:00.000'. Puteți adăuga sau scădea zile.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Zile pentru trecerea de azi. Implicit este 0. Folosiți -1 pentru ieri."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Elimină cifrele dincolo de numărul specificat de zecimale.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "Numărul de truncat.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Numărul de zecimale de păstrat. Implicit este 0 pentru a păstra doar partea cu numerul întreg."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Extrage ziua săptămânii dintr-o dată sub formă de număr de la 0 (duminică) la 6 (sâmbătă).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "O valoare de dată, cum ar fi {startDate}. Folosește data de astăzi dacă este omisă sau este goală."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Extrage anul calendaristic dintr-o dată.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "O valoare de dată, cum ar fi {startDate}. Folosește data de astăzi dacă este omisă sau este goală."
+      }
+    }
   }
 };
 

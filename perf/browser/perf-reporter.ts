@@ -4,7 +4,7 @@ import { splitOnly } from "../harness/ids.ts";
 import { fixtureOfId } from "../harness/scenario.ts";
 import { getFixture } from "../fixtures/index.ts";
 import { readEnv } from "../harness/node/env.ts";
-import { runnerRoot, resolveTargetDir } from "../harness/node/build.ts";
+import { runnerRoot, resolveTargetDir, suiteOf, uiTargets } from "../harness/node/build.ts";
 import { headCommit } from "../harness/node/git.ts";
 import { libraryCheckoutCommit } from "../harness/node/library-commit.ts";
 import { machineInfo } from "../harness/node/machine.ts";
@@ -12,13 +12,22 @@ import { dependencyInfo } from "../harness/node/deps.ts";
 import { fixtureHashes } from "../harness/node/fixture-hash.ts";
 import { buildPart, resultFilePath, writeJsonAtomic } from "../harness/node/result.ts";
 import type { ResultFile } from "../harness/node/result.ts";
-import { servedBuilds, react19Dir } from "./paths.ts";
+import type { BrowserSuite } from "../harness/ids.ts";
+import { servedBuilds, pinnedDirs } from "./paths.ts";
 import { resultSchema } from "../manifest.ts";
+
+// The pinned framework packages of a suite, recorded in build.ui.framework (names: the key there, when it differs), as
+// in survey-library.
+const pinnedPackages: { [suite in BrowserSuite]?: { packages: Array<string>, names: { [pkg: string]: string } } } = {
+  "react": { packages: ["react"], names: {} },
+  "vue3": { packages: ["vue"], names: {} },
+  "angular": { packages: ["@angular/core", "zone.js"], names: { "@angular/core": "angular" } }
+};
 
 // Collects each test's "perf-result" attachment and writes one result file (00, Result file) in onEnd, or on
 // SIGTERM (a caller or a person may stop a suite) with incomplete: { reason, unrun }. Adapted from survey-library
-// perf/browser/perf-reporter.ts: product "creator", the four builds, React's version from perf/react19, and no
-// result file in the no-op check mode (PERF_NOOP_CHECK=1).
+// perf/browser/perf-reporter.ts: product "creator", the four builds of the suite, the framework's version from its
+// pinned folder (Preact's from survey-js-ui), and no result file in the no-op check mode (PERF_NOOP_CHECK=1).
 export default class PerfReporter {
   private result: ResultFile;
   private file: string;
@@ -29,10 +38,20 @@ export default class PerfReporter {
   private setupError: string | undefined;
   private noopMode = process.env.PERF_NOOP_CHECK === "1";
   private noopPassed = 0;
+  private suite: BrowserSuite;
+  private libraryUiDir: string;
+
+  // The runner's root (esbuild, Playwright) and the suite's pinned framework folder, the only folder its framework is
+  // reported from (R01-F2).
+  private deps(): ResultFile["build"]["deps"] {
+    const pinned = pinnedDirs[this.suite];
+    return dependencyInfo(pinned ? [runnerRoot, pinned] : [runnerRoot]);
+  }
 
   constructor() {
     const env = readEnv();
-    const split = splitOnly(env.only, "react");
+    this.suite = suiteOf();
+    const split = splitOnly(env.only, this.suite);
     this.ids = split.run;
     const runnerCommit = headCommit(runnerRoot);
     const fixtures: ResultFile["fixtures"] = {};
@@ -41,29 +60,30 @@ export default class PerfReporter {
       fixtures[key] = Object.assign(fixtureHashes(f), { options: f.options });
     });
     const core = resolveTargetDir("core");
-    const libraryUi = resolveTargetDir("libraryUi");
+    const libraryUi = resolveTargetDir("libraryUi", undefined, this.suite);
     const creatorCore = resolveTargetDir("creatorCore");
-    const ui = resolveTargetDir("ui");
-    const mainFile = (root: string): string => servedBuilds[root].files[0];
+    const ui = resolveTargetDir("ui", undefined, this.suite);
+    this.libraryUiDir = libraryUi.dir;
+    const builds = servedBuilds(this.suite);
+    const mainFile = (root: string): string => builds[root].files.concat(builds[root].linked || [])[0];
     // The library builds: PERF_LIB_COMMIT, else their survey-library checkout (library-commit.ts). The creator
     // builds: PERF_TARGET_COMMIT, else the runner's commit for the runner's own builds.
     const libCommit = (dir: string, root: string, pkg: string): string | null => env.libCommit || libraryCheckoutCommit(dir, path.join(dir, mainFile(root)), pkg);
     const creatorCommit = (isRunnerBuild: boolean): string | null => env.targetCommit || (isRunnerBuild ? runnerCommit : null);
     const date = new Date();
     this.result = {
-      schema: resultSchema, product: "creator", suite: "react", kind: env.kind, label: env.label, ref: env.ref, commit: runnerCommit,
+      schema: resultSchema, product: "creator", suite: this.suite, kind: env.kind, label: env.label, ref: env.ref, commit: runnerCommit,
       previousCommit: env.previousCommit, date: date.toISOString(), requested: { only: env.only, notInSuite: split.notInSuite }, incomplete: null,
       build: {
         core: buildPart(core.dir, mainFile("core"), libCommit(core.dir, "core", "survey-core")),
         ui: buildPart(ui.dir, mainFile("ui"), creatorCommit(ui.isRunnerBuild)),
         creatorCore: buildPart(creatorCore.dir, mainFile("creator-core"), creatorCommit(creatorCore.isRunnerBuild)),
-        libraryUi: buildPart(libraryUi.dir, mainFile("libui"), libCommit(libraryUi.dir, "libui", "survey-react-ui")),
-        // The runner's root (esbuild, Playwright) and perf/react19, the only folder React is reported from (R01-F2).
-        deps: dependencyInfo([runnerRoot, react19Dir])
+        libraryUi: buildPart(libraryUi.dir, mainFile("libui"), libCommit(libraryUi.dir, "libui", uiTargets[this.suite].libraryUi)),
+        deps: this.deps()
       },
       machine: machineInfo({ extra: env.machineExtra }), environment: null, fixtures: fixtures, skipped: [], failed: [], results: []
     };
-    this.file = resultFilePath(env, "react", date);
+    this.file = resultFilePath(env, this.suite, date);
     const stop = (): void => {
       this.result.incomplete = { reason: "timeout", unrun: this.ids.filter((id: string) => !this.done.has(id)) };
       this.write();
@@ -90,10 +110,13 @@ export default class PerfReporter {
     if (envInfo) {
       const info = JSON.parse(envInfo.body.toString());
       this.result.machine = machineInfo({ chromium: info.chromium, extra: readEnv().machineExtra });
-      if (this.result.build.ui && info.framework.react)this.result.build.ui.framework = { react: info.framework.react };
-      // The reporter is made before globalSetup, which installs React 19 into perf/react19 on a fresh runner: read the
-      // deps again now, or the first result file of a new runner lacks react / react-dom and has another fingerprint (04).
-      this.result.build.deps = dependencyInfo([runnerRoot, react19Dir]);
+      const framework: { [name: string]: string } = {};
+      ["react", "vue", "angular"].forEach((name: string) => { if (info.framework[name]) framework[name] = info.framework[name]; });
+      if (this.suite === "survey-creator-js") framework.preact = this.preactVersion();
+      if (this.result.build.ui)this.result.build.ui.framework = framework;
+      // The reporter is made before globalSetup, which installs the pinned framework on a fresh runner: read the deps
+      // again now, or the first result file of a new runner lacks react / react-dom and has another fingerprint (04).
+      this.result.build.deps = this.deps();
       return;
     }
     if (id === "environment" || !test.title || this.ids.indexOf(id) < 0) return;
@@ -111,6 +134,15 @@ export default class PerfReporter {
     else this.result.failed.push({ id: id, error: (result.errors || []).map((e: any) => e.message || String(e)).join("\n").substring(0, 2000) || result.status });
   }
 
+  // survey-js-ui bundles Preact: the version its survey-library checkout installs, when the build is a checkout's.
+  private preactVersion(): string {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(this.libraryUiDir, "..", "node_modules", "preact", "package.json"), "utf8")).version;
+    } catch(e) {
+      return "bundled";
+    }
+  }
+
   onError(error: any): void {
     this.setupError = this.setupError || String((error && (error.message || error.stack)) || error).substring(0, 2000);
   }
@@ -122,16 +154,24 @@ export default class PerfReporter {
     if (this.done.size === 0 && result && result.status !== "passed") {
       this.result.failed.push({ id: "setup", error: this.setupError || "the run ended " + result.status + " before any scenario ran" });
     }
-    try {
-      const pkg = JSON.parse(fs.readFileSync(path.join(react19Dir, "node_modules", "react", "package.json"), "utf8"));
-      if (this.result.build.ui)this.result.build.ui.framework = Object.assign({ react: pkg.version }, this.result.build.ui.framework || {});
-    } catch(e) {
-      // React 19 is not installed: globalSetup failed, and the run has no results.
+    // The installed pins, also when the environment test did not run.
+    const pinned = pinnedPackages[this.suite];
+    const pinnedDir = pinnedDirs[this.suite];
+    if (pinned && pinnedDir && this.result.build.ui) {
+      const versions: { [name: string]: string } = {};
+      try {
+        pinned.packages.forEach((name: string) => {
+          versions[pinned.names[name] || name] = JSON.parse(fs.readFileSync(path.join(pinnedDir, "node_modules", name, "package.json"), "utf8")).version;
+        });
+        this.result.build.ui.framework = Object.assign(versions, this.result.build.ui.framework || {});
+      } catch(e) {
+        // The pins are not installed: globalSetup failed, and the run has no results.
+      }
     }
     this.result.results.sort((a: any, b: any) => (a.id < b.id ? -1 : 1));
     this.write();
     if (this.noopMode) {
-      console.log("react no-op check: " + this.noopPassed + " passed, " + this.result.skipped.length + " skipped, " + this.result.failed.length + " failed");
+      console.log(this.suite + " no-op check: " + this.noopPassed + " passed, " + this.result.skipped.length + " skipped, " + this.result.failed.length + " failed");
       return;
     }
     console.log(this.result.suite + ": " + this.result.results.length + " measured, " + this.result.skipped.length + " skipped, " +

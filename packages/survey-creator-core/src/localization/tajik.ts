@@ -78,7 +78,6 @@ export var tgStrings = {
     saved: "Сабтшуда",
     // propertyEditorError: "Error",
     saveError: "Хатогӣ! Қиммати тағйиркунак сабт нашудааст.",
-    // translationPropertyGridTitle: "Language Settings",
     // themePropertyGridTitle: "Theme Settings",
     // addLanguageTooltip: "Add Language",
     // translationLanguages: "Languages",

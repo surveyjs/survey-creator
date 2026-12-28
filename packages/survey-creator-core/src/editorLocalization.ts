@@ -38,12 +38,24 @@ export class EditorLocalization {
   }
   public getString(strName: string, locale: string = null): string {
     if (!strName) return strName;
+    const res = this.findString(strName, locale);
+    if (res !== undefined) return res;
+    const path = strName.split(".");
+    return path[path.length - 1];
+  }
+  // Like getString(), but returns undefined when no locale in the chain has the key, instead of the key's last
+  // segment: a string can equal its own last segment ("pe.and" is "and"), so the value can't tell a miss.
+  public findString(strName: string, locale: string = null): any {
+    if (!strName) return undefined;
     const oldVal = this.getOldKeysString(strName, locale);
     if (!!oldVal) return oldVal;
-    const path = strName.split(".");
-    return this.getStringByPath(path, locale);
+    return this.findStringByPath(strName.split("."), locale);
   }
   public getStringByPath(path: string[], locale: string = null): string {
+    const res = this.findStringByPath(path, locale);
+    return res !== undefined ? res : path[path.length - 1];
+  }
+  private findStringByPath(path: string[], locale: string): any {
     if (!locale) locale = this.currentLocale;
     const loc = this.getLocale(locale);
     const defaultLocale = this.getDefaultStrings();
@@ -65,7 +77,7 @@ export class EditorLocalization {
       const res = this.getStringByLocale(path, locs[i]);
       if (!!res || res === "") return res;
     }
-    return path[path.length - 1];
+    return undefined;
   }
   public getJsonValue(strName: string, locale: string = null): any {
     if (!strName) return undefined;
@@ -313,16 +325,17 @@ export class EditorLocalization {
   private getOldKeysString(str: string, locale: string = null): string {
     const reNamedVal = renamedKeys[str];
     if (!reNamedVal) return undefined;
-    const path = reNamedVal.split(".");
-    const res = this.getStringByPath(path, locale);
-    return res !== path[path.length - 1] ? res : undefined;
+    return this.findStringByPath(reNamedVal.split("."), locale);
   }
 }
 
 export var editorLocalization = new EditorLocalization();
+// survey-core asks here for strings it doesn't have (action titles and tooltips by localizationName, function
+// descriptions by "expressionFunctions.<name>.description" / ".params.<param>"). "" means "not found": survey-core then
+// uses its own default, so a missing key must not answer with its last segment, nor an object with itself.
 surveyLocalization.onGetExternalString = (name: string, locale: string): string => {
-  const res = editorLocalization.getString(name, locale);
-  return res !== name ? res : "";
+  const res = editorLocalization.findString(name, locale);
+  return typeof res === "string" ? res : "";
 };
 
 export function getLocString(strName: string, locale: string = null) {

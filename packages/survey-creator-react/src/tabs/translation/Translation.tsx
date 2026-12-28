@@ -37,9 +37,6 @@ export class TabTranslationComponent extends SurveyElementBase<any, any> {
     return (
       <div className="st-content">
         <div className="svc-flex-column st-strings-wrapper">
-          <div className="svc-flex-row st-strings-header">
-            <Survey key={model.stringsHeaderSurvey?.elementIdPrefix} model={model.stringsHeaderSurvey}></Survey>
-          </div>
           <div className="svc-flex-row svc-plugin-tab__content st-strings">
             <Survey key={model.stringsSurvey?.elementIdPrefix} model={model.stringsSurvey}></Survey>
           </div>
@@ -54,13 +51,11 @@ export class TabTranslationComponent extends SurveyElementBase<any, any> {
     return (
       <div className={model.sideBySideRootCss}>
         <div className="st-side-by-side__panes">
-          <div key={model.sourceSurvey?.elementIdPrefix} className="st-side-by-side__source"
-            ref={(el) => { model.setSourceScrollElement(el); }}>
+          <div key={model.sourceSurvey?.elementIdPrefix} className="st-side-by-side__source">
             <Survey model={model.sourceSurvey}></Survey>
           </div>
           {!!targetSurvey ?
-            <div key={targetSurvey.elementIdPrefix} className="st-side-by-side__target"
-              ref={(el) => { model.setTargetScrollElement(el); }}>
+            <div key={targetSurvey.elementIdPrefix} className="st-side-by-side__target">
               <Survey model={targetSurvey}></Survey>
             </div> : null}
         </div>

@@ -29,6 +29,8 @@ export var catalanTranslation = {
     checkbox: "Caselles",
     // "Long Text"
     comment: "Text llarg",
+    // [Auto-translated] "Rich Text"
+    richtext: "Text enriquit",
     // "Image Picker"
     imagepicker: "Selector de imatges",
     // [Auto-translated] "Ranking"
@@ -184,6 +186,22 @@ export var catalanTranslation = {
     expressionSyntaxError: "Error de sintaxi.",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "Error semàntic.",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "Volies dir {0}?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "Insereix pregunta o variable",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "Funció d'inserció",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "Escriu per cercar...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "Suggeriments",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "Retorns: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "Detalls de l'espectacle",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "Amaga detalls",
     // "Toolbox"
     toolbox: "Caja de herramientas",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export var catalanTranslation = {
     saved: "Guardado",
     // "Error! Editor content is not saved."
     saveError: "¡Error!El contenido del editor no se ha guardado",
-    // "Language Settings"
-    translationPropertyGridTitle: "Opcions de lenguaje",
     // [Auto-translated] "Theme Settings"
     themePropertyGridTitle: "Configuració del tema",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export var catalanTranslation = {
     translationShowAllStrings: "Mostrar todos los textos",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "Sólo textos utilizados",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "Cordes usades",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "Cadenes per mostrar",
     // "All Pages"
     translationShowAllPages: "Mostrar todas las pàgines",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export var catalanTranslation = {
     translationSource: "Fuente: ",
     // [Auto-translated] "Target: "
     translationTarget: "Blanco: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "Element",
+    // [Auto-translated] "String"
+    translationColumnString: "String",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "Llengua d'origen",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export var catalanTranslation = {
     translationProgress: "{0} de {1} cordes traduïdes",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "Estàs segur que vols eliminar totes les cadenes traduïdes de l'idioma seleccionat?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "Vista de formulari",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "Vista de quadrícula",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "Forma",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "Quadrícula",
+    // [Auto-translated] "View"
+    translationView: "Veure",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "Traduir manualment",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "Esborrar-ho tot",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "Pots aclarir totes les traduccions per {0}?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Pots restaurar aquestes traduccions amb «Deshacer».",
+    // [Auto-translated] "Actions"
+    translationActions: "Accions",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "Descarrega com a CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "Traducció de cadenes",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export var catalanTranslation = {
     surveyJsonImportButton: "Importación",
     // [Auto-translated] "Copy to clipboard"
     surveyJsonCopyButton: "Copiar en el portapapeles",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "Format JSON",
     // [Auto-translated] "Reset theme settings to default"
     themeResetButton: "Restablecer la configuració per defecte del tema",
     // [Auto-translated] "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export var catalanTranslation = {
     choicesLoadedFromWebLinkText: "Ir a la configuració",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Vista prèvia de las opcions de elección cargadas",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Sense conjunt d'expressions",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Expressió d'edició",
     // "HTML content will be here."
@@ -822,36 +860,54 @@ export var catalanTranslation = {
       expression: "Expressió"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "Font de dades",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "Mostra els xips de filtre",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "Mostra el botó Filtres",
-      // [Auto-translated] "Show search"
-      showSearch: "Mostra la cerca",
-      // [Auto-translated] "Search in"
-      searchFields: "Cerca a",
-      // [Auto-translated] "Presets"
-      items: "Presets",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "Pregunta per filtrar",
+      // [Auto-translated] "Filter fields"
+      fields: "Camps de filtre",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "Mostra filtres ràpids",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "Mostra la barra de cerca",
+      // [Auto-translated] "Fields to search"
+      searchFields: "Camps a cercar",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "Cerca text marcador de posició",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "Mostra el botó Tots els filtres",
+      // [Auto-translated] "Filter presets"
+      presets: "Presets de filtre",
       // [Auto-translated] "Default preset"
-      defaultItem: "Predefinició predeterminada",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "Permetre múltiples predefinicions",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "Permetre als enquestats afegir presets"
+      defaultPreset: "Predefinició predeterminada",
+      // [Auto-translated] "Show presets"
+      showPresets: "Mostrar presets",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "Permetre als usuaris editar presets",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "Permetre als usuaris afegir presets",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "Permetre als usuaris eliminar presets"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "Nom predefinit",
       // [Auto-translated] "Preset title"
       title: "Títol predefinit",
       // [Auto-translated] "Filter expression"
       expression: "Expressió del filtre",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "Permetre l'edició",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "Permetre l'eliminació"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "Permetre als usuaris editar aquest predefinit",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "Permetre als usuaris eliminar aquest predefinit"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "Nom del camp",
+      // [Auto-translated] "Field title"
+      title: "Títol del camp",
+      // [Auto-translated] "Available operators"
+      operators: "Operadors disponibles",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "Mostra en filtres ràpids"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export var catalanTranslation = {
       // [Auto-translated] "Each option in a separate column"
       showInMultipleColumns: "Cada opción en una columna separada",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "Permet ordenar per aquesta columna",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "Permetre el filtratge per aquesta columna"
+      allowSort: "Permet ordenar per aquesta columna"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1163,9 @@ export var catalanTranslation = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "No hi ha nivells de sort",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "Sense presets",
+    "listIsEmpty@filterPresets": "Sense presets",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "Sense camps",
     // "Add new choice"
     "addNew@choices": "Añade una opción",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export var catalanTranslation = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "Afegeix nivell d'ordenació",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "Afegeix un ajust predefinit",
+    "addNew@filterPresets": "Afegeix un ajust predefinit",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "Afegir camp",
     // "Value"
     value: "Valor",
     // [Auto-translated] "Text"
@@ -1252,10 +1310,6 @@ export var catalanTranslation = {
     pageSize: "Files per pàgina",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "Permetre als usuaris ordenar files",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "Permetre el filtratge per aquesta pregunta",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "Operadors de filtre",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "Nivells màxims d'ordenació",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export var catalanTranslation = {
     ruleIsNotSet: "La regla no es correcta",
     // "Add to the survey results"
     includeIntoResult: "Incluir en los resultados de la enquesta",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "Calcular només en finalitzar l'enquesta",
     // "Make the title and description visible"
     showTitle: "Mostrar / Ocultar Títol",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export var catalanTranslation = {
     completeText: "Text complet del botón",
     // "\"Review Answers\" button text"
     previewText: "Vista prèvia del botón del botón",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "Mostra la pàgina de vista prèvia a la navegació",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "Previsualitza el títol de la pàgina en la navegació",
     // "\"Edit Answer\" button text"
     editText: "Editar botón de text",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export var catalanTranslation = {
     autoFocusFirstQuestion: "Enfoca la primera pregunta al cambiar la pàgina",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Activar dreceres d'elecció",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Mostra la barra d'eines de format",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Mostra consells de teclat",
     // "Question order"
@@ -1814,8 +1876,8 @@ export var catalanTranslation = {
       sliderSettings: "Configuració del control deslizante",
       // [Auto-translated] "Filter Settings"
       filterSettings: "Configuració del filtre",
-      // [Auto-translated] "Presets"
-      presets: "Presets",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "Presets de filtre",
       // "Choices from a Web Service"
       choicesByUrl: "Opcions de la web",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export var catalanTranslation = {
       // [Auto-translated] "Hidden"
       off: "Escondido"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "En línia"
+    },
     // [Auto-translated] "Sum"
     sum: "Suma",
     // [Auto-translated] "Count"
@@ -2621,6 +2687,16 @@ export var catalanTranslation = {
       survey: "Igual que la enquesta",
       // [Auto-translated] "Same as container"
       container: "Igual que el contenedor"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Sempre",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Quan l'editor té focus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Quan es selecciona el text",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Mai (només dreceres de teclat)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export var catalanTranslation = {
       progressBarLocation: "Establece la ubicación de la barra de progreso. El valor \"Auto\" muestra la barra de progreso por encima o por debajo del encabezado de la enquesta."
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "Seleccioneu una matriu dinàmica, una matriu desplegable o un panell dinàmic les files o panells del qual el filtre va reduint.",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "Seleccioneu una matriu de selecció múltiple o una matriu dinàmica per filtrar-ne les files, o un panell dinàmic per filtrar-ne les entrades.",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "Quan seleccioneu una pregunta a l'apartat **Pregunta per filtrar**, Survey Creator afegeix les seves columnes matricials visibles o preguntes del panell com a camps de filtratge. Elimineu camps per excloure'ls del filtratge i la cerca. També podeu afegir camps basats en columnes o preguntes ocultes.",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "El preajust s'aplica quan comença l'enquesta."
+      defaultPreset: "El preajust s'aplica quan comença l'enquesta.",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "La barra de cerca busca coincidències als camps seleccionats. Deixa buit per cercar en tots els camps disponibles."
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "Utilitza noms de camps entre parèntesis, per exemple: {price} < 20 i {category} anyof ['Beverages']."
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "Limita els operadors que els enquestats poden utilitzar per filtrar per aquest camp. Deixa buit per permetre tots els operadors que s'ajustin al camp.",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "Seleccioneu els operadors que els usuaris poden aplicar quan filtreu per aquest camp. Deixa buit per oferir tots els operadors compatibles amb el tipus de camp."
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "Un identificador de columna que no es visible para los encuestados.",
@@ -3176,6 +3258,8 @@ export var catalanTranslation = {
     navigationButtonsLocation: "Establece la ubicación de los botones de navegación en una pàgina.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Habilite la pàgina de vista prèvia con todas las preguntes o solo las respondidas.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Afegeix la pàgina de vista prèvia com a últim pas a la taula de continguts i a la barra de progrés del tipus \"Pàgines completades\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panell, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Se aplica a todas las preguntes de la enquesta. Esta configuración se puede anular mediante regles de alineación de títols en niveles inferiores: panell, pàgina o pregunta. Una configuració de nivel inferior anulará las de un nivel superior.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export var catalanTranslation = {
     calculatedValues: "Las variables personalitzades sirven como variables intermedias o auxiliares que se utilizan en los cálculos de formularios. Toman las entradas de los encuestados como valors de origen. Cada variable personalitzada tiene un nom único y una expressió en la que se basa.",
     // [Auto-translated] "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "Seleccione si desea que el valor calculado de la expressió se guarde junto con los resultados de la enquesta.",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "Quan està seleccionat, el valor es manté buit fins que el participant completa l'enquesta. Deixa desactivada aquesta configuració si el valor necessita actualitzar-se a mesura que canvien les respostes o si una condició, desencadenant o altra expressió l'utilitza durant l'enquesta.",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "Un desencadenador es un evento o condició que se basa en una expresión. Una vez que la expressió se evalúa como \"verdadera\", un desencadenador desencadena una acción. Opcionalmente, una acció de este tipo puede tener una pregunta de destino a la que afecta.",
     // [Auto-translated] "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export var catalanTranslation = {
     valueFalse: "Un valor que se debe desar en los resultados de la enquesta cuando los encuestados dan una respuesta negativa.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "No se recomienda deshabilitar esta opción, ya que invalida la imatge de vista prèvia y dificulta que un usuario comprenda si los fitxers se han cargado.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Afegeix un desplegable a cada elecció classificada per establir-ne la posició sense arrossegar-la.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Habilite esta opción para clasificar solo las opciones seleccionadas. Los usuarios arrastrarán los elementos seleccionados de la lista de opcions para ordenarlos dentro del área de clasificación.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export var catalanTranslation = {
     backgroundImageAttachment: "Datos adjuntos de imatge de fondo", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Opacidad de fondo", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Activa el desplegable de rang",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Permitir clasificación selectiva",
     // [Auto-translated] "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export var catalanTranslation = {
         title: "Columna 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "Calcula el nombre d'anys complets des d'una data de naixement.",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "La data de naixement, normalment es llegeix a partir d'una pregunta com {data de naixement}."
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "Calcula la mitjana dels nombres proporcionats individualment o en matrius.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "Nombres individuals o conjunts de nombres per fer la mitjana."
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "Calcula la mitjana dels nombres a partir d'un camp de dades especificat en una col·lecció d'elements.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La col·lecció d'elements a llegir, com ara una Matriu Multi-Selecció, una Matriu Dinàmica o una resposta del Panell Dinàmic referenciada com a '{ordres}'.",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "El nom entre cometes del camp de dades a promediar, com ara una columna de matriu o una pregunta de panell anomenada ''quantitat''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Una expressió que selecciona elements segons els seus valors de camp, com ara '{price} > 0'."
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "Compta els valors individuals i els elements de l'array junts, incloent-hi els elements en matrius anidades. Salta 'null' i 'undefined'.",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "Valors individuals o matrius de valors a comptar."
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "Compta quants elements tenen un valor no buit en el camp de dades especificat.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La col·lecció d'elements a llegir, com ara una Matriu Multi-Selecció, una Matriu Dinàmica o una resposta del Panell Dinàmic referenciada com a '{ordres}'.",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "El nom entre cometes del camp de dades per comprovar un valor, com ara una columna matricial o una pregunta de panell anomenada ''quantity''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Una expressió que selecciona elements segons els seus valors de camp, com ara '{price} > 0'."
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "Retorna la data i l'hora actuals."
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Obsolet. Utilitza la funció year() en lloc d'això."
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "Desplaça una data en un nombre determinat d'unitats de temps.",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "La data per canviar.",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "Nombre d'unitats a afegir. Utilitza un nombre negatiu per restar.",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unitat per afegir o restar. Utilitza 'dies' (per defecte), 'hores', 'minuts', 'segons', 'mesos' o 'anys'."
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "Mesura la diferència entre dues dates a la unitat sol·licitada.",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "La data d'inici de la comparació.",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "La data final per a la comparació.",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "Unitat del resultat. Utilitza 'dies' (per defecte), 'hores', 'minuts', 'segons', 'mesos' o 'anys'."
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "Extreu el dia del mes d'una data com a número de l'1 al 31.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de data, com ara {startDate}. Utilitza la data d'avui si s'omet o està buida."
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "Obsolet. Utilitza la funció diffDays() en lloc d'això."
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "Consulta el text de visualització per trobar la resposta d'una pregunta.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "El nom citat de la pregunta, com ara 'q1'.",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "La resposta a consultar, com ara el valor emmagatzemat d'una elecció. Utilitza la resposta actual si s'omet o està buida."
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "Retorna el comentari que un respondent ha introduït per a una pregunta: el d'una determinada tria, o bé l'element 'Altre' i el comentari de la pregunta.",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "Cita: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "Converteix un valor en una Data de JavaScript.",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "La resposta d'una pregunta de data o una cadena de dates, com ara '2026-01-15'."
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "Obsolet. Utilitza la funció year() en lloc d'això."
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "Retorna true quan les dades de l'enquesta contenen la clau, fins i tot quan el seu valor està buit (\"\", null, {} o []), i false quan falta la clau.",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "Un nom de valor o una ruta, citada: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "Tria entre dos valors basant-se en una condició.",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "Una expressió que determina quin valor retornar.",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "El resultat quan la condició és veritable.",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "El resultat quan la condició és falsa."
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "Retorna true si cada pregunta de la pàgina o panell especificat passa la validació.",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "El nom entre cometes de la pàgina o panell a validar, com ara 'page1'."
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "Retorna true quan l'enquesta està en mode de visualització només de lectura o en mode de previsualització."
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "Troba el nombre més gran entre els arguments individuals i els elements de la matriu.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Nombres individuals o conjunts de números per comparar."
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Troba el nombre més gran en un camp de dades. Retorna aquest nombre o un valor d'un altre camp dins del mateix element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La col·lecció d'elements a llegir, com ara una Matriu Multi-Selecció, una Matriu Dinàmica o una resposta del Panell Dinàmic referenciada com a '{ordres}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "El nom indicat del camp de dades a comparar, com ara una columna matricial o una pregunta de panell anomenada ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "Un nom de camp de dades entre cometes o una expressió de filtre. Si passes un nom de camp, el resultat prové de l'element amb el nombre més gran.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Una expressió que selecciona elements pels seus valors de camp, com ara '{price} > 0'. Utilitza aquest paràmetre quan 'returnFieldOrFilter' especifiqui un camp de dades."
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "Troba el nombre més petit entre els arguments individuals i els elements de la matriu.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "Nombres individuals o conjunts de números per comparar."
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "Troba el nombre més petit en un camp de dades. Retorna aquest nombre o un valor d'un altre camp dins del mateix element.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La col·lecció d'elements a llegir, com ara una Matriu Multi-Selecció, una Matriu Dinàmica o una resposta del Panell Dinàmic referenciada com a '{ordres}'.",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "El nom indicat del camp de dades a comparar, com ara una columna matricial o una pregunta de panell anomenada ''price''.",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "Un nom de camp de dades entre cometes o una expressió de filtre. Si passes un nom de camp, el resultat prové de l'element amb el nombre més petit.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "Una expressió que selecciona elements pels seus valors de camp, com ara '{price} > 0'. Utilitza aquest paràmetre quan 'returnFieldOrFilter' especifiqui un camp de dades."
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "Extreu el mes d'una data com a número de l'1 (gener) al 12 (desembre).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de data, com ara {startDate}. Utilitza la data d'avui si s'omet o està buida."
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "Obsolet. Utilitza una referència de propietat com ara '{$q 1.visible}' en lloc d'això.",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "El nom citat de la pregunta, com ara 'q1'.",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "El nom entre cometes de la propietat a llegir, com ara 'visible'."
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "Arrodoneix un nombre al valor més proper amb la precisió especificada.",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "El número a arrodonir.",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "Nombre de decimals. Per defecte és 0 per arrodonir a un nombre sencer."
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "Extreu una part del text utilitzant posicions de caràcters basades en zero.",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "El text d'on extreure. Els números es converteixen en cadenes abans d'extreure els caràcters.",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "Posició base zero del primer caràcter a incloure.",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "Posició basada en zero del primer caràcter a deixar fora. Per defecte es posa al final del text."
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "Afegeix nombres d'arguments i arrays individuals, incloent-hi arrays anidads.",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "Nombres individuals o matrius de nombres a afegir."
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "Afegeix els números d'un camp de dades especificat en una col·lecció d'elements.",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "La col·lecció d'elements a llegir, com ara una Matriu Multi-Selecció, una Matriu Dinàmica o una resposta del Panell Dinàmic referenciada com a '{ordres}'.",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "El nom entre cometes del camp de dades a sumar, com ara una columna matricial o una pregunta de panell anomenada ''total''.",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "Una expressió que selecciona elements segons els seus valors de camp, com ara '{price} > 0'."
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "Retorna la data d'avui amb l'hora establerta a '00:00:00.000'. Pots afegir o restar dies.",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "Dies per canviar des d'avui. Per defecte és 0. Utilitza -1 per ahir."
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "Descarta dígits més enllà del nombre especificat de decimals.",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "El número a truncar.",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "Nombre de decimals a conservar. Per defecte és 0 per conservar només la part entera."
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "Extreu el dia de la setmana d'una data com a número del 0 (diumenge) al 6 (dissabte).",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de data, com ara {startDate}. Utilitza la data d'avui si s'omet o està buida."
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "Extreu l'any natural d'una data.",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "Un valor de data, com ara {startDate}. Utilitza la data d'avui si s'omet o està buida."
+      }
+    }
   }
 };
 

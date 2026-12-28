@@ -59,11 +59,6 @@ export interface ICreatorOptions {
   // translationMode is "sideBySide": "form" - two design-mode survey instances side by side,
   // "grid" - a translation grid with a source and a target locale column.
   translationSideBySideView?: "form" | "grid";
-  // How the two panes of the form view are arranged; applies only if translationMode is
-  // "sideBySide" and translationSideBySideView is "form":
-  // "horizontal" - the source pane left of the target pane, "vertical" - the source pane
-  // above the target pane. Default value: "horizontal".
-  translationFormViewOrientation?: "horizontal" | "vertical";
   /**
    * Specifies whether to display the [Themes](https://surveyjs.io/survey-creator/documentation/end-user-guide/user-interface#themes-tab) tab.
    *
@@ -474,6 +469,25 @@ export interface ICreatorOptions {
    */
   pageEditMode?: "standard" | "single" | "bypage";
   enableLinkFileEditor?: boolean;
+  /**
+   * Specifies whether form authors can edit rich text on the design surface, in the Property Grid, and on the Translations tab.
+   *
+   * Default value: `true` (applies to properties configured for rich text)
+   *
+   * To enable rich text for supported titles, descriptions, and choice labels, call `setupRichContent()` before creating the Survey Creator instance:
+   *
+   * ```js
+   * import { setupRichContent } from "survey-core";
+   * import { SurveyCreatorModel } from "survey-creator-core";
+   *
+   * setupRichContent();
+   *
+   * const creator = new SurveyCreatorModel();
+   * ```
+   *
+   * [Demo: Rich Text Editing](https://surveyjs.io/survey-creator/examples/rich-text-editing/ (linkStyle))
+   */
+  enableRichTextEdit?: boolean;
   /**
    * Specifies the visibility of the buttons that expand and collapse survey elements on the design surface.
    *

@@ -29,6 +29,8 @@ export const thStrings = {
     checkbox: "กล่องเลือก",
     // "Long Text"
     comment: "ข้อความยาว",
+    // [Auto-translated] "Rich Text"
+    richtext: "ข้อความสมบูรณ์",
     // "Image Picker"
     imagepicker: "ตัวเลือกภาพ",
     // "Ranking"
@@ -184,6 +186,22 @@ export const thStrings = {
     expressionSyntaxError: "ข้อผิดพลาดทางไวยากรณ์",
     // [Auto-translated] "Semantic error."
     expressionSemanticsError: "ข้อผิดพลาดทางความหมาย",
+    // [Auto-translated] "Did you mean {0}?"
+    expressionDidYouMean: "คุณหมายถึง{0}เหรอ?",
+    // [Auto-translated] "Insert question or variable"
+    expressionInsertVariable: "แทรกคําถามหรือตัวแปร",
+    // [Auto-translated] "Insert function"
+    expressionInsertFunction: "ฟังก์ชันแทรก",
+    // [Auto-translated] "Type to search..."
+    expressionPickerSearchPlaceholder: "พิมพ์เพื่อค้นหา...",
+    // [Auto-translated] "Suggestions"
+    expressionSuggestions: "ข้อเสนอแนะ",
+    // [Auto-translated] "Returns: {0}"
+    expressionFunctionReturns: "คืนสินค้า: {0}", // {0} the function's return type
+    // [Auto-translated] "Show details"
+    expressionShowDetails: "แสดงรายละเอียด",
+    // [Auto-translated] "Hide details"
+    expressionHideDetails: "ซ่อนรายละเอียด",
     // "Toolbox"
     toolbox: "กล่องเครื่องมือ",
     // [Auto-translated] "Search"
@@ -224,8 +242,6 @@ export const thStrings = {
     saved: "บันทึกแล้ว",
     // "Error! Editor content is not saved."
     saveError: "ข้อผิดพลาด! เนื้อหาของตัวแก้ไขไม่ได้รับการบันทึก",
-    // "Language Settings"
-    translationPropertyGridTitle: "การตั้งค่าภาษา",
     // "Theme Settings"
     themePropertyGridTitle: "การตั้งค่าธีม",
     // [Auto-translated] "Add Language"
@@ -240,6 +256,10 @@ export const thStrings = {
     translationShowAllStrings: "แสดงสตริงทั้งหมด",
     // "Used Strings Only"
     translationShowUsedStringsOnly: "แสดงสตริงที่ใช้เท่านั้น",
+    // [Auto-translated] "Used Strings"
+    translationUsedStrings: "สตริงที่ใช้",
+    // [Auto-translated] "Strings to show"
+    translationStringsFilter: "สตริงที่จะแสดง",
     // "All Pages"
     translationShowAllPages: "แสดงทุกหน้า",
     // "No strings to translate. Please change the filter."
@@ -264,6 +284,10 @@ export const thStrings = {
     translationSource: "ต้นทาง: ",
     // "Target: "
     translationTarget: "ปลายทาง: ",
+    // [Auto-translated] "Element"
+    translationColumnElement: "ธาตุ",
+    // [Auto-translated] "String"
+    translationColumnString: "สตริง",
     // [Auto-translated] "Source language"
     translationSourceLanguage: "ภาษาต้นทาง",
     // [Auto-translated] "Target language"
@@ -272,10 +296,24 @@ export const thStrings = {
     translationProgress: "{0}สตริง{1}ที่แปลแล้ว",
     // [Auto-translated] "Are you certain you wish to delete all translated strings for the selected language?"
     translationClearProgress: "คุณแน่ใจหรือไม่ว่าต้องการลบสตริงที่แปลทั้งหมดสําหรับภาษาที่เลือก?",
-    // [Auto-translated] "Form View"
-    translationSideBySideViewForm: "มุมมองฟอร์ม",
-    // [Auto-translated] "Grid View"
-    translationSideBySideViewGrid: "มุมมองกริด",
+    // [Auto-translated] "Form"
+    translationSideBySideViewForm: "รูปแบบ",
+    // [Auto-translated] "Grid"
+    translationSideBySideViewGrid: "กริด",
+    // [Auto-translated] "View"
+    translationView: "ดู",
+    // [Auto-translated] "Translate Manually"
+    translationTranslateManually: "แปลด้วยตนเอง",
+    // [Auto-translated] "Clear All"
+    translationClearAll: "ล้างทั้งหมด",
+    // [Auto-translated] "Clear all translations for {0}?"
+    translationClearAllTitle: "เคลียร์การแปลทั้งหมดสําหรับ {0}?",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "คุณสามารถกู้คืนคำแปลเหล่านี้ได้ด้วย “เลิกทำ”",
+    // [Auto-translated] "Actions"
+    translationActions: "การดําเนินการ",
+    // [Auto-translated] "Download as CSV"
+    translationDownloadCSV: "ดาวน์โหลดเป็นไฟล์ CSV",
     // [Auto-translated] "Translate strings"
     translateStrings: "แปลสตริง",
     // [Auto-translated] "Survey Strings"
@@ -298,6 +336,8 @@ export const thStrings = {
     surveyJsonImportButton: "นำเข้า",
     // "Copy to clipboard"
     surveyJsonCopyButton: "คัดลอกไปยังคลิปบอร์ด",
+    // [Auto-translated] "Format JSON"
+    surveyJsonFormatButton: "รูปแบบ JSON",
     // "Reset theme settings to default"
     themeResetButton: "รีเซ็ตการตั้งค่าธีมเป็นค่าเริ่มต้น",
     // "Do you really want to reset the theme? All your customizations will be lost."
@@ -318,8 +358,6 @@ export const thStrings = {
     choicesLoadedFromWebLinkText: "ไปที่การตั้งค่า",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "ดูตัวอย่างตัวเลือกที่โหลด",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "ไม่มีชุดนิพจน์",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "แก้ไขนิพจน์",
     // "HTML content will be here."
@@ -822,36 +860,54 @@ export const thStrings = {
       expression: "นิพจน์"
     },
     filter: {
-      // [Auto-translated] "Data source"
-      source: "แหล่งข้อมูล",
-      // [Auto-translated] "Show filter chips"
-      allowFastMode: "แสดงชิปกรอง",
-      // [Auto-translated] "Show the Filters button"
-      allowAdvancedMode: "แสดงปุ่มตัวกรอง",
-      // [Auto-translated] "Show search"
-      showSearch: "แสดงการค้นหา",
-      // [Auto-translated] "Search in"
-      searchFields: "ค้นหาใน",
-      // [Auto-translated] "Presets"
-      items: "การตั้งค่าล่วงหน้า",
+      // [Auto-translated] "Question to filter"
+      targetQuestion: "คําถามที่ควรกรอง",
+      // [Auto-translated] "Filter fields"
+      fields: "กรองฟิลด์",
+      // [Auto-translated] "Show quick filters"
+      showQuickFilters: "แสดงตัวกรองด่วน",
+      // [Auto-translated] "Show search bar"
+      showSearchBar: "แสดงแถบค้นหา",
+      // [Auto-translated] "Fields to search"
+      searchFields: "ช่องสําหรับค้นหา",
+      // [Auto-translated] "Search placeholder text"
+      searchPlaceholder: "ข้อความตัวแทนค้นหา",
+      // [Auto-translated] "Show the All Filters button"
+      showAllFiltersButton: "แสดงปุ่ม All Filters",
+      // [Auto-translated] "Filter presets"
+      presets: "การตั้งค่าตัวกรองล่วงหน้า",
       // [Auto-translated] "Default preset"
-      defaultItem: "การตั้งค่าล่วงหน้าเริ่มต้น",
-      // [Auto-translated] "Allow multiple presets"
-      allowMultipleItems: "อนุญาตให้ตั้งค่าล่วงหน้าหลายแบบ",
-      // [Auto-translated] "Allow respondents to add presets"
-      allowAddItems: "อนุญาตให้ผู้ตอบเพิ่มการตั้งค่าล่วงหน้า"
+      defaultPreset: "การตั้งค่าล่วงหน้าเริ่มต้น",
+      // [Auto-translated] "Show presets"
+      showPresets: "แสดงพรีเซ็ต",
+      // [Auto-translated] "Allow users to edit presets"
+      allowEditPresets: "อนุญาตให้ผู้ใช้แก้ไขการตั้งค่าล่วงหน้า",
+      // [Auto-translated] "Allow users to add presets"
+      allowAddPresets: "อนุญาตให้ผู้ใช้เพิ่มการตั้งค่าล่วงหน้า",
+      // [Auto-translated] "Allow users to delete presets"
+      allowDeletePresets: "อนุญาตให้ผู้ใช้ลบการตั้งค่าล่วงหน้า"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Preset name"
       name: "ชื่อที่ตั้งไว้ล่วงหน้า",
       // [Auto-translated] "Preset title"
       title: "ชื่อที่ตั้งไว้ล่วงหน้า",
       // [Auto-translated] "Filter expression"
       expression: "นิพจน์กรอง",
-      // [Auto-translated] "Allow editing"
-      allowEdit: "อนุญาตให้แก้ไข",
-      // [Auto-translated] "Allow deleting"
-      allowDelete: "อนุญาตให้ลบ"
+      // [Auto-translated] "Allow users to edit this preset"
+      allowEdit: "อนุญาตให้ผู้ใช้แก้ไขพรีเซ็ตนี้",
+      // [Auto-translated] "Allow users to delete this preset"
+      allowDelete: "อนุญาตให้ผู้ใช้ลบพรีเซ็ตนี้"
+    },
+    filterfield: {
+      // [Auto-translated] "Field name"
+      name: "ชื่อฟิลด์",
+      // [Auto-translated] "Field title"
+      title: "ตําแหน่งสนาม",
+      // [Auto-translated] "Available operators"
+      operators: "ผู้ให้บริการที่มีให้บริการ",
+      // [Auto-translated] "Show in quick filters"
+      showInQuickFilters: "แสดงในตัวกรองด่วน"
     },
     sortcriterion: {
       // [Auto-translated] "Sort by"
@@ -914,9 +970,7 @@ export const thStrings = {
       // "Each option in a separate column"
       showInMultipleColumns: "แต่ละตัวเลือกในคอลัมน์แยกต่างหาก",
       // [Auto-translated] "Allow sorting by this column"
-      allowSort: "อนุญาตให้จัดเรียงตามคอลัมน์นี้",
-      // [Auto-translated] "Allow filtering by this column"
-      allowFiltering: "อนุญาตให้กรองตามคอลัมน์นี้"
+      allowSort: "อนุญาตให้จัดเรียงตามคอลัมน์นี้"
     },
     matrixcolumn: {
       // [Auto-translated] "Clear others in the same row"
@@ -1109,7 +1163,9 @@ export const thStrings = {
     // [Auto-translated] "No sort levels"
     "listIsEmpty@sortCriteria": "ไม่มีระดับการจัดเรียง",
     // [Auto-translated] "No presets"
-    "listIsEmpty@filterItems": "ไม่มีการตั้งค่าล่วงหน้า",
+    "listIsEmpty@filterPresets": "ไม่มีการตั้งค่าล่วงหน้า",
+    // [Auto-translated] "No fields"
+    "listIsEmpty@filterFields": "ไม่มีฟิลด์",
     // "Add new choice"
     "addNew@choices": "เพิ่มตัวเลือกใหม่",
     // [Auto-translated] "Add rating value"
@@ -1137,7 +1193,9 @@ export const thStrings = {
     // [Auto-translated] "Add sort level"
     "addNew@sortCriteria": "เพิ่มระดับการจัดเรียง",
     // [Auto-translated] "Add preset"
-    "addNew@filterItems": "เพิ่มการตั้งค่าล่วงหน้า",
+    "addNew@filterPresets": "เพิ่มการตั้งค่าล่วงหน้า",
+    // [Auto-translated] "Add field"
+    "addNew@filterFields": "ฟิลด์เพิ่ม",
     // "Value"
     value: "ค่า",
     // "Text"
@@ -1252,10 +1310,6 @@ export const thStrings = {
     pageSize: "จํานวนแถวต่อหน้า",
     // [Auto-translated] "Allow users to sort rows"
     allowSort: "อนุญาตให้ผู้ใช้จัดเรียงแถว",
-    // [Auto-translated] "Allow filtering by this question"
-    allowFiltering: "อนุญาตให้กรองตามคําถามนี้",
-    // [Auto-translated] "Filter operators"
-    filterOperators: "ตัวดําเนินการตัวกรอง",
     // [Auto-translated] "Maximum sort levels"
     maxSortLevel: "ระดับการจัดเรียงสูงสุด",
     // [Auto-translated] "Default sort order"
@@ -1316,6 +1370,8 @@ export const thStrings = {
     ruleIsNotSet: "กฎไม่ถูกต้อง",
     // "Add to the survey results"
     includeIntoResult: "เพิ่มลงในผลลัพธ์แบบสำรวจ",
+    // [Auto-translated] "Calculate only on survey completion"
+    calculateOnComplete: "คํานวณเฉพาะเมื่อการสํารวจเสร็จสมบูรณ์เท่านั้น",
     // "Make the title and description visible"
     showTitle: "ทำให้ชื่อเรื่องและคำอธิบายมองเห็นได้",
     // "Select a survey language"
@@ -1346,6 +1402,10 @@ export const thStrings = {
     completeText: "ข้อความปุ่ม \"เสร็จสิ้นแบบสำรวจ\"",
     // "\"Review Answers\" button text"
     previewText: "ข้อความปุ่ม \"ตรวจสอบคำตอบ\"",
+    // [Auto-translated] "Show the preview page in navigation"
+    showPreviewInNavigation: "แสดงหน้าตัวอย่างในการนําทาง",
+    // [Auto-translated] "Preview page title in navigation"
+    previewNavigationTitle: "ดูตัวอย่างชื่อหน้าในการนําทาง",
     // "\"Edit Answer\" button text"
     editText: "ข้อความปุ่ม \"แก้ไขคำตอบ\"",
     // "\"Start Survey\" button text"
@@ -1382,6 +1442,8 @@ export const thStrings = {
     autoFocusFirstQuestion: "โฟกัสคำถามแรกในหน้าใหม่",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "เปิดใช้งานทางลัดตัวเลือก",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "แสดงแถบเครื่องมือการจัดรูปแบบ",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "แสดงคําแนะนําแป้นพิมพ์",
     // "Question order"
@@ -1814,8 +1876,8 @@ export const thStrings = {
       sliderSettings: "การตั้งค่าตัวเลื่อน",
       // [Auto-translated] "Filter Settings"
       filterSettings: "การตั้งค่าตัวกรอง",
-      // [Auto-translated] "Presets"
-      presets: "การตั้งค่าล่วงหน้า",
+      // [Auto-translated] "Filter Presets"
+      filterPresets: "ตัวกรองที่ตั้งไว้ล่วงหน้า",
       // "Choices from a Web Service"
       choicesByUrl: "ตัวเลือกจากบริการเว็บ",
       // "Numbering"
@@ -2550,6 +2612,10 @@ export const thStrings = {
       // [Auto-translated] "Hidden"
       off: "ซ่อน"
     },
+    progressBarNavigationTextLocation: {
+      // [Auto-translated] "Inline"
+      inline: "อินไลน์"
+    },
     // "Sum"
     sum: "รวม",
     // "Count"
@@ -2621,6 +2687,16 @@ export const thStrings = {
       survey: "เช่นเดียวกับแบบสํารวจ",
       // [Auto-translated] "Same as container"
       container: "เหมือนกับคอนเทนเนอร์"
+    },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "เสมอ",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "เมื่อบรรณาธิการมีจุดโฟกัส",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "เมื่อเลือกข้อความ",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Never (เฉพาะทางลัดแป้นพิมพ์)"
     },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
@@ -3087,17 +3163,23 @@ export const thStrings = {
       progressBarLocation: "ตั้งค่าตําแหน่งของแถบความคืบหน้า ค่า \"อัตโนมัติ\" จะแสดงแถบความคืบหน้าด้านบนหรือด้านล่างส่วนหัวของแบบสํารวจ"
     },
     filter: {
-      // [Auto-translated] "Select a dynamic matrix, a dropdown matrix or a dynamic panel whose rows or panels the filter narrows down."
-      source: "เลือกเมทริกซ์แบบไดนามิก เมทริกซ์แบบดรอปดาวน์ หรือแผงแบบไดนามิกที่แถวหรือแผงของมันตัวกรองจะจํากัดลง",
+      // [Auto-translated] "Select a Multi-Select Matrix or Dynamic Matrix to filter its rows, or a Dynamic Panel to filter its entries."
+      targetQuestion: "เลือกเมทริกซ์หลายเลือกหรือเมทริกซ์ไดนามิกเพื่อกรองแถว หรือเลือกแผงไดนามิกเพื่อกรองรายการ",
+      // [Auto-translated] "When you select a question under **Question to filter**, Survey Creator adds its visible matrix columns or panel questions as filter fields. Remove fields to exclude them from filtering and search. You can also add fields based on hidden columns or questions."
+      fields: "เมื่อคุณเลือกคําถามภายใต้ **คําถามที่จะกรอง** Survey Creator จะเพิ่มคอลัมน์เมทริกซ์ที่มองเห็นได้หรือคําถามในแผงเป็นฟิลด์ตัวกรองลบฟิลด์เพื่อยกเว้นจากการกรองและการค้นหาคุณยังสามารถเพิ่มฟิลด์ตามคอลัมน์หรือคําถามที่ซ่อนอยู่ได้",
       // [Auto-translated] "The preset applied when the survey starts."
-      defaultItem: "การตั้งค่าล่วงหน้าจะถูกใช้เมื่อเริ่มการสํารวจ"
+      defaultPreset: "การตั้งค่าล่วงหน้าจะถูกใช้เมื่อเริ่มการสํารวจ",
+      // [Auto-translated] "The search bar looks for matches in the selected fields. Leave empty to search in all available fields."
+      searchFields: "แถบค้นหาจะค้นหาข้อมูลที่ตรงกับช่องที่เลือกเว้นว่างเพื่อค้นหาในทุกช่องที่มีอยู่"
     },
-    filteritem: {
+    filterpreset: {
       // [Auto-translated] "Use field names in curly brackets, for example: {price} < 20 and {category} anyof ['Beverages']."
       expression: "ใช้ชื่อฟิลด์ในวงเล็บโค้ง เช่น: {price} < 20 และ {category} anyof ['เครื่องดื่ม']"
     },
-    // [Auto-translated] "Limits the operators respondents can use to filter by this field. Leave empty to allow all operators that suit the field."
-    filterOperators: "จํากัดจํานวนตัวดําเนินการที่ผู้ตอบแบบสอบถามสามารถใช้ในการกรองตามฟิลด์นี้เว้นว่างเพื่ออนุญาตให้ใช้ตัวดําเนินการทั้งหมดที่เหมาะสมกับฟิลด์นั้น",
+    filterfield: {
+      // [Auto-translated] "Select the operators users can apply when filtering by this field. Leave empty to offer all operators supported by the field type."
+      operators: "เลือกตัวดําเนินการที่ผู้ใช้สามารถใช้เมื่อกรองตามฟิลด์นี้ปล่อยว่างเพื่อเสนอตัวดําเนินการทั้งหมดที่รองรับโดยประเภทฟิลด์นั้น"
+    },
     matrixdropdowncolumn: {
       // "A column ID that is not visible to respondents."
       name: "ID คอลัมน์ที่ไม่มองเห็นได้สำหรับผู้ตอบแบบสำรวจ",
@@ -3176,6 +3258,8 @@ export const thStrings = {
     navigationButtonsLocation: "ตั้งค่าตําแหน่งของปุ่มนําทางบนหน้า",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "เปิดใช้งานหน้าพรีวิวที่มีคำถามทั้งหมดหรือที่ตอบแล้ว",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "เพิ่มหน้าตัวอย่างเป็นขั้นตอนสุดท้ายในสารบัญและในแถบความคืบหน้าประเภท \"หน้าที่เสร็จสมบูรณ์\"",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "ใช้กับคำถามทั้งหมดในแบบสำรวจ การตั้งค่านี้สามารถถูกแทนที่ได้โดยกฎการจัดตำแหน่งชื่อเรื่องที่ระดับต่ำกว่า: แผง, หน้า หรือคำถาม การตั้งค่าระดับต่ำกว่าจะยกเลิกการตั้งค่าระดับสูง",
     // "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3210,6 +3294,8 @@ export const thStrings = {
     calculatedValues: "ตัวแปรที่กำหนดเองทำหน้าที่เป็นตัวแปรกลางหรือเสริมที่ใช้ในการคำนวณแบบฟอร์ม พวกมันใช้คำตอบของผู้ตอบเป็นค่าต้นแหล่ง แต่ละตัวแปรที่กำหนดเองมีชื่อที่ไม่ซ้ำกันและนิพจน์ที่อิงตามค่า",
     // "Select if you wish the calculated value of the expression to be saved along with survey results."
     includeIntoResult: "เลือกถ้าคุณต้องการให้ค่าที่คำนวณถูกบันทึกพร้อมกับผลลัพธ์แบบสำรวจ",
+    // [Auto-translated] "When selected, the value stays empty until the respondent completes the survey. Leave this setting off if the value needs to update as answers change, or if a condition, trigger, or other expression uses it during the survey."
+    calculateOnComplete: "เมื่อเลือก ค่าจะว่างเปล่าจนกว่าผู้ตอบแบบสอบถามจะทําแบบสํารวจเสร็จปิดการตั้งค่านี้ไว้หากค่าต้องอัปเดตเมื่อคําตอบเปลี่ยนแปลง หรือหากเงื่อนไข ทริกเกอร์ หรือนิพจน์อื่นใช้ค่านี้ระหว่างแบบสํารวจ",
     // "A trigger is an event or condition that is based on an expression. Once the expression is evaluated to \"true\", a trigger sets off an action. Such an action can optionally have a target question it affects."
     triggers: "ทริกเกอร์เป็นเหตุการณ์หรือเงื่อนไขที่อิงตามนิพจน์ เมื่อนิพจน์ประเมินเป็น \"จริง\" ทริกเกอร์จะเริ่มการกระทำ การกระทำดังกล่าวสามารถมีคำถามเป้าหมายที่มันมีผลกระทบ",
     // "Choose whether or not to clear values for questions hidden by conditional logic and when to do it."
@@ -3354,6 +3440,8 @@ export const thStrings = {
     valueFalse: "ค่าที่จะบันทึกในผลลัพธ์แบบสำรวจเมื่อผู้ตอบให้คำตอบที่ลบ",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "ไม่แนะนำให้คุณปิดใช้งานตัวเลือกนี้เนื่องจากจะยกเลิกการพรีวิวภาพและทำให้ผู้ใช้เข้าใจได้ยากว่าไฟล์ได้ถูกอัปโหลดหรือไม่",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "เพิ่มเมนูดรอปดาวน์ในแต่ละตัวเลือกจัดอันดับเพื่อกําหนดตําแหน่งโดยไม่ต้องลาก",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "เปิดใช้งานเพื่อจัดอันดับเฉพาะตัวเลือกที่เลือก ผู้ใช้จะลากรายการที่เลือกจากรายการตัวเลือกเพื่อจัดลำดับในพื้นที่จัดอันดับ",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3661,6 +3749,8 @@ export const thStrings = {
     backgroundImageAttachment: "การแนบภาพพื้นหลัง", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "ความโปร่งใสของพื้นหลัง", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "เปิดใช้งานเมนูเลื่อนอันดับ",
     // "Allow selective ranking"
     selectToRankEnabled: "อนุญาตการจัดอันดับแบบเลือกได้",
     // "Ranking area alignment"
@@ -4513,6 +4603,300 @@ export const thStrings = {
         title: "คอลัมน์ 3"
       }
     ]
+  },
+  expressionFunctions: {
+    age: {
+      // [Auto-translated] "Calculates the number of full years since a birth date."
+      description: "คํานวณจํานวนปีเต็มนับตั้งแต่วันเกิด",
+      params: {
+        // [Auto-translated] "The date of birth, usually read from a question such as {birthdate}."
+        birthdate: "วันเกิด โดยปกติจะอ่านจากคําถามเช่น {วันเกิด}"
+      }
+    },
+    avg: {
+      // [Auto-translated] "Calculates the average of numbers provided individually or in arrays."
+      description: "คํานวณค่าเฉลี่ยของตัวเลขที่ให้มาเป็นตัวเลขเดี่ยวหรือเป็นอาร์เรย์",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to average."
+        values: "ตัวเลขเดี่ยวหรือแถวตัวเลขเพื่อเฉลี่ย"
+      }
+    },
+    avgInArray: {
+      // [Auto-translated] "Calculates the average of the numbers from a specified data field in a collection of items."
+      description: "คํานวณค่าเฉลี่ยของตัวเลขจากฟิลด์ข้อมูลที่ระบุในชุดของรายการ",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "ชุดของรายการที่จะอ่าน เช่น เมทริกซ์หลายรายการ เมทริกซ์ไดนามิก หรือคําตอบแบบไดนามิกที่อ้างอิงว่า '{orders}'",
+        // [Auto-translated] "The quoted name of the data field to average, such as a matrix column or panel question named `'quantity'`."
+        valueField: "ชื่อที่ถูกอ้างถึงของฟิลด์ข้อมูลเพื่อเฉลี่ย เช่น คําถามในคอลัมน์เมทริกซ์หรือแผงชื่อ ''ปริมาณ''",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "นิพจน์ที่เลือกรายการตามค่าฟิลด์ เช่น '{price} > 0'"
+      }
+    },
+    count: {
+      // [Auto-translated] "Counts individual values and array items together, including items in nested arrays. Skips `null` and `undefined`."
+      description: "นับค่าและรายการอาร์เรย์แต่ละรายการรวมกัน รวมถึงรายการในอาร์เรย์ซ้อนกันข้าม 'null' และ 'undefined'",
+      params: {
+        // [Auto-translated] "Individual values or arrays of values to count."
+        values: "ค่าต่าง ๆ หรืออาร์เรย์ของค่าที่ต้องนับ"
+      }
+    },
+    countInArray: {
+      // [Auto-translated] "Counts how many items have a nonempty value in the specified data field."
+      description: "นับจํานวนรายการที่มีค่าไม่ว่างเปล่าในช่องข้อมูลที่ระบุ",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "ชุดของรายการที่จะอ่าน เช่น เมทริกซ์หลายรายการ เมทริกซ์ไดนามิก หรือคําตอบแบบไดนามิกที่อ้างอิงว่า '{orders}'",
+        // [Auto-translated] "The quoted name of the data field to check for a value, such as a matrix column or panel question named `'quantity'`."
+        valueField: "ชื่อที่ถูกอ้างถึงของช่องข้อมูลที่ใช้ตรวจสอบค่า เช่น คอลัมน์เมทริกซ์หรือคําถามในแผงชื่อ ''quantity''",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "นิพจน์ที่เลือกรายการตามค่าฟิลด์ เช่น '{price} > 0'"
+      }
+    },
+    currentDate: {
+      // [Auto-translated] "Returns the current date and time."
+      description: "ส่งคืนวันที่และเวลาปัจจุบัน"
+    },
+    currentYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "ล้าสมัยใช้ฟังก์ชัน year() แทน"
+    },
+    dateAdd: {
+      // [Auto-translated] "Shifts a date by a given number of time units."
+      description: "เลื่อนวันที่ตามจํานวนหน่วยเวลาที่กําหนด",
+      params: {
+        // [Auto-translated] "The date to shift."
+        date: "วันที่จะเปลี่ยน",
+        // [Auto-translated] "Number of units to add. Use a negative number to subtract."
+        numberToAdd: "จํานวนหน่วยที่จะบวกใช้จํานวนลบเพื่อลบ",
+        // [Auto-translated] "Unit to add or subtract. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "หน่วยสําหรับบวกหรือลบใช้ 'วัน' (ค่าเริ่มต้น), 'ชั่วโมง', 'นาที', 'วินาที', 'เดือน' หรือ 'ปี'"
+      }
+    },
+    dateDiff: {
+      // [Auto-translated] "Measures the difference between two dates in the requested unit."
+      description: "วัดความแตกต่างระหว่างสองวันที่ในหน่วยที่ร้องขอ",
+      params: {
+        // [Auto-translated] "The start date for the comparison."
+        fromDate: "วันที่เริ่มต้นสําหรับการเปรียบเทียบ",
+        // [Auto-translated] "The end date for the comparison."
+        toDate: "วันที่สิ้นสุดของการเปรียบเทียบ",
+        // [Auto-translated] "Unit of the result. Use 'days' (default), 'hours', 'minutes', 'seconds', 'months', or 'years'."
+        interval: "หน่วยของผลลัพธ์ใช้ 'วัน' (ค่าเริ่มต้น), 'ชั่วโมง', 'นาที', 'วินาที', 'เดือน' หรือ 'ปี'"
+      }
+    },
+    day: {
+      // [Auto-translated] "Extracts the day of the month from a date as a number from 1 to 31."
+      description: "ดึงวันของเดือนจากวันที่เป็นตัวเลขตั้งแต่ 1 ถึง 31",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ค่าวันที่ เช่น {startDate}ใช้วันที่ของวันนี้หากถูกละเว้นหรือว่าง"
+      }
+    },
+    diffDays: {
+      // [Auto-translated] "Obsolete. Use the diffDays() function instead."
+      description: "ล้าสมัยแล้วใช้ฟังก์ชัน diffDays() แทน"
+    },
+    displayValue: {
+      // [Auto-translated] "Looks up the display text for a question's answer."
+      description: "ค้นหาข้อความที่แสดงผลสําหรับคําตอบของคําถาม",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "ชื่อคําถามที่ถูกอ้างถึง เช่น 'q1'",
+        // [Auto-translated] "The answer to look up, such as a choice's stored value. Uses the current answer if omitted or empty."
+        value: "คําตอบที่ต้องค้นหา เช่น ค่าที่เก็บไว้ของตัวเลือกใช้คําตอบปัจจุบันหากละเว้นหรือว่างเปล่า"
+      }
+    },
+    getComment: {
+      // [Auto-translated] "Returns the comment a respondent entered for a question: the one of a given choice, or of the 'Other' item and the question comment."
+      description: "คืนค่าความคิดเห็นที่ผู้ตอบกรอกสําหรับคําถาม: ความคิดเห็นของตัวเลือกที่กําหนด หรือของรายการ 'อื่น' และความคิดเห็นคําถาม",
+      params: {
+        // [Auto-translated] "Quoted: 'q1'"
+        questionName: "อ้างอิง: 'q1'"
+      }
+    },
+    getDate: {
+      // [Auto-translated] "Converts a value to a JavaScript Date."
+      description: "แปลงค่าเป็นวันที่ JavaScript",
+      params: {
+        // [Auto-translated] "A date question's answer or a date string, such as '2026-01-15'."
+        value: "คําตอบของคําถามวันที่หรือสตริงวันที่ เช่น '2026-01-15'"
+      }
+    },
+    getYear: {
+      // [Auto-translated] "Obsolete. Use the year() function instead."
+      description: "ล้าสมัยใช้ฟังก์ชัน year() แทน"
+    },
+    hasValue: {
+      // [Auto-translated] "Returns true when the survey data holds the key, even when its value is empty (\"\", null, {} or []), and false when the key is missing."
+      description: "คืนค่า true เมื่อข้อมูลสํารวจถือกุญแจไว้ แม้ว่าค่าของมันจะว่างเปล่า (\"\", null, {} หรือ []) และเป็น false เมื่อกุญแจหายไป",
+      params: {
+        // [Auto-translated] "A value name or a path, quoted: 'q1', 'panel.q1', 'matrix.row1.col1'"
+        name: "ชื่อค่าหรือเส้นทาง อ้างอิง: 'q1', 'panel.q1', 'matrix.row1.col1'"
+      }
+    },
+    iif: {
+      // [Auto-translated] "Chooses between two values based on a condition."
+      description: "เลือกค่าสองค่าตามเงื่อนไข",
+      params: {
+        // [Auto-translated] "An expression that determines which value to return."
+        condition: "นิพจน์ที่กําหนดค่าที่จะส่งคืน",
+        // [Auto-translated] "The result when the condition is truthy."
+        valueIfTrue: "ผลลัพธ์เมื่อเงื่อนไขเป็นความจริง",
+        // [Auto-translated] "The result when the condition is falsy."
+        valueIfFalse: "ผลลัพธ์เมื่อเงื่อนไขเป็นเท็จ"
+      }
+    },
+    isContainerReady: {
+      // [Auto-translated] "Returns true if every question in the specified page or panel passes validation."
+      description: "คืนค่า true หากทุกคําถามในหน้าหรือแผงที่ระบุผ่านการตรวจสอบ",
+      params: {
+        // [Auto-translated] "The quoted name of the page or panel to validate, such as 'page1'."
+        nameOfPanelOrPage: "ชื่อที่อ้างอิงของหน้าหรือแผงที่ต้องการตรวจสอบ เช่น 'page1'"
+      }
+    },
+    isDisplayMode: {
+      // [Auto-translated] "Returns true when the survey is in read-only display mode or preview mode."
+      description: "คืนค่า true เมื่อแบบสํารวจอยู่ในโหมดแสดงผลแบบอ่านอย่างเดียวหรือโหมดดูตัวอย่าง"
+    },
+    max: {
+      // [Auto-translated] "Finds the largest number among individual arguments and array items."
+      description: "ค้นหาจํานวนสูงสุดในบรรดาอาร์กิวเมนต์และรายการอาร์เรย์แต่ละรายการ",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "ตัวเลขแต่ละตัวหรือชุดตัวเลขเพื่อเปรียบเทียบ"
+      }
+    },
+    maxInArray: {
+      // [Auto-translated] "Finds the largest number in a data field. Returns that number or a value from another field in the same item."
+      description: "ค้นหาตัวเลขที่ใหญ่ที่สุดในฟิลด์ข้อมูลคืนค่าตัวเลขนั้นหรือค่าจากฟิลด์อื่นในรายการเดียวกัน",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "ชุดของรายการที่จะอ่าน เช่น เมทริกซ์หลายรายการ เมทริกซ์ไดนามิก หรือคําตอบแบบไดนามิกที่อ้างอิงว่า '{orders}'",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "ชื่อที่ถูกอ้างถึงของฟิลด์ข้อมูลเพื่อเปรียบเทียบ เช่น คําถามในคอลัมน์เมทริกซ์หรือแผงชื่อ ''ราคา''",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the largest number."
+        returnFieldOrFilter: "ชื่อฟิลด์ข้อมูลที่มีเครื่องหมายอ้างหรือนิพจน์ตัวกรองหากคุณส่งชื่อฟิลด์ ผลลัพธ์จะมาจากรายการที่มีตัวเลขมากที่สุด",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "นิพจน์ที่เลือกรายการตามค่าของฟิลด์ เช่น '{price} > 0'ใช้พารามิเตอร์นี้เมื่อ 'returnFieldOrFilter' ระบุฟิลด์ข้อมูล"
+      }
+    },
+    min: {
+      // [Auto-translated] "Finds the smallest number among individual arguments and array items."
+      description: "ค้นหาจํานวนที่น้อยที่สุดในบรรดาอาร์กิวเมนต์และรายการอาร์เรย์แต่ละรายการ",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to compare."
+        values: "ตัวเลขแต่ละตัวหรือชุดตัวเลขเพื่อเปรียบเทียบ"
+      }
+    },
+    minInArray: {
+      // [Auto-translated] "Finds the smallest number in a data field. Returns that number or a value from another field in the same item."
+      description: "ค้นหาตัวเลขที่เล็กที่สุดในฟิลด์ข้อมูลคืนค่าตัวเลขนั้นหรือค่าจากฟิลด์อื่นในรายการเดียวกัน",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "ชุดของรายการที่จะอ่าน เช่น เมทริกซ์หลายรายการ เมทริกซ์ไดนามิก หรือคําตอบแบบไดนามิกที่อ้างอิงว่า '{orders}'",
+        // [Auto-translated] "The quoted name of the data field to compare, such as a matrix column or panel question named `'price'`."
+        valueField: "ชื่อที่ถูกอ้างถึงของฟิลด์ข้อมูลเพื่อเปรียบเทียบ เช่น คําถามในคอลัมน์เมทริกซ์หรือแผงชื่อ ''ราคา''",
+        // [Auto-translated] "A quoted data field name or a filter expression. If you pass a field name, the result comes from the item with the smallest number."
+        returnFieldOrFilter: "ชื่อฟิลด์ข้อมูลที่มีเครื่องหมายอ้างคําพูดหรือนิพจน์ตัวกรองหากคุณส่งชื่อฟิลด์ ผลลัพธ์จะมาจากรายการที่มีตัวเลขน้อยที่สุด",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`. Use this parameter when `returnFieldOrFilter` specifies a data field."
+        filter: "นิพจน์ที่เลือกรายการตามค่าของฟิลด์ เช่น '{price} > 0'ใช้พารามิเตอร์นี้เมื่อ 'returnFieldOrFilter' ระบุฟิลด์ข้อมูล"
+      }
+    },
+    month: {
+      // [Auto-translated] "Extracts the month from a date as a number from 1 (January) to 12 (December)."
+      description: "ดึงเดือนจากวันที่เป็นตัวเลขตั้งแต่วันที่ 1 (มกราคม) ถึง 12 ธันวาคม",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ค่าวันที่ เช่น {startDate}ใช้วันที่ของวันนี้หากถูกละเว้นหรือว่าง"
+      }
+    },
+    propertyValue: {
+      // [Auto-translated] "Obsolete. Use a property reference such as `{$q1.visible}` instead."
+      description: "ล้าสมัยใช้การอ้างอิงคุณสมบัติ เช่น '{$q 1.visible}' แทน",
+      params: {
+        // [Auto-translated] "The quoted name of the question, such as 'q1'."
+        questionName: "ชื่อคําถามที่ถูกอ้างถึง เช่น 'q1'",
+        // [Auto-translated] "The quoted name of the property to read, such as 'visible'."
+        propertyName: "ชื่ออสังหาริมทรัพย์ที่อ้างอิงไว้ เช่น 'มองเห็นได้'"
+      }
+    },
+    round: {
+      // [Auto-translated] "Rounds a number to the nearest value at the specified precision."
+      description: "ปัดเศษตัวเลขให้เป็นค่าที่ใกล้เคียงที่สุดด้วยความแม่นยําที่ระบุ",
+      params: {
+        // [Auto-translated] "The number to round."
+        num: "จํานวนที่จะปัดเศษ",
+        // [Auto-translated] "Number of decimal places. Defaults to 0 for rounding to a whole number."
+        precision: "จํานวนตําแหน่งทศนิยมค่าเริ่มต้นเป็น 0 เพื่อปัดเศษเป็นจํานวนเต็ม"
+      }
+    },
+    substring: {
+      // [Auto-translated] "Extracts a portion of text using zero-based character positions."
+      description: "ดึงข้อความบางส่วนโดยใช้ตําแหน่งอักขระแบบศูนย์",
+      params: {
+        // [Auto-translated] "The text to extract from. Numbers are converted to strings before characters are extracted."
+        text: "ข้อความที่จะดึงออกมาตัวเลขจะถูกแปลงเป็นสตริงก่อนที่จะดึงอักขระออกมา",
+        // [Auto-translated] "Zero-based position of the first character to include."
+        start: "ตําแหน่งของตัวละครตัวแรกที่รวมเป็นศูนย์",
+        // [Auto-translated] "Zero-based position of the first character to leave out. Defaults to the end of the text."
+        end: "ตําแหน่งศูนย์ของอักขระตัวแรกที่จะถูกละเว้นค่าเริ่มต้นจะอยู่ที่จุดสิ้นสุดของข้อความ"
+      }
+    },
+    sum: {
+      // [Auto-translated] "Adds numbers from individual arguments and arrays, including nested arrays."
+      description: "เพิ่มตัวเลขจากอาร์กิวเมนต์และอาร์เรย์แต่ละตัว รวมถึงอาร์เรย์ซ้อนกัน",
+      params: {
+        // [Auto-translated] "Individual numbers or arrays of numbers to add."
+        values: "ตัวเลขเดี่ยวหรือแถวตัวเลขที่ต้องบวก"
+      }
+    },
+    sumInArray: {
+      // [Auto-translated] "Adds the numbers from a specified data field in a collection of items."
+      description: "เพิ่มตัวเลขจากฟิลด์ข้อมูลที่ระบุในชุดของรายการ",
+      params: {
+        // [Auto-translated] "The collection of items to read, such as a Multi-Select Matrix, Dynamic Matrix, or Dynamic Panel answer referenced as `{orders}`."
+        question: "ชุดของรายการที่จะอ่าน เช่น เมทริกซ์หลายรายการ เมทริกซ์ไดนามิก หรือคําตอบแบบไดนามิกที่อ้างอิงว่า '{orders}'",
+        // [Auto-translated] "The quoted name of the data field to sum, such as a matrix column or panel question named `'total'`."
+        dataFieldName: "ชื่อที่ถูกอ้างถึงของฟิลด์ข้อมูลที่จะรวมกัน เช่น คําถามในคอลัมน์เมทริกซ์หรือแผงที่ชื่อว่า ''total''",
+        // [Auto-translated] "An expression that selects items by their field values, such as `{price} > 0`."
+        filter: "นิพจน์ที่เลือกรายการตามค่าฟิลด์ เช่น '{price} > 0'"
+      }
+    },
+    today: {
+      // [Auto-translated] "Returns today's date with the time set to `00:00:00.000`. You can add or subtract days."
+      description: "คืนวันที่วันนี้โดยตั้งเวลาเป็น '00:00:00,000'คุณสามารถบวกหรือลบวันได้",
+      params: {
+        // [Auto-translated] "Days to shift from today. Defaults to 0. Use -1 for yesterday."
+        daysToAdd: "วันเปลี่ยนจากวันนี้ค่าเริ่มต้นเป็น 0 ใช้ -1 สําหรับเมื่อวาน"
+      }
+    },
+    trunc: {
+      // [Auto-translated] "Discards digits beyond the specified number of decimal places."
+      description: "ทิ้งตัวเลขที่เกินจํานวนตําแหน่งทศนิยมที่ระบุไว้",
+      params: {
+        // [Auto-translated] "The number to truncate."
+        num: "จํานวนที่ต้องตัดทอน",
+        // [Auto-translated] "Number of decimal places to keep. Defaults to 0 to keep only the integer part."
+        precision: "จํานวนตําแหน่งทศนิยมที่ต้องเก็บไว้ตั้งค่าเริ่มต้นเป็น 0 เพื่อเก็บเฉพาะส่วนจํานวนเต็ม"
+      }
+    },
+    weekday: {
+      // [Auto-translated] "Extracts the day of the week from a date as a number from 0 (Sunday) to 6 (Saturday)."
+      description: "ดึงวันในสัปดาห์จากวันที่เป็นตัวเลขตั้งแต่ 0 (วันอาทิตย์) ถึง 6 (วันเสาร์)",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ค่าวันที่ เช่น {startDate}ใช้วันที่ของวันนี้หากถูกละเว้นหรือว่าง"
+      }
+    },
+    year: {
+      // [Auto-translated] "Extracts the calendar year from a date."
+      description: "ดึงปีปฏิทินออกจากวันที่หนึ่ง",
+      params: {
+        // [Auto-translated] "A date value, such as {startDate}. Uses today's date if omitted or empty."
+        date: "ค่าวันที่ เช่น {startDate}ใช้วันที่ของวันนี้หากถูกละเว้นหรือว่าง"
+      }
+    }
   }
 };
 

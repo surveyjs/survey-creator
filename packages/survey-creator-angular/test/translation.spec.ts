@@ -17,7 +17,7 @@ describe("translation tab", () => {
     await TestBed.configureTestingModule({ imports: [SurveyCreatorModule] }).compileComponents();
   });
 
-  it("side-by-side: the target pane is registered once a target language is selected", async () => {
+  it("side-by-side: the target pane is rendered once a target language is selected", async () => {
     const creator = new SurveyCreatorModel({ showTranslationTab: true, translationMode: "sideBySide" });
     creator.JSON = json;
     creator.activeTab = "translation";
@@ -26,7 +26,6 @@ describe("translation tab", () => {
     // Start without a target language: no target pane in the DOM.
     model.targetLocale = "";
     expect(model.targetSurvey).toBeFalsy();
-    const spy = spyOn(model, "setTargetScrollElement").and.callThrough();
 
     const fixture = TestBed.createComponent(TranslationTabComponent);
     // The template renders into an embedded view next to the host element, not inside it.
@@ -36,8 +35,6 @@ describe("translation tab", () => {
     await fixture.whenStable();
     expect(query(".st-side-by-side__source")).toBeTruthy();
     expect(query(".st-side-by-side__target")).toBeFalsy();
-    const registeredElements = (): Array<HTMLElement> => spy.calls.allArgs().map(args => args[0]).filter(el => !!el);
-    expect(registeredElements().length).toBe(0);
 
     // The model renders the pane through its own change detection - no external
     // detectChanges: this is the path the running application takes.
@@ -45,17 +42,13 @@ describe("translation tab", () => {
     expect(model.targetSurvey).toBeTruthy();
     await new Promise(resolve => setTimeout(resolve, 100));
     await fixture.whenStable();
-    const targetPane = query(".st-side-by-side__target");
-    expect(targetPane).toBeTruthy();
-    expect(registeredElements().length).toBe(1);
-    expect(registeredElements()[0]).toBe(<HTMLElement>targetPane);
+    expect(query(".st-side-by-side__target")).toBeTruthy();
 
-    // Clearing the language removes the pane and detaches its registration.
+    // Clearing the language removes the pane.
     model.targetLocale = "";
     await new Promise(resolve => setTimeout(resolve, 100));
     await fixture.whenStable();
     expect(query(".st-side-by-side__target")).toBeFalsy();
-    expect(spy.calls.mostRecent().args[0]).toBeFalsy();
 
     fixture.destroy();
     creator.dispose();

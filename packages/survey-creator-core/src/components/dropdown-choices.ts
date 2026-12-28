@@ -30,11 +30,14 @@ export class DropdownChoicesViewModel extends Base {
     return this.isSingleSelect ? "radio" : "checkbox";
   }
   private get isSingleSelect(): boolean {
-    return this.question.isDescendantOf("dropdown");
+    return !!this.question && this.question.isDescendantOf("dropdown");
   }
+  // The host's question is undefined while the host is detached from UI (React unmounts the
+  // adorner with detachFromUI, not dispose). The collapse action's title updater can still run
+  // then, so these members must not read the question (#8277).
   public get needToCollapse(): boolean {
     const count = this.host.maxVisibleChoices;
-    if (count <= 0) return false;
+    if (count <= 0 || !this.question) return false;
     // A dropdown keeps None, Other and the new item in its popup, so only the real choices collapse here.
     if (this.isSingleSelect) return this.getPlaceholderItems().length > count;
     return this.question.bodyItems.length > count;
@@ -43,6 +46,7 @@ export class DropdownChoicesViewModel extends Base {
     return this.host.isCollapsed() && this.needToCollapse;
   }
   public getRenderedItems(): Array<ItemValue> {
+    if (!this.question) return [];
     if (this.isSingleSelect) {
       const items = this.getPlaceholderItems();
       return this.isCollapseView ? items.slice(0, this.host.maxVisibleChoices) : items;
@@ -94,5 +98,16 @@ export class DropdownChoicesViewModel extends Base {
       });
     }
     return this.collapseActionValue;
+  }
+  // The action's title is a ComputedUpdater subscribed to question.renderedChoices: dispose it
+  // so it does not re-run against a host whose question is gone (#8141). Do not dispose it on
+  // detach from UI: React StrictMode unmounts and mounts the adorner again without a new render,
+  // so the rendered button keeps this action and must still work (#8277).
+  public dispose(): void {
+    if (!!this.collapseActionValue) {
+      this.collapseActionValue.dispose();
+      this.collapseActionValue = undefined;
+    }
+    super.dispose();
   }
 }
