@@ -7,8 +7,8 @@ const pickerTypeHandlerKey = "datetimepickerRangeText";
 const timeTitles: { [propName: string]: string } = {
   startLabel: "startTimeLabel",
   endLabel: "endTimeLabel",
-  startPlaceholder: "startTimePlaceholder",
-  endPlaceholder: "endTimePlaceholder"
+  rangeStartPlaceholder: "startTimePlaceholder",
+  rangeEndPlaceholder: "endTimePlaceholder"
 };
 
 // The texts of the start and end fields. Their titles say "date", and "time" while the picker selects only a time.

@@ -291,21 +291,21 @@ test("Date time picker: the labels of the range fields", () => {
   expect(questions.map(q => q.title)).toEqual(["Show start and end labels", "Start date label", "End date label"]);
   expect(questions.map(q => q.isVisible)).toEqual([false, false, false]);
 
-  question["range"] = true;
+  question["selectionMode"] = "range";
   expect(questions.map(q => q.isVisible)).toEqual([true, true, true]);
   questions[1].value = "Check-in";
   questions[2].value = "Check-out";
   questions[0].value = false;
   expect(question.toJSON()).toStrictEqual({
-    name: "q1", range: true, startLabel: "Check-in", endLabel: "Check-out", showRangeLabels: false
+    name: "q1", selectionMode: "range", startLabel: "Check-in", endLabel: "Check-out", showRangeLabels: false
   });
 });
 
 test("Date time picker: the titles of the range texts say time when only a time is selected", () => {
   const question = <Question>Serializer.createClass("datetimepicker");
   question.name = "q1";
-  question["range"] = true;
-  const names = ["startLabel", "endLabel", "startPlaceholder", "endPlaceholder"];
+  question["selectionMode"] = "range";
+  const names = ["startLabel", "endLabel", "rangeStartPlaceholder", "rangeEndPlaceholder"];
   const getTitles = (survey: SurveyModel) => names.map(name => survey.getQuestionByName(name).title);
   const dateTitles = ["Start date label", "End date label", "Start date placeholder", "End date placeholder"];
   const timeTitles = ["Start time label", "End time label", "Start time placeholder", "End time placeholder"];
