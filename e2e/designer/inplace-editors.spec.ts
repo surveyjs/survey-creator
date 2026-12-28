@@ -486,7 +486,8 @@ test.describe(title, () => {
     await expect(page.locator(".svc-question__content").nth(0)).toBeVisible();
     await expect(page.locator(".svc-question__content").nth(1)).toBeVisible();
     await items.nth(3).locator(".svc-item-value-controls__add").click();
-    await expect(page.locator(".svc-item-value-wrapper span[contenteditable='true']").getByText("Item 4")).toBeVisible();
+    await expect(items.nth(3)).not.toHaveClass(/svc-item-value--new/);
+    await expect(items.nth(3).locator("span[contenteditable='true']").getByText("Item 4")).toBeVisible();
   });
 
   test("Tag Box question inplace editor default values", async ({ page }) => {
@@ -854,6 +855,8 @@ test.describe(title, () => {
     await expect(page.locator(".svc-string-editor").getByText("question1")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.locator(".svc-item-value-controls__add").nth(0)).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".svc-item-value-wrapper .sv-string-editor").getByText("Select All")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.locator(".svc-item-value-controls__remove").nth(0)).toBeFocused();
     await page.keyboard.press(" ");

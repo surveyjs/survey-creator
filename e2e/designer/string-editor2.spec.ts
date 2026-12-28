@@ -282,20 +282,48 @@ test.describe(title, () => {
     await expect(page.locator(".sv-string-editor[contenteditable=\"true\"]").getByText("Item 5")).not.toBeVisible();
   });
 
-  test("Disable edit inactive items", async ({ page }) => {
+  test("Edit inactive items to add them", async ({ page }) => {
     await setCreatorProp(page, "maxChoiceContentNestingLevel", 0);
     await getToolboxItemByText(page, "Checkboxes").click();
 
     const itemSelector = ".svc-item-value__item .svc-string-editor .sv-string-editor";
-    expect(await page.locator(itemSelector).getByText("Select All").getAttribute("contenteditable")).toEqual("false");
-    expect(await page.locator(itemSelector).getByText("None").getAttribute("contenteditable")).toEqual("false");
-    expect(await page.locator(itemSelector).getByText("Other").getAttribute("contenteditable")).toEqual("false");
-    await page.locator(".svc-item-value-controls__add").nth(0).click();
-    expect(await page.locator(itemSelector).getByText("Select All").getAttribute("contenteditable")).toEqual("true");
-    await page.locator(".svc-item-value-controls__add").nth(1).click();
-    expect(await page.locator(itemSelector).getByText("None").getAttribute("contenteditable")).toEqual("true");
-    await page.locator(".svc-item-value-controls__add").nth(1).click();
-    expect(await page.locator(itemSelector).getByText("Other").getAttribute("contenteditable")).toEqual("true");
+    const getItem = (text: string) => page.locator(".svc-item-value-wrapper").filter({ has: page.locator(itemSelector).getByText(text) });
+    const inactiveItems = [["Select All", "Check all"], ["None", "Nothing"], ["Other", "Something else"]];
+    for (const [text] of inactiveItems) {
+      await expect(page.locator(itemSelector).getByText(text)).toHaveAttribute("contenteditable", "true");
+      await expect(getItem(text)).toHaveClass(/svc-item-value--new/);
+    }
+
+    await page.locator(itemSelector).getByText("Select All").click();
+    await page.keyboard.press("Enter");
+    await expect(getItem("Select All")).toHaveClass(/svc-item-value--new/);
+
+    for (const [text, newText] of inactiveItems) {
+      await page.locator(itemSelector).getByText(text).click();
+      await page.keyboard.press("Control+a");
+      await page.keyboard.type(newText);
+      await page.keyboard.press("Enter");
+      await expect(getItem(newText)).toBeVisible();
+      await expect(getItem(newText)).not.toHaveClass(/svc-item-value--new/);
+      await expect(page.locator(itemSelector).getByText(newText)).toHaveAttribute("contenteditable", "true");
+    }
+  });
+
+  test("Type into the new item row to add a choice", async ({ page }) => {
+    await setJSON(page, { "elements": [{ "type": "radiogroup", "name": "question1", "choices": ["Item 1", "Item 2"] }] });
+    const items = page.locator(".svc-item-value-wrapper");
+    await getStringEditorByText(page, "Item 2").click();
+    await page.keyboard.press("Enter");
+    await expect(getStringEditorByText(page, "Item 3")).toBeFocused();
+    await expect(items.nth(2)).toHaveClass(/svc-item-value--new/);
+
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type("Apple");
+    await page.keyboard.press("Enter");
+    await expect(items.nth(2).locator(".sv-string-editor")).toHaveText("Apple");
+    await expect(items.nth(2)).not.toHaveClass(/svc-item-value--new/);
+    await expect(items.nth(3)).toHaveClass(/svc-item-value--new/);
+    await expect(items.nth(3).locator(".sv-string-editor")).toBeFocused();
   });
 
   test("Focus switch on rating base", async ({ page }) => {
