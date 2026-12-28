@@ -1,5 +1,6 @@
 import { DragDropSurveyElements } from "../src/dragdrop-survey-elements";
 import { SurveyLogic } from "../src/components/tabs/logic";
+import { SurveyLogicUI } from "../src/components/tabs/logic-ui";
 import { CreatorTester } from "./creator-tester";
 import { DropIndicatorPosition } from "../src/drag-drop-enums";
 
@@ -263,6 +264,99 @@ describe("Logic items in name scopes", () => {
     const items = new SurveyLogic(createCreator().survey).items;
     const names = [].concat(...items.map(item => item.actions.map(action => (<any>action.element).name)));
     expect(names.sort()).toEqual(["wColumn", "wM1", "wM2", "wM3", "wPd1", "wPd2", "wSurvey"]);
+  });
+});
+
+describe("The rule editor of the Logic tab finds an element in its name scope", () => {
+  const rule = "{a} = 1";
+  const inner = (visibleIf?: string): any => [{ type: "text", name: "city", visibleIf }, { type: "panel", name: "address", visibleIf, elements: [{ type: "text", name: "zip", visibleIf }] }];
+  // city, address and zip in the survey, a template and two detail panels
+  const createLogic = (visibleIfs: any = {}): { creator: CreatorTester, logic: SurveyLogicUI, get: (scope: string, name: string) => any } => {
+    const matrix = (name: string): any => ({ type: "matrixdynamic", name, columns: [{ name: "c" }], detailPanelMode: "underRow", detailElements: inner(visibleIfs[name]) });
+    const creator = new CreatorTester({ showLogicTab: true });
+    creator.JSON = { elements: [{ type: "text", name: "a" }, matrix("m1"), matrix("m2"),
+      { type: "paneldynamic", name: "pd", templateElements: inner(visibleIfs.pd) }, ...inner(visibleIfs.survey)] };
+    const q = (name: string): any => creator.survey.getQuestionByName(name);
+    const containers = { survey: creator.survey.pages[0], pd: q("pd").template, m1: q("m1").detailPanel, m2: q("m2").detailPanel };
+    const get = (scope: string, name: string): any => name === "zip" ? find(find(containers[scope], "address"), name) : find(containers[scope], name);
+    return { creator, logic: new SurveyLogicUI(creator.survey, creator), get };
+  };
+  const getSelector = (logic: SurveyLogicUI, index: number = 0): any => logic.itemEditor.panels[index].getQuestionByName("elementSelector");
+  const selectType = (logic: SurveyLogicUI, name: string): Array<string> => {
+    logic.itemEditor.panels[0].getQuestionByName("logicTypeName").value = name;
+    return getSelector(logic).choices.map((item: any) => item.value);
+  };
+  const scopes = ["survey", "pd", "m1", "m2"];
+  const names = ["city", "address", "zip"];
+  const getOwners = (get: (scope: string, name: string) => any, expression: string): Array<string> => {
+    const res = [];
+    scopes.forEach(scope => names.forEach(name => { if (get(scope, name).visibleIf === expression) res.push(scope + "." + name); }));
+    return res;
+  };
+
+  test("the questions of a detail panel are listed with their matrix", () => {
+    const { logic } = createLogic();
+    logic.addNew();
+    const values = selectType(logic, "question_visibility");
+    expect(values.length).toBe(new Set(values).size);
+    ["city", "zip", "pd.city", "pd.zip", "m1.city", "m1.zip", "m2.city", "m2.zip"].forEach(name => expect(values).toContain(name));
+  });
+  test("the panels of a template and of a detail panel are listed with their question", () => {
+    const { logic } = createLogic();
+    logic.addNew();
+    expect(selectType(logic, "panel_visibility")).toEqual(["address", "m1.address", "m2.address", "pd.address"]);
+  });
+  test("a new rule goes to the selected element", () => {
+    const { logic, get } = createLogic();
+    logic.addNew();
+    logic.expressionEditor.text = rule;
+    selectType(logic, "question_visibility");
+    getSelector(logic).value = "m1.city";
+    expect(logic.saveEditableItem()).toBe(true);
+    expect(getOwners(get, rule)).toEqual(["m1.city"]);
+  });
+  test.each(scopes)("an edited rule stays on its elements: %s", (scope: string) => {
+    const { logic, get } = createLogic({ [scope]: rule });
+    logic.items.slice().forEach(item => {
+      logic.editItem(item);
+      logic.expressionEditor.text = "{a} = 2";
+      expect(logic.saveEditableItem()).toBe(true);
+    });
+    expect(getOwners(get, "{a} = 2")).toEqual(names.map(name => scope + "." + name));
+    expect(getOwners(get, rule)).toEqual([]);
+  });
+  test.each([["pd", "panel"], ["m1", "row"]])("a rule that reads the names of a record is edited in the record: %s", (scope: string, form: string) => {
+    const { creator, logic } = createLogic({ [scope]: "{" + form + ".city} = 1" });
+    const selected = [];
+    logic.items.forEach(item => {
+      logic.editItem(item);
+      expect(logic.itemEditor.context).toBe(creator.survey.getQuestionByName(scope));
+      logic.itemEditor.panels.forEach((_, index) => selected.push(getSelector(logic, index).value));
+    });
+    expect(selected.sort()).toEqual([scope + ".address", scope + ".city", scope + ".zip"]);
+    expect(selectType(logic, "panel_visibility")).toEqual([scope + ".address"]);
+  });
+  test("the text editor of a rule of a detail question reads the names of the row", () => {
+    const { logic, get } = createLogic({ m1: rule });
+    logic.editItem(logic.items[0]);
+    expect((<any>logic.expressionEditor).createTextEditorScope().obj).toBe(get("m1", "city"));
+  });
+  test("a panel type is offered for the panels of a template; in a record without panels it is not", () => {
+    const creator = new CreatorTester({ showLogicTab: true });
+    creator.JSON = { elements: [
+      { type: "paneldynamic", name: "pd1", templateElements: [{ type: "text", name: "q1", visibleIf: "{panel.q2} = 1" }, { type: "text", name: "q2" }] },
+      { type: "paneldynamic", name: "pd2", templateElements: [{ type: "panel", name: "address", elements: [{ type: "text", name: "q1" }] }] }] };
+    const logic = new SurveyLogicUI(creator.survey, creator);
+    const getTypes = (): Array<string> => (<any>logic.itemEditor.panels[0].getQuestionByName("logicTypeName")).choices.map((item: any) => item.value);
+    logic.addNew();
+    expect(getTypes()).toContain("panel_visibility");
+    logic.editItem(logic.items[0]);
+    expect(getTypes()).toContain("question_visibility");
+    expect(getTypes()).not.toContain("panel_visibility");
+  });
+  test("the question filter lists the matrix of a detail question", () => {
+    const { logic } = createLogic({ m1: rule });
+    expect(logic.getUsedQuestions().map(q => q.name)).toEqual(["a", "m1"]);
   });
 });
 
