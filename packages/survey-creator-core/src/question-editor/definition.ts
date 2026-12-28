@@ -465,13 +465,13 @@ const defaultProperties: ISurveyPropertiesDefinition = {
   datetimepicker: {
     properties: [
       { name: "pickerType", tab: "specific" },
-      { name: "range", tab: "specific" },
+      { name: "selectionMode", tab: "specific" },
       { name: "firstDayOfWeek", tab: "specific" },
       { name: "datePattern", tab: "specific" },
       { name: "timePattern", tab: "specific" },
       { name: "timeView", tab: "specific" },
       { name: "showTimeList", tab: "specific" },
-      { name: "step", tab: "specific" },
+      { name: "timeStep", tab: "specific" },
       { name: "min", tab: "specific" },
       { name: "max", tab: "specific" },
       { name: "placeholder", tab: "specific" },

@@ -4,7 +4,7 @@ import { ISurveyCreatorOptions } from "../creator-settings";
 
 const limitHandlerKey = "datetimepickerLimit";
 // The min and max editors are the same picker as the question being edited.
-export const datetimePickerLimitCopiedSettings = ["pickerType", "timeView", "datePattern", "timePattern", "step", "firstDayOfWeek"];
+export const datetimePickerLimitCopiedSettings = ["pickerType", "timeView", "datePattern", "timePattern", "timeStep", "firstDayOfWeek"];
 const watchedProperties = datetimePickerLimitCopiedSettings.concat(["min", "max"]);
 
 // min and max are picked with a datetimepicker that uses the edited question's picker settings.

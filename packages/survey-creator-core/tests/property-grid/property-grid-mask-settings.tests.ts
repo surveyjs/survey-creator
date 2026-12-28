@@ -253,7 +253,7 @@ test("Date time picker pattern is a text input, min and max use the picker", () 
   question["max"] = "2026-06-01";
   question["timeView"] = "list";
   question["timePattern"] = "HH:MM";
-  question["step"] = 30;
+  question["timeStep"] = 30;
   question["datePattern"] = "dd.mm.yyyy";
   const propertyGridWithLimits = new PropertyGridModelTester(question);
   const minQuestion = propertyGridWithLimits.survey.getQuestionByName("min");
@@ -276,7 +276,7 @@ test("Date time picker pattern is a text input, min and max use the picker", () 
   maxQuestion.value = "2026-05-01";
   expect(question["max"]).toBe("2026-05-01");
   expect(minQuestion["max"]).toBe("2026-05-01");
-  question["timeView"] = "multiSection";
-  expect(minQuestion["timeView"]).toBe("multiSection");
-  expect(maxQuestion["timeView"]).toBe("multiSection");
+  question["timeView"] = "columns";
+  expect(minQuestion["timeView"]).toBe("columns");
+  expect(maxQuestion["timeView"]).toBe("columns");
 });

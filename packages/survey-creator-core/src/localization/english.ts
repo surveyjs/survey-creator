@@ -552,7 +552,7 @@ export var enStrings = {
     },
     datetimepicker: {
       pickerType: "Picker type",
-      range: "Range selection",
+      selectionMode: "Selection mode",
       min: "Min",
       max: "Max",
       minValueExpression: "Minimum value expression",
@@ -561,6 +561,7 @@ export var enStrings = {
       startPlaceholder: "Start date placeholder",
       endPlaceholder: "End date placeholder",
       timeView: "Time view",
+      timeStep: "Time step",
       showTimeList: "Show preset time",
       datePattern: "Date pattern",
       timePattern: "Time pattern",
@@ -1215,6 +1216,14 @@ export var enStrings = {
     sliderType: {
       single: "Single-Value",
       range: "Range"
+    },
+    selectionMode: {
+      single: "Single",
+      range: "Range"
+    },
+    timeView: {
+      list: "List",
+      columns: "Columns"
     },
     tooltipVisibility: {
       auto: "Auto",
