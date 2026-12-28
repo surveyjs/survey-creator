@@ -109,10 +109,14 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
   get canBeDragged(): boolean {
     return !this.isNew && this.question.choices.indexOf(this.item) > -1;
   }
+  // A choice is dragged from any place of its row except its text (it is edited there)
+  // and its buttons (add / remove, choice settings, rank), so a click on them never starts a drag
   private isBanStartDrag(pointerDownEvent: PointerEvent): boolean {
     if (!this.isDraggable) return true;
-    const isContentEditable = (<HTMLElement>pointerDownEvent.target).getAttribute("contenteditable") === "true";
-    return isContentEditable || !this.canBeDragged;
+    const target = <HTMLElement>pointerDownEvent.target;
+    const isContentEditable = target.getAttribute("contenteditable") === "true";
+    const isButton = typeof target.closest === "function" && !!target.closest("button, [role='button']");
+    return isContentEditable || isButton || !this.canBeDragged;
   }
   private updateNewItemValue() {
     if (!this.creator || !this.question || !this.question.newItem) return;
