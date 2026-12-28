@@ -1,6 +1,7 @@
 import { calculateThemeVariables, capitalize } from "../src/utils/utils";
 import { ColorCalculator, HSBToRGB, HueColorCalculator, RGBToHSB } from "../src/utils/color-utils";
 import { escapeHtml, escapeHtmlMultiline, getHtmlText } from "../src/utils/html";
+import { isDocumentOrShadowRoot } from "../src/utils/root-node";
 
 test("check capitalize function", () => {
   expect(capitalize("test str first")).toEqual("Test Str First");
@@ -136,4 +137,12 @@ test("getHtmlText: the text of the markup, blocks and line breaks are separated 
   expect(getHtmlText("<p>one</p><p>two</p>", "")).toBe("one two");
   expect(getHtmlText("<ul><li>One</li><li>Two</li></ul>", "")).toBe("One Two");
   expect(getHtmlText("a<br>b", "")).toBe("a b");
+});
+
+test("isDocumentOrShadowRoot accepts a document and a shadow root only", () => {
+  const host = document.createElement("div");
+  expect(isDocumentOrShadowRoot(document)).toBe(true);
+  expect(isDocumentOrShadowRoot(host.attachShadow({ mode: "open" }))).toBe(true);
+  expect(isDocumentOrShadowRoot(host)).toBe(false);
+  expect(isDocumentOrShadowRoot(undefined)).toBe(false);
 });
