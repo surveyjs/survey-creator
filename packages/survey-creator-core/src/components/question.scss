@@ -816,7 +816,7 @@ svc-question,
 
 .svc-question__drag-area {
   position: absolute;
-  cursor: move;
+  cursor: grab;
   top: 0;
   left: 0;
   height: var(--sjs2-size-x350, 28px);
@@ -959,7 +959,7 @@ svc-question,
   display: flex;
   justify-content: center;
   position: relative;
-  margin-top: var(--sjs2-spacing-x050, 4px);
+  margin-top: var(--sjs2-spacing-x200, 16px);
 }
 
 .svc-panel__question-type-selector {
@@ -979,6 +979,11 @@ svc-question,
 @container (max-width: #{$sd-panel-medium-min-width}) {
   .svc-panel__placeholder {
     display: none;
+  }
+
+  // No placeholder text above the button: no gap, so the button stays centered in the frame
+  .svc-panel__add-new-question-container {
+    margin-top: 0;
   }
 
   .svc-panel__placeholder_frame {

@@ -308,8 +308,8 @@ export var fiStrings = {
     translationClearAll: "Tyhjennä kaikki",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Tyhjennetäänkö kaikki käännökset {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Et pysty palauttamaan sitä",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Voit palauttaa nämä käännökset Kumoa-toiminnolla.",
     // [Auto-translated] "Actions"
     translationActions: "Toiminta",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var fiStrings = {
     valueFalse: "Arvo, joka tallennetaan kyselyn tuloksiin, kun vastaajat antavat kielteisen vastauksen.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Tätä asetusta ei suositella poistettavaksi käytöstä, koska se ohittaa esikatselukuvan ja vaikeuttaa käyttäjän ymmärtämistä, onko tiedostot ladattu.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Lisää pudotusvalikon jokaiseen järjestettyyn valintaan asettaakseen sen sijainnin ilman vetämistä.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Ota käyttöön, jos haluat luokitella vain valitut vaihtoehdot. Käyttäjät vetävät valitut kohteet valintaluettelosta järjestääkseen ne sijoitusalueella.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var fiStrings = {
     backgroundImageAttachment: "Taustakuvan liite", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Taustan peittävyys", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Ota sijoitus käyttöön pudotusvalikko",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Salli valikoiva sijoitus",
     // [Auto-translated] "Ranking area alignment"

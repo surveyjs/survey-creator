@@ -308,8 +308,8 @@ export let svStrings = {
     translationClearAll: "Rensa allt",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Rensa alla översättningar för {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Du kommer inte att kunna återställa den",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Du kan återställa de här översättningarna med ”Ångra”.",
     // [Auto-translated] "Actions"
     translationActions: "Åtgärder",
     // [Auto-translated] "Download as CSV"
@@ -3441,6 +3441,8 @@ export let svStrings = {
     valueFalse: "Ett värde att spara i undersökningsresultaten när respondenterna ger ett negativt svar.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Vi rekommenderar inte att du inaktiverar det här alternativet eftersom det åsidosätter förhandsgranskningsbilden och gör det svårt för en användare att förstå om filerna har laddats upp.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Lägger till en rullgardinsmeny till varje rankat val för att ställa in dess position utan att dra.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Aktivera för att endast rangordna valda alternativ. Användarna drar de valda objekten från urvalslistan för att ordna dem i rangordningsområdet.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3748,6 +3750,8 @@ export let svStrings = {
     backgroundImageAttachment: "Bilaga till bakgrundsbild", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Bakgrunds opacitet", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Aktivera rankningsmeny-rullgardinsmeny",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Tillåt selektiv rangordning",
     // [Auto-translated] "Ranking area alignment"

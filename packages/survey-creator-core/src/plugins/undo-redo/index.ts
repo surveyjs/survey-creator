@@ -9,8 +9,14 @@ export class UndoRedoPlugin implements ICreatorPlugin {
   constructor(private creator: SurveyCreatorModel) {
     this.model = new UndoRedoController(creator);
     this.model.createActions().forEach(action => creator.toolbar.actions.push(action));
-    creator.registerShortcut("undo", {
-      affectedTab: "designer",
+    this.registerShortcuts("undo", "redo", "designer");
+    // A shortcut affects one tab: the Translations tab gets its own pair, as the Theme tab does
+    this.registerShortcuts("undo_translation", "redo_translation", "translation");
+  }
+  private registerShortcuts(undoName: string, redoName: string, affectedTab: string): void {
+    this.creator.registerShortcut(undoName, {
+      name: "undo",
+      affectedTab: affectedTab,
       hotKey: {
         ctrlKey: true,
         keyCode: 90,
@@ -20,8 +26,9 @@ export class UndoRedoPlugin implements ICreatorPlugin {
       },
       execute: () => this.model.undo()
     });
-    creator.registerShortcut("redo", {
-      affectedTab: "designer",
+    this.creator.registerShortcut(redoName, {
+      name: "redo",
+      affectedTab: affectedTab,
       hotKey: {
         ctrlKey: true,
         keyCode: 89,

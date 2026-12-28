@@ -3,6 +3,7 @@ import {
   Base,
   JsonObjectProperty,
   LocalizableString,
+  LocalizableStrings,
   Serializer,
   SurveyModel
 } from "survey-core";
@@ -282,6 +283,13 @@ export class UndoRedoAction implements IUndoRedoAction {
     private _locale?: string
   ) {
     this.tickCount = new Date().getTime();
+    if (!!this.stringList)this._newValue = { ...this._newValue };
+  }
+  // A list of strings (dataList) reports its texts by locale, and the new value is its live storage
+  private get stringList(): LocalizableStrings {
+    const prop = Serializer.getOriginalProperty(this._sender, this._propertyName);
+    const res = this._sender[prop?.serializationProperty];
+    return res instanceof LocalizableStrings ? res : undefined;
   }
 
   apply(): void {
@@ -295,6 +303,9 @@ export class UndoRedoAction implements IUndoRedoAction {
     const locStr = this._locale !== undefined ? this.getLocalizableString() : undefined;
     if (!!locStr) {
       locStr.setLocaleText(this._locale, value);
+    } else if (!!this.stringList) {
+      const list = this.stringList;
+      list.getLocales().concat(Object.keys(value)).forEach(loc => list.setValue(loc, value[loc]));
     } else {
       this._sender[this._propertyName] = value;
     }

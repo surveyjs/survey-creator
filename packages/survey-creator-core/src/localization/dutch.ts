@@ -308,8 +308,8 @@ export var nlStrings = {
     translationClearAll: "Alles schoonmaken",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Alle vertalingen voor {0} wissen?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Je zult het niet kunnen herstellen",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Je kunt deze vertalingen herstellen met ‘Ongedaan maken’.",
     // [Auto-translated] "Actions"
     translationActions: "Acties",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var nlStrings = {
     valueFalse: "Een waarde die moet worden opgeslagen in enquêteresultaten wanneer respondenten een negatief antwoord geven.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Het wordt niet aanbevolen om deze optie uit te schakelen, omdat deze de voorbeeldafbeelding overschrijft en het voor een gebruiker moeilijk maakt om te begrijpen of de bestanden zijn geüpload.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Voegt een dropdownmenu toe aan elke gerangschikte keuze om de positie in te stellen zonder te slepen.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Schakel in om alleen geselecteerde keuzes te rangschikken. Gebruikers slepen geselecteerde items uit de keuzelijst om ze binnen het rangschikkingsgebied te rangschikken.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var nlStrings = {
     backgroundImageAttachment: "Bijlage bij achtergrondafbeelding", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Dekking op de achtergrond", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Rank inschakelen dropdown",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Selectieve rangschikking toestaan",
     // [Auto-translated] "Ranking area alignment"

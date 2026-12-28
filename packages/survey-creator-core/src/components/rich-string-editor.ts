@@ -56,6 +56,13 @@ export class RichStringEditorViewModel extends StringEditorViewModelBase {
     this.markupToRestore = this.getRichClearedText(target);
     return this.markupToRestore;
   }
+  protected isEditedMarkupUnchanged(target: HTMLElement): boolean {
+    if (this.richTextMode === "none" || this.markupBeforeEdit === undefined) return false;
+    return this.sanitizeMarkup(target.innerHTML) === this.sanitizeMarkup(this.markupBeforeEdit);
+  }
+  private sanitizeMarkup(html: string): string {
+    return RichText.sanitizeHtml(html, { inline: this.richTextMode === "inline" }) || "";
+  }
   protected shouldInterceptEnter(event: KeyboardEvent): boolean {
     // Inline Enter inserts a <br> and stays in the string. Block Enter commits,
     // except Shift+Enter and a caret inside a list item, which the editor handles.
@@ -130,7 +137,7 @@ export class RichStringEditorViewModel extends StringEditorViewModelBase {
     if (options.text !== null) {
       clearedText = options.text;
     } else {
-      clearedText = RichText.sanitizeHtml(html, { inline: this.richTextMode === "inline" }) || "";
+      clearedText = this.sanitizeMarkup(html);
     }
     const changingOptions = {
       obj: this.locString.owner as any,

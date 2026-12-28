@@ -167,7 +167,7 @@ export var enStrings = {
     translationTranslateManually: "Translate Manually",
     translationClearAll: "Clear All",
     translationClearAllTitle: "Clear all translations for {0}?",
-    translationClearAllMessage: "You will not be able to restore it",
+    translationClearAllMessage: "You can restore these translations with Undo.",
     translationActions: "Actions",
     translationDownloadCSV: "Download as CSV",
     translateStrings: "Translate strings",
@@ -1909,6 +1909,7 @@ export var enStrings = {
     valueTrue: "A value to save in survey results when respondents give a positive answer.",
     valueFalse: "A value to save in survey results when respondents give a negative answer.",
     showPreview: "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded.",
+    rankDropdownEnabled: "Adds a dropdown to each ranked choice to set its position without dragging.",
     selectToRankEnabled: "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area.",
     dataList: "Enter a list of choices that will be suggested to the respondent during input.",
     inputSize: "The setting only resizes the input fields and doesn't affect the width of the question box.",
@@ -2075,6 +2076,7 @@ export var enStrings = {
     backgroundImageFit: "Background image fit", // Auto-generated string
     backgroundImageAttachment: "Background image attachment", // Auto-generated string
     backgroundOpacity: "Background opacity", // Auto-generated string
+    rankDropdownEnabled: "Enable rank dropdown",
     selectToRankEnabled: "Allow selective ranking",
     selectToRankAreasLayout: "Ranking area alignment",
     selectToRankEmptyRankedAreaText: "Text to show if all options are selected",
