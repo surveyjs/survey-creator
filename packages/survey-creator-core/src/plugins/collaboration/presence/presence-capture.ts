@@ -357,7 +357,7 @@ export class PresenceCapture {
     const x = clamp((ev.clientX - rect.left) / rect.width);
     const y = clamp((ev.clientY - rect.top) / rect.height);
     const cur: IPresenceState["cur"] = { a: encoded.a };
-    let key = `${encoded.a.s}|${encoded.a.n ?? ""}|${x}|${y}|${tabId}`;
+    let key = `${JSON.stringify(encoded.a)}|${x}|${y}|${tabId}`;
     if (encoded.a.s === "surface") {
       // The content box stretches with the peer's window, so fractions of it
       // misplace the cursor between differently-sized windows. Send px

@@ -4,7 +4,7 @@ import { getCollabString } from "../collaboration-strings";
 import { resolveLocator } from "../journal/journal-locator";
 import { acceptClaims, ILockClaim } from "./lock-order";
 import { PresenceCapture } from "./presence-capture";
-import { IPresencePeer, PRESENCE_SELECTORS } from "./presence-state";
+import { ELEMENT_NAME_ATTRIBUTE, IPresencePeer, PRESENCE_SELECTORS } from "./presence-state";
 
 // The element itself, its owner chain and the adorner slot are walked with a
 // depth guard: survey object graphs are shallow, a cycle must not hang.
@@ -309,7 +309,7 @@ export class ElementLockGuard {
 
   private elementOfNode(node: Element): any {
     const survey = this.creator.survey;
-    return !!survey && SurveyHelper.findElementByNode(survey, node, "data-sv-drop-target-survey-element") || null;
+    return !!survey && SurveyHelper.findElementByNode(survey, node, ELEMENT_NAME_ATTRIBUTE) || null;
   }
   private lockedEditorOf(node: EventTarget | null): HTMLElement | null {
     if (!(node instanceof Element) || this.holders.size === 0) return null;

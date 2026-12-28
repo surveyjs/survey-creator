@@ -399,7 +399,7 @@ test("presence: focusing an inline string editor claims the focus channel", (): 
   const { creator, plugin } = createCreator();
   const adorner = focusFakeEditor("q2", 2, 1);
   try {
-    expect(plugin.getState().focus).toEqual({ area: "edit", scope: "el", name: "q2", idx: 1 });
+    expect(plugin.getState().focus).toEqual({ area: "edit", scope: "el", name: "q2", path: [], idx: 1 });
     // Focus moving to a non-editor node clears it at once.
     const outside = document.createElement("input");
     document.body.appendChild(outside);
@@ -408,7 +408,7 @@ test("presence: focusing an inline string editor claims the focus channel", (): 
     outside.remove();
     // Tab switch also clears a re-established focus.
     focusFakeEditor("q3").remove();
-    expect(plugin.getState().focus).toEqual({ area: "edit", scope: "el", name: "q3", idx: 0 });
+    expect(plugin.getState().focus).toEqual({ area: "edit", scope: "el", name: "q3", path: [], idx: 0 });
     creator.makeNewViewActive("test");
     expect(plugin.getState().focus).toBeNull();
   } finally {
@@ -453,7 +453,7 @@ test("presence: mouse is tracked only inside the main content block", async (): 
   };
   try {
     await move(adorner, 50, 25);
-    expect(plugin.getState().cur).toEqual(expect.objectContaining({ a: { s: "el", n: "q1" }, x: 0.25, y: 0.25 }));
+    expect(plugin.getState().cur).toEqual(expect.objectContaining({ a: { s: "el", n: "q1", path: [] }, x: 0.25, y: 0.25 }));
     // Sidebar / tab strip are outside the main content: the cursor hides, not freezes.
     await move(<HTMLElement>root.querySelector("[data-name]"), 10, 10);
     expect(plugin.getState().cur).toBeNull();
