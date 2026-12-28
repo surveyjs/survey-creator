@@ -309,7 +309,9 @@ test.describe(title + " dropdown collapse", () => {
     await getToolboxItemByText(page, "Single-Line Input").click();
     await expect(buttonSelector.getByText("Show more")).toHaveCount(1);
 
-    await page.locator(".svc-question__dropdown-choice .svc-item-value-controls__remove").first().click();
+    const firstChoice = page.locator(".svc-question__dropdown-choice").first();
+    await firstChoice.hover();
+    await firstChoice.locator(".svc-item-value-controls__remove").click();
     await expect(buttonSelector).toHaveCount(0);
 
     await page.locator(".svc-question__dropdown-choice .svc-item-value-controls__add").first().click();

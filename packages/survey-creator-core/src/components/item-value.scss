@@ -108,13 +108,79 @@
 }
 
 // Choice drag handles are always visible (not only on hover), as the drag handle in the survey;
-// the "new item" row can't be dragged
+// the "new item" row can't be dragged.
+// Add / remove sit on the checkbox, radio or ranking number: hidden until the row is hovered
+// or focused, and a new row always shows the add button.
 .svc-tab-designer {
   .svc-question__content--ranking,
   .sd-selectbase,
   .svc-question__dropdown-choices {
     .svc-item-value-wrapper:not(.svc-item-value--new) .svc-item-value-controls__drag-icon {
       opacity: var(--sjs2-opacity-visible);
+    }
+
+    .svc-item-value-controls__add,
+    .svc-item-value-controls__remove {
+      position: absolute;
+      inset-inline-start: calc(
+        var(--sjs2-size-x300) + var(--sjs2-spacing-x100) + var(--sjs2-size-component-checkbox-box) / 2
+      );
+      top: calc(var(--sjs2-spacing-x150) + 0.5 * max(var(--sjs2-size-component-radio-box), 1lh));
+      margin: 0;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .svc-item-value-wrapper:has(.sd-radio) {
+      .svc-item-value-controls__add,
+      .svc-item-value-controls__remove {
+        inset-inline-start: calc(
+          var(--sjs2-size-x300) + var(--sjs2-spacing-x100) + var(--sjs2-size-component-radio-box) / 2
+        );
+      }
+    }
+
+    .svc-item-value-wrapper:has(.sv-ranking-item) {
+      .svc-item-value-controls__add,
+      .svc-item-value-controls__remove {
+        inset-inline-start: calc(
+          var(--sjs2-size-x300) + var(--sjs2-spacing-x100) +
+            (var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)) / 2
+        );
+        top: calc(
+          var(--sjs2-spacing-x050) +
+            (var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)) / 2
+        );
+      }
+    }
+
+    .svc-item-value-wrapper:has(.sv-ranking-item__rank-dropdown) {
+      .svc-item-value-controls__add,
+      .svc-item-value-controls__remove {
+        inset-inline-start: calc(var(--sjs2-size-x300) + var(--sjs2-spacing-x100) + var(--sjs2-size-x400) / 2);
+      }
+    }
+
+    .svc-item-value--new .svc-item-value-controls__add {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .svc-item-value-wrapper:has(.svc-item-value-controls__add, .svc-item-value-controls__remove):hover,
+    .svc-item-value-wrapper:has(.svc-item-value-controls__add, .svc-item-value-controls__remove):focus-within {
+      .sd-item__decorator,
+      .sv-ranking-item__index,
+      .sv-ranking-item__rank-dropdown {
+        visibility: hidden;
+      }
+
+      .svc-item-value-controls__add,
+      .svc-item-value-controls__remove {
+        opacity: 1;
+        pointer-events: auto;
+      }
     }
   }
 }
@@ -123,7 +189,7 @@
 // the question content area, only its start goes 8px into the question padding, and the row (its hover fill)
 // is 8px wider than the content on the right as well. The drag handle icon starts at the edge of the row and
 // has no side paddings (a choice can be dragged from any place of its row, so no extra hit area is needed):
-// the remove / add button follows the icon, and the controls column is the icon + the button.
+// the add / remove button sits on the checkbox, radio or ranking number, and the controls column is the drag icon only.
 // Touch screens and narrow layouts put the drag handle on the right
 .svc-creator:not(.svc-creator--touch):not(.svc-creator--mobile) {
   .svc-tab-designer .svc-question__content--ranking,
@@ -153,8 +219,8 @@
       padding-right: 0;
     }
 
-    .svc-item-value-wrapper .svc-item-value-controls {
-      min-width: calc(var(--sjs2-size-x300) + var(--sjs2-size-x400));
+    .svc-item-value-wrapper .svc-item-value-controls:not(.svc-choice-elements-button-container) {
+      min-width: var(--sjs2-size-x300);
     }
   }
 }
@@ -171,17 +237,13 @@
     }
 
     .sd-item__decorator {
-      opacity: 0.35;
+      visibility: hidden;
     }
   }
 
-  .sv-ranking-item__index {
-    border-radius: var(--sjs2-radius-round);
-    background: var(--sjs2-color-bg-basic-secondary);
-
-    svg {
-      fill: var(--sjs2-color-fg-basic-secondary);
-    }
+  .sv-ranking-item__index,
+  .sv-ranking-item__rank-dropdown {
+    visibility: hidden;
   }
 }
 
@@ -246,6 +308,11 @@
 .sv-drag-drop-choices-shortcut {
   .sv-ranking-item__text {
     overflow: hidden;
+  }
+
+  .svc-item-value-controls__add,
+  .svc-item-value-controls__remove {
+    display: none;
   }
 }
 
@@ -334,9 +401,9 @@
 }
 
 // Touch screens and narrow layouts: the drag handle of a choice is on the right edge of the row,
-// as in the survey on mobile; the remove / add button stays on the left. The rows keep room for
-// the handle on the right, and the handle is aligned with the first line of the choice text,
-// as the other controls. The dragged copy of a choice has the same layout.
+// as in the survey on mobile; the add / remove button sits on the choice decorator.
+// The rows keep room for the handle on the right, and the handle is aligned with the first line
+// of the choice text, as the other controls. The dragged copy of a choice has the same layout.
 .svc-creator--touch,
 .svc-creator--mobile {
   .svc-tab-designer .svc-question__content--ranking,
@@ -349,9 +416,38 @@
       padding-right: var(--sjs2-size-x400);
     }
 
-    // The left controls hold only the remove / add button: no empty space where the handle was
+    // The left controls take no space: the drag handle is on the right, and the add / remove
+    // button sits on the choice decorator
     .svc-item-value-wrapper .svc-item-value-controls:not(.svc-choice-elements-button-container) {
-      min-width: var(--sjs2-size-x400);
+      min-width: 0;
+    }
+
+    .svc-item-value-controls__add,
+    .svc-item-value-controls__remove {
+      inset-inline-start: calc(var(--sjs2-size-component-checkbox-box) / 2);
+    }
+
+    .svc-item-value-wrapper:has(.sd-radio) {
+      .svc-item-value-controls__add,
+      .svc-item-value-controls__remove {
+        inset-inline-start: calc(var(--sjs2-size-component-radio-box) / 2);
+      }
+    }
+
+    .svc-item-value-wrapper:has(.sv-ranking-item) {
+      .svc-item-value-controls__add,
+      .svc-item-value-controls__remove {
+        inset-inline-start: calc(
+          (var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)) / 2
+        );
+      }
+    }
+
+    .svc-item-value-wrapper:has(.sv-ranking-item__rank-dropdown) {
+      .svc-item-value-controls__add,
+      .svc-item-value-controls__remove {
+        inset-inline-start: calc(var(--sjs2-size-x400) / 2);
+      }
     }
 
     .svc-item-value-controls__drag {
