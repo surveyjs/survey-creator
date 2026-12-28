@@ -371,8 +371,9 @@ export class UndoRedoArrayAction implements IUndoRedoAction {
   private _index: number = 0;
   private _itemsToAdd: any[] = [];
   private _deletedItems: any[] = [];
-  // Where the sender is now: another object is there once the sender is disposed
-  private _senderPath: Array<string>;
+  // The elements around the sender: another object is in this place once the sender is disposed.
+  // Elements, not names: a rename that is not in the history (a collaborator's one) changes the names.
+  private _senderChain: Array<any>;
 
   constructor(
     private _propertyName: string,
@@ -383,14 +384,16 @@ export class UndoRedoArrayAction implements IUndoRedoAction {
     this._index = arrayChanges.index;
     this._itemsToAdd = arrayChanges.itemsToAdd;
     this._deletedItems = arrayChanges.deletedItems;
-    this._senderPath = SurveyHelper.getElementPath(_sender);
+    this._senderChain = SurveyHelper.getElementChain(_sender);
   }
   apply(): void {
     this.rollback();
   }
   rollback(): void {
-    this._sender = this.getSenderElement();
-    if (!this._sender) return;
+    const sender = this.getSenderElement();
+    // The sender isn't in the survey anymore. It stays known: the action is still reported and can be redone.
+    if (!sender) return;
+    this._sender = sender;
     const array = this._sender[this._propertyName];
     const index = this._index;
     const deleteCount = this._itemsToAdd.length;
@@ -428,9 +431,22 @@ export class UndoRedoArrayAction implements IUndoRedoAction {
       return this.survey.getPageByName(this._sender["name"]);
     }
     if (!SurveyHelper.isPanelOrQuestion(this._sender)) return this._sender;
-    const res = SurveyHelper.findElementByPath(this.survey, this._senderPath);
+    const path = this._senderChain.map(el => el.name).filter(name => !!name);
+    const inPlace = SurveyHelper.findElementByPath(this.survey, path);
+    // An element deeper in the place, in a nested template, has another path
+    const isInPlace = !!inPlace && SurveyHelper.getElementPath(inPlace).join("\n") === path.join("\n");
+    const res = isInPlace ? inPlace : this.findSingleElement(path[path.length - 1]);
     // The panel of a template and a detail panel have no name, their path ends with the question
     return this._sender["isPanel"] && res?.isQuestion ? res.getPanelInDesignMode() : res;
+  }
+  // The elements around the sender are disposed too and their names are not known. An element with the sender's name is
+  // the right one if there is no other: names are equal in different name scopes.
+  private findSingleElement(name: string): any {
+    const res = new Set<any>();
+    for (let level = SurveyHelper.getInnerElements(this.survey.pages); level.length > 0; level = SurveyHelper.getInnerElements(level)) {
+      level.filter(el => el.name === name).forEach(el => res.add(el));
+    }
+    return res.size === 1 ? Array.from(res)[0] : undefined;
   }
   private getItemsToAdd(): Array<any> {
     const res = [];

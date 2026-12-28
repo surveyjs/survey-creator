@@ -22,6 +22,7 @@ const ORDERS: Array<[string, Array<any>]> = [
 interface IDesigner {
   creator: CreatorTester;
   plugin: CollaborationPlugin;
+  paths: () => Array<string>;
   node: (path: string) => HTMLElement;
   element: (path: string) => any;
   // Shows the state as a peer's one; the marked elements are returned by their paths.
@@ -73,6 +74,7 @@ function createDesigner(elements: Array<any>): IDesigner {
     Array.from(container.querySelectorAll(selector + "[data-collab-focus]")).map(pathOf);
   return {
     creator, plugin,
+    paths: () => Array.from(nodes.keys()),
     node: path => <HTMLElement>nodes.get(path),
     element: path => SurveyHelper.findElementByPath(creator.survey, path.split("/")),
     showPeer: state => {
@@ -195,5 +197,45 @@ test("presence, equal names: a sender that does not share the path is resolved b
     expect(designer.editorsAt()).toEqual(["page1/city"]);
   } finally {
     designer.dispose();
+  }
+});
+
+// The panel of a choice has a generated name: it differs between the clients.
+const choiceQuestion = { type: "radiogroup", name: "r", choices: [
+  { value: 1, elements: [{ type: "text", name: "c1" }, { type: "panel", name: "p", elements: [{ type: "text", name: "c2" }] }] },
+  { value: 2, elements: [{ type: "text", name: "c3" }] }] };
+const choiceInPanel = { type: "paneldynamic", name: "a", templateElements: [{ type: "checkbox", name: "city", choices: [{ value: 1, elements: [{ type: "text", name: "c1" }] }] }] };
+
+test("presence, two clients: the markers are on the elements inside the choices", async (): Promise<any> => {
+  const elements = [surveyQuestion, choiceQuestion, choiceInPanel];
+  const isChoicePanel = (path: string): boolean => /choicePanel_\w+$/.test(path);
+  // The place by the names that both clients have: the question stands for the panel of its choice
+  const toCommon = (path: string): string => path.split("/").filter(name => !isChoicePanel(name)).join("/");
+  const states: Array<any> = [];
+  // One after another: a document has one designer
+  const sender = createDesigner(elements);
+  const paths = sender.paths().filter(path => path !== "page1");
+  try {
+    for (const path of paths) {
+      await hover(sender.node(path));
+      focusEditor(sender.node(path));
+      states.push(JSON.parse(JSON.stringify(sender.plugin.getState())));
+    }
+  } finally {
+    sender.dispose();
+  }
+  const receiver = createDesigner(elements);
+  try {
+    const receiverPaths = receiver.paths().filter(path => path !== "page1");
+    expect(paths.filter(path => !isChoicePanel(path)).map(toCommon)).toEqual(["page1/city", "page1/r", "page1/r/c1", "page1/r/p", "page1/r/p/c2", "page1/r/c3", "page1/a", "page1/a/city", "page1/a/city/c1"]);
+    expect(receiverPaths.map(toCommon)).toEqual(paths.map(toCommon));
+    expect(receiverPaths.filter(isChoicePanel)).not.toEqual(paths.filter(isChoicePanel));
+    paths.forEach((path, index) => {
+      receiver.showPeer({ cur: states[index].cur, focus: states[index].focus });
+      expect(receiver.editorsAt(), "editor, " + path).toEqual([receiverPaths[index]]);
+      expect(toCommon(receiver.cursorAt()), "cursor, " + path).toBe(toCommon(path));
+    });
+  } finally {
+    receiver.dispose();
   }
 });

@@ -1,3 +1,4 @@
+import { settings as surveySettings } from "survey-core";
 import { DragDropSurveyElements } from "../src/dragdrop-survey-elements";
 import { SurveyLogic } from "../src/components/tabs/logic";
 import { SurveyLogicUI } from "../src/components/tabs/logic-ui";
@@ -140,6 +141,20 @@ describe("Rename in a name scope", () => {
     find(template, "city").name = "place";
     expect(get(), "the template").toEqual(["{row.town} = 1 and {panel.place} = 1", "{row.town} = 1", "{row.city} = 1 and {panel.place} = 1", "{row.city} = 1"]);
   });
+  test("the conditions of matrix rows read the names of the row", () => {
+    const creator = createCreator({ elements: [{ type: "matrixdropdown", name: "m", columns: [{ name: "col" }], detailPanelMode: "underRow", detailElements: [{ type: "text", name: "city" }],
+      rows: [{ value: "r1", visibleIf: "{row.city} = 1", enableIf: "{row.city} = 2 and {row.col} = 3" }] }] });
+    const matrix = <any>creator.survey.getQuestionByName("m");
+    const get = (): any => [matrix.rows[0].visibleIf, matrix.rows[0].enableIf];
+    find(matrix.detailPanel, "city").name = "town";
+    matrix.columns[0].name = "total";
+    expect(get(), "rename").toEqual(["{row.town} = 1", "{row.town} = 2 and {row.total} = 3"]);
+    find(matrix.detailPanel, "town").valueName = "val";
+    expect(get(), "valueName").toEqual(["{row.val} = 1", "{row.val} = 2 and {row.total} = 3"]);
+    find(matrix.detailPanel, "town").valueName = "";
+    creator.deleteElement(find(matrix.detailPanel, "town"));
+    expect(get(), "delete").toEqual(["", "({row.total} == 3)"]);
+  });
   test("a matrix in a template reads {panel.}, a Dynamic Panel in a detail panel reads {row.} of the record around it", () => {
     const creator = createCreator({ elements: [
       { type: "paneldynamic", name: "pd", panelCount: 1, templateElements: [city(),
@@ -240,12 +255,38 @@ describe("Rename in a name scope", () => {
 });
 
 describe("A rename and a deletion agree on what refers to a name", () => {
-  test("renaming a survey question named panel or row keeps the names of the records", () => {
+  // {panel.} is a name of the record only inside a Dynamic Panel, {row.} only inside a matrix
+  const createPanelAndRow = (): any => {
+    const visibleIf = "{panel.a} = 1 and {row.a} = 1 and {panel} = 1";
+    const b = (): any => ({ type: "text", name: "b", visibleIf });
     const creator = createCreator({ elements: [{ type: "text", name: "panel" }, { type: "text", name: "row" },
-      { type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "a" }, { type: "text", name: "b", visibleIf: "{panel.a} = 1 and {row.a} = 1 and {panel} = 1" }] }] });
-    creator.survey.getQuestionByName("panel").name = "town";
-    creator.survey.getQuestionByName("row").name = "street";
-    expect((<any>creator.survey.getQuestionByName("pd")).templateElements[1].visibleIf).toBe("{panel.a} = 1 and {row.a} = 1 and {town} = 1");
+      { type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "a" }, b(),
+        { type: "matrixdynamic", name: "mIn", rowCount: 1, columns: [{ name: "a" }, { name: "b", visibleIf }] }] },
+      { type: "matrixdynamic", name: "m", rowCount: 1, columns: [{ name: "a" }], detailPanelMode: "underRow", detailElements: [b()] }] });
+    const q = (name: string): any => creator.survey.getQuestionByName(name);
+    return { creator, q, get: () => [find(q("pd").template, "b").visibleIf, find(q("m").detailPanel, "b").visibleIf, find(q("pd").template, "mIn").columns[1].visibleIf] };
+  };
+  test("renaming a survey question named panel or row keeps the names of the records", () => {
+    const { q, get } = createPanelAndRow();
+    q("panel").name = "town";
+    q("row").name = "street";
+    expect(get()).toEqual(["{panel.a} = 1 and {street.a} = 1 and {town} = 1", "{town.a} = 1 and {row.a} = 1 and {town} = 1", "{panel.a} = 1 and {row.a} = 1 and {town} = 1"]);
+  });
+  test("deleting a survey question named panel or row keeps the names of the records", () => {
+    const { creator, q, get } = createPanelAndRow();
+    creator.deleteElement(q("panel"));
+    creator.deleteElement(q("row"));
+    expect(get()).toEqual(["({panel.a} == 1)", "({row.a} == 1)", "(({panel.a} == 1) and ({row.a} == 1))"]);
+  });
+  test("an item of Multiple Textboxes is not a name of the survey", () => {
+    const create = (): CreatorTester => createCreator({ elements: [{ type: "text", name: "a" }, { type: "multipletext", name: "mt", items: [{ name: "a.b" }] },
+      { type: "text", name: "w", visibleIf: "{a.b} = 1 and {c} = 2" }] });
+    const renamed = create();
+    renamed.survey.getQuestionByName("a").name = "d";
+    expect(renamed.survey.getQuestionByName("w").visibleIf, "rename").toBe("{d.b} = 1 and {c} = 2");
+    const deleted = create();
+    deleted.deleteElement(deleted.survey.getQuestionByName("a"));
+    expect(deleted.survey.getQuestionByName("w").visibleIf, "delete").toBe("({c} == 2)");
   });
   test("renaming a question keeps the names that start with its name and a dot", () => {
     const creator = createCreator({ calculatedValues: [{ name: "address.total", expression: "1" }], elements: [{ type: "text", name: "address" }, { type: "text", name: "address.city" },
@@ -277,6 +318,24 @@ describe("Logic items in name scopes", () => {
       { type: "matrixdynamic", name: "m2", columns: [{ name: "c1" }], detailPanelMode: "underRow", detailElements: [{ type: "text", name: "b", visibleIf: "{row.c1} = 1" }] }] });
     const items = new SurveyLogic(creator.survey).items;
     expect(items.map(item => item.actions.map(action => (<any>action.element).name))).toEqual([["a"], ["b"]]);
+  });
+  test("the rules of two detail panels are separate items with other delimiters of names", () => {
+    const delimiters = surveySettings.expressionVariableDelimiters;
+    surveySettings.expressionVariableDelimiters = { start: "[[", end: "]]" };
+    try {
+      const matrix = (name: string, inner: string): any => ({ type: "matrixdynamic", name, columns: [{ name: "c1" }], detailPanelMode: "underRow", detailElements: [{ type: "text", name: inner, visibleIf: "[[row.c1]] = 1" }] });
+      const items = new SurveyLogic(createCreator({ elements: [matrix("m1", "a"), matrix("m2", "b")] }).survey).items;
+      expect(items.map(item => item.actions.map(action => (<any>action.element).name))).toEqual([["a"], ["b"]]);
+    } finally {
+      surveySettings.expressionVariableDelimiters = delimiters;
+    }
+  });
+  test("the text of a Set value rule names its own question", () => {
+    const question = (title: string): any => ({ type: "text", name: "city", title, setValueIf: "{a} = 1", setValueExpression: "1" });
+    const creator = createCreator({ elements: [question("Survey"), { type: "paneldynamic", name: "pd", templateElements: [question("Template"), { type: "text", name: "zip", setValueIf: "{a} = 1" }] }] });
+    creator.useElementTitles = true;
+    const texts = [].concat(...new SurveyLogic(creator.survey, creator).items.map(item => item.actions.map(action => action.text)));
+    expect(texts.map((text: string) => ["Survey", "Template", "zip"].filter(name => text.indexOf(name) > -1))).toEqual([["Survey"], ["Template"], ["zip"]]);
   });
   test("a rule of a column and the same rule of a detail question stay two items", () => {
     const creator = createCreator({ elements: [{ type: "matrixdynamic", name: "m1", columns: [{ name: "c1" }, { name: "c2", visibleIf: "{row.c1} = 1" }],
@@ -414,11 +473,11 @@ describe("Delete in a name scope", () => {
   });
   test("a survey question named panel or row doesn't clear the names of the records", () => {
     const creator = createCreator({ elements: [{ type: "text", name: "panel" }, { type: "text", name: "row" }, { type: "text", name: "w", visibleIf: "{panel} = 1 and {row} = 1 and {a} = 1" },
-      { type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "a" }, { type: "text", name: "b", visibleIf: "{panel.a} = 1 and {row.a} = 1" }] }] });
+      { type: "paneldynamic", name: "pd", templateElements: [{ type: "matrixdynamic", name: "m", columns: [{ name: "a" }, { name: "b", visibleIf: "{panel.a} = 1 and {row.a} = 1" }] }] }] });
     creator.deleteElement(creator.survey.getQuestionByName("panel"));
     creator.deleteElement(creator.survey.getQuestionByName("row"));
     expect(creator.survey.getQuestionByName("w").visibleIf).toBe("({a} == 1)");
-    expect((<any>creator.survey.getQuestionByName("pd")).templateElements[1].visibleIf).toBe("{panel.a} = 1 and {row.a} = 1");
+    expect((<any>creator.survey.getQuestionByName("pd")).templateElements[0].columns[1].visibleIf).toBe("{panel.a} = 1 and {row.a} = 1");
   });
   test("clears what a rename rewrites: a path, another letter case, choicesFromQuestion and targetQuestion", () => {
     const creator = createCreator({ elements: [
@@ -499,6 +558,16 @@ describe("An element is found by its place", () => {
     expect(getDropTarget(creator, ["page1", "m2", "city"]) === find(s.m2, "city"), "a detail panel").toBe(true);
     expect(getDropTarget(creator, ["page1"]) === creator.survey.pages[0], "a page").toBe(true);
   });
+  test("a drop into a choice that has no elements yet", () => {
+    const radio = (name: string): any => ({ type: "radiogroup", name, choices: [{ value: 1, showChoicePanel: true }, { value: 2, elements: [{ type: "text", name: "c" + name }] }] });
+    const creator = createCreator({ elements: [{ type: "text", name: "wSurvey" }, radio("r"), { type: "paneldynamic", name: "pd", templateElements: [radio("rIn")] }] });
+    const inPanel = find((<any>creator.survey.getQuestionByName("pd")).template, "rIn");
+    [[creator.survey.getQuestionByName("r"), ["page1", "r"]], [inPanel, ["page1", "pd", "rIn"]]].forEach(([question, path]: any) => {
+      question.choices.forEach((item: any) => {
+        expect(getDropTarget(creator, path.concat(item.panel.name)) === item.panel, path.join("/") + ", " + item.value).toBe(true);
+      });
+    });
+  });
   test("a drop next to a template question that is named as a page", () => {
     const creator = createCreator({ pages: [{ name: "page1", elements: [{ type: "text", name: "wSurvey" },
       { type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "page1" }] }] }] });
@@ -513,6 +582,55 @@ describe("An element is found by its place", () => {
     expect(creator.undoRedoManager.isProcessingUndoRedo).toBe(false);
     const question = <any>creator.survey.getQuestionByName(scope);
     expect(question.getPanelInDesignMode().elements).toHaveLength(1);
+  });
+  // A collaborator's rename is not in the undo history
+  const renameOutsideOfHistory = (creator: CreatorTester, element: any, name: string): void => {
+    creator.undoRedoManager.suspend();
+    element.name = name;
+    creator.undoRedoManager.resume();
+  };
+  const createPanels = (): CreatorTester => createCreator({ elements: [{ type: "panel", name: "pOut", elements: [
+    { type: "panel", name: "p", elements: [{ type: "text", name: "q1" }] }, { type: "text", name: "q2" }] }, { type: "text", name: "q3" }] });
+  test.each([["the panel", ["p"]], ["the panel around it", ["pOut"]], ["both", ["p", "pOut"]]])("undo restores a question of a disposed panel after a rename outside of the history: %s", (_: string, names: Array<string>) => {
+    const creator = createPanels();
+    const panel = creator.survey.getPanelByName("p");
+    creator.survey.getQuestionByName("q1").delete();
+    names.forEach(name => renameOutsideOfHistory(creator, creator.survey.getPanelByName(name), name + "New"));
+    panel.delete();
+    const json = creator.JSON;
+    creator.undo();
+    creator.undo();
+    const restored = (<any>creator.survey.pages[0].elements[0]).elements[0];
+    expect([restored.name, restored.elements.map((el: any) => el.name)]).toEqual([names[0] === "p" ? "pNew" : "p", ["q1"]]);
+    creator.redo();
+    creator.redo();
+    expect(creator.JSON, "redo").toEqual(json);
+  });
+  test("undo of a change in a panel whose place is unknown changes nothing, redo works", () => {
+    const creator = createPanels();
+    creator.survey.getQuestionByName("q1").delete();
+    creator.survey.getPanelByName("p").delete();
+    creator.survey.getPanelByName("pOut").delete();
+    const json = creator.JSON;
+    // A disposed panel is created again without its elements: there is no p in pOut
+    [1, 2, 3].forEach(() => creator.undo());
+    expect((<any>creator.survey.pages[0].elements[0]).elements.map((el: any) => el.name)).toEqual(["p"]);
+    [1, 2, 3].forEach(() => creator.redo());
+    expect(creator.JSON, "redo").toEqual(json);
+  });
+  test("undo and redo of a change in a question that isn't in the survey anymore do nothing", () => {
+    const creator = createCreator();
+    const question = find(getScopes(creator).pd1, "city");
+    question.choices.splice(1, 1);
+    creator.undoRedoManager.suspend();
+    question.delete();
+    creator.undoRedoManager.resume();
+    const json = creator.JSON;
+    creator.undo();
+    creator.redo();
+    creator.undo();
+    expect(creator.undoRedoManager.isProcessingUndoRedo).toBe(false);
+    expect(creator.JSON, "the survey's city is not changed instead").toEqual(json);
   });
   test("undo of a change in a disposed template question finds the question that took its place", () => {
     const creator = createCreator();
@@ -720,5 +838,80 @@ describe("Drag and drop into another name scope", () => {
     const s = getScopes(creator);
     drag(creator, find(s.pd2, "city"), find(find(s.pd2, "panelIn2"), "wPd2"));
     expect(find(s.pd2, "panelIn2").elements.map((el: any) => el.name)).toEqual(["wPd2", "city"]);
+  });
+});
+
+describe("The page editor of the Property Grid moves an element out of its name scope", () => {
+  const setPage = (creator: CreatorTester, element: any, page: string): void => {
+    creator.selectElement(element);
+    (<any>creator).designerPropertyGrid.survey.getQuestionByName("page").value = page;
+  };
+  const create = (): CreatorTester => createCreator({ pages: [
+    { name: "page1", elements: [city(), { type: "text", name: "w", visibleIf: "{city} = 1" },
+      { type: "paneldynamic", name: "pd", templateElements: [city(), { type: "panel", name: "p", elements: [{ type: "text", name: "w" }, { type: "text", name: "free", visibleIf: "{panel.city} = 1" }] }] }] },
+    { name: "page2", elements: [{ type: "text", name: "x" }] }] });
+  test.each([["a question", "city", ["x", "city1"], []], ["a panel", "p", ["x", "p"], ["w1", "free"]]])("%s gets names that the survey doesn't have; one undo restores all", (_: string, name: string, names: Array<string>, inner: Array<string>) => {
+    const creator = create();
+    const json = creator.JSON;
+    const template = (<any>creator.survey.getQuestionByName("pd")).template;
+    const element = find(template, name);
+    setPage(creator, element, "page2");
+    expect(creator.survey.pages[1].elements.map(el => el.name)).toEqual(names);
+    expect(creator.survey.pages[1].elements[1] === element).toBe(true);
+    expect((element.elements || []).map((el: any) => el.name)).toEqual(inner);
+    expect(creator.survey.getQuestionByName("w").visibleIf, "a move doesn't rewrite").toBe("{city} = 1");
+    const moved = creator.JSON;
+    creator.undo();
+    expect(creator.JSON, "undo").toEqual(json);
+    creator.redo();
+    expect(creator.JSON, "redo").toEqual(moved);
+  });
+  test("a question of the survey keeps its name, the next change is another undo step", () => {
+    const creator = create();
+    const json = creator.JSON;
+    const question = creator.survey.getQuestionByName("city");
+    setPage(creator, question, "page2");
+    expect(creator.survey.pages[1].elements.map(el => el.name)).toEqual(["x", "city"]);
+    question.title = "City";
+    creator.undo();
+    expect(question.title).toBe("city");
+    expect(question.page.name).toBe("page2");
+    creator.undo();
+    expect(creator.JSON).toEqual(json);
+  });
+});
+
+describe("Elements with equal names are collapsed separately in the designer", () => {
+  const getCollapsed = (creator: CreatorTester): any => {
+    const s = getScopes(creator);
+    return [s.survey, s.pd1, s.nested, s.m1].map(container => creator.designerStateManager.getElementCollapsed(find(container, "city")));
+  };
+  test("a collapsed element of a template", () => {
+    const creator = createCreator();
+    creator.designerStateManager.setElementCollapsed(find(getScopes(creator).pd1, "city"), true);
+    expect(getCollapsed(creator)).toEqual([false, true, false, false]);
+    creator.designerStateManager.setElementCollapsed(find(getScopes(creator).survey, "city"), true);
+    creator.designerStateManager.setElementCollapsed(find(getScopes(creator).pd1, "city"), false);
+    expect(getCollapsed(creator)).toEqual([true, false, false, false]);
+  });
+  test("the state of a template element is kept when the survey is created again", () => {
+    const creator = createCreator();
+    creator.designerStateManager.setElementCollapsed(find(getScopes(creator).pd1, "city"), true);
+    const json = creator.JSON;
+    creator.JSON = json;
+    expect(getCollapsed(creator)).toEqual([false, true, false, false]);
+  });
+  test("a moved element takes its state to another scope", () => {
+    const creator = createCreator({ elements: [{ type: "text", name: "a" }, { type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "b" }] }] });
+    const question: any = creator.survey.getQuestionByName("a");
+    creator.designerStateManager.setElementCollapsed(question, true);
+    creator.survey.startMovingQuestion();
+    question.parent.removeElement(question);
+    (<any>creator.survey.getQuestionByName("pd")).template.addElement(question);
+    creator.survey.stopMovingQuestion();
+    expect(creator.designerStateManager.getElementCollapsed(question)).toBe(true);
+    const json = creator.JSON;
+    creator.JSON = json;
+    expect(creator.designerStateManager.getElementCollapsed(find((<any>creator.survey.getQuestionByName("pd")).template, "a"))).toBe(true);
   });
 });

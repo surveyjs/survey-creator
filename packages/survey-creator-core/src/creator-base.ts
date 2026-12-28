@@ -2865,6 +2865,9 @@ export class SurveyCreatorModel extends Base
     this.addNewElementReason = undefined;
     this.onQuestionAdded.fire(this, options);
   }
+  onElementPageChanging(element: Base, page: Base): void {
+    this.updateNamesOnMoving(<any>element, SurveyHelper.getNameScope(page));
+  }
   private updateNamesOnMoving(element: SurveyElement, scope: Question): void {
     if (SurveyHelper.getNameScope(element) !== scope && this.updateTakenNames(element, scope)) {
       this.undoRedoManager?.reportMovedNames();

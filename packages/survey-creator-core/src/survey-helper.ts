@@ -187,8 +187,8 @@ export class SurveyHelper {
     let el = obj;
     if (!!obj && !obj.isQuestion && !obj.isPanel && !obj.colOwner) {
       el = obj.locOwner || obj.errorOwner;
-      // The choices of a matrix are used in its cells
-      if (obj.ownerPropertyName === "choices" && this.isRecordsQuestion(el)) return el;
+      // The choices of a matrix are used in its cells, the conditions of its rows read the cells of the row
+      if (["choices", "rows"].indexOf(obj.ownerPropertyName) > -1 && this.isRecordsQuestion(el)) return el;
     }
     while(!!el) {
       el = this.getElementOwner(el);
@@ -201,26 +201,37 @@ export class SurveyHelper {
     if (!scope) return "";
     return scope.isDescendantOf("paneldynamic") ? "panel." : "row.";
   }
-  // The names of the elements around the element and its own one, from the page
-  public static getElementPath(element: any): Array<string> {
+  // The elements around the element and the element itself, from the page
+  public static getElementChain(element: any): Array<any> {
     const res = [];
     for (let el = element; !!el; el = this.getElementOwner(el)) {
-      if (!!el.name) res.unshift(el.name);
+      res.unshift(el);
     }
     return res;
   }
+  // The names of the elements around the element and its own one, from the page
+  public static getElementPath(element: any): Array<string> {
+    return this.getElementChain(element).map(el => el.name).filter(name => !!name);
+  }
+  // The panels and questions right inside the elements. An empty panel of a choice is not in getElementsInDesign.
+  public static getInnerElements(elements: Array<any>): Array<any> {
+    const res = new Set<any>();
+    elements.forEach(el => {
+      SurveyHelper.getElements(el, true).concat(el.isQuestion && el.getPanels() || [])
+        .filter(inner => SurveyHelper.isPanelOrQuestion(inner)).forEach(inner => res.add(inner));
+    });
+    return Array.from(res);
+  }
   // Every name is looked for inside the element found before it, the nearest one first
   public static findElementByPath(survey: SurveyModel, path: Array<string>): any {
-    const getInner = (elements: Array<any>): Array<any> => [].concat(...elements.map(el => SurveyHelper.getElements(el, true)))
-      .filter(el => SurveyHelper.isPanelOrQuestion(el));
     let res = undefined;
     let isFound = false;
     path.forEach(name => {
-      let level: Array<any> = !!res ? getInner([res]) : survey.pages;
+      let level: Array<any> = !!res ? this.getInnerElements([res]) : survey.pages;
       let el = undefined;
       while(!el && level.length > 0) {
         el = level.filter(item => item.name === name)[0];
-        level = getInner(level);
+        level = this.getInnerElements(level);
       }
       isFound = !!el;
       if (isFound) res = el;

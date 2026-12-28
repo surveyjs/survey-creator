@@ -191,7 +191,7 @@ export class SurveyLogicType {
     const f = this.logicType.remove;
     f && f(el);
   }
-  private getElementDisplayName(element: Base): string {
+  public getElementDisplayName(element: Base): string {
     if (!element) return "";
     const res = !!this.options
       ? this.options.getObjectDisplayName(element, "logic-tab:rule-action", "logic-action")
@@ -627,7 +627,8 @@ export class SurveyLogicTypes {
   ];
 }
 function getDisplayTextForSetValueIf(element: Base, formatStr: string, lt: SurveyLogicType): string {
-  const name = lt.formatElName(element["name"]);
+  // Not by the name: another name scope can have an element with the same name
+  const name = lt.getElementDisplayName(element);
   let exp = element["setValueExpression"];
   if (!exp) {
     return getLogicString("trigger_setvalueEmptyText")["format"](name);

@@ -197,13 +197,23 @@ export const PRESENCE_SELECTORS = {
 // Anchor codec - encode on the capturing side, resolve on the rendering side.
 // Both sides must agree, which is why they live in one file.
 
+// The panel of a choice has a generated name, see QuestionSelectBase in
+// survey-core. Every client generates its own one, so it is never shared: the
+// question of the choice stands for the panel.
+const isChoicePanelName = (name: string): boolean => /^choicePanel_\w*\d+$/.test(name);
+// The nearest node of an element, the node itself included, whose name all clients know.
+function getElementNode(node: Element | null | undefined): Element | null {
+  const selector = `[${ELEMENT_NAME_ATTRIBUTE}]`;
+  let res = node?.closest(selector);
+  while(!!res && isChoicePanelName(res.getAttribute(ELEMENT_NAME_ATTRIBUTE) ?? "")) res = res.parentElement?.closest(selector);
+  return res ?? null;
+}
 // The names of the elements around an element's node, the page goes first. An
 // element name is unique only inside its Dynamic Panel or matrix, so a node is
 // identified by its name together with these ones.
 function getOwnerNames(node: Element): Array<string> {
   const res: Array<string> = [];
-  const selector = `[${ELEMENT_NAME_ATTRIBUTE}]`;
-  for (let owner = node.parentElement?.closest(selector); !!owner; owner = owner.parentElement?.closest(selector)) {
+  for (let owner = getElementNode(node.parentElement); !!owner; owner = getElementNode(owner.parentElement)) {
     const name = owner.getAttribute(ELEMENT_NAME_ATTRIBUTE);
     if (!!name) res.unshift(name);
   }
@@ -223,7 +233,7 @@ function findElementNode(name: string, path: Array<string> | undefined, root: Pa
 // Encode the most specific stable anchor for a point over `target`.
 // `activeTabId` scopes the "q"/"root" fallbacks to the current tab.
 export function encodeAnchor(target: Element, activeTabId: string): { a: IAnchorRef, el: Element } | null {
-  const el = target.closest("[data-sv-drop-target-survey-element]");
+  const el = getElementNode(target);
   if (el) {
     const n = el.getAttribute("data-sv-drop-target-survey-element") ?? "";
     if (n && !GHOST_ELEMENT_NAMES.has(n)) return { a: { s: "el", n, path: getOwnerNames(el) }, el };
@@ -271,7 +281,7 @@ export function encodeEditFocus(target: Element): Extract<IPresenceFocus, { area
   const editor = target.closest(PRESENCE_SELECTORS.stringEditor);
   if (!editor) return null;
   let scope: "el" | "page" | "survey" = "el";
-  let owner = editor.closest("[data-sv-drop-target-survey-element]");
+  let owner = getElementNode(editor);
   let name = owner?.getAttribute("data-sv-drop-target-survey-element") ?? "";
   if (!owner) {
     scope = "page";

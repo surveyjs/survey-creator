@@ -3,6 +3,7 @@ import { editorLocalization } from "../../editorLocalization";
 import { ISurveyCreatorOptions, EmptySurveyCreatorOptions, settings } from "../../creator-settings";
 import { ISurveyLogicItemOwner, SurveyLogicItem, SurveyLogicAction } from "./logic-items";
 import { SurveyHelper } from "../../survey-helper";
+import { hasRecordNames } from "../../utils/expression-names";
 import { SurveyLogicTypes, SurveyLogicType, ISurveyLogicType } from "./logic-types";
 import "./logic.scss";
 
@@ -277,9 +278,12 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
     const scopes = new Set(this.survey.getAllQuestions(false, true).filter(q => q.name === name).map(q => SurveyHelper.getNameScope(q)));
     return scopes.size === 0 || scopes.has(null) ? [null] : Array.from(scopes);
   }
-  // The names that expressions read in the scope. getAllQuestions returns the columns of the matrices as well.
+  // The names that expressions read in the scope. getAllQuestions returns the columns of the matrices as well, and the
+  // items of Multiple Textboxes: {item1} doesn't read an item, {question1.item1} does.
   private getNamesInScope(scope: Question): Array<string> {
-    const res = this.survey.getAllQuestions(false, true).filter(q => SurveyHelper.getNameScope(q) === scope).map(q => q["valueName"] || q.name);
+    const res = this.survey.getAllQuestions(false, true)
+      .filter(q => SurveyHelper.getNameScope(q) === scope && q.getType() !== "multipletextitem")
+      .map(q => q["valueName"] || q.name);
     return !!scope ? res : res.concat(this.survey.calculatedValues.map(val => val.name));
   }
   public addNew() {
@@ -457,7 +461,7 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
   }
   private getLogicItemHashKey(expression: string, action: SurveyLogicAction): string {
     // The parent question besides the scope: a rule of a column and the same rule of a detail question are two items
-    const scope = /\{\s*(panel|row)\./i.test(expression) ? action.nameScope : null;
+    const scope = hasRecordNames(expression) ? action.nameScope : null;
     const owners = [action.parentQuestion, scope].map(owner => !!owner ? owner.uniqueId : "");
     return owners.join("@") + "@" + expression.replace(" ", "").toLowerCase();
   }

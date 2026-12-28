@@ -75,6 +75,23 @@ describe("journal: equal names in different scopes", () => {
     expect(b.JSON).toEqual(a.JSON);
     expect(titles(page(b))[0]).toBe("city:survey");
   });
+  test("the page editor of the Property Grid moves a question to the survey under a free name", () => {
+    const { a, b, pluginA } = createLivePair(() => ({ pages: [getJSON().pages[0], { name: "page2", elements: [{ type: "text", name: "x" }] }] }));
+    const cityB = find(pd(b, "pd1"), "city");
+    const json = a.JSON;
+    a.selectElement(find(pd(a, "pd1"), "city"));
+    (<any>a).designerPropertyGrid.survey.getQuestionByName("page").value = "page2";
+    expect(titles(a.survey.pages[1])).toEqual(["x:x", "city1:pd1"]);
+    expect(pluginA.records.map(r => r.op)).toEqual([JournalOp.PropertyChanged, JournalOp.ElementMoved]);
+    expect(b.JSON).toEqual(a.JSON);
+    expect(b.survey.pages[1].elements[1] === cityB, "the peer keeps its instance").toBe(true);
+    a.undo();
+    expect(a.JSON, "undo").toEqual(json);
+    expect(b.JSON, "undo of the peer").toEqual(json);
+    a.redo();
+    expect(b.JSON, "redo").toEqual(a.JSON);
+    expect(titles(b.survey.pages[1])).toEqual(["x:x", "city1:pd1"]);
+  });
   test("a move finds the question that the peer has moved within its scope meanwhile", () => {
     const { b, pluginB } = createLivePair(() => ({ pages: [{ name: "page1", elements: [{ type: "paneldynamic", name: "pd1", templateElements: [{ type: "text", name: "city", title: "pd1" }] }, { type: "text", name: "city", title: "survey" }] }, { name: "page2" }, { name: "page3" }] }));
     move(b, b.survey.pages[0].elements[1], b.survey.pages[1], 0);

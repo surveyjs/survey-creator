@@ -17,7 +17,7 @@ import { ExpressionRemoveVariable } from "../../expressionToDisplayText";
 import { updateLogicExpression } from "./logic-expression";
 import { SurveyLogicType, getLogicString } from "./logic-types";
 import { wrapTextByCurlyBraces } from "../../utils/creator-utils";
-import { isNameReference } from "../../utils/expression-names";
+import { escapeForRegExp, isNameReference } from "../../utils/expression-names";
 import { SurveyHelper } from "../../survey-helper";
 
 export class SurveyLogicAction {
@@ -237,17 +237,14 @@ export class SurveyLogicItem {
 
     if (!!conditionText && !!actionsText) {
       const text = this.ifText + " " + conditionText + actionsText;
-      const ob = this.escapeForRegExp(surveyLibSettings.expressionVariableDelimiters.start);
-      const cb = this.escapeForRegExp(surveyLibSettings.expressionVariableDelimiters.end);
+      const ob = escapeForRegExp(surveyLibSettings.expressionVariableDelimiters.start);
+      const cb = escapeForRegExp(surveyLibSettings.expressionVariableDelimiters.end);
       return text.replace(new RegExp("(" + ob + "|" + cb + ")", "gm"), "'");
     } else {
       return editorLocalization.getString("ed.lg.itemEmptyExpressionText");
     }
   }
 
-  private escapeForRegExp(str: string): string {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
   public edit() {
     if (!!this.owner) {
       this.owner.editItem(this);
@@ -421,7 +418,11 @@ export class SurveyLogicItem {
   }
   private getReferenceChecker(name: string, scope: Question, otherNames: Array<string>): (variable: string) => boolean {
     const prefix = SurveyHelper.getNameScopePrefix(scope);
-    const options = { otherNames: otherNames.map(other => prefix + other), isInRecord: this.actions.some(action => !!action.nameScope) };
+    const recordPrefix = name.toLowerCase() + ".";
+    const options = {
+      otherNames: otherNames.map(other => prefix + other),
+      isRecordName: !scope && this.actions.some(action => !!action.getNameScopeByPrefix(recordPrefix))
+    };
     return variable => isNameReference(variable, prefix + name, options);
   }
   private clearActionsReferenceToQuestion(name: string): void {
