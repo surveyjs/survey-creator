@@ -171,12 +171,14 @@ export class SurveyHelper {
   }
   // The question, panel or page above an element. An embedded panel - a template, a detail panel, the panel of a
   // choice - names its question in selectedElementInDesign: its parent is empty, or is left behind when the question moves.
-  private static getElementOwner(el: any): any {
+  public static getElementOwner(el: any): any {
+    if (!el) return null;
     const selected = el.isPanel ? el.selectedElementInDesign : undefined;
     if (!!selected && selected !== el) return selected;
     return el.parent || el.parentQuestion || el.colOwner || null;
   }
-  private static isRecordsQuestion(el: any): boolean {
+  // A matrix or a Dynamic Panel: its elements are used once per record
+  public static isRecordsQuestion(el: any): boolean {
     return !!el && !!el.isQuestion && (el.isDescendantOf("paneldynamic") || el.isDescendantOf("matrixdropdownbase"));
   }
   // A name is unique inside its scope: a Dynamic Panel template, the columns of a matrix together with its detail

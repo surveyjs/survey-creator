@@ -2857,7 +2857,7 @@ export class SurveyCreatorModel extends Base
   @ignoreUndoRedo()
   private doOnQuestionAdded(question: Question, parentPanel: any) {
     this.isCreatingNewElement = true;
-    question.name = this.nameGenerator.generateUniqueName(question, question.name);
+    question.name = this.nameGenerator.generateUniqueName(question, question.name, SurveyHelper.getNameScope(question));
     this.isCreatingNewElement = false;
     var page = this.getPageByElement(question);
     if (!page) return;
@@ -3584,7 +3584,7 @@ export class SurveyCreatorModel extends Base
     if (!this.checkOnElementDeleting(obj)) return;
     this.deleteObjectCore(obj);
   }
-  protected updateConditionsOnRemove(obj: any, scope?: Question) {
+  protected updateConditionsOnRemove(obj: any, scope: Question) {
     this.renameUpdater.onRemoved(obj, scope);
   }
   private checkOnElementDeleting(obj: any): boolean {
@@ -4110,7 +4110,8 @@ export class SurveyCreatorModel extends Base
       objIndex--;
     }
     if (obj["questions"]) {
-      obj["questions"].forEach(q => this.updateConditionsOnRemove(q));
+      const scope = SurveyHelper.getNameScope(obj);
+      obj["questions"].forEach(q => this.updateConditionsOnRemove(q, scope));
     }
     obj["delete"](false);
     if (parent.isPage && (this.pageEditMode === "single" || (elements.length === 0 && this.pageEditMode !== "bypage"))) {
@@ -4163,7 +4164,7 @@ export class SurveyCreatorModel extends Base
     if (SurveyHelper.getObjectType(obj) === ObjType.Column) {
       hasError = !!(<any>obj).colOwner && !this.nameGenerator.isNameUnique(obj, value, (<any>obj).colOwner);
     } else {
-      hasError = this.nameGenerator.generateUniqueName(obj, value) !== value;
+      hasError = this.nameGenerator.generateUniqueName(obj, value, SurveyHelper.getNameScope(obj)) !== value;
     }
 
     return hasError ? this.getLocString("pe.propertyNameIsNotUnique") : null;

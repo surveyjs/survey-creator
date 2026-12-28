@@ -115,7 +115,7 @@ export class ElementLockGuard {
     for (let i = 0; !!current && i < MAX_DEPTH; i++) {
       const peer = this.holders.get(current);
       if (peer) return peer;
-      current = this.parentOf(current);
+      current = SurveyHelper.getElementOwner(current);
     }
     return null;
   }
@@ -220,22 +220,12 @@ export class ElementLockGuard {
     return a === b || this.isAncestor(a, b) || this.isAncestor(b, a);
   }
   private isAncestor(ancestor: any, element: any): boolean {
-    let current = this.parentOf(element);
+    let current = SurveyHelper.getElementOwner(element);
     for (let i = 0; !!current && i < MAX_DEPTH; i++) {
       if (current === ancestor) return true;
-      current = this.parentOf(current);
+      current = SurveyHelper.getElementOwner(current);
     }
     return false;
-  }
-  private parentOf(element: any): any {
-    // Embedded panels - a choice item's detail section, a matrix detail panel,
-    // a dynamic panel's template - name their owning question as the element
-    // the designer selects for them. Their `parent` chain does not reach it:
-    // a choice panel reports the question's container, a matrix detail panel
-    // has no parent at all (a template has none either, only parentQuestion).
-    const owner = element?.isPanel === true ? element.selectedElementInDesign : null;
-    if (!!owner && owner !== element) return owner;
-    return element?.parent || element?.parentQuestion || null;
   }
   // A choice item's detail section, when it has content (`panel` would create
   // an empty one otherwise).

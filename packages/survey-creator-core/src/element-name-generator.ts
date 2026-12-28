@@ -29,7 +29,7 @@ export class ElementNameGenerator {
 
   constructor(private owner: IElementNameGeneratorOwner) {}
 
-  public generateUniqueName(el: Base, newName: string, scope: Question = SurveyHelper.getNameScope(el)): string {
+  public generateUniqueName(el: Base, newName: string, scope: Question): string {
     const options = { element: el, name: newName, scope: scope, isDone: true };
     const list = [];
     do {
@@ -59,14 +59,20 @@ export class ElementNameGenerator {
   private getFreeName(element: Base, name: string, scope: Question): string {
     do {
       name = SurveyHelper.generateNewName(name);
-    } while(!this.isNameUnique(element, name, scope) || !this.isNameUnique(element, name));
+    } while(!this.isNameUnique(element, name, scope) || !this.isNameUniqueInSurvey(element, name));
     return name;
   }
-  // In the whole survey without a scope
-  public isNameUnique(el: Base, newName: string, scope?: Question): boolean {
-    if (!this.isNameUniqueInArray(!!scope ? scope["columns"] : this.owner.survey.pages, el, newName)) return false;
-    const elements = this.getAllPanels(false).concat(this.getAllQuestions(false));
-    return this.isNameUniqueInArray(scope === undefined ? elements : elements.filter(item => SurveyHelper.getNameScope(item) === scope), el, newName);
+  // In the scope only, null is the survey without its records
+  public isNameUnique(el: Base, newName: string, scope: Question): boolean {
+    return this.isNameUniqueInArray(!!scope ? scope["columns"] : this.owner.survey.pages, el, newName) &&
+      this.isNameUniqueInArray(this.getPanelsAndQuestions().filter(item => SurveyHelper.getNameScope(item) === scope), el, newName);
+  }
+  // In all scopes
+  private isNameUniqueInSurvey(el: Base, newName: string): boolean {
+    return this.isNameUniqueInArray(this.owner.survey.pages, el, newName) && this.isNameUniqueInArray(this.getPanelsAndQuestions(), el, newName);
+  }
+  private getPanelsAndQuestions(): Array<any> {
+    return this.getAllPanels(false).concat(this.getAllQuestions(false));
   }
   public isNameUniqueInArray(
     elements: Array<any>,
@@ -92,7 +98,7 @@ export class ElementNameGenerator {
       if (!this.isNameUnique(el, el.name, scope)) {
         // onGenerateNewName can return a name that the scope the element is still in has
         const name = this.generateUniqueName(el, el.name, scope);
-        el.name = this.isNameUnique(el, name) ? name : this.getFreeName(el, name, scope);
+        el.name = this.isNameUniqueInSurvey(el, name) ? name : this.getFreeName(el, name, scope);
         isChanged = true;
       }
     };
@@ -159,7 +165,7 @@ export class ElementNameGenerator {
     logic.items.concat(logic.invisibleItems).forEach(item => {
       ["panel.", "row."].forEach(prefix => {
         if (item.actions.every(action => !action.getNameScopeByPrefix(prefix))) {
-          item.renameQuestion(prefix + oldName, prefix + newName);
+          item.renameQuestion(prefix + oldName, prefix + newName, null);
         }
       });
     });

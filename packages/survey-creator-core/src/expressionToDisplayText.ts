@@ -1,6 +1,7 @@
 import * as Survey from "survey-core";
 import { editorLocalization } from "./editorLocalization";
 import { wrapTextByCurlyBraces } from "./utils/creator-utils";
+import { isNameReference } from "./utils/expression-names";
 
 export class ExpressionToDisplayText {
   private showTitles: boolean;
@@ -95,65 +96,48 @@ export class ExpressionToDisplayText {
 
 export class ExpressionRemoveVariable {
   private wasRemoved: boolean;
-  private otherNames: Array<string> = [];
+  private isReference: (name: string) => boolean;
   constructor() { }
-  // otherNames: {address.city} is a path in the question "address", unless there is an element named "address.city"
-  public remove(expression: string, variable: string, otherNames: Array<string> = []): string {
-    this.otherNames = otherNames.filter(name => name.length > variable.length).map(name => name.toLowerCase());
+  public remove(expression: string, variable: string, isReference: (name: string) => boolean = name => isNameReference(name, variable)): string {
+    this.isReference = isReference;
     var parser = new Survey.ConditionsParser();
     var node = parser.parseExpression(expression);
     if (!node) return expression;
     this.wasRemoved = false;
     if (!!node["getType"]) {
-      var op = this.processOperand(node, variable);
+      var op = this.processOperand(node);
       if (!this.wasRemoved) return expression;
       return !!op ? op.toString() : "";
     }
     return expression;
   }
-  private processOperand(op: Survey.Operand, variable: string): Survey.Operand {
+  private processOperand(op: Survey.Operand): Survey.Operand {
     if (!op) return null;
     if (op.getType() == "variable") {
-      return this.processVariable(<Survey.Variable>op, variable);
+      return this.processVariable(<Survey.Variable>op);
     }
     if (op.getType() == "unary") {
-      return this.processUnary(<Survey.UnaryOperand>op, variable);
+      return this.processUnary(<Survey.UnaryOperand>op);
     }
     if (op.getType() == "binary") {
-      return this.proceedBinary(<Survey.BinaryOperand>op, variable);
+      return this.proceedBinary(<Survey.BinaryOperand>op);
     }
     return op;
   }
-  private processVariable(
-    op: Survey.Variable,
-    variable: string
-  ): Survey.Operand {
-    const name = op.variable.toLowerCase();
-    if (!this.isReference(name, variable.toLowerCase()) || this.otherNames.some(otherName => this.isReference(name, otherName))) return op;
+  private processVariable(op: Survey.Variable): Survey.Operand {
+    if (!this.isReference(op.variable)) return op;
     this.wasRemoved = true;
     return null;
   }
-  // The same names a rename rewrites: {city}, {city.row1}, {city[0].q1} and {city-total.col1}
-  private isReference(name: string, variable: string): boolean {
-    // {panel.city} and {row.city} are names of a record, not a path in a survey question named "panel" or "row"
-    if (variable === "panel" || variable === "row") return name === variable;
-    return name === variable || [".", "[", Survey.settings.matrix.totalsSuffix + "."].some(postfix => name.indexOf(variable + postfix) === 0);
-  }
-  private processUnary(
-    op: Survey.UnaryOperand,
-    variable: string
-  ): Survey.Operand {
-    var expression = this.processOperand(op.expression, variable);
+  private processUnary(op: Survey.UnaryOperand): Survey.Operand {
+    var expression = this.processOperand(op.expression);
     if (!!expression) return op;
     this.wasRemoved = true;
     return null;
   }
-  private proceedBinary(
-    op: Survey.BinaryOperand,
-    variable: string
-  ): Survey.Operand {
-    var left = this.processOperand(op.leftOperand, variable);
-    var right = this.processOperand(op.rightOperand, variable);
+  private proceedBinary(op: Survey.BinaryOperand): Survey.Operand {
+    var left = this.processOperand(op.leftOperand);
+    var right = this.processOperand(op.rightOperand);
     if (!!left && !!right) {
       if (left !== op.leftOperand || right !== op.rightOperand)
         return new Survey.BinaryOperand(

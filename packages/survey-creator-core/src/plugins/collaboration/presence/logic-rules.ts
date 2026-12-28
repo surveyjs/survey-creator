@@ -12,8 +12,7 @@ import { IAnchorRef } from "./presence-state";
 export function logicRuleKey(item: any): string | null {
   if (!item || typeof item.expression !== "string" || !item.expression) return null;
   const action = item.actions?.[0];
-  const element = action?.element;
-  const parent = element?.parentQuestion || (element?.isDescendantOf?.("matrixdropdowncolumn") ? element.colOwner : null);
+  const parent = action?.parentQuestion;
   const scope = action?.nameScope;
   const scopeName = !!scope && scope !== parent ? "@" + scope.name : "";
   return `${parent?.name ?? ""}${scopeName}|${item.expression}`;

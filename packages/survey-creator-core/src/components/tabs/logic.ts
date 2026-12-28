@@ -158,10 +158,13 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
       this.onChangedCallback(item, changeType);
     }
   }
-  // scope: the question's name scope, see SurveyHelper.getNameScope
+  // scope: the question's name scope, null for the survey, see SurveyHelper.getNameScope. It is optional here and in
+  // removeQuestion for the code that calls them with names only, see getNameScopes.
   public renameQuestion(oldName: string, newName: string, scope?: Question): void {
     this.getNameScopes(oldName, scope).forEach(nameScope => {
-      this.items.concat(this.invisibleItems).forEach(item => item.renameQuestion(oldName, newName, nameScope));
+      // The renamed question has its new name already
+      const otherNames = this.getNamesInScope(nameScope).filter(name => name !== newName);
+      this.items.concat(this.invisibleItems).forEach(item => item.renameQuestion(oldName, newName, nameScope, otherNames));
     });
   }
   public renameItemValue(item: ItemValue, oldValue: any): void {
@@ -455,14 +458,8 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
   private getLogicItemHashKey(expression: string, action: SurveyLogicAction): string {
     // The parent question besides the scope: a rule of a column and the same rule of a detail question are two items
     const scope = /\{\s*(panel|row)\./i.test(expression) ? action.nameScope : null;
-    const owners = [this.getParentQuestion(action.element), scope].map(owner => !!owner ? owner.uniqueId : "");
+    const owners = [action.parentQuestion, scope].map(owner => !!owner ? owner.uniqueId : "");
     return owners.join("@") + "@" + expression.replace(" ", "").toLowerCase();
-  }
-  private getParentQuestion(element: Base): Question {
-    const parentQuestion = (<any>element).parentQuestion;
-    if (!!parentQuestion) return parentQuestion;
-    if (element.isDescendantOf("matrixdropdowncolumn")) return (<any>element).colOwner;
-    return null;
   }
   private getElementAllTypes(element: Base) {
     var types = [];

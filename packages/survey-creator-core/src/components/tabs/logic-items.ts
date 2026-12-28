@@ -17,6 +17,7 @@ import { ExpressionRemoveVariable } from "../../expressionToDisplayText";
 import { updateLogicExpression } from "./logic-expression";
 import { SurveyLogicType, getLogicString } from "./logic-types";
 import { wrapTextByCurlyBraces } from "../../utils/creator-utils";
+import { isNameReference } from "../../utils/expression-names";
 import { SurveyHelper } from "../../survey-helper";
 
 export class SurveyLogicAction {
@@ -37,6 +38,12 @@ export class SurveyLogicAction {
   public get parentElement(): Base {
     if (!this.element || !this.logicType) return null;
     return this.logicType.getParentElement(this.element);
+  }
+  // The question the element is in; a column is in its matrix
+  public get parentQuestion(): Question {
+    const element: any = this.element;
+    if (!element) return null;
+    return element.parentQuestion || (element.isDescendantOf("matrixdropdowncolumn") ? element.colOwner : null);
   }
   public get survey(): SurveyModel {
     return this.surveyValue;
@@ -315,17 +322,12 @@ export class SurveyLogicItem {
     this.removedActions = [];
     this.applyExpression(expression, false);
   }
-  // scope: the question's name scope, see SurveyHelper.getNameScope
-  public renameQuestion(oldName: string, newName: string, scope: Question = null): void {
+  // scope: the question's name scope, null for the survey, see SurveyHelper.getNameScope
+  // otherNames: the other names of the scope, see isNameReference
+  public renameQuestion(oldName: string, newName: string, scope: Question, otherNames: Array<string> = []): void {
     if (!oldName || !newName || oldName === newName || !this.canReadNamesOf(scope)) return;
-    // "{matrix-total.column}" refers to a column total of the matrix "matrix"
-    const postFixes = [surveyLibSettings.expressionVariableDelimiters.end, ".", "["];
-    const totalsSuffix = surveyLibSettings.matrix.totalsSuffix;
-    if (!!totalsSuffix) {
-      postFixes.push(totalsSuffix + ".");
-    }
     const prefix = SurveyHelper.getNameScopePrefix(scope);
-    this.renameQuestionInExpression(prefix + oldName, prefix + newName, postFixes);
+    this.renameInExpression(prefix + oldName, prefix + newName, this.getReferenceChecker(oldName, scope, otherNames));
     if (!!scope) return;
     var ops = this.actions;
     for (var i = 0; i < ops.length; i++) {
@@ -335,7 +337,7 @@ export class SurveyLogicItem {
   public renameColumn(question: Question, column: MatrixDropdownColumn, oldName: string): void {
     if (!this.canUpdateExpressionByQuestion(question)) return;
     if (this.canReadNamesOf(question)) {
-      this.renameQuestionInExpression("row." + oldName, "row." + column.name, [surveyLibSettings.expressionVariableDelimiters.end]);
+      this.renameInExpression("row." + oldName, "row." + column.name);
     }
     const rows: Array<ItemValue> = question["rows"];
     if (!Array.isArray(rows) || !this.isQuestionInExpression(question)) return;
@@ -343,7 +345,7 @@ export class SurveyLogicItem {
     for (var i = 0; i < rows.length; i++) {
       if (Helpers.isValueEmpty(rows[i].value)) continue;
       const rowName = rows[i].value.toString() + ".";
-      this.renameQuestionInExpression(questionPrefix + rowName + oldName, questionPrefix + rowName + column.name, [surveyLibSettings.expressionVariableDelimiters.end]);
+      this.renameInExpression(questionPrefix + rowName + oldName, questionPrefix + rowName + column.name);
     }
   }
   public renameItemValue(question: Question, item: ItemValue, oldValue: any): void {
@@ -387,8 +389,9 @@ export class SurveyLogicItem {
   }
   public renameRowValue(question: Question, item: ItemValue, oldValue: any): void {
     if (!this.canUpdateExpressionByQuestion(question) || !this.isQuestionInExpression(question)) return;
-    const questionName = this.getItemValueQuestionName(question);
-    this.renameQuestionInExpression(questionName + "." + oldValue.toString(), questionName + "." + item.value.toString(), [surveyLibSettings.expressionVariableDelimiters.end, "."]);
+    const questionPrefix = this.getItemValueQuestionName(question) + ".";
+    const oldName = questionPrefix + oldValue.toString();
+    this.renameInExpression(oldName, questionPrefix + item.value.toString(), name => (name + ".").indexOf(oldName.toLowerCase() + ".") === 0);
   }
   private canUpdateExpressionByQuestion(question: Question): boolean {
     return !!this.expression && !!question.name && this.actions.length > 0;
@@ -408,14 +411,18 @@ export class SurveyLogicItem {
   private getItemValueQuestionName(question: Question): string {
     return SurveyHelper.getNameScopePrefix(SurveyHelper.getNameScope(question)) + question.getValueName();
   }
-  // otherNames: the names the scope still has, see ExpressionRemoveVariable.remove
-  public removeQuestion(name: string, scope: Question = null, otherNames: Array<string> = []): void {
+  // scope, otherNames: the same as in renameQuestion
+  public removeQuestion(name: string, scope: Question, otherNames: Array<string> = []): void {
     if (!this.canReadNamesOf(scope)) return;
-    const prefix = SurveyHelper.getNameScopePrefix(scope);
-    this.removeQuestionInExpression(prefix + name, otherNames.map(otherName => prefix + otherName));
+    this.removeQuestionInExpression(SurveyHelper.getNameScopePrefix(scope) + name, this.getReferenceChecker(name, scope, otherNames));
     if (!scope) {
       this.clearActionsReferenceToQuestion(name);
     }
+  }
+  private getReferenceChecker(name: string, scope: Question, otherNames: Array<string>): (variable: string) => boolean {
+    const prefix = SurveyHelper.getNameScopePrefix(scope);
+    const options = { otherNames: otherNames.map(other => prefix + other), isInRecord: this.actions.some(action => !!action.nameScope) };
+    return variable => isNameReference(variable, prefix + name, options);
   }
   private clearActionsReferenceToQuestion(name: string): void {
     this.actions.forEach(action => action.clearReferenceToQuestion(name));
@@ -484,34 +491,29 @@ export class SurveyLogicItem {
   private isSuitableByLogicTypeInActions(logicTypeName: string): boolean {
     return this.actions.some(action => action.isSuitableByLogicType(logicTypeName));
   }
-  private renameQuestionInExpression(oldName: string, newName: string, postFixes: Array<string>): void {
+  // isReference gets every variable that starts with the old name, in lower case. By default the names are equal.
+  private renameInExpression(oldName: string, newName: string, isReference: (variable: string) => boolean = name => name === oldName.toLowerCase()): void {
     if (!this.expression) return;
-    oldName = oldName.toLowerCase();
-    if (!this.isStrContainsInExpression(oldName)) return;
-    const ob = surveyLibSettings.expressionVariableDelimiters.start;
-    oldName = ob + oldName;
-    newName = ob + newName;
+    const { start, end } = surveyLibSettings.expressionVariableDelimiters;
+    const lowCaseExpression = this.expression.toLowerCase();
+    const oldText = start + oldName.toLowerCase();
     let newExpression = this.expression;
-    postFixes.forEach(ch => {
-      newExpression = this.renameQuestionInExpressionCore(newExpression, newExpression.toLocaleLowerCase(), oldName + ch.toLocaleLowerCase(), newName + ch);
-    });
+    // From the end: a replacement doesn't move the variables before it
+    for (let index = lowCaseExpression.lastIndexOf(oldText); index > -1; index = index > 0 ? lowCaseExpression.lastIndexOf(oldText, index - 1) : -1) {
+      const nameIndex = index + start.length;
+      const endIndex = lowCaseExpression.indexOf(end, nameIndex);
+      if (endIndex > -1 && isReference(lowCaseExpression.substring(nameIndex, endIndex))) {
+        newExpression = newExpression.substring(0, nameIndex) + newName + newExpression.substring(nameIndex + oldName.length);
+      }
+    }
     if (newExpression != this.expression) {
       this.applyExpression(newExpression, true);
     }
   }
-  private renameQuestionInExpressionCore(expression: string, lowCaseExpression: string, oldSubStr: string, newSubStr: string): string {
-    var index = lowCaseExpression.lastIndexOf(oldSubStr, lowCaseExpression.length);
-    while(index > -1) {
-      expression = expression.substring(0, index) + newSubStr + expression.substring(index + oldSubStr.length);
-      lowCaseExpression = lowCaseExpression.substring(0, index);
-      index = lowCaseExpression.lastIndexOf(oldSubStr, index);
-    }
-    return expression;
-  }
-  private removeQuestionInExpression(name: string, otherNames: Array<string>) {
+  private removeQuestionInExpression(name: string, isReference: (variable: string) => boolean) {
     if (!this.expression) return;
     var expR = new ExpressionRemoveVariable();
-    var newExpression = expR.remove(this.expression, name, otherNames);
+    var newExpression = expR.remove(this.expression, name, isReference);
     if (newExpression != this.expression) {
       this.applyExpression(newExpression, true);
     }

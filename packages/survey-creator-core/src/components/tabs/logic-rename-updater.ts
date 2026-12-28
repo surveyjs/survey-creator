@@ -72,7 +72,7 @@ export class RenameUpdater {
     this.updateSurveyLogicValues(obj, propertyName, oldValue);
   }
   // scope: the name scope the object was in, as a deleted object has none
-  public onRemoved(obj: any, scope: Question = SurveyHelper.getNameScope(obj)): void {
+  public onRemoved(obj: any, scope: Question): void {
     if (!settings.logic.updateExpressionsOnDeleting.question) return;
     var objType = SurveyHelper.getObjectType(obj);
     var questions;

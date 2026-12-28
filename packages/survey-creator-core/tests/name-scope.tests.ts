@@ -239,6 +239,37 @@ describe("Rename in a name scope", () => {
   });
 });
 
+describe("A rename and a deletion agree on what refers to a name", () => {
+  test("renaming a survey question named panel or row keeps the names of the records", () => {
+    const creator = createCreator({ elements: [{ type: "text", name: "panel" }, { type: "text", name: "row" },
+      { type: "paneldynamic", name: "pd", templateElements: [{ type: "text", name: "a" }, { type: "text", name: "b", visibleIf: "{panel.a} = 1 and {row.a} = 1 and {panel} = 1" }] }] });
+    creator.survey.getQuestionByName("panel").name = "town";
+    creator.survey.getQuestionByName("row").name = "street";
+    expect((<any>creator.survey.getQuestionByName("pd")).templateElements[1].visibleIf).toBe("{panel.a} = 1 and {row.a} = 1 and {town} = 1");
+  });
+  test("renaming a question keeps the names that start with its name and a dot", () => {
+    const creator = createCreator({ calculatedValues: [{ name: "address.total", expression: "1" }], elements: [{ type: "text", name: "address" }, { type: "text", name: "address.city" },
+      { type: "text", name: "w", visibleIf: "{address.city} = 1 and {address.total} = 2 and {address.zip} = 3" }] });
+    creator.survey.getQuestionByName("address").name = "place";
+    expect(creator.survey.getQuestionByName("w").visibleIf).toBe("{address.city} = 1 and {address.total} = 2 and {place.zip} = 3");
+  });
+  test("a new name that starts with the old one and a dot is written once", () => {
+    const creator = createCreator({ elements: [{ type: "text", name: "city" }, { type: "text", name: "w", visibleIf: "{city} = 1 and {city.row1} = 2" }] });
+    creator.survey.getQuestionByName("city").name = "city.a";
+    expect(creator.survey.getQuestionByName("w").visibleIf).toBe("{city.a} = 1 and {city.a.row1} = 2");
+  });
+  test("outside of the records {panel.r1.c} is a path in a survey question named panel", () => {
+    const create = (): CreatorTester => createCreator({ elements: [{ type: "matrixdropdown", name: "panel", rows: ["r1"], columns: [{ name: "c" }] },
+      { type: "text", name: "w", visibleIf: "{panel.r1.c} = 1 and {a} = 1" }] });
+    const renamed = create();
+    renamed.survey.getQuestionByName("panel").name = "m";
+    expect(renamed.survey.getQuestionByName("w").visibleIf, "rename").toBe("{m.r1.c} = 1 and {a} = 1");
+    const deleted = create();
+    deleted.deleteElement(deleted.survey.getQuestionByName("panel"));
+    expect(deleted.survey.getQuestionByName("w").visibleIf, "delete").toBe("({a} == 1)");
+  });
+});
+
 describe("Logic items in name scopes", () => {
   test("the rules of two detail panels, and of two matrices of the same name, are separate items", () => {
     const creator = createCreator({ elements: [
