@@ -142,26 +142,26 @@ export class ElementNameGenerator {
       }
     });
     const logic = new SurveyLogic(survey);
-    const questions = survey.getAllQuestions(false, true);
     this.renamedQuestions.forEach(({ oldName, newName }) => {
       logic.renameQuestion(oldName, newName, null);
       this.renameInCopyFromRecord(logic, oldName, newName);
-      questions.forEach(q => {
-        if (q["valueName"] === oldName && !SurveyHelper.getNameScope(q)) {
-          q["valueName"] = newName;
-        }
-      });
+    });
+    // Once per question: a new name can be the old name of another question
+    survey.getAllQuestions(false, true).forEach(q => {
+      const renamed = this.renamedQuestions.filter(item => item.oldName === q["valueName"])[0];
+      if (!!renamed && !SurveyHelper.getNameScope(q)) {
+        q["valueName"] = renamed.newName;
+      }
     });
   }
   // The questions of an element copied from a record read each other as {panel.q1} or {row.q1}
   private renameInCopyFromRecord(logic: SurveyLogic, oldName: string, newName: string): void {
     logic.items.concat(logic.invisibleItems).forEach(item => {
-      if (item.actions.every(action => !SurveyHelper.getNameScope(action.element))) {
-        item.renameQuestion("panel." + oldName, "panel." + newName);
-      }
-      if (item.actions.every(action => !action.nameScope)) {
-        item.renameQuestion("row." + oldName, "row." + newName);
-      }
+      ["panel.", "row."].forEach(prefix => {
+        if (item.actions.every(action => !action.getNameScopeByPrefix(prefix))) {
+          item.renameQuestion(prefix + oldName, prefix + newName);
+        }
+      });
     });
   }
 

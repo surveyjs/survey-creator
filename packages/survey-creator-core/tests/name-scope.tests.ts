@@ -139,6 +139,23 @@ describe("Rename in a name scope", () => {
     find(template, "city").name = "place";
     expect(get(), "the template").toEqual(["{row.town} = 1 and {panel.place} = 1", "{row.town} = 1", "{row.city} = 1 and {panel.place} = 1", "{row.city} = 1"]);
   });
+  test("a matrix in a template reads {panel.}, a Dynamic Panel in a detail panel reads {row.} of the record around it", () => {
+    const creator = createCreator({ elements: [
+      { type: "paneldynamic", name: "pd", panelCount: 1, templateElements: [city(),
+        { type: "matrixdropdown", name: "m", rows: ["r"], columns: [{ name: "c", cellType: "dropdown", visibleIf: "{panel.city} = 1" }], choices: [{ value: 1, visibleIf: "{panel.city} = 1" }],
+          detailPanelMode: "underRow", detailElements: [{ type: "text", name: "d", visibleIf: "{panel.city} = 1" }] },
+        { type: "paneldynamic", name: "inner", panelCount: 1, templateElements: [{ type: "text", name: "w", visibleIf: "{panel.city} = 1" }] }] },
+      { type: "matrixdynamic", name: "mm", rowCount: 1, columns: [{ name: "c" }], detailPanelMode: "underRow", detailElements: [city(),
+        { type: "paneldynamic", name: "inRow", panelCount: 1, templateElements: [{ type: "text", name: "w", visibleIf: "{row.city} = 1" }] }] }] });
+    const template = (<any>creator.survey.getQuestionByName("pd")).template;
+    const m = find(template, "m");
+    find(template, "city").name = "town";
+    expect([m.columns[0].visibleIf, m.choices[0].visibleIf, find(m.detailPanel, "d").visibleIf], "the template").toEqual(["{panel.town} = 1", "{panel.town} = 1", "{panel.town} = 1"]);
+    expect(find(find(template, "inner").template, "w").visibleIf, "a nested template has its own {panel.}").toBe("{panel.city} = 1");
+    const detailPanel = (<any>creator.survey.getQuestionByName("mm")).detailPanel;
+    find(detailPanel, "city").name = "town";
+    expect(find(find(detailPanel, "inRow").template, "w").visibleIf, "the detail panel").toBe("{row.town} = 1");
+  });
   test("a question in a choice of a template question is in the template's scope", () => {
     const creator = createCreator({ elements: [{ type: "text", name: "city" }, { type: "text", name: "w", visibleIf: allForms },
       { type: "paneldynamic", name: "pd", panelCount: 1, templateElements: [
@@ -295,6 +312,38 @@ describe("Delete in a name scope", () => {
     expect(find(page, "w").visibleIf).toBe("({mm.r1.c} == 2)");
     expect(!!find(page, "f").targetQuestion).toBe(false);
   });
+  test("undo brings back a Filter Control's target and no fields list the control didn't have", () => {
+    const creator = createCreator({ elements: [{ type: "matrixdynamic", name: "m", columns: [{ name: "a" }] }, { type: "filter", name: "f", targetQuestion: "m" }] });
+    const json = creator.JSON;
+    creator.deleteElement(creator.survey.getQuestionByName("m"));
+    expect(creator.survey.getQuestionByName("f").toJSON()).toEqual({ name: "f" });
+    creator.undo();
+    expect(creator.JSON).toEqual(json);
+  });
+  test("a name that starts with the deleted one and a dot is of another element", () => {
+    const kept = "{address.city} = 1 and {Address.City.x} = 2 and {address.total} = 3";
+    const creator = createCreator({ calculatedValues: [{ name: "address.total", expression: "1" }], elements: [
+      { type: "text", name: "address" }, { type: "text", name: "address.city" }, { type: "text", name: "w", visibleIf: kept }, { type: "text", name: "w2", visibleIf: "{address.zip} = 1" },
+      { type: "paneldynamic", name: "pd", panelCount: 1, templateElements: [{ type: "text", name: "a" }, { type: "text", name: "a.b" }, { type: "text", name: "w3", visibleIf: "{panel.a.b} = 1" }] },
+      { type: "matrixdynamic", name: "m", rowCount: 1, columns: [{ name: "a.b" }], detailPanelMode: "underRow", detailElements: [{ type: "text", name: "a" }, { type: "text", name: "w4", visibleIf: "{row.a.b} = 1" }] }] });
+    const q = (name: string): any => creator.survey.getQuestionByName(name);
+    creator.deleteElement(q("address"));
+    expect([q("w").visibleIf, !!q("w2").visibleIf], "the survey").toEqual([kept, false]);
+    creator.deleteElement(find(q("pd").template, "a"));
+    expect(find(q("pd").template, "w3").visibleIf, "a template").toBe("{panel.a.b} = 1");
+    creator.deleteElement(find(q("m").detailPanel, "a"));
+    expect(find(q("m").detailPanel, "w4").visibleIf, "a column").toBe("{row.a.b} = 1");
+  });
+  test.each([
+    ["{panel.city} = 1 and {panel.b} notempty", "{panel.b} notempty"], ["{panel.b} empty or {panel.city} = 1", "{panel.b} empty"],
+    ["{panel.city} = 1 and isContainerReady({panel.b})", "isContainerReady({panel.b})"], ["{panel.city} = 1 and {panel.b}", "{panel.b}"],
+    ["{panel.city} = {panel.b}", undefined], ["{panel.city} + 1 > 2", undefined]
+  ])("the rest of an and/or stays: %s", (expression: string, rest: string) => {
+    const creator = createCreator({ elements: [{ type: "paneldynamic", name: "pd", panelCount: 1, templateElements: [city(), { type: "text", name: "b" }, { type: "text", name: "w", visibleIf: expression }] }] });
+    const template = (<any>creator.survey.getQuestionByName("pd")).template;
+    creator.deleteElement(find(template, "city"));
+    expect(find(template, "w").visibleIf || undefined).toBe(rest);
+  });
 });
 
 describe("An element is found by its place", () => {
@@ -427,6 +476,20 @@ describe("A name is unique in its scope", () => {
     const inChoice = copy.elements[1].choices[0].panel.elements[0];
     expect([inChoice.name, inChoice.visibleIf]).toEqual(["question3", "{question1} = 1"]);
     expect(copy.elements[2].templateElements.map((el: any) => [el.name, el.visibleIf])).toEqual([["a", "{question1} = 1 and {panel.b} = 1"], ["b", undefined]]);
+  });
+  test("a matrix in a copied template panel reads the new names of the panel", () => {
+    const creator = createCreator({ elements: [{ type: "paneldynamic", name: "pd", panelCount: 1, templateElements: [{ type: "panel", name: "p", elements: [city(),
+      { type: "matrixdropdown", name: "m", rows: ["r"], columns: [{ name: "c", cellType: "dropdown" }], choices: [{ value: 1, visibleIf: "{panel.city} = 1" }] }] }] }] });
+    const copy: any = creator.copyQuestion(find((<any>creator.survey.getQuestionByName("pd")).template, "p"));
+    expect(copy.elements[1].choices[0].visibleIf).toBe("{panel." + copy.elements[0].name + "} = 1");
+  });
+  test("valueName follows its question when the new names cross the old ones", () => {
+    const creator = createCreator({ pages: [{ name: "page1" }] });
+    const page: any = creator.createNewElement({ type: "page", name: "page1", elements: [{ type: "text", name: "question2" }, { type: "text", name: "question1" },
+      { type: "text", name: "a", valueName: "question2" }, { type: "text", name: "b", valueName: "question1" }] });
+    const names = page.elements.map((el: any) => el.name);
+    expect(names.slice(0, 2)).toEqual(["question1", "question2"]);
+    expect([page.elements[2].valueName, page.elements[3].valueName]).toEqual(["question1", "question2"]);
   });
   test("a Dynamic Panel converted to a panel: its questions get names the survey doesn't have", () => {
     const creator = createCreator({ elements: [city(), { type: "paneldynamic", name: "pd", templateElements: [city(), { type: "text", name: "free" }] }] });

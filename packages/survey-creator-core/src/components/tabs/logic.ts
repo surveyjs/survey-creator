@@ -201,8 +201,8 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
   }
   public removeQuestion(name: string, scope?: Question) {
     this.getNameScopes(name, scope).forEach(nameScope => {
-      this.removeQuestionCore(name, nameScope, this.items);
-      this.removeQuestionCore(name, nameScope, this.invisibleItems);
+      const otherNames = this.getNamesInScope(nameScope);
+      this.items.concat(this.invisibleItems).forEach(item => item.removeQuestion(name, nameScope, otherNames));
     });
   }
   public hasError(): boolean {
@@ -274,10 +274,10 @@ export class SurveyLogic extends Base implements ISurveyLogicItemOwner {
     const scopes = new Set(this.survey.getAllQuestions(false, true).filter(q => q.name === name).map(q => SurveyHelper.getNameScope(q)));
     return scopes.size === 0 || scopes.has(null) ? [null] : Array.from(scopes);
   }
-  private removeQuestionCore(name: string, scope: Question, items: Array<SurveyLogicItem>) {
-    for (var i = 0; i < items.length; i++) {
-      items[i].removeQuestion(name, scope);
-    }
+  // The names that expressions read in the scope. getAllQuestions returns the columns of the matrices as well.
+  private getNamesInScope(scope: Question): Array<string> {
+    const res = this.survey.getAllQuestions(false, true).filter(q => SurveyHelper.getNameScope(q) === scope).map(q => q["valueName"] || q.name);
+    return !!scope ? res : res.concat(this.survey.calculatedValues.map(val => val.name));
   }
   public addNew() {
     !!this.options && this.options.startUndoRedoTransaction();

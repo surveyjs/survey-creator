@@ -41,15 +41,19 @@ export class SurveyLogicAction {
   public get survey(): SurveyModel {
     return this.surveyValue;
   }
-  // The record that {panel.city} and {row.city} of the expression are read from
+  // The nearest record around the expression
   public get nameScope(): Question {
     return this.isRowsExpression ? <Question>this.element : SurveyHelper.getNameScope(this.element);
   }
-  public isInNameScope(scope: Question): boolean {
-    if (this.nameScope === scope) return true;
-    return this.isRowsExpression && SurveyHelper.getNameScopePrefix(scope) === "panel." && SurveyHelper.getNameScope(this.element) === scope;
+  // The record that the names with the prefix are read from: {panel.city} in a matrix is of the panel around the matrix
+  public getNameScopeByPrefix(prefix: string): Question {
+    let res = this.nameScope;
+    while(!!res && SurveyHelper.getNameScopePrefix(res) !== prefix) {
+      res = SurveyHelper.getNameScope(res);
+    }
+    return res;
   }
-  // rowsVisibleIf runs in the rows of its matrix: {row.city} is there its own, {panel.city} is of the panel around the matrix
+  // rowsVisibleIf runs in the rows of its matrix
   private get isRowsExpression(): boolean {
     return this.logicTypeName === "matrixdropdown_rowsVisibleIf";
   }
@@ -391,7 +395,7 @@ export class SurveyLogicItem {
   }
   // The names of the survey are read from everywhere, the names of a record only from this record
   private canReadNamesOf(scope: Question): boolean {
-    return !scope || this.actions.some(action => action.isInNameScope(scope));
+    return !scope || this.actions.some(action => action.getNameScopeByPrefix(SurveyHelper.getNameScopePrefix(scope)) === scope);
   }
   private isQuestionInExpression(question: Question): boolean {
     return this.canReadNamesOf(SurveyHelper.getNameScope(question)) &&
@@ -404,9 +408,11 @@ export class SurveyLogicItem {
   private getItemValueQuestionName(question: Question): string {
     return SurveyHelper.getNameScopePrefix(SurveyHelper.getNameScope(question)) + question.getValueName();
   }
-  public removeQuestion(name: string, scope: Question = null): void {
+  // otherNames: the names the scope still has, see ExpressionRemoveVariable.remove
+  public removeQuestion(name: string, scope: Question = null, otherNames: Array<string> = []): void {
     if (!this.canReadNamesOf(scope)) return;
-    this.removeQuestionInExpression(SurveyHelper.getNameScopePrefix(scope) + name);
+    const prefix = SurveyHelper.getNameScopePrefix(scope);
+    this.removeQuestionInExpression(prefix + name, otherNames.map(otherName => prefix + otherName));
     if (!scope) {
       this.clearActionsReferenceToQuestion(name);
     }
@@ -502,10 +508,10 @@ export class SurveyLogicItem {
     }
     return expression;
   }
-  private removeQuestionInExpression(name: string) {
+  private removeQuestionInExpression(name: string, otherNames: Array<string>) {
     if (!this.expression) return;
     var expR = new ExpressionRemoveVariable();
-    var newExpression = expR.remove(this.expression, name);
+    var newExpression = expR.remove(this.expression, name, otherNames);
     if (newExpression != this.expression) {
       this.applyExpression(newExpression, true);
     }

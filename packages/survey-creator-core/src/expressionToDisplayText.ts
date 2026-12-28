@@ -95,8 +95,11 @@ export class ExpressionToDisplayText {
 
 export class ExpressionRemoveVariable {
   private wasRemoved: boolean;
+  private otherNames: Array<string> = [];
   constructor() { }
-  public remove(expression: string, variable: string): string {
+  // otherNames: {address.city} is a path in the question "address", unless there is an element named "address.city"
+  public remove(expression: string, variable: string, otherNames: Array<string> = []): string {
+    this.otherNames = otherNames.filter(name => name.length > variable.length).map(name => name.toLowerCase());
     var parser = new Survey.ConditionsParser();
     var node = parser.parseExpression(expression);
     if (!node) return expression;
@@ -125,7 +128,8 @@ export class ExpressionRemoveVariable {
     op: Survey.Variable,
     variable: string
   ): Survey.Operand {
-    if (!this.isReference(op.variable.toLowerCase(), variable.toLowerCase())) return op;
+    const name = op.variable.toLowerCase();
+    if (!this.isReference(name, variable.toLowerCase()) || this.otherNames.some(otherName => this.isReference(name, otherName))) return op;
     this.wasRemoved = true;
     return null;
   }
@@ -162,6 +166,7 @@ export class ExpressionRemoveVariable {
     }
     if (!left && !right) return null;
     var res = !!left ? left : right;
-    return res.getType() == "binary" ? res : null;
+    // The rest of an "and" / "or" is a condition of its own, the rest of a comparison is not
+    return op.isConjunction || res.getType() == "binary" ? res : null;
   }
 }

@@ -38,7 +38,7 @@ export class RenameUpdater {
       }
       // A question a Filter Control can filter (survey-core finds the source by the same duck typing)
       if (propertyName === "name" && typeof obj["setControlFilter"] === "function") {
-        this.updateFilterTargetOnQuestionNameChanged(oldValue, obj["name"], scope);
+        this.updateFilterTarget(oldValue, obj["name"], scope);
       }
     }
     if (propertyName === "name" && obj.isDescendantOf("matrixdropdowncolumn")) {
@@ -51,11 +51,11 @@ export class RenameUpdater {
       this.updateFilterFieldsOnKeyChanged(obj, propertyName, oldValue);
     }
     // A Filter Control's fields entries are of its target question: a new one gets the entries of its visible
-    // fields, in the same undo step - not a rename of the target (updateFilterTargetOnQuestionNameChanged), not
+    // fields, in the same undo step - not a rename or a deletion of the target (updateFilterTarget), not
     // undo or redo, which bring the entries back with the step. Fields left out are written first, as the old
     // target's visible fields, outside the undo history: undo brings back that list (survey-library spec G).
     if (propertyName === "targetQuestion" && obj.isDescendantOf("filter") && oldValue !== obj["targetQuestion"] &&
-      !this.isRenamingFilterTarget && !this.owner.isProcessingUndoRedo()) {
+      !this.isUpdatingFilterTarget && !this.owner.isProcessingUndoRedo()) {
       this.replaceFilterFields(obj, oldValue);
     }
     // A Filter Control's defaultPreset names a preset: a renamed default preset stays the default one,
@@ -86,7 +86,7 @@ export class RenameUpdater {
     for (var i = 0; i < questions.length; i++) {
       logic.removeQuestion(questions[i].getValueName(), scope);
       this.updateQuestionReferences("choicesFromQuestion", scope, questions[i].name, undefined);
-      this.updateQuestionReferences("targetQuestion", scope, questions[i].name, undefined);
+      this.updateFilterTarget(questions[i].name, undefined, scope);
     }
   }
   public clearLogic(): void {
@@ -161,13 +161,13 @@ export class RenameUpdater {
       if (q.isDescendantOf("matrixdropdownbase")) q["columns"].forEach(update);
     });
   }
-  private isRenamingFilterTarget: boolean = false;
-  private updateFilterTargetOnQuestionNameChanged(oldName: string, newName: string, scope: Question) {
-    this.isRenamingFilterTarget = true;
+  private isUpdatingFilterTarget: boolean = false;
+  private updateFilterTarget(oldName: string, newName: string, scope: Question) {
+    this.isUpdatingFilterTarget = true;
     try {
       this.updateQuestionReferences("targetQuestion", scope, oldName, newName);
     } finally {
-      this.isRenamingFilterTarget = false;
+      this.isUpdatingFilterTarget = false;
     }
   }
   private replaceFilterFields(filter: any, oldTarget: string): void {
