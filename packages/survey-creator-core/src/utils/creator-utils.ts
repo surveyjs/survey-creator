@@ -137,7 +137,14 @@ export function wrapTextByCurlyBraces(text: string) {
   return surveySettings.expressionVariableDelimiters.start + text + surveySettings.expressionVariableDelimiters.end;
 }
 
-export const specificChoices = {
+export function updateNewItemValue(question: QuestionSelectBase, nextValue: string | number): void {
+  if (!question.newItem) return;
+  question.newItem.value = nextValue;
+  const nextText = getNextItemText(question.choices);
+  if (nextText) question.newItem.text = nextText;
+}
+
+const specificChoices = {
   "noneItem": "showNoneItem",
   "otherItem": "showOtherItem",
   "selectAllItem": "showSelectAllItem",

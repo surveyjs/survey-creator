@@ -2,7 +2,7 @@ import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectPropert
 import { SurveyCreatorModel } from "../creator-base";
 import { editorLocalization } from "../editorLocalization";
 import { clearNewLines } from "../utils/utils";
-import { getNextColumnTitle, getNextItemText, getNextItemValue, getNextValue, getSpecificChoiceShowProp } from "../utils/creator-utils";
+import { getNextColumnTitle, getNextItemText, getNextItemValue, getNextValue, getSpecificChoiceShowProp, updateNewItemValue } from "../utils/creator-utils";
 import { getNodeSelection, select } from "../utils/html-element-utils";
 import { ItemValueWrapperViewModel } from "./item-value";
 import { QuestionAdornerViewModel } from "./question";
@@ -16,16 +16,9 @@ export abstract class StringItemsNavigatorBase {
   protected abstract getItemSets(): Array<any>;
   protected abstract addNewItem(creator: SurveyCreatorModel, items: any, text?: string): void;
   protected abstract getItemsPropertyName(items: any): string;
-  // Choice questions already show a "new item" row: Enter on the last choice focuses that row
-  // and waits until the user finishes typing, instead of creating the next choice at once.
-  protected focusNewItemRow(): boolean {
-    const question = this.question;
-    if (!(question instanceof QuestionSelectBase) || !question.newItem) return false;
-    if (!question.visibleChoices.some(choice => choice === question.newItem)) return false;
-    const connector = StringEditorConnector.get(question.newItem.locText);
-    connector.setAutoFocus();
-    connector.activateEditor();
-    return true;
+  protected getItemAfterLast(creator: SurveyCreatorModel, items: any[]): any {
+    this.addNewItem(creator, items);
+    return items[items.length - 1];
   }
   private static createItemsNavigator(question: any): StringItemsNavigatorBase {
     if (question instanceof QuestionImagePickerModel) return null;
@@ -63,10 +56,9 @@ export abstract class StringItemsNavigatorBase {
         StringEditorConnector.get(this.getItemLocString(items, items[itemIndex + 1])).activateEditor();
       }
       if (itemIndex == items.length - 1) {
-        if (this.focusNewItemRow()) return;
-        this.addNewItem(creator, items);
-        StringEditorConnector.get(this.getItemLocString(items, items[items.length - 1])).setAutoFocus();
-        StringEditorConnector.get(this.getItemLocString(items, items[items.length - 1])).activateEditor();
+        const nextConnector = StringEditorConnector.get(this.getItemLocString(items, this.getItemAfterLast(creator, items)));
+        nextConnector.setAutoFocus();
+        nextConnector.activateEditor();
       }
     });
 
@@ -141,6 +133,11 @@ class StringItemsNavigatorSelectBase extends StringItemsNavigatorBase {
   }
   protected getItemSets() {
     return [this.question.choices];
+  }
+  // Enter on the last choice focuses the "new item" row and waits until the user finishes typing
+  protected getItemAfterLast(creator: SurveyCreatorModel, items: any[]): any {
+    const newItem = this.question.visibleChoices.find(choice => choice === this.question.newItem);
+    return newItem || super.getItemAfterLast(creator, items);
   }
   protected addNewItem(creator: SurveyCreatorModel, items: any, text: string = null) {
     if (creator.maxChoices && items.length >= creator.maxChoices) return;
@@ -548,9 +545,9 @@ export class StringEditorViewModelBase extends Base {
     if (this.shouldCancelBlur(event)) return;
     this.detachEditor();
 
-    const pendingChoice = this.creator ? this.pendingChoice : null;
+    const pendingChoice = this.pendingChoice;
     if (pendingChoice) {
-      this.addPendingChoiceFromEdit(pendingChoice.question, pendingChoice.item, event.target);
+      this.addPendingChoiceFromEdit(pendingChoice, event.target);
       this.restoreEditorContent(event.target, this.locString.renderedHtml);
       this.errorText = null;
       this.focused = false;
@@ -596,40 +593,32 @@ export class StringEditorViewModelBase extends Base {
 
   // The "new item" row, None, Other and Select All are shown before they are added:
   // editing their text adds the choice
-  private get pendingChoice(): { question: QuestionSelectBase, item: ItemValue } {
+  private get pendingChoice(): ItemValue {
     const item = this.locString.owner;
-    if (!(item instanceof ItemValue)) return null;
+    if (!this.creator || !(item instanceof ItemValue)) return null;
     const question = item.locOwner;
-    if (!(question instanceof QuestionSelectBase) || question.isItemInList(item)) return null;
-    return { question, item };
+    return question instanceof QuestionSelectBase && !question.isItemInList(item) ? item : null;
   }
   private newChoiceAdded: boolean = false;
-  private addPendingChoiceFromEdit(question: QuestionSelectBase, item: ItemValue, target: HTMLElement): void {
+  private addPendingChoiceFromEdit(item: ItemValue, target: HTMLElement): void {
     this.newChoiceAdded = false;
     const text = this.getClearedText(target);
-    if (!this.creator || !text || text === this.locString.renderedHtml || this.isEditedMarkupUnchanged(target)) return;
+    if (!text || text === this.locString.renderedHtml || this.isEditedMarkupUnchanged(target)) return;
     if (!this.creator.isCanModifyProperty(item, this.locString.name)) return;
+    const question = <QuestionSelectBase>item.locOwner;
     this.creator.startUndoRedoTransaction();
     if (item === question.newItem) {
-      const newItem = this.creator.createNewItemValue(question, false, (res: ItemValue) => {
-        if (this.creator.inplaceEditChoiceValues) {
-          const choices = question.choices.filter(choice => choice !== res);
-          res.value = !!ItemValue.getItemByValue(choices, text) ? getNextItemValue(text, question.choices) : text;
-        } else {
-          res.text = text;
-        }
+      const editValue = this.creator.inplaceEditChoiceValues;
+      const value = editValue && ItemValue.getItemByValue(question.choices, text) ? getNextItemValue(text, question.choices) : text;
+      this.creator.createNewItemValue(question, true, (res: ItemValue) => {
+        if (editValue) res.value = value;
+        else res.text = text;
       });
-      this.creator.onItemValueAddedCallback(question, "choices", newItem, question.choices);
-      question.newItem.value = this.creator.getNextItemValue(question);
-      const nextText = getNextItemText(question.choices);
-      if (nextText) question.newItem.text = nextText;
+      updateNewItemValue(question, this.creator.getNextItemValue(question));
       this.newChoiceAdded = true;
     } else {
-      const showProp = getSpecificChoiceShowProp(question, item);
-      if (showProp) {
-        this.setValueIntoLocStr(text, undefined);
-        question[showProp] = true;
-      }
+      this.setValueIntoLocStr(text, undefined);
+      question[getSpecificChoiceShowProp(question, item)] = true;
     }
     this.creator.stopUndoRedoTransaction();
   }

@@ -2475,19 +2475,17 @@ export class SurveyCreatorModel extends Base
         parentObj.getType(),
         obj.ownerPropertyName || propertyName
       );
-      let allowEdit = true;
-      // Rows that are not in the list yet (the "new item" row, None, Other, Select All) stay
-      // editable so that typing their text can add them
+      // Rows that are not in the list yet (the "new item" row, None, Other, Select All):
+      // editing their text adds the choice, so adding must be allowed
       const selectQuestion = parentObj instanceof QuestionSelectBase ? parentObj as QuestionSelectBase : null;
       const isPendingChoice = !!selectQuestion && !selectQuestion.isItemInList(obj);
-      if (!!selectQuestion && !isPendingChoice) allowEdit = selectQuestion.isItemInList(obj);
       if (isPendingChoice && obj === selectQuestion.newItem && this.maxChoices > 0 && selectQuestion.choices.length >= this.maxChoices) return false;
 
       const allowQuestionOperations = this.getElementAllowOperations(parentObj);
       if (allowQuestionOperations.allowEdit === false)
         return false;
 
-      const options: ICollectionItemAllowOperations = { allowDelete: true, allowEdit: allowEdit, allowAdd: true };
+      const options: ICollectionItemAllowOperations = { allowDelete: true, allowEdit: true, allowAdd: true };
       this.onCollectionItemAllowingCallback(parentObj,
         property,
         parentObj.getPropertyValue(parentProperty?.name),
