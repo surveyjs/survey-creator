@@ -5,6 +5,7 @@ import { DomDocumentHelper } from "survey-core";
 import { CreatorBase } from "src/creator-base";
 import { PageAdorner } from "../page";
 import { SurveyElementAdornerBase } from "../survey-element-adorner-base";
+import { isDocumentOrShadowRoot } from "../../utils/root-node";
 
 import "./page-navigator.scss";
 import "./page-navigator-item.scss";
@@ -156,7 +157,8 @@ export class PageNavigatorViewModel extends Base {
     setTimeout(() => {
       const document = DomDocumentHelper.getDocument();
       const rootNode = this._itemsContainer?.getRootNode();
-      const doc = rootNode instanceof Document || rootNode instanceof ShadowRoot ? rootNode : document;
+      const doc = isDocumentOrShadowRoot(rootNode) ? rootNode : document;
+      if (!doc) return;
       const el: any = doc.getElementById(page.renderedId);
       if (!!el) {
         (this.pagesController.creator as any as CreatorBase).scrollToElement(page, page, el);
@@ -180,7 +182,7 @@ export class PageNavigatorViewModel extends Base {
     let maxVisiblePagePart = 0;
     this.pagesController.pages.forEach(page => {
       const root = viewPort?.getRootNode() || DomDocumentHelper.getDocument();
-      if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+      if (!isDocumentOrShadowRoot(root)) return;
       const pageElement = <HTMLElement>root.querySelector(getIdSelector(page.renderedId));
       if (!!pageElement) {
         const pageTop = pageElement.offsetTop;

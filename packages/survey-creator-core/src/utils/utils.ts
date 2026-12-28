@@ -66,6 +66,16 @@ export function calculateThemeVariables(
     themeCopyCssVariables = newCssVariables;
 
     body.removeChild(div);
+  } else {
+    // The shadow editors of the theme property grid write the normalized form back as they open: a raw value would
+    // make an untouched theme look modified. Without a DOM a length given by var() or calc() is read as 0px
+    // and a named color as #000000.
+    for (const key of Object.keys(themeCopyCssVariables)) {
+      const value = themeCopyCssVariables[key];
+      if (key.indexOf("-border-effect-") !== -1 && !!value) {
+        themeCopyCssVariables[key] = createBoxShadow(parseBoxShadow(value));
+      }
+    }
   }
   return themeCopyCssVariables;
 }
