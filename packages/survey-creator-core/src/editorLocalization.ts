@@ -14,6 +14,8 @@ renamedKeys["tabs.logic"] = "ed.logic";
 export class EditorLocalization {
   private defaultLocaleValue: string = "en";
   private currentLocaleValue: string = "";
+  // The last locale set via currentLocale, that is by the application and not by a creator
+  private appLocaleValue: string = "";
   private presetStringsValues: any;
   public camelCaseBreaking = true;
   public locales = {};
@@ -26,10 +28,14 @@ export class EditorLocalization {
   }
   public get currentLocale(): string { return this.currentLocaleValue; }
   public set currentLocale(val: string) {
-    if (!val) val = "";
-    if (val !== this.currentLocale) {
-      this.currentLocaleValue = val;
-    }
+    this.setCreatorLocale(val);
+    this.appLocaleValue = this.currentLocaleValue;
+  }
+  public setCreatorLocale(val: string): void {
+    this.currentLocaleValue = val || "";
+  }
+  public resetCreatorLocale(): void {
+    this.currentLocaleValue = this.appLocaleValue;
   }
   public get locale(): string { return this.currentLocale || this.defaultLocale; }
   public get presetStrings(): any { return this.presetStringsValues; }

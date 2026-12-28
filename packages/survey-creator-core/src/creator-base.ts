@@ -1838,7 +1838,7 @@ export class SurveyCreatorModel extends Base
   }
   public set locale(value: string) {
     if (editorLocalization.currentLocale === value) return;
-    editorLocalization.currentLocale = value;
+    editorLocalization.setCreatorLocale(value);
     this.setPropertyValue("locale", value);
     this.updateLocalizedStrings();
     this.onLocaleChanded.fire(this, { locale: value });
@@ -2063,6 +2063,10 @@ export class SurveyCreatorModel extends Base
     ) {
       this.options = !!options2 ? options2 : {};
       SurveyHelper.warnText("Creator constructor has one parameter, as creator options, in V2.");
+    }
+    if (!DomDocumentHelper.isAvailable()) {
+      // On a server the previous creator belongs to another request. Drop its locale before any text is resolved.
+      editorLocalization.resetCreatorLocale();
     }
     SvgRegistry.registerIcons(SvgThemeSets["v2"]);
     this.applyCreatorTheme(DefaultLight);
