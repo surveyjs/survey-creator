@@ -206,7 +206,7 @@ export class JournalApplier {
       throw new JournalSyncError("Cannot apply element move: destination array not found: " + JSON.stringify(payload.to));
     }
     if (!!findItemByIdentity(array, payload.key)) return; // already moved - no-op for idempotency
-    const existing: any = this.survey.getQuestionByName(String(payload.key)) || this.survey.getPanelByName(String(payload.key));
+    const existing: any = this.findElementByName(String(payload.key));
     if (!existing) {
       throw new JournalSyncError("Cannot apply element move: \"" + payload.key + "\" not found (from " + JSON.stringify(payload.from) + " to " + JSON.stringify(payload.to) + ")");
     }
@@ -215,6 +215,13 @@ export class JournalApplier {
       throw new JournalSyncError("Cannot apply element move: destination container not found: " + JSON.stringify(payload.to));
     }
     this.relocateElement(existing, dest, payload.index, array.length);
+  }
+  // The survey does not find the elements of a Dynamic Panel template or of a
+  // matrix detail panel by name: they are looked for among the nested ones.
+  private findElementByName(name: string): any {
+    return this.survey.getQuestionByName(name) || this.survey.getPanelByName(name) ||
+      [].concat(this.survey.getAllQuestions(false, true), this.survey.getAllPanels(false, true))
+        .filter(el => el.name === name && !!el.parent)[0];
   }
   private tryMoveExistingElement(target: string, array: Array<any>, serializedItem: any, index: number): boolean {
     // A cross-container move normally travels as a single elementMoved record,
@@ -228,7 +235,7 @@ export class JournalApplier {
     if (!isSerializedSurveyObj(serializedItem) || !serializedItem.json) return false;
     const name = serializedItem.json.name;
     if (!name) return false;
-    const existing: any = this.survey.getQuestionByName(name) || this.survey.getPanelByName(name);
+    const existing: any = this.findElementByName(name);
     if (!existing) return false;
     const parent: any = existing.parent;
     if (!parent || typeof parent.removeElement !== "function" || parent.elements === array) return false;

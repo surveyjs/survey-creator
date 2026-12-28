@@ -31,7 +31,15 @@ export function getOwner(obj: any): any {
   if (!!obj.parent) return obj.parent;
   if (!!obj.parentQuestion) return obj.parentQuestion;
   if (obj.isPage === true && typeof obj.getSurvey === "function") return obj.getSurvey();
+  // The detail panel of a matrix points at its matrix only as the element to
+  // select in the designer.
+  const matrix = obj.selectedElementInDesign;
+  if (!!matrix && isDetailPanel(matrix, obj)) return matrix;
   return null;
+}
+// Only a panel is compared: a matrix creates its detail panel when it is read.
+function isDetailPanel(matrix: any, obj: any): boolean {
+  return obj.isPanel === true && matrix["detailPanel"] === obj;
 }
 
 export function getItemIdentity(item: any): string | number {
@@ -64,8 +72,10 @@ export function findStep(owner: any, child: any): { property: string, index: num
   }
   // Runtime-only containers that are not serializable properties: the template
   // panel of a paneldynamic question lives in `template` while its content is
-  // serialized as `templateElements`.
+  // serialized as `templateElements`; the detail panel of a matrix lives in
+  // `detailPanel` while its content is serialized as `detailElements`.
   if (owner["template"] === child) return { property: "template", index: -1 };
+  if (isDetailPanel(owner, child)) return { property: "detailPanel", index: -1 };
   return null;
 }
 

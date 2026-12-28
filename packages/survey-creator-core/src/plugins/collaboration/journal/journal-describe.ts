@@ -86,7 +86,8 @@ function describeCore(op: number, payload: any): string {
     case JournalOp.ElementMoved: {
       const key = payload.key;
       const name = key !== undefined && key !== null ? String(key) : "";
-      const [toOwner, toProp] = tailSegments(payload.to, 2);
+      const [container, question, last, toProp] = tailSegments(payload.to, 4);
+      const toOwner = isRuntimePanel(container, last) ? question : last;
       const noun = elementNoun(toProp || tailSegments(payload.from, 2)[1]);
       if (!toOwner) return name ? fmt("journalElementMovedNoTarget", noun, name) : fmt("journalElementMovedBare", noun);
       return name ? fmt("journalElementMoved", noun, name, toOwner) : fmt("journalElementMovedNoName", noun, toOwner);
@@ -187,6 +188,12 @@ function propertySentence(kind: string, label: string, owner: string, value: str
 function propertyLabel(prop: string): string {
   const label: any = editorLocalization.getPropertyNameInEditor("", prop);
   return typeof label === "string" && label !== "" ? label : prop;
+}
+
+// `.../elements/<question>/template` and `.../elements/<question>/detailPanel`:
+// the panel is a part of the question, not an element with this name.
+function isRuntimePanel(container: string, segment: string): boolean {
+  return (segment === "template" || segment === "detailPanel") && container.toLowerCase().endsWith("elements");
 }
 
 // The last `count` unescaped segments of a locator path, left-padded with "".
