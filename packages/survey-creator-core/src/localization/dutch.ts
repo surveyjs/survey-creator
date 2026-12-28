@@ -29,6 +29,8 @@ export var nlStrings = {
     checkbox: "Selectievakje",
     // "Long Text"
     comment: "Commentaar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Afbeelingsvraag",
     // [Auto-translated] "Ranking"
@@ -306,8 +308,8 @@ export var nlStrings = {
     translationClearAll: "Alles schoonmaken",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Alle vertalingen voor {0} wissen?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Je zult het niet kunnen herstellen",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Je kunt deze vertalingen herstellen met ‘Ongedaan maken’.",
     // [Auto-translated] "Actions"
     translationActions: "Acties",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var nlStrings = {
     choicesLoadedFromWebLinkText: "Ga naar instellingen",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Voorbeeld van geladen keuzeopties",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Geen expressieset",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Bewerkingsuitdrukking",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var nlStrings = {
     autoFocusFirstQuestion: "Op volgende pagina focus op de eerste vraag zetten",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Schakel keuzesnelkoppelingen in",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Opmaakbalk weergeven",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Toon toetsenbordhints",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var nlStrings = {
       // [Auto-translated] "Same as container"
       container: "Zelfde als container"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Altijd",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Wanneer de editor focus heeft",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Wanneer tekst is geselecteerd",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nooit (alleen sneltoetsen)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Erven",
@@ -3246,8 +3258,8 @@ export var nlStrings = {
     navigationButtonsLocation: "Hiermee stelt u de locatie van navigatieknoppen op een pagina in.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Schakel de voorbeeldpagina in met alleen alle of beantwoorde vragen.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Voegt de previewpagina toe als laatste stap aan de inhoudsopgave en aan de voortgangsbalk van het type \"Pagina's\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Voegt de previewpagina toe als laatste stap aan de inhoudsopgave en aan de voortgangsbalk van het type \"Voltooide pagina's\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Geldt voor alle vragen in de enquête. Deze instelling kan worden overschreven door regels voor titeluitlijning op lagere niveaus: deelvenster, pagina of vraag. Een instelling op een lager niveau heeft voorrang op die op een hoger niveau.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3428,6 +3440,8 @@ export var nlStrings = {
     valueFalse: "Een waarde die moet worden opgeslagen in enquêteresultaten wanneer respondenten een negatief antwoord geven.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Het wordt niet aanbevolen om deze optie uit te schakelen, omdat deze de voorbeeldafbeelding overschrijft en het voor een gebruiker moeilijk maakt om te begrijpen of de bestanden zijn geüpload.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Voegt een dropdownmenu toe aan elke gerangschikte keuze om de positie in te stellen zonder te slepen.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Schakel in om alleen geselecteerde keuzes te rangschikken. Gebruikers slepen geselecteerde items uit de keuzelijst om ze binnen het rangschikkingsgebied te rangschikken.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var nlStrings = {
     backgroundImageAttachment: "Bijlage bij achtergrondafbeelding", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Dekking op de achtergrond", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Rank inschakelen dropdown",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Selectieve rangschikking toestaan",
     // [Auto-translated] "Ranking area alignment"

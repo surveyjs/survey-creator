@@ -14,6 +14,7 @@ import { editorLocalization } from "../../editorLocalization";
 import { ExpressionToDisplayText } from "../../expressionToDisplayText";
 import { ISurveyCreatorOptions } from "../../creator-settings";
 import { wrapTextByCurlyBraces } from "../../utils/creator-utils";
+import { getHtmlText } from "../../utils/html";
 
 export function getLogicString(name: string) {
   return editorLocalization.getString("ed.lg." + name);
@@ -207,10 +208,12 @@ export class SurveyLogicType {
     return this.getElementDisplayName(el);
   }
   public formatValue(questionName: string, value: any): any {
-    if (!this.showTitlesInExpression || !this.survey) return value;
-    const question = <Question>this.survey.getQuestionByName(questionName);
+    const question = !!this.survey ? <Question>this.survey.getQuestionByName(questionName) : null;
     if (!question) return value;
-    return question.getDisplayValue(true, value) || value;
+    const res = this.showTitlesInExpression ? question.getDisplayValue(true, value) || value : value;
+    // a rule title is plain text
+    if (typeof res === "string" && isRichTextQuestion(question)) return getHtmlText(res, res) || res;
+    return res;
   }
   public formatExpression(expression: string): string {
     return SurveyLogicType.expressionToDisplayText(
@@ -237,6 +240,12 @@ function hasMatrixColumns(survey: SurveyModel): boolean {
     }
   }
   return false;
+}
+// The value of a rich text question is HTML. A custom question stores the value of its content question.
+// The question type decides and not the value: tags typed into a comment question are its text.
+function isRichTextQuestion(question: Question): boolean {
+  const valueQuestion = <Question>(<any>question).contentQuestion || question;
+  return Serializer.isDescendantOf(valueQuestion.getType(), "richtext");
 }
 function removeElement(items: Array<any>, element: any): void {
   const index = items.indexOf(element);

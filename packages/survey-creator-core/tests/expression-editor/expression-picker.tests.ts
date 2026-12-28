@@ -166,6 +166,70 @@ describe("Expression editor: the variable picker", () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(picker.listId.indexOf(picker.elementId)).toBe(0);
   });
+  describe("a double click", () => {
+    let picker: ExpressionPickerModel;
+    let root: HTMLElement;
+    let details: HTMLElement;
+    // the picker as the renderers draw it: a row's DOM id is its action's elementId
+    beforeEach(() => {
+      editor.setText("1 < ", 4);
+      picker = openPicker(editor, "expression-insert-variable");
+      root = document.createElement("div");
+      picker.list.actions.forEach(action => {
+        const row = document.createElement("li");
+        row.setAttribute("role", "option");
+        row.id = action.elementId;
+        row.appendChild(document.createElement("span"));
+        root.appendChild(row);
+      });
+      details = document.createElement("div");
+      root.appendChild(details);
+    });
+    const rowContent = (index: number): Element => root.children[index].firstElementChild;
+    const isPickerVisible = (): boolean => editor.toolbar.getActionById("expression-insert-variable").popupModel.isVisible;
+    // the browser's order: mousedown (detail: the click's number), click, mousedown, click, dblclick
+    const doubleClick = (first: Element, second: Element): number => {
+      let stopped = 0;
+      [first, second].forEach((target, index) => {
+        picker.onMouseDown(<any>{ target: target, detail: index + 1 });
+        const action = picker.list.actions.filter(a => a.elementId === target.parentElement.id)[0];
+        if (!!action) picker.list.onItemClick(action);
+      });
+      picker.onDoubleClick(<any>{ target: second, stopPropagation: () => stopped++ });
+      return stopped;
+    };
+    test("on a row applies it and closes the picker; the designer under the picker doesn't get it", () => {
+      expect(doubleClick(rowContent(1), rowContent(1))).toBe(1);
+      expect(editor.text).toBe("1 < {income}");
+      expect(editor.selectionStart).toBe(12);
+      expect(isPickerVisible()).toBe(false);
+    });
+    test("applies the row it started on when the first click moves the rows or the details cover the row", () => {
+      doubleClick(rowContent(1), rowContent(2));
+      expect(editor.text).toBe("1 < {income}");
+      editor.setText("1 < ", 4);
+      openPicker(editor, "expression-insert-variable");
+      picker.list.actions.forEach((action, index) => root.children[index].id = action.elementId);
+      doubleClick(rowContent(3), details);
+      expect(editor.text).toBe("1 < {total}");
+    });
+    test("that starts outside the rows applies nothing", () => {
+      expect(doubleClick(details, details)).toBe(1);
+      doubleClick(details, rowContent(1));
+      // a row clicked before, and then a double click elsewhere
+      picker.onMouseDown(<any>{ target: rowContent(1), detail: 1 });
+      doubleClick(details, details);
+      expect(editor.text).toBe("1 < ");
+      expect(isPickerVisible()).toBe(true);
+    });
+    test("applies nothing when the list has changed since its first click", () => {
+      picker.onMouseDown(<any>{ target: rowContent(1), detail: 1 });
+      picker.filterText = "tot";
+      picker.onDoubleClick(<any>{ target: rowContent(1), stopPropagation: () => { } });
+      expect(editor.text).toBe("1 < ");
+      expect(isPickerVisible()).toBe(true);
+    });
+  });
 });
 
 describe("Expression editor: the function picker", () => {

@@ -71,6 +71,10 @@ survey-creator,
 
       .svc-item-value__item {
         overflow: hidden;
+        // The clip edge is moved out by a border width, so a control at the left edge of the choice
+        // (the rank button of the ranking) keeps its outer border
+        margin-left: calc(-1 * var(--sjs2-border-width-x100));
+        padding-left: var(--sjs2-border-width-x100);
 
         .sv-string-viewer,
         .sv-string-editor {

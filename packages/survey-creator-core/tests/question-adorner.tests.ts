@@ -1,11 +1,13 @@
 import { QuestionAdornerViewModel } from "../src/components/question";
-import { Action, ComponentCollection, PopupDropdownViewModel, QuestionMatrixDropdownModel, QuestionMatrixModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
+import { QuestionHtmlAdornerViewModel } from "../src/components/question-html";
+import { Action, ComponentCollection, PopupDropdownViewModel, QuestionHtmlModel, QuestionMatrixDropdownModel, QuestionMatrixModel, QuestionPanelDynamicModel, QuestionRadiogroupModel, QuestionTextModel, settings, SurveyElement, SurveyModel, settings as surveySettings } from "survey-core";
 import { CreatorTester } from "./creator-tester";
 import { PageAdorner } from "../src/components/page";
 import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
 import { QuestionToolboxItem } from "../src/toolbox";
 import { DropIndicatorPosition } from "../src/drag-drop-enums";
 import { onTestFinished, vi } from "vitest";
+import { createExpressionAdorner, typeInExpressionEditor, useFakeFocusTimers } from "./expression-banner-helpers";
 export * from "../src/localization/german";
 
 test("Collapse action updates when the adorner is re-attached after expandCollapseButtonVisibility changes", (): any => {
@@ -1625,6 +1627,7 @@ describe("convertInputType builds its list when the popup opens", () => {
     ["default", "text/url", "URL", textIds, "url"],
     ["default", "text/week", "Week", textIds, "week"],
     ["default", "comment", null],
+    ["default", "richtext", null],
     ["default", "multipletext", null],
     ["default", "paneldynamic", null],
     ["default", "matrix", null],
@@ -1663,6 +1666,7 @@ describe("convertInputType builds its list when the popup opens", () => {
     ["noSubitems", "text/url", "URL", textIds, null],
     ["noSubitems", "text/week", "Week", textIds, null],
     ["noSubitems", "comment", null],
+    ["noSubitems", "richtext", null],
     ["noSubitems", "multipletext", null],
     ["noSubitems", "paneldynamic", null],
     ["noSubitems", "matrix", null],
@@ -1703,6 +1707,7 @@ describe("convertInputType builds its list when the popup opens", () => {
     ["customJson", "text/url", "URL", textIds, "url"],
     ["customJson", "text/week", "Week", textIds, "week"],
     ["customJson", "comment", null],
+    ["customJson", "richtext", null],
     ["customJson", "multipletext", null],
     ["customJson", "paneldynamic", null],
     ["customJson", "matrix", null],
@@ -1952,121 +1957,58 @@ test("Expression question: the banner shows its expression", (): any => {
   expect(adorner.isBannerShowing).toBe(true);
   const params = adorner.createBannerParams();
   expect(params.text).toBe("{price} * {quantity}");
-  expect(params.actionText).toBe("Edit expression");
+  // no action under the expression: the field edits it in place
+  expect(params.actionText).toBeUndefined();
+  expect(params.expression).toBe(adorner.expressionBanner);
+  expect(params.expression.fieldText).toBe("{price} * {quantity}");
+  // the accessible name contains the text the field shows
+  expect(params.expression.fieldLabel).toBe("Edit expression: {price} * {quantity}");
 
   const price = creator.survey.getQuestionByName("price");
   const priceAdorner = new QuestionAdornerViewModel(creator, price, <any>undefined);
   expect(priceAdorner.isBannerShowing).toBe(false);
   expect(priceAdorner.createBannerParams()).toBeFalsy();
 });
-test("Expression question: the banner shows a placeholder when the expression is empty", (): any => {
-  const creator = new CreatorTester();
-  creator.JSON = { elements: [{ type: "expression", name: "q1" }] };
-  const q1 = creator.survey.getQuestionByName("q1");
-  const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  expect(adorner.isBannerShowing).toBe(true);
-  const params = adorner.createBannerParams();
-  expect(params.text).toBe("No expression set");
-  expect(params.actionText).toBe("Edit expression");
-});
 test("Expression question: the banner text updates when the expression changes", (): any => {
   const creator = new CreatorTester();
   creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] };
   const q1 = creator.survey.getQuestionByName("q1");
   const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  expect(adorner.expressionBannerText).toBe("1 + 1");
-  // The renderers re-render on the adorner's own property changes, not on the question's.
+  expect(adorner.expressionBanner.fieldText).toBe("1 + 1");
+  // The renderers re-render on the banner model's property changes, not on the question's.
   let changedCount = 0;
-  adorner.registerFunctionOnPropertyValueChanged("expressionBannerText", () => changedCount++);
+  adorner.expressionBanner.registerFunctionOnPropertyValueChanged("fieldText", () => changedCount++);
   q1.expression = "{a} + {b}";
   expect(changedCount).toBe(1);
-  expect(adorner.expressionBannerText).toBe("{a} + {b}");
+  expect(adorner.expressionBanner.fieldText).toBe("{a} + {b}");
   expect(adorner.createBannerParams().text).toBe("{a} + {b}");
   q1.expression = "";
   expect(changedCount).toBe(2);
-  expect(adorner.createBannerParams().text).toBe("No expression set");
+  expect(adorner.createBannerParams().text).toBe("Type expression here...");
 
   // The adorner stops following the question it is detached from.
   adorner.detachFromUI();
   q1.expression = "5";
   expect(changedCount).toBe(2);
 });
-test("Expression question: the banner shortens long and multiline expressions", (): any => {
+test("Expression question: the banner model lives while the adorner holds an Expression question", (): any => {
   const creator = new CreatorTester();
-  const longExpression = "iif({q1} > 10, " + "{a} + ".repeat(30) + "{b}, 0)";
-  creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "iif({a} > 1,\n    {b},\n\t{c})" }] };
+  creator.JSON = { elements: [{ type: "text", name: "q0" }, { type: "expression", name: "q1", expression: "1" }, { type: "expression", name: "q2", expression: "2" }] };
+  const q0 = creator.survey.getQuestionByName("q0");
   const q1 = creator.survey.getQuestionByName("q1");
+  expect(new QuestionAdornerViewModel(creator, q0, <any>undefined).expressionBanner).toBeUndefined();
   const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  expect(adorner.createBannerParams().text).toBe("iif({a} > 1, {b}, {c})");
-  q1.expression = longExpression;
-  const text = adorner.createBannerParams().text;
-  expect(longExpression.length > 100).toBe(true);
-  expect(text.length).toBe(100);
-  expect(text).toBe(longExpression.substring(0, 97) + "...");
-});
-test("Expression question: clicking the banner link opens the sidebar and focuses the expression editor", (): any => {
-  const creator = new CreatorTester();
-  creator.JSON = {
-    elements: [
-      { type: "text", name: "q1" },
-      { type: "expression", name: "q2", expression: "{q1} + 1" }
-    ]
-  };
-  const q1 = creator.survey.getQuestionByName("q1");
-  const q2 = creator.survey.getQuestionByName("q2");
-  creator.selectElement(q1);
-  creator.setShowSidebar(false);
-  expect(creator.showSidebar).toBe(false);
-  const propertyGrid = creator["designerPropertyGrid"];
-  const log: Array<{ propertyName: string, focus: boolean }> = [];
-  const originalSelectProperty = propertyGrid.selectProperty.bind(propertyGrid);
-  propertyGrid.selectProperty = (propertyName: string, focus: boolean) => {
-    log.push({ propertyName, focus });
-    originalSelectProperty(propertyName, focus);
-  };
-  const adorner = new QuestionAdornerViewModel(creator, q2, <any>undefined);
-  // The click starts the focus timers of the creator and the grid: they must not run after the test
-  vi.useFakeTimers();
-  onTestFinished(() => {
-    vi.clearAllTimers();
-    vi.useRealTimers();
-  });
-  adorner.createBannerParams().onClick();
-  expect(creator.showSidebar).toBe(true);
-  expect(creator.selectedElementName).toBe("q2");
-  expect(log).toEqual([{ propertyName: "expression", focus: true }]);
-  propertyGrid.selectProperty = originalSelectProperty;
-});
-test("Expression question: the banner has no link when the expression property is hidden or the creator is read-only", (): any => {
-  const creator = new CreatorTester();
-  let canShowExpression = false;
-  creator.onPropertyShowing.add((_, options) => {
-    if (options.property.name === "expression") options.show = canShowExpression;
-  });
-  creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] };
-  const q1 = creator.survey.getQuestionByName("q1");
-  const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  let params = adorner.createBannerParams();
-  expect(adorner.isBannerShowing).toBe(true);
-  expect(params.text).toBe("1 + 1");
-  expect(params.actionText).toBe("");
-
-  canShowExpression = true;
-  params = adorner.createBannerParams();
-  expect(params.actionText).toBe("Edit expression");
-
-  creator.removeSidebar = true;
-  expect(adorner.createBannerParams().actionText).toBe("");
-  creator.removeSidebar = false;
-  expect(adorner.createBannerParams().actionText).toBe("Edit expression");
-
-  creator.readOnly = true;
-  params = adorner.createBannerParams();
-  expect(params.text).toBe("1 + 1");
-  expect(params.actionText).toBe("");
-  const selected = creator.selectedElement;
-  params.onClick();
-  expect(creator.selectedElement).toBe(selected);
+  const banner = adorner.expressionBanner;
+  expect(banner.getType()).toBe("expressionbanner");
+  expect(banner.question).toBe(q1);
+  expect(banner.fieldText).toBe("1");
+  adorner.attachToUI(creator.survey.getQuestionByName("q2"));
+  expect(banner.isDisposed).toBe(true);
+  expect(adorner.expressionBanner.question.name).toBe("q2");
+  expect(adorner.expressionBanner.fieldText).toBe("2");
+  adorner.attachToUI(q0);
+  expect(adorner.expressionBanner).toBeUndefined();
+  expect(adorner.createBannerParams()).toBeNull();
 });
 test("Expression question inside a custom component: no banner", (): any => {
   ComponentCollection.Instance.add({
@@ -2085,53 +2027,6 @@ test("Expression question inside a custom component: no banner", (): any => {
     ComponentCollection.Instance.clear();
   }
 });
-test("Expression question: the banner has no link while the sidebar is disabled", (): any => {
-  const creator = new CreatorTester();
-  creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "expression", name: "q2", expression: "1 + 1" }] };
-  const q1 = creator.survey.getQuestionByName("q1");
-  const q2 = creator.survey.getQuestionByName("q2");
-  creator.selectElement(q1);
-  const adorner = new QuestionAdornerViewModel(creator, q2, <any>undefined);
-  creator.setSidebarEnabled(false);
-  expect(creator.showSidebar).toBe(false);
-  const params = adorner.createBannerParams();
-  expect(params.text).toBe("1 + 1");
-  expect(params.actionText).toBe("");
-  params.onClick();
-  expect(creator.showSidebar).toBe(false);
-  expect(creator.selectedElementName).toBe("q1");
-
-  creator.setSidebarEnabled(true);
-  expect(adorner.createBannerParams().actionText).toBe("Edit expression");
-});
-test("Expression question: the banner has no link when the expression cannot be modified", (): any => {
-  const creator = new CreatorTester();
-  let expressionReadOnly = true;
-  let allowEdit = true;
-  creator.onPropertyGetReadOnly.add((_, options) => {
-    if (options.property.name === "expression") options.readOnly = expressionReadOnly;
-  });
-  creator.onElementAllowOperations.add((_, options) => {
-    options.allowEdit = allowEdit;
-  });
-  creator.JSON = { elements: [{ type: "expression", name: "q1", expression: "1 + 1" }] };
-  const q1 = creator.survey.getQuestionByName("q1");
-  const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  expect(adorner.createBannerParams().actionText).toBe("");
-
-  expressionReadOnly = false;
-  expect(adorner.createBannerParams().actionText).toBe("Edit expression");
-
-  allowEdit = false;
-  expect(adorner.createBannerParams().actionText).toBe("");
-});
-test("Expression question: the banner shows an expression stored as a number", (): any => {
-  const creator = new CreatorTester();
-  creator.JSON = { elements: [{ type: "expression", name: "q1", expression: 5 }] };
-  const q1 = creator.survey.getQuestionByName("q1");
-  const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  expect(adorner.createBannerParams().text).toBe("5");
-});
 test("Expression question: an adorner moved to another question shows that question's expression", (): any => {
   const creator = new CreatorTester();
   creator.JSON = {
@@ -2143,19 +2038,138 @@ test("Expression question: an adorner moved to another question shows that quest
   const q1 = creator.survey.getQuestionByName("q1");
   const q2 = creator.survey.getQuestionByName("q2");
   const adorner = new QuestionAdornerViewModel(creator, q1, <any>undefined);
-  expect(adorner.expressionBannerText).toBe("{a} + 1");
+  expect(adorner.expressionBanner.fieldText).toBe("{a} + 1");
   // A newer adorner owns q1 now, so moving the old one does not detach it from q1
   new QuestionAdornerViewModel(creator, q1, <any>undefined);
   adorner.attachToUI(q2);
   expect(adorner.createBannerParams().text).toBe("{b} * 2");
 });
-test("Expression question: the banner link of a detached adorner does nothing", (): any => {
-  const creator = new CreatorTester();
-  creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "expression", name: "q2", expression: "1 + 1" }] };
-  creator.selectElement(creator.survey.getQuestionByName("q1"));
-  const adorner = new QuestionAdornerViewModel(creator, creator.survey.getQuestionByName("q2"), <any>undefined);
-  const params = adorner.createBannerParams();
+
+test("Expression question: detaching the adorner while editing disposes of the editor and keeps the committed value", (): any => {
+  useFakeFocusTimers();
+  const { creator, question, adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  let modifiedCount = 0;
+  creator.onModified.add(() => modifiedCount++);
+  const banner = adorner.expressionBanner;
+  banner.startEditing();
+  const editor = banner.editor;
+  const engine = editor.editor;
+  typeInExpressionEditor(adorner, "2");
   adorner.detachFromUI();
-  params.onClick();
-  expect(creator.selectedElementName).toBe("q1");
+  // the banner goes with the question
+  expect(adorner.expressionBanner).toBeUndefined();
+  expect(banner.isEditing).toBe(false);
+  expect(banner.isDisposed).toBe(true);
+  expect(editor.isDisposed).toBe(true);
+  expect(engine.isDisposed).toBe(true);
+  expect(question.expression).toBe("1");
+  expect(modifiedCount).toBe(0);
+
+  // a newer adorner of the question: the old one is moved to another question
+  const adorner2 = new QuestionAdornerViewModel(creator, question, <any>undefined);
+  const banner2 = adorner2.expressionBanner;
+  banner2.startEditing();
+  const editor2 = banner2.editor;
+  new QuestionAdornerViewModel(creator, question, <any>undefined);
+  creator.JSON = { elements: [{ type: "expression", name: "q2", expression: "5" }] };
+  adorner2.attachToUI(creator.survey.getQuestionByName("q2"));
+  expect(editor2.isDisposed).toBe(true);
+  expect(banner2.isDisposed).toBe(true);
+  expect(adorner2.expressionBanner).not.toBe(banner2);
+  expect(adorner2.expressionBanner.isEditing).toBe(false);
+  // the disposed banner leaves the designer tab
+  const designer = creator.getPlugin<TabDesignerPlugin>("designer", false);
+  expect(designer["expressionBanners"].has(banner2)).toBe(false);
+  adorner2.expressionBanner.startEditing();
+  expect(adorner2.expressionBanner.isEditing).toBe(true);
+  expect(adorner2.expressionBanner.editor.editor.text).toBe("5");
+  const banner3 = adorner2.expressionBanner;
+  adorner2.dispose();
+  expect(designer["expressionBanners"].has(banner3)).toBe(false);
+  expect(banner3.isEditing).toBe(false);
+  expect(banner3.isDisposed).toBe(true);
+  expect(adorner2.expressionBanner).toBeUndefined();
+});
+test("Expression question: a double-click inside the banner doesn't collapse the question", (): any => {
+  const { adorner } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  const content = document.createElement("div");
+  content.className = "svc-question__content";
+  const banner = document.createElement("div");
+  banner.className = "svc-carry-forward-panel";
+  const textarea = document.createElement("textarea");
+  banner.appendChild(textarea);
+  content.appendChild(banner);
+  const collapsed = adorner.collapsed;
+  adorner.dblclick({ target: textarea, stopPropagation: () => { } });
+  expect(adorner.collapsed).toBe(collapsed);
+  adorner.dblclick({ target: banner, stopPropagation: () => { } });
+  expect(adorner.collapsed).toBe(collapsed);
+});
+test("Expression question: the creator's shortcuts skip the keys of the in-place editor's textarea", (): any => {
+  const { creator, question } = createExpressionAdorner({ elements: [{ type: "expression", name: "q1", expression: "1" }] });
+  creator.selectElement(question);
+  const textarea = document.createElement("textarea");
+  const executed: Array<string> = [];
+  ["delete", "undo", "redo"].forEach(name => {
+    const shortcut = creator["shortcuts"][name];
+    expect(shortcut).toBeTruthy();
+    const execute = shortcut.execute;
+    shortcut.execute = (...args: any[]) => { executed.push(name); };
+    onTestFinished(() => { shortcut.execute = execute; });
+  });
+  const keys = [
+    { keyCode: 46 }, { keyCode: 27 }, { keyCode: 13 }, { keyCode: 37 }, { keyCode: 40 },
+    { keyCode: 90, ctrlKey: true }, { keyCode: 89, ctrlKey: true }, { keyCode: 90, metaKey: true }
+  ];
+  keys.forEach(key => creator["onKeyDownHandler"](<any>{ ...key, target: textarea }));
+  expect(executed).toEqual([]);
+  expect(creator.survey.getQuestionByName("q1")).toBe(question);
+  // the same keys on a non-text element run the shortcuts
+  creator["onKeyDownHandler"](<any>{ keyCode: 46, target: document.createElement("div") });
+  expect(executed).toEqual(["delete"]);
+});
+test("HTML question adorner edits the html property in place", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "html", name: "q1", html: "<b>Hi</b>" }] };
+  const question = <QuestionHtmlModel>creator.survey.getQuestionByName("q1");
+  const adorner = new QuestionHtmlAdornerViewModel(creator, question, <any>undefined);
+  expect((<any>question.locHtml).placeholder).toBe("ed.htmlPlaceHolder");
+  // CreatorTester stubs the inplace string renderer with this name.
+  expect(question.locHtml.renderAs).toBe("editableStringRendererName");
+  expect(question.locHtml.renderAsData.locStr).toBe(question.locHtml);
+  expect(adorner.isEmptyElement).toBeFalsy();
+  question.html = "";
+  expect(adorner.isEmptyElement).toBeFalsy();
+  adorner.dispose();
+  expect((<any>question.locHtml).placeholder).toBeUndefined();
+});
+test("HTML question adorner animates the html editor on collapse", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "html", name: "q1", html: "<b>Hi</b>" }] };
+  const question = <QuestionHtmlModel>creator.survey.getQuestionByName("q1");
+  const adorner = new QuestionHtmlAdornerViewModel(creator, question, <any>undefined);
+  const animationOptions = adorner["getExpandCollapseAnimationOptions"]();
+  const rootElement = document.createElement("div");
+  const adornerContentElement = document.createElement("div");
+  adornerContentElement.className = "svc-question__content";
+  const htmlElement = document.createElement("div");
+  htmlElement.className = "svc-html-question";
+  const actionsElement = document.createElement("div");
+  actionsElement.className = "svc-question__content-actions";
+  adornerContentElement.appendChild(htmlElement);
+  adornerContentElement.appendChild(actionsElement);
+  rootElement.appendChild(adornerContentElement);
+  adorner.rootElement = rootElement;
+
+  expect(animationOptions.getAnimatedElement()).toBe(htmlElement);
+  expect(adorner["getInnerAnimatedElements"]()).toContain(htmlElement);
+
+  const leaveClass = "svc-question--leave";
+  const leaveOptions = animationOptions.getLeaveOptions && animationOptions.getLeaveOptions();
+  leaveOptions?.onBeforeRunAnimation && leaveOptions.onBeforeRunAnimation(htmlElement);
+  expect(htmlElement.classList.contains(leaveClass)).toBeTruthy();
+  expect(htmlElement.style.getPropertyValue("--animation-height-to")).toBe("0px");
+  leaveOptions?.onAfterRunAnimation && leaveOptions.onAfterRunAnimation(htmlElement);
+  expect(htmlElement.classList.contains(leaveClass)).toBeFalsy();
+  expect(htmlElement.style.getPropertyValue("--animation-height-to")).toBe("");
 });

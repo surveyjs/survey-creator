@@ -5,9 +5,9 @@ import {
 } from "./translation-tree-once-helper";
 import { treeOnceBaseline } from "./translation-tree-once-baseline";
 import {
-  createMultipleLanguagesCreator, findStringMatrix, findStringMatrixByContext, getGroupPanel, getLocaleCell, getLocaleCells,
+  TranslationTestMode, createMultipleLanguagesCreator, createTranslationCreatorInMode, findStringMatrix, findStringMatrixByContext, getGroupPanel, getLocaleCell, getLocaleCells,
   getLocaleColumnNames, getLocaleColumns, getLocaleColumnTitles, getMultipleLanguagesModel, getQuestionCellHtml, getRowItem,
-  getStringMatrices, getStringMatrix, getStringMatrixNames
+  getSettingsAction, getSideBySideModel, getStringMatrices, getStringMatrix, getStringMatrixNames, getTargetCell, withFakeDialog
 } from "./translation-test-kit";
 import { TabTranslationPlugin } from "../../src/components/tabs/translation-plugin";
 import { EmptySurveyCreatorOptions, settings } from "../../src/creator-settings";
@@ -2672,10 +2672,15 @@ test("Merge undo/redo into one transaction", () => {
   tabTranslation.activate();
   const translation = tabTranslation.model;
   expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+  const json = creator.JSON;
   translation.deleteLocaleStrings("de");
   expect(creator.undoRedoManager.canUndo()).toBeTruthy();
+  expect(creator.survey.getQuestionByName("question1").locTitle.getJson()).toBe("question 1");
   creator.undoRedoManager.undo();
   expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+  // The undo restores the German strings, the default texts stay
+  expect(creator.JSON).toEqual(json);
+  expect(creator.survey.getQuestionByName("question1").locTitle.getJson()).toEqual({ default: "question 1", de: "question de" });
 });
 test("Change translation sidebar caption in the code, Bug#7154", () => {
   const creator = new CreatorTester({ showTranslationTab: true });
@@ -3262,6 +3267,28 @@ describe("Translation tab: no \"All Pages\" on a large survey", () => {
     expect(getTranslationModel(creator).filteredPage).toBeFalsy();
     expect(getFilterItemIds(creator)).toEqual([null, "page1", "page2", "page3"]);
   });
+  test("the questions and panels nested in choices are counted", () => {
+    // q1, nestedQ, nestedPanel and deepQ on page1, q2 on page2: 5 elements.
+    const json = {
+      pages: [
+        {
+          name: "page1", elements: [{
+            type: "radiogroup", name: "q1",
+            choices: [{ value: "a", elements: [{ type: "text", name: "nestedQ" }, { type: "panel", name: "nestedPanel", elements: [{ type: "text", name: "deepQ" }] }] }, "b"]
+          }]
+        },
+        { name: "page2", elements: [{ type: "text", name: "q2" }] }
+      ]
+    };
+    settings.translation.maxElementsForAllPages = 4;
+    let creator = createCreator({}, json);
+    creator.activeTab = "translation";
+    expect(getTranslationModel(creator).canShowAllPages).toBe(false);
+    settings.translation.maxElementsForAllPages = 5;
+    creator = createCreator({}, json);
+    creator.activeTab = "translation";
+    expect(getTranslationModel(creator).canShowAllPages).toBe(true);
+  });
   test("nested panels and questions are counted", () => {
     const json = { pages: [
       { name: "p1", elements: [{ type: "panel", name: "pn1", elements: [{ type: "panel", name: "pn2", elements: [{ type: "text", name: "q1" }, { type: "text", name: "q2" }] }] }] },
@@ -3501,5 +3528,294 @@ describe("Translation tab: collapsible page panels", () => {
     getLocaleCell(matrix, "default").value = "New title";
     expect(creator.survey.getQuestionByName("q3").title).toBe("New title");
     expect(getPagePanel(creator, "page2").state).toBe("collapsed");
+  });
+});
+
+describe("Undo/redo of a translation writes the text into its own locale, Bug#8274", () => {
+  const surveyJSON = {
+    title: { default: "Survey en", de: "Survey de", fr: "Survey fr" },
+    pages: [{
+      name: "page1",
+      elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de", fr: "q1 fr" } }]
+    }]
+  };
+  const createCreator = (json: any = surveyJSON): { creator: CreatorTester, translation: Translation } => {
+    const creator = createMultipleLanguagesCreator(json);
+    return { creator, translation: getMultipleLanguagesModel(creator) };
+  };
+  const getQ1Title = (creator: CreatorTester): any => creator.survey.getQuestionByName("q1").locTitle.getJson();
+  test("delete de and fr back to back: two undos restore fr, then de; two redos delete them again; English never changes", () => {
+    const { creator, translation } = createCreator();
+    translation.deleteLocaleStrings("de");
+    translation.deleteLocaleStrings("fr");
+    expect(creator.survey.locTitle.getJson()).toBe("Survey en");
+    expect(getQ1Title(creator)).toBe("q1 en");
+    creator.undo();
+    expect(creator.survey.locTitle.getJson(), "undo #1, survey title").toEqual({ default: "Survey en", fr: "Survey fr" });
+    expect(getQ1Title(creator), "undo #1, q1 title").toEqual({ default: "q1 en", fr: "q1 fr" });
+    creator.undo();
+    expect(creator.JSON, "undo #2").toEqual(surveyJSON);
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+    creator.redo();
+    expect(creator.survey.locTitle.getJson(), "redo #1, survey title").toEqual({ default: "Survey en", fr: "Survey fr" });
+    expect(getQ1Title(creator), "redo #1, q1 title").toEqual({ default: "q1 en", fr: "q1 fr" });
+    creator.redo();
+    expect(creator.survey.locTitle.getJson(), "redo #2, survey title").toBe("Survey en");
+    expect(getQ1Title(creator), "redo #2, q1 title").toBe("q1 en");
+    expect(creator.survey.locale).toBe("");
+  });
+  test("edit a translation in the Translations tab: undo restores it, redo applies it again", () => {
+    const { creator, translation } = createCreator({ elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de" } }] });
+    const q1 = creator.survey.getQuestionByName("q1");
+    const item = new TranslationItem("title", q1.locTitle, "", translation, q1);
+    item.setLocText("de", "q1 de edited");
+    expect(q1.locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de edited" });
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo").toEqual({ default: "q1 en", de: "q1 de" });
+    creator.redo();
+    expect(q1.locTitle.getJson(), "redo").toEqual({ default: "q1 en", de: "q1 de edited" });
+  });
+  // Removes the locale's row of the languages matrix, as the remove button does
+  const removeLocaleRow = (translation: Translation, locale: string): void => {
+    const question = translation.localesQuestion;
+    const index = question.value.map((item: any) => item.name).indexOf(locale);
+    expect(index, "the locale has a row: " + locale).toBeGreaterThan(0);
+    question.removeRow(index, false);
+  };
+  test("delete a locale in the Translations tab, undo it in the Designer tab: the locale is back in the Translations tab", () => {
+    const { creator, translation } = createCreator();
+    expect(translation.locales.slice()).toEqual(["", "de", "fr"]);
+    removeLocaleRow(translation, "de");
+    expect(translation.locales.slice()).toEqual(["", "fr"]);
+    expect(creator.survey.locTitle.getJson()).toEqual({ default: "Survey en", fr: "Survey fr" });
+    creator.activeTab = "designer";
+    creator.undo();
+    expect(creator.survey.locale).toBe("");
+    expect(creator.JSON).toEqual(surveyJSON);
+    creator.activeTab = "translation";
+    const newTranslation = getMultipleLanguagesModel(creator);
+    expect(newTranslation.locales.slice().sort()).toEqual(["", "de", "fr"]);
+    expect(newTranslation.getVisibleLocales().slice().sort()).toEqual(["de", "fr"]);
+  });
+  test("delete a locale and undo it in the Translations tab: the locale is back in the tab", () => {
+    const { creator, translation } = createCreator();
+    removeLocaleRow(translation, "fr");
+    expect(translation.locales.slice()).toEqual(["", "de"]);
+    creator.undo();
+    expect(creator.survey.locale).toBe("");
+    expect(creator.JSON).toEqual(surveyJSON);
+    const model = getMultipleLanguagesModel(creator);
+    expect(model.locales.slice().sort()).toEqual(["", "de", "fr"]);
+    expect(model.getVisibleLocales().slice().sort()).toEqual(["de", "fr"]);
+  });
+  test("delete every locale but English, then undo: English keeps its texts", () => {
+    const { creator, translation } = createCreator();
+    translation.deleteLocaleStrings("fr");
+    translation.deleteLocaleStrings("de");
+    creator.undo();
+    expect(creator.survey.title).toBe("Survey en");
+    expect(creator.survey.locTitle.getJson()).toEqual({ default: "Survey en", de: "Survey de" });
+    expect(getQ1Title(creator)).toEqual({ default: "q1 en", de: "q1 de" });
+    expect(creator.survey.locale).toBe("");
+  });
+  test("delete a locale, undo: matrix column title, dynamic panel template title, custom question inherited property", () => {
+    ComponentCollection.Instance.add({ name: "text8274", inheritBaseProps: ["placeholder"], questionJSON: { type: "text" } });
+    try {
+      const json = { pages: [{ name: "page1", elements: [
+        { type: "matrixdropdown", name: "m1", columns: [{ name: "col1", title: { default: "c1 en", de: "c1 de" } }] },
+        { type: "matrixdynamic", name: "m2", columns: [{ name: "col1", cellType: "text", placeholder: { default: "ph en", de: "ph de" } }] },
+        { type: "paneldynamic", name: "pd1", templateTitle: { default: "tt en", de: "tt de" }, templateDescription: { default: "td en", de: "td de" } },
+        { type: "text8274", name: "cq1", placeholder: { default: "p en", de: "p de" } }
+      ] }] };
+      const creator = new CreatorTester();
+      creator.JSON = json;
+      creator.deleteLocaleStrings("de");
+      expect(JSON.stringify(creator.JSON).indexOf(" de\""), "no German text is left").toBe(-1);
+      creator.undo();
+      expect(creator.JSON, "undo").toEqual(json);
+      creator.redo();
+      expect(JSON.stringify(creator.JSON).indexOf(" de\""), "redo").toBe(-1);
+      const column = (<any>creator.survey.getQuestionByName("m1")).columns[0];
+      column.locTitle.setLocaleText("de", "c1 de edited");
+      creator.undo();
+      expect(column.locTitle.getJson(), "a column title edit in another locale").toBe("c1 en");
+    } finally {
+      ComponentCollection.Instance.clear();
+    }
+  });
+  test("SurveyCreatorModel.deleteLocaleStrings is one undo step", () => {
+    const creator = new CreatorTester();
+    creator.JSON = surveyJSON;
+    creator.deleteLocaleStrings("de");
+    creator.deleteLocaleStrings("fr");
+    expect(creator.survey.locTitle.getJson()).toBe("Survey en");
+    creator.undo();
+    expect(creator.survey.locTitle.getJson()).toEqual({ default: "Survey en", fr: "Survey fr" });
+    expect(getQ1Title(creator)).toEqual({ default: "q1 en", fr: "q1 fr" });
+    creator.undo();
+    expect(creator.JSON).toEqual(surveyJSON);
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+  });
+});
+
+describe("Undo and Redo buttons and shortcuts in the Translations tab, #8306", () => {
+  const surveyJSON = {
+    title: { default: "Survey en", de: "Survey de" },
+    pages: [
+      { name: "page1", elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de" } }] },
+      { name: "page2", elements: [{ type: "text", name: "q3", title: { default: "q3 en", de: "q3 de" } }] }
+    ]
+  };
+  const modes: Array<TranslationTestMode> = ["multipleLanguages", "sideBySide form", "sideBySide grid"];
+  const createCreator = (mode: TranslationTestMode): CreatorTester => {
+    const creator = createTranslationCreatorInMode(mode, surveyJSON);
+    if (mode !== "multipleLanguages") getSideBySideModel(creator).targetLocale = "de";
+    return creator;
+  };
+  const isSideBySideForm = (mode: TranslationTestMode): boolean => mode === "sideBySide form";
+  const getAction = (creator: CreatorTester, id: string): Action => creator.toolbar.getActionById(id);
+  const clickAction = (creator: CreatorTester, id: string): void => {
+    const action = getAction(creator, id);
+    expect(action.isVisible, id + " is visible").toBeTruthy();
+    action.action();
+  };
+  const clickUndo = (creator: CreatorTester): void => clickAction(creator, "action-undo");
+  const clickRedo = (creator: CreatorTester): void => clickAction(creator, "action-redo");
+  const pressKey = (creator: CreatorTester, keyCode: number): void => {
+    creator["onKeyDownHandler"](<any>{ keyCode: keyCode, ctrlKey: true, target: { tagName: "div" } });
+  };
+  // Whether the tab shows the question's strings: the strings matrices, or the source pane of the form view
+  const hasQuestionRows = (creator: CreatorTester, mode: TranslationTestMode, name: string): boolean => {
+    if (isSideBySideForm(mode)) {
+      const model = getSideBySideModel(creator);
+      return !!model.sourceSurvey && !!model.sourceSurvey.getQuestionByName(name);
+    }
+    return !!findStringMatrixByContext(getTranslationModel(creator), name, "title");
+  };
+  // The tab's list of languages: the languages matrix, or the translated languages of the side-by-side mode
+  const getLanguages = (creator: CreatorTester, mode: TranslationTestMode): Array<string> => {
+    if (mode === "multipleLanguages") return getMultipleLanguagesModel(creator).locales.slice().sort();
+    return getSideBySideModel(creator)["getTranslatedLocales"]().slice().sort();
+  };
+  // Deletes German in the tab: the remove button of the languages matrix, or Clear all of the side panel
+  const deleteGerman = (creator: CreatorTester, mode: TranslationTestMode): void => {
+    if (mode === "multipleLanguages") {
+      const question = getMultipleLanguagesModel(creator).localesQuestion;
+      question.removeRow(question.value.map((item: any) => item.name).indexOf("de"), false);
+      return;
+    }
+    withFakeDialog(dialogs => {
+      getSettingsAction(creator, "svc-translation-clear-all").action();
+      expect(dialogs[0].options.onApply()).toBeTruthy();
+    });
+  };
+  const getGermanTitles = (creator: CreatorTester): string => [creator.survey.locTitle, creator.survey.getQuestionByName("q1").locTitle]
+    .map(locStr => locStr.getLocaleText("de") || "").join("|");
+
+  modes.forEach(mode => {
+    describe(mode, () => {
+      test("the toolbar starts with Undo and Redo, then the tab's actions", () => {
+        const creator = createCreator(mode);
+        const ids = creator.toolbar.visibleActions.map(a => a.id);
+        expect(ids.slice(0, 3)).toEqual(["action-undo", "action-redo", "svc-translation-filter-page"]);
+        expect(ids.filter(id => id.indexOf("action-") === 0)).toEqual(["action-undo", "action-redo"]);
+      });
+      test("delete a language, the toolbar's Undo brings it back and Redo deletes it again", () => {
+        const creator = createCreator(mode);
+        const languages = getLanguages(creator, mode);
+        expect(languages.indexOf("de")).toBeGreaterThan(-1);
+        deleteGerman(creator, mode);
+        expect(getGermanTitles(creator)).toBe("|");
+        clickUndo(creator);
+        expect(getGermanTitles(creator), "undo").toBe("Survey de|q1 de");
+        expect(getLanguages(creator, mode), "undo: the language is listed").toEqual(languages);
+        clickRedo(creator);
+        expect(getGermanTitles(creator), "redo").toBe("|");
+      });
+      test("delete a language, Ctrl+Z brings it back and Ctrl+Y deletes it again", () => {
+        const creator = createCreator(mode);
+        const languages = getLanguages(creator, mode);
+        deleteGerman(creator, mode);
+        pressKey(creator, 90);
+        expect(getGermanTitles(creator), "Ctrl+Z").toBe("Survey de|q1 de");
+        expect(getLanguages(creator, mode), "Ctrl+Z: the language is listed").toEqual(languages);
+        pressKey(creator, 89);
+        expect(getGermanTitles(creator), "Ctrl+Y").toBe("|");
+      });
+      test("edit a translation, the toolbar's Undo shows the old text in the tab", () => {
+        const creator = createCreator(mode);
+        const q1 = creator.survey.getQuestionByName("q1");
+        if (isSideBySideForm(mode)) {
+          const target = getSideBySideModel(creator).targetSurvey.getQuestionByName("q1");
+          target.locTitle.text = "q1 de edited";
+          expect(q1.locTitle.getLocaleText("de")).toBe("q1 de edited");
+          clickUndo(creator);
+          expect(q1.locTitle.getLocaleText("de")).toBe("q1 de");
+          expect(getSideBySideModel(creator).targetSurvey.getQuestionByName("q1").locTitle.getLocaleText("de")).toBe("q1 de");
+          return;
+        }
+        const matrix = findStringMatrix(getTranslationModel(creator), q1.locTitle);
+        const getCell = (): any => mode === "multipleLanguages" ? getLocaleCell(matrix, "de") : getTargetCell(matrix);
+        getCell().value = "q1 de edited";
+        expect(q1.locTitle.getLocaleText("de")).toBe("q1 de edited");
+        clickUndo(creator);
+        expect(q1.locTitle.getLocaleText("de")).toBe("q1 de");
+        expect(getCell().value).toBe("q1 de");
+      });
+      test("a question added and a question deleted in the Designer: an undo in the tab updates its rows", () => {
+        const creator = createCreator(mode);
+        creator.activeTab = "designer";
+        creator.survey.pages[0].addNewQuestion("text", "q2");
+        creator.activeTab = "translation";
+        expect(hasQuestionRows(creator, mode, "q2")).toBeTruthy();
+        clickUndo(creator);
+        expect(creator.survey.getQuestionByName("q2")).toBeFalsy();
+        expect(hasQuestionRows(creator, mode, "q2"), "undo of an added question").toBeFalsy();
+        clickRedo(creator);
+        expect(hasQuestionRows(creator, mode, "q2"), "redo of an added question").toBeTruthy();
+        creator.activeTab = "designer";
+        creator.deleteElement(creator.survey.getQuestionByName("q1"));
+        creator.activeTab = "translation";
+        expect(hasQuestionRows(creator, mode, "q1")).toBeFalsy();
+        clickUndo(creator);
+        expect(hasQuestionRows(creator, mode, "q1"), "undo of a deleted question").toBeTruthy();
+      });
+      test("the buttons are enabled by the shared undo stack", () => {
+        const creator = createCreator(mode);
+        const state = (): string => getAction(creator, "action-undo").enabled + "|" + getAction(creator, "action-redo").enabled;
+        expect(state(), "a new survey").toBe("false|false");
+        creator.activeTab = "designer";
+        creator.survey.title = "Survey edited";
+        creator.activeTab = "translation";
+        expect(state(), "a change in the Designer").toBe("true|false");
+        deleteGerman(creator, mode);
+        expect(state(), "a change in the tab").toBe("true|false");
+        clickUndo(creator);
+        expect(state(), "one undo").toBe("true|true");
+        clickUndo(creator);
+        expect(state(), "two undos").toBe("false|true");
+      });
+      test("an undo that removes the selected element: the survey is selected without focus, the sidebar stays on the languages", () => {
+        const creator = createCreator(mode);
+        creator.activeTab = "designer";
+        const q2 = creator.survey.pages[0].addNewQuestion("text", "q2");
+        creator.selectElement(q2, "title");
+        const propertyGrid: any = creator["designerPropertyGrid"];
+        propertyGrid.currentlySelectedProperty = "title";
+        creator.activeTab = "translation";
+        const sidebarPage = creator.sidebar.activePage;
+        const focusLog: Array<string> = [];
+        const selectProperty = propertyGrid.selectProperty;
+        propertyGrid.selectProperty = function (name: string, focus: boolean) {
+          focusLog.push(name + ":" + focus);
+          return selectProperty.call(this, name, focus);
+        };
+        clickUndo(creator);
+        expect(creator.selectedElement).toBe(creator.survey);
+        expect(creator.sidebar.activePage).toBe(sidebarPage);
+        // The property grid of the Designer is asked to select the property without focusing its editor
+        expect(focusLog).toEqual(["title:false"]);
+      });
+    });
   });
 });

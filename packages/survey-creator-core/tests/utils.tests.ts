@@ -1,6 +1,6 @@
 import { calculateThemeVariables, capitalize } from "../src/utils/utils";
 import { ColorCalculator, HSBToRGB, HueColorCalculator, RGBToHSB } from "../src/utils/color-utils";
-import { escapeHtml, escapeHtmlMultiline } from "../src/utils/html";
+import { escapeHtml, escapeHtmlMultiline, getHtmlText } from "../src/utils/html";
 
 test("check capitalize function", () => {
   expect(capitalize("test str first")).toEqual("Test Str First");
@@ -128,4 +128,12 @@ test("escapeHtml, escapeHtmlMultiline", () => {
   expect(escapeHtml("a\nb")).toBe("a\nb");
   expect(escapeHtmlMultiline("<a>\n\"b\"")).toBe("&lt;a&gt;<br>&quot;b&quot;");
   expect(escapeHtmlMultiline("<a>\n\"b\"", false)).toBe("&lt;a&gt;<br>\"b\"");
+});
+
+test("getHtmlText: the text of the markup, blocks and line breaks are separated by a space", () => {
+  expect(getHtmlText("<strong>te</strong>st", "")).toBe("test");
+  expect(getHtmlText("x &lt; y &amp; z", "")).toBe("x < y & z");
+  expect(getHtmlText("<p>one</p><p>two</p>", "")).toBe("one two");
+  expect(getHtmlText("<ul><li>One</li><li>Two</li></ul>", "")).toBe("One Two");
+  expect(getHtmlText("a<br>b", "")).toBe("a b");
 });

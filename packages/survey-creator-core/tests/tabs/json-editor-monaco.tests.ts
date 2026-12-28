@@ -40,6 +40,8 @@ function createTextModelMock(language: string): any {
 }
 function createEditorMock(options: any): any {
   const textModel = options.model;
+  // Monaco resets the model indentation from the editor options, guessing it from the text unless detectIndentation is false
+  textModel.updateOptions(options.detectIndentation === false ? { tabSize: options.tabSize, insertSpaces: options.insertSpaces } : { tabSize: 4, insertSpaces: true });
   const editor: any = {
     options: options, position: undefined, revealed: undefined, viewState: undefined, isDisposed: false, focusCount: 0,
     getValue: () => textModel.getValue(),
@@ -325,14 +327,14 @@ test("Monaco: the format action runs the document formatting of Monaco", async (
   expect(model.isJSONChanged).toBeTruthy();
 });
 
-test("Monaco: the text model indents by settings.jsonEditor.indentation", () => {
+test("Monaco: the editor indents by settings.jsonEditor.indentation", () => {
   const indentation = settings.jsonEditor.indentation;
   settings.jsonEditor.indentation = 4;
   try {
     const creator = new CreatorTester();
     creator.activeTab = "json";
     (<MonacoJsonEditorModel>(<TabJsonEditorMonacoPlugin>creator.getPlugin("json")).model).init(document.createElement("div"));
-    expect(monaco.instance.getModel().options).toEqual({ tabSize: 4, insertSpaces: true });
+    expect(monaco.instance.options).toMatchObject({ tabSize: 4, insertSpaces: true, detectIndentation: false });
   } finally {
     settings.jsonEditor.indentation = indentation;
   }

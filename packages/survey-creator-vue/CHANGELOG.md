@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## 3.5.0 (2026-12-23)
+
+
+### Features
+
+* **designer:** show the in-place expression field without the gray banner and with a placeholder ([#8314](https://github.com/surveyjs/survey-creator/issues/8314)) ([b027fc8](https://github.com/surveyjs/survey-creator/commit/b027fc884072ace9cb0dc62d5328fb1084894229))
+
 ## 3.4.0 (2026-12-18)
 
 ### 3.3.1 (2026-12-08)

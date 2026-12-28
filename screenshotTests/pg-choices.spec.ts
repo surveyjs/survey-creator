@@ -151,4 +151,20 @@ test.describe(title, () => {
 
     await compareScreenshot(page, questionSelector, "choices-editor-narrow-pg.png", { maxDiffPixels: 2 });
   });
+
+  test("PG choices matrix with rich content", { tag: "@fresh-page" }, async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.waitForFunction(() => !!(window as any).creator);
+    await page.evaluate(() => {
+      (window as any).Survey.setupRichContent();
+    });
+    await page.locator("[aria-label='Checkboxes']").click();
+    await page.locator(".svc-question__content").click({ position: { x: 10, y: 10 } });
+    await getPropertyGridCategory(page, generalGroupName).click();
+    await page.getByRole("button", { name: "Choice Options" }).click();
+
+    const choicesMatrix = page.locator("[data-name='choices'] .spg-table-wrapper");
+    await expect(choicesMatrix).toBeVisible();
+    await compareScreenshot(page, choicesMatrix, "pg-choices-matrix-rich-content.png");
+  });
 });

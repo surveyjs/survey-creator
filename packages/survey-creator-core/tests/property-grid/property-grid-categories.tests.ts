@@ -2253,3 +2253,28 @@ test("readOnlyMode is editable next to readOnly", () => {
   columnEditor.question.value = "view";
   expect(column.readOnlyMode).toBe("view");
 });
+
+test("richtext toolbarVisibility is shown before keyboard hints", () => {
+  const survey = new SurveyModel();
+  const question = survey.addNewPage("p1").addNewQuestion("richtext", "q1");
+  const propertyGrid = new PropertyGridModelTester(question);
+  const names = propertyGrid.survey.getPanelByName("general").questions.map(q => q.name);
+  const toolbarIndex = names.indexOf("toolbarVisibility");
+  const hintsIndex = names.indexOf("showKeyboardHints");
+  expect(toolbarIndex).toBeGreaterThan(-1);
+  expect(hintsIndex).toBe(toolbarIndex + 1);
+
+  const editor = propertyGrid.survey.getQuestionByName("toolbarVisibility");
+  expect(editor.title).toBe("Show formatting toolbar");
+  expect(editor.visibleChoices.map(item => item.value)).toEqual(["always", "onFocus", "onTextSelection", "never"]);
+  expect(editor.visibleChoices.map(item => item.text)).toEqual([
+    "Always",
+    "When the editor has focus",
+    "When text is selected",
+    "Never (keyboard shortcuts only)"
+  ]);
+
+  const comment = survey.addNewPage("p2").addNewQuestion("comment", "q2");
+  const commentGrid = new PropertyGridModelTester(comment);
+  expect(commentGrid.survey.getQuestionByName("toolbarVisibility")).toBeFalsy();
+});

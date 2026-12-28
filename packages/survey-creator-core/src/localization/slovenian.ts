@@ -29,6 +29,8 @@ export var slStrings = {
     checkbox: "Potrditvena polja",
     // "Long Text"
     comment: "Dolgo besedilo",
+    // [Auto-translated] "Rich Text"
+    richtext: "Bogato besedilo",
     // "Image Picker"
     imagepicker: "Izbirnik slik",
     // "Ranking"
@@ -306,8 +308,8 @@ export var slStrings = {
     translationClearAll: "Počisti vse",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Počistiti vse prevode za {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Ne boste ga mogli obnoviti",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Te prevode lahko obnovite z ukazom »Razveljavi«.",
     // [Auto-translated] "Actions"
     translationActions: "Dejanja",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var slStrings = {
     choicesLoadedFromWebLinkText: "Pojdi na nastavitve",
     // "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Predogled naloženih možnosti izbire",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Brez množice izrazov",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Izraz za urejanje",
     // "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var slStrings = {
     autoFocusFirstQuestion: "Samodejno osredotoči prvo vprašanje na novi strani",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Omogočite bližnjice izbire",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Prikaži orodno vrstico za oblikovanje",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Pokaži namige za tipkovnico",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var slStrings = {
       // "Same as container"
       container: "Enako kot vsebnik"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Vedno",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Ko ima urejevalnik fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Ko je besedilo izbrano",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nikoli (samo bližnjice na tipkovnici)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Dedovanje",
@@ -3246,8 +3258,8 @@ export var slStrings = {
     navigationButtonsLocation: "Nastavi lokacijo gumbov za navigacijo na strani",
     // "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Omogoči predogledno stran z vsemi ali samo odgovorjenimi vprašanji",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Doda predogledno stran kot zadnji korak v kazalo in v vrstico napredka tipa »Strani«.",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Doda predogledno stran kot zadnji korak v kazalo in v vrstico napredka tipa »Dokončane strani«.",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Uporabi za vsa vprašanja v anketi. To nastavitev je mogoče nadomestiti z nastavitvami poravnave naslovov na nižjih ravneh: panel, stran ali vprašanje. Nastavitve na nižji ravni preglasijo tiste na višji ravni",
     // "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3428,6 +3440,8 @@ export var slStrings = {
     valueFalse: "Vrednost, ki se shrani v rezultate ankete, ko anketiranec poda negativen odgovor",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Ni priporočljivo, da onemogočite to možnost, saj preglasi predogled slike in uporabniku oteži razumevanje, ali so bile datoteke naložene",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Doda spustni meni k vsaki rangirani izbiri za nastavitev položaja brez vlečenja.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Omogoči razvrščanje samo izbranih možnosti. Uporabniki bodo povlekli izbrane elemente s seznama možnosti in jih razvrstili v območju za razvrščanje",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var slStrings = {
     backgroundImageAttachment: "Pripenjanje slike ozadja", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Prosojnost ozadja", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Spustni meni Omogoči rang",
     // "Allow selective ranking"
     selectToRankEnabled: "Omogoči selektivno razvrščanje",
     // "Ranking area alignment"

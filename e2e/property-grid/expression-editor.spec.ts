@@ -66,6 +66,11 @@ test.describe(title, () => {
       await page.keyboard.type("{");
       await expect(suggestions).toBeVisible();
       await expect(editor).toHaveAttribute("aria-activedescendant", /_suggestions_0$/);
+      // the list is next to the caret, over the buttons on the next row
+      await expect.poll(async () => {
+        const caretLine = (await getEditorBox(page).locator(".svc-expression-editor__popup-target").first().boundingBox())!;
+        return Math.abs((await suggestions.boundingBox())!.y - caretLine.y - caretLine.height);
+      }).toBeLessThan(10);
       await page.keyboard.type("fav");
       await expect(suggestions.getByRole("option")).toHaveCount(1);
       await expect(suggestions.getByRole("option")).toContainText("Favorite fruit");
@@ -145,6 +150,10 @@ test.describe(title, () => {
       const box = getEditorBox(page);
       await editor.click();
       await page.keyboard.type("{q1} =");
+      // the list of choices is over the buttons
+      await expect(getSuggestions(box)).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(getSuggestions(box)).toBeHidden();
       const picker = await openPicker(box, "Insert function");
       await expect(picker).toBeVisible();
       await expect(getErrors(page)).toHaveCount(0);
@@ -215,6 +224,90 @@ test.describe(title, () => {
       expect(await getSelection(editor)).toEqual([4, 4]);
     });
 
+    test("a double click on a function inserts it", async ({ page }) => {
+      const editor = await openVisibleIf(page);
+      await editor.click();
+      const picker = await openPicker(getEditorBox(page), "Insert function");
+      await page.keyboard.type("date");
+      // not the first row: that one is highlighted already
+      await expect(picker.getByRole("option", { name: "dateDiff" })).toHaveAttribute("aria-selected", "false");
+      await picker.getByRole("option", { name: "dateDiff" }).dblclick();
+      await expect(picker).toHaveCount(0);
+      await expect(editor).toHaveValue("dateDiff()");
+      await expect(editor).toBeFocused();
+      expect(await getSelection(editor)).toEqual([9, 9]);
+      // the text is in progress, as after Apply
+      await expect(getErrors(page)).toHaveCount(0);
+      expect(await getVisibleIf(page)).toBeFalsy();
+    });
+
+    test("a double click on a question inserts it in place of the selected text", async ({ page }) => {
+      const editor = await openVisibleIf(page, {}, {
+        elements: [{ type: "text", name: "q0" }, ...json.elements]
+      });
+      await editor.click();
+      await page.keyboard.type("{q9} = 1");
+      await page.keyboard.press("Home");
+      for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowRight");
+      const picker = await openPicker(getEditorBox(page), "Insert question or variable");
+      const row = picker.getByRole("option", { name: "q1" });
+      await expect(row).toHaveAttribute("aria-selected", "false");
+      await row.dblclick();
+      await expect(picker).toHaveCount(0);
+      await expect(editor).toHaveValue("{q1} = 1");
+      await expect(editor).toBeFocused();
+      expect(await getSelection(editor)).toEqual([4, 4]);
+    });
+
+    test("a double click outside the rows inserts nothing", async ({ page }) => {
+      const editor = await openVisibleIf(page);
+      await editor.click();
+      const picker = await openPicker(getEditorBox(page), "Insert question or variable");
+      await picker.getByRole("option", { name: "q1" }).click();
+      await picker.locator(".svc-expression-editor__picker-title").dblclick();
+      // the room under the rows
+      const list = picker.locator(".svc-expression-editor__picker-list");
+      const height = await list.evaluate(el => el.clientHeight);
+      await list.dblclick({ position: { x: 20, y: height - 10 } });
+      await expect(picker).toBeVisible();
+      await expect(editor).toHaveValue("");
+    });
+
+    test("a double click inserts its row when the details cover the row after the first click", async ({ page }) => {
+      const editor = await openVisibleIf(page);
+      // the first function has no description; the others have a long one
+      await page.evaluate(() => {
+        for (let i = 10; i < 30; i++) {
+          window["Survey"].FunctionFactory.Instance.register({
+            name: "edgeFunc" + i, func: () => 1, description: i === 10 ? undefined : "A long description. ".repeat(20)
+          });
+        }
+      });
+      try {
+        await editor.click();
+        const picker = await openPicker(getEditorBox(page), "Insert function");
+        await page.keyboard.type("edgeFunc");
+        await expect(picker.getByRole("option")).toHaveCount(20);
+        const row = picker.getByRole("option", { name: "edgeFunc20" });
+        // the row is the last one in view
+        await row.evaluate((el: HTMLElement) => el.scrollIntoView({ block: "end" }));
+        const box = (await row.boundingBox())!;
+        const x = box.x + 40;
+        const y = box.y + box.height / 2;
+        await page.mouse.click(x, y);
+        await expect(picker.locator(".svc-expression-editor__picker-details")).toBeVisible();
+        expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("[role='option']"), [x, y])).toBe(false);
+        await page.mouse.down({ clickCount: 2 });
+        await page.mouse.up({ clickCount: 2 });
+        await expect(picker).toHaveCount(0);
+        await expect(editor).toHaveValue("edgeFunc20()");
+      } finally {
+        await page.evaluate(() => {
+          for (let i = 10; i < 30; i++) window["Survey"].FunctionFactory.Instance.unregister("edgeFunc" + i);
+        });
+      }
+    });
+
     test("Cancel and Esc close the picker with the text unchanged and the focus back in the textarea", async ({ page }) => {
       const editor = await openVisibleIf(page);
       const box = getEditorBox(page);
@@ -273,17 +366,25 @@ test.describe(title, () => {
       const getBox = async () => (await picker.boundingBox())!;
       const buttonBox = (await button.boundingBox())!;
       const collapsed = await getBox();
+      // the popup opens beside its button: the same top, and its edge at the button. The new width shows once the
+      // renderer has applied the class, and the popup is placed again in the frame that lays it out: a read in
+      // between gets the new width at the old place, so wait for the placement, not for the width alone.
+      const getPlacement = async () => {
+        const rect = await getBox();
+        return {
+          width: rect.width,
+          sameTop: Math.abs(rect.y - collapsed.y) < 0.5,
+          edgeAtButton: Math.abs(rect.x + rect.width - buttonBox.x) < 0.5
+        };
+      };
+      expect(await getPlacement()).toEqual({ width: collapsed.width, sameTop: true, edgeAtButton: true });
       await picker.getByRole("button", { name: "Show details" }).click();
-      await expect.poll(async () => (await getBox()).width).toBeGreaterThan(collapsed.width);
-      const expanded = await getBox();
+      await expect.poll(async () => {
+        const placement = await getPlacement();
+        return { ...placement, width: placement.width > collapsed.width };
+      }).toEqual({ width: true, sameTop: true, edgeAtButton: true });
       await picker.getByRole("button", { name: "Hide details" }).click();
-      await expect.poll(async () => (await getBox()).width).toBe(collapsed.width);
-      const back = await getBox();
-      // the popup opens beside its button: the same top, and its edge at the button
-      for (const rect of [collapsed, expanded, back]) {
-        expect(rect.y).toBeCloseTo(collapsed.y, 0);
-        expect(rect.x + rect.width).toBeCloseTo(buttonBox.x, 0);
-      }
+      await expect.poll(getPlacement).toEqual({ width: collapsed.width, sameTop: true, edgeAtButton: true });
     });
 
     test("Tab from the search box: the details toggle, Cancel, Apply; never the list", async ({ page }) => {
@@ -330,10 +431,10 @@ test.describe(title, () => {
       await expect(editor).toHaveValue(new RegExp("\\{" + longName + "\\}$"));
       await expect.poll(getHeight).toBeGreaterThan(typed);
 
-      // settings.propertyGrid.expressionEditorMaxRows: 10 lines, then the textarea scrolls
+      // settings.propertyGrid.expressionEditorMaxRows: 5 lines, then the textarea scrolls
       const maxHeight = await editor.evaluate((el: HTMLTextAreaElement) => {
         const style = getComputedStyle(el);
-        return 10 * parseFloat(style.lineHeight) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
+        return 5 * parseFloat(style.lineHeight) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
           parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
       });
       await editor.press("End");
@@ -419,21 +520,47 @@ test.describe(title, () => {
       await expect(editor).toHaveValue("{q1} = 'apple' or {q1}");
       await expect(editor).toBeFocused();
     });
+  });
 
-    test("the designer's Expression banner opens the property grid on the expression editor", async ({ page }) => {
-      await page.goto(url);
-      await setJSON(page, {
-        elements: [
-          { type: "text", name: "price" },
-          { type: "expression", name: "total", expression: "{price} * 2" }
-        ]
+  test.describe("signature hint", () => {
+    test("a signature wider than the field wraps between parameters, the current parameter is shown", async ({ page }) => {
+      await page.setViewportSize({ width: 1600, height: 1000 });
+      const editor = await openVisibleIf(page);
+      await editor.click();
+      await page.keyboard.type("sumInArray({q1}, 'x', ");
+      const hint = getEditorBox(page).locator(".svc-expression-editor__signature");
+      await expect(hint).toBeVisible();
+      await expect(hint.locator(".svc-expression-editor__signature-current")).toHaveText(/^filter/);
+      const layout = await hint.evaluate((el: HTMLElement) => {
+        const style = getComputedStyle(el);
+        const field = (el.parentElement as HTMLElement).offsetParent as HTMLElement;
+        const r = el.getBoundingClientRect();
+        const f = field.getBoundingClientRect();
+        const c = (el.querySelector(".svc-expression-editor__signature-current") as HTMLElement).getBoundingClientRect();
+        // the line each part starts on
+        const tops: Array<number> = [];
+        const lineStarts: Array<string> = [];
+        Array.from(el.children).forEach(span => {
+          const top = Math.round(span.getClientRects()[0].top);
+          if (tops.indexOf(top) < 0) { tops.push(top); lineStarts.push(span.textContent as string); }
+        });
+        return {
+          lines: Math.round((el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / parseFloat(style.lineHeight)),
+          inField: r.left >= f.left - 1 && r.right <= f.right + 1,
+          notClipped: el.scrollWidth <= el.clientWidth,
+          currentInHint: c.left >= r.left && c.right <= r.right && c.top >= r.top && c.bottom <= r.bottom,
+          brokenParts: Array.from(el.children).filter(span => span.textContent !== ", " && span.getClientRects().length > 1).length,
+          lineStarts: lineStarts
+        };
       });
-      const banner = page.locator(".svc-question__content--expression .svc-carry-forward-panel");
-      await banner.getByRole("button", { name: "Edit expression" }).click();
-      const editor = page.getByRole("textbox", { name: "Expression", exact: true });
-      await expect(editor).toBeFocused();
-      await expect(editor).toHaveValue("{price} * 2");
-      await expect(page.locator(".spg-question[data-name='expression'] .svc-expression-editor__toolbar")).toBeVisible();
+      expect(layout.lines).toBeGreaterThan(1);
+      expect(layout.inField).toBe(true);
+      expect(layout.notClipped).toBe(true);
+      expect(layout.currentInHint).toBe(true);
+      // a line breaks only after a separator: no parameter is split, no line starts with a separator
+      expect(layout.brokenParts).toBe(0);
+      expect(layout.lineStarts.length).toBe(layout.lines);
+      layout.lineStarts.forEach(text => expect(text).not.toBe(", "));
     });
   });
 });

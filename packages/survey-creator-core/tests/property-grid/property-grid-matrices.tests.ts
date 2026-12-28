@@ -948,3 +948,11 @@ test("pageSize property editor category for matrices and dynamic panel", () => {
     "Specifies the number of entries displayed on each page of the panel. `0` disables pagination and displays all entries.", "entries");
   props.forEach(prop => prop.visible = false);
 });
+test("property grid matrix sets renderTableColCount", () => {
+  const question = new QuestionDropdownModel("q1");
+  question.choices = [1, 2, 3];
+  const propertyGrid = new PropertyGridModelTester(question);
+  const choicesQuestion = <QuestionMatrixDynamicModel>propertyGrid.survey.getQuestionByName("choices");
+  expect(choicesQuestion.renderTableColCount).toBe(true);
+  expect(choicesQuestion.getRootStyle()).toEqual({ "--sd-table-col-count": 2 });
+});

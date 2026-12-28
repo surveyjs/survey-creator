@@ -71,7 +71,8 @@ test("Undo/redo question removed from last page", (): any => {
   let lastActions: UndoRedoAction[] = [];
   const prevCallback = creator.undoRedoManager.changesFinishedCallback;
   creator.undoRedoManager.changesFinishedCallback = (actions: UndoRedoAction[], isUndo: boolean) => {
-    lastActions = actions;
+    // The page deletion is made while the question deletion is reported: it is reported in a call of its own
+    lastActions.push(...actions);
     prevCallback(actions, isUndo);
   };
 
@@ -499,4 +500,301 @@ test("Undo a pop of null from a live array property", (): any => {
   } finally {
     Serializer.removeProperty("question", "tags");
   }
+});
+
+describe("Undo/redo of a localizable string in its own locale, Bug#8274", () => {
+  const createCreator = (title: any, options: any = {}): CreatorTester => {
+    const creator = new CreatorTester(options);
+    creator.JSON = { elements: [{ type: "text", name: "q1", title: title }] };
+    return creator;
+  };
+  const getQ1 = (creator: CreatorTester): any => creator.survey.getQuestionByName("q1");
+  test("two transactions on the same property within maximumMergeTime stay separate", () => {
+    const creator = createCreator("q1 en");
+    const q1 = getQ1(creator);
+    creator.startUndoRedoTransaction("t1");
+    q1.title = "q1 a";
+    creator.stopUndoRedoTransaction();
+    creator.startUndoRedoTransaction("t2");
+    q1.title = "q1 b";
+    creator.stopUndoRedoTransaction();
+    creator.undo();
+    expect(q1.title).toBe("q1 a");
+    creator.undo();
+    expect(q1.title).toBe("q1 en");
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+  });
+  test("a de edit and an en edit of the same title do not merge", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de" });
+    const q1 = getQ1(creator);
+    q1.title = "q1 en edited";
+    q1.locTitle.setLocaleText("de", "q1 de edited");
+    expect(q1.locTitle.getJson()).toEqual({ default: "q1 en edited", de: "q1 de edited" });
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo #1").toEqual({ default: "q1 en edited", de: "q1 de" });
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo #2").toEqual({ default: "q1 en", de: "q1 de" });
+    creator.redo();
+    creator.redo();
+    expect(q1.locTitle.getJson(), "redo").toEqual({ default: "q1 en edited", de: "q1 de edited" });
+  });
+  test("typing in one locale merges into one undo step", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de" });
+    const q1 = getQ1(creator);
+    q1.locTitle.setLocaleText("de", "q1 de 1");
+    q1.locTitle.setLocaleText("de", "q1 de 12");
+    q1.locTitle.setLocaleText("de", "q1 de 123");
+    creator.undo();
+    expect(q1.locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de" });
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+  });
+  test("an edit in the current non-default locale that has no text yet, storeDuplicatedTranslations", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { locale: "de", elements: [{ type: "text", name: "q1", title: "q1 en" }] };
+    const q1 = getQ1(creator);
+    surveySettings.localization.storeDuplicatedTranslations = true;
+    try {
+      q1.title = "q1 de";
+      expect(q1.locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de" });
+      creator.undo();
+      expect(q1.locTitle.getJson(), "undo: the de text is removed, not set to the default text").toBe("q1 en");
+      creator.redo();
+      expect(q1.locTitle.getJson(), "redo").toEqual({ default: "q1 en", de: "q1 de" });
+    } finally {
+      surveySettings.localization.storeDuplicatedTranslations = false;
+    }
+  });
+  test("a new default text deletes an equal translation: the deletion is an undo step of its own, undo brings it back", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de", fr: "q1 fr" });
+    const q1 = getQ1(creator);
+    q1.title = "q1 de";
+    expect(q1.locTitle.getJson()).toEqual({ default: "q1 de", fr: "q1 fr" });
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo #1: the default text").toEqual({ default: "q1 en", fr: "q1 fr" });
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo #2: the deleted translation").toEqual({ default: "q1 en", de: "q1 de", fr: "q1 fr" });
+    creator.redo();
+    creator.redo();
+    expect(q1.locTitle.getJson(), "redo").toEqual({ default: "q1 de", fr: "q1 fr" });
+  });
+  test("undo/redo of a list of strings: dataList", () => {
+    const creator = new CreatorTester();
+    const dataList = { default: ["a", "b"], de: ["a de", "b de"] };
+    creator.JSON = { elements: [{ type: "text", name: "q1", dataList: { ...dataList } }, { type: "text", name: "q2" }] };
+    const q1 = getQ1(creator);
+    const q2 = <any>creator.survey.getQuestionByName("q2");
+    const getList = (question: any): any => question.toJSON().dataList;
+    q1.dataList = ["c"];
+    q1.locDataList.setLocaleText("de", undefined);
+    creator.selectElement(q2);
+    const editor = (<any>creator).designerPropertyGrid.survey.getQuestionByName("dataList");
+    q2.dataList = ["d"];
+    expect(editor.value, "the property grid").toBe("d");
+    creator.undo();
+    expect(editor.value || "", "the property grid, undo #1").toBe("");
+    expect(getList(q2), "undo #1: no list").toBeUndefined();
+    creator.undo();
+    expect(getList(q1), "undo #2: de").toEqual({ default: ["c"], de: ["a de", "b de"] });
+    creator.undo();
+    expect(getList(q1), "undo #3: default").toEqual(dataList);
+    creator.redo();
+    expect(getList(q1), "redo #1").toEqual({ default: ["c"], de: ["a de", "b de"] });
+    creator.redo();
+    expect(getList(q1), "redo #2").toEqual(["c"]);
+    creator.redo();
+    expect(getList(q2), "redo #3").toEqual(["d"]);
+    q2.dataList = ["D"];
+    creator.undo();
+    expect(getList(q2), "undo of a letter case change").toEqual(["d"]);
+  });
+  test("onModified gets the texts in the changed locale, for an edit, its undo and redo", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de" });
+    const q1 = getQ1(creator);
+    const log: Array<any> = [];
+    creator.onModified.add((sender, options) => {
+      log.push({ type: options.type, name: options.name, oldValue: options.oldValue, newValue: options.newValue });
+    });
+    q1.locTitle.setLocaleText("de", "q1 de edited");
+    creator.undo();
+    creator.redo();
+    q1.title = "q1 en edited";
+    creator.undo();
+    expect(log).toEqual([
+      { type: "PROPERTY_CHANGED", name: "title", oldValue: "q1 de", newValue: "q1 de edited" },
+      { type: "PROPERTY_CHANGED", name: "title", oldValue: "q1 de edited", newValue: "q1 de" },
+      { type: "PROPERTY_CHANGED", name: "title", oldValue: "q1 de", newValue: "q1 de edited" },
+      { type: "PROPERTY_CHANGED", name: "title", oldValue: "q1 en", newValue: "q1 en edited" },
+      { type: "PROPERTY_CHANGED", name: "title", oldValue: "q1 en edited", newValue: "q1 en" }
+    ]);
+  });
+  test("clearTranslationsOnSourceTextChange: undo of the source text brings the cleared translations back", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de", fr: "q1 fr" }, { clearTranslationsOnSourceTextChange: true });
+    const q1 = getQ1(creator);
+    q1.title = "q1 en edited";
+    expect(q1.locTitle.getJson()).toBe("q1 en edited");
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo").toEqual({ default: "q1 en", de: "q1 de", fr: "q1 fr" });
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+    creator.redo();
+    expect(q1.locTitle.getJson(), "redo").toBe("q1 en edited");
+    creator.undo();
+    expect(q1.locTitle.getJson(), "undo after redo").toEqual({ default: "q1 en", de: "q1 de", fr: "q1 fr" });
+  });
+  test("clearTranslationsOnSourceTextChange: typing still merges into one undo step; undo and redo report each locale", () => {
+    const creator = createCreator({ default: "q1 en", de: "q1 de", fr: "q1 fr" }, { clearTranslationsOnSourceTextChange: true });
+    const q1 = getQ1(creator);
+    let modified = 0;
+    creator.onModified.add(() => modified++);
+    q1.title = "a";
+    q1.title = "ab";
+    q1.title = "abc";
+    expect(q1.locTitle.getJson()).toBe("abc");
+    modified = 0;
+    creator.undo();
+    expect(q1.locTitle.getJson()).toEqual({ default: "q1 en", de: "q1 de", fr: "q1 fr" });
+    expect(creator.undoRedoManager.canUndo()).toBeFalsy();
+    expect(modified, "undo: the source text, de and fr").toBe(3);
+    creator.redo();
+    expect(q1.locTitle.getJson()).toBe("abc");
+    expect(modified, "undo + redo").toBe(6);
+  });
+  test("clearTranslationsOnSourceTextChange: undo of a name change brings the cleared title translations back", () => {
+    const creator = createCreator({ de: "q1 de" }, { clearTranslationsOnSourceTextChange: true });
+    const q1 = getQ1(creator);
+    q1.name = "q1_new";
+    expect(q1.locTitle.getLocaleText("de")).toBeFalsy();
+    creator.undo();
+    expect(q1.name).toBe("q1");
+    expect(q1.locTitle.getJson()).toEqual({ de: "q1 de" });
+  });
+  test("an edit does not merge into an older change of the same property past the last one", () => {
+    const creator = createCreator("a");
+    const q1 = getQ1(creator);
+    creator.startUndoRedoTransaction("t1");
+    q1.title = "b";
+    q1.title = "c";
+    creator.stopUndoRedoTransaction();
+    q1.title = "b";
+    creator.undo();
+    expect(q1.title, "undo #1").toBe("c");
+    creator.undo();
+    expect(q1.title, "undo #2").toBe("a");
+    creator.redo();
+    creator.redo();
+    expect(q1.title, "redo").toBe("b");
+  });
+  test("a transaction that starts with a move and has other changes reports all of them", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [{ type: "text", name: "q1" }, { type: "text", name: "q2" }, { type: "text", name: "q3" }] };
+    const page = creator.survey.pages[0];
+    const q1 = creator.survey.getQuestionByName("q1");
+    const log: Array<string> = [];
+    creator.onModified.add((sender, options) => {
+      log.push(options.type + ":" + (options.name || options.arrayName));
+    });
+    creator.startUndoRedoTransaction("move and edit");
+    page.elements.splice(0, 1);
+    page.elements.splice(1, 0, q1);
+    q1.title = "q1 title";
+    creator.stopUndoRedoTransaction();
+    expect(page.elements.map(el => el.name)).toEqual(["q2", "q1", "q3"]);
+    expect(log).toContain("PROPERTY_CHANGED:title");
+  });
+  test("a change made while a transaction is reported reaches onModified: the empty last page is deleted", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { pages: [
+      { name: "page1", elements: [{ type: "text", name: "q1" }] },
+      { name: "page2", elements: [{ type: "text", name: "q2" }] }
+    ] };
+    const log: Array<string> = [];
+    creator.onModified.add((sender, options) => {
+      log.push(options.type + ":" + options.name);
+    });
+    creator.deleteElement(creator.survey.getQuestionByName("q2"));
+    expect(creator.survey.pageCount).toBe(1);
+    expect(log).toContain("PROPERTY_CHANGED:pages");
+    creator.undo();
+    expect(creator.survey.pageCount, "one undo step").toBe(2);
+    expect(creator.survey.getQuestionByName("q2")).toBeTruthy();
+  });
+});
+
+describe("Undo and Redo in the Translations tab, #8306", () => {
+  const json = { title: { default: "Survey en", de: "Survey de" }, elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de" } }] };
+  const createCreator = (options: any = {}): CreatorTester => {
+    const creator = new CreatorTester(Object.assign({ showTranslationTab: true, showThemeTab: false, showLogicTab: true, showJSONEditorTab: true }, options));
+    creator.JSON = JSON.parse(JSON.stringify(json));
+    return creator;
+  };
+  const isVisible = (creator: CreatorTester, id: string): boolean => creator.toolbar.getActionById(id).isVisible;
+  // The Theme tab shows its own pair only: see the toolbar order test in tests/tabs/theme-tab-plugin.tests.ts
+  test("action-undo / action-redo are visible in the Designer and Translations tabs only", () => {
+    const creator = createCreator();
+    ["designer", "translation", "preview", "logic", "json"].forEach(tab => {
+      creator.activeTab = tab;
+      const expected = tab === "designer" || tab === "translation";
+      expect(isVisible(creator, "action-undo"), tab + ": action-undo").toBe(expected);
+      expect(isVisible(creator, "action-redo"), tab + ": action-redo").toBe(expected);
+    });
+  });
+  test("Ctrl+Z / Ctrl+Y and Cmd+Z / Cmd+Y undo and redo in the Translations tab, not in a text input", () => {
+    const creator = createCreator();
+    creator.activeTab = "translation";
+    creator.survey.title = "Survey edited";
+    const key = (keyCode: number, tagName: string = "div", meta: boolean = false): void => {
+      creator["onKeyDownHandler"](<any>{ keyCode: keyCode, ctrlKey: !meta, metaKey: meta, target: { tagName: tagName } });
+    };
+    key(90, "input");
+    key(90, "textarea");
+    expect(creator.survey.title, "a text input keeps Ctrl+Z").toBe("Survey edited");
+    key(90);
+    expect(creator.survey.title, "Ctrl+Z").toBe("Survey en");
+    key(89, "input");
+    expect(creator.survey.title, "a text input keeps Ctrl+Y").toBe("Survey en");
+    key(89);
+    expect(creator.survey.title, "Ctrl+Y").toBe("Survey edited");
+    key(90, "div", true);
+    expect(creator.survey.title, "Cmd+Z").toBe("Survey en");
+    key(89, "div", true);
+    expect(creator.survey.title, "Cmd+Y").toBe("Survey edited");
+  });
+  test("the shortcuts still undo in the Designer tab and do nothing in the Logic and Preview tabs", () => {
+    const creator = createCreator();
+    creator.survey.title = "Survey edited";
+    ["logic", "preview"].forEach(tab => {
+      creator.activeTab = tab;
+      creator["onKeyDownHandler"](<any>{ keyCode: 90, ctrlKey: true, target: { tagName: "div" } });
+      expect(creator.survey.title, tab).toBe("Survey edited");
+    });
+    creator.activeTab = "designer";
+    creator["onKeyDownHandler"](<any>{ keyCode: 90, ctrlKey: true, target: { tagName: "div" } });
+    expect(creator.survey.title).toBe("Survey en");
+  });
+  test("mobile view: the footer shows Undo and Redo once in the Translations tab, without a leading separator", () => {
+    const creator = createCreator({ showPreviewTab: false });
+    creator.isMobileView = true;
+    creator.footerToolbar.flushUpdates();
+    expect(creator.footerToolbar.visibleActions.map(a => a.id)).toEqual(["svd-designer", "svd-preview", "action-undo", "action-redo", "svd-settings"]);
+    expect(creator.footerToolbar.getActionById("action-undo").needSeparator, "designer").toBeTruthy();
+    creator.activeTab = "translation";
+    creator.footerToolbar.flushUpdates();
+    expect(creator.footerToolbar.visibleActions.map(a => a.id)).toEqual(["action-undo", "action-redo"]);
+    expect(creator.footerToolbar.getActionById("action-undo").needSeparator, "translation").toBeFalsy();
+    creator.activeTab = "logic";
+    creator.footerToolbar.flushUpdates();
+    expect(creator.footerToolbar.visibleActions.map(a => a.id)).toEqual([]);
+  });
+  test("read-only Creator: the Translations tab shows Undo and Redo as the Designer does", () => {
+    const creator = createCreator({ readOnly: true });
+    // A change made by code: the Designer keeps Undo visible and enabled in a read-only Creator
+    creator.survey.title = "Survey edited";
+    const state = (): string => ["action-undo", "action-redo"].map(id => {
+      const action = creator.toolbar.getActionById(id);
+      return id + ":" + action.isVisible + ":" + action.enabled;
+    }).join(",");
+    const designerState = state();
+    expect(designerState).toBe("action-undo:true:true,action-redo:true:false");
+    creator.activeTab = "translation";
+    expect(state()).toBe(designerState);
+  });
 });

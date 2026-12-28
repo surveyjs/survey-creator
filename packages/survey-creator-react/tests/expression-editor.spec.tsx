@@ -394,6 +394,34 @@ describe("Expression editor (expressionedit)", () => {
     question.value = "{agee} > 1";
     expect(Array.from(container.querySelectorAll(".svc-expression-editor__problem")).map(el => el.textContent).join("")).toBe("{agee}");
   });
+  test("a new question rendered in place of the old one gets its own editor", () => {
+    const creator = new SurveyCreator({});
+    creator.JSON = {
+      elements: [
+        { type: "expression", name: "e1", expression: "age({d1})" },
+        { type: "expression", name: "e2", expression: "dateDiff({d1}, {d2}, 'days')" },
+        { type: "text", name: "d1", inputType: "date" },
+        { type: "text", name: "d2", inputType: "date" }
+      ]
+    };
+    const getQuestion = (name: string): QuestionExpressionEditModel => {
+      creator.selectElement(creator.survey.getQuestionByName(name));
+      return creator.propertyGrid.getQuestionByName("expression") as QuestionExpressionEditModel;
+    };
+    const first = getQuestion("e1");
+    render(first);
+    // a new grid survey: its question has the id of the old one, the key a renderer gives it
+    const second = getQuestion("e2");
+    expect(second).not.toBe(first);
+    expect(second.id).toBe(first.id);
+    const textarea = render(second);
+    expect(second.editor).toBeTruthy();
+    expect(container.querySelector(".svc-expression-editor")).toBeTruthy();
+    expect(textarea.value).toBe("dateDiff({d1}, {d2}, 'days')");
+    expect(container.querySelectorAll(".svc-expression-token--variable")).toHaveLength(2);
+    type(textarea, "dateDiff({d1}, {d2}, 'days') + 1");
+    expect(container.querySelector(".svc-expression-editor__mirror").textContent).toContain("+ 1");
+  });
   test("without a property grid owner it renders a plain textarea", () => {
     const question = new QuestionExpressionEditModel("q");
     act(() => {
@@ -401,6 +429,17 @@ describe("Expression editor (expressionedit)", () => {
     });
     expect(container.querySelector("textarea")).toBeTruthy();
     expect(container.querySelector(".svc-expression-editor")).toBeNull();
+  });
+  test("it renders with no creator: it needs only the question", () => {
+    const question = createQuestion();
+    question.value = "{age} > 1";
+    act(() => {
+      ReactDOM.render(React.createElement(SurveyQuestionExpressionEdit, { question: question, isDisplayMode: false }), container);
+    });
+    const textarea = container.querySelector("textarea");
+    expect(textarea).toBeTruthy();
+    expect(textarea.value).toBe("{age} > 1");
+    expect(container.querySelector(".svc-expression-editor")).toBeTruthy();
   });
   test("the function picker: the search box, the rows, the highlighted function's description and Cancel / Apply", () => {
     FunctionFactory.Instance.register({
@@ -530,6 +569,16 @@ describe("Expression editor (expressionedit)", () => {
     expect(prevented).toBe(true);
     expect(action.popupModel.isVisible).toBe(false);
     expect(question.value).toBeFalsy();
+  });
+  test("the toolbar's row is fitted when the editor renders and when its text changes", () => {
+    const question = createQuestion();
+    const fitToolbarRow = jest.spyOn(question, "fitToolbarRow");
+    const textarea = render(question);
+    const mirror = container.querySelector(".svc-expression-editor__mirror");
+    expect(fitToolbarRow).toHaveBeenLastCalledWith(textarea, mirror);
+    fitToolbarRow.mockClear();
+    type(textarea, "{age} > 1");
+    expect(fitToolbarRow).toHaveBeenLastCalledWith(textarea, mirror);
   });
   test("read-only: no toolbar", () => {
     const question = createQuestion();

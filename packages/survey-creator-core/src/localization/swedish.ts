@@ -29,6 +29,8 @@ export let svStrings = {
     checkbox: "Kryssrutor",
     // "Long Text"
     comment: "Kommentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Bild-väljare",
     // [Auto-translated] "Ranking"
@@ -306,8 +308,8 @@ export let svStrings = {
     translationClearAll: "Rensa allt",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Rensa alla översättningar för {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Du kommer inte att kunna återställa den",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Du kan återställa de här översättningarna med ”Ångra”.",
     // [Auto-translated] "Actions"
     translationActions: "Åtgärder",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export let svStrings = {
     choicesLoadedFromWebLinkText: "Gå till inställningar",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Förhandsgranskning av inlästa alternativalternativ",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Ingen uttrycksmängd",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Redigeringsuttryck",
     // [Auto-translated] "HTML content will be here."
@@ -1443,6 +1443,8 @@ export let svStrings = {
     autoFocusFirstQuestion: "Fokusera på första frågan vid ändring av sidan",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktivera valgenvägar",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Visa formateringsverktygsfält",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Visa tangentbordstips",
     // "Question order"
@@ -2687,6 +2689,16 @@ export let svStrings = {
       // [Auto-translated] "Same as container"
       container: "Samma som behållare"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Alltid",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "När redigeraren har fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "När text är markerad",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Aldrig (endast tangentbordsgenvägar)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Ärva",
@@ -3247,8 +3259,8 @@ export let svStrings = {
     navigationButtonsLocation: "Anger placeringen av navigeringsknapparna på en sida.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktivera förhandsgranskningssidan med alla eller endast besvarade frågor.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Lägger till förhandsgranskningssidan som sista steg i innehållsförteckningen och i framstegsfältet för typen \"Sidor\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Lägger till förhandsgranskningssidan som sista steg i innehållsförteckningen och i framstegslistan för typen \"Färdiga sidor\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Gäller alla frågor i undersökningen. Den här inställningen kan åsidosättas av regler för justering av rubriker på lägre nivåer: panel, sida eller fråga. En inställning på lägre nivå åsidosätter de på en högre nivå.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3429,6 +3441,8 @@ export let svStrings = {
     valueFalse: "Ett värde att spara i undersökningsresultaten när respondenterna ger ett negativt svar.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Vi rekommenderar inte att du inaktiverar det här alternativet eftersom det åsidosätter förhandsgranskningsbilden och gör det svårt för en användare att förstå om filerna har laddats upp.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Lägger till en rullgardinsmeny till varje rankat val för att ställa in dess position utan att dra.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Aktivera för att endast rangordna valda alternativ. Användarna drar de valda objekten från urvalslistan för att ordna dem i rangordningsområdet.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3736,6 +3750,8 @@ export let svStrings = {
     backgroundImageAttachment: "Bilaga till bakgrundsbild", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Bakgrunds opacitet", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Aktivera rankningsmeny-rullgardinsmeny",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Tillåt selektiv rangordning",
     // [Auto-translated] "Ranking area alignment"

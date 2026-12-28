@@ -98,6 +98,7 @@ import { ICreatorTheme } from "./creator-theme/creator-themes";
 import { SurveyElementAdornerBase } from "./components/survey-element-adorner-base";
 import { TabbedMenuContainer, TabbedMenuItem } from "./tabbed-menu";
 import { doMachineStringsTranslation } from "./utils/creator-locstrings";
+import { UnfocusedShortcuts } from "./unfocused-shortcuts";
 
 import { iconsV1, iconsV2 } from "./svgbundle";
 
@@ -826,6 +827,8 @@ export class SurveyCreatorModel extends Base
    */
   public onGetObjectDisplayName: EventBase<SurveyCreatorModel, ElementGetDisplayNameEvent> = this.onElementGetDisplayName;
   public onHtmlToMarkdown: EventBase<SurveyCreatorModel, any> = this.addCreatorEvent<SurveyCreatorModel, any>();
+  // Rich editing of serializer types "html" and "inlinehtml". onTextMarkdown is not part of this.
+  @property({ defaultValue: true }) enableRichTextEdit: boolean;
 
   /**
    * An event that is raised when Survey Creator obtains the expand/collapse state of a survey element on the design surface. Handle this event to set a required state.
@@ -2614,10 +2617,6 @@ export class SurveyCreatorModel extends Base
 
     return result;
   }
-  /**
-   * Returns true if initial survey was empty. It was not set via JSON property and default new survey is empty as well.
-   * @returns true if initial survey doesn't have any elements or properties
-   */
   protected initSurveyWithJSON(json: any, clearState: boolean): void {
     this.expandCollapseManager.clearExpandChoicesStates();
     this.existingPages = {};
@@ -3250,17 +3249,19 @@ export class SurveyCreatorModel extends Base
   }
   private clearNonDefaultLocalesInStr(locStr: LocalizableString): void {
     if (locStr) {
+      // An undo or redo restores the translations together with the source text: they are not cleared again
+      if (!!this.undoRedoManager && this.undoRedoManager.isFinishingUndoRedo) return;
       const loc = locStr.lastChangedLoc;
       if (!!loc && loc !== surveyLocalization.defaultLocale) return;
-      const ctrl = this.undoRedoController;
-      if (ctrl) ctrl.ignoreChanges = true;
+      // The cleared translations are recorded in the source text change's transaction: one undo restores them
       const locs = locStr.getLocales();
       locs.forEach(l => {
         if (l !== surveyLocalization.defaultLocale && l !== getDefaultLocaleName()) {
           locStr.setLocaleText(l, "");
         }
       });
-      if (ctrl) ctrl.ignoreChanges = false;
+      // The collaboration journal records the source text change by lastChangedLoc
+      locStr.lastChangedLoc = loc;
     }
   }
   public notifySurveyItemMoved(options: any): void {
@@ -3856,7 +3857,13 @@ export class SurveyCreatorModel extends Base
    */
   public deleteLocaleStrings(locale: string): void {
     const translation = new Translation(this.survey);
-    translation.deleteLocaleStrings(locale);
+    // One undo step brings the locale back
+    this.startUndoRedoTransaction("Delete strings for locale: " + locale);
+    try {
+      translation.deleteLocaleStrings(locale);
+    } finally {
+      this.stopUndoRedoTransaction();
+    }
   }
   private propertyGridDefinition: any;
   public getPropertyGridDefinition(): any {
@@ -3994,6 +4001,7 @@ export class SurveyCreatorModel extends Base
   }
 
   private _rootElementValue: HTMLElement;
+  private unfocusedShortcuts = new UnfocusedShortcuts(this);
   public get rootElement(): HTMLElement {
     return this._rootElementValue;
   }
@@ -4001,6 +4009,7 @@ export class SurveyCreatorModel extends Base
     this._rootElementValue = element;
     ensureBaseThemeStyles(element);
     this.initKeyboardShortcuts(element);
+    if (!!element)this.unfocusedShortcuts.attach();
     // Creator's own controls (tabs, switchers, action buttons) carry `data-sv-tooltip` too;
     // install the tooltip here so it does not depend on a survey action being rendered first.
     // Passing the root (not its document) also covers the shadow root the creator is rendered in.
@@ -4010,6 +4019,7 @@ export class SurveyCreatorModel extends Base
   }
   public unsubscribeRootElement() {
     this.removeKeyboardShortcuts(this._rootElementValue);
+    this.unfocusedShortcuts.detach();
     this.resetResponsivityManager();
     this.unsubscribeFromReducedMotion();
   }
@@ -5067,6 +5077,7 @@ export class SurveyCreatorModel extends Base
 
   public dispose(): void {
     this.isCreatorDisposed = true;
+    this.unfocusedShortcuts.detach();
     this.unsubscribeFromReducedMotion();
     this.variablePresetsModelValue?.dispose();
     this.variablePresetsModelValue = undefined;
@@ -5313,7 +5324,7 @@ export function initializeDesignTimeSurveyModel(model: any, creator: SurveyCreat
   model.onElementWrapperComponentName.add((_, opt) => {
     const compName = opt.componentName;
     if (opt.wrapperName === "component") {
-      opt.componentName = getElementWrapperComponentName(opt.element, opt.reason, model.isPopupEditorContent);
+      opt.componentName = getElementWrapperComponentName(opt.element, opt.reason, model.isPopupEditorContent, creator);
     }
     if (opt.wrapperName === "content-component") {
       opt.componentName = getQuestionContentWrapperComponentName(opt.element);
@@ -5367,7 +5378,7 @@ function getQuestionFromElement(element: any): any {
   return null;
 }
 
-export function getElementWrapperComponentName(element: any, reason: string, isPopupEditorContent: boolean): string {
+export function getElementWrapperComponentName(element: any, reason: string, isPopupEditorContent: boolean, creator?: SurveyCreatorModel): string {
   if (reason === "logo-image") {
     return "svc-logo-image";
   }
@@ -5389,6 +5400,11 @@ export function getElementWrapperComponentName(element: any, reason: string, isP
       }
       if (element.isDescendantOf("image")) {
         return "svc-image-question";
+      }
+      // The renderers read the wrapper once, so it does not depend on the markup: the html question's
+      // adorner switches between the in-place editor and the rendered html (see isHtmlEditable).
+      if (element.isDescendantOf("html") && creator?.enableRichTextEdit) {
+        return "svc-html-question";
       }
       return "svc-question";
     }
@@ -5435,7 +5451,7 @@ export function getElementWrapperComponentData(
       column: element.column
     };
   }
-  const hasWrapper = getElementWrapperComponentName(element, reason, false);
+  const hasWrapper = getElementWrapperComponentName(element, reason, false, creator);
   if (!hasWrapper) return undefined;
   if (element instanceof Question)
     return creator;

@@ -8,6 +8,8 @@ import { ISurveyCreatorOptions } from "../../creator-settings";
 import { editorLocalization } from "../../editorLocalization";
 import { editableStringRendererName, isContentElement } from "../../utils/creator-utils";
 import { ITranslationDropdownOwner } from "./translation-dropdown";
+import { ITranslationHtmlOwner } from "./translation-html";
+import { getCreatorRichTextEditMode } from "../../utils/rich-text";
 import { setSurveyJSONForPropertyGrid } from "../../property-grid/index";
 import { propertyGridCss } from "../../property-grid-theme/property-grid";
 import { StringEditorConnector } from "../string-editor";
@@ -85,7 +87,7 @@ const translateActionIconName = "icon-language";
 const translateActionDoneIconName = "icon-check-16x16";
 const translateActionAppearance: IActionAppearance = { style: "neutral", mode: "tertiary-surface", size: "small", showBorder: true };
 
-export class TranslationSideBySide extends TranslationBase implements ITranslationDropdownOwner {
+export class TranslationSideBySide extends TranslationBase implements ITranslationDropdownOwner, ITranslationHtmlOwner {
   @property() selectedPageName: string;
   @property() sourceSurvey: SurveyModel;
   @property() targetSurvey: SurveyModel;
@@ -125,6 +127,7 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
         onCreated(survey);
       }),
     dropdownOwner: this,
+    htmlOwner: this,
     rowEqualizer: this.rowEqualizer,
     setupSourceSurvey: (survey: SurveyModel): void => this.setupSourceSurvey(survey),
     setupTargetSurvey: (survey: SurveyModel): void => this.setupTargetSurvey(survey)
@@ -1068,6 +1071,13 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
     // A collapsed list is a shorter row (see onPaneTextChanged).
     this.rowEqualizer.scheduleUpdate();
   }
+  // ITranslationHtmlOwner: as in the designer, html is edited in place only as rich text. Markup the
+  // rich text editor would drop is rendered, and the element strings dialog edits its source.
+  public isHtmlQuestionEditable(question: QuestionHtmlModel): boolean {
+    const creator = getTranslationCreatorOptions(this.options);
+    return !!creator && creator.isStringInplacelyEditable(question, "html") &&
+      getCreatorRichTextEditMode(question, "html", question.locHtml, creator) !== "none";
+  }
   // The last step of the pane creation (see SideBySidePanes.createInstance), after the row equalizer
   // is wired to the pane.
   private setupSourceSurvey(survey: SurveyModel): void {
@@ -1202,13 +1212,13 @@ export class TranslationSideBySide extends TranslationBase implements ITranslati
   public showAllElementStrings: boolean = false;
   public onShowAllElementStringsChanged: (value: boolean) => void;
   public showQuestionStringsDialog(paneQuestion: Question): void {
-    this.showElementStringsDialog(!!this.survey ? this.survey.getQuestionByName(paneQuestion.name) : undefined);
+    this.showElementStringsDialog(getTranslationElementByKey(this.survey, getTranslationElementKey(paneQuestion)));
   }
   public showPageStringsDialog(panePage: PageModel): void {
     this.showElementStringsDialog(!!this.survey ? this.survey.getPageByName(panePage.name) : undefined);
   }
   public showPanelStringsDialog(panePanel: PanelModel): void {
-    this.showElementStringsDialog(!!this.survey ? this.survey.getPanelByName(panePanel.name) : undefined);
+    this.showElementStringsDialog(getTranslationElementByKey(this.survey, getTranslationElementKey(panePanel)));
   }
   public showSurveyStringsDialog(): void {
     this.showElementStringsDialog(this.survey);

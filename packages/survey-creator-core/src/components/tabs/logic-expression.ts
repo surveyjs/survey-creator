@@ -1,4 +1,4 @@
-import { ConditionsParser, Operand, BinaryOperand, Variable, Const, ArrayOperand, Helpers } from "survey-core";
+import { ConditionsParser, Operand, BinaryOperand, UnaryOperand, FunctionOperand, Variable, Const, ArrayOperand, Helpers } from "survey-core";
 export class SurveyLogicExpressionUpdater {
   private operand: Operand;
   private constChanges: Array<{op: Operand, val: any}> = [];
@@ -6,6 +6,8 @@ export class SurveyLogicExpressionUpdater {
     this.operand = new ConditionsParser().parseExpression(expresion);
   }
   public update(varName: string, oldValue: any, newValue: any): void {
+    // an expression that does not parse (null operand) is left as is
+    if (!this.operand) return;
     this.updateOperand(this.operand, varName.toLocaleLowerCase(), oldValue, newValue);
   }
   public get isModified(): boolean { return this.constChanges.length > 0; }
@@ -39,20 +41,27 @@ export class SurveyLogicExpressionUpdater {
     negate: "!",
   };
   private updateOperand(op: Operand, varName: string, oldValue: any, newValue: any): void {
-    if (op.getType() == "binary") {
+    if (!op) return;
+    const type = op.getType();
+    if (type === "binary") {
       const bOP = <BinaryOperand>op;
-      if (bOP.isConjunction) {
-        this.updateOperand(bOP.leftOperand, varName, oldValue, newValue);
-        this.updateOperand(bOP.rightOperand, varName, oldValue, newValue);
-      } else {
+      if (!bOP.isConjunction) {
         if (this.hasVarName(bOP.leftOperand, varName)) {
           this.updateOperandConst(bOP.rightOperand, oldValue, newValue);
-        } else {
-          if (this.hasVarName(bOP.rightOperand, varName)) {
-            this.updateOperandConst(bOP.leftOperand, oldValue, newValue);
-          }
+          return;
+        }
+        if (this.hasVarName(bOP.rightOperand, varName)) {
+          this.updateOperandConst(bOP.leftOperand, oldValue, newValue);
+          return;
         }
       }
+      // a conjunction, or a comparison of other operands: a comparison with the variable may be inside, e.g. {q2} = iif({q1} = 1, ...)
+      this.updateOperand(bOP.leftOperand, varName, oldValue, newValue);
+      this.updateOperand(bOP.rightOperand, varName, oldValue, newValue);
+    } else if (type === "unary") {
+      this.updateOperand((<UnaryOperand>op).expression, varName, oldValue, newValue);
+    } else if (type === "function") {
+      (<FunctionOperand>op).paramValues.forEach(param => this.updateOperand(param, varName, oldValue, newValue));
     }
   }
   private hasVarName(op: Operand, varName: string): boolean {
@@ -74,13 +83,15 @@ export class SurveyLogicExpressionUpdater {
     }
   }
   private getCorrectNewValue(op: Const, newValue: any): any {
-    const str = op.toString();
-    if (!!str && !Helpers.isTwoValueEquals(op.correctValue, str)) {
-      if (str[0] === "\"" || str[0] === "'") {
-        return str[0] + newValue + str[0];
-      }
+    // a quoted constant stays quoted; a text is quoted unless it is written as a number, e.g. "very good" or "01" are quoted, "3" is not
+    if (op.isQuotedTextLiteral() || typeof newValue === "string" && !this.isNumberText(newValue)) {
+      // a quoted Const renders its text with the quotes inside escaped
+      return new Const("'" + newValue + "'").toString();
     }
     return newValue;
+  }
+  private isNumberText(val: string): boolean {
+    return Helpers.isNumber(val) && String(Helpers.getNumber(val)) === val;
   }
 }
 export function updateLogicExpression(expression: string, varName: string, oldValue: any, newValue: any): string {

@@ -303,4 +303,19 @@ describe("RenameUpdater", () => {
     creator.survey.getQuestionByName("t4").name = "t5";
     expect(creator.logicCreatedId, "#3").toBe(2);
   });
+  test("Bug#8299: renamed choice values, through a creator: quoted texts, a negated condition, no error on the next rename", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [
+      { type: "radiogroup", name: "q1", choices: [1, 2] },
+      { type: "text", name: "a", visibleIf: "{q1} = 1" },
+      { type: "text", name: "b", visibleIf: "!({q1} = 1)" },
+      { type: "text", name: "c", visibleIf: "{q1} = 2" }] };
+    const q = (name: string): any => creator.survey.getQuestionByName(name);
+    q("q1").choices[0].value = "yes";
+    q("q1").choices[1].value = "very good";
+    expect([q("a").visibleIf, q("b").visibleIf, q("c").visibleIf], "#1").toEqual(["{q1} = 'yes'", "! ({q1} = 'yes')", "{q1} = 'very good'"]);
+    q("q1").choices[1].value = "excellent";
+    q("q1").choices[0].value = "01";
+    expect([q("a").visibleIf, q("b").visibleIf, q("c").visibleIf], "#2").toEqual(["{q1} = '01'", "! ({q1} = '01')", "{q1} = 'excellent'"]);
+  });
 });

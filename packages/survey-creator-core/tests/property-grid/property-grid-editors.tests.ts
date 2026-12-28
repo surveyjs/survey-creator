@@ -1273,8 +1273,10 @@ test("restfull property editor, blockitemvalue[] in choicesByUrl - serialize to 
     const q1JSON = creatorJSON.pages[0].elements[0];
     expect(q1JSON.choicesByUrl).toBeTruthy();
     expect(q1JSON.choicesByUrl.blocks).toHaveLength(2);
-    expect(q1JSON.choicesByUrl.blocks[0].value).toEqual("block1");
-    expect(q1JSON.choicesByUrl.blocks[1].value).toEqual("block2");
+    // An item without other properties can be serialized as its value: "block1" instead of { value: "block1" }
+    const getItemValue = (item: any): any => item?.value ?? item;
+    expect(getItemValue(q1JSON.choicesByUrl.blocks[0])).toEqual("block1");
+    expect(getItemValue(q1JSON.choicesByUrl.blocks[1])).toEqual("block2");
 
     // Simulate JSON editor deactivation - the JSON editor calls creator.changeText on deactivation
     creator.text = creatorText;

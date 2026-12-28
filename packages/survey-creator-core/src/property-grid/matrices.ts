@@ -299,6 +299,7 @@ export abstract class PropertyGridEditorMatrix extends PropertyGridEditor {
   protected setupMatrixQuestion(obj: Base, matrix: QuestionMatrixDynamicModel,
     prop: JsonObjectProperty, propGridDefinition: ISurveyPropertyGridDefinition
   ) {
+    matrix.renderTableColCount = true;
     this.hasPropertiesInDetail =
       this.hasDetailPanel() && this.calcHasPropertiesInDetail(matrix, prop, propGridDefinition);
     matrix.onHasDetailPanelCallback = (

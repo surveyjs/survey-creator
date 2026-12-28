@@ -29,6 +29,8 @@ export var danishStrings = {
     checkbox: "Afkrydsningsfelt",
     // "Long Text"
     comment: "Kommentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Rich Text",
     // "Image Picker"
     imagepicker: "Billedvælger",
     // [Auto-translated] "Ranking"
@@ -306,8 +308,8 @@ export var danishStrings = {
     translationClearAll: "Ryd alt",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Rydde alle oversættelser for {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Du vil ikke kunne gendanne det",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Du kan gendanne disse oversættelser med »Fortryd«.",
     // [Auto-translated] "Actions"
     translationActions: "Handlinger",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var danishStrings = {
     choicesLoadedFromWebLinkText: "Gå til indstillinger",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Forhåndsvisning af indlæste valgmuligheder",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Intet udtrykssæt",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Redigeringsudtryk",
     // [Auto-translated] "HTML content will be here."
@@ -1443,6 +1443,8 @@ export var danishStrings = {
     autoFocusFirstQuestion: "Fokusér første spørgsmål ved sideskift",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Aktiver valggenveje",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Vis formateringsværktøjslinje",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Vis tastaturtips",
     // "Question order"
@@ -2687,6 +2689,16 @@ export var danishStrings = {
       // [Auto-translated] "Same as container"
       container: "Samme som container"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Altid",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Når editoren har fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Når tekst er valgt",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Aldrig (kun tastaturgenveje)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Arve",
@@ -3247,8 +3259,8 @@ export var danishStrings = {
     navigationButtonsLocation: "Angiver placeringen af navigationsknapper på en side.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Aktivér eksempelsiden med alle eller kun besvarede spørgsmål.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Tilføjer forhåndsvisningssiden som sidste trin til indholdsfortegnelsen og til statuslinjen for typen \"Sider\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Tilføjer forhåndsvisningssiden som sidste trin til indholdsfortegnelsen og til statuslinjen for typen \"Færdige sider\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Gælder for alle spørgsmål i undersøgelsen. Denne indstilling kan tilsidesættes af titeljusteringsregler på lavere niveauer: panel, side eller spørgsmål. En indstilling på lavere niveau tilsidesætter dem på et højere niveau.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3429,6 +3441,8 @@ export var danishStrings = {
     valueFalse: "En værdi, der skal gemmes i undersøgelsesresultater, når respondenterne giver et negativt svar.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Det anbefales ikke, at du deaktiverer denne indstilling, da den tilsidesætter eksempelbilledet og gør det svært for en bruger at forstå, om filerne er blevet uploadet.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Tilføjer en dropdown-liste til hvert rangeret valg for at indstille dets position uden at trække i det.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Aktivér for kun at rangere valgte valg. Brugere trækker valgte elementer fra valglisten for at sortere dem inden for rangeringsområdet.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3736,6 +3750,8 @@ export var danishStrings = {
     backgroundImageAttachment: "Vedhæftet fil til baggrundsbillede", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Opacitet i baggrunden", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Aktivér rang-dropdown-liste",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Tillad selektiv rangering",
     // [Auto-translated] "Ranking area alignment"

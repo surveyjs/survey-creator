@@ -1,5 +1,9 @@
 <template>
-  <div :class="'svc-expression-editor__picker svc-expression-editor__picker--' + model.kind">
+  <div
+    :class="'svc-expression-editor__picker svc-expression-editor__picker--' + model.kind"
+    @mousedown="(e) => model.onMouseDown(e)"
+    @dblclick="(e) => model.onDoubleClick(e)"
+  >
     <div class="svc-expression-editor__picker-search">
       <input
         type="text"

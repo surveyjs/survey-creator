@@ -18,3 +18,14 @@ export function escapeHtml(text: string, escapeQuotes: boolean = true): string {
 export function escapeHtmlMultiline(text: string, escapeQuotes: boolean = true): string {
   return escapeHtml(text, escapeQuotes).replace(/\n/g, "<br>");
 }
+// The text of an html string in one line, for a place that renders plain text only (the element strings
+// dialog title, a logic rule title). Blocks and line breaks are separated by a space, textContent alone
+// joins their texts. Parsed into an inert document: nothing in it loads or runs. Without DOMParser (no DOM,
+// so nothing is rendered) it is the given fallback text: markup is never stripped by a regular
+// expression, which leaves fragments of nested or broken tags behind.
+export function getHtmlText(html: string, fallbackText: string): string {
+  if (typeof DOMParser === "undefined") return fallbackText;
+  const body = new DOMParser().parseFromString(html, "text/html").body;
+  body.querySelectorAll("br,p,div,li,td,th,h1,h2,h3,h4,h5,h6").forEach(el => el.after(" "));
+  return (body.textContent || "").replace(/\s+/g, " ").trim();
+}

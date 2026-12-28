@@ -29,6 +29,8 @@ export var hrStrings = {
     checkbox: "Ček",
     // "Long Text"
     comment: "Komentar",
+    // [Auto-translated] "Rich Text"
+    richtext: "Bogati tekst",
     // "Image Picker"
     imagepicker: "Berač slika",
     // [Auto-translated] "Ranking"
@@ -306,8 +308,8 @@ export var hrStrings = {
     translationClearAll: "Očisti sve",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Očistiti sve prijevode za {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nećete ga moći vratiti",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Ove prijevode možete vratiti pomoću naredbe „Poništiti”.",
     // [Auto-translated] "Actions"
     translationActions: "Akcije",
     // [Auto-translated] "Download as CSV"
@@ -356,8 +358,6 @@ export var hrStrings = {
     choicesLoadedFromWebLinkText: "Idi na postavke",
     // [Auto-translated] "Preview of loaded choice options"
     choicesLoadedFromWebPreviewTitle: "Pretpregled učitanih mogućnosti izbora",
-    // [Auto-translated] "No expression set"
-    expressionBannerPlaceholder: "Skup izraza bez izraza",
     // [Auto-translated] "Edit expression"
     expressionBannerLinkText: "Izraz uređivanja",
     // [Auto-translated] "HTML content will be here."
@@ -1442,6 +1442,8 @@ export var hrStrings = {
     autoFocusFirstQuestion: "Usredotočite prvo pitanje na promjenu stranice",
     // [Auto-translated] "Enable choice shortcuts"
     choiceShortcutsEnabled: "Omogući prečace za odabir",
+    // [Auto-translated] "Show formatting toolbar"
+    toolbarVisibility: "Prikaži alatnu traku za oblikovanje",
     // [Auto-translated] "Show keyboard hints"
     showKeyboardHints: "Prikaži savjete za tipkovnicu",
     // "Question order"
@@ -2686,6 +2688,16 @@ export var hrStrings = {
       // [Auto-translated] "Same as container"
       container: "Isto kao spremnik"
     },
+    toolbarVisibility: {
+      // [Auto-translated] "Always"
+      always: "Uvijek",
+      // [Auto-translated] "When the editor has focus"
+      onFocus: "Kada uređivač ima fokus",
+      // [Auto-translated] "When text is selected"
+      onTextSelection: "Kada je tekst odabran",
+      // [Auto-translated] "Never (keyboard shortcuts only)"
+      never: "Nikad (samo prečaci na tipkovnici)"
+    },
     showKeyboardHints: {
       // [Auto-translated] "Inherit"
       auto: "Naslijedi",
@@ -3246,8 +3258,8 @@ export var hrStrings = {
     navigationButtonsLocation: "Postavlja mjesto navigacijskih gumba na stranici.",
     // [Auto-translated] "Enable the preview page with all or answered questions only."
     showPreviewBeforeComplete: "Omogućite stranicu pretpregleda samo sa svim ili odgovorenim pitanjima.",
-    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Pages\" type."
-    showPreviewInNavigation: "Dodaje stranicu pregleda kao posljednji korak u sadržaj i na traku napretka tipa \"Stranice\".",
+    // [Auto-translated] "Adds the preview page as the last step to the table of contents and to the progress bar of the \"Completed pages\" type."
+    showPreviewInNavigation: "Dodaje stranicu pregleda kao posljednji korak u sadržaj i na traku napretka tipa \"Završene stranice\".",
     // "Applies to all questions within the survey. This setting can be overridden by title alignment rules at lower levels: panel, page, or question. A lower-level setting will override those on a higher level."
     questionTitleLocation: "Odnosi se na sva pitanja unutar ankete. Ova postavka može se nadjačati pravilima poravnanja naslova na nižim razinama: ploča, stranica ili pitanje. Postavka niže razine nadjačat će one na višoj razini.",
     // [Auto-translated] "A symbol or a sequence of symbols indicating that an answer is required."
@@ -3428,6 +3440,8 @@ export var hrStrings = {
     valueFalse: "Vrijednost koju treba spremiti u rezultatima ankete kada ispitanici daju negativan odgovor.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Ne preporučuje se da onemogućite ovu opciju jer ona nadjačava sliku pretpregleda i otežava korisniku da shvati jesu li datoteke prenesene.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Dodaje padajući izbornik svakom rangiranom izboru za postavljanje pozicije bez povlačenja.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Omogućite rangiranje samo odabranih odabira. Korisnici će povući odabrane stavke s popisa izbora kako bi ih naručili unutar područja rangiranja.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3735,6 +3749,8 @@ export var hrStrings = {
     backgroundImageAttachment: "Privitak pozadinske slike", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Neprozirnost pozadine", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Padajući izbornik Omogući rang",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Dopusti selektivno rangiranje",
     // [Auto-translated] "Ranking area alignment"

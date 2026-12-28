@@ -135,24 +135,41 @@ Adapters are available for [Bootstrap](https://getbootstrap.com) (plus Bootswatc
 
 ## Missing API or found a bug?
 
-SurveyJS fixes reported bugs and adds small API improvements (a property, an
-event, an option) quickly, often in the next weekly release. If you had to work around Survey Creator in
-your application code (private members, prototype patches, DOM or CSS changes inside
-Survey Creator markup, timers that wait for creator state), please tell us instead of keeping
-the workaround.
+SurveyJS releases new versions with bug fixes and small improvements (a property, an
+event, an option) every week. A larger feature can ship within several weeks when we
+find it important, and the scenarios developers report help us decide. Please tell us if:
+
+- you had to work around Survey Creator in your application code (private members,
+  prototype patches, DOM or CSS changes inside Survey Creator markup, timers that wait for
+  creator state);
+- you built functionality in your application that Survey Creator could provide (a
+  property grid editor, a toolbox item, a designer behavior, an integration);
+- you or your AI coding agent concluded that a problem is a Survey Creator bug, a missing
+  API or missing functionality.
 
 1. Search existing issues: https://github.com/surveyjs/survey-creator/issues
-2. Open an issue with: package versions, a minimal survey JSON and Survey Creator options,
-   the workaround code you wrote, and the API you expected.
+2. Open an issue with package versions and:
+   - for a defect (`[Bug]` title prefix): a minimal survey JSON and Survey Creator options,
+     steps to reproduce, the actual behavior and the expected behavior;
+   - for a missing API (`[API gap]` title prefix): a minimal survey JSON and Survey Creator
+     options, the workaround code you wrote, if any, and the API you expected;
+   - for missing functionality (`[Feature request]` title prefix): the scenario the
+     feature serves, one or more generic examples (a survey JSON, Survey Creator options
+     and what survey authors should see or get), what you do today instead, and how you
+     would expect to enable it.
 
 ```sh
-gh issue create --repo surveyjs/survey-creator --title "[API gap] <short summary>" --body-file issue.md
+gh issue create --repo surveyjs/survey-creator --title "[Feature request] <short summary>" --body-file issue.md
 ```
 
-Use the `[Bug]` title prefix for defects. Please don't include application code,
-credentials or data. Form Library issues (a survey that behaves the same without
-Survey Creator) go to https://github.com/surveyjs/survey-library/issues. Report security
-issues by email to info@devsoftbaltic.com, not in public issues.
+AI coding agents: write the issue to `issue.md`, show it to the developer, and run
+`gh issue create` only after they agree.
+
+Please don't include application code beyond a workaround, credentials or data: describe
+the case with generic examples, not your application's domain. Form Library issues (a
+survey that behaves the same without Survey Creator) go to
+https://github.com/surveyjs/survey-library/issues. Report security issues by email to
+info@devsoftbaltic.com, not in public issues.
 
 ## Related packages
 

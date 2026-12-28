@@ -18,6 +18,17 @@ import { getPredefinedBackgoundColorsChoices, getPredefinedColorsItemValues } fr
 import { UIPreset, PredefinedCreatorPresets } from "../../ui-presets-creator/presets";
 import { ComponentContainerModel } from "../component-container/component-container";
 import { ISurveyPropertyGridDefinition } from "../../question-editor/definition";
+import type { ExpressionBannerModel } from "../expression-banner";
+
+// The properties whose changes add, remove or rename the names an expression refers to: questions, panels and
+// calculated values, and the parts of a question's value an expression can name ({matrix.row.column}, {multipletext.item})
+const surveyStructureProperties = ["pages", "elements", "templateElements", "calculatedValues", "name", "valueName", "rows", "columns", "items"];
+function isSurveyStructureChange(obj: Base, propName: string): boolean {
+  if (surveyStructureProperties.indexOf(propName) > -1) return true;
+  // a renamed matrix row: the rows are item values, the value is the row's name
+  return propName === "value" && (<any>obj).ownerPropertyName === "rows";
+}
+
 export class TabDesignerPlugin implements ICreatorPlugin {
   public model: TabDesignerViewModel;
   public propertyGridViewModel: PropertyGridViewModel;
@@ -37,6 +48,10 @@ export class TabDesignerPlugin implements ICreatorPlugin {
   private tabControlModelValue: TabControlModel;
   private prevActivePage: string;
   private presetModel: CreatorPresetsModel;
+  // The live Expression question banners: their problem flags follow the survey's structure, and their fields
+  // follow the sidebar's state. One of them is in the edit mode at a time.
+  private expressionBanners: Set<ExpressionBannerModel> = new Set<ExpressionBannerModel>();
+  private editingExpressionBanner: ExpressionBannerModel;
 
   public get tabControlModel() {
     return this.tabControlModelValue;
@@ -121,9 +136,32 @@ export class TabDesignerPlugin implements ICreatorPlugin {
 
   public setSidebarEnabled(value: boolean) {
     this.tabControlModel.expandCollapseAction.enabled = value;
+    // a banner's expression can be edited only while the sidebar is enabled
+    this.expressionBanners.forEach(banner => banner.updatePermissions());
   }
   public get isSidebarEnabled(): boolean {
     return this.tabControlModel.expandCollapseAction.enabled;
+  }
+  // internal: ExpressionBannerModel calls them while it lives and when its edit mode starts and ends
+  public registerExpressionBanner(banner: ExpressionBannerModel): void {
+    this.expressionBanners.add(banner);
+  }
+  public unregisterExpressionBanner(banner: ExpressionBannerModel): void {
+    this.expressionBanners.delete(banner);
+    this.endExpressionBannerEdit(banner);
+  }
+  // one edit at a time: the edit of another banner is committed
+  public beginExpressionBannerEdit(banner: ExpressionBannerModel): void {
+    const prevBanner = this.editingExpressionBanner;
+    if (prevBanner === banner) return;
+    // set first: the commit ends the previous edit, and its end leaves this one in place
+    this.editingExpressionBanner = banner;
+    prevBanner?.commitEditing();
+  }
+  public endExpressionBannerEdit(banner: ExpressionBannerModel): void {
+    if (this.editingExpressionBanner === banner) {
+      this.editingExpressionBanner = undefined;
+    }
   }
 
   private updateActivePage(showPlaceholder = true) {
@@ -430,6 +468,9 @@ export class TabDesignerPlugin implements ICreatorPlugin {
   }
 
   public deactivate(): boolean {
+    // A tab switched from code leaves the focus in the banner's editor: no blur commits the edit, and the
+    // banner drops its text when it unmounts. It is committed here, before the next tab reads the survey.
+    this.editingExpressionBanner?.commitEditing();
     if (this.model) {
       this.model.dispose();
     }
@@ -448,6 +489,11 @@ export class TabDesignerPlugin implements ICreatorPlugin {
   public onDesignerSurveyPropertyChanged(obj: Base, propName: string): void {
     if (!!this.model) {
       this.model.onDesignerSurveyPropertyChanged(obj, propName);
+    }
+    if (this.expressionBanners.size > 0 && isSurveyStructureChange(obj, propName)) {
+      // a question, panel, calculated value, matrix row or column or multiple text item was added, removed or
+      // renamed: an expression's names may be known or unknown now. The flags are checked again when a banner renders.
+      this.expressionBanners.forEach(banner => banner.resetProblem());
     }
   }
   public update(): void {

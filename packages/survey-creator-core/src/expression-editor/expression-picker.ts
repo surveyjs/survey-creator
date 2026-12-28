@@ -21,12 +21,15 @@ export interface IExpressionPickerOptions {
 let pickerCounter = 0;
 
 // The content of a toolbar button's popup: a search box, the matching rows, the highlighted row's details and
-// Cancel / Apply. A click on a row highlights it; nothing is inserted until Apply (or Enter in the search box).
+// Cancel / Apply. A click on a row highlights it; nothing is inserted until Apply (or Enter in the search box, or a
+// double click on a row).
 // The popup fills it with open() when it shows and empties it with close() when it hides.
 export class ExpressionPickerModel extends Base {
   private entries: Array<ISuggestionEntry> = [];
   private listValue: ListModel<Action>;
   private footerValue: ActionContainer;
+  // the row a double click started on
+  private pressedItem: Action;
   public readonly elementId: string;
 
   @property({ defaultValue: "", onSet: (_: string, target: ExpressionPickerModel) => target.updateItems() }) filterText: string;
@@ -121,6 +124,7 @@ export class ExpressionPickerModel extends Base {
   // Every match, prefix matches first; the first one is highlighted
   private updateItems(): void {
     if (!this.listValue) return;
+    this.pressedItem = undefined;
     const list = this.listValue;
     const matches = filterPickerEntries(this.entries, this.filterText);
     // a row shows a variable's name or path, or a function's name
@@ -167,6 +171,27 @@ export class ExpressionPickerModel extends Base {
     this.options.onCancel();
   }
 
+  // A double click applies the row it started on, not the one under the pointer at its end: the first click shows the
+  // row's details under the list, and they can cover the row or make the list scroll before the second click.
+  // detail is the click's number, 2 for the second mousedown of a double click.
+  public onMouseDown(event: { target: any, detail: number }): void {
+    if (event.detail > 1) return;
+    this.pressedItem = this.getItemByElement(event.target);
+  }
+  public onDoubleClick(event: { stopPropagation: () => void }): void {
+    // the editor can be inside a question on the design surface, which a double click collapses
+    event.stopPropagation();
+    const item = this.pressedItem;
+    this.pressedItem = undefined;
+    if (!item) return;
+    this.highlight(item);
+    this.apply();
+  }
+  private getItemByElement(element: any): Action {
+    const row = !!element && typeof element.closest === "function" ? element.closest("[role='option']") : null;
+    return !!row ? this.listValue.actions.filter(action => action.elementId === row.id)[0] : undefined;
+  }
+
   // The search box's keys: returns true when the key is handled, so the renderer prevents its default action
   public onSearchKeyDown(event: IExpressionEditorKeyEvent): boolean {
     if (!event) return false;
@@ -194,6 +219,7 @@ export class ExpressionPickerModel extends Base {
   public dispose(): void {
     if (this.isDisposed) return;
     this.entries = [];
+    this.pressedItem = undefined;
     this.listValue.dispose();
     this.footerValue.dispose();
     this.listValue = undefined;

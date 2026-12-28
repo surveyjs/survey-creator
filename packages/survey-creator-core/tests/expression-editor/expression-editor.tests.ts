@@ -1100,6 +1100,18 @@ describe("Expression editor: keys", () => {
     editor.suggestionsList.onItemClick(editor.suggestionsList.actions[0]);
     expect(editor.text).toBe("{score}");
   });
+  test("the pointer moving over the list keeps the focused row: its details stay, so Show details can be clicked", () => {
+    const creator = createCreator(fruitJson);
+    const editor = createEditor(creator, "target", "visibleIf");
+    typeChars(editor, "{");
+    expect(editor.onKeyDown(key("ArrowDown"))).toBe(true);
+    expect(editor.suggestionsList.focusedItem.id).toBe("variable:agree");
+    editor.suggestionsList.onMouseMove(<any>{ target: undefined });
+    expect(editor.suggestionsList.focusedItem.id).toBe("variable:agree");
+    // Enter accepts the row the keys chose, not the first one
+    expect(editor.onKeyDown(key("Enter"))).toBe(true);
+    expect(editor.text).toBe("{agree}");
+  });
 });
 
 describe("Expression editor: review fixes", () => {

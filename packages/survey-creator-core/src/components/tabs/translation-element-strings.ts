@@ -4,6 +4,7 @@ import {
 } from "survey-core";
 import { ISurveyCreatorOptions } from "../../creator-settings";
 import { editorLocalization } from "../../editorLocalization";
+import { getHtmlText } from "../../utils/html";
 import { isTranslationElement } from "./translation-tree-walk";
 import { TranslationTable } from "./translation-table";
 import { TranslationBase } from "./translation-base";
@@ -18,15 +19,6 @@ const translationStringsFilterAll = "all";
 // slow one within a few frames - after a second of waiting the string is not being rendered at all.
 const focusCellAttemptDelay = 50;
 const focusCellMaxAttempts = 20;
-
-// The text of an html string, for a place that renders plain text only (the element strings dialog
-// title). Parsed into an inert document: nothing in it loads or runs. Without DOMParser (no DOM, so
-// nothing is rendered) it is the given fallback text: markup is never stripped by a regular
-// expression, which leaves fragments of nested or broken tags behind.
-function getHtmlText(html: string, fallbackText: string): string {
-  if (typeof DOMParser === "undefined") return fallbackText;
-  return new DOMParser().parseFromString(html, "text/html").body.textContent || "";
-}
 
 // The model of the element strings dialog: a translation scoped to a single element of the real
 // survey (the survey itself, a page, a panel or a question). Its survey is the grid view's table in
