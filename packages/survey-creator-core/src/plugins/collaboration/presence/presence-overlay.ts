@@ -1,10 +1,10 @@
 import { DomDocumentHelper, DomWindowHelper } from "survey-core";
-import { SurveyCreatorModel, TranslationTable } from "survey-creator-core";
+import { SurveyCreatorModel, SurveyHelper, TranslationTable } from "survey-creator-core";
 import { getCollabString } from "../collaboration-strings";
 import { buildLocator, resolveLocator } from "../journal/journal-locator";
 import { ElementLockGuard } from "./element-lock";
 import { resolveLogicRuleRow } from "./logic-rules";
-import { getCanvasElement, IPresenceFocus, IPresencePeer, IPresenceState, mapOffset, presenceColorSlot, presenceSlotColor, PRESENCE_SELECTORS, resolveAnchor, resolveEditFocus } from "./presence-state";
+import { ELEMENT_NAME_ATTRIBUTE, getCanvasElement, IPresenceFocus, IPresencePeer, IPresenceState, mapOffset, presenceColorSlot, presenceSlotColor, PRESENCE_SELECTORS, resolveAnchor, resolveEditFocus } from "./presence-state";
 import "./presence.scss";
 
 // Above the creator content; below survey-core popups is acceptable (cosmetic).
@@ -246,15 +246,18 @@ export class PresenceOverlay {
     return this.doc.querySelector(PRESENCE_SELECTORS.tabContent("designer"));
   }
 
-  // Selection -> the adorner node: direct name anchor, else locator + owner-chain walk.
+  // The adorner node of a survey object. Several nodes may hold its name.
+  private findNode(obj: any, container: Element): Element | null {
+    if (typeof obj.name !== "string" || !obj.name) return null;
+    const nodes = Array.from(container.querySelectorAll(PRESENCE_SELECTORS.element(obj.name)));
+    const node = nodes.filter(el => SurveyHelper.findElementByNode(this.creator.survey, el, ELEMENT_NAME_ATTRIBUTE) === obj)[0];
+    if (node) return node;
+    return obj.isPage === true ? container.querySelector(PRESENCE_SELECTORS.page(obj.name)) : null;
+  }
+
+  // Selection -> the adorner node: locator + owner-chain walk. The name is not
+  // used: it may lead to another element.
   private resolveSelectionNode(sel: NonNullable<IPresenceState["sel"]>, container: Element): Element | null {
-    const byName = (name: string): Element | null =>
-      container.querySelector(PRESENCE_SELECTORS.element(name)) ??
-      container.querySelector(PRESENCE_SELECTORS.page(name));
-    if (sel.name) {
-      const direct = byName(sel.name);
-      if (direct) return direct;
-    }
     if (!sel.loc) return null; // "" = the survey itself - nothing to outline
     let obj: any;
     try {
@@ -265,10 +268,8 @@ export class PresenceOverlay {
     // Non-anchorable objects (itemvalue, matrix column, ...): climb to the
     // nearest owner that has an adorner in the designer.
     for (let i = 0; obj && i < 20; i++) {
-      if (typeof obj.name === "string" && obj.name) {
-        const node = byName(obj.name);
-        if (node) return node;
-      }
+      const node = this.findNode(obj, container);
+      if (node) return node;
       obj = obj.parent ?? obj.parentQuestion ?? obj.colOwner ?? obj.owner ?? null;
     }
     return null;

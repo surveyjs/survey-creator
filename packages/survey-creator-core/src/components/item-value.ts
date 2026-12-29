@@ -22,21 +22,14 @@ import { SurveyCreatorModel } from "../creator-base";
 import { DragDropChoices } from "survey-core";
 import "./item-value.scss";
 import { getLocString } from "../editorLocalization";
-import { getNextItemText } from "../utils/creator-utils";
+import { getSpecificChoiceShowProp, updateNewItemValue } from "../utils/creator-utils";
+import { isDocumentOrShadowRoot } from "../utils/root-node";
 import { ICollectionItemAllowOperations } from "../creator-settings";
 import { StringEditorConnector } from "./string-editor";
 import { ExpandCollapseManager, IExpandCollapseChoice } from "../expand-collapse-manager";
 import { SurveyHelper } from "../survey-helper";
 import { DomDocumentHelper } from "survey-core";
 import { SurveyElementAdornerBase } from "./survey-element-adorner-base";
-
-const specificChoices = {
-  "noneItem": "showNoneItem",
-  "otherItem": "showOtherItem",
-  "selectAllItem": "showSelectAllItem",
-  "refuseItem": "showRefuseItem",
-  "dontKnowItem": "showDontKnowItem"
-};
 
 export class ItemValueWrapperViewModel extends Base implements IExpandCollapseChoice {
   @property({ defaultValue: false }) isNew: boolean;
@@ -55,9 +48,8 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
     this.item.locText.onStringChanged.add(this.onItemTextChanged);
     this.onItemTextChanged();
     this.updateIsNew(question, item);
-    for (let key in specificChoices) {
-      this.registerOnPropertyChanged(key, specificChoices[key]);
-    }
+    const showProp = getSpecificChoiceShowProp(question, item);
+    if (showProp) question.registerFunctionOnPropertyValueChanged(showProp, () => this.updateIsNew(question, item));
     if (this.isNew) {
       question.renderedChoicesChangedCallback = () => {
         this.updateNewItemValue();
@@ -119,22 +111,8 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
     return isContentEditable || isButton || !this.canBeDragged;
   }
   private updateNewItemValue() {
-    if (!this.creator || !this.question || !this.question.newItem) return;
-    this.question.newItem.value = this.creator.getNextItemValue(this.question);
-    const nextText = getNextItemText(this.question.choices);
-    if (nextText) {
-      this.question.newItem.text = nextText;
-    }
-  }
-  private registerOnPropertyChanged(itemName: string, propertyName: string): void {
-    if (this.question[itemName] === this.item) {
-      const question = this.question;
-      const item = this.item;
-      const updateFromProperty = () => {
-        this.updateIsNew(question, item);
-      };
-      question.registerFunctionOnPropertyValueChanged(propertyName, updateFromProperty);
-    }
+    if (!this.creator || !this.question) return;
+    updateNewItemValue(this.question, this.creator.getNextItemValue(this.question));
   }
   private get collectionPropertyName(): string {
     return !!this.item.ownerPropertyName ? this.item.ownerPropertyName : "choices";
@@ -194,18 +172,12 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
     if (this.creator.readOnly || !this.canTouchItems) return false;
     return this.question.choices.indexOf(item) !== -1;
   }
-  private getSpecificProp(model: ItemValueWrapperViewModel): string {
-    for (let key in specificChoices) {
-      if (model.question[key] === model.item) return specificChoices[key];
-    }
-    return undefined;
-  }
 
   // add/remove re-check the permissions: they may have changed after the
   // buttons were rendered.
   public add(model: ItemValueWrapperViewModel) {
     if (!model.allowAdd) return;
-    const propName = this.getSpecificProp(model);
+    const propName = getSpecificChoiceShowProp(model.question, model.item);
     if (propName) {
       model.question[propName] = true;
       return;
@@ -222,7 +194,7 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
 
   public remove(model: ItemValueWrapperViewModel) {
     if (!model.allowRemove) return;
-    const propName = this.getSpecificProp(model);
+    const propName = getSpecificChoiceShowProp(model.question, model.item);
     if (propName) {
       model.question[propName] = false;
       return;
@@ -255,7 +227,7 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
   private focusNextElementToRemove(index) {
     setTimeout(() => {
       const root = this.creator.rootElement?.getRootNode() || DomDocumentHelper.getDocument();
-      if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+      if (!isDocumentOrShadowRoot(root)) return;
       const el = root.querySelector(getIdSelector(this.question.renderedId));
       if (!el) return;
       const buttons = el.querySelectorAll(".svc-item-value-controls__remove");

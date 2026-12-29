@@ -24,24 +24,26 @@ export class RenameUpdater {
   public onNameChanged(obj: Base, propertyName: string, oldValue: any): void {
     if (this.owner.isCreatingNewElement()) return;
     if (this.isObjQuestion(obj)) {
+      const scope = SurveyHelper.getNameScope(obj);
       if (propertyName === "name" && !obj["valueName"]) {
-        this.updateLogicOnQuestionNameChanged(oldValue, obj["name"]);
+        this.updateLogicOnQuestionNameChanged(oldValue, obj["name"], scope);
       }
       if (propertyName === "valueName") {
         const oldName = !!oldValue ? oldValue : obj["name"];
         const newName = !!obj["valueName"] ? obj["valueName"] : obj["name"];
-        this.updateLogicOnQuestionNameChanged(oldName, newName);
+        this.updateLogicOnQuestionNameChanged(oldName, newName, scope);
       }
       if (propertyName === "name" && obj.isDescendantOf("selectbase")) {
-        this.updateChoicesFromQuestionOnColumnNameChanged(oldValue, obj["name"]);
+        this.updateQuestionReferences("choicesFromQuestion", scope, oldValue, obj["name"]);
       }
       // A question a Filter Control can filter (survey-core finds the source by the same duck typing)
       if (propertyName === "name" && typeof obj["setControlFilter"] === "function") {
-        this.updateFilterTargetOnQuestionNameChanged(oldValue, obj["name"]);
+        this.updateFilterTarget(oldValue, obj["name"], scope);
       }
     }
     if (propertyName === "name" && obj.isDescendantOf("matrixdropdowncolumn")) {
       this.updateLogicOnColumnNameChanged(obj, oldValue, obj["name"]);
+      this.updateQuestionReferences("choicesFromQuestion", SurveyHelper.getNameScope(obj), oldValue, obj["name"]);
     }
     // A Filter Control's fields entry names a field of its target by its key (valueName || name), a nested one
     // by its path ({address.city}): a changed key keeps its entries, in the same undo step.
@@ -49,11 +51,11 @@ export class RenameUpdater {
       this.updateFilterFieldsOnKeyChanged(obj, propertyName, oldValue);
     }
     // A Filter Control's fields entries are of its target question: a new one gets the entries of its visible
-    // fields, in the same undo step - not a rename of the target (updateFilterTargetOnQuestionNameChanged), not
+    // fields, in the same undo step - not a rename or a deletion of the target (updateFilterTarget), not
     // undo or redo, which bring the entries back with the step. Fields left out are written first, as the old
     // target's visible fields, outside the undo history: undo brings back that list (survey-library spec G).
     if (propertyName === "targetQuestion" && obj.isDescendantOf("filter") && oldValue !== obj["targetQuestion"] &&
-      !this.isRenamingFilterTarget && !this.owner.isProcessingUndoRedo()) {
+      !this.isUpdatingFilterTarget && !this.owner.isProcessingUndoRedo()) {
       this.replaceFilterFields(obj, oldValue);
     }
     // A Filter Control's defaultPreset names a preset: a renamed default preset stays the default one,
@@ -69,7 +71,8 @@ export class RenameUpdater {
     this.clearSurveyLogicForUpdate(obj, propertyName, newValue);
     this.updateSurveyLogicValues(obj, propertyName, oldValue);
   }
-  public onRemoved(obj: any): void {
+  // scope: the name scope the object was in, as a deleted object has none
+  public onRemoved(obj: any, scope: Question): void {
     if (!settings.logic.updateExpressionsOnDeleting.question) return;
     var objType = SurveyHelper.getObjectType(obj);
     var questions;
@@ -81,7 +84,9 @@ export class RenameUpdater {
     if (!questions) return;
     var logic = new SurveyLogic(<any>this.owner.survey, <any>this.owner.creatorOptions);
     for (var i = 0; i < questions.length; i++) {
-      logic.removeQuestion(questions[i].getValueName());
+      logic.removeQuestion(questions[i].getValueName(), scope);
+      this.updateQuestionReferences("choicesFromQuestion", scope, questions[i].name, undefined);
+      this.updateFilterTarget(questions[i].name, undefined, scope);
     }
   }
   public clearLogic(): void {
@@ -129,10 +134,10 @@ export class RenameUpdater {
     }
     this.surveyLogicRenaming = false;
   }
-  private updateLogicOnQuestionNameChanged(oldName: string, newName: string) {
+  private updateLogicOnQuestionNameChanged(oldName: string, newName: string, scope: Question) {
     if (oldName === newName || !settings.logic.updateExpressionsOnChanging.questionName) return;
     this.surveyLogicRenaming = true;
-    this.getSurveyLogicForUpdate().renameQuestion(oldName, newName);
+    this.getSurveyLogicForUpdate().renameQuestion(oldName, newName, scope);
     this.surveyLogicRenaming = false;
   }
   private updateLogicOnColumnNameChanged(column: Base, oldName: string, newName: string) {
@@ -141,26 +146,28 @@ export class RenameUpdater {
     this.getSurveyLogicForUpdate().renameColumn(<MatrixDropdownColumn>column, oldName);
     this.surveyLogicRenaming = false;
   }
-  private updateChoicesFromQuestionOnColumnNameChanged(oldName: string, newName: string) {
-    const questions = this.owner.getAllQuestions();
-    questions.forEach(q => {
-      if (q.choicesFromQuestion === oldName) {
-        q.choicesFromQuestion = newName;
+  // choicesFromQuestion or targetQuestion: "city" is the survey's question, "panel.city" and "row.city" are of the
+  // record the property is in. Without a new name the reference is cleared.
+  private updateQuestionReferences(propertyName: string, scope: Question, oldName: string, newName: string): void {
+    if (!oldName || oldName === newName) return;
+    const prefix = SurveyHelper.getNameScopePrefix(scope);
+    const update = (obj: any): void => {
+      if (obj[propertyName] === prefix + oldName && (!scope || SurveyHelper.getNameScope(obj) === scope)) {
+        obj[propertyName] = !!newName ? prefix + newName : undefined;
       }
+    };
+    this.owner.getAllQuestions().forEach(q => {
+      update(q);
+      if (q.isDescendantOf("matrixdropdownbase")) q["columns"].forEach(update);
     });
   }
-  private isRenamingFilterTarget: boolean = false;
-  private updateFilterTargetOnQuestionNameChanged(oldName: string, newName: string) {
-    if (!oldName || oldName === newName) return;
-    this.isRenamingFilterTarget = true;
+  private isUpdatingFilterTarget: boolean = false;
+  private updateFilterTarget(oldName: string, newName: string, scope: Question) {
+    this.isUpdatingFilterTarget = true;
     try {
-      this.owner.getAllQuestions().forEach(q => {
-        if (q.isDescendantOf("filter") && q["targetQuestion"] === oldName) {
-          q["targetQuestion"] = newName;
-        }
-      });
+      this.updateQuestionReferences("targetQuestion", scope, oldName, newName);
     } finally {
-      this.isRenamingFilterTarget = false;
+      this.isUpdatingFilterTarget = false;
     }
   }
   private replaceFilterFields(filter: any, oldTarget: string): void {

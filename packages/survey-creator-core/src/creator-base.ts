@@ -2475,21 +2475,24 @@ export class SurveyCreatorModel extends Base
         parentObj.getType(),
         obj.ownerPropertyName || propertyName
       );
-      let allowEdit = true;
-      if (parentObj instanceof QuestionSelectBase) allowEdit = (parentObj as QuestionSelectBase).isItemInList(obj);
+      // Rows that are not in the list yet (the "new item" row, None, Other, Select All):
+      // editing their text adds the choice, so adding must be allowed
+      const selectQuestion = parentObj instanceof QuestionSelectBase ? parentObj as QuestionSelectBase : null;
+      const isPendingChoice = !!selectQuestion && !selectQuestion.isItemInList(obj);
+      if (isPendingChoice && obj === selectQuestion.newItem && this.maxChoices > 0 && selectQuestion.choices.length >= this.maxChoices) return false;
 
       const allowQuestionOperations = this.getElementAllowOperations(parentObj);
       if (allowQuestionOperations.allowEdit === false)
         return false;
 
-      const options: ICollectionItemAllowOperations = { allowDelete: true, allowEdit: allowEdit, allowAdd: true };
+      const options: ICollectionItemAllowOperations = { allowDelete: true, allowEdit: true, allowAdd: true };
       this.onCollectionItemAllowingCallback(parentObj,
         property,
         parentObj.getPropertyValue(parentProperty?.name),
         obj,
         options
       );
-      if (options.allowEdit === false) {
+      if (options.allowEdit === false || isPendingChoice && options.allowAdd === false) {
         return false;
       }
 
@@ -2692,6 +2695,7 @@ export class SurveyCreatorModel extends Base
     this.dragDropSurveyElements.onGetMaxNestedPanels = (): number => { return this.maxNestedPanels; };
     this.dragDropSurveyElements.onGetMaxPanelNestingLevel = (): number => { return this.maxPanelNestingLevel; };
     this.dragDropSurveyElements.onDragOverLocationCalculating = (options) => { this.onDragOverLocationCalculating.fire(this, options); };
+    this.dragDropSurveyElements.onElementMoving = (element, scope) => { this.updateNamesOnMoving(element, scope); };
     let isDraggedFromToolbox = false;
     this.dragDropSurveyElements.onDragStart.add((sender, options) => {
       const element = sender.draggedElement;
@@ -2813,7 +2817,7 @@ export class SurveyCreatorModel extends Base
       get survey(): SurveyModel { return creator.survey; },
       creatorOptions: creator,
       getAllQuestions: (): Array<Question> => creator.nameGenerator.getAllQuestions(),
-      isCreatingNewElement: (): boolean => creator.isCreatingNewElement,
+      isCreatingNewElement: (): boolean => creator.isCreatingNewElement || !!creator.undoRedoManager?.isChangingMovedNames,
       isProcessingUndoRedo: (): boolean => creator.isProcessingUndoRedo,
       runWithoutUndoRedo: (func: () => void): void => creator.runWithoutUndoRedo(func),
       createSurveyLogic: (): SurveyLogic => creator.createSurveyLogicForUpdate()
@@ -2856,13 +2860,30 @@ export class SurveyCreatorModel extends Base
   @ignoreUndoRedo()
   private doOnQuestionAdded(question: Question, parentPanel: any) {
     this.isCreatingNewElement = true;
-    question.name = this.nameGenerator.generateUniqueName(question, question.name);
+    question.name = this.nameGenerator.generateUniqueName(question, question.name, SurveyHelper.getNameScope(question));
     this.isCreatingNewElement = false;
     var page = this.getPageByElement(question);
     if (!page) return;
     var options = { question: question, page: page, reason: this.addNewElementReason };
     this.addNewElementReason = undefined;
     this.onQuestionAdded.fire(this, options);
+  }
+  onElementPageChanging(element: Base, page: Base): void {
+    this.updateNamesOnMoving(<any>element, SurveyHelper.getNameScope(page));
+  }
+  private updateNamesOnMoving(element: SurveyElement, scope: Question): void {
+    if (SurveyHelper.getNameScope(element) !== scope && this.updateTakenNames(element, scope)) {
+      this.undoRedoManager?.reportMovedNames();
+    }
+  }
+  private updateTakenNames(element: SurveyElement, scope: Question): boolean {
+    // A move doesn't rewrite expressions
+    this.isCreatingNewElement = true;
+    try {
+      return this.nameGenerator.updateMovingElement(element, scope);
+    } finally {
+      this.isCreatingNewElement = false;
+    }
   }
   public onElementTypeRestrictionChanged: EventBase<SurveyCreatorModel, any> = this.addCreatorEvent<SurveyCreatorModel, any>();
   private doOnElementsChanged(type: string): void {
@@ -3298,6 +3319,11 @@ export class SurveyCreatorModel extends Base
     };
     this.onQuestionConverting.fire(this, options);
     const newQuestion = <Question>QuestionConverter.convertObject(obj, className, options.json, this.getDefaultElementJSON(className), defaultJSON);
+    if (newQuestion?.isPanel) {
+      // The questions of a template are now among the ones of the survey. The undo step holds the converted element
+      // with its new names already.
+      this.runWithoutUndoRedo(() => this.updateTakenNames(newQuestion, SurveyHelper.getNameScope(newQuestion)));
+    }
     return newQuestion;
   }
   private getDefaultElementJSON(elType: string): any {
@@ -3527,6 +3553,7 @@ export class SurveyCreatorModel extends Base
   private isCopyingPage: boolean;
 
   protected deleteObjectCore(obj: any) {
+    const scope = SurveyHelper.getNameScope(obj);
     if (obj.isPage) {
       var newPage = this.getNextPage(obj);
       obj.delete(false);
@@ -3545,7 +3572,7 @@ export class SurveyCreatorModel extends Base
       type: "OBJECT_DELETED",
       target: obj
     });
-    this.updateConditionsOnRemove(obj);
+    this.updateConditionsOnRemove(obj, scope);
   }
   private getNextPage(page: PageModel): PageModel {
     var index = this.survey.pages.indexOf(page);
@@ -3563,8 +3590,8 @@ export class SurveyCreatorModel extends Base
     if (!this.checkOnElementDeleting(obj)) return;
     this.deleteObjectCore(obj);
   }
-  protected updateConditionsOnRemove(obj: any) {
-    this.renameUpdater.onRemoved(obj);
+  protected updateConditionsOnRemove(obj: any, scope: Question) {
+    this.renameUpdater.onRemoved(obj, scope);
   }
   private checkOnElementDeleting(obj: any): boolean {
     const options = {
@@ -4089,7 +4116,8 @@ export class SurveyCreatorModel extends Base
       objIndex--;
     }
     if (obj["questions"]) {
-      obj["questions"].forEach(q => this.updateConditionsOnRemove(q));
+      const scope = SurveyHelper.getNameScope(obj);
+      obj["questions"].forEach(q => this.updateConditionsOnRemove(q, scope));
     }
     obj["delete"](false);
     if (parent.isPage && (this.pageEditMode === "single" || (elements.length === 0 && this.pageEditMode !== "bypage"))) {
@@ -4140,11 +4168,9 @@ export class SurveyCreatorModel extends Base
     if (SurveyHelper.getObjectType(obj) === ObjType.Unknown) return null;
     var hasError = false;
     if (SurveyHelper.getObjectType(obj) === ObjType.Column) {
-      hasError = !!(<any>obj).colOwner
-        ? !this.nameGenerator.isNameUniqueInArray((<any>obj).colOwner.columns, obj, value)
-        : false;
+      hasError = !!(<any>obj).colOwner && !this.nameGenerator.isNameUnique(obj, value, (<any>obj).colOwner);
     } else {
-      hasError = this.nameGenerator.generateUniqueName(obj, value) !== value;
+      hasError = this.nameGenerator.generateUniqueName(obj, value, SurveyHelper.getNameScope(obj)) !== value;
     }
 
     return hasError ? this.getLocString("pe.propertyNameIsNotUnique") : null;
