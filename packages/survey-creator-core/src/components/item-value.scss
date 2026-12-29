@@ -145,6 +145,10 @@
       inset-inline-start: calc(
         var(--sjs2-size-x300) + var(--sjs2-spacing-x100) + var(--svc-item-value-decorator-size) / 2
       );
+      // 1lh in the custom property is resolved on this button. Match the choice label so a
+      // unitless line-height token still yields the label line box, including design-surface zoom.
+      font-size: var(--sjs2-typography-font-size-component-label-content);
+      line-height: var(--sjs2-typography-line-height-component-label-content);
       top: var(--svc-item-value-action-top);
       margin: 0;
       transform: translate(-50%, -50%);
@@ -413,6 +417,9 @@
     .svc-item-value-wrapper.svc-item-value-wrapper {
       margin-left: 0;
       padding-right: var(--sjs2-size-x400);
+      // Left controls are taken out of flow on these layouts; the default gap would
+      // still shift the choice right of the add / remove button on the decorator.
+      gap: 0;
     }
 
     // The left controls take no space: the drag handle is on the right, and the add / remove
