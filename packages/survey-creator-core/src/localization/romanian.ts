@@ -308,8 +308,8 @@ export const roStrings = {
     translationClearAll: "Șterge totul",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Ștergi toate traducerile pentru {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Nu vei putea să-l restaurezi",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Poți restaura aceste traduceri cu butonul „Anulează” din bara de instrumente.",
     // [Auto-translated] "Actions"
     translationActions: "Acțiuni",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export const roStrings = {
     valueFalse: "O valoare de salvat în rezultatele chestionarului atunci când respondenții oferă un răspuns negativ.",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Nu este recomandat să dezactivați această opțiune, deoarece suprascrie Previzualizarea imaginii și face dificilă pentru utilizator înțelegerea dacă fișierele au fost încărcate.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Adaugă un meniu derulant fiecărei opțiuni clasate pentru a-i seta poziția fără a trage.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Activați pentru a clasifica doar opțiunile selectate. Utilizatorii vor trage elementele selectate din lista de opțiuni pentru a le ordona în zona de clasificare.",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export const roStrings = {
     backgroundImageAttachment: "Atașament imagine de fundal", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Opacitatea fundalului", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Activează meniul derulant clasament",
     // "Allow selective ranking"
     selectToRankEnabled: "Permite clasificarea selectivă",
     // "Ranking area alignment"

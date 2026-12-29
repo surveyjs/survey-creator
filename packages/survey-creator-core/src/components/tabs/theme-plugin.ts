@@ -435,6 +435,7 @@ export class ThemeTabPlugin implements ICreatorPlugin {
       this.resetTheme.enabled = getThemeFullName(sender.defaultSessionTheme) !== getThemeFullName(options.theme);
       this.saveThemeAction.enabled = true;
       this.onThemeSelected.fire(this, options);
+      this.notifyThemeModified("theme", options.theme);
       if (this.creator.autoSaveEnabled) {
         this.processAutoSave();
       }
@@ -455,6 +456,7 @@ export class ThemeTabPlugin implements ICreatorPlugin {
       this.resetTheme.enabled = true;
       this.saveThemeAction.enabled = true;
       this.onThemePropertyChanged.fire(this, options);
+      this.notifyThemeModified(options.name, options.value);
       if (this.creator.autoSaveEnabled) {
         this.processAutoSave();
       }
@@ -764,6 +766,10 @@ export class ThemeTabPlugin implements ICreatorPlugin {
     this.creator.footerToolbar.actions.push(this.themeSettingsAction);
   }
 
+  // Not creator.setModified(): a theme has its own pending flag and auto-save, it does not make the survey modified.
+  private notifyThemeModified(name: string, newValue: any): void {
+    this.creator.onModified.fire(this.creator, { type: "THEME_MODIFIED", target: this.themeModel, name: name, newValue: newValue });
+  }
   private syncTheme(theme: ITheme) {
     const newTheme = theme || this.themeModel.toJSON();
     this.creator.theme = newTheme;

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { url, test, expect, getJSON, getBarItemByTitle, getListItemByText } from "../helper";
 import {
   twoPagesJson as json, openTranslation, setMachineTranslationHandler, getTranslationRequests, answerTranslationRequest,
@@ -49,9 +49,7 @@ function getStringsFilterItem(page, text: string) {
 function getStringsFilterRadio(page, text: string) {
   return getStringsDialog(page).getByRole("radio", { name: text });
 }
-// The Translation tab has no undo UI: the toolbar's Undo / Redo actions and the Ctrl+Z / Ctrl+Y
-// shortcuts belong to the Designer tab (UndoRedoPlugin, affectedTab: "designer"). So the tests call
-// the creator's API.
+// The creator's API. The shortcuts have a test of their own.
 async function undo(page) {
   await page.evaluate(() => (window as any).creator.undo());
 }
@@ -197,7 +195,7 @@ test.describe(title, () => {
     const alert = page.locator(".svc-creator-confirm-dialog");
     await expect(alert).toBeVisible();
     await expect(alert.locator(".svc-creator-confirm-dialog__title")).toHaveText("Clear all translations for Deutsch?");
-    await expect(alert.locator(".svc-creator-confirm-dialog__message")).toHaveText("You will not be able to restore it");
+    await expect(alert.locator(".svc-creator-confirm-dialog__message")).toHaveText("You can restore these translations with Undo.");
     await expect(alert.locator(".svc-creator-confirm-dialog__icon--danger")).toBeVisible();
     await alert.getByRole("button", { name: "Cancel" }).click();
     await expect(alert).toHaveCount(0);
@@ -341,6 +339,62 @@ test.describe(title, () => {
     await expect(progress).toHaveText("2 of 5 strings translated");
     await expect(getTargetChoiceEditor(page, "q2", "Element 1")).toBeVisible();
     expect((await getJSON(page)).pages[0].elements[1].choices[0]).toEqual({ value: "Item 1", text: { de: "Element 1" } });
+  });
+
+  test("undo and redo: Ctrl+Z and Ctrl+Y work in an inline editor and when no element has the focus, #8306", async ({ page }) => {
+    await openTranslation(page);
+    const getGerman = async () => (await getJSON(page)).pages[0].elements[0].title.de;
+    const isFocusOnBody = () => page.evaluate(() => document.activeElement === document.body);
+    const editor = page.locator(".st-side-by-side__target [data-name=q1] .sv-string-editor").first();
+    await typeIntoStringEditor(page, editor, "Neu");
+    expect(await getGerman()).toBe("Neu");
+
+    // Ctrl+Enter has left the editor
+    expect(await isFocusOnBody()).toBe(true);
+    await page.keyboard.press("Control+z");
+    await expect(editor).toHaveText("Frage 1");
+    expect(await getGerman()).toBe("Frage 1");
+    await page.keyboard.press("Control+y");
+    await expect(editor).toHaveText("Neu");
+    expect(await getGerman()).toBe("Neu");
+
+    // The focus stays in the editor
+    await editor.click();
+    await page.keyboard.press("Control+z");
+    await expect(editor).toHaveText("Frage 1");
+    await expect(editor).toBeFocused();
+    expect(await getGerman()).toBe("Frage 1");
+    await page.keyboard.press("Control+y");
+    await expect(editor).toHaveText("Neu");
+    await expect(editor).toBeFocused();
+    expect(await getGerman()).toBe("Neu");
+
+    // The text being typed is one step; typing goes on after it is taken back. Another string: quick edits
+    // of the same one are merged into one step (UndoRedoAction.maximumMergeTime)
+    const untranslated = page.locator(".st-side-by-side__target [data-name=q2] .sv-string-editor").first();
+    await expect(untranslated).toHaveText("q2");
+    await untranslated.click();
+    await page.keyboard.type("Getippt");
+    await page.keyboard.press("Control+z");
+    await expect(untranslated).toHaveText("q2");
+    await expect(untranslated).toBeFocused();
+    expect((await getJSON(page)).pages[0].elements[1].title).toBeUndefined();
+    expect(await getGerman()).toBe("Neu");
+    await page.keyboard.type("Fertig");
+    await page.keyboard.press("Control+Enter");
+    await expect(untranslated).toHaveText("Fertig");
+    expect((await getJSON(page)).pages[0].elements[1].title.de).toBe("Fertig");
+  });
+
+  test("undo: Ctrl+Z after Clear all brings the texts back, #8306", async ({ page }) => {
+    await openTranslation(page);
+    await page.locator(".svc-side-bar").getByRole("button", { name: "Clear All" }).click();
+    await page.locator(".svc-creator-confirm-dialog").getByRole("button", { name: "Clear" }).click();
+    await expect(page.locator(".svc-creator-confirm-dialog")).toHaveCount(0);
+    expect((await getJSON(page)).pages[0].elements[0].title).toBe("Question 1");
+    await page.keyboard.press("Control+z");
+    await expect(getTargetTextEditor(page, "Frage 1")).toBeVisible();
+    expect((await getJSON(page)).pages[0].elements[0].title.de).toBe("Frage 1");
   });
 
   test("undo and redo: an edit in the element strings dialog goes back in its open cell, and in the pane after it closes", async ({ page }) => {
@@ -546,6 +600,46 @@ test.describe(title, () => {
     expect(resultJson.pages[0].elements[0].title.de).toEqual("Frage 1 neu");
     expect(resultJson.pages[0].elements[0].title.default).toEqual("Question 1");
     await expect(page.locator(".st-side-by-side__source").getByText("Question 1")).toBeVisible();
+  });
+
+  test("choice panels: both panes show the elements of a choice, aligned, and a nested title is edited in the target pane", async ({ page }) => {
+    await openTranslation(page, {
+      locale: "de",
+      pages: [{
+        name: "page1",
+        elements: [{
+          type: "radiogroup", name: "q1", title: { default: "Q1 title", de: "Q1 Titel" },
+          choices: [
+            {
+              value: "a", text: { default: "Choice A", de: "Wahl A" },
+              elements: [
+                { type: "text", name: "nestedQ", title: "Nested question" },
+                { type: "panel", name: "nestedPanel", title: "Nested panel", elements: [{ type: "comment", name: "deepQ", title: "Deep question", description: "Deep desc" }] }
+              ]
+            },
+            { value: "b", text: "Choice B" }
+          ]
+        }]
+      }]
+    });
+    const source = page.locator(".st-side-by-side__source");
+    const target = page.locator(".st-side-by-side__target");
+    for (const pane of [source, target]) {
+      await expect(pane.locator(".sd-question[data-name=nestedQ]")).toBeVisible();
+      await expect(pane.locator(".sd-question[data-name=deepQ]")).toBeVisible();
+    }
+    // The rows of the nested elements line up across the panes.
+    await expect(async () => {
+      for (const name of ["nestedQ", "deepQ"]) {
+        const sourceBox = (await source.locator(".sd-question[data-name=" + name + "]").boundingBox())!;
+        const targetBox = (await target.locator(".sd-question[data-name=" + name + "]").boundingBox())!;
+        expect(Math.abs(sourceBox.y - targetBox.y)).toBeLessThanOrEqual(1);
+      }
+    }).toPass();
+    await typeIntoStringEditor(page, target.locator(".sd-question[data-name=nestedQ] .sv-string-editor").getByText("Nested question"), "Verschachtelte Frage");
+    const resultJson = await getJSON(page);
+    expect(resultJson.pages[0].elements[0].choices[0].elements[0].title).toEqual({ default: "Nested question", de: "Verschachtelte Frage" });
+    await expect(source.locator(".sd-question[data-name=nestedQ]").getByText("Nested question")).toBeVisible();
   });
 
   test("source pane is read-only", async ({ page }) => {
@@ -987,6 +1081,95 @@ test.describe(title + " choices", () => {
     expect(resultJson.pages[0].elements[1].choices[0].text.de).toEqual("AA de");
     expect(resultJson.pages[0].elements[1].choices[0].text.default).toEqual("AA");
     await expect(page.locator(".st-side-by-side__source [data-name=q5]").getByText("AA", { exact: true })).toBeVisible();
+  });
+
+  test("html question: the article styles of the content apply to the text, not to the rich text toolbar", async ({ page }) => {
+    await openTranslation(page, { locale: "de", elements: [{ type: "html", name: "q1", html: "<p>Terms and conditions</p>" }] });
+    const q1 = page.locator(".st-side-by-side__target .sd-question[data-name=q1]");
+    const editor = q1.locator(".sv-string-editor");
+    await expect(editor).toHaveClass(/sd-html/);
+    await editor.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    const toolbar = q1.locator(".sd-rich-text__toolbar");
+    await expect(toolbar).toBeVisible();
+    // 16px icons in x-small buttons: 32px. A button of an html content is 88px wide and has a shadow.
+    const bold = toolbar.getByRole("button", { name: "Bold" });
+    await expect(bold).toHaveCSS("box-shadow", "none");
+    const boldBox = (await bold.boundingBox())!;
+    expect([Math.round(boldBox.width), Math.round(boldBox.height)]).toEqual([32, 32]);
+
+    await toolbar.getByRole("button", { name: "Link" }).first().click();
+    const popupTitle = page.locator(".sd-rich-text__link-popup .sd-rich-text__link-question-title").first();
+    await expect(popupTitle).toBeVisible();
+    await expect(popupTitle).toHaveCSS("font-size", "12px");
+  });
+
+  test("html question: edited in place with its translate action; html with a table is translated in the strings dialog", async ({ page }) => {
+    const tableHtml = "<table><tbody><tr><td>Cell</td></tr></tbody></table>";
+    await openTranslation(page, {
+      locale: "de",
+      elements: [
+        { type: "html", name: "q1", html: "<p>Terms and <b>conditions</b></p>" },
+        { type: "html", name: "q2", html: tableHtml },
+        { type: "html", name: "q3" }
+      ]
+    });
+    const getHtml = (index: number) => page.evaluate((i) => (window as any).creator.JSON.pages[0].elements[i].html, index);
+    const source = page.locator(".st-side-by-side__source");
+    const target = page.locator(".st-side-by-side__target");
+    const q1 = target.locator(".sd-question[data-name=q1]");
+    const q2 = target.locator(".sd-question[data-name=q2]");
+    const editor = q1.locator(".sv-string-editor");
+    await expect(q1.locator(".svc-string-editor--untranslated")).toBeVisible();
+    await expect(q1.locator(".svc-translation-state--untranslated")).toBeVisible();
+    await expect(source.locator(".sv-string-editor")).toHaveCount(0);
+    await expect(source.locator(".svc-translation-state")).toHaveCount(0);
+    await expect(target.locator(".sd-question[data-name=q3] .svc-translation-state")).toHaveCount(0);
+
+    // The text starts on the same line in both panes.
+    await expect(async () => {
+      const sourceBox = (await source.locator(".sd-question[data-name=q1] b").boundingBox())!;
+      const targetBox = (await editor.locator("b").boundingBox())!;
+      expect(Math.abs(sourceBox.y - targetBox.y)).toBeLessThanOrEqual(1);
+    }).toPass();
+
+    // Entering and leaving the text stores nothing.
+    await editor.click();
+    await expect(editor).toBeFocused();
+    await editor.blur();
+    await expect(q1.locator(".svc-string-editor--untranslated")).toBeVisible();
+    expect(await getHtml(0)).toBe("<p>Terms and <b>conditions</b></p>");
+
+    await editor.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await expect(q1.locator(".sd-rich-text__toolbar")).toBeVisible();
+    await page.keyboard.type("Bedingungen");
+    await editor.blur();
+    await expect.poll(async () => (await getHtml(0)).de || "").toContain("Bedingungen");
+    await expect(q1.locator(".svc-string-editor--untranslated")).toHaveCount(0);
+    await expect(q1.locator(".svc-translation-state--translated")).toBeVisible();
+    await expect(source.locator(".sd-question[data-name=q1]")).toContainText("Terms and conditions");
+
+    // The rich text editor would drop the table: it is rendered, muted, and the dialog edits its source.
+    await expect(q2.locator("table")).toBeVisible();
+    await expect(q2.locator(".sv-string-editor")).toHaveCount(0);
+    const getColor = (locator: Locator) => locator.evaluate(el => getComputedStyle(el).color);
+    const sourceColor = await getColor(source.locator(".sd-question[data-name=q2] td"));
+    const untranslatedColor = await getColor(q2.locator("td"));
+    expect(untranslatedColor).not.toBe(sourceColor);
+    await q2.locator("td").click();
+    await expect(getStringsDialog(page).locator("textarea").last()).toHaveAttribute("placeholder", tableHtml);
+    await clickDone(getStringsDialog(page));
+    await q2.locator(".svc-translation-state").click();
+    const dialog = getStringsDialog(page);
+    const cell = dialog.locator("textarea").last();
+    await expect(cell).toHaveAttribute("placeholder", tableHtml);
+    await cell.fill(tableHtml.replace("Cell", "Zelle"));
+    await cell.blur();
+    await clickDone(dialog);
+    await expect(q2.locator("td")).toHaveText("Zelle");
+    expect(await getColor(q2.locator("td"))).toBe(sourceColor);
+    expect(await getHtml(1)).toEqual({ default: tableHtml, de: tableHtml.replace("Cell", "Zelle") });
   });
 
   test("question strings dialog: title bar, Used / All Strings switch, three columns, target edit updates the column choice translation", async ({ page }) => {

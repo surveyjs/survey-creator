@@ -464,6 +464,29 @@ test("item value no pointer down on new or editable", (): any => {
   itemNoneAdorner.onPointerDown(fakePointerDownEvent);
   expect(log).toEqual("->onPointerDown_1");
 });
+test("item value: a choice is dragged from any place of its row except its text and its buttons", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "checkbox", name: "q1", choices: [1, 2, 3] }] };
+  const question = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
+  const adorner = new ItemValueWrapperViewModel(creator, question, question.visibleChoices[1]);
+  let log = "";
+  adorner["dragOrClickHelper"].onPointerDown = () => log += "->drag";
+
+  const row = document.createElement("div");
+  row.innerHTML = "<button class='svc-item-value-controls__remove'><svg><use></use></svg></button><span class='label'><span contenteditable='true'>2</span></span><span class='empty'></span>";
+  const down = (selector: string) => adorner.onPointerDown(<any>{ target: row.querySelector(selector) });
+
+  down(".empty");
+  expect(log, "an empty place of the row").toEqual("->drag");
+  down(".label");
+  expect(log, "the label around the text").toEqual("->drag->drag");
+  down("[contenteditable]");
+  expect(log, "the text").toEqual("->drag->drag");
+  down("button");
+  expect(log, "a button").toEqual("->drag->drag");
+  down("use");
+  expect(log, "the icon inside a button").toEqual("->drag->drag");
+});
 test("item value no pointer down on None, Select All items", (): any => {
   const creator = new CreatorTester();
   creator.JSON = {
@@ -1802,4 +1825,22 @@ test("Adorner should react on calling function of choiceItem", (): any => {
   expect(choiceItem.onExpandPanelAtDesign.length).toBe(1);
   adorner.dispose();
   expect(choiceItem.onExpandPanelAtDesign.length).toBe(0);
+});
+test("item value: a click on a choice that is not added yet does not add it", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "checkbox", name: "q1", choices: ["Item 1", "Item 2"] }] };
+  const question = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
+  const newItemAdorner = new ItemValueWrapperViewModel(creator, question, question.newItem);
+  const noneAdorner = new ItemValueWrapperViewModel(creator, question, question.visibleChoices.filter(c => c === question.noneItem)[0]);
+  expect(newItemAdorner.allowAdd).toBeTruthy();
+  expect(noneAdorner.allowAdd).toBeTruthy();
+
+  const click = <any>{ target: {}, stopPropagation: () => { } };
+  newItemAdorner.select(newItemAdorner, click);
+  expect(question.choices.length).toBe(2);
+  noneAdorner.select(noneAdorner, click);
+  expect(question.showNoneItem).toBeFalsy();
+
+  newItemAdorner.dispose();
+  noneAdorner.dispose();
 });

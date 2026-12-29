@@ -253,7 +253,7 @@ describe("rich text editing", () => {
     expect(untouched.survey.getQuestionByName("q").title).toBe("word");
   });
 
-  test("rich string editor allows Ctrl+B/Ctrl+I, still blocks Ctrl+Z, and Enter commits outside a list item", () => {
+  test("rich string editor allows Ctrl+B/Ctrl+I, takes Ctrl+Z from the browser, and Enter commits outside a list item", () => {
     const creator = new CreatorTester();
     creator.JSON = { elements: [{ type: "text", name: "q", title: "Title" }] };
     const model = createStringEditorViewModel(creator.survey.locCompletedHtml, creator);
@@ -268,6 +268,8 @@ describe("rich text editing", () => {
     const undo = keyEvent(90, { ctrlKey: true, target: element });
     model.onKeyDown(undo);
     expect(undo.prevented).toBe(true);
+    // Ctrl+Z leaves the editor for a moment, to commit the text
+    blurred = false;
 
     const plainCreator = new CreatorTester();
     plainCreator.JSON = { elements: [{ type: "text", name: "q", title: "Title" }] };
@@ -315,6 +317,41 @@ describe("rich text editing", () => {
       expect(inlineBlurred).toBe(false);
       expect(inlineEnter.stopped).toBe(false);
     });
+    element.remove();
+  });
+
+  test("Ctrl+Z in a rich editor: an untouched text is not committed, a typed one is one step, #8306", () => {
+    const creator = new CreatorTester();
+    creator.JSON = { elements: [{ type: "html", name: "q", html: "<p>Hello</p>" }, { type: "text", name: "q2", title: "Old" }] };
+    const question = creator.survey.getQuestionByName("q");
+    const q2 = creator.survey.getQuestionByName("q2");
+    q2.title = "New";
+    const model = createStringEditorViewModel(question.locHtml, creator);
+    model.setLocString(question.locHtml);
+    const element = document.createElement("div");
+    element.innerHTML = "<p>Hello</p>";
+    document.body.appendChild(element);
+    model.blurEditor = () => model.onBlur({ target: element, relatedTarget: null });
+    const press = (keyCode: number): void => { model.onKeyDown(keyEvent(keyCode, { ctrlKey: true, target: element })); };
+
+    // Leaving the editor writes "Hello": the undo would take back this change only, and again on every press
+    model.onFocus({ target: element });
+    press(90);
+    expect(question.html).toBe("<p>Hello</p>");
+    expect(q2.title).toBe("Old");
+    expect(creator.undoRedoManager.canUndo()).toBe(false);
+    model.onFocus({ target: element });
+    press(89);
+    expect(q2.title).toBe("New");
+
+    model.onFocus({ target: element });
+    element.innerHTML = "<p>Hello <strong>there</strong></p>";
+    press(90);
+    expect(question.html).toBe("<p>Hello</p>");
+    expect(q2.title).toBe("New");
+    model.onFocus({ target: element });
+    press(89);
+    expect(question.html).toBe("Hello <strong>there</strong>");
     element.remove();
   });
 
@@ -604,9 +641,10 @@ describe("rich text editing", () => {
     const model = createStringEditorViewModel(question.locHtml, creator);
     model.setLocString(question.locHtml);
     const element = document.createElement("div");
-    element.innerHTML = "<p>Hello <strong>there</strong></p>";
+    element.innerHTML = "<p>Hello</p>";
     document.body.appendChild(element);
     model.onFocus({ target: element });
+    element.innerHTML = "<p>Hello <strong>there</strong></p>";
     model.onBlur({ target: element, relatedTarget: null });
 
     expect(question.html).toBe("<p>Hello</p>");
@@ -710,7 +748,7 @@ describe("rich text editing", () => {
     editor.detachFromUI();
   });
 
-  test("property grid keeps the source editor for html with markup the rich editor drops", () => {
+  test("property grid edits html of an html question as source, whatever markup it has", () => {
     const creator = new CreatorTester();
     creator.JSON = {
       elements: [
@@ -722,10 +760,10 @@ describe("rich text editing", () => {
     const rich = PropertyGridEditorCollection.getJSON(creator.survey.getQuestionByName("rich"), htmlProperty, creator);
     expect(rich.type).toBe("comment");
     const simple = PropertyGridEditorCollection.getJSON(creator.survey.getQuestionByName("simple"), htmlProperty, creator);
-    expect(simple.type).toBe("richtext");
+    expect(simple.type).toBe("comment");
   });
 
-  test("the design surface edits an html question in place only when its html can be edited as rich text", () => {
+  test("an html question has the same wrapper whatever its markup is: the wrapper switches to the rendered html", () => {
     const creator = new CreatorTester();
     creator.JSON = {
       elements: [
@@ -735,9 +773,10 @@ describe("rich text editing", () => {
       ]
     };
     const wrapper = (name: string): string => creator.survey.getElementWrapperComponentName(creator.survey.getQuestionByName(name));
-    expect(wrapper("rich")).toBe("svc-question");
-    expect(wrapper("simple")).toBe("svc-html-question");
-    expect(wrapper("empty")).toBe("svc-html-question");
+    const names = ["rich", "simple", "empty"];
+    names.forEach(name => expect(wrapper(name)).toBe("svc-html-question"));
+    creator.enableRichTextEdit = false;
+    names.forEach(name => expect(wrapper(name)).toBe("svc-question"));
   });
 
   test("a choice edited as its value stays plain text with inplaceEditChoiceValues", () => {
@@ -754,6 +793,42 @@ describe("rich text editing", () => {
       expect(choice.value).toBe("Item 1");
       expect(choice.text).toBe("Item 1");
       editor.detachFromUI();
+    });
+  });
+
+  test("a rich new item row adds a choice only when edited and restores its markup", () => {
+    withExampleTypes(() => {
+      const creator = new CreatorTester();
+      creator.JSON = { elements: [{ type: "checkbox", name: "q1", choices: ["Item 1"] }] };
+      const question = creator.survey.getQuestionByName("q1");
+      question.visibleChoices;
+      const newItem = question.newItem;
+      // Markdown is shown as markup and stored as its source, so the two differ even when nothing is typed
+      creator.survey.onTextMarkdown.add((_sender, options) => { options.html = options.text.replace(/\*\*(.*)\*\*/, "<strong>$1</strong>"); });
+      creator.onHtmlToMarkdown.add((_sender, options) => { options.text = options.html.replace(/<strong>(.*)<\/strong>/, "**$1**"); });
+      newItem.text = "Item **2**";
+      const editor = createStringEditorViewModel(newItem.locText, creator);
+      editor.setLocString(newItem.locText);
+      expect(editor.richTextMode).toBe("inline");
+      const element = document.createElement("div");
+      element.innerHTML = newItem.locText.renderedHtml;
+      document.body.appendChild(element);
+      try {
+        editor.onFocus({ target: element });
+        editor.onBlur({ target: element, relatedTarget: null });
+        expect(question.choices.length, "untouched markup is not a choice").toBe(1);
+        expect(element.innerHTML).toBe(newItem.locText.renderedHtml);
+
+        editor.onFocus({ target: element });
+        element.innerHTML = "<strong>Apple</strong>";
+        editor.onBlur({ target: element, relatedTarget: null });
+        expect(question.choices.length).toBe(2);
+        expect(question.choices[1].text).toBe("**Apple**");
+        expect(element.innerHTML).toBe(newItem.locText.renderedHtml);
+      } finally {
+        element.remove();
+        editor.dispose();
+      }
     });
   });
 

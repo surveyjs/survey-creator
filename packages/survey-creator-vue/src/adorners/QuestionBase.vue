@@ -66,7 +66,7 @@
       </div>
       <template v-if="model.needToRenderContent">
       <SvComponent
-        v-if="showQuestionContent !== false"
+        v-if="showQuestionContent !== false && !(isAdornerContent && isAdornerContent(model))"
         :is="'sv-template-renderer'"
         :componentName="componentName"
         :componentData="componentData"
@@ -89,7 +89,7 @@
         "
       ></SvComponent>
       <SvComponent
-        v-if="adornerComponent"
+        v-if="adornerComponent && (!isAdornerContent || isAdornerContent(model))"
         :is="adornerComponent"
         :model="model"
         :element="element"
@@ -124,6 +124,8 @@ const props = withDefaults(defineProps<{
   element: any;
   adornerComponent?: string;
   showQuestionContent?: boolean;
+  // The adorner component replaces the question content while this returns true, and is not rendered otherwise.
+  isAdornerContent?: (adorner: QuestionAdornerViewModel) => boolean;
   showPlaceholderComponent?: boolean;
   placeholderComponent?: string;
   getPlaceholderComponentData?: (adorner: QuestionAdornerViewModel) => any;

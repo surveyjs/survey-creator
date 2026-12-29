@@ -308,8 +308,8 @@ export var nbStrings = {
     translationClearAll: "Fjern alt",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Klarer du alle oversettelser for {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Du vil ikke kunne gjenopprette det",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Du kan gjenopprette disse oversettelsene med «Angre».",
     // [Auto-translated] "Actions"
     translationActions: "Handlinger",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var nbStrings = {
     valueFalse: "En verdi å lagre i undersøkelsesresultater når respondentene gir et negativt svar.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Det anbefales ikke at du deaktiverer dette alternativet, da det overstyrer forhåndsvisningsbildet og gjør det vanskelig for en bruker å forstå om filene er lastet opp.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Legger til en nedtrekksmeny til hvert rangert valg for å sette posisjonen uten å dra.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Aktiver for å rangere bare valgte valg. Brukere vil dra valgte elementer fra valglisten for å sortere dem innenfor rangeringsområdet.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var nbStrings = {
     backgroundImageAttachment: "Vedlegg til bakgrunnsbilde", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Ugjennomsiktighet i bakgrunnen", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Aktiver rangeringsnedtrekksmeny",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Tillat selektiv rangering",
     // [Auto-translated] "Ranking area alignment"

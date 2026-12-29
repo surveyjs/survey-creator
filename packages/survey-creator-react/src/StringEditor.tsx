@@ -143,12 +143,13 @@ export class SurveyLocStringEditor extends CreatorModelElement<any, any> {
       if (this.htmlValue.__html !== this.locString.renderedHtml) {
         this.htmlValue = { __html: this.locString.renderedHtml };
       }
+      const contentCss = this.baseModel.contentCss;
       const EditorTag = richMode === "block" ? "div" : "span";
       control = (
         <EditorTag
           role="textbox"
           ref={this.svStringEditorRef}
-          className="sv-string-editor sv-string-editor--html"
+          className={"sv-string-editor sv-string-editor--html" + (contentCss ? " " + contentCss : "")}
           contentEditable={this.contentEditable}
           spellCheck={false}
           aria-placeholder={this.placeholder}

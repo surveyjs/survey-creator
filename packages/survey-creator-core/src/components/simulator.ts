@@ -1,5 +1,6 @@
 import { Base, toCssClasses, property, SurveyModel } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
+import { isDocumentOrShadowRoot } from "../utils/root-node";
 
 import "./simulator.scss";
 import { DomDocumentHelper, DomWindowHelper } from "survey-core";
@@ -132,7 +133,7 @@ export class SurveySimulatorModel extends Base {
   }
   private zoomSimulator(type: "up" | "down" | "zero", event: any) {
     const root = event.target?.getRootNode() || DomDocumentHelper.getDocument();
-    if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+    if (!isDocumentOrShadowRoot(root)) return;
     event.preventDefault();
     this.changeZoomScale(type);
     const simulator = <HTMLElement>root.querySelector("#svd-simulator-wrapper");
@@ -141,7 +142,7 @@ export class SurveySimulatorModel extends Base {
   }
   public resetZoomParameters(): void {
     const root = this.survey.rootElement?.getRootNode() || DomDocumentHelper.getDocument();
-    if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+    if (!isDocumentOrShadowRoot(root)) return;
     this.currZoomScale = 1;
     const simulator = <HTMLElement>root.querySelector("#svd-simulator-wrapper");
     if (!!simulator) simulator.style.transform = "";

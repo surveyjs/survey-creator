@@ -1,8 +1,8 @@
-import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
+import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectProperty, property, ItemValue, ComputedUpdater, Event as SurveyEvent, Question, QuestionMultipleTextModel, MultipleTextItemModel, QuestionMatrixModel, QuestionMatrixDropdownModel, MatrixDropdownColumn, QuestionMatrixDynamicModel, QuestionSelectBase, QuestionImagePickerModel, QuestionHtmlModel, EventBase, CharacterCounter, toCssClasses } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
 import { editorLocalization } from "../editorLocalization";
 import { clearNewLines } from "../utils/utils";
-import { getNextColumnTitle, getNextItemText, getNextItemValue, getNextValue } from "../utils/creator-utils";
+import { getNextColumnTitle, getNextItemText, getNextItemValue, getNextValue, getSpecificChoiceShowProp, updateNewItemValue } from "../utils/creator-utils";
 import { getNodeSelection, select } from "../utils/html-element-utils";
 import { ItemValueWrapperViewModel } from "./item-value";
 import { QuestionAdornerViewModel } from "./question";
@@ -16,6 +16,10 @@ export abstract class StringItemsNavigatorBase {
   protected abstract getItemSets(): Array<any>;
   protected abstract addNewItem(creator: SurveyCreatorModel, items: any, text?: string): void;
   protected abstract getItemsPropertyName(items: any): string;
+  protected getItemAfterLast(creator: SurveyCreatorModel, items: any[]): any {
+    this.addNewItem(creator, items);
+    return items[items.length - 1];
+  }
   private static createItemsNavigator(question: any): StringItemsNavigatorBase {
     if (question instanceof QuestionImagePickerModel) return null;
     if (question instanceof QuestionMultipleTextModel) return new StringItemsNavigatorMultipleText(question);
@@ -52,9 +56,9 @@ export abstract class StringItemsNavigatorBase {
         StringEditorConnector.get(this.getItemLocString(items, items[itemIndex + 1])).activateEditor();
       }
       if (itemIndex == items.length - 1) {
-        this.addNewItem(creator, items);
-        StringEditorConnector.get(this.getItemLocString(items, items[items.length - 1])).setAutoFocus();
-        StringEditorConnector.get(this.getItemLocString(items, items[items.length - 1])).activateEditor();
+        const nextConnector = StringEditorConnector.get(this.getItemLocString(items, this.getItemAfterLast(creator, items)));
+        nextConnector.setAutoFocus();
+        nextConnector.activateEditor();
       }
     });
 
@@ -129,6 +133,11 @@ class StringItemsNavigatorSelectBase extends StringItemsNavigatorBase {
   }
   protected getItemSets() {
     return [this.question.choices];
+  }
+  // Enter on the last choice focuses the "new item" row and waits until the user finishes typing
+  protected getItemAfterLast(creator: SurveyCreatorModel, items: any[]): any {
+    const newItem = this.question.visibleChoices.find(choice => choice === this.question.newItem);
+    return newItem || super.getItemAfterLast(creator, items);
   }
   protected addNewItem(creator: SurveyCreatorModel, items: any, text: string = null) {
     if (creator.maxChoices && items.length >= creator.maxChoices) return;
@@ -253,6 +262,8 @@ export class StringEditorViewModelBase extends Base {
   protected markupBeforeEdit: string;
   // Set by getClearedText when the value being edited is markup (rich text or markdown HTML), not DOM text.
   protected markupToRestore: string;
+  // What the element holds once it is focused, to tell whether the user has typed anything
+  private contentOnFocus: string;
   private connector: StringEditorConnector;
 
   public getEditorElement: () => HTMLElement;
@@ -362,7 +373,7 @@ export class StringEditorViewModelBase extends Base {
     }
 
     if (event.ctrlKey || event.metaKey) {
-      // Ctrl+Z/Ctrl+Y stay blocked: Creator undo applies to the committed value.
+      // Ctrl+Z/Ctrl+Y are blocked for the browser: Creator undo applies to the committed value (see executeUndoRedoShortcut).
       const blocked = this.getBlockedKeyCodes();
       if (blocked.indexOf(event.keyCode) !== -1) {
         event.stopImmediatePropagation();
@@ -385,9 +396,11 @@ export class StringEditorViewModelBase extends Base {
 
   public onFocus(event: any): void {
     const text = this.locString.hasHtml ? event.target.innerHTML : event.target.innerText;
-    if (!this.focusedProgram) {
+    // The focus that comes back after a rejected edit continues that edit: it keeps the value it started from.
+    const isFocusReturned = this.focusedProgram;
+    this.focusedProgram = false;
+    if (!isFocusReturned) {
       this.rememberValueBeforeEdit(event, text);
-      this.focusedProgram = false;
     }
     if (this.maxLength > 0) {
       this.characterCounter.updateRemainingCharacterCounter(text, this.maxLength);
@@ -409,6 +422,8 @@ export class StringEditorViewModelBase extends Base {
     this.justFocused = true;
     this.focusedEditor = event.target;
     this.onEditorFocused(event.target);
+    // The focus returned to a rejected text: it is still a change
+    this.contentOnFocus = isFocusReturned ? undefined : event.target.innerHTML;
   }
   // Plain editing also blocks Ctrl+B/Ctrl+I. Rich text leaves those to the editor.
   protected getBlockedKeyCodes(): number[] {
@@ -432,6 +447,14 @@ export class StringEditorViewModelBase extends Base {
   }
   public get richTextContentClass(): string {
     return "";
+  }
+  // The question's own content class (sd-html) of an html question edited in the translation form
+  // view. It goes on the editable text and not around the editor: survey-core's .sd-html styles every
+  // button, div and span inside it, so the rich text toolbar and its link popup have to stay outside.
+  public get contentCss(): string {
+    const owner = <any>this.locString.owner;
+    if (!(owner instanceof QuestionHtmlModel) || this.locString !== owner.locHtml || !this.isTranslationSurfaceString) return "";
+    return owner.renderCssRoot || "";
   }
   protected checkMarkdownToTextConversion(element, name): void {
     if (!this.creator) return;
@@ -522,12 +545,23 @@ export class StringEditorViewModelBase extends Base {
     if (this.shouldCancelBlur(event)) return;
     this.detachEditor();
 
+    const pendingChoice = this.pendingChoice;
+    if (pendingChoice) {
+      this.addPendingChoiceFromEdit(pendingChoice, event.target);
+      this.restoreEditorContent(event.target, this.locString.renderedHtml);
+      this.errorText = null;
+      this.focused = false;
+      getNodeSelection(event.target)?.removeAllRanges();
+      return;
+    }
+
     let clearedText = this.getClearedText(event.target);
     this.errorText = this.getErrorTextOnChanged(clearedText);
 
     // An untranslated string of a translation pane shows a text that is not its own (the source
     // language's one): leaving it unchanged must not store that text as the translation.
-    const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText;
+    const isShownTextUnchanged = (!this.locString.text || this.isUntranslatedString) && clearedText == this.locString.calculatedText ||
+      this.isEditedMarkupUnchanged(event.target);
     if (this.locString.text != clearedText && !isShownTextUnchanged) {
       if (!this.errorText) {
         if (this.isFocusMovingToAddQuestionButton(event)) {
@@ -557,9 +591,46 @@ export class StringEditorViewModelBase extends Base {
     getNodeSelection(event.target)?.removeAllRanges();
   }
 
+  // The "new item" row, None, Other and Select All are shown before they are added:
+  // editing their text adds the choice
+  private get pendingChoice(): ItemValue {
+    const item = this.locString.owner;
+    if (!this.creator || !(item instanceof ItemValue)) return null;
+    const question = item.locOwner;
+    return question instanceof QuestionSelectBase && !question.isItemInList(item) ? item : null;
+  }
+  private newChoiceAdded: boolean = false;
+  private addPendingChoiceFromEdit(item: ItemValue, target: HTMLElement): void {
+    this.newChoiceAdded = false;
+    const text = this.getClearedText(target);
+    if (!text || text === this.locString.renderedHtml || this.isEditedMarkupUnchanged(target)) return;
+    if (!this.creator.isCanModifyProperty(item, this.locString.name)) return;
+    const question = <QuestionSelectBase>item.locOwner;
+    this.creator.startUndoRedoTransaction();
+    if (item === question.newItem) {
+      const editValue = this.creator.inplaceEditChoiceValues;
+      const value = editValue && ItemValue.getItemByValue(question.choices, text) ? getNextItemValue(text, question.choices) : text;
+      this.creator.createNewItemValue(question, true, (res: ItemValue) => {
+        if (editValue) res.value = value;
+        else res.text = text;
+      });
+      updateNewItemValue(question, this.creator.getNextItemValue(question));
+      this.newChoiceAdded = true;
+    } else {
+      this.setValueIntoLocStr(text, undefined);
+      question[getSpecificChoiceShowProp(question, item)] = true;
+    }
+    this.creator.stopUndoRedoTransaction();
+  }
+
   private isFocusMovingToAddQuestionButton(event: any): boolean {
     const related = event && event.relatedTarget;
     return !!related && typeof related.closest === "function" && !!related.closest(".svc-surface-btn__title-button");
+  }
+  // The rich text editor rewrites the markup it stores (tags, spaces between them), so its text
+  // cannot be compared with the shown one.
+  protected isEditedMarkupUnchanged(_target: HTMLElement): boolean {
+    return false;
   }
   protected readEditedMarkup(_target: HTMLElement): string | undefined {
     return undefined;
@@ -738,7 +809,12 @@ export class StringEditorViewModelBase extends Base {
       // and that turns the markup written on blur into visible source.
       this.done(event);
       this.blurEditor();
-      if (!event.ctrlKey && !event.metaKey) {
+      if (this.newChoiceAdded) {
+        // Enter on the "new item" row added a choice: stay on the row to type the next one
+        this.newChoiceAdded = false;
+        this.connector.setAutoFocus();
+        this.connector.activateEditor();
+      } else if (!event.ctrlKey && !event.metaKey) {
         this.connector.onEditComplete.fire(this, {});
       }
     }
@@ -766,7 +842,41 @@ export class StringEditorViewModelBase extends Base {
       this.connector.onBackspaceEmptyString.fire(this, {});
     }
     this.checkConstraints(event);
+    this.executeUndoRedoShortcut(event);
     return true;
+  }
+  // Ctrl+Z / Ctrl+Y undo and redo from inside the editor. The typed text is committed first, so it is a step
+  // of the Creator's undo stack like any other: Ctrl+Z takes it back and Ctrl+Y returns it.
+  private executeUndoRedoShortcut(event: KeyboardEvent): void {
+    if (!this.creator || [89, 90].indexOf(event.keyCode) < 0) return;
+    const shortcuts = this.creator.findSuitableShortcuts(event);
+    if (shortcuts.length === 0) return;
+    this.leaveEditorForUndoRedo(<HTMLElement>event.target);
+    // The text is rejected: it stays in the editor for the user to correct
+    if (!!this.errorText) return;
+    shortcuts.forEach(shortcut => shortcut.execute(this.creator.selectedElement));
+    // The renderers can replace the element with the text, so the focus returns after they have updated.
+    // There is no editor to return to when the undo has removed it
+    setTimeout(() => {
+      const element = !!this.getEditorElement ? this.getEditorElement() : undefined;
+      if (!element) return;
+      // An undo of the text typed just now brings back the text rendered last: the renderers see no
+      // change and leave the typed text in the element
+      this.restoreEditorContent(element, this.locString.renderedHtml);
+      this.activate();
+    }, 0);
+  }
+  private leaveEditorForUndoRedo(target: HTMLElement): void {
+    const isUntouched = this.contentOnFocus !== undefined && target.innerHTML === this.contentOnFocus;
+    if (!isUntouched) {
+      this.blurEditor();
+      return;
+    }
+    // A blur can change a text nobody has typed in (rich text normalizes its markup). The undo would take
+    // back this change only, and never get to the previous ones: the editor is left as by Escape
+    this.blurredByEscape = true;
+    this.blurEditor();
+    if (this.blurredByEscape)this.completeEscape(target);
   }
   public onKeyUp(event: KeyboardEvent): boolean {
     const rootNode = (event.target as HTMLElement).getRootNode() as Document | ShadowRoot;

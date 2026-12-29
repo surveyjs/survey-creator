@@ -308,8 +308,8 @@ export var grStrings = {
     translationClearAll: "Καθαρισμός Όλων",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Να καθαρίσω όλες τις μεταφράσεις για {0};",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Δεν θα μπορέσεις να το επαναφέρεις",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Μπορείς να επαναφέρεις αυτές τις μεταφράσεις με την «Αναίρεση».",
     // [Auto-translated] "Actions"
     translationActions: "Ενέργειες",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var grStrings = {
     valueFalse: "Μια τιμή που αποθηκεύεται στα αποτελέσματα της έρευνας όταν οι συμμετέχοντες δίνουν αρνητική απάντηση.",
     // "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Δεν συνιστάται να απενεργοποιήσετε αυτήν την επιλογή, καθώς παρακάμπτει την εικόνα προεπισκόπησης και καθιστά δύσκολο για έναν χρήστη να καταλάβει αν τα αρχεία έχουν ανέβει.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Προσθέτει ένα αναδυόμενο μενού σε κάθε επιλογή κατάταξης για να ορίσετε τη θέση της χωρίς σύρσιμο.",
     // "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Ενεργοποιήστε για να κατατάξετε μόνο τις επιλεγμένες επιλογές. Οι χρήστες θα σύρουν τα επιλεγμένα στοιχεία από τη λίστα επιλογών για να τα κατατάξουν στην περιοχή κατάταξης.",
     // "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var grStrings = {
     backgroundImageAttachment: "Συνημμένο εικόνας φόντου", // Auto-generated string
     // "Background opacity"
     backgroundOpacity: "Διαφάνεια φόντου", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Ενεργοποίηση αναδυόμενου μενού κατάταξης",
     // "Allow selective ranking"
     selectToRankEnabled: "Επιτρέψτε την επιλεκτική κατάταξη",
     // "Ranking area alignment"

@@ -98,7 +98,7 @@ import { ICreatorTheme } from "./creator-theme/creator-themes";
 import { SurveyElementAdornerBase } from "./components/survey-element-adorner-base";
 import { TabbedMenuContainer, TabbedMenuItem } from "./tabbed-menu";
 import { doMachineStringsTranslation } from "./utils/creator-locstrings";
-import { getCreatorRichTextEditMode } from "./utils/rich-text";
+import { UnfocusedShortcuts } from "./unfocused-shortcuts";
 
 import { iconsV1, iconsV2 } from "./svgbundle";
 
@@ -2475,21 +2475,24 @@ export class SurveyCreatorModel extends Base
         parentObj.getType(),
         obj.ownerPropertyName || propertyName
       );
-      let allowEdit = true;
-      if (parentObj instanceof QuestionSelectBase) allowEdit = (parentObj as QuestionSelectBase).isItemInList(obj);
+      // Rows that are not in the list yet (the "new item" row, None, Other, Select All):
+      // editing their text adds the choice, so adding must be allowed
+      const selectQuestion = parentObj instanceof QuestionSelectBase ? parentObj as QuestionSelectBase : null;
+      const isPendingChoice = !!selectQuestion && !selectQuestion.isItemInList(obj);
+      if (isPendingChoice && obj === selectQuestion.newItem && this.maxChoices > 0 && selectQuestion.choices.length >= this.maxChoices) return false;
 
       const allowQuestionOperations = this.getElementAllowOperations(parentObj);
       if (allowQuestionOperations.allowEdit === false)
         return false;
 
-      const options: ICollectionItemAllowOperations = { allowDelete: true, allowEdit: allowEdit, allowAdd: true };
+      const options: ICollectionItemAllowOperations = { allowDelete: true, allowEdit: true, allowAdd: true };
       this.onCollectionItemAllowingCallback(parentObj,
         property,
         parentObj.getPropertyValue(parentProperty?.name),
         obj,
         options
       );
-      if (options.allowEdit === false) {
+      if (options.allowEdit === false || isPendingChoice && options.allowAdd === false) {
         return false;
       }
 
@@ -3996,6 +3999,7 @@ export class SurveyCreatorModel extends Base
   }
 
   private _rootElementValue: HTMLElement;
+  private unfocusedShortcuts = new UnfocusedShortcuts(this);
   public get rootElement(): HTMLElement {
     return this._rootElementValue;
   }
@@ -4003,6 +4007,7 @@ export class SurveyCreatorModel extends Base
     this._rootElementValue = element;
     ensureBaseThemeStyles(element);
     this.initKeyboardShortcuts(element);
+    if (!!element)this.unfocusedShortcuts.attach();
     // Creator's own controls (tabs, switchers, action buttons) carry `data-sv-tooltip` too;
     // install the tooltip here so it does not depend on a survey action being rendered first.
     // Passing the root (not its document) also covers the shadow root the creator is rendered in.
@@ -4012,6 +4017,7 @@ export class SurveyCreatorModel extends Base
   }
   public unsubscribeRootElement() {
     this.removeKeyboardShortcuts(this._rootElementValue);
+    this.unfocusedShortcuts.detach();
     this.resetResponsivityManager();
     this.unsubscribeFromReducedMotion();
   }
@@ -5069,6 +5075,7 @@ export class SurveyCreatorModel extends Base
 
   public dispose(): void {
     this.isCreatorDisposed = true;
+    this.unfocusedShortcuts.detach();
     this.unsubscribeFromReducedMotion();
     this.variablePresetsModelValue?.dispose();
     this.variablePresetsModelValue = undefined;
@@ -5392,9 +5399,9 @@ export function getElementWrapperComponentName(element: any, reason: string, isP
       if (element.isDescendantOf("image")) {
         return "svc-image-question";
       }
-      // The html question's html is edited in place only as rich text. Otherwise the question renders its
-      // html and the property grid edits the source.
-      if (element.isDescendantOf("html") && getCreatorRichTextEditMode(element, "html", element.locHtml, creator) !== "none") {
+      // The renderers read the wrapper once, so it does not depend on the markup: the html question's
+      // adorner switches between the in-place editor and the rendered html (see isHtmlEditable).
+      if (element.isDescendantOf("html") && creator?.enableRichTextEdit) {
         return "svc-html-question";
       }
       return "svc-question";

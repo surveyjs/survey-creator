@@ -1090,6 +1090,21 @@ test("journal-sync: choice detail section - add, edit and delete propagate to th
   expectAddressed(pluginA.records);
 });
 
+test("journal-sync: choice detail section - a Translations tab edit of a nested string propagates to the peer", () => {
+  const { creatorA, creatorB, pluginA } = makeCreators(choicePanelJSON, { showTranslationTab: true, translationMode: "sideBySide" });
+  creatorA.survey.getQuestionByName("q6").title = "Six";
+  creatorA.activeTab = "translation";
+  const model: any = (<any>creatorA.getPlugin("translation")).model;
+  model.targetLocale = "de";
+  // The edit is made in the target pane of the side-by-side form view, which shows the choice panel.
+  model.targetSurvey.getQuestionByName("q6").locTitle.setLocaleText("de", "Sechs");
+  expect(creatorA.survey.getQuestionByName("q6").locTitle.getLocaleText("de")).toEqual("Sechs");
+  expect(creatorB.survey.getQuestionByName("q6").locTitle.getLocaleText("de")).toEqual("Sechs");
+  expect(creatorB.survey.getQuestionByName("q6").locTitle.getLocaleText("")).toEqual("Six");
+  expect(creatorB.JSON).toEqual(creatorA.JSON);
+  expectAddressed(pluginA.records);
+});
+
 test("journal-sync: choice detail section - undo/redo of a nested add round-trips on the peer", () => {
   const { creatorA, creatorB, pluginA } = makeCreators(choicePanelJSON);
   (<any>creatorA.survey.getQuestionByName("q5")).choices[0].panel.addNewQuestion("text", "q8");

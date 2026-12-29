@@ -1,6 +1,7 @@
 import { ItemValue, QuestionDropdownModel, QuestionTextModel } from "survey-core";
 import { CreatorTester } from "../tests/creator-tester";
 import { CollaborationPlugin } from "../src/plugins/collaboration";
+import { ThemeTabPlugin } from "../src/components/tabs/theme-plugin";
 import { buildLocator, resolveLocator } from "../src/plugins/collaboration/journal/journal-locator";
 import { IJournalArrayChangedPayload, IJournalElementMovedPayload, IJournalPropertyChangedPayload, JOURNAL_VERSION, JournalOp, JournalSyncError } from "../src/plugins/collaboration/journal/journal-record";
 
@@ -641,4 +642,22 @@ test("journal: a path to a removed choice does not fall back to another choice b
   expect(resolveLocator("/pages/page1/elements/q5/choices/2", b.survey)).toBeNull();
   // Elements without an identity are still addressed by index.
   expect(resolveLocator("/pages/page1/elements/q1/validators/0", b.survey)).toBe(b.survey.getQuestionByName("q1").validators[0]);
+});
+
+test("journal: theme changes are not recorded as survey changes, creator#8320", (): any => {
+  const creator = new CreatorTester({ showThemeTab: true });
+  creator.JSON = initialJSON;
+  const plugin = new CollaborationPlugin(creator, { presence: false, bar: false });
+  creator.addPlugin("collaboration", plugin);
+  const themePlugin = <ThemeTabPlugin>creator.getPlugin("theme");
+  themePlugin.activate();
+  const modifiedTypes: Array<string> = [];
+  creator.onModified.add((_, options) => { modifiedTypes.push(options.type); });
+
+  themePlugin.themeModel["--sjs2-color-utility-surface-survey"] = "#ff0000";
+  themePlugin.themeModel.resetTheme();
+
+  expect(modifiedTypes).toEqual(["THEME_MODIFIED", "THEME_MODIFIED"]);
+  // A full snapshot would make the peers rebuild their surveys and lose the undo history
+  expect(plugin.records).toHaveLength(0);
 });

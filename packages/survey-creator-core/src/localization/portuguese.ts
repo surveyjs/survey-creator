@@ -308,8 +308,8 @@ export var portugueseTranslation = {
     translationClearAll: "Limpar tudo",
     // [Auto-translated] "Clear all translations for {0}?"
     translationClearAllTitle: "Limpar todas as traduções para {0}?",
-    // [Auto-translated] "You will not be able to restore it"
-    translationClearAllMessage: "Você não conseguirá restaurá-lo",
+    // [Auto-translated] "You can restore these translations with Undo."
+    translationClearAllMessage: "Você pode restaurar estas traduções com “Desfazer”.",
     // [Auto-translated] "Actions"
     translationActions: "Ações",
     // [Auto-translated] "Download as CSV"
@@ -3440,6 +3440,8 @@ export var portugueseTranslation = {
     valueFalse: "Um valor a guardar nos resultados do inquérito quando os inquiridos dão uma resposta negativa.",
     // [Auto-translated] "It's not recommended that you disable this option as it overrides the Preview image and makes it hard for a user to understand whether the files have been uploaded."
     showPreview: "Não é recomendável desabilitar essa opção, pois ela substitui a imagem de visualização e torna difícil para o usuário entender se os arquivos foram carregados.",
+    // [Auto-translated] "Adds a dropdown to each ranked choice to set its position without dragging."
+    rankDropdownEnabled: "Adiciona um menu suspenso a cada escolha ranqueada para definir sua posição sem arrastar.",
     // [Auto-translated] "Enable to rank only selected choices. Users will drag selected items from the choice list to order them within the ranking area."
     selectToRankEnabled: "Habilite para classificar apenas as opções selecionadas. Os usuários arrastarão os itens selecionados da lista de opções para ordená-los dentro da área de classificação.",
     // [Auto-translated] "Enter a list of choices that will be suggested to the respondent during input."
@@ -3747,6 +3749,8 @@ export var portugueseTranslation = {
     backgroundImageAttachment: "Anexo de imagem de plano de fundo", // Auto-generated string
     // [Auto-translated] "Background opacity"
     backgroundOpacity: "Opacidade de fundo", // Auto-generated string
+    // [Auto-translated] "Enable rank dropdown"
+    rankDropdownEnabled: "Ativar menu suspenso de classificação",
     // [Auto-translated] "Allow selective ranking"
     selectToRankEnabled: "Permitir classificação seletiva",
     // [Auto-translated] "Ranking area alignment"
