@@ -23,6 +23,7 @@ import { DragDropChoices } from "survey-core";
 import "./item-value.scss";
 import { getLocString } from "../editorLocalization";
 import { getSpecificChoiceShowProp, updateNewItemValue } from "../utils/creator-utils";
+import { isDocumentOrShadowRoot } from "../utils/root-node";
 import { ICollectionItemAllowOperations } from "../creator-settings";
 import { StringEditorConnector } from "./string-editor";
 import { ExpandCollapseManager, IExpandCollapseChoice } from "../expand-collapse-manager";
@@ -226,7 +227,7 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
   private focusNextElementToRemove(index) {
     setTimeout(() => {
       const root = this.creator.rootElement?.getRootNode() || DomDocumentHelper.getDocument();
-      if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+      if (!isDocumentOrShadowRoot(root)) return;
       const el = root.querySelector(getIdSelector(this.question.renderedId));
       if (!el) return;
       const buttons = el.querySelectorAll(".svc-item-value-controls__remove");

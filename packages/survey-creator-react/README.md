@@ -72,7 +72,7 @@ export default function SurveyCreatorWidget(props: { options?: ICreatorOptions }
 }
 ```
 
-Survey Creator is interactive: it relies on state, event handlers, and drag-and-drop. Under [Next.js](https://nextjs.org) or another framework with React Server Components, mark the component that renders it as client code with the ['use client'](https://react.dev/reference/react/use-client) directive.
+Survey Creator is interactive: it relies on state, event handlers, and drag-and-drop. Under [Next.js](https://nextjs.org) or another framework with React Server Components, mark the component that renders it as client code with the ['use client'](https://react.dev/reference/react/use-client) directive. Client components are still pre-rendered on the server, which may cause hydration errors, so load this component with `dynamic(() => import("./SurveyCreator"), { ssr: false })` from `next/dynamic`. Next.js does not allow `ssr: false` in Server Components, so make this call in client code too.
 
 Give the component's container an explicit height — for example, `height: 100vh` — because Survey Creator fills the space it is given.
 

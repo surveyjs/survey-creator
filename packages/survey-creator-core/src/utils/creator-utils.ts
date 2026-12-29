@@ -1,5 +1,6 @@
 import { defaultCss, getScrollBehavior, IAction, ItemValue, MatrixDropdownColumn, Question, QuestionSelectBase, Serializer, SurveyElement, settings as surveySettings } from "survey-core";
 import { copyCssClasses } from "./utils";
+import { isDocumentOrShadowRoot } from "./root-node";
 
 const opositeValues = {
   true: "false",
@@ -118,7 +119,7 @@ export function scrollElementIntoView(elementId: string, surveyRootElement: HTML
     el = surveyRootElement.querySelector(`[id="${elementId}"]`);
   } else {
     const root = surveySettings.environment.root;
-    if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+    if (!isDocumentOrShadowRoot(root)) return;
     el = root.getElementById(elementId);
   }
   if (!el) return;
