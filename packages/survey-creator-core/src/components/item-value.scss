@@ -155,6 +155,27 @@
       opacity: 0;
       pointer-events: none;
       z-index: 1;
+      // The checkbox and the button swap through invisibility inside the same 150ms as the
+      // row hover fill and the collapsed title fade. Each takes half, so they never overlap.
+      transition:
+        opacity calc(#{$creator-transition-duration} / 2),
+        background-color $creator-transition-duration,
+        box-shadow $creator-transition-duration,
+        transform $creator-transition-duration;
+    }
+
+    .svc-item-value--actions {
+      .sd-item__decorator,
+      .sv-ranking-item__index,
+      .sv-ranking-item__rank-dropdown {
+        // Return in the second half, after the button has gone. Half the duration is also
+        // the delay, so reduced motion, which sets the duration to 0, drops both.
+        transition:
+          opacity calc(#{$creator-transition-duration} / 2) calc(#{$creator-transition-duration} / 2),
+          box-shadow $creator-transition-duration,
+          background $creator-transition-duration,
+          outline $creator-transition-duration;
+      }
     }
 
     .svc-item-value--new .svc-item-value-controls__add {
@@ -167,13 +188,23 @@
       .sd-item__decorator,
       .sv-ranking-item__index,
       .sv-ranking-item__rank-dropdown {
-        visibility: hidden;
+        opacity: 0;
+        transition:
+          opacity calc(#{$creator-transition-duration} / 2),
+          box-shadow $creator-transition-duration,
+          background $creator-transition-duration,
+          outline $creator-transition-duration;
       }
 
       .svc-item-value-controls__add,
       .svc-item-value-controls__remove {
         opacity: 1;
         pointer-events: auto;
+        transition:
+          opacity calc(#{$creator-transition-duration} / 2) calc(#{$creator-transition-duration} / 2),
+          background-color $creator-transition-duration,
+          box-shadow $creator-transition-duration,
+          transform $creator-transition-duration;
       }
     }
   }
@@ -194,14 +225,16 @@
       margin-right: var(--sjs2-spacing-negative-x100);
       padding-right: var(--sjs2-spacing-x100);
       border-radius: var(--sjs2-radius-form);
-      // The hover fill fades in and out, as on the ranking items in the survey
-      transition: background $creator-transition-duration;
+      // Explicit start color so the hover fill fades both in and out, including when the
+      // pointer moves from one choice row to the next. Same duration as the ranking items.
+      background-color: transparent;
+      transition: background-color $creator-transition-duration;
     }
 
     // Hover fill on a choice that can be dragged, as on the ranking items in the survey
     @media (hover: hover) {
       .svc-item-value-wrapper:not(.svc-item-value--new, .svc-item-value--ghost):has(.svc-item-value-controls__drag):hover {
-        background: var(--sjs2-color-bg-basic-primary-dim);
+        background-color: var(--sjs2-color-bg-basic-primary-dim);
       }
     }
   }
