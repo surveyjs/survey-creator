@@ -23,6 +23,8 @@ export class CreatorThemeModel extends Base implements ICreatorTheme {
   static varColorUtilitySurface = "--sjs2-color-utility-surface-designer";
 
   private baseThemeVariables: { [index: string]: string } = {};
+  // The names of the variables that the loaded theme does not have: their values were read from the stylesheet.
+  stylesheetVariableNames: Array<string> = [];
   initialCssVariables: { [index: string]: string } = {};
   themeCssVariablesChanges?: { [index: string]: string } = {};
 
@@ -240,6 +242,10 @@ export class CreatorThemeModel extends Base implements ICreatorTheme {
 
       this.themeName = resolvedThemeName;
       this.colorPalette = resolvedColorPalette;
+
+      const isBaseThemeEmpty = Object.keys(CreatorThemes[getThemeFullName(baseTheme)]?.cssVariables || {}).length === 0;
+      this.stylesheetVariableNames = !isBaseThemeEmpty ? [] : Object.keys(baseTheme.cssVariables || {}).filter(
+        name => !(name in (theme.cssVariables || {})) && !(name in this.themeCssVariablesChanges));
 
       const effectiveThemeCssVariables = {};
       assign(effectiveThemeCssVariables, baseTheme.cssVariables || {});

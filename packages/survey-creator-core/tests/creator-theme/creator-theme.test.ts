@@ -1,4 +1,5 @@
 import { DomWindowHelper, QuestionDropdownModel } from "survey-core";
+import { DefaultDark, DefaultLight } from "survey-core/themes";
 import { TabDesignerPlugin } from "../../src/components/tabs/designer-plugin";
 import { CreatorThemeModel } from "../../src/creator-theme/creator-theme-model";
 import { CreatorThemes, PredefinedCreatorThemes, registerCreatorTheme } from "../../src/creator-theme/creator-themes";
@@ -77,4 +78,82 @@ test("check legacy vars has no ambiguous values", (): any => {
     valuesHash[value] = true;
   }
   expect(duplicatedKeys).toHaveLength(0);
+});
+
+describe("applyCreatorTheme and the values of the stylesheet", () => {
+  const brand = CreatorThemeModel.varColorProjectBrand;
+  const surface = CreatorThemeModel.varColorUtilitySurface;
+  const unitSize = CreatorThemeModel.varBaseUnitSize;
+  beforeEach(() => {
+    mockDomWindowGetComputedStyleFromInlineStyles({ [brand]: "#19B394", [surface]: "#EDF9F7", [unitSize]: "8px" });
+  });
+  const getPlugin = (creator: CreatorTester): TabDesignerPlugin => creator.getPlugin<TabDesignerPlugin>("designer");
+  const getThemeModel = (creator: CreatorTester): CreatorThemeModel => getPlugin(creator)["themeModel"];
+  const getStyles = (creator: CreatorTester): any => ({
+    root: creator.themeVariables, surface: getPlugin(creator).model.surfaceCssVariables
+  });
+
+  test("DefaultLight does not copy them into the styles", () => {
+    const creator = new CreatorTester();
+    const styles = getStyles(creator);
+    creator.applyCreatorTheme(DefaultLight);
+    expect(getStyles(creator)).toEqual(styles);
+    expect(creator.themeVariables[brand]).toBeUndefined();
+  });
+  test("creatorTheme still has them", () => {
+    const creator = new CreatorTester();
+    creator.applyCreatorTheme(DefaultLight);
+    expect(creator.creatorTheme.themeName).toBe("default");
+    expect(creator.creatorTheme.cssVariables).toMatchObject({ [brand]: "#19B394", [surface]: "#EDF9F7" });
+  });
+  test("Switching from DefaultDark back to DefaultLight restores the styles", () => {
+    const creator = new CreatorTester();
+    const styles = getStyles(creator);
+    creator.applyCreatorTheme(DefaultDark);
+    expect(Object.keys(creator.themeVariables).length).toBeGreaterThan(Object.keys(styles.root).length);
+    expect(getThemeModel(creator).isLight).toBe(false);
+    creator.applyCreatorTheme(DefaultLight);
+    expect(getStyles(creator)).toEqual(styles);
+    expect(getThemeModel(creator).isLight).toBe(true);
+  });
+  test("The unit sizes of the design surface return to the default ones after another theme", () => {
+    const creator = new CreatorTester();
+    const model = getPlugin(creator).model;
+    creator.applyCreatorTheme({ themeName: "custom", cssVariables: { [unitSize]: "6px" } });
+    expect(model.unitDictionary[unitSize]).toBe(6);
+    creator.applyCreatorTheme(DefaultLight);
+    expect(model.unitDictionary[unitSize]).toBe(8);
+  });
+  test("A color edited after DefaultLight goes into the styles and into the saved theme", () => {
+    const creator = new CreatorTester();
+    creator.applyCreatorTheme(DefaultLight);
+    getThemeModel(creator)[brand] = "#ff0000";
+    expect(creator.themeVariables[brand]).toBe("#ff0000");
+    expect(getStyles(creator).surface[brand]).toBe("#ff0000");
+    expect(creator.creatorTheme.cssVariables[brand]).toBe("#ff0000");
+    expect(creator.creatorTheme.cssVariables[surface]).toBeTruthy();
+  });
+  test("A default theme with own variables adds only these variables", () => {
+    const creator = new CreatorTester();
+    const styles = getStyles(creator);
+    creator.applyCreatorTheme({ themeName: "default", cssVariables: { [brand]: "#ff0000" } });
+    expect(getStyles(creator)).toEqual({ root: { ...styles.root, [brand]: "#ff0000" }, surface: { ...styles.surface, [brand]: "#ff0000" } });
+  });
+  test("The variables of a registered default theme are applied", () => {
+    const savedTheme = CreatorThemes["default-light"];
+    try {
+      registerCreatorTheme({ themeName: "default", colorPalette: "light", cssVariables: { [brand]: "#0000ff" } });
+      const creator = new CreatorTester();
+      creator.applyCreatorTheme({ themeName: "default" });
+      expect(creator.themeVariables[brand]).toBe("#0000ff");
+    } finally {
+      CreatorThemes["default-light"] = savedTheme;
+    }
+  });
+  test("The variables that an onCreatorThemeSelected handler sets are kept", () => {
+    const creator = new CreatorTester();
+    creator.onCreatorThemeSelected.add(sender => { sender.themeVariables = { [brand]: "#00ff00" }; });
+    creator.applyCreatorTheme(DefaultLight);
+    expect(creator.themeVariables[brand]).toBe("#00ff00");
+  });
 });
