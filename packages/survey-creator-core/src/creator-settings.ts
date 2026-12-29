@@ -334,6 +334,8 @@ export interface ISurveyCreatorOptions {
     value: any
   ): string;
   onValueChangingCallback(options: any): void;
+  // The Property Grid is going to move the element to the page, in the open undo transaction
+  onElementPageChanging?(element: Base, page: Base): void;
   onGetElementEditorTitleCallback(obj: Base, title: string): string;
   startUndoRedoTransaction(name?: string): void;
   stopUndoRedoTransaction(): void;

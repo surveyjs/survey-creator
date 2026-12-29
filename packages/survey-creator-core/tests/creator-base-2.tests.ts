@@ -1345,8 +1345,8 @@ test("Do not count non  questions elements as unique, Bug#7398", () => {
   questionName.value = "item2";
   expect(questionName.hasErrors()).toBeFalsy();
   questionName.value = "q2";
-  expect(questionName.hasErrors()).toBeTruthy();
-  expect(question.name).toEqual("item2");
+  expect(questionName.hasErrors(), "a template question is in another scope").toBeFalsy();
+  expect(question.name).toEqual("q2");
 });
 test("survey confirmActionAsync", () => {
   const oldSettingsFunc = surveySettings.confirmActionAsync;
