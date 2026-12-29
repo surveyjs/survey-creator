@@ -194,6 +194,8 @@
       margin-right: var(--sjs2-spacing-negative-x100);
       padding-right: var(--sjs2-spacing-x100);
       border-radius: var(--sjs2-radius-form);
+      // The hover fill fades in and out, as on the ranking items in the survey
+      transition: background $creator-transition-duration;
     }
 
     // Hover fill on a choice that can be dragged, as on the ranking items in the survey
