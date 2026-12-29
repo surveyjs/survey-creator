@@ -1,4 +1,4 @@
-import { defaultCss, getScrollBehavior, IAction, ItemValue, MatrixDropdownColumn, Question, Serializer, SurveyElement, settings as surveySettings } from "survey-core";
+import { defaultCss, getScrollBehavior, IAction, ItemValue, MatrixDropdownColumn, Question, QuestionSelectBase, Serializer, SurveyElement, settings as surveySettings } from "survey-core";
 import { copyCssClasses } from "./utils";
 import { isDocumentOrShadowRoot } from "./root-node";
 
@@ -136,6 +136,28 @@ export function assignDefaultClasses(destination: any, questionType: string) {
 
 export function wrapTextByCurlyBraces(text: string) {
   return surveySettings.expressionVariableDelimiters.start + text + surveySettings.expressionVariableDelimiters.end;
+}
+
+export function updateNewItemValue(question: QuestionSelectBase, nextValue: string | number): void {
+  if (!question.newItem) return;
+  question.newItem.value = nextValue;
+  const nextText = getNextItemText(question.choices);
+  if (nextText) question.newItem.text = nextText;
+}
+
+const specificChoices = {
+  "noneItem": "showNoneItem",
+  "otherItem": "showOtherItem",
+  "selectAllItem": "showSelectAllItem",
+  "refuseItem": "showRefuseItem",
+  "dontKnowItem": "showDontKnowItem"
+};
+
+export function getSpecificChoiceShowProp(question: QuestionSelectBase, item: ItemValue): string {
+  for (let key in specificChoices) {
+    if (question[key] === item) return specificChoices[key];
+  }
+  return undefined;
 }
 
 // The two live here, not in creator-base.ts, where they were: modules that creator-base imports read

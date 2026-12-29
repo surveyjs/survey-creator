@@ -2,7 +2,7 @@ import { ActionContainer, Base, LocalizableString, Serializer, JsonObjectPropert
 import { SurveyCreatorModel } from "../creator-base";
 import { editorLocalization } from "../editorLocalization";
 import { clearNewLines } from "../utils/utils";
-import { getNextColumnTitle, getNextItemText, getNextItemValue, getNextValue } from "../utils/creator-utils";
+import { getNextColumnTitle, getNextItemText, getNextItemValue, getNextValue, getSpecificChoiceShowProp, updateNewItemValue } from "../utils/creator-utils";
 import { getNodeSelection, select } from "../utils/html-element-utils";
 import { ItemValueWrapperViewModel } from "./item-value";
 import { QuestionAdornerViewModel } from "./question";
@@ -16,6 +16,10 @@ export abstract class StringItemsNavigatorBase {
   protected abstract getItemSets(): Array<any>;
   protected abstract addNewItem(creator: SurveyCreatorModel, items: any, text?: string): void;
   protected abstract getItemsPropertyName(items: any): string;
+  protected getItemAfterLast(creator: SurveyCreatorModel, items: any[]): any {
+    this.addNewItem(creator, items);
+    return items[items.length - 1];
+  }
   private static createItemsNavigator(question: any): StringItemsNavigatorBase {
     if (question instanceof QuestionImagePickerModel) return null;
     if (question instanceof QuestionMultipleTextModel) return new StringItemsNavigatorMultipleText(question);
@@ -52,9 +56,9 @@ export abstract class StringItemsNavigatorBase {
         StringEditorConnector.get(this.getItemLocString(items, items[itemIndex + 1])).activateEditor();
       }
       if (itemIndex == items.length - 1) {
-        this.addNewItem(creator, items);
-        StringEditorConnector.get(this.getItemLocString(items, items[items.length - 1])).setAutoFocus();
-        StringEditorConnector.get(this.getItemLocString(items, items[items.length - 1])).activateEditor();
+        const nextConnector = StringEditorConnector.get(this.getItemLocString(items, this.getItemAfterLast(creator, items)));
+        nextConnector.setAutoFocus();
+        nextConnector.activateEditor();
       }
     });
 
@@ -129,6 +133,11 @@ class StringItemsNavigatorSelectBase extends StringItemsNavigatorBase {
   }
   protected getItemSets() {
     return [this.question.choices];
+  }
+  // Enter on the last choice focuses the "new item" row and waits until the user finishes typing
+  protected getItemAfterLast(creator: SurveyCreatorModel, items: any[]): any {
+    const newItem = this.question.visibleChoices.find(choice => choice === this.question.newItem);
+    return newItem || super.getItemAfterLast(creator, items);
   }
   protected addNewItem(creator: SurveyCreatorModel, items: any, text: string = null) {
     if (creator.maxChoices && items.length >= creator.maxChoices) return;
@@ -536,6 +545,16 @@ export class StringEditorViewModelBase extends Base {
     if (this.shouldCancelBlur(event)) return;
     this.detachEditor();
 
+    const pendingChoice = this.pendingChoice;
+    if (pendingChoice) {
+      this.addPendingChoiceFromEdit(pendingChoice, event.target);
+      this.restoreEditorContent(event.target, this.locString.renderedHtml);
+      this.errorText = null;
+      this.focused = false;
+      getNodeSelection(event.target)?.removeAllRanges();
+      return;
+    }
+
     let clearedText = this.getClearedText(event.target);
     this.errorText = this.getErrorTextOnChanged(clearedText);
 
@@ -570,6 +589,38 @@ export class StringEditorViewModelBase extends Base {
     }
     this.focused = false;
     getNodeSelection(event.target)?.removeAllRanges();
+  }
+
+  // The "new item" row, None, Other and Select All are shown before they are added:
+  // editing their text adds the choice
+  private get pendingChoice(): ItemValue {
+    const item = this.locString.owner;
+    if (!this.creator || !(item instanceof ItemValue)) return null;
+    const question = item.locOwner;
+    return question instanceof QuestionSelectBase && !question.isItemInList(item) ? item : null;
+  }
+  private newChoiceAdded: boolean = false;
+  private addPendingChoiceFromEdit(item: ItemValue, target: HTMLElement): void {
+    this.newChoiceAdded = false;
+    const text = this.getClearedText(target);
+    if (!text || text === this.locString.renderedHtml || this.isEditedMarkupUnchanged(target)) return;
+    if (!this.creator.isCanModifyProperty(item, this.locString.name)) return;
+    const question = <QuestionSelectBase>item.locOwner;
+    this.creator.startUndoRedoTransaction();
+    if (item === question.newItem) {
+      const editValue = this.creator.inplaceEditChoiceValues;
+      const value = editValue && ItemValue.getItemByValue(question.choices, text) ? getNextItemValue(text, question.choices) : text;
+      this.creator.createNewItemValue(question, true, (res: ItemValue) => {
+        if (editValue) res.value = value;
+        else res.text = text;
+      });
+      updateNewItemValue(question, this.creator.getNextItemValue(question));
+      this.newChoiceAdded = true;
+    } else {
+      this.setValueIntoLocStr(text, undefined);
+      question[getSpecificChoiceShowProp(question, item)] = true;
+    }
+    this.creator.stopUndoRedoTransaction();
   }
 
   private isFocusMovingToAddQuestionButton(event: any): boolean {
@@ -758,7 +809,12 @@ export class StringEditorViewModelBase extends Base {
       // and that turns the markup written on blur into visible source.
       this.done(event);
       this.blurEditor();
-      if (!event.ctrlKey && !event.metaKey) {
+      if (this.newChoiceAdded) {
+        // Enter on the "new item" row added a choice: stay on the row to type the next one
+        this.newChoiceAdded = false;
+        this.connector.setAutoFocus();
+        this.connector.activateEditor();
+      } else if (!event.ctrlKey && !event.metaKey) {
         this.connector.onEditComplete.fire(this, {});
       }
     }
