@@ -796,6 +796,42 @@ describe("rich text editing", () => {
     });
   });
 
+  test("a rich new item row adds a choice only when edited and restores its markup", () => {
+    withExampleTypes(() => {
+      const creator = new CreatorTester();
+      creator.JSON = { elements: [{ type: "checkbox", name: "q1", choices: ["Item 1"] }] };
+      const question = creator.survey.getQuestionByName("q1");
+      question.visibleChoices;
+      const newItem = question.newItem;
+      // Markdown is shown as markup and stored as its source, so the two differ even when nothing is typed
+      creator.survey.onTextMarkdown.add((_sender, options) => { options.html = options.text.replace(/\*\*(.*)\*\*/, "<strong>$1</strong>"); });
+      creator.onHtmlToMarkdown.add((_sender, options) => { options.text = options.html.replace(/<strong>(.*)<\/strong>/, "**$1**"); });
+      newItem.text = "Item **2**";
+      const editor = createStringEditorViewModel(newItem.locText, creator);
+      editor.setLocString(newItem.locText);
+      expect(editor.richTextMode).toBe("inline");
+      const element = document.createElement("div");
+      element.innerHTML = newItem.locText.renderedHtml;
+      document.body.appendChild(element);
+      try {
+        editor.onFocus({ target: element });
+        editor.onBlur({ target: element, relatedTarget: null });
+        expect(question.choices.length, "untouched markup is not a choice").toBe(1);
+        expect(element.innerHTML).toBe(newItem.locText.renderedHtml);
+
+        editor.onFocus({ target: element });
+        element.innerHTML = "<strong>Apple</strong>";
+        editor.onBlur({ target: element, relatedTarget: null });
+        expect(question.choices.length).toBe(2);
+        expect(question.choices[1].text).toBe("**Apple**");
+        expect(element.innerHTML).toBe(newItem.locText.renderedHtml);
+      } finally {
+        element.remove();
+        editor.dispose();
+      }
+    });
+  });
+
   test("the character counter of a rich string counts the visible text, not the markup", () => {
     Serializer.addProperty("survey", { name: "promo:html", maxLength: 20 });
     try {
