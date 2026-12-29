@@ -1,11 +1,11 @@
 ---
 title: Translate Forms in the Designer Tab
-description: Learn how to translate survey content directly on the design surface using the SurveyJS Form Builder. This approach is best suited for smaller surveys and workflows where immediate visual feedback is important.
+description: Learn how to translate survey content directly on the design surface using the SurveyJS Survey Creator. This approach is best suited for smaller surveys and workflows where immediate visual feedback is important.
 ---
 
 # Translate Forms in the Designer Tab
 
-SurveyJS Form Builder includes built-in localization features that allow you to translate form content directly within the Designer tab. This approach is well suited for small or medium-sized surveys and for scenarios when you want to immediately preview how translated text appears within each survey element.
+SurveyJS Survey Creator includes built-in localization features that allow you to translate form content directly within the Designer tab. This approach is well suited for small or medium-sized surveys and for scenarios when you want to immediately preview how translated text appears within each survey element.
 
 ## About Survey Localization
 
@@ -52,6 +52,9 @@ To translate your form into additional languages, follow these steps:
 
 <img src="images/eud-localization-design-tab-de.png" width="1544" height="954" alt="Translating survey elements into German">
 
-## See Also
+When you're done, select **Default (English)** in the **Select a survey language** dropdown to return to the default language.
 
-- [Translate Forms in the Translations Tab](/survey-creator/documentation/end-user-guide/translations-tab)
+Languages you add in Designer also appear in the Translations tab, where you can review and edit all translations in one place. Refer to the following guides for more information: 
+
+- [Translate Forms in the Translations Tab (Side-by-Side Mode)](/survey-creator/documentation/end-user-guide/translate-forms-side-by-side)
+- [Translate Forms in the Translations Tab (Table Mode)](/survey-creator/documentation/end-user-guide/translations-tab)

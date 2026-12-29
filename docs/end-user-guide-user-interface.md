@@ -124,6 +124,14 @@ See also:
 - [Single-Line Input](#single-line-input)
 - [Multiple Textboxes](#multiple-textboxes)
 
+#### Rich Text
+
+Respondents enter their answers in a text editor with a toolbar for applying text styles, inserting links, and creating lists. Use the Rich Text type for open-ended questions that need formatted answers.
+
+<img src="images/question-types-rich-text.png" alt="SurveyJS Question types - Rich Text" width="772" height="382">
+
+See also: [HTML](#html)
+
 <div id="multiple-text"></div>
 
 #### Multiple Textboxes
@@ -205,6 +213,8 @@ The Dynamic Matrix type is similar to a [Multi-Select Matrix](#multi-select-matr
 Use the HTML type to format text as needed, include links, and insert media or other custom elements into the survey. This type is used for presentation only and does not produce a value to be saved in the survey results. Be aware that HTML content can be vulnerable to security breaches. Ensure that the links you insert lead to trusted resources.
 
 [How to Add Custom Survey Elements Using HTML](/survey-creator/documentation/end-user-guide/how-to-add-custom-survey-elements-with-html (linkStyle))
+
+See also: [Rich Text](#rich-text)
 
 #### Expression
 
