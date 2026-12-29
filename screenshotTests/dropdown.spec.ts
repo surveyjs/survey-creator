@@ -25,6 +25,8 @@ test.describe(title, () => {
     await compareScreenshot(page, questionSelector, "collapsed-dropdown.png");
 
     await buttonSelector.click();
+    // Keep the question hovered, but move off the choice row that expands under the pointer.
+    await questionSelector.hover({ position: { x: 5, y: 5 } });
     await compareScreenshot(page, questionSelector, "not-collapsed-dropdown.png");
   });
 

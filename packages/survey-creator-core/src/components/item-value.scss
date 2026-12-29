@@ -185,6 +185,16 @@
   }
 }
 
+// Choices that are not added yet: the check box, radio button and ranking marker keep the default cursor
+.svc-tab-designer .svc-item-value--new {
+  .sd-selectbase__label,
+  .sv-ranking-item,
+  .sd-item__decorator,
+  .sv-ranking-item__index {
+    cursor: default;
+  }
+}
+
 .sv-ranking {
   .svc-item-value-wrapper {
     align-items: center;
@@ -202,11 +212,10 @@
   max-width: fit-content;
 }
 
-// Ranking with the rank dropdown: the rank button of a choice that is not added yet is dimmed.
-// A click on it adds the choice (see the rule for choices that are not added yet), so the disabled
-// button lets the click through to its container, which shows the pointer
+// Ranking with the rank dropdown: the rank button of a choice that is not added yet is dimmed
+// and keeps the default cursor. The disabled button lets the click through to its container.
 .svc-tab-designer .svc-item-value--new .sv-ranking-item__rank-dropdown {
-  cursor: pointer;
+  cursor: default;
 
   .sv-ranking-item__rank-dropdown-control {
     opacity: var(--sjs2-opacity-x050);
