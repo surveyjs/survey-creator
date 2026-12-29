@@ -284,6 +284,10 @@ svc-page {
   }
 }
 
+.svc-page__content:has(> .sd-page .svc-question__content) > .svc-page__footer {
+  margin-block-start: var(--sjs2-spacing-x300, 24px);
+}
+
 .svc-page--drag-over-empty .svc-page__footer:after {
   content: " ";
   position: absolute;
@@ -462,6 +466,7 @@ svc-page {
 .svc-question-type-picker__empty-result {
   margin-block-end: 0;
   color: var(--sjs2-color-fg-basic-secondary);
+  @include sjs2--typography--default;
 }
 
 .svc-question-type-picker__last-used {
@@ -469,6 +474,7 @@ svc-page {
 
   h3 {
     margin: 0;
+    text-align: start;
     color: var(--sjs2-color-fg-basic-secondary);
     @include sjs2--typography--small-strong;
   }

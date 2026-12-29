@@ -14,8 +14,7 @@
     --sd-action-icon-size: var(--sjs2-line-height-x300, 24px);
 }
 
-.svc-surface-btn,
-.sd-action.svc-question-picker-trigger__action {
+.svc-surface-btn {
     --sd-action-boxshadow: var(--sjs2-border-effect-surface-default, 0 0 0 1px rgba(17, 16, 20, 0.1));
     --sd-action-disabled-box-shadow: var(--sjs2-border-effect-surface-disabled, 0 0 0 1px rgba(17, 16, 20, 0.1));
 
@@ -30,10 +29,6 @@
     --sd-action-icon-color: var(--sjs2-color-fg-brand-primary, #15987e);
     --sd-action-hover-icon-color: var(--sjs2-color-fg-brand-primary, #15987e);
     --sd-action-disabled-icon-color: var(--sjs2-color-fg-brand-primary-disabled, rgba(28, 27, 32, 0.2));
-}
-
-.sd-action.svc-question-picker-trigger__action {
-    --sd-action-hover-box-shadow: none;
 }
 
 .svc-surface-btn:where(:active:has(.svc-surface-btn__selector:active)) {

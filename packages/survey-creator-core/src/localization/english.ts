@@ -189,7 +189,7 @@ export var enStrings = {
     searchQuestionTypes: "Search question types",
     noMatchingQuestionTypes: "No matching question types",
     lastUsedQuestionType: "Last used",
-    showAllQuestionTypes: "Show all question types",
+    showAllQuestionTypes: "Show all",
     showFewerQuestionTypes: "Show less",
     selectQuestionType: "Select question type",
     selectPage: "Select page...",

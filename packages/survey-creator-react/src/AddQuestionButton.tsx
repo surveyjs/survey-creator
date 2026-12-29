@@ -30,7 +30,7 @@ export class AddQuestionButtonComponent extends SurveyElementBase<{ item: Action
     innerCss: "svc-question-picker-trigger__action",
     iconName: "icon-plus-24x24",
     iconSize: "auto",
-    appearance: { style: "brand", mode: "tertiary-surface", size: "small", showBorder: true },
+    appearance: { style: "brand", mode: "primary", size: "small" },
     ariaExpanded: false,
     action: () => this.togglePicker()
   });
