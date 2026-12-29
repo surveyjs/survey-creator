@@ -1,4 +1,5 @@
 import { Base, Serializer, SurveyModel } from "survey-core";
+import { SurveyHelper } from "survey-creator-core";
 import { ISerializedSurveyObj, JournalLocator } from "./journal-record";
 
 function isSurveyObj(obj: any, survey: SurveyModel): boolean {
@@ -28,18 +29,8 @@ export function getOwner(obj: any): any {
   if (!!obj.errorOwner) return obj.errorOwner;
   if (!!obj.locOwner) return obj.locOwner;
   if (!!obj.owner) return obj.owner;
-  if (!!obj.parent) return obj.parent;
-  if (!!obj.parentQuestion) return obj.parentQuestion;
   if (obj.isPage === true && typeof obj.getSurvey === "function") return obj.getSurvey();
-  // The detail panel of a matrix points at its matrix only as the element to
-  // select in the designer.
-  const matrix = obj.selectedElementInDesign;
-  if (!!matrix && isDetailPanel(matrix, obj)) return matrix;
-  return null;
-}
-// Only a panel is compared: a matrix creates its detail panel when it is read.
-function isDetailPanel(matrix: any, obj: any): boolean {
-  return obj.isPanel === true && matrix["detailPanel"] === obj;
+  return SurveyHelper.getElementOwner(obj);
 }
 
 export function getItemIdentity(item: any): string | number {
@@ -75,7 +66,7 @@ export function findStep(owner: any, child: any): { property: string, index: num
   // serialized as `templateElements`; the detail panel of a matrix lives in
   // `detailPanel` while its content is serialized as `detailElements`.
   if (owner["template"] === child) return { property: "template", index: -1 };
-  if (isDetailPanel(owner, child)) return { property: "detailPanel", index: -1 };
+  if (owner["detailPanel"] === child) return { property: "detailPanel", index: -1 };
   return null;
 }
 

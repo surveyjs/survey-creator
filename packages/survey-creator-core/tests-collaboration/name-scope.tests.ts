@@ -101,6 +101,14 @@ describe("journal: equal names in different scopes", () => {
     expect(b.survey.pages[1].elements).toHaveLength(0);
     expect(titles(pd(b, "pd1"))).toEqual(["city:pd1"]);
   });
+  test("a move out of a deleted Dynamic Panel or matrix doesn't take the survey's question of the same name", () => {
+    const { b, pluginB } = createLivePair(() => ({ pages: [{ name: "page1", elements: [{ type: "text", name: "city", title: "survey" }] }, { name: "page2" }] }));
+    ["/pd1/template/elements", "/m1/detailPanel/elements"].forEach(from => {
+      const res = pluginB.apply(<any>{ v: 1, seq: 1, timestamp: 0, op: JournalOp.ElementMoved, payload: { from: pagePath + from, to: "/pages/page2/elements", index: 0, key: "city" } });
+      expect(res[0].success, from).toBe(false);
+      expect(titles(page(b)), from).toEqual(["city:survey"]);
+    });
+  });
   test("records of two peers with the same number don't replace each other's questions", () => {
     const elements = (name: string, ...names: Array<string>): any => ({ name, elements: names.map(name => ({ type: "text", name })) });
     const { b, pluginB } = createLivePair(() => ({ pages: [elements("page1", "q1", "q2"), elements("page2", "q3")] }));
