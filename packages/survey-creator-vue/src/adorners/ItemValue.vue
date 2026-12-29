@@ -1,16 +1,9 @@
 <template>
   <div
-    class="svc-item-value-wrapper"
+    :class="adorner.getRootCss()"
     @pointerdown="adorner.onPointerDown($event)"
     :data-sv-drop-target-item-value="adorner.isDraggable ? item.value : null"
     ref="root"
-    :class="{
-      'svc-item-value--new': adorner.isNew,
-      'svc-item-value--dragging': adorner.isDragging,
-      'svc-item-value--ghost': adorner.isDragDropGhost,
-      'svc-item-value--movedown': adorner.isDragDropMoveDown,
-      'svc-item-value--moveup': adorner.isDragDropMoveUp,
-    }"
   >
     <div class="svc-item-value__ghost"></div>
     <div class="svc-item-value-controls">

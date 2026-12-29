@@ -1,6 +1,8 @@
 @use "../variables" as *;
 
 .svc-item-value-wrapper {
+  --svc-item-value-decorator-size: var(--sjs2-size-component-checkbox-box);
+  --svc-item-value-action-top: calc(var(--sjs2-spacing-x150) + 0.5 * max(var(--sjs2-size-component-radio-box), 1lh));
   position: relative;
   display: flex;
   gap: var(--sjs2-spacing-x100);
@@ -9,6 +11,24 @@
   .sd-item {
     padding: var(--sjs2-spacing-x150) 0;
   }
+}
+
+.svc-item-value--radio {
+  --svc-item-value-decorator-size: var(--sjs2-size-component-radio-box);
+}
+
+.svc-item-value--ranking {
+  --svc-item-value-decorator-size: calc(
+    var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)
+  );
+  --svc-item-value-action-top: calc(
+    var(--sjs2-spacing-x050) +
+      (var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)) / 2
+  );
+}
+
+.svc-item-value--rank-dropdown {
+  --svc-item-value-decorator-size: var(--sjs2-size-x400);
 }
 
 .svc-question__dropdown-choice,
@@ -123,9 +143,9 @@
     .svc-item-value-controls__remove {
       position: absolute;
       inset-inline-start: calc(
-        var(--sjs2-size-x300) + var(--sjs2-spacing-x100) + var(--sjs2-size-component-checkbox-box) / 2
+        var(--sjs2-size-x300) + var(--sjs2-spacing-x100) + var(--svc-item-value-decorator-size) / 2
       );
-      top: calc(var(--sjs2-spacing-x150) + 0.5 * max(var(--sjs2-size-component-radio-box), 1lh));
+      top: var(--svc-item-value-action-top);
       margin: 0;
       transform: translate(-50%, -50%);
       opacity: 0;
@@ -133,43 +153,13 @@
       z-index: 1;
     }
 
-    .svc-item-value-wrapper:has(.sd-radio) {
-      .svc-item-value-controls__add,
-      .svc-item-value-controls__remove {
-        inset-inline-start: calc(
-          var(--sjs2-size-x300) + var(--sjs2-spacing-x100) + var(--sjs2-size-component-radio-box) / 2
-        );
-      }
-    }
-
-    .svc-item-value-wrapper:has(.sv-ranking-item) {
-      .svc-item-value-controls__add,
-      .svc-item-value-controls__remove {
-        inset-inline-start: calc(
-          var(--sjs2-size-x300) + var(--sjs2-spacing-x100) +
-            (var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)) / 2
-        );
-        top: calc(
-          var(--sjs2-spacing-x050) +
-            (var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)) / 2
-        );
-      }
-    }
-
-    .svc-item-value-wrapper:has(.sv-ranking-item__rank-dropdown) {
-      .svc-item-value-controls__add,
-      .svc-item-value-controls__remove {
-        inset-inline-start: calc(var(--sjs2-size-x300) + var(--sjs2-spacing-x100) + var(--sjs2-size-x400) / 2);
-      }
-    }
-
     .svc-item-value--new .svc-item-value-controls__add {
       opacity: 1;
       pointer-events: auto;
     }
 
-    .svc-item-value-wrapper:has(.svc-item-value-controls__add, .svc-item-value-controls__remove):hover,
-    .svc-item-value-wrapper:has(.svc-item-value-controls__add, .svc-item-value-controls__remove):focus-within {
+    .svc-item-value--actions:hover,
+    .svc-item-value--actions:focus-within {
       .sd-item__decorator,
       .sv-ranking-item__index,
       .sv-ranking-item__rank-dropdown {
@@ -433,30 +423,7 @@
 
     .svc-item-value-controls__add,
     .svc-item-value-controls__remove {
-      inset-inline-start: calc(var(--sjs2-size-component-checkbox-box) / 2);
-    }
-
-    .svc-item-value-wrapper:has(.sd-radio) {
-      .svc-item-value-controls__add,
-      .svc-item-value-controls__remove {
-        inset-inline-start: calc(var(--sjs2-size-component-radio-box) / 2);
-      }
-    }
-
-    .svc-item-value-wrapper:has(.sv-ranking-item) {
-      .svc-item-value-controls__add,
-      .svc-item-value-controls__remove {
-        inset-inline-start: calc(
-          (var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)) / 2
-        );
-      }
-    }
-
-    .svc-item-value-wrapper:has(.sv-ranking-item__rank-dropdown) {
-      .svc-item-value-controls__add,
-      .svc-item-value-controls__remove {
-        inset-inline-start: calc(var(--sjs2-size-x400) / 2);
-      }
+      inset-inline-start: calc(var(--svc-item-value-decorator-size) / 2);
     }
 
     .svc-item-value-controls__drag {
