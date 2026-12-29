@@ -474,7 +474,7 @@ test.describe(title, () => {
     await ratingTool.locator(".svc-toolbox__item-submenu-button").hover();
     await expect(toolboxSubTypesPopup).toBeVisible();
 
-    await page.locator(".sv-scroll__scroller").first().evaluate((el) => el.scrollBy(2, 100));
+    await page.locator(".sv-scroll__scroller").first().evaluate((el) => el.scrollBy(2, 200));
     await expect(toolboxSubTypesPopup).not.toBeVisible();
   });
 

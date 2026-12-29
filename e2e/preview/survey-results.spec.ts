@@ -90,6 +90,11 @@ test.describe(title, () => {
                 "Item 2",
                 "Item 3"
               ]
+            },
+            {
+              "type": "html",
+              "name": "space",
+              "html": "<div style='height:400px'></div>"
             }
           ]
         }
@@ -100,7 +105,7 @@ test.describe(title, () => {
     await page.locator(".sd-dropdown").first().click();
     await expect(page.locator(".sv-popup__container").filter({ visible: true })).toBeVisible();
     await page.locator(".sd-root-modern.sd-root-modern--full-container > .sv-scroll__wrapper > .sv-scroll__scroller").evaluate((el) => {
-      el.scrollTop = el.scrollHeight;
+      el.scrollTop = 200;
     });
     await expect(page.locator(".sv-popup__container").filter({ visible: true })).not.toBeVisible();
   });

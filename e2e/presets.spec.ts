@@ -537,7 +537,7 @@ test.describe(title, () => {
     await page.locator(".sps-navigation-bar .sd-action").filter({ hasText: "Languages" }).click();
     await expect(visiblePopups).toHaveCount(1);
 
-    await page.locator(".svc-tab-designer > .sv-scroll__wrapper > .sv-scroll__scrollbar").first().evaluate((el) => el.scrollBy(2, 10));
+    await page.locator(".svc-tab-designer > .sv-scroll__wrapper > .sv-scroll__scrollbar").first().evaluate((el) => el.scrollBy(2, 200));
     await expect(visiblePopups).toHaveCount(0);
   });
 
@@ -548,7 +548,7 @@ test.describe(title, () => {
     await page.locator("[data-name='languages_creator']").getByRole("button", { name: "Select", exact: true }).click();
     await expect(visiblePopups).toHaveCount(1);
 
-    await page.locator(".svc-tab-designer > .sv-scroll__wrapper > .sv-scroll__scrollbar").first().evaluate((el) => el.scrollBy(2, 10));
+    await page.locator(".svc-tab-designer > .sv-scroll__wrapper > .sv-scroll__scrollbar").first().evaluate((el) => el.scrollBy(2, 200));
     await expect(visiblePopups).toHaveCount(0);
   });
 });
