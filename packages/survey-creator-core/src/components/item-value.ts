@@ -173,7 +173,12 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
     const itemCss = this.question?.cssClasses?.item;
     const isRadio = typeof itemCss === "string" && itemCss.indexOf("sd-radio") > -1;
     const isRanking = !!this.question && this.question.isDescendantOf("ranking");
-    const rankingQuestion = this.question as QuestionSelectBase & { isRankDropdownVisible?: (item: ItemValue) => boolean };
+    const rankingQuestion = this.question as QuestionSelectBase & {
+      isRankDropdownVisible?: (unrankedItem?: boolean) => boolean,
+      unRankingChoices?: Array<ItemValue>,
+    };
+    // isRankDropdownVisible takes whether the choice is in the unranked area, not the choice itself
+    const unrankedItem = isRanking && !!rankingQuestion.unRankingChoices && rankingQuestion.unRankingChoices.indexOf(this.item) !== -1;
     return toCssClasses(
       "svc-item-value-wrapper",
       this.isNew && "svc-item-value--new",
@@ -183,7 +188,7 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
       this.isDragDropMoveUp && "svc-item-value--moveup",
       isRadio && "svc-item-value--radio",
       isRanking && "svc-item-value--ranking",
-      isRanking && rankingQuestion.isRankDropdownVisible?.(this.item) && "svc-item-value--rank-dropdown",
+      isRanking && rankingQuestion.isRankDropdownVisible?.(unrankedItem) && "svc-item-value--rank-dropdown",
       (this.allowAdd || this.allowRemove) && "svc-item-value--actions"
     );
   }
