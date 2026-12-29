@@ -10,11 +10,14 @@ import {
 import { SurveyCreatorModel, TabDesignerViewModel } from "survey-creator-core";
 import { SurveyPageNavigator } from "../PageNavigator";
 import { SurfacePlaceholder } from "../components/SurfacePlaceholder";
+import { EmptySurveyQuestionPickerContext } from "../AddQuestionButton";
 interface ITabDesignerComponentProps {
   data: TabDesignerViewModel;
 }
 
 export class TabDesignerComponent extends SurveyElementBase<ITabDesignerComponentProps, any> {
+  state = { emptyPickerPage: null as PageModel | null };
+
   private get model(): TabDesignerViewModel {
     return this.props.data;
   }
@@ -50,6 +53,25 @@ export class TabDesignerComponent extends SurveyElementBase<ITabDesignerComponen
     this.clearDragDropEvents();
   }
 
+  componentDidUpdate(prevProps: ITabDesignerComponentProps, prevState: typeof this.state): void {
+    super.componentDidUpdate(prevProps, prevState);
+    if (this.state.emptyPickerPage && !this.showEmptyPickerSurface) {
+      this.setState({ emptyPickerPage: null });
+    }
+  }
+
+  private get showEmptyPickerSurface(): boolean {
+    return this.creator.isMobileView && this.model.showPlaceholder && !!this.state.emptyPickerPage && this.state.emptyPickerPage === this.model.newPage;
+  }
+
+  private setEmptyPickerOpen = (open: boolean): void => {
+    const page = this.model.newPage;
+    if (!this.model.showPlaceholder || !page) return;
+    page.showTitle = open;
+    page.showDescription = open;
+    this.setState({ emptyPickerPage: open ? page : null });
+  };
+
   protected getStateElements(): Array<Base> {
     return [this.model, this.model.survey, this.model.pagesController];
   }
@@ -75,7 +97,7 @@ export class TabDesignerComponent extends SurveyElementBase<ITabDesignerComponen
     return <PageWrapperComponent key={page?.id} page={page} isGhost={isGhostPage} creator={this.creator} className={className}></PageWrapperComponent>;
   }
   renderElement(): React.JSX.Element {
-    const designerTabClassName = "svc-tab-designer " + this.model.getRootCss();
+    const designerTabClassName = "svc-tab-designer " + this.model.getRootCss(this.model.showPlaceholder && !this.showEmptyPickerSurface);
 
     return (
       <React.Fragment>
@@ -104,13 +126,21 @@ export class TabDesignerComponent extends SurveyElementBase<ITabDesignerComponen
     </React.Fragment>);
   }
   renderPlaceHolder(): React.JSX.Element {
-    const surveyHeader = this.renderHeader(this.creator.showSurveyHeader && this.creator.showHeaderInEmptySurvey);
+    const showPage = this.showEmptyPickerSurface;
+    const surfaceStyle = showPage ? { ...this.model.surfaceCssVariables, maxWidth: this.creator.survey.renderedWidth } : undefined;
+    const surveyHeader = this.renderHeader(!showPage && this.creator.showSurveyHeader && this.creator.showHeaderInEmptySurvey);
 
     return (<React.Fragment>
       {surveyHeader}
-      <div className="svc-designer__placeholder-container" data-sv-drop-target-survey-element={"newGhostPage"}>
-        {this.renderPlaceHolderContent()}
-        {this.createRenderedPage(this.model.newPage, "svc-designer-placeholder-page", true)}
+      <div
+        className={showPage ? this.model.designerCss : "svc-designer__placeholder-container"}
+        style={surfaceStyle}
+        data-sv-drop-target-survey-element={showPage ? undefined : "newGhostPage"}
+      >
+        {showPage ? this.renderHeader(this.creator.showSurveyHeader) : this.renderPlaceHolderContent()}
+        <EmptySurveyQuestionPickerContext.Provider value={this.creator.isMobileView ? this.setEmptyPickerOpen : null}>
+          {this.createRenderedPage(this.model.newPage, showPage ? "svc-page" : "svc-designer-placeholder-page", true)}
+        </EmptySurveyQuestionPickerContext.Provider>
       </div>
     </React.Fragment>);
   }

@@ -5,6 +5,7 @@ import { SurveyElementActionContainer } from "./action-container-view-model";
 import { SurveyElementAdornerBase } from "./survey-element-adorner-base";
 import { getLocString } from "../editorLocalization";
 import { SurveyHelper } from "../survey-helper";
+import type { QuestionToolboxItem } from "../toolbox";
 import { settings } from "../creator-settings";
 import { DragDropSurveyElements } from "../dragdrop-survey-elements";
 import { DropIndicatorPosition } from "../drag-drop-enums";
@@ -31,14 +32,19 @@ export class PageAdorner extends SurveyElementAdornerBase<PageModel> {
   public get questionTypeSelectorModel(): any {
     if (!this.questionTypeSelectorModelValue) {
       this.questionTypeSelectorModelValue = this.creator.getQuestionTypeSelectorModel(
-        (type) => {
-          this.currentAddQuestionType = type;
-          this.addGhostPage(false);
-          this.creator.survey.currentPage = this.page;
-        }
+        this.prepareQuestionType
       );
     }
     return this.questionTypeSelectorModelValue;
+  }
+  private prepareQuestionType = (type: string): void => {
+    this.currentAddQuestionType = type;
+    this.addGhostPage(false);
+    this.creator.survey.currentPage = this.page;
+  };
+  public addQuestionFromPicker(item: QuestionToolboxItem): void {
+    this.creator.currentAddQuestionType = item.typeName;
+    this.creator.addNewQuestionInPage(this.prepareQuestionType, null, item.typeName, item.json);
   }
   private dragOrClickHelper: DragOrClickHelper;
   @property({ defaultValue: "" }) _currentAddQuestionType: string;

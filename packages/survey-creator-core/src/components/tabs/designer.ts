@@ -411,12 +411,12 @@ export class TabDesignerViewModel extends Base {
   public clickDesigner() {
     this.creator.selectedElement = this.creator.survey;
   }
-  public getRootCss(): string {
+  public getRootCss(showPlaceholder = this.showPlaceholder): string {
     let rootCss = this.survey.css.root;
     if (this.showSurfaceTools) {
       rootCss += " svc-tab-designer--with-surface-tools";
     }
-    if (this.showPlaceholder) {
+    if (showPlaceholder) {
       rootCss += " svc-tab-designer--with-placeholder";
     }
     rootCss += " svc-tab-designer--" + this.creator.pageEditMode + "-mode";
