@@ -114,9 +114,9 @@ export class TabDesignerViewModel extends Base {
     this.updateSurfaceCssVariables();
   }
 
-  public updateUnitDictionaryFromTheme() {
+  public updateUnitDictionaryFromTheme(cssVariables: { [index: string]: string } = this.creator.defaultSurfaceCssVariables) {
     Object.keys(this.unitDictionary).forEach(key => {
-      this.unitDictionary[key] = parseFloat(this.creator.defaultSurfaceCssVariables[key]) || this.unitDictionary[key];
+      this.unitDictionary[key] = parseFloat(cssVariables[key]) || this.unitDictionary[key];
     });
   }
 

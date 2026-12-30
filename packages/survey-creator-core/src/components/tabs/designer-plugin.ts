@@ -199,7 +199,7 @@ export class TabDesignerPlugin implements ICreatorPlugin {
 
   private syncTheme(theme?: ICreatorTheme) {
     const newTheme = theme || this.themeModel.toJSON();
-    this.creator.syncTheme(newTheme, this.themeModel.isLight);
+    this.creator.syncTheme(newTheme, this.themeModel.isLight, this.themeModel.ownCssVariables);
   }
   private updatePredefinedColorChoices() {
     this.themePropertyGridViewModel.survey.getAllQuestions().forEach(question => {
