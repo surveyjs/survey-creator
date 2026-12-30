@@ -5196,22 +5196,29 @@ export class SurveyCreatorModel extends Base
     });
   }
 
-  public syncTheme(theme: ICreatorTheme, isLight?: boolean): void {
+  private getPatchedCssVariables(cssVariables: { [index: string]: string }): { [index: string]: string } {
+    const res = {};
+    assign(res, cssVariables);
+    this.patchLegacyCreatorCSSVariables(res);
+    patchLegacyCSSVariables(res);
+    return res;
+  }
+
+  // styleCssVariables go into the styles. They differ from the variables of the theme when the theme also has values that
+  // are already in the stylesheet, see CreatorThemeModel.ownCssVariables.
+  public syncTheme(theme: ICreatorTheme, isLight?: boolean, styleCssVariables: { [index: string]: string } = theme?.cssVariables): void {
     if (!theme) return;
     this.creatorTheme = theme;
 
-    this.setSurfaceCssVariables(theme.cssVariables);
+    this.setSurfaceCssVariables(styleCssVariables);
 
-    const newCssVariable = {};
-    assign(newCssVariable, theme?.cssVariables);
-    this.patchLegacyCreatorCSSVariables(newCssVariable);
-    patchLegacyCSSVariables(newCssVariable);
     const designerPlugin = this.getPlugin("designer", false) as TabDesignerPlugin;
     if (designerPlugin && designerPlugin.model) {
+      designerPlugin.model.updateUnitDictionaryFromTheme(theme.cssVariables || {});
       designerPlugin.model.updateSurfaceCssVariables();
     }
-    this.creatorTheme.cssVariables = newCssVariable;
-    this.themeVariables = newCssVariable;
+    this.creatorTheme.cssVariables = this.getPatchedCssVariables(theme.cssVariables);
+    this.themeVariables = this.getPatchedCssVariables(styleCssVariables);
     const iconsSetName = this.creatorTheme && this.creatorTheme["iconSet"] ? this.creatorTheme["iconSet"] : "v2";
     SvgRegistry.registerIcons(SvgThemeSets[iconsSetName]);
 

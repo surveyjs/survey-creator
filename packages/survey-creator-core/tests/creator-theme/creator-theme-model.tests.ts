@@ -367,7 +367,8 @@ test("Default creator theme: every model computes its own default variables", ()
       roots.forEach((root, index) => {
         const value = root.getAttribute("data-brand");
         expect(models[index][brand], "model property, root " + value).toBe(value);
-        expect(models[index]["getThemeFromCreatorThemes"]("default", "light").cssVariables[brand], "default theme, root " + value).toBe(value);
+        expect(models[index].toJSON().cssVariables[brand], "theme JSON, root " + value).toBe(value);
+        expect(models[index].ownCssVariables, "own variables, root " + value).toStrictEqual({});
       });
     });
     expect(CreatorThemes["default-light"].cssVariables).toStrictEqual({});
