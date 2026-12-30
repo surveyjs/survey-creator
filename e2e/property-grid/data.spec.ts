@@ -106,7 +106,7 @@ test.describe(title, () => {
     await dataTab.click();
     await page.locator("span").getByText("Set Default Answer", { exact: true }).click();
     const input = page.locator(".sv-popup--modal-popup input");
-    const hint = page.locator(".sv-popup--modal-popup .sd-formbox__mask-hint");
+    const hint = page.locator(".sv-popup--modal-popup .sd-formbox__hint");
     // The dialog focuses its input 100 ms after it opens
     await expect(input).toBeFocused();
     await page.keyboard.press("2");
