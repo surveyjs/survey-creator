@@ -24,6 +24,7 @@ export class PanelAdornerViewModel extends QuestionAdornerViewModel {
   }
   protected createAddQuestionActionContainer(): ActionContainer {
     const container = new ActionContainer();
+    container.elementIdOwner = this.creator.getElementIdOwner();
     container.setActionsAppearance({ style: "brand", mode: "tertiary", size: "small" });
     container.setItems(this.createAddQuestionActions());
     container.containerCss = "svc-panel__add-new-question-container";

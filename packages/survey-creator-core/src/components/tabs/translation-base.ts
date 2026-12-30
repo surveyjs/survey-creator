@@ -6,7 +6,7 @@ import {
   MatrixCells,
   RichText,
   Question, QuestionPanelDynamicModel,
-  DomDocumentHelper, DomWindowHelper, QuestionHtmlModel, Scope
+  DomDocumentHelper, DomWindowHelper, IElementIdOwner, QuestionHtmlModel, Scope
 } from "survey-core";
 import { SurveyElementActionContainer } from "../action-container-view-model";
 import { getActualLocaleName } from "../../utils/creator-locstrings";
@@ -893,11 +893,14 @@ export class TranslationBase extends Base implements ITranslationLocales {
     return new TranslationTable(this);
   }
   @property() stringsSurvey: SurveyModel;
-  // The surveys of the tab, its dialogs and their models are numbered across all the models: a dialog
-  // that is still leaving never shares an input id with the one replacing it.
+  // The surveys of the tab, its dialogs and their models are numbered across all the models of a creator: a dialog
+  // that is still leaving never shares an input id with the one replacing it. The options are not always a creator.
   private static surveyInstanceCount = 0;
   protected makeSurveyIdSpaceUnique(survey: SurveyModel): void {
-    survey.elementIdPrefix = (survey.elementIdPrefix || "") + (++TranslationBase.surveyInstanceCount) + "-";
+    const prefix = survey.elementIdPrefix || "";
+    const owner: IElementIdOwner = (<any>this.options).getElementIdOwner?.();
+    survey.elementIdPrefix = !!owner ? owner.getElementId(prefix + owner.idGenerator.next("s") + "-") :
+      prefix + (++TranslationBase.surveyInstanceCount) + "-";
   }
   @property({ defaultValue: true }) isEmpty: boolean;
   // The edit mode (a dialog editing a single locale over a working copy of the strings) is a

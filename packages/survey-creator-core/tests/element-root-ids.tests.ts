@@ -143,3 +143,20 @@ test("Color question finds its sd-formbox root by renderedId", (): void => {
   root.appendChild(container);
   expect(question["getPopupWidthTarget"](container) === root).toBeTruthy();
 });
+
+test("Two creators on a page do not share action ids and the id prefix of the Translation strings", (): void => {
+  const getIds = (): Array<string> => {
+    const creator = new CreatorTester({ showTranslationTab: true });
+    creator.JSON = { elements: [{ type: "text", name: "q1" }] };
+    const actions = Array.from(new Set([].concat(creator.tabs, creator.toolbar.actions, creator.footerToolbar.actions, creator.sidebar.header.toolbar.actions)));
+    creator.activeTab = "translation";
+    const model = (<any>creator.getPlugin("translation")).model;
+    const res = actions.map(action => action.renderedId).concat(model.stringsSurvey.elementIdPrefix);
+    creator.dispose();
+    return res;
+  };
+  const ids = getIds().concat(getIds());
+  expect(ids.length).toBeGreaterThan(10);
+  expect(ids.filter(id => !/^svc\d*-/.test(id))).toEqual([]);
+  expect(new Set(ids).size).toBe(ids.length);
+});
