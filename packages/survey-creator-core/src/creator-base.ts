@@ -3004,7 +3004,8 @@ export class SurveyCreatorModel extends Base
 
   public changeText(value: string, clearState = false, trustJSON?: boolean): void {
     this.setTextValue(value);
-    if (!value) {
+    // SurveyTextWorker accepts a blank text as an empty survey, but the parser throws on it
+    if (!value || !value.trim()) {
       this.initSurveyWithJSON(undefined, clearState);
     } else {
       let jsonValue = trustJSON ? this.parseJSON(value) : undefined;

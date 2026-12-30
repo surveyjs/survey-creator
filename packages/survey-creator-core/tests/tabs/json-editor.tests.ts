@@ -702,6 +702,28 @@ test("leaving the JSON tab applies a text with errors the host allowed to leave 
   expect(getQuestionNames(creator)).toBe("q_renamed");
 });
 
+test("leaving the JSON tab with a text of line breaks only empties the survey, Bug#8340", () => {
+  const creator = createJsonTabCreator();
+  creator.activeTab = "json";
+  const model = getJsonTabModel(creator);
+  model.text = "\n\n";
+  expect(model.hasErrors).toBeFalsy();
+
+  creator.activeTab = "designer";
+  expect(creator.activeTab).toBe("designer");
+  expect(creator.JSON).toStrictEqual({});
+  expect(creator.state).toBe("modified");
+});
+
+test("creator.text treats a text of white space only as an empty one, Bug#8340", () => {
+  ["\n\n", "\r\n\r\n", " \t "].forEach(text => {
+    const creator = new CreatorTester();
+    creator.JSON = jsonTabSurveyJson;
+    creator.text = text;
+    expect(creator.JSON).toStrictEqual({});
+  });
+});
+
 test("with auto-save off the pending text waits for the tab switch", () => {
   vi.useFakeTimers();
   try {
