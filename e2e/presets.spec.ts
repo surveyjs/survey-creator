@@ -531,6 +531,7 @@ test.describe(title, () => {
   });
 
   test("Hide action popup after scroll content", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 900 });
     const visiblePopups = page.locator(".sv-popup__container").filter({ visible: true });
 
     expect(await visiblePopups.count()).toBe(0);
@@ -542,6 +543,7 @@ test.describe(title, () => {
   });
 
   test("Hide dropdown popup after scroll content", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 900 });
     const visiblePopups = page.locator(".sv-popup__container").filter({ visible: true });
 
     expect(await visiblePopups.count()).toBe(0);
