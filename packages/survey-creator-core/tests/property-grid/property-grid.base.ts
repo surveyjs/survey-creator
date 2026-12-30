@@ -5,6 +5,7 @@ import {
 import { Base } from "survey-core";
 import { ISurveyCreatorOptions } from "../../src/creator-settings";
 import { ISurveyPropertyGridDefinition } from "../../src/question-editor/definition";
+import "../../src/property-grid/datetimepicker-first-day-of-week";
 
 export * from "../../src/property-grid/matrices";
 export * from "../../src/property-grid/bindings";

@@ -102,6 +102,7 @@ export { PropertyGridEditorDateTimePickerLimit } from "../property-grid/datetime
 export { PropertyGridEditorDateTimePickerRangeText } from "../property-grid/datetimepicker-range-text";
 export * from "../property-grid/header-settings";
 export * from "../property-grid/boolean-display-mode";
+import "../property-grid/datetimepicker-first-day-of-week";
 export { propertyGridCss } from "../property-grid-theme/property-grid";
 export { checkExpression, getExpressionLintOptions } from "../expression-assistant/expression-check";
 export type {

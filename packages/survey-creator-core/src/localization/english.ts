@@ -553,22 +553,16 @@ export var enStrings = {
     datetimepicker: {
       pickerType: "Picker type",
       selectionMode: "Selection mode",
-      min: "Min",
-      max: "Max",
-      minValueExpression: "Minimum value expression",
-      maxValueExpression: "Maximum value expression",
+      min: "Earliest allowed value",
+      max: "Latest allowed value",
       placeholder: "Placeholder text",
       showRangeLabels: "Show start and end labels",
-      rangeStartLabel: "Start date label",
-      startTimeLabel: "Start time label",
-      rangeEndLabel: "End date label",
-      endTimeLabel: "End time label",
-      rangeStartPlaceholder: "Start date placeholder",
-      startTimePlaceholder: "Start time placeholder",
-      rangeEndPlaceholder: "End date placeholder",
-      endTimePlaceholder: "End time placeholder",
-      timeView: "Time view",
-      timeStep: "Time step",
+      rangeStartLabel: "Start label",
+      rangeEndLabel: "End label",
+      rangeStartPlaceholder: "Start placeholder",
+      rangeEndPlaceholder: "End placeholder",
+      timeView: "Time picker layout",
+      timeStep: "Time interval (minutes)",
       showTimeList: "Show preset time",
       datePattern: "Date pattern",
       timePattern: "Time pattern",
@@ -1025,6 +1019,7 @@ export var enStrings = {
       requiredIf: "Required If",
       rateValues: "Rating Values",
       sliderSettings: "Slider Settings",
+      dateTimePickerSettings: "Date and Time Settings",
       filterSettings: "Filter Settings",
       filterPresets: "Filter Presets",
       choicesByUrl: "Choices from a Web Service",
@@ -1223,6 +1218,11 @@ export var enStrings = {
     sliderType: {
       single: "Single-Value",
       range: "Range"
+    },
+    pickerType: {
+      date: "Date",
+      time: "Time",
+      dateTime: "Date and Time"
     },
     selectionMode: {
       single: "Single",
@@ -1632,6 +1632,11 @@ export var enStrings = {
     }
   },
   pehelp: {
+    datetimepicker: {
+      timePattern: "Overrides the survey's time format for this question. Use `HH:MM` for 24-hour time or `hh:MM TT` for 12-hour time with AM/PM.",
+      minValueExpression: "Calculates the earliest allowed value using an expression. Reference another question, such as `{startDate}` or `{openingTime}`. To use today's date as the limit, enter `today()`.",
+      maxValueExpression: "Calculates the latest allowed value using an expression. Reference another question, such as `{endDate}` or `{closingTime}`. To use the date 30 days from today as the limit, enter `dateAdd(today(), 30, 'days')`."
+    },
     panel: {
       name: "A panel ID that is not visible to respondents.",
       description: "Type a panel subtitle.",

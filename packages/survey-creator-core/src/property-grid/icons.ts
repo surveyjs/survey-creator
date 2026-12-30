@@ -28,6 +28,7 @@ export const pgTabIcons = {
   "mask": "icon-pg-specific-24x24",
   "rateValues": "icon-pg-specific-24x24",
   "sliderSettings": "icon-pg-specific-24x24",
+  "dateTimePickerSettings": "icon-pg-specific-24x24",
   "filterSettings": "icon-pg-specific-24x24",
   "filterPresets": "icon-pg-filter-presets-24x24",
   "choices": "icon-pg-specific-24x24",
