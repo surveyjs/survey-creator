@@ -16,7 +16,8 @@ import {
   isAnimationEnabled,
   prepareElementForVerticalAnimation,
   cleanHtmlElementAfterAnimation,
-  getIdSelector
+  getIdSelector,
+  toCssClasses
 } from "survey-core";
 import { SurveyCreatorModel } from "../creator-base";
 import { DragDropChoices } from "survey-core";
@@ -168,6 +169,29 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
   get isDraggable() {
     return this.allowItemOperations.allowDrag !== false && this.isDraggableItem(this.item);
   }
+  public getRootCss(): string {
+    const itemCss = this.question?.cssClasses?.item;
+    const isRadio = typeof itemCss === "string" && itemCss.indexOf("sd-radio") > -1;
+    const isRanking = !!this.question && this.question.isDescendantOf("ranking");
+    const rankingQuestion = this.question as QuestionSelectBase & {
+      isRankDropdownVisible?: (unrankedItem?: boolean) => boolean,
+      unRankingChoices?: Array<ItemValue>,
+    };
+    // isRankDropdownVisible takes whether the choice is in the unranked area, not the choice itself
+    const unrankedItem = isRanking && !!rankingQuestion.unRankingChoices && rankingQuestion.unRankingChoices.indexOf(this.item) !== -1;
+    return toCssClasses(
+      "svc-item-value-wrapper",
+      this.isNew && "svc-item-value--new",
+      this.isDragging && "svc-item-value--dragging",
+      this.isDragDropGhost && "svc-item-value--ghost",
+      this.isDragDropMoveDown && "svc-item-value--movedown",
+      this.isDragDropMoveUp && "svc-item-value--moveup",
+      isRadio && "svc-item-value--radio",
+      isRanking && "svc-item-value--ranking",
+      isRanking && rankingQuestion.isRankDropdownVisible?.(unrankedItem) && "svc-item-value--rank-dropdown",
+      (this.allowAdd || this.allowRemove) && "svc-item-value--actions"
+    );
+  }
   public isDraggableItem(item: ItemValue) {
     if (this.creator.readOnly || !this.canTouchItems) return false;
     return this.question.choices.indexOf(item) !== -1;
@@ -303,7 +327,7 @@ export class ItemValueWrapperViewModel extends Base implements IExpandCollapseCh
         id: "expandPanel",
         showTitle: false,
         iconName: new ComputedUpdater(() => this.showPanel ? "icon-collapsepanel-16x16" : "icon-expandpanel-16x16") as unknown as string,
-        innerCss: "svc-item-value-controls__button svc-item-value-controls__add svc-choice-elements-button",
+        innerCss: "svc-item-value-controls__button svc-choice-elements-button",
         appearance: { style: "brand", size: "x-small", mode: "tertiary" },
         iconSize: "auto",
         title: new ComputedUpdater(() => this.expandPanelTooltip) as unknown as string,

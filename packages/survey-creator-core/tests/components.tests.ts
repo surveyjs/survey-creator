@@ -2,6 +2,9 @@ import {
   Base, ImageItemValue, ItemValue, QuestionCheckboxModel, JsonObjectProperty,
   QuestionImageModel, QuestionImagePickerModel, QuestionRatingModel, SurveyModel,
   QuestionDropdownModel,
+  QuestionRadiogroupModel,
+  QuestionRankingModel,
+  QuestionTagboxModel,
   ChoiceItem
 } from "survey-core";
 import { ImageItemValueWrapperViewModel } from "../src/components/image-item-value";
@@ -73,6 +76,70 @@ test("item value isNew isDraggable allowRemove", () => {
   expect(itemNoneAdorner.allowAdd).toBeFalsy();
   expect(itemNoneAdorner.isDraggable).toBeFalsy();
   expect(itemNoneAdorner.allowRemove).toBeFalsy();
+
+  firstItemAdorner.dispose();
+  itemNoneAdorner.dispose();
+  selectAllItemAdorner.dispose();
+});
+
+test("item value root css classes follow the choice decorator", () => {
+  const creator = new CreatorTester();
+  creator.JSON = {
+    elements: [
+      { type: "checkbox", name: "q1", choices: [1, 2] },
+      { type: "radiogroup", name: "q2", choices: [1] },
+      { type: "dropdown", name: "q3", choices: [1] },
+      { type: "tagbox", name: "q4", choices: [1] },
+      { type: "ranking", name: "q5", choices: [1] },
+      { type: "ranking", name: "q6", choices: [1], rankDropdownEnabled: true },
+      { type: "ranking", name: "q7", choices: [1, 2], selectToRankEnabled: true, rankDropdownEnabled: true }
+    ]
+  };
+
+  const checkbox = <QuestionCheckboxModel>creator.survey.getQuestionByName("q1");
+  const radio = <QuestionRadiogroupModel>creator.survey.getQuestionByName("q2");
+  const dropdown = <QuestionDropdownModel>creator.survey.getQuestionByName("q3");
+  const tagbox = <QuestionTagboxModel>creator.survey.getQuestionByName("q4");
+  const ranking = <QuestionRankingModel>creator.survey.getQuestionByName("q5");
+  const rankingDropdown = <QuestionRankingModel>creator.survey.getQuestionByName("q6");
+  const selectToRank = <QuestionRankingModel>creator.survey.getQuestionByName("q7");
+
+  const checkboxAdorner = new ItemValueWrapperViewModel(creator, checkbox, checkbox.choices[0]);
+  const checkboxNewAdorner = new ItemValueWrapperViewModel(creator, checkbox, checkbox.newItem);
+  const radioAdorner = new ItemValueWrapperViewModel(creator, radio, radio.choices[0]);
+  const dropdownAdorner = new ItemValueWrapperViewModel(creator, dropdown, dropdown.choices[0]);
+  const tagboxAdorner = new ItemValueWrapperViewModel(creator, tagbox, tagbox.choices[0]);
+  const rankingAdorner = new ItemValueWrapperViewModel(creator, ranking, ranking.choices[0]);
+  const rankingDropdownAdorner = new ItemValueWrapperViewModel(creator, rankingDropdown, rankingDropdown.choices[0]);
+  selectToRank.value = [1];
+  const rankedAdorner = new ItemValueWrapperViewModel(creator, selectToRank, selectToRank.choices[0]);
+  const unrankedAdorner = new ItemValueWrapperViewModel(creator, selectToRank, selectToRank.choices[1]);
+
+  expect(checkboxAdorner.getRootCss()).toBe("svc-item-value-wrapper svc-item-value--actions");
+  expect(checkboxNewAdorner.getRootCss()).toBe("svc-item-value-wrapper svc-item-value--new svc-item-value--actions");
+  expect(radioAdorner.getRootCss()).toBe("svc-item-value-wrapper svc-item-value--radio svc-item-value--actions");
+  expect(dropdownAdorner.getRootCss()).toBe("svc-item-value-wrapper svc-item-value--radio svc-item-value--actions");
+  expect(tagboxAdorner.getRootCss()).toBe("svc-item-value-wrapper svc-item-value--actions");
+  expect(rankingAdorner.getRootCss()).toBe("svc-item-value-wrapper svc-item-value--ranking svc-item-value--actions");
+  expect(rankingDropdownAdorner.getRootCss()).toBe(
+    "svc-item-value-wrapper svc-item-value--ranking svc-item-value--rank-dropdown svc-item-value--actions"
+  );
+  expect(rankedAdorner.getRootCss()).toContain("svc-item-value--rank-dropdown");
+  expect(unrankedAdorner.getRootCss()).not.toContain("svc-item-value--rank-dropdown");
+  expect(unrankedAdorner.getRootCss()).toContain("svc-item-value--ranking");
+
+  creator.readOnly = true;
+  expect(checkboxAdorner.getRootCss()).toBe("svc-item-value-wrapper");
+
+  checkboxAdorner.dispose();
+  checkboxNewAdorner.dispose();
+  radioAdorner.dispose();
+  dropdownAdorner.dispose();
+  tagboxAdorner.dispose();
+  rankingAdorner.dispose();
+  rankingDropdownAdorner.dispose();
+  rankedAdorner.dispose();
+  unrankedAdorner.dispose();
 });
 
 test("item hasNone, hasOther, hasSelectAll change trigger updateIsNew and behave like on click add/remove", () => {

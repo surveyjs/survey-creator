@@ -1,6 +1,8 @@
 @use "../variables" as *;
 
 .svc-item-value-wrapper {
+  --svc-item-value-decorator-size: var(--sjs2-size-component-checkbox-box);
+  --svc-item-value-action-top: calc(var(--sjs2-spacing-x150) + 0.5 * max(var(--sjs2-size-component-radio-box), 1lh));
   position: relative;
   display: flex;
   gap: var(--sjs2-spacing-x100);
@@ -9,6 +11,24 @@
   .sd-item {
     padding: var(--sjs2-spacing-x150) 0;
   }
+}
+
+.svc-item-value--radio {
+  --svc-item-value-decorator-size: var(--sjs2-size-component-radio-box);
+}
+
+.svc-item-value--ranking {
+  --svc-item-value-decorator-size: calc(
+    var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)
+  );
+  --svc-item-value-action-top: calc(
+    var(--sjs2-spacing-x050) +
+      (var(--sjs2-typography-line-height-component-label-content) + 2 * var(--sjs2-spacing-x100)) / 2
+  );
+}
+
+.svc-item-value--rank-dropdown {
+  --svc-item-value-decorator-size: var(--sjs2-size-x400);
 }
 
 .svc-question__dropdown-choice,
@@ -107,14 +127,82 @@
   }
 }
 
+// The decorator and the button crossfade with a blur in 100ms, in both directions.
+// Capped by the creator duration, so reduced motion, which sets it to 0, turns this off too.
+$svc-item-value-swap-transition: min(100ms, #{$creator-transition-duration}) ease-in-out;
+$svc-item-value-swap-blur: blur(8px);
+
 // Choice drag handles are always visible (not only on hover), as the drag handle in the survey;
-// the "new item" row can't be dragged
+// the "new item" row can't be dragged.
+// Add / remove sit on the checkbox, radio or ranking number: hidden until the row is hovered
+// or focused, and a new row always shows the add button.
 .svc-tab-designer {
   .svc-question__content--ranking,
   .sd-selectbase,
   .svc-question__dropdown-choices {
     .svc-item-value-wrapper:not(.svc-item-value--new) .svc-item-value-controls__drag-icon {
       opacity: var(--sjs2-opacity-visible);
+    }
+
+    .svc-item-value-controls__add,
+    .svc-item-value-controls__remove {
+      position: absolute;
+      inset-inline-start: calc(
+        var(--sjs2-size-x300) + var(--sjs2-spacing-x100) + var(--svc-item-value-decorator-size) / 2
+      );
+      // 1lh in the custom property is resolved on this button. Match the choice label so a
+      // unitless line-height token still yields the label line box, including design-surface zoom.
+      font-size: var(--sjs2-typography-font-size-component-label-content);
+      line-height: var(--sjs2-typography-line-height-component-label-content);
+      top: var(--svc-item-value-action-top);
+      margin: 0;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      filter: $svc-item-value-swap-blur;
+      pointer-events: none;
+      z-index: 1;
+      transition:
+        opacity $svc-item-value-swap-transition,
+        filter $svc-item-value-swap-transition,
+        background-color $creator-transition-duration,
+        box-shadow $creator-transition-duration,
+        transform $creator-transition-duration;
+    }
+
+    .svc-item-value--actions {
+      .sd-item__decorator,
+      .sv-ranking-item__index,
+      .sv-ranking-item__rank-dropdown {
+        transition:
+          opacity $svc-item-value-swap-transition,
+          filter $svc-item-value-swap-transition,
+          box-shadow $creator-transition-duration,
+          background $creator-transition-duration,
+          outline $creator-transition-duration;
+      }
+    }
+
+    .svc-item-value--new .svc-item-value-controls__add {
+      opacity: 1;
+      filter: none;
+      pointer-events: auto;
+    }
+
+    .svc-item-value--actions:hover,
+    .svc-item-value--actions:focus-within {
+      .sd-item__decorator,
+      .sv-ranking-item__index,
+      .sv-ranking-item__rank-dropdown {
+        opacity: 0;
+        filter: $svc-item-value-swap-blur;
+      }
+
+      .svc-item-value-controls__add,
+      .svc-item-value-controls__remove {
+        opacity: 1;
+        filter: none;
+        pointer-events: auto;
+      }
     }
   }
 }
@@ -123,7 +211,7 @@
 // the question content area, only its start goes 8px into the question padding, and the row (its hover fill)
 // is 8px wider than the content on the right as well. The drag handle icon starts at the edge of the row and
 // has no side paddings (a choice can be dragged from any place of its row, so no extra hit area is needed):
-// the remove / add button follows the icon, and the controls column is the icon + the button.
+// the add / remove button sits on the checkbox, radio or ranking number, and the controls column is the drag icon only.
 // Touch screens and narrow layouts put the drag handle on the right
 .svc-creator:not(.svc-creator--touch):not(.svc-creator--mobile) {
   .svc-tab-designer .svc-question__content--ranking,
@@ -134,14 +222,16 @@
       margin-right: var(--sjs2-spacing-negative-x100);
       padding-right: var(--sjs2-spacing-x100);
       border-radius: var(--sjs2-radius-form);
-      // The hover fill fades in and out, as on the ranking items in the survey
-      transition: background $creator-transition-duration;
+      // Explicit start color so the hover fill fades both in and out, including when the
+      // pointer moves from one choice row to the next. Same duration as the ranking items.
+      background-color: transparent;
+      transition: background-color $creator-transition-duration;
     }
 
     // Hover fill on a choice that can be dragged, as on the ranking items in the survey
     @media (hover: hover) {
       .svc-item-value-wrapper:not(.svc-item-value--new, .svc-item-value--ghost):has(.svc-item-value-controls__drag):hover {
-        background: var(--sjs2-color-bg-basic-primary-dim);
+        background-color: var(--sjs2-color-bg-basic-primary-dim);
       }
     }
   }
@@ -155,8 +245,8 @@
       padding-right: 0;
     }
 
-    .svc-item-value-wrapper .svc-item-value-controls {
-      min-width: calc(var(--sjs2-size-x300) + var(--sjs2-size-x400));
+    .svc-item-value-wrapper .svc-item-value-controls:not(.svc-choice-elements-button-container) {
+      min-width: var(--sjs2-size-x300);
     }
   }
 }
@@ -173,17 +263,13 @@
     }
 
     .sd-item__decorator {
-      opacity: 0.35;
+      visibility: hidden;
     }
   }
 
-  .sv-ranking-item__index {
-    border-radius: var(--sjs2-radius-round);
-    background: var(--sjs2-color-bg-basic-secondary);
-
-    svg {
-      fill: var(--sjs2-color-fg-basic-secondary);
-    }
+  .sv-ranking-item__index,
+  .sv-ranking-item__rank-dropdown {
+    visibility: hidden;
   }
 }
 
@@ -257,6 +343,11 @@
 .sv-drag-drop-choices-shortcut {
   .sv-ranking-item__text {
     overflow: hidden;
+  }
+
+  .svc-item-value-controls__add,
+  .svc-item-value-controls__remove {
+    display: none;
   }
 }
 
@@ -345,9 +436,9 @@
 }
 
 // Touch screens and narrow layouts: the drag handle of a choice is on the right edge of the row,
-// as in the survey on mobile; the remove / add button stays on the left. The rows keep room for
-// the handle on the right, and the handle is aligned with the first line of the choice text,
-// as the other controls. The dragged copy of a choice has the same layout.
+// as in the survey on mobile; the add / remove button sits on the choice decorator.
+// The rows keep room for the handle on the right, and the handle is aligned with the first line
+// of the choice text, as the other controls. The dragged copy of a choice has the same layout.
 .svc-creator--touch,
 .svc-creator--mobile {
   .svc-tab-designer .svc-question__content--ranking,
@@ -358,11 +449,20 @@
     .svc-item-value-wrapper.svc-item-value-wrapper {
       margin-left: 0;
       padding-right: var(--sjs2-size-x400);
+      // Left controls are taken out of flow on these layouts; the default gap would
+      // still shift the choice right of the add / remove button on the decorator.
+      gap: 0;
     }
 
-    // The left controls hold only the remove / add button: no empty space where the handle was
+    // The left controls take no space: the drag handle is on the right, and the add / remove
+    // button sits on the choice decorator
     .svc-item-value-wrapper .svc-item-value-controls:not(.svc-choice-elements-button-container) {
-      min-width: var(--sjs2-size-x400);
+      min-width: 0;
+    }
+
+    .svc-item-value-controls__add,
+    .svc-item-value-controls__remove {
+      inset-inline-start: calc(var(--svc-item-value-decorator-size) / 2);
     }
 
     .svc-item-value-controls__drag {

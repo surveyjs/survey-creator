@@ -101,14 +101,7 @@ export class ItemValueAdornerComponent extends CreatorModelElement<
       <>
         <div
           ref={this.rootRef}
-          className={
-            "svc-item-value-wrapper" +
-          (this.model.allowAdd ? " svc-item-value--new" : "") +
-          (this.model.isDragging ? " svc-item-value--dragging" : "") +
-          (this.model.isDragDropGhost ? " svc-item-value--ghost" : "") +
-          (this.model.isDragDropMoveDown ? " svc-item-value--movedown" : "") +
-          (this.model.isDragDropMoveUp ? " svc-item-value--moveup" : "")
-          }
+          className={this.model.getRootCss()}
           key={itemkey}
           data-sv-drop-target-item-value={
             this.model.isDraggable ? this.model.item.value : undefined
