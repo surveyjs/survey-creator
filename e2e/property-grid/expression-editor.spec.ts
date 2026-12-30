@@ -336,7 +336,8 @@ test.describe(title, () => {
         const picker = await openPicker(box, "Insert function");
         // a click on the property's title lands on the picker's full-window overlay: the picker closes as on a click
         // outside, and survey-core gives the focus back to the input. Leaving the input then commits the text
-        await box.getByText("Make the question visible if").click();
+        const titleBox = (await box.getByText("Make the question visible if").boundingBox())!;
+        await page.mouse.click(titleBox.x + titleBox.width / 2, titleBox.y + titleBox.height / 2);
         await expect(picker).toHaveCount(0);
         await expect(editor).toBeFocused();
         await editor.blur();
