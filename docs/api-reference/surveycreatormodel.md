@@ -2043,7 +2043,7 @@ Parameters:
  - `sender`: `SurveyCreatorModel`  
 A Survey Creator instance that raised the event.
 - `options.type`: `string`  
-A value that indicates the modification: `"ADDED_FROM_TOOLBOX"`, `"ADDED_FROM_PAGEBUTTON"`, `"PAGE_ADDED"`, `"QUESTION_CONVERTED"`, `"ELEMENT_COPIED"`, `"PROPERTY_CHANGED"`, `"ELEMENT_REORDERED"`, `"OBJECT_DELETED"`, `"JSON_EDITOR"`
+A value that indicates the modification: `"ADDED_FROM_TOOLBOX"`, `"ADDED_FROM_PAGEBUTTON"`, `"PAGE_ADDED"`, `"QUESTION_CONVERTED"`, `"ELEMENT_COPIED"`, `"PROPERTY_CHANGED"`, `"ELEMENT_REORDERED"`, `"OBJECT_DELETED"`, `"JSON_EDITOR"`, `"THEME_MODIFIED"`
 
 Depending on the `options.type` value, the `options` object contains parameters listed below:
 
@@ -2073,6 +2073,10 @@ Depending on the `options.type` value, the `options` object contains parameters 
 
 `options.type`: `"OBJECT_DELETED"`
 - `options.target` - A deleted object.
+
+`options.type`: `"THEME_MODIFIED"`
+- `options.name` - The name of the changed theme setting or `"theme"` if users selected another theme.
+- `options.newValue` - A new value of the changed theme setting or an [`ITheme`](https://surveyjs.io/form-library/documentation/api-reference/itheme) object if users selected another theme.
 
 **Related APIs:** [`state`](#state)
 

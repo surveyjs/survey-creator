@@ -1,4 +1,4 @@
-import { Base, property, Action, ComputedUpdater, propertyArray, AnimationBoolean, IAnimationConsumer, toCssClasses } from "survey-core";
+import { Base, property, Action, ComputedUpdater, propertyArray, AnimationBoolean, IAnimationConsumer, IElementIdOwner, toCssClasses } from "survey-core";
 import { getLocString } from "../../editorLocalization";
 import { SurveyCreatorModel } from "../../creator-base";
 import { SidebarPageModel } from "./side-bar-page-model";
@@ -148,6 +148,7 @@ export class SidebarModel extends Base {
         }
       }
     });
+    this.header.toolbar.elementIdOwner = this.getElementIdOwner();
     this.header.toolbar.actions.push(this._collapseAction);
     this.header.toolbar.setActionsAppearance({ style: "neutral", mode: "tertiary", size: "small" });
     if (this.creator.allowCollapseSidebar) {
@@ -193,6 +194,7 @@ export class SidebarModel extends Base {
     this.visible = this.creator.showSidebar;
     this.createActions();
   }
+  public getElementIdOwner(): IElementIdOwner { return this.creator.getElementIdOwner(); }
   public get activePage(): string { return this.getPropertyValue("activePage"); }
   public set activePage(val: string) {
     this.setPropertyValue("activePage", val);

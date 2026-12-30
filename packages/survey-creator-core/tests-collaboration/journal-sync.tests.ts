@@ -1133,6 +1133,110 @@ test("journal-sync: a move into a choice detail section travels as one record, t
   expect(qB.parentQuestion).toBe(creatorB.survey.getQuestionByName("q5"));
 });
 
+const matrixDetailJSON = {
+  pages: [
+    {
+      name: "page1",
+      elements: [
+        { type: "text", name: "q1" },
+        { type: "paneldynamic", name: "pd1", templateElements: [{ type: "text", name: "t1" }] },
+        {
+          type: "matrixdynamic", name: "m1", columns: [{ name: "col1" }], detailPanelMode: "underRow",
+          detailElements: [{ type: "text", name: "d1" }, { type: "panel", name: "p1", elements: [{ type: "text", name: "d2" }] }]
+        }
+      ]
+    }
+  ]
+};
+// The designer shows the detail panel under the first row: its elements get the survey from it.
+function makeMatrixDetailCreators() {
+  const res = makeCreators(matrixDetailJSON);
+  const show = (creator: CreatorTester): any => {
+    const matrix: any = creator.survey.getQuestionByName("m1");
+    matrix.visibleRows[0].showDetailPanel();
+    return matrix.detailPanel;
+  };
+  return { ...res, detailA: show(res.creatorA), detailB: show(res.creatorB) };
+}
+// The author's step, its undo and its redo: every one reaches the peer, and the peer's survey is not rebuilt.
+function expectStepInSync(pair: any, step: () => void): void {
+  const { creatorA, creatorB, pluginA } = pair;
+  const surveyB = creatorB.survey;
+  const initial = creatorA.JSON;
+  step();
+  const changed = creatorA.JSON;
+  expect(changed).not.toEqual(initial);
+  expect(creatorB.JSON, "step").toEqual(changed);
+  creatorA.undo();
+  expect(creatorA.JSON).toEqual(initial);
+  expect(creatorB.JSON, "undo").toEqual(initial);
+  creatorA.redo();
+  expect(creatorA.JSON).toEqual(changed);
+  expect(creatorB.JSON, "redo").toEqual(changed);
+  expect(creatorB.survey).toBe(surveyB);
+  expectAddressed(pluginA.records);
+}
+function dragElement(creator: CreatorTester, element: any, to: any): void {
+  creator.startUndoRedoTransaction("drag drop");
+  creator.survey.startMovingQuestion();
+  element.parent.removeElement(element);
+  to.addElement(element, 0);
+  creator.survey.stopMovingQuestion();
+  creator.stopUndoRedoTransaction();
+}
+
+test("journal-sync: matrix detail panel - edit, rename, add, delete and convert propagate to the peer", () => {
+  const steps: Array<(creator: CreatorTester, detail: any) => void> = [
+    (_, detail) => detail.getQuestionByName("d1").title = "Title",
+    (_, detail) => detail.getQuestionByName("d2").title = "Title",
+    (_, detail) => detail.getQuestionByName("d1").name = "renamed",
+    (_, detail) => detail.addNewQuestion("text", "added"),
+    (creator, detail) => creator.deleteElement(detail.getQuestionByName("d1")),
+    (creator, detail) => {
+      creator.selectElement(detail.getQuestionByName("d1"));
+      creator.convertCurrentQuestion("comment");
+    }
+  ];
+  steps.forEach(step => {
+    const pair = makeMatrixDetailCreators();
+    expectStepInSync(pair, () => step(pair.creatorA, pair.detailA));
+  });
+});
+
+test("journal-sync: matrix detail panel - an edit keeps what the peer has done meanwhile", () => {
+  const { creatorA, creatorB, detailA } = makeMatrixDetailCreators();
+  creatorB.survey.getQuestionByName("q1").title = "By B";
+  detailA.getQuestionByName("d1").title = "By A";
+  expect(creatorB.undoRedoManager.canUndo()).toBeTruthy();
+  creatorB.undo();
+  expect(creatorB.survey.getQuestionByName("q1").title).toEqual("q1");
+  expect(creatorA.JSON).toEqual(creatorB.JSON);
+});
+
+test("journal-sync: matrix detail panel - elements are moved into it and out of it, the peer keeps its instances", () => {
+  const template = (creator: CreatorTester): any => (<any>creator.survey.getQuestionByName("pd1")).template;
+  const page = (creator: CreatorTester): any => creator.survey.pages[0];
+  const detail = (creator: CreatorTester): any => (<any>creator.survey.getQuestionByName("m1")).detailPanel;
+  const moves: Array<[string, (creator: CreatorTester) => any, (creator: CreatorTester) => any]> = [
+    ["q1", page, detail], ["d1", detail, page], ["p1", detail, page], ["d1", detail, template], ["t1", template, detail], ["t1", template, page]
+  ];
+  moves.forEach(([name, from, to]) => {
+    const pair = makeMatrixDetailCreators();
+    const { creatorA, creatorB, pluginA } = pair;
+    const get = (creator: CreatorTester): any => from(creator).elements.filter(el => el.name === name)[0];
+    const elementB = get(creatorB);
+    const surveyB = creatorB.survey;
+    dragElement(creatorA, get(creatorA), to(creatorA));
+    expect(pluginA.records, name).toHaveLength(1);
+    expect(pluginA.records[0].op, name).toEqual(JournalOp.ElementMoved);
+    expect(to(creatorB).elements[0], name).toBe(elementB);
+    expect(creatorB.JSON, name).toEqual(creatorA.JSON);
+    creatorA.undo();
+    expect(creatorB.JSON, name + " undo").toEqual(creatorA.JSON);
+    expect(creatorB.survey, name).toBe(surveyB);
+  });
+});
+
 test("journal-sync: undo of a translation edit is refused when the peer changed that locale since, Bug#8274", () => {
   const { creatorA, creatorB, pluginA } = makeCreators({ elements: [{ type: "text", name: "q1", title: { default: "q1 en", de: "q1 de" } }] });
   const qA: any = creatorA.survey.getQuestionByName("q1");

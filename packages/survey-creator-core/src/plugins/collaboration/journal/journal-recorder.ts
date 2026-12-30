@@ -243,9 +243,8 @@ export class JournalRecorder {
     // record has already been emitted and live peers have deleted the element,
     // so a rewritten elementMoved could no longer be applied there. Such pairs
     // keep traveling as two arrayChanged records.
-    // A same-name add+remove pair across two different arrays cannot be two
-    // unrelated operations - element names are unique per survey - so no
-    // extra time-window guard is needed.
+    // Two name scopes can hold the same name, so the removed element has to be
+    // the very one the last record has added.
     if (payload.added.length !== 0 || payload.removed.length !== 1) return false;
     const key = payload.removed[0].key;
     if (key === undefined) return false;
@@ -256,6 +255,7 @@ export class JournalRecorder {
     if (lastPayload.added.length !== 1 || lastPayload.removed.length !== 0) return false;
     const item = lastPayload.added[0].item;
     if (!isSerializedSurveyObj(item) || !item.json || item.json.name !== key) return false;
+    if (this.addedElements.get(removedItems[0])?.record !== last) return false;
     last.op = JournalOp.ElementMoved;
     last.payload = {
       from: payload.target,

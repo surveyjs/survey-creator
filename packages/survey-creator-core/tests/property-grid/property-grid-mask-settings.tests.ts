@@ -289,7 +289,7 @@ test("Date time picker: the labels of the range fields", () => {
   const question = <Question>Serializer.createClass("datetimepicker");
   question.name = "q1";
   const survey = new PropertyGridModelTester(question).survey;
-  const names = ["showRangeLabels", "startLabel", "endLabel"];
+  const names = ["showRangeLabels", "rangeStartLabel", "rangeEndLabel"];
   const questions = names.map(name => survey.getQuestionByName(name));
   expect(questions.map(q => q.title)).toEqual(["Show start and end labels", "Start label", "End label"]);
   expect(questions.map(q => q.isVisible)).toEqual([false, false, false]);
@@ -300,7 +300,7 @@ test("Date time picker: the labels of the range fields", () => {
   questions[2].value = "Check-out";
   questions[0].value = false;
   expect(question.toJSON()).toStrictEqual({
-    name: "q1", selectionMode: "range", startLabel: "Check-in", endLabel: "Check-out", showRangeLabels: false
+    name: "q1", selectionMode: "range", rangeStartLabel: "Check-in", rangeEndLabel: "Check-out", showRangeLabels: false
   });
 });
 
@@ -314,7 +314,7 @@ test("Date time picker: settings order and range field titles across picker type
   expect(survey.pages[0].elements.slice(0, 2).map(element => element.name)).toEqual(["general", "dateTimePickerSettings"]);
   expect(settingsPanel.questions.map(q => q.name)).toEqual([
     "pickerType", "selectionMode", "datePattern", "firstDayOfWeek", "timePattern", "timeView", "timeStep",
-    "min", "max", "placeholder", "showRangeLabels", "startLabel", "rangeStartPlaceholder", "endLabel", "rangeEndPlaceholder", "allowClear"
+    "min", "max", "placeholder", "showRangeLabels", "rangeStartLabel", "rangeStartPlaceholder", "rangeEndLabel", "rangeEndPlaceholder", "allowClear"
   ]);
   const pickerType = <QuestionButtonGroupModel>survey.getQuestionByName("pickerType");
   expect(pickerType.choices.map(choice => choice.text)).toEqual(["Date", "Time", "Date and Time"]);
@@ -331,7 +331,7 @@ test("Date time picker: settings order and range field titles across picker type
   const getCategory = (name: string) => survey.getQuestionByName(name).parent.name;
   expect(["minErrorText", "maxErrorText", "rangeErrorText"].map(getCategory)).toEqual(["validation", "validation", "validation"]);
 
-  const names = ["startLabel", "rangeStartPlaceholder", "endLabel", "rangeEndPlaceholder"];
+  const names = ["rangeStartLabel", "rangeStartPlaceholder", "rangeEndLabel", "rangeEndPlaceholder"];
   const getTitles = () => names.map(name => survey.getQuestionByName(name).title);
   const titles = ["Start label", "Start placeholder", "End label", "End placeholder"];
   expect(getTitles()).toEqual(titles);
@@ -340,7 +340,7 @@ test("Date time picker: settings order and range field titles across picker type
   question["pickerType"] = "dateTime";
   expect(getTitles()).toEqual(titles);
 
-  const labelQuestion = survey.getQuestionByName("startLabel");
+  const labelQuestion = survey.getQuestionByName("rangeStartLabel");
   expect(labelQuestion.getType()).toBe("text");
   expect(labelQuestion["inputActionsContainer"].getActionById("reset"), "the default text can be restored").toBeTruthy();
 });

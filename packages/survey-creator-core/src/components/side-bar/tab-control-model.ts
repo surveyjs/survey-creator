@@ -39,6 +39,7 @@ export class TabControlModel extends Base {
 
   constructor(public sidePanel: SidebarModel) {
     super();
+    this.bottomToolbar.elementIdOwner = sidePanel.getElementIdOwner();
     this.createToggleAction();
     this.updateExpandCollapseAction();
     this.sidePanel.registerFunctionOnPropertyValueChanged("_visible", () => {
@@ -52,6 +53,7 @@ export class TabControlModel extends Base {
   public get topToolbar(): ActionContainer {
     if (!this.topToolbarValue) {
       this.topToolbarValue = new ActionContainer();
+      this.topToolbarValue.elementIdOwner = this.sidePanel.getElementIdOwner();
       if (!!this.onTopToolbarItemCreated) {
         this.onTopToolbarItemCreated(this.topToolbarValue);
       }

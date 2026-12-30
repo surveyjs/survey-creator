@@ -200,6 +200,7 @@ export class SurveyElementAdornerBase<T extends SurveyElement = SurveyElement> e
   }
   protected createTopActionContainer(): ActionContainer {
     const actionContainer = new ActionContainer();
+    actionContainer.elementIdOwner = this.creator.getElementIdOwner();
     actionContainer.sizeMode = "small";
     actionContainer.setActionsAppearance({ style: "brand", size: "xx-small", mode: "quaternary" });
     actionContainer.containerCss = "svc-survey-element-top-toolbar";
@@ -214,6 +215,7 @@ export class SurveyElementAdornerBase<T extends SurveyElement = SurveyElement> e
 
   protected createActionContainer(): SurveyElementActionContainer {
     const actionContainer = new SurveyElementActionContainer();
+    actionContainer.elementIdOwner = this.creator.getElementIdOwner();
     actionContainer.dotsItem.popupModel.horizontalPosition = "center";
     return actionContainer;
   }

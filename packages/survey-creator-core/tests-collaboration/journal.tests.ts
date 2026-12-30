@@ -595,6 +595,28 @@ test("journal: content of a choice detail section is addressed through its choic
   expect(buildLocator(q5.choices[0].panel, a.survey)).toEqual("/pages/page1/elements/q5/choices/1");
 });
 
+// The detail panel of a matrix is a runtime panel as well: it has no owner
+// pointers, the matrix keeps it in `detailPanel`.
+test("journal: content of a matrix detail panel is addressed through its matrix", (): any => {
+  const { a } = createPair({
+    pages: [{
+      name: "page1",
+      elements: [{
+        type: "matrixdynamic", name: "m1", columns: [{ name: "col1" }], detailPanelMode: "underRow",
+        detailElements: [{ type: "panel", name: "p1", elements: [{ type: "text", name: "q7" }] }]
+      }]
+    }]
+  });
+  const m1: any = a.survey.getQuestionByName("m1");
+  const p1 = m1.detailPanel.elements[0];
+  const loc = "/pages/page1/elements/m1/detailPanel";
+  expect(buildLocator(m1.detailPanel, a.survey)).toEqual(loc);
+  expect(buildLocator(p1, a.survey)).toEqual(loc + "/elements/p1");
+  expect(buildLocator(p1.elements[0], a.survey)).toEqual(loc + "/elements/p1/elements/q7");
+  expect(resolveLocator(loc + "/elements/p1/elements/q7", a.survey)).toBe(p1.elements[0]);
+  expect(buildLocator(m1.columns[0], a.survey)).toEqual("/pages/page1/elements/m1/columns/col1");
+});
+
 test("journal: an edit inside a choice detail section is recorded at its own path", (): any => {
   const { a, pluginA, sync, expectInSync } = createPair(choicePanelJSON);
   a.survey.getQuestionByName("q6").title = "Nested";

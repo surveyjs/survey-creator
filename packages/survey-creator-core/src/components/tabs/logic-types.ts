@@ -14,6 +14,7 @@ import { editorLocalization } from "../../editorLocalization";
 import { ExpressionToDisplayText } from "../../expressionToDisplayText";
 import { ISurveyCreatorOptions } from "../../creator-settings";
 import { wrapTextByCurlyBraces } from "../../utils/creator-utils";
+import { SurveyHelper } from "../../survey-helper";
 import { getHtmlText } from "../../utils/html";
 
 export function getLogicString(name: string) {
@@ -190,7 +191,7 @@ export class SurveyLogicType {
     const f = this.logicType.remove;
     f && f(el);
   }
-  private getElementDisplayName(element: Base): string {
+  public getElementDisplayName(element: Base): string {
     if (!element) return "";
     const res = !!this.options
       ? this.options.getObjectDisplayName(element, "logic-tab:rule-action", "logic-action")
@@ -254,14 +255,40 @@ function removeElement(items: Array<any>, element: any): void {
   }
 }
 
+// The panels and questions of a Dynamic Panel template or of a matrix detail panel, without the ones of a template inside it
+function getRecordElements(question: Base): Array<any> {
+  const res = [];
+  const addElement = (el: any): void => {
+    res.push(el);
+    if (el.isPanel) {
+      el.elements.forEach(child => addElement(child));
+    }
+  };
+  if (question instanceof QuestionPanelDynamicModel) {
+    question.templateElements.forEach(el => addElement(el));
+  }
+  if (question instanceof QuestionMatrixDropdownModelBase) {
+    question.detailElements.forEach(el => addElement(el));
+  }
+  return res;
+}
+
 export class SurveyLogicTypes {
   public static baseTypes = {
     panel: {
       showIf: function (survey: SurveyModel): boolean {
-        return survey.getAllPanels().length > 0;
+        return SurveyLogicTypes.baseTypes.panel.getSelectorChoices(survey, null).length > 0;
+      },
+      supportContext(context: Base): boolean {
+        return getRecordElements(context).some(el => el.isPanel);
+      },
+      getParentElement(element: Base): Base {
+        return SurveyHelper.getNameScope(element);
       },
       getSelectorChoices(survey: SurveyModel, context: Question): Array<SurveyElement<any>> {
-        return <any>survey.getAllPanels();
+        const questions: Array<Base> = !!context ? [context] : survey.getAllQuestions();
+        const panels: Array<any> = !!context ? [] : survey.getAllPanels();
+        return panels.concat(...questions.map(q => getRecordElements(q).filter(el => el.isPanel)));
       }
     },
     question: {
@@ -273,30 +300,11 @@ export class SurveyLogicTypes {
           (Array.isArray(context["detailElements"]) && context["detailElements"].length > 0);
       },
       getParentElement(element: Base): Base {
-        return !!element ? (<Question>element).parentQuestion : null;
+        return SurveyHelper.getNameScope(element);
       },
       getSelectorChoices(survey: SurveyModel, context: Question): Array<SurveyElement<any>> {
-        const res = new Array<SurveyElement<any>>();
-        const questions = survey.getAllQuestions();
-        const addElement = function (el: any) {
-          res.push(el);
-          if (el.isPanel) {
-            el.elements.forEach(child => addElement(child));
-          }
-        };
-        for (var i = 0; i < questions.length; i++) {
-          const q = questions[i];
-          if (!context) {
-            res.push(q);
-          }
-          if (q instanceof QuestionPanelDynamicModel && (!context || context === q)) {
-            q.templateElements.forEach(el => addElement(el));
-          }
-          if (q instanceof QuestionMatrixDropdownModelBase && (!context || context === q)) {
-            q.detailElements.forEach(el => addElement(el));
-          }
-        }
-        return res;
+        if (!!context) return getRecordElements(context);
+        return [].concat(...survey.getAllQuestions().map(q => [q].concat(getRecordElements(q))));
       }
     },
     matrixdropdowncolumn: {
@@ -619,7 +627,8 @@ export class SurveyLogicTypes {
   ];
 }
 function getDisplayTextForSetValueIf(element: Base, formatStr: string, lt: SurveyLogicType): string {
-  const name = lt.formatElName(element["name"]);
+  // Not by the name: another name scope can have an element with the same name
+  const name = lt.getElementDisplayName(element);
   let exp = element["setValueExpression"];
   if (!exp) {
     return getLogicString("trigger_setvalueEmptyText")["format"](name);
