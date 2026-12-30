@@ -1,5 +1,6 @@
-import { InputMaskCurrency, InputMaskDateTime, PanelModel, QuestionTextModel, SurveyModel, getLocaleDataValue } from "survey-core";
+import { InputMaskCurrency, InputMaskDateTime, PanelModel, Question, QuestionTextModel, Serializer, SurveyModel, getLocaleDataValue } from "survey-core";
 import { PropertyGridModelTester } from "./property-grid.base";
+import { datetimePickerLimitCopiedSettings } from "../../src/property-grid/datetimepicker-limit";
 import { CreatorTester } from "../creator-tester";
 import { editorLocalization } from "../../src/editorLocalization";
 
@@ -238,4 +239,85 @@ test("Undo/redo a currency pattern edited in the property grid", () => {
   expect(mask.currencyPattern).toEqual("@ #");
   expect(currencyPattern.value).toEqual("@ #");
   expect(creator.survey.toJSON().pages[0].elements[0].maskSettings).toStrictEqual({ currencyPattern: "@ #" });
+});
+
+test("Date time picker pattern is a text input, min and max use the picker", () => {
+  const question = <Question>Serializer.createClass("datetimepicker");
+  question.name = "q1";
+  const propertyGrid = new PropertyGridModelTester(question);
+  const patternQuestion = <QuestionTextModel>propertyGrid.survey.getQuestionByName("datePattern");
+  expect(patternQuestion.getType()).toBe("text");
+  expect(patternQuestion.placeholder).toBe("Ex.: mm/dd/yyyy");
+
+  question["min"] = "2026-01-02";
+  question["max"] = "2026-06-01";
+  question["timeView"] = "list";
+  question["timePattern"] = "HH:MM";
+  question["timeStep"] = 30;
+  question["datePattern"] = "dd.mm.yyyy";
+  const propertyGridWithLimits = new PropertyGridModelTester(question);
+  const minQuestion = propertyGridWithLimits.survey.getQuestionByName("min");
+  const maxQuestion = propertyGridWithLimits.survey.getQuestionByName("max");
+  expect(minQuestion.getType()).toBe("datetimepicker");
+  expect(maxQuestion.getType()).toBe("datetimepicker");
+  expect(minQuestion.title).toBe("Min");
+  expect(maxQuestion.title).toBe("Max");
+  expect(minQuestion["allowClear"]).toBe(false);
+  expect(maxQuestion["allowClear"]).toBe(false);
+  datetimePickerLimitCopiedSettings.forEach(name => {
+    expect(minQuestion[name]).toBe(question[name]);
+    expect(maxQuestion[name]).toBe(question[name]);
+  });
+  expect(minQuestion["max"]).toBe("2026-06-01");
+  expect(maxQuestion["min"]).toBe("2026-01-02");
+  minQuestion.value = "2026-02-01";
+  expect(question["min"]).toBe("2026-02-01");
+  expect(maxQuestion["min"]).toBe("2026-02-01");
+  maxQuestion.value = "2026-05-01";
+  expect(question["max"]).toBe("2026-05-01");
+  expect(minQuestion["max"]).toBe("2026-05-01");
+  question["timeView"] = "columns";
+  expect(minQuestion["timeView"]).toBe("columns");
+  expect(maxQuestion["timeView"]).toBe("columns");
+});
+
+test("Date time picker: the labels of the range fields", () => {
+  const question = <Question>Serializer.createClass("datetimepicker");
+  question.name = "q1";
+  const survey = new PropertyGridModelTester(question).survey;
+  const names = ["showRangeLabels", "rangeStartLabel", "rangeEndLabel"];
+  const questions = names.map(name => survey.getQuestionByName(name));
+  expect(questions.map(q => q.parent.name)).toEqual(["specific", "specific", "specific"]);
+  expect(questions.map(q => q.title)).toEqual(["Show start and end labels", "Start date label", "End date label"]);
+  expect(questions.map(q => q.isVisible)).toEqual([false, false, false]);
+
+  question["selectionMode"] = "range";
+  expect(questions.map(q => q.isVisible)).toEqual([true, true, true]);
+  questions[1].value = "Check-in";
+  questions[2].value = "Check-out";
+  questions[0].value = false;
+  expect(question.toJSON()).toStrictEqual({
+    name: "q1", selectionMode: "range", rangeStartLabel: "Check-in", rangeEndLabel: "Check-out", showRangeLabels: false
+  });
+});
+
+test("Date time picker: the titles of the range texts say time when only a time is selected", () => {
+  const question = <Question>Serializer.createClass("datetimepicker");
+  question.name = "q1";
+  question["selectionMode"] = "range";
+  const names = ["rangeStartLabel", "rangeEndLabel", "rangeStartPlaceholder", "rangeEndPlaceholder"];
+  const getTitles = (survey: SurveyModel) => names.map(name => survey.getQuestionByName(name).title);
+  const dateTitles = ["Start date label", "End date label", "Start date placeholder", "End date placeholder"];
+  const timeTitles = ["Start time label", "End time label", "Start time placeholder", "End time placeholder"];
+  const survey = new PropertyGridModelTester(question).survey;
+  expect(getTitles(survey)).toEqual(dateTitles);
+  question["pickerType"] = "time";
+  expect(getTitles(survey)).toEqual(timeTitles);
+  expect(getTitles(new PropertyGridModelTester(question).survey), "opened for a time range").toEqual(timeTitles);
+  question["pickerType"] = "dateTime";
+  expect(getTitles(survey)).toEqual(dateTitles);
+
+  const labelQuestion = survey.getQuestionByName("rangeStartLabel");
+  expect(labelQuestion.getType()).toBe("text");
+  expect(labelQuestion["inputActionsContainer"].getActionById("reset"), "the default text can be restored").toBeTruthy();
 });

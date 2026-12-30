@@ -463,6 +463,33 @@ const defaultProperties: ISurveyPropertiesDefinition = {
       { name: "mask", index: 250 }
     ]
   },
+  datetimepicker: {
+    properties: [
+      { name: "pickerType", tab: "specific" },
+      { name: "selectionMode", tab: "specific" },
+      { name: "firstDayOfWeek", tab: "specific" },
+      { name: "datePattern", tab: "specific" },
+      { name: "timePattern", tab: "specific" },
+      { name: "timeView", tab: "specific" },
+      { name: "showTimeList", tab: "specific" },
+      { name: "timeStep", tab: "specific" },
+      { name: "min", tab: "specific" },
+      { name: "max", tab: "specific" },
+      { name: "placeholder", tab: "specific" },
+      { name: "showRangeLabels", tab: "specific" },
+      { name: "rangeStartLabel", tab: "specific" },
+      { name: "rangeEndLabel", tab: "specific" },
+      { name: "rangeStartPlaceholder", tab: "specific" },
+      { name: "rangeEndPlaceholder", tab: "specific" },
+      { name: "allowClear", tab: "specific" },
+      { name: "minValueExpression", tab: "specific" },
+      { name: "maxValueExpression", tab: "specific" },
+      { name: "minErrorText", tab: "specific" },
+      { name: "maxErrorText", tab: "specific" },
+      { name: "rangeErrorText", tab: "specific" },
+    ],
+    tabs: [{ name: "specific", index: 10 }]
+  },
   boolean: {
     properties: [
       "displayMode",
