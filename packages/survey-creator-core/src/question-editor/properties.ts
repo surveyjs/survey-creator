@@ -245,8 +245,7 @@ export class SurveyQuestionProperties {
     if (defProperty.index !== undefined) {
       propertyDefinition.definedIndex = defProperty.index;
     }
-    const isDateTimePickerMax = name === "max" && propRes.property.classInfo?.name === "datetimepicker";
-    propertyDefinition.onSameLine = !isDateTimePickerMax && this.isPropertyOnSameLine(propRes.property.nextToProperty);
+    propertyDefinition.onSameLine = this.isPropertyOnSameLine(propRes.property.nextToProperty);
     const tab = this.getTabOrCreate(tabName);
     tab.properties.unshift(propertyDefinition);
     return true;
