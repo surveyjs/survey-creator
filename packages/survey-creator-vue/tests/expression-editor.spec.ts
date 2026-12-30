@@ -91,7 +91,7 @@ function queryAll(selector: string): Array<HTMLElement> {
 function html(): string {
   return root().innerHTML
     .replace(/(class="svc-expression-editor__mirror" aria-hidden="true") style="[^"]*"/g, "$1")
-    .replace(/sq_\d+/g, "sq_N").replace(/sv-popup-\d+/g, "sv-popup-N").replace(/sv-action_\d+/g, "sv-action_N")
+    .replace(/sq_\d+/g, "sq_N").replace(/sv-popup-\d+/g, "sv-popup-N").replace(/(svc\d*-)?sv-action_\d+/g, "sv-action_N")
     .replace(/svc-expression-picker-\d+/g, "svc-expression-picker-N");
 }
 // the function description's lines: signature, description, a line per parameter, result; not the toggle

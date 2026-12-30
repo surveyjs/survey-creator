@@ -215,8 +215,8 @@ export class JournalApplier {
     for (let path = splitPointer(from).container; !!path; path = splitPointer(path).container) {
       const container: any = resolveElementContainer(path, this.survey);
       if (!!container && !Array.isArray(container)) return this.findInScope(name, SurveyHelper.getNameScope(container));
-      // The template is gone together with its question, and so are its names
-      if (splitPointer(path).key === "template") return undefined;
+      // The template or the detail panel is gone together with its question, and so are its names
+      if (["template", "detailPanel"].indexOf(splitPointer(path).key) > -1) return undefined;
     }
     return this.findInScope(name, null);
   }

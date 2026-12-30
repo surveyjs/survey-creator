@@ -96,11 +96,14 @@ function createDesigner(elements: Array<any>): IDesigner {
   };
 }
 
+// The plugin resets its state, the cursor included, in the first animation frame after it is created.
+// The frame can be late, so wait for it: the callbacks run in the order they are requested.
 // The mouse is captured with a throttle.
-function hover(node: HTMLElement): Promise<void> {
+async function hover(node: HTMLElement): Promise<void> {
+  await new Promise(resolve => requestAnimationFrame(resolve));
   const rect = node.getBoundingClientRect();
   node.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 50, clientY: rect.top + 10 }));
-  return new Promise(resolve => setTimeout(resolve, 70));
+  await new Promise(resolve => setTimeout(resolve, 70));
 }
 function focusEditor(node: HTMLElement): void {
   (<HTMLElement>node.querySelector("input")).dispatchEvent(new FocusEvent("focusin", { bubbles: true }));

@@ -86,7 +86,9 @@ function describeCore(op: number, payload: any): string {
     case JournalOp.ElementMoved: {
       const key = payload.key;
       const name = key !== undefined && key !== null ? String(key) : "";
-      const [toOwner, toProp] = tailSegments(payload.to, 2);
+      const [question, last, toProp] = tailSegments(payload.to, 3);
+      // `<question>/template/elements`: the panel is a part of the question. In `elements/template/elements` it is an element.
+      const toOwner = (last === "template" || last === "detailPanel") && question !== "elements" ? question : last;
       const noun = elementNoun(toProp || tailSegments(payload.from, 2)[1]);
       if (!toOwner) return name ? fmt("journalElementMovedNoTarget", noun, name) : fmt("journalElementMovedBare", noun);
       return name ? fmt("journalElementMoved", noun, name, toOwner) : fmt("journalElementMovedNoName", noun, toOwner);

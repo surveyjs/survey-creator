@@ -25,7 +25,8 @@ import {
   subscribeReducedMotionChange,
   getIdSelector
 } from "survey-core";
-import type { ISurveyOptions } from "survey-core";
+import { SurveyIdGenerator } from "survey-core";
+import type { IElementIdOwner, ISurveyOptions } from "survey-core";
 import { ICreatorPlugin, ISurveyCreatorOptions, settings, ICollectionItemAllowOperations, ITabOptions } from "./creator-settings";
 import { editorLocalization, setupLocale, applyCreatorUiLocaleToPopup } from "./editorLocalization";
 import { SurveyJSON5 } from "./json5";
@@ -165,6 +166,21 @@ export class SurveyCreatorModel extends Base
   public getRendererContext(locStr: LocalizableString): any { return locStr; }
   public getProcessedText(text: string): string { return text; }
   public getLocale(): string { return editorLocalization.locale; }
+  // Gives the actions of the creator their ids. Every creator counts from 0, so that the ids are the same on a server and
+  // on the client. A page can have several creators, so the second and the next ones in a browser have a number in the prefix.
+  private static browserInstanceCount = 0;
+  private elementIdOwnerValue: IElementIdOwner;
+  public getElementIdOwner(): IElementIdOwner {
+    if (!this.elementIdOwnerValue) {
+      const index = DomDocumentHelper.isAvailable() ? ++SurveyCreatorModel.browserInstanceCount : 1;
+      const prefix = "svc" + (index > 1 ? index : "") + "-";
+      this.elementIdOwnerValue = {
+        idGenerator: new SurveyIdGenerator(),
+        getElementId: (id: string): string => prefix + id
+      };
+    }
+    return this.elementIdOwnerValue;
+  }
   /**
    * Specifies whether to display the [Designer](https://surveyjs.io/survey-creator/documentation/end-user-guide/user-interface#designer-tab) tab.
    *
@@ -2396,6 +2412,7 @@ export class SurveyCreatorModel extends Base
   private updateFooterToolbar(): void {
     if (!this.footerToolbar) {
       this.footerToolbar = new ActionContainer();
+      this.footerToolbar.elementIdOwner = this.getElementIdOwner();
       this.updateToolbar(this.footerToolbar);
     }
     this.removePluginFooterActions("undoredo");
