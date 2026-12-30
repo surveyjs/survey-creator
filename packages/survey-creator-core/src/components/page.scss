@@ -545,7 +545,7 @@ svc-page {
     var(--sjs2-layout-component-menu-item-box-padding-right, 8px);
   border-radius: var(--sjs2-radius-component-menu-item, 8px);
   background: var(--sjs2-color-component-panel-default-bg, #fff);
-  box-shadow: inset 0 0 0 1px var(--sjs2-color-border-basic-secondary, #dedde2);
+  box-shadow: var(--sjs2-border-effect-surface-default);
   text-align: start;
   @include sjs2--typography--default;
 
