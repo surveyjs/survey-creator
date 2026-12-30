@@ -1,6 +1,6 @@
 import {
   SurveyModel, Serializer, ConditionsParser, QuestionPanelDynamicModel, ItemValue,
-  PanelModel, Helpers, Base, JsonObject, Question, FunctionFactory, QuestionDropdownModel, surveyLocalization, MatrixDropdownColumn,
+  PanelModel, Helpers, Base, JsonObject, Question, FunctionFactory, QuestionDropdownModel, surveyLocalization,
   defaultCss, settings as surveyCoreSettings,
   ConditionEditorItem, SurveyConditionEditorItem, ConditionEditorItemsBuilder,
   isConditionOperatorEnabled, isQuestionTypeInList, isQuestionClassContains, getConditionOperatorNames, getConditionDefaultOperator
@@ -39,13 +39,6 @@ function removeUnwrapPostfix(name: string): string {
 // The rows of a condition, their text and the parsing of text into them live in survey-core now, shared
 // with the Filter Control. Re-exported here for the code that imports them from this module.
 export { ConditionEditorItem, SurveyConditionEditorItem, ConditionEditorItemsBuilder };
-
-// The matrix or the dynamic panel an element of a rule's action belongs to: the parent element of
-// the logic types (SurveyLogicType.getParentElement), for the sites, which have no logic type
-function getSiteContainer(obj: Base): Base {
-  if (obj instanceof MatrixDropdownColumn) return <Base><any>obj.colOwner;
-  return (<any>obj)?.parentQuestion;
-}
 
 function questionValueVisibleIf(params: any): boolean {
   if (params.length !== 2) return false;
@@ -396,10 +389,10 @@ export class ConditionEditor extends PropertyEditorSetupValue {
     const sites = !!this.getExpressionCheckInput ? this.getExpressionCheckInput()?.sites || [] : [];
     let container: Base = this.context;
     if (!container && sites.length > 0) {
-      container = getSiteContainer(sites[0].obj);
-      if (sites.some(s => getSiteContainer(s.obj) !== container)) container = undefined;
+      container = SurveyHelper.getNameScope(sites[0].obj);
+      if (sites.some(s => SurveyHelper.getNameScope(s.obj) !== container)) container = undefined;
     }
-    const site = !!container ? sites.filter(s => getSiteContainer(s.obj) === container)[0] : undefined;
+    const site = !!container ? sites.filter(s => SurveyHelper.getNameScope(s.obj) === container)[0] : undefined;
     if (!!site) return { obj: site.obj, propertyName: site.propertyName };
     return { obj: this.survey, propertyName: "" };
   }

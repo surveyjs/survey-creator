@@ -188,6 +188,12 @@ test("describe: element moved", (): any => {
     op: JournalOp.ElementMoved,
     payload: { from: "/pages/page1/elements", to: "/pages/page2/elements", index: 0, key: "q3" }
   })).toEqual("Question \"q3\" moved to \"page2\"");
+  // The panels a Dynamic Panel and a matrix keep their content in have no names.
+  const moveTo = (to: string): string =>
+    describeRecord({ op: JournalOp.ElementMoved, payload: { from: "/pages/page1/elements", to, index: 0, key: "q3" } });
+  expect(moveTo("/pages/page1/elements/m1/detailPanel/elements")).toEqual("Question \"q3\" moved to \"m1\"");
+  expect(moveTo("/pages/page1/elements/pd1/template/elements")).toEqual("Question \"q3\" moved to \"pd1\"");
+  expect(moveTo("/pages/page1/elements/template/elements")).toEqual("Question \"q3\" moved to \"template\"");
   expect(describeRecord({
     op: JournalOp.ElementMoved,
     payload: { from: "/pages/page1/elements", to: "/pages", index: 0, key: "q3" }

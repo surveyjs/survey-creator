@@ -537,8 +537,12 @@ test("Element name should be unique in panel dynamic - property grid + Question 
   expect(questionName.value).toEqual("q4");
   questionName.value = "q2";
   expect(questionName.value).toEqual("q2");
-  expect(questionName.hasErrors()).toBeTruthy();
-  expect(question.name).toEqual("q4");
+  expect(questionName.hasErrors(), "the name of another template").toBeFalsy();
+  expect(question.name).toEqual("q2");
+  panelQuestion.template.addNewQuestion("text", "q6");
+  questionName.value = "q6";
+  expect(questionName.hasErrors(), "the name of its own template").toBeTruthy();
+  expect(question.name).toEqual("q2");
   questionName.value = "q4";
   expect(questionName.hasErrors()).toBeFalsy();
   expect(question.name).toEqual("q4");
@@ -1118,9 +1122,9 @@ test("Update expressions on copyElements for panel dynamic", () => {
   expect(newPanel.isDesignMode).toBeTruthy();
   expect(newPanel.name).toBe("question4");
   expect(newPanel.templateElements).toHaveLength(2);
-  expect(newPanel.templateElements[0].name).toBe("question5");
-  expect(newPanel.templateElements[1].name).toBe("question6");
-  expect((<Question>newPanel.templateElements[1]).visibleIf).toEqual("{panel.question5} = 'a'");
+  expect(newPanel.templateElements[0].name).toBe("question2");
+  expect(newPanel.templateElements[1].name).toBe("question3");
+  expect((<Question>newPanel.templateElements[1]).visibleIf).toEqual("{panel.question2} = 'a'");
 });
 test("Dynamic Panel - A field's validation rule is not updated and works unexpectedly after a Dynamic Panel is copied Bug#7456", () => {
   const creator = new CreatorTester();
@@ -1150,7 +1154,7 @@ test("Dynamic Panel - A field's validation rule is not updated and works unexpec
   };
   const panel = <QuestionPanelDynamicModel>creator.survey.getQuestionByName("question1");
   const newPanel = <QuestionPanelDynamicModel>creator.copyElement(panel);
-  expect((<any>newPanel.templateElements[1]).validators[0].expression).toEqual("{panel.question5} > 20 and {panel.question6} < 80");
+  expect((<any>newPanel.templateElements[1]).validators[0].expression).toEqual("{panel.question2} > 20 and {panel.question3} < 80");
 });
 test("Dynamic Panel - A valueName question property is not updated when a Dynamic Panel is duplicated Bug#7455", () => {
   const creator = new CreatorTester();
@@ -1175,7 +1179,7 @@ test("Dynamic Panel - A valueName question property is not updated when a Dynami
   };
   const panel = <QuestionPanelDynamicModel>creator.survey.getQuestionByName("question1");
   const newPanel = <QuestionPanelDynamicModel>creator.copyElement(panel);
-  expect((<any>newPanel.templateElements[1]).valueName).toEqual("question5");
+  expect((<any>newPanel.templateElements[1]).valueName).toEqual("question2");
 });
 test("Update expressions on copyElements for matrix dynamic in detail panel", () => {
   const creator = new CreatorTester();
@@ -1206,10 +1210,10 @@ test("Update expressions on copyElements for matrix dynamic in detail panel", ()
   expect(newMatrix.isDesignMode).toBeTruthy();
   expect(newMatrix.name).toBe("question4");
   expect(newMatrix.detailElements).toHaveLength(2);
-  expect(newMatrix.detailElements[0].name).toBe("question5");
-  expect(newMatrix.detailElements[1].name).toBe("question6");
-  expect((<Question>newMatrix.detailElements[1]).visibleIf).toEqual("{row.question5} = 'a'");
-  expect(newMatrix.columns[0].visibleIf).toBe("{row.question5} = 'a'");
+  expect(newMatrix.detailElements[0].name).toBe("question2");
+  expect(newMatrix.detailElements[1].name).toBe("question3");
+  expect((<Question>newMatrix.detailElements[1]).visibleIf).toEqual("{row.question2} = 'a'");
+  expect(newMatrix.columns[0].visibleIf).toBe("{row.question2} = 'a'");
 });
 test("onModified options", () => {
   const creator = new CreatorTester();

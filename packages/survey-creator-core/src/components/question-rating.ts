@@ -185,6 +185,7 @@ export class QuestionRatingAdornerViewModel extends Base {
   }
   protected createRateActiosnContainer(): ActionContainer {
     const container = new ActionContainer();
+    container.elementIdOwner = this.creator.getElementIdOwner();
     container.containerCss = this.controlsClassNames;
     container.setItems(this.createRateActions());
     return container;

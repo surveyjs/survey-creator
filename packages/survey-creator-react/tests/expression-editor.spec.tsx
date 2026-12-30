@@ -53,7 +53,7 @@ describe("Expression editor (expressionedit)", () => {
   }
   // ids hold global counters: the snapshots must not depend on the tests run before
   function html(): string {
-    return container.innerHTML.replace(/sq_\d+/g, "sq_N").replace(/sv-popup-\d+/g, "sv-popup-N").replace(/sv-action_\d+/g, "sv-action_N");
+    return container.innerHTML.replace(/sq_\d+/g, "sq_N").replace(/sv-popup-\d+/g, "sv-popup-N").replace(/(svc\d*-)?sv-action_\d+/g, "sv-action_N");
   }
 
   test("the closed editor", () => {
@@ -666,7 +666,7 @@ describe("Expression editor markup", () => {
   }
   function html(): string {
     return container.innerHTML
-      .replace(/sq_\d+/g, "sq_N").replace(/sv-popup-\d+/g, "sv-popup-N").replace(/sv-action_\d+/g, "sv-action_N")
+      .replace(/sq_\d+/g, "sq_N").replace(/sv-popup-\d+/g, "sv-popup-N").replace(/(svc\d*-)?sv-action_\d+/g, "sv-action_N")
       .replace(/svc-expression-picker-\d+/g, "svc-expression-picker-N");
   }
   function withFunction(json: any, func: () => void): () => void {

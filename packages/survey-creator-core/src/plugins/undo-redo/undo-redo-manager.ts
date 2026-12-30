@@ -8,6 +8,7 @@ import {
   SurveyModel
 } from "survey-core";
 import { EditableObject } from "../../editable-object";
+import { SurveyHelper } from "../../survey-helper";
 
 export interface IUndoRedoChange {
   object: any;
@@ -103,16 +104,16 @@ export class UndoRedoManager {
     return nextTransaction;
   }
   private notifyingTransaction: Transaction;
-  private notifyChangesFinished(transaction: Transaction, isUndo: boolean = false) {
-    if (transaction.actions.length > 0) {
+  private notifyChangesFinished(transaction: Transaction, isUndo: boolean = false, start: number = 0, end?: number) {
+    if (transaction.actions.length > start) {
       const prev = this.notifyingTransaction;
       this.notifyingTransaction = transaction;
       try {
         // A change made while the actions are reported joins the transaction (see stopTransaction): it is reported after them
         const actions = transaction.actions;
-        let reported = 0;
-        while(reported < actions.length && !!this.changesFinishedCallback) {
-          const count = actions.length;
+        let reported = start;
+        while(reported < (end ?? actions.length) && !!this.changesFinishedCallback) {
+          const count = end ?? actions.length;
           this.changesFinishedCallback(actions.slice(reported, count), isUndo);
           reported = count;
         }
@@ -140,10 +141,21 @@ export class UndoRedoManager {
     if (this._preparingTransaction === this.notifyingTransaction) return;
     this._addTransaction(this._preparingTransaction);
     if (this.transactionCounter === 0) {
-      this.notifyChangesFinished(this._preparingTransaction);
+      this.notifyChangesFinished(this._preparingTransaction, false, this._preparingTransaction.movedNamesCount);
     }
     this._preparingTransaction = null;
   }
+  // The open transaction has renamed the elements it is about to move to another name scope. The collaboration journal
+  // addresses an element by its place and name when a change is reported, so the names are reported before the move,
+  // and undone after it.
+  public reportMovedNames(): void {
+    const transaction = this._preparingTransaction;
+    if (!transaction || this.isIgnoring) return;
+    transaction.movedNamesCount = transaction.actions.length;
+    this.notifyChangesFinished(transaction, false, 0, transaction.movedNamesCount);
+  }
+  // An undo or redo changes the names of moved elements: it doesn't rewrite expressions, as the move didn't
+  public isChangingMovedNames: boolean = false;
   setUndoCallbackForTransaction(callback: () => void) {
     if (!this._preparingTransaction) return;
     this._preparingTransaction.undoCallback = callback;
@@ -153,13 +165,33 @@ export class UndoRedoManager {
   }
   // True while the changes an undo or redo has made are reported (changesFinishedCallback)
   public isFinishingUndoRedo: boolean = false;
-  private notifyUndoRedoFinished(transaction: Transaction, isUndo: boolean): void {
+  private notifyUndoRedoFinished(transaction: Transaction, isUndo: boolean, start: number, end: number): void {
     this.isFinishingUndoRedo = true;
     try {
-      this.notifyChangesFinished(transaction, isUndo);
+      this.notifyChangesFinished(transaction, isUndo, start, end);
     } finally {
       this.isFinishingUndoRedo = false;
     }
+  }
+  private executeTransaction(transaction: Transaction, isUndo: boolean): void {
+    this._currentTransactionIndex += isUndo ? -1 : 1;
+    const execute = (start?: number, end?: number): void => {
+      this._isExecuting = true;
+      this.isChangingMovedNames = end > 0;
+      if (isUndo) {
+        transaction.rollback(start, end);
+      } else {
+        transaction.apply(start, end);
+      }
+      this.isChangingMovedNames = false;
+      this._isExecuting = false;
+      this.canUndoRedoCallback();
+      this.notifyUndoRedoFinished(transaction, isUndo, start, end);
+    };
+    const count = transaction.movedNamesCount;
+    if (count > 0 && !isUndo) execute(0, count);
+    execute(count);
+    if (count > 0 && isUndo) execute(0, count);
   }
   canUndo() {
     return !!this._getCurrentTransaction();
@@ -168,14 +200,7 @@ export class UndoRedoManager {
     if (this._dropInvalidTransactions(true)) return;
     const currentTransaction = this._getCurrentTransaction();
     if (!this.canUndo()) return;
-
-    this._isExecuting = true;
-    currentTransaction.rollback();
-    this._isExecuting = false;
-
-    this._currentTransactionIndex--;
-    this.canUndoRedoCallback();
-    this.notifyUndoRedoFinished(currentTransaction, true);
+    this.executeTransaction(currentTransaction, true);
   }
   canRedo() {
     return !!this._getNextTransaction();
@@ -184,14 +209,7 @@ export class UndoRedoManager {
     if (this._dropInvalidTransactions(false)) return;
     const nextTransaction = this._getNextTransaction();
     if (!this.canRedo()) return;
-
-    this._isExecuting = true;
-    nextTransaction.apply();
-    this._isExecuting = false;
-
-    this._currentTransactionIndex++;
-    this.canUndoRedoCallback();
-    this.notifyUndoRedoFinished(nextTransaction, false);
+    this.executeTransaction(nextTransaction, false);
   }
   // Optional validity gate consulted before a transaction is undone/redone.
   // When it returns `false`, undo()/redo() consumes the transaction without
@@ -233,22 +251,24 @@ export class Transaction {
   private _actions: UndoRedoAction[] = [];
 
   public undoCallback: () => void = () => {};
+  // The number of the first actions that are reported and undone apart, see UndoRedoManager.reportMovedNames
+  public movedNamesCount: number = 0;
 
-  apply() {
-    const actions = this._actions;
+  apply(start: number = 0, end?: number) {
+    const actions = this._actions.slice(start, end);
     for (let index = 0; index < actions.length; index++) {
       const action = actions[index];
       action.apply();
     }
   }
 
-  rollback() {
-    const actions = this._actions;
+  rollback(start: number = 0, end?: number) {
+    const actions = this._actions.slice(start, end);
     for (let index = actions.length - 1; index >= 0; index--) {
       const action = actions[index];
       action.rollback();
     }
-    this.undoCallback();
+    if (start === 0)this.undoCallback();
   }
 
   addAction(action: any) {
@@ -351,6 +371,9 @@ export class UndoRedoArrayAction implements IUndoRedoAction {
   private _index: number = 0;
   private _itemsToAdd: any[] = [];
   private _deletedItems: any[] = [];
+  // The elements around the sender: another object is in this place once the sender is disposed.
+  // Elements, not names: a rename that is not in the history (a collaborator's one) changes the names.
+  private _senderChain: Array<any>;
 
   constructor(
     private _propertyName: string,
@@ -361,13 +384,16 @@ export class UndoRedoArrayAction implements IUndoRedoAction {
     this._index = arrayChanges.index;
     this._itemsToAdd = arrayChanges.itemsToAdd;
     this._deletedItems = arrayChanges.deletedItems;
+    this._senderChain = SurveyHelper.getElementChain(_sender);
   }
   apply(): void {
     this.rollback();
   }
   rollback(): void {
-    this._sender = this.getSenderElement();
-    if (!this._sender) return;
+    const sender = this.getSenderElement();
+    // The sender isn't in the survey anymore. It stays known: the action is still reported and can be redone.
+    if (!sender) return;
+    this._sender = sender;
     const array = this._sender[this._propertyName];
     const index = this._index;
     const deleteCount = this._itemsToAdd.length;
@@ -400,14 +426,27 @@ export class UndoRedoArrayAction implements IUndoRedoAction {
   }
   private getSenderElement(): Base {
     if (!this._sender.isDisposed || !this.survey) return this._sender;
-    const name = this._sender["name"];
     if (this._sender["isPage"] === true) {
       if (this.survey.pages.length === 0) return this.survey.addNewPage();
-      return this.survey.getPageByName(name);
+      return this.survey.getPageByName(this._sender["name"]);
     }
-    if (this._sender["isPanel"] === true) return this.survey.getPanelByName(name);
-    if (this._sender["isQuestion"] === true) return this.survey.getQuestionByName(name);
-    return this._sender;
+    if (!SurveyHelper.isPanelOrQuestion(this._sender)) return this._sender;
+    const path = this._senderChain.map(el => el.name).filter(name => !!name);
+    const inPlace = SurveyHelper.findElementByPath(this.survey, path);
+    // An element deeper in the place, in a nested template, has another path
+    const isInPlace = !!inPlace && SurveyHelper.getElementPath(inPlace).join("\n") === path.join("\n");
+    const res = isInPlace ? inPlace : this.findSingleElement(path[path.length - 1]);
+    // The panel of a template and a detail panel have no name, their path ends with the question
+    return this._sender["isPanel"] && res?.isQuestion ? res.getPanelInDesignMode() : res;
+  }
+  // The elements around the sender are disposed too and their names are not known. An element with the sender's name is
+  // the right one if there is no other: names are equal in different name scopes.
+  private findSingleElement(name: string): any {
+    const res = new Set<any>();
+    for (let level = SurveyHelper.getInnerElements(this.survey.pages); level.length > 0; level = SurveyHelper.getInnerElements(level)) {
+      level.filter(el => el.name === name).forEach(el => res.add(el));
+    }
+    return res.size === 1 ? Array.from(res)[0] : undefined;
   }
   private getItemsToAdd(): Array<any> {
     const res = [];

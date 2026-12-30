@@ -164,7 +164,7 @@ import { SurveyCreatorComponent } from "survey-creator-react";
 
 const defaultCreatorOptions: ICreatorOptions = { /* ... */ }
 
-export default function SurveyCreatorWidget(props: { json?: Object, options?: ICreatorOptions }) {
+export function SurveyCreatorWidget() {
   let [creator, setCreator] = useState<SurveyCreator>();
 
   if (!creator) {
@@ -180,12 +180,10 @@ export default function SurveyCreatorWidget(props: { json?: Object, options?: IC
 }
 ```
 
-The lack of SSR support may cause hydration errors if a SurveyJS component is pre-rendered on the server. To ensure against those errors, use dynamic imports with `ssr: false` for React components that render SurveyJS components. The following code shows how to do this in Next.js. The page needs its own `'use client'` directive because Next.js does not allow `ssr: false` in Server Components:
+The lack of SSR support may cause hydration errors if a SurveyJS component is pre-rendered on the server. To ensure against those errors, use dynamic imports with `ssr: false` for React components that render SurveyJS components. The following code shows how to do this in Next.js:
 
 ```js
 // creator/page.tsx
-'use client'
-
 import dynamic from 'next/dynamic';
 
 const SurveyCreatorComponent = dynamic(() => import("@/components/SurveyCreator"), {
@@ -242,8 +240,6 @@ export default function SurveyCreatorWidget(props: { json?: Object, options?: IC
 
 ```js
 // creator/page.tsx
-'use client'
-
 import dynamic from 'next/dynamic';
 
 const SurveyCreatorComponent = dynamic(() => import("@/components/SurveyCreator"), {
@@ -462,8 +458,6 @@ export default function SurveyCreatorWidget(props: { json?: Object, options?: IC
 
 ```js
 // creator/page.tsx
-'use client'
-
 import dynamic from 'next/dynamic';
 
 const SurveyCreatorComponent = dynamic(() => import("@/components/SurveyCreator"), {
@@ -636,8 +630,6 @@ export default function SurveyCreatorWidget(props: { json?: Object, options?: IC
 
 ```js
 // creator/page.tsx
-'use client'
-
 import dynamic from 'next/dynamic';
 
 const SurveyCreatorComponent = dynamic(() => import("@/components/SurveyCreator"), {

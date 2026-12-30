@@ -21,6 +21,8 @@ export type AnchorScope = "el" | "page" | "pg" | "q" | "tabbar" | "surface" | "r
 export interface IAnchorRef {
   s: AnchorScope;
   n?: string;
+  // "el" anchors only: the names of the elements around the element, see `getOwnerNames`.
+  path?: Array<string>;
 }
 
 // The peer's keyboard focus - at most one per participant (the caret is
@@ -49,6 +51,8 @@ export type IPresenceFocus =
     scope: "el" | "page" | "survey",
     // Element/page name for el/page scopes; "" for the survey scope.
     name: string,
+    // The "el" scope only: the names of the elements around the element, see `getOwnerNames`.
+    path?: Array<string>,
     // Index of the `.svc-string-editor` within the owner (document order).
     idx: number,
   }
@@ -87,7 +91,8 @@ export interface IPresenceState {
   sel: null | {
     // JournalLocator JSON pointer; "" = the survey itself.
     loc: string,
-    // element.name - direct DOM anchor; null for non-anchorable objects.
+    // element.name; null for objects without a name. Only older receivers look
+    // the element up by it: a name is not unique, `loc` is.
     name: string | null,
   };
   // The Logic-tab rule the sender has open in its editor (an existing rule -
@@ -160,8 +165,11 @@ const GHOST_ELEMENT_NAMES = new Set(["sv-drag-drop-ghost-survey-element-name", "
 const cssEsc = (s: string): string =>
   typeof CSS !== "undefined" && CSS.escape ? CSS.escape(s) : s.replace(/["\\]/g, "\\$&");
 
+// The adorner of an element (and the wrapper of a page) holds the element's name in it.
+export const ELEMENT_NAME_ATTRIBUTE = "data-sv-drop-target-survey-element";
+
 export const PRESENCE_SELECTORS = {
-  element: (name: string): string => `[data-sv-drop-target-survey-element="${cssEsc(name)}"]`,
+  element: (name: string): string => `[${ELEMENT_NAME_ATTRIBUTE}="${cssEsc(name)}"]`,
   page: (name: string): string => `[data-sv-drop-target-survey-page="${cssEsc(name)}"]`,
   sidebar: ".svc-side-bar",
   sidebarPanel: ".svc-side-bar__container",
@@ -189,13 +197,46 @@ export const PRESENCE_SELECTORS = {
 // Anchor codec - encode on the capturing side, resolve on the rendering side.
 // Both sides must agree, which is why they live in one file.
 
+// The panel of a choice has a generated name, see QuestionSelectBase in
+// survey-core. Every client generates its own one, so it is never shared: the
+// question of the choice stands for the panel.
+const isChoicePanelName = (name: string): boolean => /^choicePanel_\w*\d+$/.test(name);
+// The nearest node of an element, the node itself included, whose name all clients know.
+function getElementNode(node: Element | null | undefined): Element | null {
+  const selector = `[${ELEMENT_NAME_ATTRIBUTE}]`;
+  let res = node?.closest(selector);
+  while(!!res && isChoicePanelName(res.getAttribute(ELEMENT_NAME_ATTRIBUTE) ?? "")) res = res.parentElement?.closest(selector);
+  return res ?? null;
+}
+// The names of the elements around an element's node, the page goes first. An
+// element name is unique only inside its Dynamic Panel or matrix, so a node is
+// identified by its name together with these ones.
+function getOwnerNames(node: Element): Array<string> {
+  const res: Array<string> = [];
+  for (let owner = getElementNode(node.parentElement); !!owner; owner = getElementNode(owner.parentElement)) {
+    const name = owner.getAttribute(ELEMENT_NAME_ATTRIBUTE);
+    if (!!name) res.unshift(name);
+  }
+  return res;
+}
+// The node of the element with the name and the owner names. There is no
+// fallback to another node with the name: the element may be not rendered here
+// (a collapsed panel, lazy rendering). Senders that do not share the owner
+// names (older clients) get the first node with the name.
+function findElementNode(name: string, path: Array<string> | undefined, root: ParentNode): Element | null {
+  const nodes = Array.from(root.querySelectorAll(PRESENCE_SELECTORS.element(name)));
+  if (!Array.isArray(path)) return nodes[0] ?? null;
+  const key = JSON.stringify(path);
+  return nodes.filter(node => JSON.stringify(getOwnerNames(node)) === key)[0] ?? null;
+}
+
 // Encode the most specific stable anchor for a point over `target`.
 // `activeTabId` scopes the "q"/"root" fallbacks to the current tab.
 export function encodeAnchor(target: Element, activeTabId: string): { a: IAnchorRef, el: Element } | null {
-  const el = target.closest("[data-sv-drop-target-survey-element]");
+  const el = getElementNode(target);
   if (el) {
     const n = el.getAttribute("data-sv-drop-target-survey-element") ?? "";
-    if (n && !GHOST_ELEMENT_NAMES.has(n)) return { a: { s: "el", n }, el };
+    if (n && !GHOST_ELEMENT_NAMES.has(n)) return { a: { s: "el", n, path: getOwnerNames(el) }, el };
   }
   const page = target.closest("[data-sv-drop-target-survey-page]");
   if (page) {
@@ -240,7 +281,7 @@ export function encodeEditFocus(target: Element): Extract<IPresenceFocus, { area
   const editor = target.closest(PRESENCE_SELECTORS.stringEditor);
   if (!editor) return null;
   let scope: "el" | "page" | "survey" = "el";
-  let owner = editor.closest("[data-sv-drop-target-survey-element]");
+  let owner = getElementNode(editor);
   let name = owner?.getAttribute("data-sv-drop-target-survey-element") ?? "";
   if (!owner) {
     scope = "page";
@@ -256,14 +297,16 @@ export function encodeEditFocus(target: Element): Extract<IPresenceFocus, { area
   if (scope !== "survey" && (!name || GHOST_ELEMENT_NAMES.has(name))) return null;
   const editors = owner.querySelectorAll(PRESENCE_SELECTORS.stringEditor);
   for (let i = 0; i < editors.length; i++) {
-    if (editors[i] === editor) return { area: "edit", scope, name, idx: i };
+    if (editors[i] !== editor) continue;
+    if (scope !== "el") return { area: "edit", scope, name, idx: i };
+    return { area: "edit", scope, name, path: getOwnerNames(owner), idx: i };
   }
   return null;
 }
 
 // Resolve an edit-focus anchor back to its `.svc-string-editor` node.
 export function resolveEditFocus(edit: Extract<IPresenceFocus, { area: "edit" }>, root: ParentNode): Element | null {
-  const owner = edit.scope === "el" ? root.querySelector(PRESENCE_SELECTORS.element(edit.name))
+  const owner = edit.scope === "el" ? findElementNode(edit.name, edit.path, root)
     : edit.scope === "page" ? root.querySelector(PRESENCE_SELECTORS.page(edit.name))
       : root.querySelector(PRESENCE_SELECTORS.designerHeader);
   if (!owner) return null;
@@ -274,12 +317,10 @@ export function resolveEditFocus(edit: Extract<IPresenceFocus, { area: "edit" }>
 // Resolve an anchor back to a DOM node; null when it doesn't exist (yet).
 // `root` is the node to search under (normally the document).
 export function resolveAnchor(a: IAnchorRef, tabId: string, root: ParentNode): Element | null {
-  const scoped = (sel: string): Element | null => {
-    const container = root.querySelector(PRESENCE_SELECTORS.tabContent(tabId));
-    return container ? container.querySelector(sel) : null;
-  };
+  const container = root.querySelector(PRESENCE_SELECTORS.tabContent(tabId));
+  const scoped = (sel: string): Element | null => container ? container.querySelector(sel) : null;
   switch(a.s) {
-    case "el": return a.n ? scoped(PRESENCE_SELECTORS.element(a.n)) : null;
+    case "el": return a.n && container ? findElementNode(a.n, a.path, container) : null;
     case "page": return a.n ? scoped(PRESENCE_SELECTORS.page(a.n)) : null;
     case "pg": return a.n
       ? root.querySelector(`${PRESENCE_SELECTORS.sidebar} ${PRESENCE_SELECTORS.dataName(a.n)}`)
@@ -287,7 +328,7 @@ export function resolveAnchor(a: IAnchorRef, tabId: string, root: ParentNode): E
     case "q": return a.n ? scoped(PRESENCE_SELECTORS.dataName(a.n)) : null;
     case "tabbar": return a.n ? root.querySelector(PRESENCE_SELECTORS.tabItem(a.n)) : null;
     case "surface": return scoped(PRESENCE_SELECTORS.designerSurfaceContent) ?? scoped(PRESENCE_SELECTORS.designerSurface);
-    case "root": return root.querySelector(PRESENCE_SELECTORS.tabContent(tabId));
+    case "root": return container;
     // Needs the Logic-tab model: the overlay resolves it (resolveLogicRuleRow).
     case "rule": return null;
     default: return null;

@@ -13,8 +13,6 @@ Nested questions can be arranged in a cascading manner, where a follow-up questi
 
 For respondents, this creates a clearer and less overwhelming experience. For form designers, it reduces the need to add multiple separate conditional questions and complex visibility rules. All related inputs stay within a single choice option, making forms easier to design, read, and maintain.
 
-> By default, this functionality is disabled and must be enabled by your development team before it becomes available in the form builder interface. The instructions can be found in the [v2.3.12 release notes](https://surveyjs.io/stay-updated/release-notes/v2.3.12).
-
 ## Supported Question Types
 
 Choice-based nested questions are supported by the following question types:

@@ -12,6 +12,7 @@ import { settings } from "../creator-settings";
 import { editorLocalization } from "../editorLocalization";
 import { buildConditionQuestionList, getConditionVariableNames } from "../property-grid/condition-question-list";
 import type { ConditionEditor } from "../property-grid/condition-survey";
+import { SurveyHelper } from "../survey-helper";
 import { IExpressionSite } from "./expression-check";
 import { LintPathResolver } from "./lint-paths";
 
@@ -32,18 +33,13 @@ export function isItemConditionSite(obj: Base, propertyName: string): boolean {
   return obj instanceof ItemValue || itemConditionProperties.indexOf((propertyName || "").toLowerCase()) > -1;
 }
 
-function isArrayContainer(question: any): boolean {
-  return !!question && typeof question.isDescendantOf === "function" &&
-    (question.isDescendantOf("matrixdropdownbase") || question.isDescendantOf("paneldynamic"));
-}
-
 // The matrix or dynamic panel at the survey level that holds a condition entry: "items[0].quantity"
 // and "row.quantity" (the matrix), "kids[0].kidAge" (the template question of kids). A nested one
 // answers through its outer container, so the outermost is taken.
 function getEntryContainer(question: any): Question {
-  let res: any = isArrayContainer(question) ? question : undefined;
-  if (!res && isArrayContainer(question?.parentQuestion)) res = question.parentQuestion;
-  for (let i = 0; !!res && isArrayContainer(res.parentQuestion) && i < 100; i++) res = res.parentQuestion;
+  let res: any = SurveyHelper.isRecordsQuestion(question) ? question : undefined;
+  if (!res && SurveyHelper.isRecordsQuestion(question?.parentQuestion)) res = question.parentQuestion;
+  for (let i = 0; !!res && SurveyHelper.isRecordsQuestion(res.parentQuestion) && i < 100; i++) res = res.parentQuestion;
   return res;
 }
 

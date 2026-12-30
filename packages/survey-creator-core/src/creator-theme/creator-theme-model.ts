@@ -23,6 +23,9 @@ export class CreatorThemeModel extends Base implements ICreatorTheme {
   static varColorUtilitySurface = "--sjs2-color-utility-surface-designer";
 
   private baseThemeVariables: { [index: string]: string } = {};
+  // The values of the default light theme, which are in the stylesheet only. They are a part of the theme JSON, but not of
+  // the styles: there they would repeat the stylesheet, and a server cannot read them.
+  private stylesheetCssVariables: { [index: string]: string } = {};
   initialCssVariables: { [index: string]: string } = {};
   themeCssVariablesChanges?: { [index: string]: string } = {};
 
@@ -61,22 +64,19 @@ export class CreatorThemeModel extends Base implements ICreatorTheme {
   }
 
   private getThemeFromCreatorThemes(themeName: string, colorPalette?: string): ICreatorTheme {
-    const fullKey = getThemeFullName({ themeName, colorPalette });
-    const theme = CreatorThemes[fullKey];
-    if (!theme) return;
-
-    if (themeName === CreatorThemeModel.defaultThemeName && (colorPalette || CreatorThemeModel.defaultColorPalette) === CreatorThemeModel.defaultColorPalette && (!theme.cssVariables || Object.keys(theme.cssVariables).length === 0)) {
-      // A copy, never written back into the registered theme: the registered object is shared by every creator
-      // on the page (and may be survey-core's own DefaultLight), while baseThemeVariables are computed from this
-      // model's root. Writing them into it froze the first model's values for all later models and creators.
-      return { ...theme, cssVariables: { ...this.baseThemeVariables } };
-    }
-    return theme;
+    return CreatorThemes[getThemeFullName({ themeName, colorPalette })];
+  }
+  // Never write these values into the registered theme: it is shared by every creator on the page (and may be survey-core's
+  // own DefaultLight), while baseThemeVariables are computed from this model's root.
+  private getStylesheetCssVariables(registeredTheme: ICreatorTheme): { [index: string]: string } {
+    const defaultTheme = this.getThemeFromCreatorThemes(CreatorThemeModel.defaultThemeName, CreatorThemeModel.defaultColorPalette);
+    const isDefaultTheme = !!registeredTheme && registeredTheme === defaultTheme;
+    return isDefaultTheme && Object.keys(registeredTheme.cssVariables || {}).length === 0 ? { ...this.baseThemeVariables } : {};
   }
   private isSpecialBackgroundFromCurrentTheme() {
     const currentTheme = this.getThemeFromCreatorThemes(this.themeName, this.colorPalette);
-    const currentThemeCssVariables = currentTheme?.cssVariables;
-    return colorsAreEqual(currentThemeCssVariables?.[CreatorThemeModel.varColorUtilitySurface], this[CreatorThemeModel.varColorUtilitySurface]);
+    const currentThemeCssVariables = { ...this.getStylesheetCssVariables(currentTheme), ...currentTheme?.cssVariables };
+    return colorsAreEqual(currentThemeCssVariables[CreatorThemeModel.varColorUtilitySurface], this[CreatorThemeModel.varColorUtilitySurface]);
   }
   private findAppropriateSpecialBackground(primaryColorValue: string) {
     let primaryColorName: string;
@@ -136,6 +136,12 @@ export class CreatorThemeModel extends Base implements ICreatorTheme {
 
   public get cssVariables(): { [index: string]: string } {
     return this.toJSON()["cssVariables"] || {};
+  }
+  // The variables of the loaded theme and the edited ones, without the values of the stylesheet.
+  public get ownCssVariables(): { [index: string]: string } {
+    const res = {};
+    assign(res, this.initialCssVariables, this.themeCssVariablesChanges);
+    return res;
   }
 
   private cssVariableChangedHandler() {
@@ -249,6 +255,7 @@ export class CreatorThemeModel extends Base implements ICreatorTheme {
       assign(effectiveTheme, baseTheme, theme, { cssVariables: effectiveThemeCssVariables, themeName: this.themeName, colorPalette: this.colorPalette });
 
       this.fromJSON(effectiveTheme);
+      this.stylesheetCssVariables = this.getStylesheetCssVariables(baseTheme);
     } finally {
       this.blockThemeChangedNotifications -= 1;
     }
@@ -290,6 +297,7 @@ export class CreatorThemeModel extends Base implements ICreatorTheme {
         const resolvedCssVariables = { ...this.baseThemeVariables, ...rawCssVariables };
         super.fromJSON(resolvedCssVariables, options);
         this.initialCssVariables = rawCssVariables;
+        this.stylesheetCssVariables = {};
 
         this.updateScaleProperties();
       }
@@ -306,7 +314,7 @@ export class CreatorThemeModel extends Base implements ICreatorTheme {
       delete result.colorPalette;
     }
     const cssVariables = {};
-    assign(cssVariables, this.initialCssVariables, this.themeCssVariablesChanges);
+    assign(cssVariables, this.stylesheetCssVariables, this.ownCssVariables);
     result.cssVariables = cssVariables;
     Object.keys(result).forEach(key => {
       if (key.indexOf("--") == 0) {
