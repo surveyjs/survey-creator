@@ -199,20 +199,7 @@ export class TabDesignerPlugin implements ICreatorPlugin {
 
   private syncTheme(theme?: ICreatorTheme) {
     const newTheme = theme || this.themeModel.toJSON();
-    this.creator.syncTheme(newTheme, this.themeModel.isLight);
-  }
-  // The styles do not need the values that repeat the stylesheet, and a server cannot read them. They stay in creatorTheme.
-  private removeStylesheetVariables(): void {
-    const names = this.themeModel.stylesheetVariableNames;
-    if (names.length === 0) return;
-    const remove = (variables: { [index: string]: string }): { [index: string]: string } => {
-      const res = { ...variables };
-      names.forEach(name => delete res[name]);
-      return res;
-    };
-    this.creator.themeVariables = remove(this.creator.themeVariables);
-    this.creator.defaultSurfaceCssVariables = remove(this.creator.defaultSurfaceCssVariables);
-    this.model?.updateSurfaceCssVariables();
+    this.creator.syncTheme(newTheme, this.themeModel.isLight, this.themeModel.ownCssVariables);
   }
   private updatePredefinedColorChoices() {
     this.themePropertyGridViewModel.survey.getAllQuestions().forEach(question => {
@@ -299,7 +286,6 @@ export class TabDesignerPlugin implements ICreatorPlugin {
     };
     this.themeModel.onThemeSelected.add((sender, options) => {
       this.syncTheme(options.theme);
-      this.removeStylesheetVariables();
       this.themePropertyGridViewModel.survey.editingObj = undefined;
       this.themePropertyGridViewModel.survey.editingObj = sender;
       this.updatePredefinedColorChoices();

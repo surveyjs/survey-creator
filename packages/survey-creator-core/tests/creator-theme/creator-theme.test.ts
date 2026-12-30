@@ -133,6 +133,14 @@ describe("applyCreatorTheme and the values of the stylesheet", () => {
     expect(creator.creatorTheme.cssVariables[brand]).toBe("#ff0000");
     expect(creator.creatorTheme.cssVariables[surface]).toBeTruthy();
   });
+  test("Editing a color after DefaultLight adds only this color to the styles", () => {
+    const creator = new CreatorTester();
+    const styles = getStyles(creator);
+    creator.applyCreatorTheme(DefaultLight);
+    getThemeModel(creator)[surface] = "#ff0000";
+    expect(getStyles(creator)).toEqual({ root: { ...styles.root, [surface]: "#ff0000" }, surface: { ...styles.surface, [surface]: "#ff0000" } });
+    expect(creator.creatorTheme.cssVariables).toMatchObject({ [brand]: "#19B394", [surface]: "#ff0000", [unitSize]: "8px" });
+  });
   test("A default theme with own variables adds only these variables", () => {
     const creator = new CreatorTester();
     const styles = getStyles(creator);
