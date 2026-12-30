@@ -405,6 +405,12 @@ svc-page {
   }
 }
 
+@property --svc-question-type-picker-blur {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 .svc-question-type-picker {
   box-sizing: border-box;
   display: flow-root;
@@ -431,6 +437,7 @@ svc-page {
 
 .svc-question-type-picker__grid {
   display: grid;
+  filter: blur(var(--svc-question-type-picker-blur, 0px));
   --svc-question-type-picker-gap: var(--sjs2-spacing-x100, 8px);
   margin-block-start: var(--sjs2-layout-component-question-box-gap-vertical, 16px);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(9.5rem, (100% - var(--svc-question-type-picker-gap)) / 2)), 1fr));
@@ -512,14 +519,11 @@ svc-page {
 
 @media (prefers-reduced-motion: no-preference) {
   .svc-creator:not(.svc-creator--disable-animations) .svc-question-type-picker__additional {
-    transition:
-      grid-template-rows $svc-expand-move-in-duration $ease-out,
-      opacity $svc-expand-fade-in-duration $ease-out $svc-expand-fade-in-delay;
+    filter: blur(0px);
+    transition: grid-template-rows 200ms ease-in-out, opacity 200ms ease-in-out, filter 200ms ease-in-out;
 
     &[aria-hidden="true"] {
-      transition:
-        grid-template-rows $svc-collapse-move-out-duration $reverse-ease-out $svc-collapse-move-out-delay,
-        opacity $svc-collapse-fade-out-duration $reverse-ease-out;
+      filter: blur(8px);
     }
   }
 }

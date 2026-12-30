@@ -7,6 +7,17 @@ const commonQuestionTypes = new Set([
   "radiogroup", "rating", "slider", "checkbox", "dropdown", "tagbox", "boolean", "file", "imagepicker", "ranking"
 ]);
 const lastSelectedQuestionTypes = new WeakMap<SurveyCreatorModel, string>();
+const pickerAnimationTiming = { duration: 200, easing: "ease-in-out" };
+const hiddenPickerFrame: Keyframe = {
+  transform: "translateY(-8px)",
+  opacity: 0,
+  "--svc-question-type-picker-blur": "8px"
+};
+const visiblePickerFrame: Keyframe = {
+  transform: "translateY(0)",
+  opacity: 1,
+  "--svc-question-type-picker-blur": "0px"
+};
 
 type PickerState = { picker: "closed" | "common" | "all"; closing: boolean; searchText: string };
 
@@ -228,7 +239,11 @@ export class AddQuestionButtonComponent extends SurveyElementBase<{ item: Action
     const opening = this.state.picker === "closed" || this.state.closing;
     const openingHeight = this.root.current?.getBoundingClientRect().height ?? 0;
     const panelStyle = this.state.closing && this.panel.current?.ownerDocument.defaultView?.getComputedStyle(this.panel.current);
-    const start = { transform: panelStyle ? panelStyle.transform : "scale(0.12)", opacity: panelStyle ? panelStyle.opacity : "0" };
+    const start = panelStyle ? {
+      transform: panelStyle.transform,
+      opacity: panelStyle.opacity,
+      "--svc-question-type-picker-blur": panelStyle.getPropertyValue("--svc-question-type-picker-blur")
+    } : hiddenPickerFrame;
     if (opening) this.cancelPickerAnimation();
     const showAll = picker === "all";
     this.toggleQuestionTypes.title = this.model.creator.getLocString(
@@ -245,8 +260,8 @@ export class AddQuestionButtonComponent extends SurveyElementBase<{ item: Action
         this.searchInput.current?.focus({ preventScroll: true });
         if (panel) {
           if (openingHeight && this.canAnimate(panel) && panel.animate) {
-            this.animatePicker(panel, start, { transform: "scale(1)", opacity: 1 }, openingHeight, this.root.current?.offsetHeight ?? openingHeight,
-              { duration: 320, easing: "cubic-bezier(0.2, 0.7, 0.25, 1)" });
+            this.animatePicker(panel, start, visiblePickerFrame, openingHeight,
+              this.root.current?.offsetHeight ?? openingHeight, pickerAnimationTiming);
           }
           panel.scrollIntoView({ block: "nearest" });
         }
@@ -270,15 +285,19 @@ export class AddQuestionButtonComponent extends SurveyElementBase<{ item: Action
 
     const startHeight = this.root.current?.getBoundingClientRect().height ?? panel.offsetHeight;
     const style = panel.ownerDocument.defaultView?.getComputedStyle(panel);
-    const start = { transform: style?.transform ?? "scale(1)", opacity: style?.opacity ?? "1" };
+    const start = {
+      transform: style?.transform ?? visiblePickerFrame.transform,
+      opacity: style?.opacity ?? "1",
+      "--svc-question-type-picker-blur": style?.getPropertyValue("--svc-question-type-picker-blur") || "0px"
+    };
     this.cancelPickerAnimation();
     this.setState({ closing: true }, () => {
       const trigger = this.trigger.getInputElement();
       trigger?.focus();
       panel.inert = true;
       const endHeight = trigger?.getBoundingClientRect().height ?? 0;
-      const animation = this.animatePicker(panel, start, { transform: "scale(0.12)", opacity: 0 }, startHeight, endHeight,
-        { duration: 220, easing: "cubic-bezier(0.24, 0.56, 0.5, 1)", fill: "forwards" });
+      const animation = this.animatePicker(panel, start, hiddenPickerFrame, startHeight, endHeight,
+        { ...pickerAnimationTiming, fill: "forwards" });
       animation.onfinish = () => {
         if (this.pickerAnimation !== animation) return;
         this.setState({ picker: "closed", closing: false }, () => this.cancelPickerAnimation());
