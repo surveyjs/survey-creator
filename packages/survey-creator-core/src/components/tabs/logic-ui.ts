@@ -545,6 +545,8 @@ export class SurveyLogicUI extends SurveyLogic {
   }
   protected createContentActionsContainer(): ActionContainer<Action> {
     const container = new ActionContainer();
+    // The options are not always a creator
+    container.elementIdOwner = (<any>this.options).getElementIdOwner?.();
     container.containerCss = "svc-logic-tab__content-actions";
     container.cssClasses = {
       item: "sd-action sd-action--border svc-surface-btn",

@@ -126,6 +126,7 @@ export class TabDesignerViewModel extends Base {
 
   private initSurfaceToolbar() {
     this.surfaceToolbar = new ActionContainer();
+    this.surfaceToolbar.elementIdOwner = this.creator.getElementIdOwner();
 
     let defaultActionBarCss = {
       root: "sd-action-bar svc-tab-designer__surface-toolbar",

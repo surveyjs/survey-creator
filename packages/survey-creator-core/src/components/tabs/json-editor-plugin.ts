@@ -215,6 +215,7 @@ export abstract class JsonEditorBaseModel extends Base {
       }));
     }
     const container = new ActionContainer();
+    container.elementIdOwner = this.creator.getElementIdOwner();
     container.containerCss = "svc-json-error__actions";
     container.setActionsAppearance({ style: "neutral", size: "xx-small", mode: "tertiary-muted-surface" });
     container.setItems(items);
