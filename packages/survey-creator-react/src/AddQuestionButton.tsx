@@ -9,12 +9,12 @@ const commonQuestionTypes = new Set([
 const lastSelectedQuestionTypes = new WeakMap<SurveyCreatorModel, string>();
 const pickerAnimationTiming = { duration: 200, easing: "ease-in-out" };
 const hiddenPickerFrame: Keyframe = {
-  transform: "translateY(-8px)",
+  transform: "translateY(-8px) scale(0.96)",
   opacity: 0,
   "--svc-question-type-picker-blur": "8px"
 };
 const visiblePickerFrame: Keyframe = {
-  transform: "translateY(0)",
+  transform: "translateY(0) scale(1)",
   opacity: 1,
   "--svc-question-type-picker-blur": "0px"
 };
