@@ -5,8 +5,8 @@ import { editorLocalization } from "../editorLocalization";
 
 const pickerTypeHandlerKey = "datetimepickerRangeText";
 const timeTitles: { [propName: string]: string } = {
-  startLabel: "startTimeLabel",
-  endLabel: "endTimeLabel",
+  rangeStartLabel: "startTimeLabel",
+  rangeEndLabel: "endTimeLabel",
   rangeStartPlaceholder: "startTimePlaceholder",
   rangeEndPlaceholder: "endTimePlaceholder"
 };
