@@ -127,6 +127,11 @@
   }
 }
 
+// The decorator and the button crossfade with a blur in 100ms, in both directions.
+// Capped by the creator duration, so reduced motion, which sets it to 0, turns this off too.
+$svc-item-value-swap-transition: min(100ms, #{$creator-transition-duration}) ease-in-out;
+$svc-item-value-swap-blur: blur(8px);
+
 // Choice drag handles are always visible (not only on hover), as the drag handle in the survey;
 // the "new item" row can't be dragged.
 // Add / remove sit on the checkbox, radio or ranking number: hidden until the row is hovered
@@ -153,12 +158,12 @@
       margin: 0;
       transform: translate(-50%, -50%);
       opacity: 0;
+      filter: $svc-item-value-swap-blur;
       pointer-events: none;
       z-index: 1;
-      // The checkbox and the button swap through invisibility inside the same 150ms as the
-      // row hover fill and the collapsed title fade. Each takes half, so they never overlap.
       transition:
-        opacity calc(#{$creator-transition-duration} / 2),
+        opacity $svc-item-value-swap-transition,
+        filter $svc-item-value-swap-transition,
         background-color $creator-transition-duration,
         box-shadow $creator-transition-duration,
         transform $creator-transition-duration;
@@ -168,10 +173,9 @@
       .sd-item__decorator,
       .sv-ranking-item__index,
       .sv-ranking-item__rank-dropdown {
-        // Return in the second half, after the button has gone. Half the duration is also
-        // the delay, so reduced motion, which sets the duration to 0, drops both.
         transition:
-          opacity calc(#{$creator-transition-duration} / 2) calc(#{$creator-transition-duration} / 2),
+          opacity $svc-item-value-swap-transition,
+          filter $svc-item-value-swap-transition,
           box-shadow $creator-transition-duration,
           background $creator-transition-duration,
           outline $creator-transition-duration;
@@ -180,6 +184,7 @@
 
     .svc-item-value--new .svc-item-value-controls__add {
       opacity: 1;
+      filter: none;
       pointer-events: auto;
     }
 
@@ -189,22 +194,14 @@
       .sv-ranking-item__index,
       .sv-ranking-item__rank-dropdown {
         opacity: 0;
-        transition:
-          opacity calc(#{$creator-transition-duration} / 2),
-          box-shadow $creator-transition-duration,
-          background $creator-transition-duration,
-          outline $creator-transition-duration;
+        filter: $svc-item-value-swap-blur;
       }
 
       .svc-item-value-controls__add,
       .svc-item-value-controls__remove {
         opacity: 1;
+        filter: none;
         pointer-events: auto;
-        transition:
-          opacity calc(#{$creator-transition-duration} / 2) calc(#{$creator-transition-duration} / 2),
-          background-color $creator-transition-duration,
-          box-shadow $creator-transition-duration,
-          transform $creator-transition-duration;
       }
     }
   }
