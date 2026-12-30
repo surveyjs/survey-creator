@@ -132,7 +132,7 @@ test("JsonEditor & error question unique in panel dynamic", () => {
       },
       {
         type: "paneldynamic", name: "q3",
-        templateElements: [{ type: "text", name: "q2" }]
+        templateElements: [{ type: "text", name: "q2" }, { type: "text", name: "q2" }]
       }
     ]
   }, null, 3);
@@ -150,7 +150,7 @@ test("JsonEditor & error question unique in panel dynamic", () => {
       },
       {
         type: "paneldynamic", name: "q3",
-        templateElements: [{ type: "text", name: "question1" }]
+        templateElements: [{ type: "text", name: "q2" }, { type: "text", name: "question1" }]
       }
     ]
   });
@@ -166,7 +166,7 @@ test("JsonEditor & error question unique in panel dynamic, #2", () => {
       },
       {
         type: "paneldynamic", name: "question3",
-        templateElements: [{ type: "text", name: "question2" }]
+        templateElements: [{ type: "text", name: "question2" }, { type: "text", name: "question2" }]
       }
     ]
   }, null, 3);
@@ -184,7 +184,7 @@ test("JsonEditor & error question unique in panel dynamic, #2", () => {
       },
       {
         type: "paneldynamic", name: "question3",
-        templateElements: [{ type: "text", name: "question4" }]
+        templateElements: [{ type: "text", name: "question2" }, { type: "text", name: "question4" }]
       }
     ]
   });

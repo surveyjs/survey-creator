@@ -201,14 +201,14 @@ describe("RenameUpdater", () => {
     const { q, updater, state } = createUpdater({ elements: [
       { type: "text", name: "q1" }, { type: "text", name: "q2", visibleIf: "{q1} = 1 and {q3} = 2" }, { type: "text", name: "q3" },
       { type: "panel", name: "p1", elements: [{ type: "text", name: "q4" }] }, { type: "text", name: "q5", visibleIf: "{q4} = 1" }] });
-    updater.onRemoved(q("q1"));
+    updater.onRemoved(q("q1"), null);
     expect(q("q2").visibleIf, "#1").toBe("({q3} == 2)");
     expect(state.logicCount, "#2: a fresh logic, not the cached one").toBe(0);
-    updater.onRemoved(state.survey.getPanelByName("p1"));
+    updater.onRemoved(state.survey.getPanelByName("p1"), null);
     expect(q("q5").visibleIf, "#3: the questions of a panel").toBe("");
     settings.logic.updateExpressionsOnDeleting.question = false;
     try {
-      updater.onRemoved(q("q3"));
+      updater.onRemoved(q("q3"), null);
       expect(q("q2").visibleIf, "#4: the flag off").toBe("({q3} == 2)");
     } finally {
       settings.logic.updateExpressionsOnDeleting.question = true;

@@ -10,6 +10,7 @@ import {
   PageModel,
   PanelModel,
   PanelModelBase,
+  Question,
   settings,
   surveyLocalization,
   IElement
@@ -167,6 +168,85 @@ export class SurveyHelper {
       SurveyHelper.addElements(survey.pages[i].elements, isPanel, result);
     }
     return result;
+  }
+  // The question, panel or page above an element. An embedded panel - a template, a detail panel, the panel of a
+  // choice - names its question in selectedElementInDesign: its parent is empty, or is left behind when the question moves.
+  public static getElementOwner(el: any): any {
+    if (!el) return null;
+    const selected = el.isPanel ? el.selectedElementInDesign : undefined;
+    if (!!selected && selected !== el) return selected;
+    return el.parent || el.parentQuestion || el.colOwner || null;
+  }
+  // A matrix or a Dynamic Panel: its elements are used once per record
+  public static isRecordsQuestion(el: any): boolean {
+    return !!el && !!el.isQuestion && (el.isDescendantOf("paneldynamic") || el.isDescendantOf("matrixdropdownbase"));
+  }
+  // A name is unique inside its scope: a Dynamic Panel template, the columns of a matrix together with its detail
+  // panel, or the survey (null). obj is an element, a column, or an item or a validator of one.
+  public static getNameScope(obj: any): Question {
+    let el = obj;
+    if (!!obj && !obj.isQuestion && !obj.isPanel && !obj.colOwner) {
+      el = obj.locOwner || obj.errorOwner;
+      // The choices of a matrix are used in its cells, the conditions of its rows read the cells of the row
+      if (["choices", "rows"].indexOf(obj.ownerPropertyName) > -1 && this.isRecordsQuestion(el)) return el;
+    }
+    while(!!el) {
+      el = this.getElementOwner(el);
+      if (this.isRecordsQuestion(el)) return el;
+    }
+    return null;
+  }
+  // How an expression of the scope reads a name of it: {city}, {panel.city} or {row.city}
+  public static getNameScopePrefix(scope: Question): string {
+    if (!scope) return "";
+    return scope.isDescendantOf("paneldynamic") ? "panel." : "row.";
+  }
+  // The elements around the element and the element itself, from the page
+  public static getElementChain(element: any): Array<any> {
+    const res = [];
+    for (let el = element; !!el; el = this.getElementOwner(el)) {
+      res.unshift(el);
+    }
+    return res;
+  }
+  // The names of the elements around the element and its own one, from the page
+  public static getElementPath(element: any): Array<string> {
+    return this.getElementChain(element).map(el => el.name).filter(name => !!name);
+  }
+  // The panels and questions right inside the elements. An empty panel of a choice is not in getElementsInDesign.
+  public static getInnerElements(elements: Array<any>): Array<any> {
+    const res = new Set<any>();
+    elements.forEach(el => {
+      SurveyHelper.getElements(el, true).concat(el.isQuestion && el.getPanels() || [])
+        .filter(inner => SurveyHelper.isPanelOrQuestion(inner)).forEach(inner => res.add(inner));
+    });
+    return Array.from(res);
+  }
+  // Every name is looked for inside the element found before it, the nearest one first
+  public static findElementByPath(survey: SurveyModel, path: Array<string>): any {
+    let res = undefined;
+    let isFound = false;
+    path.forEach(name => {
+      let level: Array<any> = !!res ? this.getInnerElements([res]) : survey.pages;
+      let el = undefined;
+      while(!el && level.length > 0) {
+        el = level.filter(item => item.name === name)[0];
+        level = this.getInnerElements(level);
+      }
+      isFound = !!el;
+      if (isFound) res = el;
+    });
+    return isFound ? res : undefined;
+  }
+  // The element a DOM node belongs to. The nodes of the elements around it hold their names in the same attribute.
+  public static findElementByNode(survey: SurveyModel, node: Element, attributeName: string): any {
+    const path = [];
+    const selector = "[" + attributeName + "]";
+    for (let el = node.closest(selector); !!el; el = !!el.parentElement ? el.parentElement.closest(selector) : null) {
+      const name = el.getAttribute(attributeName);
+      if (!!name) path.unshift(name);
+    }
+    return this.findElementByPath(survey, path);
   }
   public static isPanelOrQuestion(el: Base): boolean {
     return el.isPanel || el.isQuestion || el.isPage;

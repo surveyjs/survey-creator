@@ -1441,6 +1441,22 @@ export class PropertyGridModel {
     }
     const isPropertyNameInValid = this.isPropNameInValid(this.obj, q.property, options.value);
     q["nameHasError"] = isPropertyNameInValid;
+    this.startChangingPage(q.property, options.value);
+  }
+  // A new page removes the element from its container and adds it to the page. It is one step for undo and for the
+  // collaboration journal, together with the new names of the elements whose names the survey has already.
+  private isChangingPage: boolean = false;
+  private startChangingPage(property: JsonObjectProperty, page: any): void {
+    if (property.name !== "page" || !page?.isPage) return;
+    this.stopChangingPage();
+    this.isChangingPage = true;
+    this.options.startUndoRedoTransaction("page");
+    this.options.onElementPageChanging?.(this.obj, page);
+  }
+  private stopChangingPage(): void {
+    if (!this.isChangingPage) return;
+    this.isChangingPage = false;
+    this.options.stopUndoRedoTransaction();
   }
   private isPropNameInValid(obj: Base, prop: JsonObjectProperty, val: any): boolean {
     if (obj["isQuestion"] && prop.name === "name" && !!val) {
@@ -1452,6 +1468,7 @@ export class PropertyGridModel {
   private onValueChanged(options: any) {
     var q = options.question;
     if (!q || !q.property) return;
+    if (q.property.name === "page")this.stopChangingPage();
     q["valueChangingEmpty"] = false;
     q["nameHasError"] = false;
     this.changeDependedProperties(q, (name: string): Question => { return this.survey.getQuestionByName(name); },

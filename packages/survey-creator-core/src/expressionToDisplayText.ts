@@ -1,6 +1,7 @@
 import * as Survey from "survey-core";
 import { editorLocalization } from "./editorLocalization";
 import { wrapTextByCurlyBraces } from "./utils/creator-utils";
+import { isNameReference } from "./utils/expression-names";
 
 export class ExpressionToDisplayText {
   private showTitles: boolean;
@@ -95,55 +96,48 @@ export class ExpressionToDisplayText {
 
 export class ExpressionRemoveVariable {
   private wasRemoved: boolean;
+  private isReference: (name: string) => boolean;
   constructor() { }
-  public remove(expression: string, variable: string): string {
+  public remove(expression: string, variable: string, isReference: (name: string) => boolean = name => isNameReference(name, variable)): string {
+    this.isReference = isReference;
     var parser = new Survey.ConditionsParser();
     var node = parser.parseExpression(expression);
     if (!node) return expression;
     this.wasRemoved = false;
     if (!!node["getType"]) {
-      var op = this.processOperand(node, variable);
+      var op = this.processOperand(node);
       if (!this.wasRemoved) return expression;
       return !!op ? op.toString() : "";
     }
     return expression;
   }
-  private processOperand(op: Survey.Operand, variable: string): Survey.Operand {
+  private processOperand(op: Survey.Operand): Survey.Operand {
     if (!op) return null;
     if (op.getType() == "variable") {
-      return this.processVariable(<Survey.Variable>op, variable);
+      return this.processVariable(<Survey.Variable>op);
     }
     if (op.getType() == "unary") {
-      return this.processUnary(<Survey.UnaryOperand>op, variable);
+      return this.processUnary(<Survey.UnaryOperand>op);
     }
     if (op.getType() == "binary") {
-      return this.proceedBinary(<Survey.BinaryOperand>op, variable);
+      return this.proceedBinary(<Survey.BinaryOperand>op);
     }
     return op;
   }
-  private processVariable(
-    op: Survey.Variable,
-    variable: string
-  ): Survey.Operand {
-    if (op.variable !== variable) return op;
+  private processVariable(op: Survey.Variable): Survey.Operand {
+    if (!this.isReference(op.variable)) return op;
     this.wasRemoved = true;
     return null;
   }
-  private processUnary(
-    op: Survey.UnaryOperand,
-    variable: string
-  ): Survey.Operand {
-    var expression = this.processOperand(op.expression, variable);
+  private processUnary(op: Survey.UnaryOperand): Survey.Operand {
+    var expression = this.processOperand(op.expression);
     if (!!expression) return op;
     this.wasRemoved = true;
     return null;
   }
-  private proceedBinary(
-    op: Survey.BinaryOperand,
-    variable: string
-  ): Survey.Operand {
-    var left = this.processOperand(op.leftOperand, variable);
-    var right = this.processOperand(op.rightOperand, variable);
+  private proceedBinary(op: Survey.BinaryOperand): Survey.Operand {
+    var left = this.processOperand(op.leftOperand);
+    var right = this.processOperand(op.rightOperand);
     if (!!left && !!right) {
       if (left !== op.leftOperand || right !== op.rightOperand)
         return new Survey.BinaryOperand(
@@ -156,6 +150,7 @@ export class ExpressionRemoveVariable {
     }
     if (!left && !right) return null;
     var res = !!left ? left : right;
-    return res.getType() == "binary" ? res : null;
+    // The rest of an "and" / "or" is a condition of its own, the rest of a comparison is not
+    return op.isConjunction || res.getType() == "binary" ? res : null;
   }
 }

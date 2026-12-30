@@ -109,7 +109,7 @@ test("Update calculatedValues", (): any => {
   expect(page.questions[0].name).toEqual("question3");
   expect(page.questions[0].visibleIf).toEqual("{var2} = 1");
 });
-test("Convert question names in panel dynamic tempalate", (): any => {
+test("Keep question names in panel dynamic template", (): any => {
   const creator = new CreatorTester();
   creator.JSON = surveyJSON;
   expect(creator.survey.pages).toHaveLength(2);
@@ -127,6 +127,6 @@ test("Convert question names in panel dynamic tempalate", (): any => {
   const page = creator.survey.pages[2];
   expect(page.name).toEqual("page3");
   expect(page.questions[0].name).toEqual("question3");
-  expect(page.questions[0].templateElements[0].name).toEqual("question4");
-  expect(page.questions[0].templateElements[0].templateElements[0].name).toEqual("question5");
+  expect(page.questions[0].templateElements[0].name).toEqual("question1");
+  expect(page.questions[0].templateElements[0].templateElements[0].name).toEqual("question2");
 });

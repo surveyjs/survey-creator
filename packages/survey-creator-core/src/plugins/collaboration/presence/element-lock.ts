@@ -1,10 +1,10 @@
 import { DomDocumentHelper } from "survey-core";
-import { SurveyCreatorModel, Transaction, UndoRedoArrayAction } from "survey-creator-core";
+import { SurveyCreatorModel, SurveyHelper, Transaction, UndoRedoArrayAction } from "survey-creator-core";
 import { getCollabString } from "../collaboration-strings";
 import { resolveLocator } from "../journal/journal-locator";
 import { acceptClaims, ILockClaim } from "./lock-order";
 import { PresenceCapture } from "./presence-capture";
-import { IPresencePeer, PRESENCE_SELECTORS } from "./presence-state";
+import { ELEMENT_NAME_ATTRIBUTE, IPresencePeer, PRESENCE_SELECTORS } from "./presence-state";
 
 // The element itself, its owner chain and the adorner slot are walked with a
 // depth guard: survey object graphs are shallow, a cycle must not hang.
@@ -115,7 +115,7 @@ export class ElementLockGuard {
     for (let i = 0; !!current && i < MAX_DEPTH; i++) {
       const peer = this.holders.get(current);
       if (peer) return peer;
-      current = this.parentOf(current);
+      current = SurveyHelper.getElementOwner(current);
     }
     return null;
   }
@@ -220,22 +220,12 @@ export class ElementLockGuard {
     return a === b || this.isAncestor(a, b) || this.isAncestor(b, a);
   }
   private isAncestor(ancestor: any, element: any): boolean {
-    let current = this.parentOf(element);
+    let current = SurveyHelper.getElementOwner(element);
     for (let i = 0; !!current && i < MAX_DEPTH; i++) {
       if (current === ancestor) return true;
-      current = this.parentOf(current);
+      current = SurveyHelper.getElementOwner(current);
     }
     return false;
-  }
-  private parentOf(element: any): any {
-    // Embedded panels - a choice item's detail section, a matrix detail panel,
-    // a dynamic panel's template - name their owning question as the element
-    // the designer selects for them. Their `parent` chain does not reach it:
-    // a choice panel reports the question's container, a matrix detail panel
-    // has no parent at all (a template has none either, only parentQuestion).
-    const owner = element?.isPanel === true ? element.selectedElementInDesign : null;
-    if (!!owner && owner !== element) return owner;
-    return element?.parent || element?.parentQuestion || null;
   }
   // A choice item's detail section, when it has content (`panel` would create
   // an empty one otherwise).
@@ -318,11 +308,8 @@ export class ElementLockGuard {
   // independent of re-renders.
 
   private elementOfNode(node: Element): any {
-    const owner = node.closest("[data-sv-drop-target-survey-element]");
-    const name = owner?.getAttribute("data-sv-drop-target-survey-element");
-    const survey: any = this.creator.survey;
-    if (!name || !survey) return null;
-    return survey.getQuestionByName?.(name) || survey.getPanelByName?.(name) || null;
+    const survey = this.creator.survey;
+    return !!survey && SurveyHelper.findElementByNode(survey, node, ELEMENT_NAME_ATTRIBUTE) || null;
   }
   private lockedEditorOf(node: EventTarget | null): HTMLElement | null {
     if (!(node instanceof Element) || this.holders.size === 0) return null;
@@ -441,17 +428,19 @@ export class ElementLockGuard {
       if (!action) continue;
       const changes = action instanceof UndoRedoArrayAction ? action.getChanges() : action.getChanges(isUndo);
       const owner = this.getLockOwner(changes?.object) ||
-        this.itemsLockOwner(changes?.oldValue) || this.itemsLockOwner(changes?.newValue);
+        this.itemsLockOwner(changes?.oldValue, changes?.object) || this.itemsLockOwner(changes?.newValue, changes?.object);
       if (owner) return owner;
     }
     return null;
   }
   // Array steps insert/remove elements: a held element (or one containing it)
   // among them is touched even though the array's owner is not. Undo may
-  // re-create items from JSON, so a same-named element counts too. A choice
+  // re-create items from JSON, so an element with the same name in the same name
+  // scope counts too. A choice
   // item contains its detail section's elements.
-  private itemsLockOwner(items: any): IPresencePeer | null {
+  private itemsLockOwner(items: any, container: any): IPresencePeer | null {
     if (!Array.isArray(items)) return null;
+    const scope = SurveyHelper.getNameScope(container);
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
       if (!item || typeof item !== "object") continue;
@@ -461,7 +450,8 @@ export class ElementLockGuard {
       let byName: IPresencePeer | null = null;
       this.holders.forEach((peer, held) => {
         if (byName) return;
-        if (!!item.name && (held.name === item.name || this.isAncestor(item, held))) byName = peer;
+        const isSameName = held.name === item.name && SurveyHelper.getNameScope(held) === scope;
+        if (!!item.name && (isSameName || this.isAncestor(item, held))) byName = peer;
         else if (!!content && this.isAncestor(content, held)) byName = peer;
       });
       if (byName) return byName;
