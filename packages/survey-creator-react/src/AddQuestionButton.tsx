@@ -8,17 +8,7 @@ const commonQuestionTypes = new Set([
 ]);
 const lastSelectedQuestionTypes = new WeakMap<SurveyCreatorModel, string>();
 const pickerAnimationTiming = { duration: 200, easing: "ease-in-out" };
-const hiddenPickerFrame: Keyframe = {
-  transform: "translateY(-8px) scale(0.96)",
-  opacity: 0,
-  "--svc-question-type-picker-blur": "8px"
-};
-const visiblePickerFrame: Keyframe = {
-  transform: "translateY(0) scale(1)",
-  opacity: 1,
-  "--svc-question-type-picker-blur": "0px"
-};
-
+const pickerTileOpenDuration = 240;
 type PickerState = { picker: "closed" | "common" | "all"; closing: boolean; searchText: string };
 
 export const EmptySurveyQuestionPickerContext = React.createContext<((open: boolean) => void) | null>(null);
@@ -30,7 +20,7 @@ export class AddQuestionButtonComponent extends SurveyElementBase<{ item: Action
   private panel = React.createRef<HTMLElement>();
   private root = React.createRef<HTMLDivElement>();
   private searchInput = React.createRef<HTMLInputElement>();
-  private pickerAnimation?: Animation;
+  private pickerContentAnimations: Animation[] = [];
   private pickerLayoutAnimation?: Animation;
   private mobileSheet?: PopupModel<{ model: ListModel }>;
   private mobileSheetList?: HTMLElement;
@@ -215,35 +205,115 @@ export class AddQuestionButtonComponent extends SurveyElementBase<{ item: Action
       !panel.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
   private cancelPickerAnimation(): void {
-    this.pickerAnimation?.cancel();
+    this.pickerContentAnimations.forEach(animation => animation.cancel());
     this.pickerLayoutAnimation?.cancel();
-    this.pickerAnimation = undefined;
+    this.pickerContentAnimations = [];
     this.pickerLayoutAnimation = undefined;
   }
-  private animatePicker(panel: HTMLElement, start: Keyframe, end: Keyframe, startHeight: number, endHeight: number, options: KeyframeAnimationOptions): Animation {
-    this.pickerLayoutAnimation = this.root.current?.animate([
+  private getPickerContent(panel: HTMLElement): { tiles: HTMLElement[]; grids: HTMLElement[]; controls: HTMLElement[] } {
+    const visibleElements = (selector: string): HTMLElement[] =>
+      Array.from(panel.querySelectorAll<HTMLElement>(selector)).filter(element => !element.closest(".svc-question-type-picker__additional[inert]"));
+    return {
+      tiles: visibleElements(".svc-question-type-picker__choice"),
+      grids: visibleElements(".svc-question-type-picker__grid"),
+      controls: visibleElements(".svc-question-type-picker__search, .svc-question-type-picker__show-all, .svc-question-type-picker__last-used h3")
+    };
+  }
+  private getCurrentPickerFrames(panel: HTMLElement): Map<HTMLElement, Keyframe> {
+    const { tiles, grids, controls } = this.getPickerContent(panel);
+    const view = panel.ownerDocument.defaultView;
+    return new Map([...tiles, ...grids, ...controls].map(element => {
+      const style = view?.getComputedStyle(element);
+      return [element, {
+        transform: style?.transform ?? "none",
+        opacity: style?.opacity ?? "1",
+        filter: style?.filter ?? "none"
+      }];
+    }));
+  }
+  private animatePicker(panel: HTMLElement, startHeight: number, endHeight: number, closing: boolean,
+    previousFrames?: Map<HTMLElement, Keyframe>): void {
+    const trigger = this.trigger.getInputElement();
+    if (!trigger) return;
+    const origin = trigger.getBoundingClientRect();
+    const originX = origin.left + origin.width / 2;
+    const originY = origin.top + origin.height * 0.75;
+    const content = this.getPickerContent(panel);
+    const tileDuration = closing ? pickerAnimationTiming.duration : pickerTileOpenDuration;
+    const tiles = content.tiles.map(tile => ({
+      tile,
+      bounds: tile.getBoundingClientRect(),
+      width: tile.offsetWidth,
+      height: tile.offsetHeight,
+      opacity: tile.ownerDocument.defaultView?.getComputedStyle(tile).opacity ?? "1"
+    }));
+    this.pickerContentAnimations = tiles.map(({ tile, bounds, width, height, opacity }) => {
+      // Convert viewport distances to CSS pixels so the origin also follows Designer zoom.
+      const zoomX = bounds.width / width || 1;
+      const zoomY = bounds.height / height || 1;
+      const x = (originX - bounds.left - bounds.width / 2) / zoomX;
+      const y = (originY - bounds.top - bounds.height / 2) / zoomY;
+      const compactFrame = {
+        transform: `translate(${x * 0.9}px, ${y * 0.94}px) scale(0.24)`,
+        opacity: 0
+      };
+      const visibleFrame = {
+        transform: "translate(0px, 0px) scale(1)",
+        opacity
+      };
+      const previous = previousFrames?.get(tile);
+      return tile.animate([
+        previous ? { transform: previous.transform, opacity: previous.opacity } : closing ? visibleFrame : compactFrame,
+        closing ? compactFrame : visibleFrame
+      ], { ...pickerAnimationTiming, duration: tileDuration, fill: "both" });
+    });
+    const tileAnimation = this.pickerContentAnimations[0];
+    const gridFrames = [{ filter: "blur(8px)" }, { filter: "blur(5px)", offset: 0.5 }, { filter: "blur(0px)" }];
+    const controlHiddenFrame = { transform: "translateY(-6px)", opacity: 0 };
+    const controlVisibleFrame = { transform: "translateY(0)", opacity: 1 };
+    const animateContent = (element: HTMLElement, frames: Keyframe[], duration = pickerAnimationTiming.duration): Animation => {
+      const previous = previousFrames?.get(element);
+      if (previous) {
+        const firstFrame = frames[0];
+        frames[0] = {
+          ...firstFrame,
+          ...(firstFrame.filter !== undefined ? { filter: previous.filter } : {
+            transform: previous.transform,
+            opacity: previous.opacity
+          })
+        };
+      }
+      return element.animate(frames, { ...pickerAnimationTiming, duration, fill: "both" });
+    };
+    this.pickerContentAnimations.push(
+      ...content.grids.map(grid => {
+        const currentBlur = previousFrames?.get(grid)?.filter;
+        const frames = closing ? [...gridFrames].reverse() : [...gridFrames];
+        const atRest = currentBlur === undefined || currentBlur === "none" || currentBlur === "blur(0px)";
+        return animateContent(grid, atRest ? frames : [frames[0], frames[2]], tileDuration);
+      }),
+      ...content.controls.map(control => animateContent(control, closing
+        ? [controlVisibleFrame, controlHiddenFrame] : [controlHiddenFrame, controlVisibleFrame]))
+    );
+    const layout = this.root.current?.animate([
       { height: `${startHeight}px` },
       { height: `${endHeight}px` }
-    ], options);
-    this.pickerAnimation = panel.animate([start, end], options);
-    return this.pickerAnimation;
+    ], { ...pickerAnimationTiming, fill: closing ? "forwards" : "none" });
+    this.pickerLayoutAnimation = layout;
+    const finalAnimation = closing ? layout : tileAnimation ?? layout;
+    if (finalAnimation) finalAnimation.onfinish = () => {
+      if (this.pickerLayoutAnimation !== layout) return;
+      if (closing) {
+        this.setState({ picker: "closed", closing: false }, () => this.cancelPickerAnimation());
+      } else {
+        this.cancelPickerAnimation();
+      }
+    };
   }
-  private onAdditionalChoicesTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>): void => {
-    if (event.target !== event.currentTarget || event.propertyName !== "grid-template-rows") return;
-    const toggle = this.toggleQuestionTypes.getInputElement();
-    if (toggle && toggle.ownerDocument.activeElement === toggle) {
-      toggle.scrollIntoView({ block: "nearest" });
-    }
-  };
   private openPicker = (picker: "common" | "all"): void => {
     const opening = this.state.picker === "closed" || this.state.closing;
-    const openingHeight = this.root.current?.getBoundingClientRect().height ?? 0;
-    const panelStyle = this.state.closing && this.panel.current?.ownerDocument.defaultView?.getComputedStyle(this.panel.current);
-    const start = panelStyle ? {
-      transform: panelStyle.transform,
-      opacity: panelStyle.opacity,
-      "--svc-question-type-picker-blur": panelStyle.getPropertyValue("--svc-question-type-picker-blur")
-    } : hiddenPickerFrame;
+    const openingHeight = this.root.current?.offsetHeight ?? 0;
+    const previousFrames = this.state.closing && this.panel.current ? this.getCurrentPickerFrames(this.panel.current) : undefined;
     if (opening) this.cancelPickerAnimation();
     const showAll = picker === "all";
     this.toggleQuestionTypes.title = this.model.creator.getLocString(
@@ -258,17 +328,12 @@ export class AddQuestionButtonComponent extends SurveyElementBase<{ item: Action
         const panel = this.panel.current;
         if (panel) panel.inert = false;
         this.searchInput.current?.focus({ preventScroll: true });
-        if (panel) {
-          if (openingHeight && this.canAnimate(panel) && panel.animate) {
-            this.animatePicker(panel, start, visiblePickerFrame, openingHeight,
-              this.root.current?.offsetHeight ?? openingHeight, pickerAnimationTiming);
-          }
-          panel.scrollIntoView({ block: "nearest" });
+        if (panel && openingHeight && this.canAnimate(panel) && panel.animate) {
+          this.animatePicker(panel, openingHeight, this.root.current?.offsetHeight ?? openingHeight, false, previousFrames);
         }
       } else {
         const toggle = this.toggleQuestionTypes.getInputElement();
         toggle?.focus({ preventScroll: true });
-        toggle?.scrollIntoView({ block: "nearest" });
       }
     });
   };
@@ -279,29 +344,19 @@ export class AddQuestionButtonComponent extends SurveyElementBase<{ item: Action
     this.trigger.ariaControls = undefined;
     if (!this.canAnimate(panel) || !panel.animate) {
       this.cancelPickerAnimation();
-      this.setState({ picker: "closed" }, () => this.trigger.getInputElement()?.focus());
+      this.setState({ picker: "closed" }, () => this.trigger.getInputElement()?.focus({ preventScroll: true }));
       return;
     }
 
-    const startHeight = this.root.current?.getBoundingClientRect().height ?? panel.offsetHeight;
-    const style = panel.ownerDocument.defaultView?.getComputedStyle(panel);
-    const start = {
-      transform: style?.transform ?? visiblePickerFrame.transform,
-      opacity: style?.opacity ?? "1",
-      "--svc-question-type-picker-blur": style?.getPropertyValue("--svc-question-type-picker-blur") || "0px"
-    };
+    const startHeight = this.root.current?.offsetHeight ?? panel.offsetHeight;
+    const previousFrames = this.getCurrentPickerFrames(panel);
     this.cancelPickerAnimation();
     this.setState({ closing: true }, () => {
       const trigger = this.trigger.getInputElement();
-      trigger?.focus();
+      trigger?.focus({ preventScroll: true });
+      const endHeight = trigger?.offsetHeight ?? 0;
+      this.animatePicker(panel, startHeight, endHeight, true, previousFrames);
       panel.inert = true;
-      const endHeight = trigger?.getBoundingClientRect().height ?? 0;
-      const animation = this.animatePicker(panel, start, hiddenPickerFrame, startHeight, endHeight,
-        { ...pickerAnimationTiming, fill: "forwards" });
-      animation.onfinish = () => {
-        if (this.pickerAnimation !== animation) return;
-        this.setState({ picker: "closed", closing: false }, () => this.cancelPickerAnimation());
-      };
     });
   };
   private addQuestion(item: QuestionToolboxItem): void {
@@ -411,7 +466,6 @@ export class AddQuestionButtonComponent extends SurveyElementBase<{ item: Action
               className="svc-question-type-picker__additional"
               aria-hidden={!expandAdditionalChoices}
               ref={element => { if (element) element.inert = !expandAdditionalChoices; }}
-              onTransitionEnd={this.onAdditionalChoicesTransitionEnd}
             >
               <div className="svc-question-type-picker__additional-content">
                 <div className="svc-question-type-picker__grid">

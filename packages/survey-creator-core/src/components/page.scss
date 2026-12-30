@@ -421,6 +421,13 @@ svc-page {
   @include sjs2--typography--small;
 }
 
+// Keep the height of the centered empty state independent of the picker.
+.svc-creator:not(.svc-creator--mobile) .svc-designer__placeholder-container .svc-question-type-picker {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+}
+
 .svc-question-type-picker button:not(.sd-action) {
   appearance: none;
   border: 0;
