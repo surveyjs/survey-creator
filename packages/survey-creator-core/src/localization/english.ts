@@ -567,6 +567,7 @@ export var enStrings = {
     imageHeight: "Display area height",
     imageWidth: "Display area width",
     valueName: "Join identifier",
+    dataScopeEnabled: "Enable data scope",
     defaultDisplayValue: "Default display value for dynamic texts",
     rateDescriptionLocation: "Label alignment",
     cellErrorLocation: "Cell error message alignment",
@@ -1603,6 +1604,7 @@ export var enStrings = {
       questionErrorLocation: "Sets the location of an error message in relation to all questions within the panel. The \"Inherit\" option applies the page-level (if set) or survey-level setting.",
       questionOrder: "Keeps the original order of questions or randomizes them. The \"Inherit\" option applies the page-level (if set) or survey-level setting.",
       page: "Repositions the panel to the end of a selected page.",
+      dataScopeEnabled: "Stores this panel's answers in an object keyed by its name. Question names must be unique within this scope and can be reused in other scopes.",
       innerIndent: "Adds space or margin between the panel content and the left border of the panel box.",
       startWithNewLine: "Unselect to display the panel in one line with the previous question or panel. The setting doesn't apply if the panel is the first element in your form.",
       state: "Choose from: \"Expanded\" - the panel is displayed in full and can be collapsed; \"Collapsed\" - the panel displays only the title and description and can be expanded; \"Locked\" - the panel is displayed in full and cannot be collapsed.",
@@ -1818,6 +1820,7 @@ export var enStrings = {
     validateVisitedEmptyFields: "Enable this option to trigger validation when a user focuses on an empty input field and then leaves it without making any changes.",
     page: {
       name: "A page ID that is not visible to respondents.",
+      dataScopeEnabled: "Stores this page's answers in an object keyed by its name. Question names must be unique within this scope and can be reused in other scopes.",
       description: "Type a page subtitle.",
       navigationTitle: "A caption displayed on a navigation button in the progress bar or table of contents (TOC). If you leave this field empty, the navigation button will use the page title or page name. To enable the progress bar or TOC, go to \"Survey\" → \"Navigation\".",
       timeLimit: "A time interval in seconds after which the survey auto-advances to the next page. Hides the \"Previous\" navigation button. When set to 0, counts the time spent on the current page.",
