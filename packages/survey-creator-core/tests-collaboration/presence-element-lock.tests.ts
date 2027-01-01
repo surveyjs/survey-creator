@@ -48,7 +48,8 @@ const LOC: { [name: string]: string } = {
   page1: "/pages/page1",
   q5: "/pages/page1/elements/q5",
   q6: "/pages/page1/elements/q5/choices/1/elements/q6",
-  m1: "/pages/page1/elements/m1"
+  m1: "/pages/page1/elements/m1",
+  q7: "/pages/page1/elements/m1/detailPanel/elements/q7"
 };
 
 function createCreator(localId: string = "b", json: any = initialJSON): { creator: CreatorTester, plugin: CollaborationPlugin } {
@@ -504,6 +505,40 @@ test("element lock: a question inside a detail section is claimed and keeps its 
     expect(ops.allowDelete).toBe(false);
     expect(ops.allowChangeType).toBe(false);
     viewer.creator.selectElement(owner);
+    expect(viewer.plugin.getState().lock).toBe(false);
+  } finally {
+    holder.plugin.dispose();
+    viewer.plugin.dispose();
+  }
+});
+
+test("element lock: a question inside a matrix detail panel is claimed and keeps its matrix in place", (): any => {
+  const holder = createCreator("a", nestedJSON);
+  const viewer = createCreator("b", nestedJSON);
+  holder.plugin.onStateChanged.add((_, o) => viewer.plugin.upsertPeer({
+    clientId: "a", name: "User a", state: { ...JSON.parse(JSON.stringify(o.state)), tab: "designer" }
+  }));
+  // The designer shows the detail panel under the first row.
+  const q7 = (creator: CreatorTester): any => {
+    q(creator, "m1").visibleRows[0].showDetailPanel();
+    return q(creator, "m1").detailPanel.getQuestionByName("q7");
+  };
+  const viewed = q7(viewer.creator);
+  try {
+    expect(viewer.creator.isCanModifyProperty(viewed, "title")).toBe(true);
+    holder.creator.selectElement(q7(holder.creator));
+    expect(holder.plugin.getState().sel?.loc).toEqual(LOC.q7);
+    expect(holder.plugin.getState().lock).toBe(true);
+    expect(viewer.plugin.presence.lockGuard.getLockOwner(viewed)?.name).toEqual("User a");
+    expect(viewer.creator.isCanModifyProperty(viewed, "title")).toBe(false);
+    expect(viewer.creator.getElementAllowOperations(viewed).allowDelete).toBe(false);
+    // The matrix is not held, but it cannot be deleted or converted from under q7.
+    const matrix = q(viewer.creator, "m1");
+    expect(viewer.creator.isCanModifyProperty(matrix, "title")).toBe(true);
+    const ops = viewer.creator.getElementAllowOperations(matrix);
+    expect(ops.allowDelete).toBe(false);
+    expect(ops.allowChangeType).toBe(false);
+    viewer.creator.selectElement(matrix);
     expect(viewer.plugin.getState().lock).toBe(false);
   } finally {
     holder.plugin.dispose();

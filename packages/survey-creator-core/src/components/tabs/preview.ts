@@ -85,6 +85,7 @@ export class PreviewViewModel extends Base {
     protected variablePresets?: VariablePresetsManager) {
     super();
     this.simulator = new SurveySimulatorModel(surveyProvider);
+    this.pages.elementIdOwner = surveyProvider.getElementIdOwner();
     this.pages.setActionsAppearance({ style: "neutral", mode: "tertiary", size: "x-small" });
     this.pages.containerCss = "svc-pages-toolbar";
 
@@ -141,6 +142,7 @@ export class PreviewViewModel extends Base {
 
   protected createContentActionsContainer(): ActionContainer {
     const container = new ActionContainer();
+    container.elementIdOwner = this.surveyProvider.getElementIdOwner();
     container.containerCss = "svc-preview__content-actions";
     container.setActionsAppearance({ mode: "tertiary-surface", size: "large", style: "brand", showBorder: true });
     container.setItems(this.createContentActions());

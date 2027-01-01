@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## 3.6.0 (2026-12-29)
+
+
+### Bug Fixes
+
+* **designer:** fade the hover fill of choice rows ([#8334](https://github.com/surveyjs/survey-creator/issues/8334)) ([405831c](https://github.com/surveyjs/survey-creator/commit/405831c7601c81a1618f8b29333af303622d9371))
+
 ## 3.5.0 (2026-12-23)
 
 

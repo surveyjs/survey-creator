@@ -61,6 +61,7 @@ export class ImageItemValueWrapperViewModel extends ItemValueWrapperViewModel {
   }
   protected createActionsContainer(): ActionContainer {
     const container = new ActionContainer();
+    container.elementIdOwner = this.creator.getElementIdOwner();
     container.setItems(this.createActions());
     return container;
   }
@@ -136,6 +137,7 @@ export class ImageItemValueWrapperViewModel extends ItemValueWrapperViewModel {
 
   protected createTopActionsContainer(): ActionContainer {
     const container = new ActionContainer();
+    container.elementIdOwner = this.creator.getElementIdOwner();
     container.containerCss = "svc-image-item-value-controls";
     container.setItems(this.createTopActions());
     container.flushUpdates();

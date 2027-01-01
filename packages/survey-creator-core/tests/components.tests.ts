@@ -1826,3 +1826,21 @@ test("Adorner should react on calling function of choiceItem", (): any => {
   adorner.dispose();
   expect(choiceItem.onExpandPanelAtDesign.length).toBe(0);
 });
+test("item value: a click on a choice that is not added yet does not add it", (): any => {
+  const creator = new CreatorTester();
+  creator.JSON = { elements: [{ type: "checkbox", name: "q1", choices: ["Item 1", "Item 2"] }] };
+  const question = <QuestionCheckboxModel>creator.survey.getAllQuestions()[0];
+  const newItemAdorner = new ItemValueWrapperViewModel(creator, question, question.newItem);
+  const noneAdorner = new ItemValueWrapperViewModel(creator, question, question.visibleChoices.filter(c => c === question.noneItem)[0]);
+  expect(newItemAdorner.allowAdd).toBeTruthy();
+  expect(noneAdorner.allowAdd).toBeTruthy();
+
+  const click = <any>{ target: {}, stopPropagation: () => { } };
+  newItemAdorner.select(newItemAdorner, click);
+  expect(question.choices.length).toBe(2);
+  noneAdorner.select(noneAdorner, click);
+  expect(question.showNoneItem).toBeFalsy();
+
+  newItemAdorner.dispose();
+  noneAdorner.dispose();
+});

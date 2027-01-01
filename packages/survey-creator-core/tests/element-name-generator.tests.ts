@@ -48,31 +48,31 @@ describe("ElementNameGenerator", () => {
       pages: [{ name: "page1", elements: [{ type: "text", name: "q1" }, { type: "text", name: "q2" }, { type: "panel", name: "panel1" }] }]
     });
     const q2 = survey.getQuestionByName("q2");
-    expect(generator.generateUniqueName(q2, "q1")).toBe("q2");
-    expect(generator.generateUniqueName(q2, "Q1")).toBe("Q2");
+    expect(generator.generateUniqueName(q2, "q1", null)).toBe("q2");
+    expect(generator.generateUniqueName(q2, "Q1", null)).toBe("Q2");
     // The check trims the name, the new name keeps the spaces.
-    expect(generator.generateUniqueName(q2, " q1 ")).toBe(" q1 1");
-    expect(generator.generateUniqueName(q2, "panel1")).toBe("panel2");
-    expect(generator.generateUniqueName(q2, "page1")).toBe("page2");
-    expect(generator.generateUniqueName(q2, "Q2")).toBe("Q2");
-    expect(generator.generateUniqueName(q2, "newName")).toBe("newName");
+    expect(generator.generateUniqueName(q2, " q1 ", null)).toBe(" q1 1");
+    expect(generator.generateUniqueName(q2, "panel1", null)).toBe("panel2");
+    expect(generator.generateUniqueName(q2, "page1", null)).toBe("page2");
+    expect(generator.generateUniqueName(q2, "Q2", null)).toBe("Q2");
+    expect(generator.generateUniqueName(q2, "newName", null)).toBe("newName");
   });
   test("generateUniqueName: onGenerateNewName changes the name, or returns a taken one", () => {
     const changed = createGenerator({ elements: [{ type: "text", name: "q1" }, { type: "text", name: "taken" }] },
       options => { if (options.name === "question1") options.name = "my1"; });
-    expect(changed.generator.generateUniqueName(new Base(), "question1")).toBe("my1");
+    expect(changed.generator.generateUniqueName(new Base(), "question1", null)).toBe("my1");
     expect(changed.events).toEqual(["question1"]);
 
     const taken = createGenerator({ elements: [{ type: "text", name: "q1" }, { type: "text", name: "taken" }] },
       options => { if (options.name === "question1") options.name = "taken"; });
-    expect(taken.generator.generateUniqueName(new Base(), "question1")).toBe("taken1");
+    expect(taken.generator.generateUniqueName(new Base(), "question1", null)).toBe("taken1");
     expect(taken.events).toEqual(["question1", "taken1"]);
   });
   test("generateUniqueName: onGenerateNewName returns names that loop", () => {
     let calls = 0;
     const { generator, events } = createGenerator({ elements: [{ type: "text", name: "a" }, { type: "text", name: "b" }] },
       options => { calls++; options.name = calls % 2 ? "a" : "b"; });
-    expect(generator.generateUniqueName(new Base(), "question1")).toBe("a1");
+    expect(generator.generateUniqueName(new Base(), "question1", null)).toBe("a1");
     expect(events).toEqual(["question1", "a1", "b1"]);
   });
   test("isNameUniqueInArray: a column against its own matrix only", () => {
@@ -132,7 +132,7 @@ describe("ElementNameGenerator", () => {
     const panel = create({ type: "panel", name: "panelX", elements: [{ type: "text", name: "q1" }, { type: "text", name: "zz", visibleIf: "{q1} = 1" }] });
     expect(panel.elements.map(el => [el.name, el.visibleIf])).toEqual([["q1", undefined], ["zz", "{q1} = 1"]]);
   });
-  test("setNewNames: a page renames its questions; nested template elements get names", () => {
+  test("setNewNames: a page renames its questions; nested template elements keep their names", () => {
     const { create } = createGenerator({ pages: [{ name: "page1", elements: [{ type: "text", name: "question1" }] }] });
     const page = create({
       type: "page", name: "page1", elements: [
@@ -142,7 +142,7 @@ describe("ElementNameGenerator", () => {
     });
     expect(page.name).toBe("page2");
     expect(page.elements.map(el => el.name)).toEqual(["question2", "question3"]);
-    expect(page.elements[1].templateElements.map(el => el.name)).toEqual(["question4"]);
+    expect(page.elements[1].templateElements.map(el => el.name)).toEqual(["inner"]);
   });
   test("getAllQuestions / getAllPanels read the elements setNewNames renamed last", () => {
     let inside: Array<string> = [];

@@ -124,6 +124,7 @@ export class QuestionImageAdornerViewModel extends QuestionAdornerViewModel {
   }
   protected createImageActionsContainer(): ActionContainer {
     const container = new ActionContainer();
+    container.elementIdOwner = this.creator.getElementIdOwner();
     container.containerCss = "svc-image-question-controls";
     container.setItems(this.createImageActions());
     return container;

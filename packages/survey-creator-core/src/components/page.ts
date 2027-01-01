@@ -453,6 +453,7 @@ export class PageAdorner extends SurveyElementAdornerBase<PageModel> {
   public get footerActionsBar(): ActionContainer {
     if (!this._footerActionsBar) {
       this._footerActionsBar = new ActionContainer();
+      this._footerActionsBar.elementIdOwner = this.creator.getElementIdOwner();
       this._footerActionsBar.containerCss = "svc-page__footer";
       this._footerActionsBar.cssClasses = {
         item: "sd-action sd-action--border svc-surface-btn",
