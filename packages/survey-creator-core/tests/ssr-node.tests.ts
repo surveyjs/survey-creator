@@ -2,10 +2,14 @@
 // The creator on a server: Node without a DOM, so there is no document, window, Document or ShadowRoot.
 import { ActionContainer, Base } from "survey-core";
 import { CreatorTester } from "./creator-tester";
+import { SurveyCreatorModel } from "../src/creator-base";
+import { editorLocalization } from "../src/editorLocalization";
 import { ThemeTabPlugin } from "../src/components/tabs/theme-plugin";
 import { TabTestPlugin } from "../src/components/tabs/test-plugin";
 import { calculateThemeVariables } from "../src/utils/utils";
 import { isDocumentOrShadowRoot } from "../src/utils/root-node";
+import "../src/localization/german";
+import "../src/localization/french";
 import { TabDesignerPlugin } from "../src/components/tabs/designer-plugin";
 import { PageAdorner } from "../src/components/page";
 import { PanelAdornerViewModel } from "../src/components/panel";
@@ -68,6 +72,47 @@ test("calculateThemeVariables normalizes the border effects without a DOM", () =
     "--sjs2-border-effect-component-formbox-default": "inset 0px 1px 2px 0px rgba(0, 0, 0, 0.15),0px 3px 4px 0px #ffffff",
     "--sjs2-border-effect-empty": "",
     "--sjs2-base-unit-size": "8px"
+  });
+});
+
+// CreatorTester resets the locale in its constructor, so these tests create SurveyCreatorModel.
+describe("The UI locale of a new creator without a DOM", () => {
+  const english = { tab: "Designer", tool: "Long Text", propertyGrid: "General" };
+  const german = { tab: "Konstrukteur", tool: "Kommentar", propertyGrid: "Allgemein" };
+  function getTexts(creator: SurveyCreatorModel): any {
+    return {
+      tab: creator.tabs.filter(tab => tab.id === "designer")[0].title,
+      tool: creator.toolbox.getItemByName("comment").title,
+      propertyGrid: creator["designerPropertyGrid"].survey.getPageByName("general").title
+    };
+  }
+  beforeEach(() => { editorLocalization.currentLocale = ""; });
+  afterEach(() => { editorLocalization.currentLocale = ""; });
+
+  test("does not come from the previous creator", () => {
+    const first = new SurveyCreatorModel();
+    first.locale = "de";
+    expect(getTexts(first)).toEqual(german);
+    const second = new SurveyCreatorModel();
+    expect(second.locale).toBe("");
+    expect(getTexts(second)).toEqual(english);
+  });
+  test("is the locale of the application, whatever the previous creator set", () => {
+    editorLocalization.currentLocale = "de";
+    new SurveyCreatorModel().locale = "fr";
+    expect(getTexts(new SurveyCreatorModel())).toEqual(german);
+  });
+  test("is the locale of the application when the previous creator already set the same one", () => {
+    new SurveyCreatorModel().locale = "de";
+    editorLocalization.currentLocale = "de";
+    expect(getTexts(new SurveyCreatorModel())).toEqual(german);
+  });
+  test("can be set to the locale of the previous creator", () => {
+    new SurveyCreatorModel().locale = "de";
+    const second = new SurveyCreatorModel();
+    second.locale = "de";
+    expect(second.locale).toBe("de");
+    expect(getTexts(second)).toEqual(german);
   });
 });
 

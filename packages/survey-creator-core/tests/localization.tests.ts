@@ -1,5 +1,6 @@
 import { editorLocalization, defaultStrings, getLocaleStrings } from "../src/editorLocalization";
 import { CreatorTester } from "./creator-tester";
+import { SurveyCreatorModel } from "../src/creator-base";
 import { setEditorLocaleStrings } from "./editor-locale-stub";
 import { Action, Serializer, surveyLocalization } from "survey-core";
 export * from "../src/localization/italian";
@@ -471,5 +472,18 @@ test("onGetExternalString: existing strings", () => {
     expect(getExternal("tabs.preview", "")).toBe(enStrings.tabs.preview);
   } finally {
     restoreDe();
+  }
+});
+
+test("A new creator inherits the locale of the previous creator in a browser", () => {
+  const savedLocale = editorLocalization.currentLocale;
+  try {
+    editorLocalization.currentLocale = "";
+    new SurveyCreatorModel().locale = "fr";
+    const second = new SurveyCreatorModel();
+    expect(second.locale).toBe("fr");
+    expect(second.toolbox.getItemByName("comment").title).toBe("Commentaire");
+  } finally {
+    editorLocalization.currentLocale = savedLocale;
   }
 });
