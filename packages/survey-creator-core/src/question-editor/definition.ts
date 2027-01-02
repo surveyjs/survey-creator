@@ -842,6 +842,8 @@ const defaultProperties: ISurveyPropertiesDefinition = {
       { name: "questionErrorLocation", tab: "questionSettings" },
       { name: "gridLayoutColumns", tab: "questionSettings", index: 900 },
       { name: "questionOrder", tab: "questionSettings" },
+      { name: "dataScopeEnabled", tab: "data" },
+      { name: "valueName", tab: "data" },
     ],
     tabs: [
       { name: "questionSettings", index: 100 },
